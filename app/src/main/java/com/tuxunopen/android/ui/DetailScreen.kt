@@ -242,8 +242,10 @@ fun DetailScreen(
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    var viewerShot by remember { mutableStateOf<String?>(null) }
                     for (shot in app.screenshots) {
                         Card(
+                            onClick = { viewerShot = shot },
                             shape = MaterialTheme.shapes.large,
                             colors = CardDefaults.cardColors(
                                 containerColor =
@@ -254,6 +256,22 @@ fun DetailScreen(
                                 url = shot,
                                 modifier = Modifier.size(width = 160.dp, height = 300.dp),
                             )
+                        }
+                    }
+                    viewerShot?.let { shot ->
+                        androidx.compose.ui.window.Dialog(
+                            onDismissRequest = { viewerShot = null },
+                        ) {
+                            Card(
+                                onClick = { viewerShot = null },
+                                shape = MaterialTheme.shapes.extraLarge,
+                            ) {
+                                RemoteImage(
+                                    url = shot,
+                                    modifier = Modifier.fillMaxWidth()
+                                        .height(560.dp),
+                                )
+                            }
                         }
                     }
                 }
