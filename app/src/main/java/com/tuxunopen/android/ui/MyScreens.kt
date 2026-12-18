@@ -745,6 +745,29 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    val totalStars = apps.sumOf { it.stars ?: 0L }
+                    if (totalStars > 0) {
+                        Text(
+                            "这些项目在 GitHub 上一共被点了 " +
+                                com.tuxunopen.android.data
+                                    .formatStars(totalStars) + " 颗星",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                    }
+                    val sized = apps.filter { it.apkSize > 0 }
+                    if (sized.isNotEmpty()) {
+                        Text(
+                            "平均安装包 " + com.tuxunopen.android.data
+                                .formatSize(
+                                    sized.sumOf { it.apkSize } / sized.size,
+                                ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                    }
                 }
             }
             SectionTitle("来源分布")
