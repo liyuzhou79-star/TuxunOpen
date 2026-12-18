@@ -68,7 +68,12 @@ import com.tuxunopen.android.data.formatStars
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DetailScreen(state: StoreState, app: CatalogApp, onBack: () -> Unit) {
+fun DetailScreen(
+    state: StoreState,
+    app: CatalogApp,
+    onApp: (CatalogApp) -> Unit,
+    onBack: () -> Unit,
+) {
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
     val installed = state.installed(app)
@@ -257,6 +262,29 @@ fun DetailScreen(state: StoreState, app: CatalogApp, onBack: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+
+            val related = state.apps.filter {
+                it.category == app.category && it.id != app.id
+            }.take(5)
+            if (related.isNotEmpty()) {
+                SectionTitle("同类 App")
+                GroupCard {
+                    Column {
+                        for (rel in related) {
+                            AppRow(
+                                app = rel,
+                                installed = state.installed(rel),
+                                download = state.downloads[rel.id]
+                                    ?: DownloadState.Idle,
+                                onClick = { onApp(rel) },
+                                onDownload = { state.download(rel) },
+                                onInstall = { state.install(rel) },
+                                onOpen = { state.open(rel) },
+                            )
+                        }
+                    }
+                }
             }
 
             if (app.releaseNotes.isNotBlank()) {

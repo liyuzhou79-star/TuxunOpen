@@ -361,16 +361,36 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             }
         }
         SortRow(sort) { sort = it }
-        val q = query.trim().lowercase()
-        val results = sortApps(if (q.isEmpty()) {
-            state.apps
-        } else {
-            state.apps.filter {
-                it.name.lowercase().contains(q) ||
-                    it.author.lowercase().contains(q) ||
-                    it.packageName.lowercase().contains(q) ||
-                    it.description.lowercase().contains(q)
+        var onlyInStore by remember { mutableStateOf(false) }
+        var sourceFilter by remember { mutableStateOf<String?>(null) }
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            FilterChip(
+                selected = onlyInStore,
+                onClick = { onlyInStore = !onlyInStore },
+                label = { Text("仅店内下载") },
+            )
+            for (src in listOf("GitHub", "F-Droid", "Tor 官方")) {
+                FilterChip(
+                    selected = sourceFilter == src,
+                    onClick = { sourceFilter = if (sourceFilter == src) null else src },
+                    label = { Text(src) },
+                )
             }
+        }
+        val q = query.trim().lowercase()
+        val results = sortApps(state.apps.filter { app ->
+            (q.isEmpty() || app.name.lowercase().contains(q) ||
+                app.author.lowercase().contains(q) ||
+                app.packageName.lowercase().contains(q) ||
+                app.description.lowercase().contains(q) ||
+                app.intro.contains(q)) &&
+                (!onlyInStore || !app.isExternal) &&
+                (sourceFilter == null || app.sourceLabel == sourceFilter)
         }, sort)
         if (results.isEmpty()) {
             EmptyState(

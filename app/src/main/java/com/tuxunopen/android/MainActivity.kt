@@ -190,7 +190,7 @@ private fun StoreRoot() {
                 ) { (currentTab, _, isSearching) ->
                     val app = detailApp
                     when {
-                        app != null -> DetailScreen(state, app) { detailApp = null }
+                        app != null -> DetailScreen(state, app, { detailApp = it }) { detailApp = null }
                         isSearching -> SearchScreen(state) { detailApp = it }
                         currentTab == Tab.HOME -> HomeScreen(
                             state,
