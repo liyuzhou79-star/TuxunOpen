@@ -218,6 +218,112 @@
         "type": "github",
         "repo": "TrianguloY/URLCheck"
       }
+    },
+    {
+      "id": "auto-bangumi",
+      "name": "Bangumi",
+      "author": "czy0729",
+      "category": "自动发现",
+      "description": ":electron: An unofficial https://bgm.tv ui first app client for Android and iOS, built with React Native. 一个无广告、以爱好为驱动、不以盈利为目的、专门做 ACG 的类似豆瓣的追番记录，bgm.tv 第三方客户端。为移动端重新设计，内置大量加强的网页端难以实现的功能，且提供了相当的自定义选项。",
+      "packageName": "com.czy0729.bangumi",
+      "license": "MIT",
+      "iconUrl": null,
+      "origin": "auto",
+      "stars": 6356,
+      "forks": 169,
+      "source": {
+        "type": "github",
+        "repo": "czy0729/Bangumi"
+      }
+    },
+    {
+      "id": "auto-rethink-app",
+      "name": "rethink-app",
+      "author": "celzero",
+      "category": "自动发现",
+      "description": "DNS over HTTPS / DNS over Tor / DNSCrypt client, WireGuard proxifier, firewall, and connection tracker for Android.",
+      "packageName": "com.celzero.bravedns",
+      "license": "Apache-2.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "stars": 6152,
+      "forks": 410,
+      "source": {
+        "type": "github",
+        "repo": "celzero/rethink-app"
+      }
+    },
+    {
+      "id": "auto-android",
+      "name": "android",
+      "author": "nextcloud",
+      "category": "自动发现",
+      "description": "📱 Nextcloud Android app",
+      "packageName": "com.owncloud.android",
+      "license": "GPL-2.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "stars": 5795,
+      "forks": 2107,
+      "source": {
+        "type": "github",
+        "repo": "nextcloud/android"
+      }
+    },
+    {
+      "id": "auto-streetcomplete",
+      "name": "StreetComplete",
+      "author": "streetcomplete",
+      "category": "自动发现",
+      "description": "Easy to use OpenStreetMap editor for Android and iOS",
+      "packageName": "de.westnordost.streetcomplete",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "stars": 5203,
+      "forks": 485,
+      "source": {
+        "type": "github",
+        "repo": "streetcomplete/StreetComplete"
+      }
+    },
+    {
+      "id": "auto-musify",
+      "name": "Musify",
+      "author": "gokadzev",
+      "category": "自动发现",
+      "description": "Unlock the full potential of music: Stream effortlessly with one app!",
+      "packageName": "com.gokadzev.musify",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "stars": 4590,
+      "forks": 460,
+      "source": {
+        "type": "github",
+        "repo": "gokadzev/Musify"
+      }
+    },
+    {
+      "id": "ext-seriesguide",
+      "name": "SeriesGuide",
+      "author": "UweTrottmann",
+      "category": "官方外链",
+      "description": "Track your favorite TV shows and movies with this Android app",
+      "packageName": "com.battlelancer.seriesguide",
+      "license": null,
+      "iconUrl": null,
+      "origin": "auto",
+      "downloadPolicy": "external",
+      "stars": 2170,
+      "forks": 421,
+      "version": "2026.5.3",
+      "publishedAt": "2026-11-26T14:17:44Z",
+      "sourceUrl": "https://github.com/UweTrottmann/SeriesGuide",
+      "source": {
+        "type": "github",
+        "repo": "UweTrottmann/SeriesGuide"
+      }
     }
   ]
 }
