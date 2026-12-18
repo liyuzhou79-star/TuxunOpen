@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -58,7 +59,7 @@ import com.tuxunopen.android.data.formatDate
 import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.hasUpdate
 
-val CATEGORIES = listOf("工具系统", "浏览器隐私", "影音阅读", "生活安全", "游戏")
+val CATEGORIES = listOf("工具系统", "浏览器隐私", "影音阅读", "生活安全", "游戏", "自动发现")
 
 @Composable
 fun CatalogFreshness(state: StoreState) {
@@ -99,7 +100,7 @@ fun CatalogFreshness(state: StoreState) {
                 )
             }
             if (state.refreshing) {
-                LoadingIndicator(modifier = Modifier.height(24.dp))
+                LoadingIndicator(modifier = Modifier.size(24.dp))
             } else {
                 IconButton(onClick = { state.refresh() }) {
                     Icon(Icons.Filled.Refresh, contentDescription = "刷新目录")

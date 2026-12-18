@@ -34,6 +34,7 @@ data class CatalogApp(
     val apkSize: Long,
     val downloadUrl: String,
     val digest: String?, // "sha256:..." when the source provides it
+    val origin: String = "curated", // curated / auto (discovery crawler)
 ) {
     val sourceLabel: String
         get() = when (sourceType) {
@@ -84,6 +85,7 @@ object CatalogParser {
                     apkSize = apk.optLong("size"),
                     downloadUrl = apk.optString("downloadUrl"),
                     digest = apk.optString("digest").ifBlank { null },
+                    origin = a.optString("origin").ifBlank { "curated" },
                 ),
             )
         }
@@ -141,7 +143,7 @@ object CatalogRepository {
         val conn = (URL(CATALOG_URL).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15_000
             readTimeout = 30_000
-            setRequestProperty("User-Agent", "TuxunOpen/0.1.0 (Android)")
+            setRequestProperty("User-Agent", "TuxunOpen/0.1.1 (Android)")
             setRequestProperty("Accept", "application/json")
         }
         try {

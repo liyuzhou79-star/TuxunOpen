@@ -26,6 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 APPS_FILE = ROOT / "catalog" / "apps.json"
+DISCOVERED_FILE = ROOT / "catalog" / "discovered.json"
 CATALOG_FILE = ROOT / "catalog" / "catalog.json"
 ETAG_FILE = ROOT / "catalog" / "etags.json"
 
@@ -233,6 +234,13 @@ def crawl_tor(app, etags, token):
 def main():
     token = os.environ.get("GITHUB_TOKEN") or None
     apps = json.loads(APPS_FILE.read_text(encoding="utf-8"))["apps"]
+    for a in apps:
+        a.setdefault("origin", "curated")
+    if DISCOVERED_FILE.exists():
+        # Auto-discovered apps that passed every discovery gate
+        # (tools/discover.py); shown in their own 自动发现 category.
+        apps = apps + json.loads(
+            DISCOVERED_FILE.read_text(encoding="utf-8")).get("apps", [])
     previous = {}
     if CATALOG_FILE.exists():
         try:
@@ -251,7 +259,7 @@ def main():
     for app in apps:
         entry = {k: app[k] for k in (
             "id", "name", "author", "category", "description",
-            "packageName", "license", "iconUrl",
+            "packageName", "license", "iconUrl", "origin",
         ) if k in app}
         entry["source"] = {
             "type": app["source"]["type"],

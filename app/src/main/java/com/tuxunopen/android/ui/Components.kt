@@ -76,7 +76,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
                 val conn = (URL(url).openConnection() as HttpURLConnection).apply {
                     connectTimeout = 10_000
                     readTimeout = 15_000
-                    setRequestProperty("User-Agent", "TuxunOpen/0.1.0 (Android)")
+                    setRequestProperty("User-Agent", "TuxunOpen/0.1.1 (Android)")
                 }
                 try {
                     if (conn.responseCode in 200..299) {
@@ -129,10 +129,18 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
 
 @Composable
 fun SourceBadge(app: CatalogApp) {
-    AssistChip(
-        onClick = {},
-        label = { Text(app.sourceLabel) },
-    )
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        AssistChip(
+            onClick = {},
+            label = { Text(app.sourceLabel) },
+        )
+        if (app.origin == "auto") {
+            AssistChip(
+                onClick = {},
+                label = { Text("自动发现") },
+            )
+        }
+    }
 }
 
 /**
@@ -150,8 +158,19 @@ fun InstallButton(
     modifier: Modifier = Modifier,
 ) {
     val update = installed != null && hasUpdate(app, installed)
-    AnimatedContent(targetState = download, label = "install-button") { state ->
-        when (state) {
+    // Animate only on state KIND changes. Keying AnimatedContent on the
+    // whole DownloadState restarted the size animation on every percent
+    // tick and stretched the progress bar vertically (device report
+    // 2026-12-19). Percent updates now recompose in place.
+    val kind = when (download) {
+        is DownloadState.Downloading -> "downloading"
+        DownloadState.Verifying -> "verifying"
+        is DownloadState.ReadyToInstall -> "ready"
+        is DownloadState.Failed -> "failed"
+        DownloadState.Idle -> "idle"
+    }
+    AnimatedContent(targetState = kind, label = "install-button") {
+        when (val state = download) {
             is DownloadState.Downloading -> {
                 Column(modifier = modifier) {
                     Button(
@@ -166,7 +185,9 @@ fun InstallButton(
                     Spacer(Modifier.height(6.dp))
                     LinearProgressIndicator(
                         progress = { state.percent / 100f },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth()
+                            .height(6.dp)
+                            .clip(MaterialTheme.shapes.extraSmall),
                     )
                 }
             }
