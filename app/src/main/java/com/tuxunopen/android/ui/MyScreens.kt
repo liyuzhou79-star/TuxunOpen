@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
@@ -69,7 +70,7 @@ import com.tuxunopen.android.data.DownloadRecords
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.formatDateTime
 
-enum class MyPage { ROOT, RECORDS, INSTALLED, FAVORITES, SETTINGS, ABOUT }
+enum class MyPage { ROOT, RECORDS, INSTALLED, FAVORITES, STATS, SETTINGS, ABOUT }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -84,6 +85,7 @@ fun MyScreen(
         MyPage.RECORDS -> RecordsScreen(state, onApp, onBack = { onPage(MyPage.ROOT) })
         MyPage.INSTALLED -> InstalledScreen(state, onApp) { onPage(MyPage.ROOT) }
         MyPage.FAVORITES -> FavoritesScreen(state, onApp) { onPage(MyPage.ROOT) }
+        MyPage.STATS -> StatsScreen(state) { onPage(MyPage.ROOT) }
         MyPage.SETTINGS -> SettingsScreen(state) { onPage(MyPage.ROOT) }
         MyPage.ABOUT -> AboutScreen(state) { onPage(MyPage.ROOT) }
     }
@@ -117,6 +119,9 @@ private fun MyRoot(state: StoreState, onPage: (MyPage) -> Unit) {
                 }
             }
             GroupCard {
+                MenuRow(Icons.Filled.BarChart, "商店统计", "收录了多少、都从哪来") {
+                    onPage(MyPage.STATS)
+                }
                 MenuRow(Icons.Filled.Settings, "设置", "刷新、下载、提醒") {
                     onPage(MyPage.SETTINGS)
                 }
@@ -501,5 +506,96 @@ private fun FavoritesScreen(
                 }
             }
         }
+    }
+}
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
+    val apps = state.apps
+    Column(modifier = Modifier.fillMaxSize()) {
+        SubTopBar("商店统计", onBack)
+        Column(
+            modifier = Modifier.fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            GroupCard {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    Text(
+                        "共收录 ${apps.size} 个 App",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "人工精选 ${apps.count { it.origin == "curated" }} 个 · " +
+                            "自动发现 ${apps.count { it.origin == "auto" && !it.isExternal }} 个 · " +
+                            "官方外链 ${apps.count { it.isExternal }} 个",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        "商店不托管安装包，全部直连作者官方渠道。",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            SectionTitle("来源分布")
+            GroupCard {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    for ((label, count) in apps.groupingBy { it.sourceLabel }
+                        .eachCount().entries.sortedByDescending { it.value }) {
+                        StatRow(label, count, apps.size)
+                    }
+                }
+            }
+            SectionTitle("分类分布")
+            GroupCard {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    for ((label, count) in apps.groupingBy { it.category }
+                        .eachCount().entries.sortedByDescending { it.value }) {
+                        StatRow(label, count, apps.size)
+                    }
+                }
+            }
+            SectionTitle("许可证分布")
+            GroupCard {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    for ((label, count) in apps.groupingBy { it.licenseName }
+                        .eachCount().entries.sortedByDescending { it.value }
+                        .take(10)) {
+                        StatRow(label, count, apps.size)
+                    }
+                }
+            }
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun StatRow(label: String, count: Int, total: Int) {
+    Column(modifier = Modifier.padding(vertical = 5.dp)) {
+        Row(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                label,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                "$count 个",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+        Spacer(Modifier.height(4.dp))
+        androidx.compose.material3.LinearProgressIndicator(
+            progress = { if (total > 0) count.toFloat() / total else 0f },
+            modifier = Modifier.fillMaxWidth().height(6.dp),
+        )
     }
 }

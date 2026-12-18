@@ -77,7 +77,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
                 val conn = (URL(url).openConnection() as HttpURLConnection).apply {
                     connectTimeout = 10_000
                     readTimeout = 15_000
-                    setRequestProperty("User-Agent", "TuxunOpen/0.1.2 (Android)")
+                    setRequestProperty("User-Agent", "TuxunOpen/0.1.3 (Android)")
                 }
                 try {
                     if (conn.responseCode in 200..299) {
@@ -420,4 +420,43 @@ fun SectionTitle(text: String) {
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(start = 4.dp, top = 20.dp, bottom = 10.dp),
     )
+}
+
+/** Remote image with disk-free simple loading; null while loading/failed. */
+@Composable
+fun RemoteImage(url: String, modifier: Modifier = Modifier) {
+    var bitmap by remember(url) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(url) {
+        bitmap = withContext(Dispatchers.IO) {
+            try {
+                val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 10_000
+                    readTimeout = 20_000
+                    setRequestProperty("User-Agent", "TuxunOpen/0.1.3 (Android)")
+                }
+                try {
+                    if (conn.responseCode in 200..299) {
+                        BitmapFactory.decodeStream(conn.inputStream)?.asImageBitmap()
+                    } else {
+                        null
+                    }
+                } finally {
+                    conn.disconnect()
+                }
+            } catch (_: Exception) {
+                null
+            }
+        }
+    }
+    val bmp = bitmap
+    if (bmp != null) {
+        Image(
+            bitmap = bmp,
+            contentDescription = null,
+            modifier = modifier,
+            contentScale = ContentScale.Crop,
+        )
+    } else {
+        Box(modifier = modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh))
+    }
 }

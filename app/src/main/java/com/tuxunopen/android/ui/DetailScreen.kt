@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -26,6 +28,7 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Scale
 import androidx.compose.material.icons.filled.VerifiedUser
@@ -133,7 +136,36 @@ fun DetailScreen(state: StoreState, app: CatalogApp, onBack: () -> Unit) {
                             onOpen = { state.open(app) },
                             modifier = Modifier.weight(1f),
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(4.dp))
+                        val shareContext =
+                            androidx.compose.ui.platform.LocalContext.current
+                        IconButton(onClick = {
+                            val link = app.sourceUrl
+                                ?: app.sourceRepo?.let { "https://github.com/$it" }
+                                ?: ""
+                            val text = "${app.name}：${app.intro}\n" +
+                                "开源许可证 ${app.licenseName}，官方来源 ${app.sourceLabel}。\n$link"
+                            shareContext.startActivity(
+                                android.content.Intent.createChooser(
+                                    android.content.Intent(
+                                        android.content.Intent.ACTION_SEND,
+                                    ).apply {
+                                        type = "text/plain"
+                                        putExtra(
+                                            android.content.Intent.EXTRA_TEXT,
+                                            text,
+                                        )
+                                    },
+                                    "分享 ${app.name}",
+                                ),
+                            )
+                        }) {
+                            Icon(
+                                Icons.Filled.Share,
+                                contentDescription = "分享",
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
                         IconButton(onClick = { state.toggleFavorite(app) }) {
                             Icon(
                                 if (app.id in state.favorites) {
@@ -196,6 +228,35 @@ fun DetailScreen(state: StoreState, app: CatalogApp, onBack: () -> Unit) {
             ) {
                 FactChip(Icons.Filled.CalendarMonth, "${formatDate(app.publishedAt)} 更新")
                 FactChip(Icons.Filled.Folder, app.category)
+            }
+
+            if (app.screenshots.isNotEmpty()) {
+                SectionTitle("长什么样")
+                Row(
+                    modifier = Modifier.fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    for (shot in app.screenshots) {
+                        Card(
+                            shape = MaterialTheme.shapes.large,
+                            colors = CardDefaults.cardColors(
+                                containerColor =
+                                    MaterialTheme.colorScheme.surfaceContainerLow,
+                            ),
+                        ) {
+                            RemoteImage(
+                                url = shot,
+                                modifier = Modifier.size(width = 160.dp, height = 300.dp),
+                            )
+                        }
+                    }
+                }
+                Text(
+                    "截图来自作者官方渠道。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
 
             if (app.releaseNotes.isNotBlank()) {

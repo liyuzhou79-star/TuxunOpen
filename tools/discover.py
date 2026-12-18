@@ -229,7 +229,15 @@ def discover_fdroid(known_packages, now):
                          .get("name"))
             if icon_path:
                 icon = f"https://f-droid.org/repo/{pkg}/en-US/{icon_path}"
+            shots = []
+            for shot in (meta.get("screenshots", {}).get("en-US", {})
+                         .get("phone", []) or [])[:6]:
+                if shot.get("name"):
+                    shots.append(
+                        f"https://f-droid.org/repo/{pkg}/en-US/"
+                        f"phoneScreenshots/{shot['name']}")
             out.append({
+                "screenshots": shots,
                 "id": f"auto-fd-{slug}", "name": name,
                 "author": record["author"], "category": "自动发现",
                 "description": summary[:200], "packageName": pkg,

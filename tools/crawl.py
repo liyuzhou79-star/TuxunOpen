@@ -84,6 +84,40 @@ def http_get_json(url, etag=None, token=None):
         raise
 
 
+def head_ok(url):
+    try:
+        req = urllib.request.Request(url, method="HEAD")
+        req.add_header("User-Agent", USER_AGENT)
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            return resp.status == 200
+    except Exception:
+        return False
+
+
+def probe_screenshots(app, previous_entry):
+    """Official screenshots only: F-Droid repo images or the project's own
+    fastlane metadata. Previous list kept when probing finds nothing."""
+    urls = []
+    if app["source"]["type"] == "fdroid":
+        pkg = app["source"].get("package", app["packageName"])
+        base = f"https://f-droid.org/repo/{pkg}/en-US/phoneScreenshots"
+    elif app["source"]["type"] == "github" and app["source"].get("repo"):
+        base = (f"https://raw.githubusercontent.com/{app['source']['repo']}"
+                "/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots")
+    else:
+        return (previous_entry or {}).get("screenshots", [])
+    for i in range(1, 7):
+        for ext in ("png", "jpg"):
+            url = f"{base}/{i}.{ext}"
+            if head_ok(url):
+                urls.append(url)
+                break
+        else:
+            if i > 1:
+                break
+    return urls or (previous_entry or {}).get("screenshots", [])
+
+
 def head_size(url):
     """Best-effort APK size via HEAD; None when the server won't say."""
     try:
@@ -319,6 +353,8 @@ def main():
                     entry["stars"] = previous[app["id"]].get("stars")
                     entry["forks"] = previous[app["id"]].get("forks")
         entry["downloadPolicy"] = app.get("downloadPolicy", "in-store")
+        entry["screenshots"] = app.get("screenshots") or probe_screenshots(
+            app, previous.get(app["id"]))
         entry["source"] = {
             "type": app["source"]["type"],
             **({"repo": app["source"]["repo"]} if app["source"]["type"] == "github"

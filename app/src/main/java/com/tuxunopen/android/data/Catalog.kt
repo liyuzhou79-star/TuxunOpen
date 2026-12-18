@@ -40,6 +40,7 @@ data class CatalogApp(
     val downloadPolicy: String = "in-store", // in-store / external
     val stars: Long? = null, // GitHub stars; null for F-Droid-only
     val forks: Long? = null,
+    val screenshots: List<String> = emptyList(),
 ) {
     val isExternal: Boolean get() = downloadPolicy == "external"
     val sourceLabel: String
@@ -108,6 +109,10 @@ object CatalogParser {
                     } else {
                         null
                     },
+                    screenshots = a.optJSONArray("screenshots")?.let { arr ->
+                        (0 until arr.length()).map { arr.optString(it) }
+                            .filter { it.isNotBlank() }
+                    } ?: emptyList(),
                 ),
             )
         }
@@ -165,7 +170,7 @@ object CatalogRepository {
         val conn = (URL(CATALOG_URL).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15_000
             readTimeout = 30_000
-            setRequestProperty("User-Agent", "TuxunOpen/0.1.2 (Android)")
+            setRequestProperty("User-Agent", "TuxunOpen/0.1.3 (Android)")
             setRequestProperty("Accept", "application/json")
         }
         try {
