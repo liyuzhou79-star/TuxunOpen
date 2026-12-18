@@ -1,7 +1,9 @@
 package com.tuxunopen.android.data
 
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import org.json.JSONArray
 import org.json.JSONObject
@@ -55,6 +57,9 @@ data class CatalogApp(
     // Empty when the crawler has not collected them for this app;
     // that means "unknown", never "asks for nothing".
     val permissions: List<String> = emptyList(),
+    // Crawler quality score; -1 = not scored yet (old catalogs).
+    // Last field so existing positional construction keeps compiling.
+    val quality: Int = -1,
 ) {
     val isExternal: Boolean get() = downloadPolicy == "external"
     val sourceLabel: String
@@ -154,6 +159,11 @@ object CatalogParser {
                                 .ifBlank { null }
                         }.distinct()
                     } ?: emptyList(),
+                    quality = if (a.has("quality") && !a.isNull("quality")) {
+                        a.optInt("quality", -1).coerceAtLeast(-1)
+                    } else {
+                        -1
+                    },
                 ),
             )
         }
@@ -266,10 +276,16 @@ data class StoreSettings(
     // Simultaneous downloads, 1..3.
     val downloadConcurrency: Int = 2,
     // Accessibility font size: 0 normal, 1 large, 2 extra large.
-    // Last field so existing positional construction keeps compiling.
+    // Appended fields keep existing positional construction compiling.
     // Supersedes the old largeFont switch: when changing it, also set
     // largeFont = fontScale > 0 so the two never disagree.
     val fontScale: Int = 0,
+    // Install right after a verified download finishes (the system
+    // installer still asks). v0.8 kept this in the UI prefs file;
+    // SettingsStore migrates/mirrors it, see below.
+    val autoInstall: Boolean = false,
+    // Notify when a catalog refresh finds updates for installed apps.
+    val notifyUpdates: Boolean = true,
 ) {
     /** Multiplier the theme applies on top of the system font scale. */
     val fontScaleFactor: Float
@@ -306,6 +322,16 @@ object SettingsStore {
             downloadConcurrency = p.getInt("downloadConcurrency", 2)
                 .coerceIn(1, 3),
             fontScale = fontScale,
+            // Backward compat: v0.8 stored autoInstall in the
+            // "tuxunopen-ui" prefs; read it from there until the
+            // settings prefs carry their own value.
+            autoInstall = if (p.contains("autoInstall")) {
+                p.getBoolean("autoInstall", false)
+            } else {
+                context.getSharedPreferences("tuxunopen-ui", Context.MODE_PRIVATE)
+                    .getBoolean("autoInstall", false)
+            },
+            notifyUpdates = p.getBoolean("notifyUpdates", true),
         )
     }
 
@@ -329,7 +355,13 @@ object SettingsStore {
             .putInt("themeMode", s.themeMode)
             .putInt("downloadConcurrency", s.downloadConcurrency.coerceIn(1, 3))
             .putInt("fontScale", fontScale)
+            .putBoolean("autoInstall", s.autoInstall)
+            .putBoolean("notifyUpdates", s.notifyUpdates)
             .apply()
+        // Mirror autoInstall to the v0.8 UI prefs file so any reader
+        // still on UiPrefsStore sees the same value.
+        context.getSharedPreferences("tuxunopen-ui", Context.MODE_PRIVATE)
+            .edit().putBoolean("autoInstall", s.autoInstall).apply()
     }
 }
 
@@ -397,11 +429,7 @@ object InstalledApps {
             pkg.versionCode.toLong()
         }
         val cert = signingCertSha256(pkg)
-        val apkBytes = try {
-            java.io.File(pkg.applicationInfo?.sourceDir ?: "").length()
-        } catch (_: Exception) {
-            0L
-        }
+        val apkBytes = apkBytesOf(pkg.applicationInfo?.sourceDir)
         val perms = (pkg.requestedPermissions ?: emptyArray())
             .map { it.removePrefix("android.permission.") }
             .sorted()
@@ -422,6 +450,30 @@ object InstalledApps {
 
     fun launchIntent(context: Context, packageName: String) =
         context.packageManager.getLaunchIntentForPackage(packageName)
+
+    private fun apkBytesOf(sourceDir: String?): Long = try {
+        if (sourceDir.isNullOrBlank()) 0L else File(sourceDir).length()
+    } catch (_: Exception) {
+        0L
+    }
+
+    /**
+     * Size of the installed base APK (its sourceDir file length);
+     * 0 when not installed or unreadable. Split APKs and app data
+     * are not counted, so label it 安装包大小, not total storage.
+     */
+    fun apkSizeBytes(context: Context, packageName: String): Long = try {
+        apkBytesOf(
+            context.packageManager.getApplicationInfo(packageName, 0).sourceDir,
+        )
+    } catch (_: Exception) {
+        0L
+    }
+
+    /** System uninstall confirmation for [packageName]. */
+    fun uninstallIntent(packageName: String): Intent =
+        Intent(Intent.ACTION_DELETE, Uri.parse("package:$packageName"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
     /**
      * Permissions an installed package declares, as plain short strings
@@ -694,6 +746,14 @@ object SearchHistoryStore {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .remove("queries").apply()
     }
+    /** Replace the whole history (backup import); newest first, capped. */
+    fun replace(context: Context, queries: List<String>): List<String> {
+        val next = queries.map { it.trim() }.filter { it.isNotEmpty() }
+            .distinct().take(12)
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString("queries", next.joinToString("\n")).apply()
+        return next
+    }
     fun remove(context: Context, query: String): List<String> {
         val next = load(context).filter { it != query }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
@@ -717,6 +777,14 @@ object RecentlyViewedStore {
     fun clear(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().remove("ids").apply()
+    }
+    /** Replace the whole list (backup import); newest first, capped. */
+    fun replace(context: Context, ids: List<String>): List<String> {
+        val next = ids.map { it.trim() }.filter { it.isNotEmpty() }
+            .distinct().take(10)
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putString("ids", next.joinToString(",")).apply()
+        return next
     }
 }
 
@@ -901,5 +969,222 @@ object CatalogSnapshotStore {
 
     fun clear(context: Context) {
         prefs(context).edit().clear().apply()
+    }
+}
+
+/** What one backup import actually applied; counts are post-merge. */
+data class BackupImportResult(
+    val settingsApplied: Boolean,
+    val favoritesAdded: Int,
+    val ignoredAdded: Int,
+    val searchHistoryCount: Int,
+    val recentlyViewedCount: Int,
+    val downloadHistoryCount: Int,
+)
+
+/**
+ * Whole-store backup as one JSON text: settings + favorites +
+ * ignored updates + history (search, recently viewed, downloads).
+ * Same envelope as the v0.8 UI backup (type "settings-backup"), so
+ * v1 backups import here (history simply absent) and v2 backups
+ * still import in v0.8 (it ignores the history section).
+ * Import merges favorites/ignored, replaces history sections that
+ * are present, and only overwrites settings fields actually in the
+ * backup, so an old backup cannot reset newer switches.
+ */
+object SettingsBackup {
+    private const val BACKUP_VERSION = 2
+    private val ID_PATTERN = Regex("^[A-Za-z0-9][A-Za-z0-9._-]*$")
+
+    fun exportJson(
+        context: Context,
+        exportedAtMillis: Long = System.currentTimeMillis(),
+    ): String {
+        val s = SettingsStore.load(context)
+        val settings = JSONObject()
+            .put("autoRefresh", s.autoRefresh)
+            .put("wifiOnly", s.wifiOnly)
+            .put("notifyDone", s.notifyDone)
+            .put("saveLog", s.saveLog)
+            .put("haptics", s.haptics)
+            .put("dynamicColor", s.dynamicColor)
+            .put("largeFont", s.largeFont)
+            .put("themeMode", s.themeMode)
+            .put("downloadConcurrency", s.downloadConcurrency)
+            .put("fontScale", s.fontScale)
+            // v0.8 UI backup name for the same value.
+            .put("fontScaleLevel", s.fontScale)
+            .put("autoInstall", s.autoInstall)
+            .put("notifyUpdates", s.notifyUpdates)
+        val downloads = JSONArray()
+        for (r in DownloadRecords.list(context)) {
+            downloads.put(
+                JSONObject()
+                    .put("appId", r.appId).put("appName", r.appName)
+                    .put("version", r.version)
+                    .put("timeMillis", r.timeMillis)
+                    .put("ok", r.ok).put("note", r.note),
+            )
+        }
+        val history = JSONObject()
+            .put("search", JSONArray(SearchHistoryStore.load(context)))
+            .put("recentlyViewed", JSONArray(RecentlyViewedStore.list(context)))
+            .put("downloads", downloads)
+        return JSONObject()
+            .put("app", "TuxunOpen")
+            .put("type", "settings-backup")
+            .put("version", BACKUP_VERSION)
+            .put("exportedAt", exportedAtMillis)
+            .put("settings", settings)
+            .put("favorites", JSONArray(FavoritesStore.load(context).sorted()))
+            .put("ignoredUpdates", JSONArray(IgnoredUpdatesStore.list(context).sorted()))
+            .put("history", history)
+            .toString(2)
+    }
+
+    private fun idList(arr: JSONArray?, validIds: Set<String>?): List<String> {
+        if (arr == null) return emptyList()
+        return (0 until arr.length())
+            .map { arr.optString(it).trim() }
+            .filter {
+                it.length in 1..128 && ID_PATTERN.matches(it) &&
+                    (validIds == null || it in validIds)
+            }
+            .distinct()
+    }
+
+    private fun stringList(arr: JSONArray?): List<String>? =
+        arr?.let {
+            (0 until it.length()).map { i -> it.optString(i) }
+        }
+
+    /**
+     * Import backup text (surrounding prose / code fence tolerated).
+     * [validIds], when given, drops favorites/ignored/recent ids the
+     * catalog no longer knows. Throws IllegalArgumentException with
+     * a plain-language reason and changes nothing on malformed text.
+     */
+    fun importJson(
+        context: Context,
+        text: String,
+        validIds: Set<String>? = null,
+    ): BackupImportResult {
+        val start = text.indexOf('{')
+        val end = text.lastIndexOf('}')
+        if (start < 0 || end <= start) {
+            throw IllegalArgumentException("没读到备份内容，请粘贴导出的完整文本。")
+        }
+        val root = try {
+            JSONObject(text.substring(start, end + 1))
+        } catch (_: Exception) {
+            throw IllegalArgumentException("备份内容读不懂，请粘贴导出的完整文本。")
+        }
+        val type = root.optString("type")
+        if (type.isNotBlank() && type != "settings-backup") {
+            throw IllegalArgumentException("这不是 TuxunOpen 的设置备份。")
+        }
+        if (root.optInt("version", 1) > BACKUP_VERSION) {
+            throw IllegalArgumentException("这份备份是更新版本导出的，当前版本读不了。")
+        }
+        // Parse everything before applying anything.
+        val settingsObj = root.optJSONObject("settings")
+        val favorites = idList(root.optJSONArray("favorites"), validIds)
+        val ignored = idList(root.optJSONArray("ignoredUpdates"), validIds)
+        val history = root.optJSONObject("history")
+        val search = stringList(history?.optJSONArray("search"))
+        val recent = history?.optJSONArray("recentlyViewed")
+            ?.let { idList(it, validIds) }
+        val downloads = history?.optJSONArray("downloads")?.let { arr ->
+            (0 until arr.length()).mapNotNull { i ->
+                val o = arr.optJSONObject(i) ?: return@mapNotNull null
+                val appId = o.optString("appId").trim()
+                if (appId.isBlank()) {
+                    null
+                } else {
+                    DownloadRecord(
+                        appId = appId,
+                        appName = o.optString("appName"),
+                        version = o.optString("version"),
+                        timeMillis = o.optLong("timeMillis"),
+                        ok = o.optBoolean("ok"),
+                        note = o.optString("note"),
+                    )
+                }
+            }
+        }
+        if (settingsObj == null && favorites.isEmpty() && ignored.isEmpty() &&
+            search == null && recent == null && downloads == null
+        ) {
+            throw IllegalArgumentException("备份里没有可导入的内容。")
+        }
+        var settingsApplied = false
+        if (settingsObj != null) {
+            val cur = SettingsStore.load(context)
+            fun bool(key: String, fallback: Boolean): Boolean =
+                if (settingsObj.has(key)) {
+                    settingsObj.optBoolean(key, fallback)
+                } else {
+                    fallback
+                }
+            val fontScale = when {
+                settingsObj.has("fontScale") ->
+                    settingsObj.optInt("fontScale", cur.fontScale)
+                settingsObj.has("fontScaleLevel") ->
+                    settingsObj.optInt("fontScaleLevel", cur.fontScale)
+                settingsObj.has("largeFont") ->
+                    if (settingsObj.optBoolean("largeFont")) 1 else 0
+                else -> cur.fontScale
+            }.coerceIn(0, 2)
+            SettingsStore.save(
+                context,
+                cur.copy(
+                    autoRefresh = bool("autoRefresh", cur.autoRefresh),
+                    wifiOnly = bool("wifiOnly", cur.wifiOnly),
+                    notifyDone = bool("notifyDone", cur.notifyDone),
+                    saveLog = bool("saveLog", cur.saveLog),
+                    haptics = bool("haptics", cur.haptics),
+                    dynamicColor = bool("dynamicColor", cur.dynamicColor),
+                    largeFont = fontScale > 0,
+                    themeMode = if (settingsObj.has("themeMode")) {
+                        settingsObj.optInt("themeMode", cur.themeMode)
+                            .coerceIn(0, 2)
+                    } else {
+                        cur.themeMode
+                    },
+                    downloadConcurrency =
+                        if (settingsObj.has("downloadConcurrency")) {
+                            settingsObj.optInt(
+                                "downloadConcurrency",
+                                cur.downloadConcurrency,
+                            ).coerceIn(1, 3)
+                        } else {
+                            cur.downloadConcurrency
+                        },
+                    fontScale = fontScale,
+                    autoInstall = bool("autoInstall", cur.autoInstall),
+                    notifyUpdates = bool("notifyUpdates", cur.notifyUpdates),
+                ),
+            )
+            settingsApplied = true
+        }
+        val curFavorites = FavoritesStore.load(context)
+        if (favorites.isNotEmpty()) {
+            FavoritesStore.save(context, curFavorites + favorites)
+        }
+        val curIgnored = IgnoredUpdatesStore.list(context)
+        if (ignored.isNotEmpty()) {
+            IgnoredUpdatesStore.save(context, curIgnored + ignored)
+        }
+        return BackupImportResult(
+            settingsApplied = settingsApplied,
+            favoritesAdded = (curFavorites + favorites).size - curFavorites.size,
+            ignoredAdded = (curIgnored + ignored).size - curIgnored.size,
+            searchHistoryCount = search
+                ?.let { SearchHistoryStore.replace(context, it).size } ?: 0,
+            recentlyViewedCount = recent
+                ?.let { RecentlyViewedStore.replace(context, it).size } ?: 0,
+            downloadHistoryCount = downloads
+                ?.let { DownloadRecords.replaceAll(context, it).size } ?: 0,
+        )
     }
 }

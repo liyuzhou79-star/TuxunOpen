@@ -323,6 +323,8 @@ object UiPrefsStore {
     private const val PREFS = "tuxunopen-ui"
     private const val KEY_AUTO_INSTALL = "autoInstall"
     private const val KEY_AMOLED = "amoledDark"
+    private const val KEY_UPDATE_NOTIFY = "updateNotify"
+    private const val KEY_NOTIFIED_UPDATES = "notifiedUpdates"
 
     fun autoInstall(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -342,6 +344,97 @@ object UiPrefsStore {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putBoolean(KEY_AMOLED, value)
             .apply()
+    }
+
+    /** Update-available notification (v0.9.0, UI-local pref).
+     *  Default on, like the download-finished reminder; the
+     *  last-notified set below keeps it from repeating. */
+    fun updateNotify(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean(KEY_UPDATE_NOTIFY, true)
+
+    fun saveUpdateNotify(context: Context, value: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_UPDATE_NOTIFY, value)
+            .apply()
+    }
+
+    /** "appId@version" keys already notified about, so a refresh
+     *  that finds the same updates again stays quiet. */
+    fun notifiedUpdates(context: Context): Set<String> =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_NOTIFIED_UPDATES, "")
+            ?.split("\n")?.filter { it.isNotBlank() }?.toSet()
+            ?: emptySet()
+
+    fun saveNotifiedUpdates(context: Context, keys: Set<String>) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString(KEY_NOTIFIED_UPDATES, keys.sorted().joinToString("\n"))
+            .apply()
+    }
+}
+
+/**
+ * Posts the "updates available" notification when a catalog refresh
+ * finds newer versions of installed apps (v0.9.0). UI-layer because
+ * the toggle is a UI-local pref; channel and icon follow the
+ * download-finished notification in the data layer.
+ */
+object UpdateNotifier {
+    private const val CHANNEL_ID = "updates"
+    private const val NOTIFICATION_ID = 9101
+
+    fun notifyUpdates(context: Context, apps: List<CatalogApp>) {
+        if (apps.isEmpty()) return
+        try {
+            val manager = context.getSystemService(
+                Context.NOTIFICATION_SERVICE,
+            ) as android.app.NotificationManager
+            if (android.os.Build.VERSION.SDK_INT >=
+                android.os.Build.VERSION_CODES.O
+            ) {
+                manager.createNotificationChannel(
+                    android.app.NotificationChannel(
+                        CHANNEL_ID,
+                        "更新提醒",
+                        android.app.NotificationManager.IMPORTANCE_DEFAULT,
+                    ),
+                )
+            }
+            val launch = context.packageManager
+                .getLaunchIntentForPackage(context.packageName)
+            val pending = if (launch == null) {
+                null
+            } else {
+                android.app.PendingIntent.getActivity(
+                    context,
+                    NOTIFICATION_ID,
+                    launch.addFlags(
+                        android.content.Intent.FLAG_ACTIVITY_NEW_TASK or
+                            android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP,
+                    ),
+                    android.app.PendingIntent.FLAG_UPDATE_CURRENT or
+                        android.app.PendingIntent.FLAG_IMMUTABLE,
+                )
+            }
+            val names = apps.joinToString("、") {
+                it.name + " " + it.versionName
+            }
+            val builder = androidx.core.app.NotificationCompat
+                .Builder(context, CHANNEL_ID)
+                .setSmallIcon(com.tuxunopen.android.R.mipmap.ic_launcher)
+                .setContentTitle("有 ${apps.size} 个 App 可以更新")
+                .setContentText(names)
+                .setStyle(
+                    androidx.core.app.NotificationCompat.BigTextStyle()
+                        .bigText(names + "\n打开 TuxunOpen 的「更新」页就能装。"),
+                )
+                .setAutoCancel(true)
+            if (pending != null) builder.setContentIntent(pending)
+            manager.notify(NOTIFICATION_ID, builder.build())
+        } catch (_: Exception) {
+            // A failed reminder must never break a catalog refresh.
+        }
     }
 }
 

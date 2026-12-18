@@ -160,11 +160,7 @@ fun DetailScreen(
                         val shareContext =
                             androidx.compose.ui.platform.LocalContext.current
                         IconButton(onClick = {
-                            val link = app.sourceUrl
-                                ?: app.sourceRepo?.let { "https://github.com/$it" }
-                                ?: ""
-                            val text = "${app.name}：${app.intro}\n" +
-                                "开源许可证 ${app.licenseName}，官方来源 ${app.sourceLabel}。\n$link"
+                            Haptics.tick()
                             shareContext.startActivity(
                                 android.content.Intent.createChooser(
                                     android.content.Intent(
@@ -172,8 +168,12 @@ fun DetailScreen(
                                     ).apply {
                                         type = "text/plain"
                                         putExtra(
+                                            android.content.Intent.EXTRA_SUBJECT,
+                                            app.name + " · 开源 App",
+                                        )
+                                        putExtra(
                                             android.content.Intent.EXTRA_TEXT,
-                                            text,
+                                            shareText(app),
                                         )
                                     },
                                     "分享 ${app.name}",
@@ -182,7 +182,7 @@ fun DetailScreen(
                         }) {
                             Icon(
                                 Icons.Filled.Share,
-                                contentDescription = "分享",
+                                contentDescription = "分享 ${app.name}",
                                 tint = MaterialTheme.colorScheme.primary,
                             )
                         }
@@ -340,6 +340,8 @@ fun DetailScreen(
                             RemoteImage(
                                 url = shot,
                                 modifier = Modifier.size(width = 160.dp, height = 300.dp),
+                                contentDescription = app.name +
+                                    " 截图 ${index + 1}，点按全屏看",
                             )
                         }
                     }
@@ -866,6 +868,8 @@ private fun ScreenshotGallery(
                         .padding(horizontal = 8.dp, vertical = 64.dp),
                     contentScale = androidx.compose.ui.layout
                         .ContentScale.Fit,
+                    contentDescription = appName +
+                        " 截图 ${page + 1}，共 ${screenshots.size} 张",
                 )
             }
             Row(
@@ -1067,6 +1071,73 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
 }
 
 /** Plain-language license explanations for every allowlisted license. */
+/**
+ * Rich plain-text share card (v0.9.0): everything a friend needs
+ * to judge the app without opening the store — what it is, who
+ * made it, version/size/license/source, and the official link.
+ * Only facts the catalog actually carries; blanks are omitted,
+ * never invented.
+ */
+fun shareText(app: CatalogApp): String {
+    val link = app.sourceUrl
+        ?: app.sourceRepo?.let { "https://github.com/$it" }
+    return buildString {
+        appendLine("【" + app.name + "】" + app.intro)
+        if (app.description.isNotBlank() &&
+            app.description.trim() != app.intro.trim()
+        ) {
+            appendLine(app.description.trim().take(300))
+        }
+        appendLine()
+        appendLine("作者：" + app.author)
+        appendLine("分类：" + app.category)
+        appendLine(
+            "版本：" + app.versionName +
+                if (app.apkSize > 0) {
+                    " · 安装包 " + formatSize(app.apkSize)
+                } else {
+                    ""
+                },
+        )
+        appendLine(
+            "更新：" + formatAge(app.publishedAt) +
+                "（" + formatDate(app.publishedAt) + "）",
+        )
+        appendLine(
+            "许可证：" + app.licenseName +
+                if (app.license.isNotBlank() &&
+                    app.license != app.licenseName
+                ) {
+                    "（" + app.license + "）"
+                } else {
+                    ""
+                },
+        )
+        appendLine("官方来源：" + app.sourceLabel)
+        app.stars?.let {
+            appendLine("GitHub 星标：" + formatStars(it))
+        }
+        if (app.packageName.isNotBlank()) {
+            appendLine("包名：" + app.packageName)
+        }
+        appendLine()
+        if (app.isExternal) {
+            appendLine(
+                "这个项目许可证不允许商店内下载，" +
+                    "去作者官方页面获取：",
+            )
+        } else {
+            appendLine(
+                "在 TuxunOpen 图寻开源商店里可以直接下载，" +
+                    "安装包直连作者官方渠道，装之前会核对包名与校验值。",
+            )
+            appendLine("官方页面：")
+        }
+        if (!link.isNullOrBlank()) appendLine(link)
+        append("—— 来自 TuxunOpen · GitHub 与 F-Droid 开源 App 精选")
+    }
+}
+
 fun licenseExplanation(spdx: String): String {
     val noWarranty = "作者不提供任何担保，出了问题不能找作者索赔。"
     return when {

@@ -39,6 +39,8 @@ import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.Queue
 import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.DarkMode
@@ -46,11 +48,13 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SystemUpdate
@@ -67,6 +71,8 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -86,6 +92,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
@@ -99,8 +107,9 @@ import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.DownloadRecords
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.formatDateTime
+import com.tuxunopen.android.data.hasUpdate
 
-enum class MyPage { ROOT, RECORDS, INSTALLED, FAVORITES, OFFLINE, NEWLY, STATS, HEALTH, LICENSES, SETTINGS, ABOUT }
+enum class MyPage { ROOT, QUEUE, RECORDS, INSTALLED, FAVORITES, OFFLINE, NEWLY, STATS, HEALTH, LICENSES, SETTINGS, ABOUT }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -112,6 +121,7 @@ fun MyScreen(
 ) {
     when (page) {
         MyPage.ROOT -> MyRoot(state, onPage)
+        MyPage.QUEUE -> DownloadQueueScreen(state, onApp) { onPage(MyPage.ROOT) }
         MyPage.RECORDS -> RecordsScreen(state, onApp, onBack = { onPage(MyPage.ROOT) })
         MyPage.INSTALLED -> InstalledScreen(state, onApp) { onPage(MyPage.ROOT) }
         MyPage.FAVORITES -> FavoritesScreen(state, onApp) { onPage(MyPage.ROOT) }
@@ -140,6 +150,27 @@ private fun MyRoot(state: StoreState, onPage: (MyPage) -> Unit) {
         ) {
             CatalogFreshness(state)
             GroupCard {
+                val queueStates = state.downloads.values.filter {
+                    it !is DownloadState.Idle
+                }
+                val queueActive = queueStates.count {
+                    it is DownloadState.Downloading ||
+                        it is DownloadState.Verifying ||
+                        it == DownloadState.Queued
+                }
+                MenuRow(
+                    Icons.Filled.Queue,
+                    "下载队列",
+                    when {
+                        queueStates.isEmpty() ->
+                            "排队、下载、待安装的 App 都在这里管"
+                        queueActive > 0 ->
+                            "正在处理 $queueActive 个，共 ${queueStates.size} 个"
+                        else -> "有 ${queueStates.size} 个等你处理"
+                    },
+                ) {
+                    onPage(MyPage.QUEUE)
+                }
                 MenuRow(Icons.Filled.History, "下载记录", "下过哪些 App、成没成") {
                     onPage(MyPage.RECORDS)
                 }
@@ -281,6 +312,9 @@ fun GroupCard(content: @Composable () -> Unit) {
 fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth()
+            .semantics(mergeDescendants = true) {
+                contentDescription = title + "。" + subtitle
+            }
             .clickable(role = Role.Button) { onClick() }
             .padding(horizontal = 18.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -688,6 +722,353 @@ private fun NewlyScreen(
     }
 }
 
+/** Queue order: active first, then ready, then failed. */
+private fun queueRank(download: DownloadState): Int = when (download) {
+    is DownloadState.Downloading -> 0
+    DownloadState.Verifying -> 1
+    DownloadState.Queued -> 2
+    is DownloadState.ReadyToInstall -> 3
+    is DownloadState.Failed -> 4
+    DownloadState.Idle -> 5
+}
+
+private fun queueStatusText(download: DownloadState): String =
+    when (download) {
+        is DownloadState.Downloading -> buildString {
+            append("下载中 " + download.percent + "%")
+            if (download.totalBytes > 0) {
+                append(
+                    " · " + com.tuxunopen.android.data
+                        .formatSize(download.doneBytes) + " / " +
+                        com.tuxunopen.android.data
+                            .formatSize(download.totalBytes),
+                )
+            }
+            if (download.bytesPerSecond > 0) {
+                append(
+                    " · " + com.tuxunopen.android.data
+                        .formatSize(download.bytesPerSecond) + "/s",
+                )
+            }
+            val note = download.note ?: if (download.attempt > 1) {
+                "网络中断，正在重试（第 ${download.attempt} 次）…"
+            } else {
+                null
+            }
+            if (note != null) append("\n" + note)
+        }
+        DownloadState.Queued -> "排队中，等前面的下完"
+        DownloadState.Verifying -> "校验中，核对包名和校验值"
+        is DownloadState.ReadyToInstall -> "下好了，点安装就能装"
+        is DownloadState.Failed -> download.reason
+        DownloadState.Idle -> ""
+    }
+
+/**
+ * Download queue (v0.9.0): every non-idle download in one place —
+ * queued / downloading / verifying / ready / failed — with
+ * cancel, retry, install and clear-finished actions wired to the
+ * same StoreState calls the lists use.
+ */
+@Composable
+private fun DownloadQueueScreen(
+    state: StoreState,
+    onApp: (CatalogApp) -> Unit,
+    onBack: () -> Unit,
+) {
+    val entries = state.apps.mapNotNull { app ->
+        val download = state.downloads[app.id] ?: DownloadState.Idle
+        if (download is DownloadState.Idle) null else app to download
+    }.sortedBy { queueRank(it.second) }
+    val active = entries.filter {
+        it.second is DownloadState.Downloading ||
+            it.second is DownloadState.Verifying ||
+            it.second == DownloadState.Queued
+    }
+    val finished = entries.filter {
+        it.second is DownloadState.Failed ||
+            it.second is DownloadState.ReadyToInstall
+    }
+    Column(modifier = Modifier.fillMaxSize()) {
+        SubTopBar("下载队列", onBack)
+        if (entries.isEmpty()) {
+            EmptyState(
+                icon = Icons.Filled.Queue,
+                title = "队列是空的",
+                subtitle = "开始下载后，排队、进度和待安装的 App " +
+                    "都会统一列在这里。",
+            )
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = androidx.compose.foundation.layout
+                    .PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                item(key = "queue-summary") {
+                    GroupCard {
+                        Column(modifier = Modifier.padding(18.dp)) {
+                            Text(
+                                "共 ${entries.size} 个" +
+                                    if (active.isNotEmpty()) {
+                                        "，正在处理 ${active.size} 个"
+                                    } else {
+                                        ""
+                                    },
+                                style = MaterialTheme.typography
+                                    .titleMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                "下载中 " + entries.count {
+                                    it.second is
+                                        DownloadState.Downloading
+                                } + " · 排队 " + entries.count {
+                                    it.second == DownloadState.Queued
+                                } + " · 校验中 " + entries.count {
+                                    it.second ==
+                                        DownloadState.Verifying
+                                } + " · 待安装 " + entries.count {
+                                    it.second is
+                                        DownloadState.ReadyToInstall
+                                } + " · 没下成 " + entries.count {
+                                    it.second is DownloadState.Failed
+                                },
+                                style = MaterialTheme.typography
+                                    .bodyMedium,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                            )
+                            if (active.isNotEmpty() ||
+                                finished.isNotEmpty()
+                            ) {
+                                Spacer(Modifier.height(10.dp))
+                                Row(
+                                    horizontalArrangement =
+                                        Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier.horizontalScroll(
+                                        rememberScrollState(),
+                                    ),
+                                ) {
+                                    if (active.isNotEmpty()) {
+                                        OutlinedButton(
+                                            onClick = {
+                                                active.forEach {
+                                                    state.cancelDownload(
+                                                        it.first,
+                                                    )
+                                                }
+                                            },
+                                            shapes = ButtonDefaults
+                                                .shapes(),
+                                        ) {
+                                            Icon(
+                                                Icons.Filled.Close,
+                                                contentDescription = null,
+                                            )
+                                            Spacer(Modifier.width(6.dp))
+                                            Text("全部取消")
+                                        }
+                                    }
+                                    if (finished.isNotEmpty()) {
+                                        OutlinedButton(
+                                            onClick = {
+                                                finished.forEach {
+                                                    state.dismissDownload(
+                                                        it.first,
+                                                    )
+                                                }
+                                            },
+                                            shapes = ButtonDefaults
+                                                .shapes(),
+                                        ) {
+                                            Icon(
+                                                Icons.Filled.DeleteSweep,
+                                                contentDescription = null,
+                                            )
+                                            Spacer(Modifier.width(6.dp))
+                                            Text("清除已结束")
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                items(entries, key = { it.first.id }) { (app, download) ->
+                    Card(
+                        onClick = { onApp(app) },
+                        modifier = Modifier.animateItem().fillMaxWidth(),
+                        shape = MaterialTheme.shapes.large,
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme
+                                .surfaceContainerLow,
+                        ),
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Row(
+                                verticalAlignment =
+                                    Alignment.CenterVertically,
+                            ) {
+                                AppIcon(app, size = 48)
+                                Spacer(Modifier.width(12.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        app.name,
+                                        style = MaterialTheme.typography
+                                            .titleMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                    Text(
+                                        app.versionName + " · " +
+                                            com.tuxunopen.android.data
+                                                .formatSize(app.apkSize),
+                                        style = MaterialTheme.typography
+                                            .bodyMedium,
+                                        color = MaterialTheme.colorScheme
+                                            .onSurfaceVariant,
+                                    )
+                                }
+                                if (download is
+                                    DownloadState.Downloading ||
+                                    download == DownloadState.Queued ||
+                                    download == DownloadState.Verifying
+                                ) {
+                                    LoadingIndicator(
+                                        modifier = Modifier.size(24.dp),
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.height(10.dp))
+                            Text(
+                                queueStatusText(download),
+                                style = MaterialTheme.typography
+                                    .bodyMedium,
+                                color = if (download is
+                                    DownloadState.Failed
+                                ) {
+                                    MaterialTheme.colorScheme.error
+                                } else {
+                                    MaterialTheme.colorScheme
+                                        .onSurfaceVariant
+                                },
+                            )
+                            when (download) {
+                                is DownloadState.Downloading -> {
+                                    Spacer(Modifier.height(8.dp))
+                                    LinearProgressIndicator(
+                                        progress = {
+                                            download.percent / 100f
+                                        },
+                                        modifier = Modifier.fillMaxWidth()
+                                            .height(6.dp)
+                                            .clip(
+                                                MaterialTheme.shapes
+                                                    .extraSmall,
+                                            ),
+                                    )
+                                }
+                                DownloadState.Queued,
+                                DownloadState.Verifying -> {
+                                    Spacer(Modifier.height(8.dp))
+                                    LinearProgressIndicator(
+                                        modifier = Modifier.fillMaxWidth()
+                                            .height(6.dp)
+                                            .clip(
+                                                MaterialTheme.shapes
+                                                    .extraSmall,
+                                            ),
+                                    )
+                                }
+                                else -> Unit
+                            }
+                            Spacer(Modifier.height(12.dp))
+                            Row(
+                                horizontalArrangement =
+                                    Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.horizontalScroll(
+                                    rememberScrollState(),
+                                ),
+                            ) {
+                                when (download) {
+                                    is DownloadState.Downloading,
+                                    DownloadState.Queued -> {
+                                        OutlinedButton(
+                                            onClick = {
+                                                state.cancelDownload(app)
+                                            },
+                                            shapes = ButtonDefaults
+                                                .shapes(),
+                                        ) {
+                                            Text("取消下载")
+                                        }
+                                    }
+                                    DownloadState.Verifying -> {
+                                        OutlinedButton(
+                                            onClick = {},
+                                            enabled = false,
+                                            shapes = ButtonDefaults
+                                                .shapes(),
+                                        ) {
+                                            Text("校验中，不能取消")
+                                        }
+                                    }
+                                    is DownloadState.ReadyToInstall -> {
+                                        Button(
+                                            onClick = {
+                                                state.install(app)
+                                            },
+                                            shapes = ButtonDefaults
+                                                .shapes(),
+                                        ) {
+                                            Text("安装")
+                                        }
+                                        OutlinedButton(
+                                            onClick = {
+                                                state.dismissDownload(app)
+                                            },
+                                            shapes = ButtonDefaults
+                                                .shapes(),
+                                        ) {
+                                            Text("先放着")
+                                        }
+                                    }
+                                    is DownloadState.Failed -> {
+                                        Button(
+                                            onClick = {
+                                                state.download(app)
+                                            },
+                                            shapes = ButtonDefaults
+                                                .shapes(),
+                                        ) {
+                                            Icon(
+                                                Icons.Filled.Refresh,
+                                                contentDescription = null,
+                                            )
+                                            Spacer(Modifier.width(6.dp))
+                                            Text("重试")
+                                        }
+                                        OutlinedButton(
+                                            onClick = {
+                                                state.dismissDownload(app)
+                                            },
+                                            shapes = ButtonDefaults
+                                                .shapes(),
+                                        ) {
+                                            Text("清除")
+                                        }
+                                    }
+                                    DownloadState.Idle -> Unit
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
@@ -762,7 +1143,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                                 }) {
                                     Icon(
                                         Icons.Filled.Delete,
-                                        contentDescription = "删除这条记录",
+                                        contentDescription = "删除 " + record.appName + " 的下载记录",
                                         tint = MaterialTheme.colorScheme
                                             .onSurfaceVariant,
                                     )
@@ -792,6 +1173,13 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
     }
 }
 
+/**
+ * Installed list with size ranking (v0.9.0): biggest first, each
+ * row shows rank, base-APK size and share of the total, plus an
+ * uninstall entry that hands off to the system uninstaller.
+ * Sizes are the installed base APK only — app data is not counted,
+ * and the header says so.
+ */
 @Composable
 private fun InstalledScreen(
     state: StoreState,
@@ -800,23 +1188,18 @@ private fun InstalledScreen(
 ) {
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
+    val context = LocalContext.current
+    var uninstallTarget by remember { mutableStateOf<CatalogApp?>(null) }
     val installed = state.apps.filter { state.installed(it) != null }
         .sortedByDescending { state.installed(it)?.apkBytes ?: 0L }
+    val total = installed.sumOf { state.installed(it)?.apkBytes ?: 0L }
+    val updateCount = installed.count { app ->
+        val info = state.installed(app)
+        info != null && hasUpdate(app, info) &&
+            app.id !in state.ignoredUpdates
+    }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("已装清单", onBack)
-        if (installed.isNotEmpty()) {
-            val total = installed.sumOf {
-                state.installed(it)?.apkBytes ?: 0L
-            }
-            Text(
-                "共 ${installed.size} 个，占 " +
-                    com.tuxunopen.android.data.formatSize(total) +
-                    "（按安装包大小从大到小）",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-            )
-        }
         if (installed.isEmpty()) {
             EmptyState(
                 icon = Icons.Filled.Apps,
@@ -826,25 +1209,202 @@ private fun InstalledScreen(
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+                contentPadding = androidx.compose.foundation.layout
+                    .PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(installed, key = { it.id }) { app ->
-                    AppRow(
-                        modifier = Modifier.animateItem(),
-                        app = app,
-                                favorite = app.id in state.favorites,
-                        installed = state.installed(app),
-                        download = state.downloads[app.id] ?: DownloadState.Idle,
-                        onClick = { onApp(app) },
-                        onDownload = { state.download(app) },
-                        onInstall = { state.install(app) },
-                        onOpen = { state.open(app) },
-                        onCancel = { state.cancelDownload(app) },
+                item(key = "installed-summary") {
+                    GroupCard {
+                        Column(modifier = Modifier.padding(18.dp)) {
+                            Text(
+                                "共 ${installed.size} 个，安装包共占 " +
+                                    com.tuxunopen.android.data
+                                        .formatSize(total),
+                                style = MaterialTheme.typography
+                                    .titleMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                "按安装包大小从大到小排。" +
+                                    "这里只算安装包本身，" +
+                                    "不含 App 的数据和缓存。" +
+                                    if (updateCount > 0) {
+                                        "其中 $updateCount 个有新版。"
+                                    } else {
+                                        "暂时都没有新版。"
+                                    },
+                                style = MaterialTheme.typography
+                                    .bodyMedium,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+                itemsIndexed(
+                    installed,
+                    key = { _, app -> app.id },
+                ) { index, app ->
+                    val info = state.installed(app)
+                    val bytes = info?.apkBytes ?: 0L
+                    val share = if (total > 0) {
+                        bytes.toFloat() / total
+                    } else {
+                        0f
+                    }
+                    val animatedShare by animateFloatAsState(
+                        targetValue = share,
+                        label = "installed-share-" + app.id,
                     )
+                    Card(
+                        onClick = { onApp(app) },
+                        modifier = Modifier.animateItem().fillMaxWidth(),
+                        shape = MaterialTheme.shapes.large,
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme
+                                .surfaceContainerLow,
+                        ),
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Row(
+                                verticalAlignment =
+                                    Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    (index + 1).toString(),
+                                    style = MaterialTheme.typography
+                                        .titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme
+                                        .primary,
+                                    modifier = Modifier.width(28.dp),
+                                )
+                                AppIcon(app, size = 48)
+                                Spacer(Modifier.width(12.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        app.name,
+                                        style = MaterialTheme.typography
+                                            .titleMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                    Text(
+                                        "已装 " +
+                                            (info?.versionName ?: "未知版本") +
+                                            " · 目录 " + app.versionName,
+                                        style = MaterialTheme.typography
+                                            .bodyMedium,
+                                        color = MaterialTheme.colorScheme
+                                            .onSurfaceVariant,
+                                    )
+                                }
+                                Column(
+                                    horizontalAlignment =
+                                        Alignment.End,
+                                ) {
+                                    Text(
+                                        com.tuxunopen.android.data
+                                            .formatSize(bytes),
+                                        style = MaterialTheme.typography
+                                            .titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                    Text(
+                                        "占 " +
+                                            (share * 100).toInt() + "%",
+                                        style = MaterialTheme.typography
+                                            .bodySmall,
+                                        color = MaterialTheme.colorScheme
+                                            .onSurfaceVariant,
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.height(10.dp))
+                            LinearProgressIndicator(
+                                progress = { animatedShare },
+                                modifier = Modifier.fillMaxWidth()
+                                    .height(8.dp)
+                                    .clip(MaterialTheme.shapes.extraSmall),
+                            )
+                            Spacer(Modifier.height(12.dp))
+                            Row(
+                                horizontalArrangement =
+                                    Arrangement.spacedBy(8.dp),
+                                verticalAlignment =
+                                    Alignment.CenterVertically,
+                            ) {
+                                InstallButton(
+                                    app = app,
+                                    installed = info,
+                                    download = state.downloads[app.id]
+                                        ?: DownloadState.Idle,
+                                    onDownload = { state.download(app) },
+                                    onInstall = { state.install(app) },
+                                    onOpen = { state.open(app) },
+                                    onCancel = {
+                                        state.cancelDownload(app)
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                )
+                                OutlinedButton(
+                                    onClick = {
+                                        uninstallTarget = app
+                                        Haptics.tick()
+                                    },
+                                    shapes = ButtonDefaults.shapes(),
+                                ) {
+                                    Icon(
+                                        Icons.Filled.Delete,
+                                        contentDescription = null,
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("卸载")
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
+    }
+    uninstallTarget?.let { app ->
+        AlertDialog(
+            onDismissRequest = { uninstallTarget = null },
+            title = { Text("卸载 " + app.name + "？") },
+            text = {
+                Text(
+                    "会打开系统卸载界面，确认后这个 App " +
+                        "和它的数据都会被删掉。" +
+                        "想装回来随时能在商店里重新下载。",
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        uninstallTarget = null
+                        try {
+                            context.startActivity(
+                                Intent(
+                                    Intent.ACTION_DELETE,
+                                    Uri.parse(
+                                        "package:" + app.packageName,
+                                    ),
+                                ),
+                            )
+                        } catch (_: Exception) {
+                            // No uninstaller activity: nothing honest
+                            // to fall back to here.
+                        }
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text("去卸载") }
+            },
+            dismissButton = {
+                TextButton(onClick = { uninstallTarget = null }) {
+                    Text("取消")
+                }
+            },
+        )
     }
 }
 
@@ -870,7 +1430,13 @@ fun SwitchRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            modifier = Modifier.semantics {
+                contentDescription = title
+            },
+        )
     }
 }
 
@@ -901,6 +1467,11 @@ private fun SettingsScreen(state: StoreState, onBack: () -> Unit) {
                     "下完发一条通知，点它安装",
                     s.notifyDone,
                 ) { state.updateSettings(s.copy(notifyDone = it)) }
+                SwitchRow(
+                    Icons.Filled.SystemUpdate, "更新提醒",
+                    "目录刷新发现已装 App 有新版时发一条通知",
+                    state.updateNotify,
+                ) { state.updateUpdateNotify(it) }
                 SwitchRow(
                     Icons.Filled.SystemUpdate, "下载完成自动安装",
                     "下完校验通过就直接打开系统安装界面，不用再点待安装",
@@ -1038,47 +1609,213 @@ private fun SettingsScreen(state: StoreState, onBack: () -> Unit) {
                         }
                     }
                 }
-                val settingsContext =
-                    androidx.compose.ui.platform.LocalContext.current
-                var cacheNote by remember { mutableStateOf("") }
-                MenuRow(
-                    Icons.Filled.Refresh,
-                    "清理图标缓存",
-                    if (cacheNote.isEmpty()) {
-                        "删掉缓存的 App 图标和截图，下次打开重新加载"
-                    } else {
-                        cacheNote
-                    },
-                ) {
-                    val freed = com.tuxunopen.android.data.StorageCleaner
-                        .cleanIcons(settingsContext)
-                    cacheNote = "已清理 " +
-                        com.tuxunopen.android.data.formatSize(freed)
-                }
-                MenuRow(
-                    Icons.Filled.Info,
-                    "目录信息",
-                    "共 ${state.apps.size} 个 App，目录生成于 " +
-                        com.tuxunopen.android.data.formatDate(
-                            state.catalogState?.catalog?.generatedAt,
-                        ),
-                ) { state.refresh() }
-                MenuRow(
-                    Icons.Filled.Refresh,
-                    "恢复默认设置",
-                    "所有开关回到出厂样子",
-                ) {
-                    state.updateSettings(
-                        com.tuxunopen.android.data.StoreSettings(),
-                    )
-                    state.updateFontScaleLevel(0)
-                    state.updateAutoInstall(false)
-                    state.updateAmoledDark(false)
-                }
             }
+            SectionTitle("数据管理")
+            DataManagementCard(state)
             SettingsBackupCard(state)
             Spacer(Modifier.height(24.dp))
         }
+    }
+}
+
+/**
+ * Settings data-management group (v0.9.0): cache, records,
+ * history, ignored updates, favorites and reset in one place.
+ * Destructive clears ask first; every row acts on real stores.
+ */
+@Composable
+private fun DataManagementCard(state: StoreState) {
+    val context = LocalContext.current
+    var tick by remember { mutableStateOf(0) }
+    var feedback by remember { mutableStateOf("") }
+    var confirm by remember { mutableStateOf<String?>(null) }
+    @Suppress("UNUSED_EXPRESSION")
+    tick
+    val cacheBytes = remember(tick) {
+        com.tuxunopen.android.data.StorageCleaner.cacheBytes(context)
+    }
+    val recordCount = remember(tick) {
+        DownloadRecords.list(context).size
+    }
+    val searchCount = remember(tick) {
+        com.tuxunopen.android.data.SearchHistoryStore.load(context).size
+    }
+    GroupCard {
+        MenuRow(
+            Icons.Filled.CleaningServices,
+            "清理下载缓存",
+            "已下载安装包和图标缓存共 " +
+                com.tuxunopen.android.data.formatSize(cacheBytes) +
+                "，点一下清掉",
+        ) {
+            val freed = com.tuxunopen.android.data.StorageCleaner
+                .clean(context)
+            feedback = "已清理 " +
+                com.tuxunopen.android.data.formatSize(freed) +
+                "。下好的安装包也删了，需要时重新下载。"
+            tick++
+            Haptics.tick()
+        }
+        MenuRow(
+            Icons.Filled.Refresh,
+            "清理图标缓存",
+            "只删缓存的 App 图标和截图，下次打开重新加载",
+        ) {
+            val freed = com.tuxunopen.android.data.StorageCleaner
+                .cleanIcons(context)
+            feedback = "图标缓存已清理 " +
+                com.tuxunopen.android.data.formatSize(freed) + "。"
+            tick++
+            Haptics.tick()
+        }
+        MenuRow(
+            Icons.Filled.History,
+            "清空下载记录",
+            if (recordCount == 0) {
+                "现在没有下载记录"
+            } else {
+                "删掉 $recordCount 条下载记录，不影响已装的 App"
+            },
+        ) {
+            if (recordCount > 0) confirm = "records"
+        }
+        MenuRow(
+            Icons.Filled.SearchOff,
+            "清空搜索与浏览记录",
+            "搜索记录 $searchCount 条、最近看过 " +
+                "${state.recentlyViewed.size} 个，一起删掉",
+        ) {
+            if (searchCount > 0 || state.recentlyViewed.isNotEmpty()) {
+                confirm = "history"
+            }
+        }
+        MenuRow(
+            Icons.Filled.SystemUpdate,
+            "恢复忽略的更新",
+            if (state.ignoredUpdates.isEmpty()) {
+                "没有被忽略的更新"
+            } else {
+                "让 ${state.ignoredUpdates.size} 个被忽略的更新" +
+                    "重新出现在更新页"
+            },
+        ) {
+            if (state.ignoredUpdates.isNotEmpty()) {
+                state.setIgnored(emptySet())
+                feedback = "被忽略的更新已恢复，去更新页看看。"
+                tick++
+                Haptics.tick()
+            }
+        }
+        MenuRow(
+            Icons.Filled.Favorite,
+            "清空收藏与标签",
+            if (state.favorites.isEmpty()) {
+                "现在没有收藏"
+            } else {
+                "删掉 ${state.favorites.size} 个收藏和它们的分组标签"
+            },
+        ) {
+            if (state.favorites.isNotEmpty()) confirm = "favorites"
+        }
+        MenuRow(
+            Icons.Filled.Info,
+            "目录信息",
+            "共 ${state.apps.size} 个 App，目录生成于 " +
+                com.tuxunopen.android.data.formatDate(
+                    state.catalogState?.catalog?.generatedAt,
+                ) + "，点一下刷新",
+        ) { state.refresh() }
+        MenuRow(
+            Icons.Filled.Refresh,
+            "恢复默认设置",
+            "所有开关回到出厂样子，收藏和记录不动",
+        ) { confirm = "reset" }
+        AnimatedVisibility(visible = feedback.isNotEmpty()) {
+            Text(
+                feedback,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(
+                    horizontal = 18.dp,
+                    vertical = 10.dp,
+                ),
+            )
+        }
+    }
+    val confirmKind = confirm
+    if (confirmKind != null) {
+        val (title, body, actionLabel) = when (confirmKind) {
+            "records" -> Triple(
+                "清空下载记录？",
+                "记录删掉就找不回来了，已装的 App 不受影响。",
+                "清空",
+            )
+            "history" -> Triple(
+                "清空搜索与浏览记录？",
+                "搜索记录和最近看过都会删掉。",
+                "清空",
+            )
+            "favorites" -> Triple(
+                "清空收藏与标签？",
+                "收藏和分组标签都会删掉，删之前可以先在" +
+                    "「我的收藏」里导出备份。",
+                "清空",
+            )
+            else -> Triple(
+                "恢复默认设置？",
+                "所有开关回到出厂样子。收藏、记录和" +
+                    "已装的 App 都不动。",
+                "恢复默认",
+            )
+        }
+        AlertDialog(
+            onDismissRequest = { confirm = null },
+            title = { Text(title) },
+            text = { Text(body) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        when (confirmKind) {
+                            "records" -> {
+                                DownloadRecords.clear(context)
+                                feedback = "下载记录已清空。"
+                            }
+                            "history" -> {
+                                com.tuxunopen.android.data
+                                    .SearchHistoryStore.clear(context)
+                                state.clearRecentlyViewed()
+                                feedback = "搜索与浏览记录已清空。"
+                            }
+                            "favorites" -> {
+                                state.clearFavorites()
+                                feedback = "收藏与标签已清空。"
+                            }
+                            else -> {
+                                state.updateSettings(
+                                    com.tuxunopen.android.data
+                                        .StoreSettings(),
+                                )
+                                state.updateFontScaleLevel(0)
+                                state.updateAutoInstall(false)
+                                state.updateAmoledDark(false)
+                                state.updateUpdateNotify(true)
+                                feedback = "设置已恢复默认。"
+                            }
+                        }
+                        confirm = null
+                        tick++
+                        Haptics.doubleClick()
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(actionLabel) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirm = null }) {
+                    Text("取消")
+                }
+            },
+        )
     }
 }
 
@@ -1954,17 +2691,101 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     }
                 }
             }
-            SectionTitle("许可证分布")
+            SectionTitle("许可证排行")
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
-                    val licenseCounts = apps.groupingBy { it.licenseName }
-                        .eachCount().entries.sortedByDescending { it.value }
-                    for ((label, count) in licenseCounts.take(10)) {
-                        StatRow(label, count, apps.size)
+                    val permissive = apps.count {
+                        licenseFamily(it.license) == "宽松"
                     }
-                    val otherLicenses = licenseCounts.drop(10).sumOf { it.value }
+                    val copyleft = apps.count {
+                        licenseFamily(it.license) == "传染性"
+                    }
+                    val weakCopyleft = apps.count {
+                        licenseFamily(it.license) == "弱传染性"
+                    }
+                    Text(
+                        "宽松许可证 $permissive 个（随便用、" +
+                            "保留声明就行）· 传染性 $copyleft 个" +
+                            "（改了再分发也要开源）· " +
+                            "弱传染性 $weakCopyleft 个。",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    val licenseGroups = apps.groupBy { it.licenseName }
+                        .entries.sortedByDescending { it.value.size }
+                    for ((label, group) in licenseGroups.take(12)) {
+                        StatRow(label, group.size, apps.size)
+                        Text(
+                            "代表：" + group.take(3)
+                                .joinToString("、") { it.name },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                            modifier = Modifier.padding(bottom = 6.dp),
+                        )
+                    }
+                    val otherLicenses = licenseGroups.drop(12)
+                        .sumOf { it.value.size }
                     if (otherLicenses > 0) {
                         StatRow("其他许可证", otherLicenses, apps.size)
+                    }
+                }
+            }
+            SectionTitle("作者排行")
+            GroupCard {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    val authorGroups = apps
+                        .filter { it.author.isNotBlank() }
+                        .groupBy { it.author }
+                        .entries
+                        .sortedWith(
+                            compareByDescending<
+                                Map.Entry<String, List<CatalogApp>>
+                                > { it.value.size }
+                                .thenByDescending { entry ->
+                                    entry.value.sumOf {
+                                        it.stars ?: 0L
+                                    }
+                                },
+                        )
+                    Text(
+                        "共 ${authorGroups.size} 位作者/团队。" +
+                            if (authorGroups.isNotEmpty()) {
+                                "收录最多的是 " +
+                                    authorGroups.first().key + "（" +
+                                    authorGroups.first().value.size +
+                                    " 个）。"
+                            } else {
+                                ""
+                            },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    for ((author, group) in authorGroups.take(10)) {
+                        StatRow(author, group.size, apps.size)
+                        val authorStars = group.sumOf { it.stars ?: 0L }
+                        Text(
+                            group.take(3).joinToString("、") { it.name } +
+                                if (authorStars > 0) {
+                                    " · 共 ★ " + com.tuxunopen.android
+                                        .data.formatStars(authorStars)
+                                } else {
+                                    ""
+                                },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                            modifier = Modifier.padding(bottom = 6.dp),
+                        )
+                    }
+                    val otherAuthors = authorGroups.drop(10)
+                        .sumOf { it.value.size }
+                    if (otherAuthors > 0) {
+                        StatRow("其他作者", otherAuthors, apps.size)
                     }
                 }
             }
@@ -2016,6 +2837,22 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             }
             Spacer(Modifier.height(24.dp))
         }
+    }
+}
+
+/** Plain family for an SPDX id: 宽松 / 弱传染性 / 传染性 / 其他. */
+private fun licenseFamily(spdx: String): String {
+    val id = spdx.uppercase()
+    return when {
+        id.startsWith("AGPL") || id.startsWith("GPL") -> "传染性"
+        id.startsWith("LGPL") || id.startsWith("MPL") ||
+            id.startsWith("EPL") || id.startsWith("EUPL") ->
+            "弱传染性"
+        id.startsWith("MIT") || id.startsWith("APACHE") ||
+            id.startsWith("BSD") || id.startsWith("ISC") ||
+            id.startsWith("ZLIB") || id.startsWith("UNLICENSE") ||
+            id.startsWith("CC0") -> "宽松"
+        else -> "其他"
     }
 }
 
@@ -2234,6 +3071,9 @@ private fun HealthGapSection(
             for (app in shown) {
                 Row(
                     modifier = Modifier.fillMaxWidth()
+                        .semantics(mergeDescendants = true) {
+                            contentDescription = app.name + "，看详情"
+                        }
                         .clickable(role = Role.Button) {
                             Haptics.tick()
                             onApp(app)
@@ -2258,7 +3098,7 @@ private fun HealthGapSection(
                     }
                     Icon(
                         Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = "看详情",
+                        contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -2463,6 +3303,7 @@ private fun settingsBackupText(state: StoreState): String {
         .put("fontScaleLevel", state.fontScaleLevel)
         .put("autoInstall", state.autoInstall)
         .put("amoledDark", state.amoledDark)
+        .put("updateNotify", state.updateNotify)
     val favorites = JSONArray()
     state.favorites.sorted().forEach { favorites.put(it) }
     val tags = JSONObject()
@@ -2544,6 +3385,11 @@ private fun applySettingsBackup(
         if (settings.has("amoledDark")) {
             state.updateAmoledDark(
                 settings.optBoolean("amoledDark", false),
+            )
+        }
+        if (settings.has("updateNotify")) {
+            state.updateUpdateNotify(
+                settings.optBoolean("updateNotify", true),
             )
         }
         applied++

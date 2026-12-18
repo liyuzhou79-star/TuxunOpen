@@ -81,6 +81,16 @@ object DownloadRecords {
             .edit().remove(KEY).apply()
     }
 
+    /** Replace the whole history (backup import); newest first, capped. */
+    fun replaceAll(
+        context: Context,
+        records: List<DownloadRecord>,
+    ): List<DownloadRecord> {
+        val next = records.take(50)
+        persist(context, next)
+        return next
+    }
+
     fun add(context: Context, record: DownloadRecord) {
         persist(context, (listOf(record) + list(context)).take(50))
     }
@@ -110,10 +120,13 @@ object DownloadRecords {
             clear(context)
             return
         }
+        // Imported text must not smuggle in the row/field separators.
+        fun clean(v: String) = v.replace(SEP, " ").replace(ROW, " ")
         val raw = rows.joinToString(ROW) {
             listOf(
-                it.appId, it.appName, it.version,
-                it.timeMillis.toString(), if (it.ok) "1" else "0", it.note,
+                clean(it.appId), clean(it.appName), clean(it.version),
+                it.timeMillis.toString(), if (it.ok) "1" else "0",
+                clean(it.note),
             ).joinToString(SEP)
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

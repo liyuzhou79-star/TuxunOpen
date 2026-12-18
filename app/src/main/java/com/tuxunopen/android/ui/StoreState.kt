@@ -20,6 +20,7 @@ import com.tuxunopen.android.data.InstalledApps
 import com.tuxunopen.android.data.InstalledInfo
 import com.tuxunopen.android.data.NetworkCheck
 import com.tuxunopen.android.data.SettingsStore
+import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.StoreSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -103,6 +104,21 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun updateAmoledDark(value: Boolean) {
         amoledDark = value
         UiPrefsStore.saveAmoledDark(context, value)
+        Haptics.tick()
+    }
+
+    /** Update-available notification (v0.9.0, UI-local pref).
+     *  Turning it off also forgets what was already notified, so
+     *  turning it back on reports the current updates once. */
+    var updateNotify by mutableStateOf(UiPrefsStore.updateNotify(context))
+        private set
+
+    fun updateUpdateNotify(value: Boolean) {
+        updateNotify = value
+        UiPrefsStore.saveUpdateNotify(context, value)
+        if (!value) {
+            UiPrefsStore.saveNotifiedUpdates(context, emptySet())
+        }
         Haptics.tick()
     }
 
@@ -195,6 +211,27 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         Haptics.tick()
     }
 
+    /** Data-management reset: favorites and their tags together. */
+    fun clearFavorites() {
+        favorites = emptySet()
+        FavoritesStore.save(context, favorites)
+        favoriteTags = emptyMap()
+        FavoriteTagsStore.save(context, favoriteTags)
+        Haptics.tick()
+    }
+
+    /** Queue page: drop a finished (failed / ready) entry back to
+     *  idle. A ready package file stays in the offline cache. */
+    fun dismissDownload(app: CatalogApp) {
+        val current = downloads[app.id]
+        if (current is DownloadState.Failed ||
+            current is DownloadState.ReadyToInstall
+        ) {
+            downloads[app.id] = DownloadState.Idle
+            Haptics.tick()
+        }
+    }
+
     /**
      * Merge imported favorite ids into the current set (never replaces,
      * so importing can't wipe existing favorites). Returns how many
@@ -245,6 +282,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     ?.map { it.id }?.toSet() ?: emptySet()
                 val fresh = CatalogRepository.fetchRemote(context)
                 recordCatalog(fresh.catalog.apps)
+                notifyNewUpdates(fresh.catalog.apps)
                 val added = fresh.catalog.apps.count { it.id !in oldIds }
                 withContext(Dispatchers.Main) {
                     catalogState = fresh
@@ -271,6 +309,35 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             } finally {
                 withContext(Dispatchers.Main) { refreshing = false }
             }
+        }
+    }
+
+    /**
+     * After a successful refresh (IO thread): if the update-notify
+     * switch is on and installed apps gained versions we have not
+     * notified about yet, post one notification naming them.
+     * Ignored updates never notify. The notified set is rewritten
+     * to the current update set, so an update that disappears and
+     * comes back notifies again, and repeats stay quiet.
+     */
+    private fun notifyNewUpdates(apps: List<CatalogApp>) {
+        if (!updateNotify) return
+        val updates = apps.filter { app ->
+            if (app.id in ignoredUpdates) {
+                false
+            } else {
+                val info = InstalledApps.info(context, app.packageName)
+                info != null && hasUpdate(app, info)
+            }
+        }
+        val keys = updates.map { it.id + "@" + it.version }.toSet()
+        val already = UiPrefsStore.notifiedUpdates(context)
+        UiPrefsStore.saveNotifiedUpdates(context, keys)
+        val fresh = updates.filter {
+            (it.id + "@" + it.version) !in already
+        }
+        if (fresh.isNotEmpty()) {
+            UpdateNotifier.notifyUpdates(context, fresh)
         }
     }
 

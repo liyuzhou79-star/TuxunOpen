@@ -897,6 +897,19 @@ fun CategoryScreen(
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    item(key = "category-header-" + category) {
+                        CategoryHeaderStats(state, category, group)
+                    }
+                    val featured = categoryFeatured(group)
+                    if (featured.isNotEmpty()) {
+                        item(key = "category-featured-" + category) {
+                            CategoryFeaturedRow(
+                                state = state,
+                                apps = featured,
+                                onApp = onApp,
+                            )
+                        }
+                    }
                     items(group, key = { it.id }) { app ->
                         AppRow(
                             modifier = Modifier.animateItem(),
@@ -910,6 +923,175 @@ fun CategoryScreen(
                             onInstall = { state.install(app) },
                             onOpen = { state.open(app) },
                             onCancel = { state.cancelDownload(app) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Featured picks for one category: curated first, then stars. */
+fun categoryFeatured(apps: List<CatalogApp>): List<CatalogApp> =
+    apps.sortedWith(
+        compareByDescending<CatalogApp> { it.origin == "curated" }
+            .thenByDescending { it.stars ?: -1L }
+            .thenByDescending { it.publishedAt ?: "" },
+    ).take(8)
+
+/** Category header stats (v0.9.0): counts, installed/update state
+ *  on this device, average size, freshest app — all real numbers. */
+@Composable
+private fun CategoryHeaderStats(
+    state: StoreState,
+    category: String,
+    group: List<CatalogApp>,
+) {
+    @Suppress("UNUSED_EXPRESSION")
+    state.installedTick
+    val curated = group.count { it.origin == "curated" }
+    val installedCount = group.count { state.installed(it) != null }
+    val updateCount = group.count { app ->
+        val info = state.installed(app)
+        info != null && hasUpdate(app, info) &&
+            app.id !in state.ignoredUpdates
+    }
+    val sized = group.filter { it.apkSize > 0 }
+    val freshest = group.maxByOrNull { it.publishedAt ?: "" }
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+        ),
+    ) {
+        Column(modifier = Modifier.padding(18.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    categoryIcon(category),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(28.dp),
+                )
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    category + " · " + group.size + " 个 App",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = buildString {
+                    append("精选 " + curated + " 个")
+                    append(" · 你已装 " + installedCount + " 个")
+                    if (updateCount > 0) {
+                        append(" · " + updateCount + " 个有新版")
+                    }
+                    if (sized.isNotEmpty()) {
+                        append(
+                            " · 平均安装包 " + formatSize(
+                                sized.sumOf { it.apkSize } / sized.size,
+                            ),
+                        )
+                    }
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            if (freshest != null && !freshest.publishedAt.isNullOrBlank()) {
+                Text(
+                    "最近更新：" + freshest.name + "（" +
+                        com.tuxunopen.android.data
+                            .formatAge(freshest.publishedAt) + "）",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            }
+        }
+    }
+}
+
+/** Horizontal featured cards inside a category (v0.9.0). */
+@Composable
+private fun CategoryFeaturedRow(
+    state: StoreState,
+    apps: List<CatalogApp>,
+    onApp: (CatalogApp) -> Unit,
+) {
+    Column {
+        SectionTitle("本分类精选")
+        LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(horizontal = 2.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            items(apps, key = { "cat-card-" + it.id }) { app ->
+                Card(
+                    onClick = { onApp(app) },
+                    shape = MaterialTheme.shapes.extraLarge,
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme
+                            .surfaceContainerLow,
+                    ),
+                    modifier = Modifier.width(240.dp),
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            AppIcon(app, size = 56)
+                            Spacer(Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    app.name,
+                                    style = MaterialTheme.typography
+                                        .titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    app.author,
+                                    style = MaterialTheme.typography
+                                        .bodySmall,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            app.intro,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            app.versionName + " · " +
+                                formatSize(app.apkSize) +
+                                (app.stars?.let {
+                                    " · ★ " + formatStars(it)
+                                } ?: ""),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        InstallButton(
+                            app = app,
+                            installed = state.installed(app),
+                            download = state.downloads[app.id]
+                                ?: DownloadState.Idle,
+                            onDownload = { state.download(app) },
+                            onInstall = { state.install(app) },
+                            onOpen = { state.open(app) },
+                            onCancel = { state.cancelDownload(app) },
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
                 }
@@ -975,7 +1157,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                             ) {
                                 Icon(
                                     Icons.Filled.Close,
-                                    contentDescription = "删掉这条记录",
+                                    contentDescription = "删掉搜索记录 " + h,
                                     modifier = Modifier.size(14.dp),
                                 )
                             }

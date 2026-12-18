@@ -21,7 +21,12 @@ Top-level catalog meta carries counts by origin/downloadPolicy/category
 next to generatedAt/appCount, plus an `authors` summary (name, app count,
 total stars) aggregated over the catalog. Card intros are cleaned plain
 text: markdown, links and emoji spam stripped, length capped, with the
-description's first sentence as fallback.
+description's first sentence as fallback. Release notes keep their
+markdown structure but lose badges/images and are length-capped. Every
+entry carries a `quality` score (0-100, see quality_score) rating how
+complete its catalog record is. Entries sharing a packageName are
+deduped to one (curated, then developer-signed in-store, wins); dropped
+duplicates are reported as warnings, never silently listed twice.
 
 Icons and screenshots come only from official sources (the project's own
 fastlane/metadata image trees in en-US/zh-CN/zh-Hans, its .github
@@ -291,6 +296,96 @@ def author_summary(results):
         tally.values(),
         key=lambda r: (-r["count"], -r["totalStars"],
                        r["name"].casefold()))
+
+
+def quality_score(entry):
+    """Catalog-record completeness, 0-100. Weights: icon 20,
+    screenshots 20 (5 each, up to 4), permissions 15 (non-empty list;
+    an empty list is what the detail page shows as "not known yet"),
+    history 15 (up to 10 for 5 versions, up to 5 for entries carrying
+    notes or a date), APK digest 15, intro 15 (by length). External-
+    only listings have no in-store APK by design, so their digest
+    component counts as satisfied instead of punishing the policy.
+    Pure function of the entry; missing/garbage fields score 0 for
+    their component, never raise."""
+    score = 0.0
+    if isinstance(entry.get("iconUrl"), str) and entry["iconUrl"].strip():
+        score += 20
+    raw_shots = entry.get("screenshots")
+    shots = [s for s in raw_shots
+             if isinstance(s, str) and s.strip()] \
+        if isinstance(raw_shots, (list, tuple)) else []
+    score += 5 * min(len(shots), 4)
+    if normalize_permissions(entry.get("permissions")):
+        score += 15
+    history = [h for h in entry.get("history") or []
+               if isinstance(h, dict)]
+    if history:
+        score += 10 * min(len(history), HISTORY_LIMIT) / HISTORY_LIMIT
+        documented = sum(1 for h in history
+                         if (h.get("notes") or "").strip()
+                         or h.get("publishedAt"))
+        score += 5 * documented / len(history)
+    apk = entry.get("apk") or {}
+    if entry.get("downloadPolicy") == "external" \
+            or (isinstance(apk.get("digest"), str)
+                and apk["digest"].strip()):
+        score += 15
+    intro = entry.get("intro")
+    intro_len = len(intro.strip()) if isinstance(intro, str) else 0
+    if intro_len >= 40:
+        score += 15
+    elif intro_len >= 20:
+        score += 12
+    elif intro_len >= 10:
+        score += 8
+    elif intro_len >= 4:
+        score += 4
+    return int(round(min(100.0, max(0.0, score))))
+
+
+def _dedupe_rank(entry):
+    """Which copy of a duplicated packageName survives: curated beats
+    auto-discovered, in-store beats external-only, developer-signed
+    sources (GitHub/Tor official) beat F-Droid builds; then the more
+    complete record, then more stars. Higher is kept."""
+    source_type = (entry.get("source") or {}).get("type")
+    stars = entry.get("stars")
+    return (
+        1 if entry.get("origin") == "curated" else 0,
+        0 if entry.get("downloadPolicy") == "external" else 1,
+        1 if source_type in ("github", "tor") else 0,
+        quality_score(entry),
+        stars if isinstance(stars, int)
+        and not isinstance(stars, bool) else 0,
+    )
+
+
+def dedupe_results(results):
+    """One entry per packageName. Returns (kept, dropped) where
+    dropped is [(entry, kept_entry)] for reporting. The winner keeps
+    the first occurrence's slot so catalog order stays stable.
+    Entries without a packageName are never deduped — sameness cannot
+    be proven for them. Package names compare exactly (Android names
+    are case-sensitive), whitespace aside."""
+    kept, dropped, slot = [], [], {}
+    for entry in results:
+        pkg = entry.get("packageName")
+        pkg = pkg.strip() if isinstance(pkg, str) else ""
+        if not pkg:
+            kept.append(entry)
+            continue
+        if pkg not in slot:
+            slot[pkg] = len(kept)
+            kept.append(entry)
+            continue
+        incumbent = kept[slot[pkg]]
+        if _dedupe_rank(entry) > _dedupe_rank(incumbent):
+            kept[slot[pkg]] = entry
+            dropped.append((incumbent, entry))
+        else:
+            dropped.append((entry, incumbent))
+    return kept, dropped
 
 
 INTRO_LIMIT = 80
@@ -665,13 +760,52 @@ def pick_apk_asset(assets, include, exclude):
 
 HISTORY_LIMIT = 5
 HISTORY_NOTES_LIMIT = 600
+RELEASE_NOTES_LIMIT = 3000
+
+
+def clean_release_notes(raw, limit=RELEASE_NOTES_LIMIT):
+    """Release notes fit for the catalog: markdown structure (headings,
+    lists, link text) kept, but badges and images stripped — linked
+    badges [![alt](img)](url), plain/reference images, <img>/<picture>
+    HTML, empty links left behind, and badge-service URLs — blank-line
+    runs collapsed, and the result capped at `limit` chars (ellipsis
+    included, preferring a line/space break). Non-strings become ""."""
+    if not isinstance(raw, str):
+        return ""
+    text = raw.replace("\r\n", "\n").replace("\r", "\n")
+    text = re.sub(r"<!--.*?-->", " ", text, flags=re.S)  # HTML comments
+    text = re.sub(r"<picture\b.*?</picture>", " ", text,
+                  flags=re.S | re.I)
+    text = re.sub(r"\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)", " ", text)
+    text = re.sub(r"\[!\[[^\]]*\]\[[^\]]*\]\]\[[^\]]*\]", " ", text)
+    text = re.sub(r"!\[[^\]]*\]\([^)]*\)", " ", text)   # md images
+    text = re.sub(r"!\[[^\]]*\]\[[^\]]*\]", " ", text)  # ref images
+    text = re.sub(r"<img\b[^>]*>", " ", text, flags=re.I)
+    text = re.sub(r"<a\b[^>]*>\s*</a>", " ", text, flags=re.I)
+    text = re.sub(r"\[\s*\]\([^)]*\)", " ", text)       # empty links
+    # Bare badge-service URLs that survived as plain text.
+    text = re.sub(r"https?://\S*(?:shields\.io|badge|"
+                  r"codecov\.io|travis-ci\.|circleci\.com)\S*",
+                  " ", text, flags=re.I)
+    # Spaces left where a badge/image sat mid-sentence.
+    text = re.sub(r"(?<=\S)[ \t]{2,}(?=\S)", " ", text)
+    lines = [line.rstrip() for line in text.split("\n")]
+    text = "\n".join(lines)
+    text = re.sub(r"\n{3,}", "\n\n", text).strip()
+    text = re.sub(r"^(?:-{3,}|\*{3,}|_{3,})\s*\n+", "", text)
+    text = re.sub(r"\n+(?:-{3,}|\*{3,}|_{3,})\s*$", "", text).strip()
+    if limit and len(text) > limit:
+        cut = text[:limit - 1].rstrip()
+        brk = max(cut.rfind(sep) for sep in ("\n", " "))
+        if brk >= limit * 0.6:
+            cut = cut[:brk].rstrip()
+        text = cut + "…"
+    return text
 
 
 def trim_notes(body):
-    notes = (body or "").strip()
-    if len(notes) > HISTORY_NOTES_LIMIT:
-        notes = notes[:HISTORY_NOTES_LIMIT].rstrip() + "…"
-    return notes
+    """History-entry notes: same badge/image cleanup, tighter cap."""
+    return clean_release_notes(body, HISTORY_NOTES_LIMIT)
 
 
 def stable_releases(releases, suffix=None):
@@ -759,7 +893,7 @@ def crawl_github(app, etags, token, previous_entry=None):
     return {
         "version": release_version(data, suffix),
         "versionName": data.get("name") or data.get("tag_name", ""),
-        "releaseNotes": (data.get("body") or "")[:4000],
+        "releaseNotes": clean_release_notes(data.get("body")),
         "publishedAt": data.get("published_at"),
         "apk": apk_dict(asset),
         "sourceUrl": data.get("html_url"),
@@ -1053,10 +1187,32 @@ def main():
         results.append(entry)
         time.sleep(0.3)  # be polite to the APIs
 
+    # Final pass over every entry, kept-previous ones included, so
+    # legacy catalog rows get the same treatment as fresh crawls:
+    # release notes cleaned/capped, duplicate packageNames deduped
+    # (curated / developer-signed copy kept, drops reported), then
+    # permissions backfilled and the quality score stored last, once
+    # every field it rates is final.
+    for entry in results:
+        entry["releaseNotes"] = clean_release_notes(
+            entry.get("releaseNotes"))
+        for item in entry.get("history") or []:
+            if isinstance(item, dict):
+                item["notes"] = trim_notes(item.get("notes"))
+    results, dropped = dedupe_results(results)
+    for entry, kept_entry in dropped:
+        failures.append(
+            f"duplicate package {entry.get('packageName')}: dropped "
+            f"{entry.get('id')} ({entry.get('origin')}/"
+            f"{(entry.get('source') or {}).get('type')}), kept "
+            f"{kept_entry.get('id')} ({kept_entry.get('origin')}/"
+            f"{(kept_entry.get('source') or {}).get('type')})")
     # Icon/screenshot/history backfill happens per app above; permissions
     # backfill here, once every entry's final version is known.
     backfill_permissions(
         results, {a["id"]: a for a in apps}, previous, etags, token)
+    for entry in results:
+        entry["quality"] = quality_score(entry)
 
     catalog = {
         "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

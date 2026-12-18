@@ -536,6 +536,7 @@ fun RemoteImage(
     url: String,
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
+    contentDescription: String? = null,
 ) {
     var bitmap by remember(url) { mutableStateOf<ImageBitmap?>(null) }
     val imgContext = androidx.compose.ui.platform.LocalContext.current
@@ -546,7 +547,7 @@ fun RemoteImage(
     if (bmp != null) {
         Image(
             bitmap = bmp,
-            contentDescription = null,
+            contentDescription = contentDescription,
             modifier = modifier,
             contentScale = contentScale,
         )

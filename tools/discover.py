@@ -42,10 +42,20 @@ the F-Droid index-v2 package manifest); empty when not reliably
 extractable, never guessed.
 
 Search coverage rotates per run: each run takes a window of the query
-pool below (offset by run number / epoch hour) and alternates the sort
-between stars and recently-updated, so hourly runs sweep different
-corners instead of re-checking the same top-starred repos. All license/
-quality gates and per-run caps are unchanged by the rotation.
+pool below (offset by run number / epoch hour), alternates the sort
+between stars and recently-updated, and cycles search pages 1-3, so
+hourly runs sweep different corners instead of re-checking the same
+top-starred repos. F-Droid checks likewise spend most of their cap on
+the most recently updated packages and rotate the rest through the
+remaining recently-updated pool. All license/quality gates, per-run
+caps and the continuous-mode deadline are unchanged by the rotation.
+
+Duplicate packageNames across sources are deduped to one listing —
+curated beats auto-discovered, developer-signed (GitHub in-store)
+beats F-Droid/external copies — whether the duplicate was already in
+discovered.json or two repos pass in the same run. Every dropped copy
+is reported in candidates.json with the reason; a package merely
+already listed (the normal F-Droid skip) is not a candidate.
 """
 
 import base64
@@ -118,6 +128,41 @@ QUERIES = [
     "android app language:Java",
     "topic:android-ui android",
     "android topic:open-source-app",
+    # Category/topic sweeps: smaller corners the generic queries'
+    # first pages never reach. Interleaved by theme so every rotating
+    # window mixes media, tools, privacy and everyday apps.
+    "android topic:music-player",
+    "android topic:file-manager",
+    "android topic:password-manager",
+    "android topic:note-taking",
+    "android topic:video-player",
+    "android topic:launcher",
+    "android topic:browser",
+    "android topic:gallery",
+    "android topic:podcast",
+    "android topic:rss-reader",
+    "android topic:ebook",
+    "android topic:weather",
+    "android topic:keyboard",
+    "android topic:camera",
+    "android topic:backup",
+    "android topic:self-hosted",
+    "android topic:material-you",
+    "android topic:offline-first",
+    "android topic:android-tv",
+    "android topic:wear-os",
+    "android app language:Rust",
+    "android app language:Dart",
+    "topic:compose-multiplatform android",
+    "android topic:authenticator",
+    "android topic:downloader",
+    "android topic:pdf",
+    "android topic:calendar",
+    "android topic:email-client",
+    "android topic:maps",
+    "android topic:firewall",
+    "android topic:sync",
+    "android topic:todo",
 ]
 QUERIES_PER_RUN = 6
 
@@ -147,6 +192,14 @@ def search_sort(seed):
     re-finds known giants, the updated sort surfaces active smaller
     apps the stars window never reaches."""
     return "stars" if seed % 2 == 0 else "updated"
+
+
+def search_page(seed):
+    """Cycle search pages 1-3 (one page per sort pair): page 1 is
+    mostly already-known repos, pages 2-3 are where the same query
+    still hides unlisted apps. Gates in the query itself
+    (stars/pushed/archived/fork) bound every page alike."""
+    return 1 + (seed // 2) % 3
 
 
 def api(url):
@@ -191,6 +244,84 @@ def discovery_bucket(reasons, package):
     if package and all("license" in r for r in reasons):
         return "external"
     return "candidate"
+
+
+def _listing_rank(entry):
+    """Which copy of a duplicated packageName stays listed: in-store
+    beats external-only, developer-signed GitHub beats F-Droid, then
+    more stars. Curated entries outrank every discovered copy and are
+    handled by the caller (they never live in discovered.json)."""
+    source_type = (entry.get("source") or {}).get("type")
+    stars = entry.get("stars")
+    return (
+        0 if entry.get("downloadPolicy") == "external" else 1,
+        1 if source_type == "github" else 0,
+        stars if isinstance(stars, int)
+        and not isinstance(stars, bool) else 0,
+    )
+
+
+def _entry_label(entry):
+    source = entry.get("source") or {}
+    return source.get("repo") or (
+        f"fdroid:{source.get('package')}" if source.get("package")
+        else entry.get("id") or "?")
+
+
+def duplicate_record(entry, kept_label, now):
+    """Candidates-file record for a dropped duplicate copy."""
+    return {
+        "repo": _entry_label(entry),
+        "name": entry.get("name"),
+        "author": entry.get("author"),
+        "description": entry.get("description", ""),
+        "license": entry.get("license"),
+        "stars": entry.get("stars") or 0,
+        "packageName": entry.get("packageName"),
+        "checkedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "reasons": [
+            f"duplicate package {entry.get('packageName')}: "
+            f"kept {kept_label}"],
+    }
+
+
+def dedupe_discovered(curated, discovered, now):
+    """Drop discovered entries whose packageName duplicates a curated
+    app or another discovered entry, keeping the curated /
+    developer-signed copy (see _listing_rank; ties keep the earlier
+    entry). Returns (kept, candidate_records) — every drop is
+    reported, nothing vanishes silently. Entries without a
+    packageName are kept: sameness cannot be proven for them."""
+    curated_by_pkg = {}
+    for entry in curated:
+        pkg = entry.get("packageName")
+        if isinstance(pkg, str) and pkg.strip():
+            curated_by_pkg.setdefault(pkg.strip(), entry)
+    kept, records, slot = [], [], {}
+    for entry in discovered:
+        pkg = entry.get("packageName")
+        pkg = pkg.strip() if isinstance(pkg, str) else ""
+        if not pkg:
+            kept.append(entry)
+            continue
+        if pkg in curated_by_pkg:
+            records.append(duplicate_record(
+                entry,
+                f"curated {_entry_label(curated_by_pkg[pkg])}", now))
+            continue
+        if pkg not in slot:
+            slot[pkg] = len(kept)
+            kept.append(entry)
+            continue
+        incumbent = kept[slot[pkg]]
+        if _listing_rank(entry) > _listing_rank(incumbent):
+            kept[slot[pkg]] = entry
+            records.append(duplicate_record(
+                incumbent, _entry_label(entry), now))
+        else:
+            records.append(duplicate_record(
+                entry, _entry_label(incumbent), now))
+    return kept, records
 
 
 INTRO_LIMIT = 80
@@ -700,7 +831,28 @@ def fdroid_localized(mapping):
     return None
 
 
-def discover_fdroid(known_packages, now, existing=None):
+def fdroid_check_order(rows, known_packages, seed, cap=MAX_CHECK_PER_RUN):
+    """Which unknown F-Droid packages this run checks, most recently
+    updated first. Two thirds of the cap always goes to the newest
+    unknown packages; the remaining third rotates by seed through the
+    rest of the recently-updated pool, so hourly runs eventually
+    reach passable apps that the newest-first window alone would
+    starve behind re-checked held candidates. Cap and gates are the
+    caller's, unchanged. `rows` is [(updated_ms, pkg, info)]."""
+    unknown = [row for row in sorted(
+        rows, key=lambda r: (-(r[0] or 0), r[1]))
+        if row[1] not in known_packages]
+    if len(unknown) <= cap:
+        return unknown
+    head_size = cap * 2 // 3
+    head, pool = unknown[:head_size], unknown[head_size:]
+    window = cap - head_size
+    start = (seed * window) % len(pool)
+    rotated = [pool[(start + i) % len(pool)] for i in range(window)]
+    return head + rotated
+
+
+def discover_fdroid(known_packages, now, existing=None, seed=None):
     """New/updated F-Droid apps passing the same license+quality gates.
 
     Uses the official F-Droid index-v2. Dedup by package name; when an app
@@ -746,13 +898,13 @@ def discover_fdroid(known_packages, now, existing=None):
         meta = info.get("metadata", {})
         updated = meta.get("lastUpdated") or 0
         rows.append((updated, pkg, info))
-    rows.sort(reverse=True)
+    # Recently-updated first, with a seed-rotated tail window (see
+    # fdroid_check_order); known packages never consume the cap.
+    if seed is None:
+        seed = run_seed(now)
     checked = 0
-    for updated_ms, pkg, info in rows:
-        if checked >= MAX_CHECK_PER_RUN:
-            break
-        if pkg in known_packages:
-            continue
+    for updated_ms, pkg, info in fdroid_check_order(
+            rows, known_packages, seed):
         meta = info.get("metadata", {})
         license_id = meta.get("license")
         name = fdroid_localized(meta.get("name")) or pkg
@@ -929,6 +1081,15 @@ def main():
     for record in dropped_external:
         print(f"DROPPED external {record['repo']}: "
               f"{record['reasons'][0]}")
+    # One listing per packageName across sources: duplicates already
+    # sitting in discovered.json (vs curated, or GitHub vs F-Droid
+    # copies) drop here, keeping curated/developer-signed, and are
+    # reported in candidates.json below.
+    discovered, duplicate_records = dedupe_discovered(
+        curated, discovered, now)
+    for record in duplicate_records:
+        print(f"DROPPED duplicate {record['repo']}: "
+              f"{record['reasons'][0]}")
     known_repos = {r["repo"].lower() for r in dropped_external}
     known_packages = set()
     for a in curated + discovered:
@@ -941,14 +1102,16 @@ def main():
 
     seed = run_seed(now)
     sort = search_sort(seed)
+    page = search_page(seed)
     queries = select_queries(seed)
-    print(f"discovery: seed {seed}, sort={sort}, queries={queries}")
+    print(f"discovery: seed {seed}, sort={sort}, page={page}, "
+          f"queries={queries}")
     found = {}
     for q in queries:
         query = f"{q} stars:>={MIN_STARS} pushed:>{pushed_after} archived:false fork:false"
         url = ("https://api.github.com/search/repositories?q="
                + urllib.parse.quote(query)
-               + f"&sort={sort}&order=desc&per_page=50")
+               + f"&sort={sort}&order=desc&per_page=50&page={page}")
         try:
             data = api(url)
         except Exception as e:
@@ -959,7 +1122,8 @@ def main():
         time.sleep(1)  # search API is rate-sensitive; be polite
 
     print(f"discovery: {len(found)} repos from search")
-    candidates, passed, external = list(dropped_external), [], []
+    candidates = list(dropped_external) + duplicate_records
+    passed, external = [], []
     checked = 0
     for repo in sorted(found.values(), key=lambda r: -r.get("stargazers_count", 0)):
         full = repo["full_name"]
@@ -1045,8 +1209,35 @@ def main():
             record["reasons"] = reasons
             candidates.append(record)
 
+    # Two repos can pass in one run with the same packageName (the
+    # per-repo gate only checks the pre-run catalog). First claim
+    # wins — passed/external are star-ordered, in-store before
+    # external — later copies are reported as duplicates and do not
+    # consume the per-run cap.
+    package_labels = {
+        a["packageName"]: _entry_label(a)
+        for a in curated + discovered if a.get("packageName")}
+
+    def claim_or_report(record):
+        pkg = record.get("packageName")
+        if pkg and pkg in known_packages:
+            record["reasons"] = [
+                f"duplicate package {pkg}: kept "
+                f"{package_labels.get(pkg, 'already listed')}"]
+            candidates.append(record)
+            return False
+        return True
+
     added = []
-    for repo, record, asset in passed[:MAX_ADD_PER_RUN]:
+    for repo, record, asset in passed:
+        if len(added) >= MAX_ADD_PER_RUN:
+            if claim_or_report(record):
+                record["reasons"] = [
+                    f"passed gates; held by per-run cap {MAX_ADD_PER_RUN}"]
+                candidates.append(record)
+            continue
+        if not claim_or_report(record):
+            continue
         slug = re.sub(r"[^a-z0-9]+", "-", repo["name"].lower()).strip("-")
         entry = {
             "id": f"auto-{slug}",
@@ -1071,12 +1262,19 @@ def main():
         added.append(entry)
         known_repos.add(repo["full_name"].lower())
         known_packages.add(record["packageName"])
-    for repo, record, asset in passed[MAX_ADD_PER_RUN:]:
-        record["reasons"] = [f"passed gates; held by per-run cap {MAX_ADD_PER_RUN}"]
-        candidates.append(record)
+        package_labels[record["packageName"]] = repo["full_name"]
 
     added_external = []
-    for repo, record in external[:MAX_EXTERNAL_PER_RUN]:
+    for repo, record in external:
+        if len(added_external) >= MAX_EXTERNAL_PER_RUN:
+            if claim_or_report(record):
+                record["reasons"] = [
+                    "license blocks in-store download; "
+                    "held by external per-run cap"]
+                candidates.append(record)
+            continue
+        if not claim_or_report(record):
+            continue
         slug = re.sub(r"[^a-z0-9]+", "-", repo["name"].lower()).strip("-")
         entry = {
             "id": f"ext-{slug}", "name": repo["name"],
@@ -1102,13 +1300,11 @@ def main():
         added_external.append(entry)
         known_repos.add(repo["full_name"].lower())
         known_packages.add(record["packageName"])
-    for repo, record in external[MAX_EXTERNAL_PER_RUN:]:
-        record["reasons"] = ["license blocks in-store download; "
-                             "held by external per-run cap"]
-        candidates.append(record)
+        package_labels[record["packageName"]] = repo["full_name"]
 
     # F-Droid discovery, same gates, dedup across sources.
-    fd_passed, fd_held = discover_fdroid(known_packages, now, existing=discovered)
+    fd_passed, fd_held = discover_fdroid(
+        known_packages, now, existing=discovered, seed=seed)
     candidates.extend(fd_held)
     room = max(0, MAX_ADD_PER_RUN - len(added))
     for entry in fd_passed[:room]:
