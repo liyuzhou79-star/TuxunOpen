@@ -482,6 +482,15 @@ private fun SettingsScreen(state: StoreState, onBack: () -> Unit) {
                         }
                     }
                 }
+                MenuRow(
+                    Icons.Filled.Refresh,
+                    "恢复默认设置",
+                    "所有开关回到出厂样子",
+                ) {
+                    state.updateSettings(
+                        com.tuxunopen.android.data.StoreSettings(),
+                    )
+                }
             }
             Spacer(Modifier.height(24.dp))
         }
