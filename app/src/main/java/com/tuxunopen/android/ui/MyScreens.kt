@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.BarChart
@@ -368,6 +369,12 @@ private fun SettingsScreen(state: StoreState, onBack: () -> Unit) {
                     "点按和切换时轻轻震一下",
                     s.haptics,
                 ) { state.updateSettings(s.copy(haptics = it)) }
+                SwitchRow(
+                    Icons.Filled.FormatSize,
+                    "大字体",
+                    "字放大一号，看得更清楚",
+                    state.settings.largeFont,
+                ) { state.updateSettings(state.settings.copy(largeFont = it)) }
             }
             Spacer(Modifier.height(24.dp))
         }

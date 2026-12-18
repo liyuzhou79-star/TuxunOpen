@@ -185,6 +185,40 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     item(key = "freshness") { CatalogFreshness(state) }
+                    val recent = sortApps(apps, SortMode.UPDATED).take(5)
+                    if (recent.isNotEmpty()) {
+                        item(key = "title-recent") { SectionTitle("最近更新") }
+                        items(recent, key = { "recent-" + it.id }) { app ->
+                            AppRow(
+                                app = app,
+                                installed = state.installed(app),
+                                download = state.downloads[app.id]
+                                    ?: DownloadState.Idle,
+                                onClick = { onApp(app) },
+                                onDownload = { state.download(app) },
+                                onInstall = { state.install(app) },
+                                onOpen = { state.open(app) },
+                            )
+                        }
+                    }
+                    val popular = sortApps(
+                        apps.filter { it.stars != null }, SortMode.STARS,
+                    ).take(5)
+                    if (popular.isNotEmpty()) {
+                        item(key = "title-popular") { SectionTitle("大家都在用") }
+                        items(popular, key = { "pop-" + it.id }) { app ->
+                            AppRow(
+                                app = app,
+                                installed = state.installed(app),
+                                download = state.downloads[app.id]
+                                    ?: DownloadState.Idle,
+                                onClick = { onApp(app) },
+                                onDownload = { state.download(app) },
+                                onInstall = { state.install(app) },
+                                onOpen = { state.open(app) },
+                            )
+                        }
+                    }
                     for (category in CATEGORIES) {
                         val group = apps.filter { it.category == category }
                         if (group.isEmpty()) continue

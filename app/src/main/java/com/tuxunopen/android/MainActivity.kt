@@ -121,7 +121,7 @@ private fun StoreRoot() {
         info != null && hasUpdate(app, info)
     }
 
-    TuxunOpenTheme(dynamicColor = state.settings.dynamicColor) {
+    TuxunOpenTheme(dynamicColor = state.settings.dynamicColor, largeFont = state.settings.largeFont) {
         Scaffold(
             bottomBar = {
                 if (detailApp == null && !searching) {

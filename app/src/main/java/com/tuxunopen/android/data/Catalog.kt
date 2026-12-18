@@ -170,7 +170,7 @@ object CatalogRepository {
         val conn = (URL(CATALOG_URL).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15_000
             readTimeout = 30_000
-            setRequestProperty("User-Agent", "TuxunOpen/0.1.4 (Android)")
+            setRequestProperty("User-Agent", "TuxunOpen/0.1.5 (Android)")
             setRequestProperty("Accept", "application/json")
         }
         try {
@@ -198,6 +198,7 @@ data class StoreSettings(
     val saveLog: Boolean = true,
     val haptics: Boolean = true,
     val dynamicColor: Boolean = true,
+    val largeFont: Boolean = false,
 )
 
 object SettingsStore {
@@ -212,6 +213,7 @@ object SettingsStore {
             saveLog = p.getBoolean("saveLog", true),
             haptics = p.getBoolean("haptics", true),
             dynamicColor = p.getBoolean("dynamicColor", true),
+            largeFont = p.getBoolean("largeFont", false),
         )
     }
 
@@ -223,6 +225,7 @@ object SettingsStore {
             .putBoolean("saveLog", s.saveLog)
             .putBoolean("haptics", s.haptics)
             .putBoolean("dynamicColor", s.dynamicColor)
+            .putBoolean("largeFont", s.largeFont)
             .apply()
     }
 }

@@ -111,6 +111,7 @@ val AppShapes = Shapes(
 @Composable
 fun TuxunOpenTheme(
     dynamicColor: Boolean = true,
+    largeFont: Boolean = false,
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
@@ -123,10 +124,19 @@ fun TuxunOpenTheme(
         darkTheme -> darkScheme(CatPalette)
         else -> lightScheme(CatPalette)
     }
-    MaterialExpressiveTheme(
-        colorScheme = colorScheme,
-        motionScheme = MotionScheme.expressive(),
-        shapes = AppShapes,
-        content = content,
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val scaled = androidx.compose.ui.unit.Density(
+        density = density.density,
+        fontScale = density.fontScale * if (largeFont) 1.18f else 1f,
     )
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalDensity provides scaled,
+    ) {
+        MaterialExpressiveTheme(
+            colorScheme = colorScheme,
+            motionScheme = MotionScheme.expressive(),
+            shapes = AppShapes,
+            content = content,
+        )
+    }
 }

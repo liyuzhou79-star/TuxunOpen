@@ -269,7 +269,7 @@ fun DetailScreen(state: StoreState, app: CatalogApp, onBack: () -> Unit) {
                     ),
                 ) {
                     Text(
-                        text = app.releaseNotes.trim(),
+                        text = cleanReleaseNotes(app.releaseNotes),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(18.dp),
                     )
@@ -514,3 +514,15 @@ fun licenseExplanation(spdx: String): String {
                 "具体能做什么、不能做什么，以作者官方页面写的条款为准。"
     }
 }
+
+/** Strip markdown noise so release notes read like plain text. */
+fun cleanReleaseNotes(raw: String): String =
+    raw.lines().map { line ->
+        line.trim()
+            .removePrefix("##").removePrefix("#").trim()
+            .replace(Regex("\\[(.*?)\\]\\(.*?\\)"), "$1")
+            .replace("**", "").replace("`", "")
+            .replace(Regex("^[-*]\\s+"), "· ")
+    }.filter { it.isNotBlank() }
+        .take(60)
+        .joinToString("\n")
