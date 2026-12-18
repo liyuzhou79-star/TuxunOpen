@@ -208,7 +208,7 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                                     modifier = Modifier.padding(18.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    AppIcon(featured, size = 72.dp)
+                                    AppIcon(featured, size = 72)
                                     Spacer(Modifier.width(14.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
