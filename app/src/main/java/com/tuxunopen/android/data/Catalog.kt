@@ -174,7 +174,7 @@ object CatalogRepository {
         val conn = (URL(CATALOG_URL).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15_000
             readTimeout = 30_000
-            setRequestProperty("User-Agent", "TuxunOpen/0.3.8 (Android)")
+            setRequestProperty("User-Agent", "TuxunOpen/0.3.9 (Android)")
             setRequestProperty("Accept", "application/json")
             if (!etag.isNullOrBlank() && cacheFile(context).exists()) {
                 setRequestProperty("If-None-Match", etag)

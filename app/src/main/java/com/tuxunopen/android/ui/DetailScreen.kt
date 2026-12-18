@@ -244,6 +244,24 @@ fun DetailScreen(
             } catch (_: Exception) {
                 0L
             }
+            if (app.apkSize > 104_857_600L && !app.isExternal) {
+                GroupCard {
+                    Column(modifier = Modifier.padding(18.dp)) {
+                        Text(
+                            "这个 App 比较大",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            "安装包 " + formatSize(app.apkSize) +
+                                "，建议连 Wi-Fi 再下载，省流量也更快。",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                    }
+                }
+            }
             if (ageDays > 365) {
                 GroupCard {
                     Column(modifier = Modifier.padding(18.dp)) {
