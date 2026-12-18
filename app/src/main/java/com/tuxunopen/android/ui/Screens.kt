@@ -568,6 +568,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         }
         SortRow(sort) { sort = it }
         var onlyInStore by remember { mutableStateOf(false) }
+        var smallOnly by remember { mutableStateOf(false) }
         var sourceFilter by remember { mutableStateOf<String?>(null) }
         Row(
             modifier = Modifier.fillMaxWidth()
@@ -579,6 +580,11 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 selected = onlyInStore,
                 onClick = { onlyInStore = !onlyInStore },
                 label = { Text("仅店内下载") },
+            )
+            FilterChip(
+                selected = smallOnly,
+                onClick = { smallOnly = !smallOnly },
+                label = { Text("小体积 <10MB") },
             )
             for (src in listOf("GitHub", "F-Droid", "Tor 官方")) {
                 FilterChip(
@@ -596,6 +602,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 app.description.lowercase().contains(q) ||
                 app.intro.contains(q)) &&
                 (!onlyInStore || !app.isExternal) &&
+                (!smallOnly || (app.apkSize in 1 until 10_485_760L)) &&
                 (sourceFilter == null || app.sourceLabel == sourceFilter)
         }, sort)
         Text(
