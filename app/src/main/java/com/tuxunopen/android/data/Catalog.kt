@@ -170,7 +170,7 @@ object CatalogRepository {
         val conn = (URL(CATALOG_URL).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15_000
             readTimeout = 30_000
-            setRequestProperty("User-Agent", "TuxunOpen/0.1.9 (Android)")
+            setRequestProperty("User-Agent", "TuxunOpen/0.2.0 (Android)")
             setRequestProperty("Accept", "application/json")
         }
         try {

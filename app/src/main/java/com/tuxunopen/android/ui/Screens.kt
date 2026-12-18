@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -185,6 +186,69 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     item(key = "freshness") { CatalogFreshness(state) }
+                    val featuredPool = apps.filter { !it.isExternal }
+                    if (featuredPool.isNotEmpty()) {
+                        val day = (System.currentTimeMillis() / 86_400_000L)
+                            .toInt()
+                        val featured = featuredPool[
+                            ((day % featuredPool.size) + featuredPool.size) %
+                                featuredPool.size
+                        ]
+                        item(key = "featured") {
+                            Card(
+                                onClick = { onApp(featured) },
+                                shape = MaterialTheme.shapes.extraLarge,
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme
+                                        .colorScheme.primaryContainer,
+                                ),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(18.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    AppIcon(featured, size = 72.dp)
+                                    Spacer(Modifier.width(14.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            "今日推荐",
+                                            style = MaterialTheme.typography
+                                                .labelLarge,
+                                            color = MaterialTheme.colorScheme
+                                                .onPrimaryContainer,
+                                        )
+                                        Text(
+                                            featured.name,
+                                            style = MaterialTheme.typography
+                                                .headlineSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme
+                                                .onPrimaryContainer,
+                                        )
+                                        Text(
+                                            featured.intro,
+                                            style = MaterialTheme.typography
+                                                .bodyMedium,
+                                            color = MaterialTheme.colorScheme
+                                                .onPrimaryContainer,
+                                        )
+                                        if (featured.stars != null) {
+                                            Text(
+                                                "★ ${featured.stars} · " +
+                                                    featured.licenseName,
+                                                style = MaterialTheme
+                                                    .typography.bodySmall,
+                                                color = MaterialTheme
+                                                    .colorScheme
+                                                    .onPrimaryContainer,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                     val recentViewed = state.recentlyViewed
                         .mapNotNull { id -> apps.firstOrNull { it.id == id } }
                         .take(5)
@@ -298,7 +362,12 @@ fun CategoryScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         selected = category
                         Haptics.tick()
                     },
-                    label = { Text(category) },
+                    label = {
+                        val count = state.apps.count {
+                            it.category == category
+                        }
+                        Text("$category $count")
+                    },
                 )
             }
         }
