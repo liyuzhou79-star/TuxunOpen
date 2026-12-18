@@ -1,0 +1,687 @@
+{
+  "generatedAt": "2026-12-18T17:56:45Z",
+  "appCount": 27,
+  "apps": [
+    {
+      "id": "obtainium",
+      "name": "Obtainium",
+      "author": "ImranR98",
+      "category": "工具系统",
+      "description": "直接从 GitHub 等来源追踪并更新 App，不用等商店上架。",
+      "packageName": "dev.imranr.obtainium",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "source": {
+        "type": "github",
+        "repo": "ImranR98/Obtainium"
+      },
+      "version": "1.7.6",
+      "versionName": "v1.7.6",
+      "releaseNotes": "## What's Changed\r\n* Rework version settings and read real APK versions (#2348) by @ImranR98 in https://github.com/ImranR98/Obtainium/pull/3620\r\n* Translate remaining English strings in fr.json by @Mickael81 in https://github.com/ImranR98/Obtainium/pull/3546\r\n* Update Russian translation by @solokot in https://github.com/ImranR98/Obtainium/pull/3549\r\n* Update ja.json by @bluefly000 in https://github.com/ImranR98/Obtainium/pull/3558\r\n* Add TV installation note by @dav-hofmann in https://github.com/ImranR98/Obtainium/pull/3591\r\n* Apply the minimum update age to apps that have no release yet by @uveshm003 in https://github.com/ImranR98/Obtainium/pull/3555\r\n* Fix architecture filter treating every APK as universal when the app name contains \"universal\" (#3556) by @mohamedmajid91 in https://github.com/ImranR98/Obtainium/pull/3565\r\n* Normalize official F-Droid package URLs (#3584) by @ArtemChikolaev in https://github.com/ImranR98/Obtainium/pull/3600\r\n* Prefer the device's primary ABI in F-Droid repo selection (#3246) by @Sharique-Hassan-Malik in https://github.com/ImranR98/Obtainium/pull/3603\r\n* Collapse groups on startup only after the apps have loaded by @Sharique-Hassan-Malik in https://github.com/ImranR98/Obtainium/pull/3608\r\n* Clear the selection after moving selected apps to another category by @Sharique-Hassan-Malik in https://github.com/ImranR98/Obtainium/pull/3609\r\n* Match release tags that carry a channel label before the version by @Sharique-Hassan-Malik in https://github.com/ImranR98/Obtainium/pull/3610\r\n* Make the app detail header card an open-app control (#3562) by @sharifmdathar in https://github.com/ImranR98/Obtainium/pull/3563\r\n* Add an option to hide non-installed apps in Update health (#3581) by @DevShoaib78 in https://github.com/ImranR98/Obtainium/pull/3599\r\n* Add an update health check for apps without an expected certificate hash (#3592) by @Sharique-Hassan-Malik in https://github.com/ImranR98/Obtainium/pull/3605\r\n* Add an update health check for apps left with several APKs (#3579) by @Sharique-Hassan-Malik in https://github.com/ImranR98/Obtainium/pull/3606\r\n* Add a monochrome colour scheme by @Sharique-Hassan-Malik in https://github.com/ImranR98/Obtainium/pull/3612\r\n* Reuse GitHub requests across apps in an update batch by @Obegg in https://github.com/ImranR98/Obtainium/pull/3576\r\n* Share apps directly with Verified Apps without share sheet by @alicemarquez in https://github.com/ImranR98/Obtainium/pull/3574\r\n* Share a signing certificate hash by tapping it (#3572) by @Sharique-Hassan-Malik in https://github.com/ImranR98/Obtainium/pull/3604\r\n* Add settings for the remove dialog's default choices by @Sharique-Hassan-Malik in https://github.com/ImranR98/Obtainium/pull/3611\r\n* Add \"Skip this version\" to the app page (#3587) by @Sharique-Hassan-Malik in https://github.com/ImranR98/Obtainium/pull/3607\r\n* Update renamed and removed names in the developer guide by @rawsun007 in https://github.com/ImranR98/Obtainium/pull/3588\r\n* Make the in-app source webpage follow the app theme (#3590) by @shaurya-8055 in https://github.com/ImranR98/Obtainium/pull/3618\r\n* i18n(zh-Hant-TW): complete and refine Traditional Chinese translations by @NeKoOuO in https://github.com/ImranR98/Obtainium/pull/3557\r\n* Update uk.json by @PavloPogonets in https://github.com/ImranR98/Obtainium/pull/3560\r\n* Translation: Complete Arabic localization (ar.json) by @NaderEmad9 in https://github.com/ImranR98/Obtainium/pull/3595\r\n* Hold background updates while the app is in use by @poodle64 in https://github.com/ImranR98/Obtainium/pull/3568\r\n* By @ImranR98 in https://github.com/ImranR98/Obtainium/pull/3627:\r\n    * Fix install session leaks in android_package_installer (#3538)\r\n    * Make Android version codes deterministic and monotonic (#3550)\r\n    * Pin HCPP manifest metadata for reproducible builds (#3554)\r\n    * Use the Aptoide API instead of scraping Cloudflare-protected app pages (#3561)\r\n    * Refresh installed package info before verification an",
+      "publishedAt": "2026-12-18T05:01:20Z",
+      "apk": {
+        "name": "app-arm64-v8a-release.apk",
+        "size": 34351790,
+        "downloadUrl": "https://github.com/ImranR98/Obtainium/releases/download/v1.7.6/app-arm64-v8a-release.apk",
+        "digest": "sha256:0e15ab30650e7b6ef9166e2b81cc09251009fb2430b8544c9d78fdd4819c9010"
+      },
+      "sourceUrl": "https://github.com/ImranR98/Obtainium/releases/tag/v1.7.6"
+    },
+    {
+      "id": "aurora-store",
+      "name": "Aurora Store",
+      "author": "Aurora OSS",
+      "category": "工具系统",
+      "description": "开源的 Play 商店客户端，可匿名下载免费 App。",
+      "packageName": "com.aurora.store",
+      "license": "GPL-3.0",
+      "iconUrl": "https://f-droid.org/repo/com.aurora.store/en-US/icon.png",
+      "source": {
+        "type": "fdroid",
+        "package": "com.aurora.store"
+      },
+      "version": "4.8.4",
+      "versionName": "4.8.4",
+      "versionCode": 76,
+      "releaseNotes": "",
+      "publishedAt": null,
+      "apk": {
+        "name": "com.aurora.store_76.apk",
+        "size": 9360088,
+        "downloadUrl": "https://f-droid.org/repo/com.aurora.store_76.apk",
+        "digest": null
+      },
+      "sourceUrl": "https://f-droid.org/packages/com.aurora.store/"
+    },
+    {
+      "id": "app-manager",
+      "name": "App Manager",
+      "author": "Muntashir Akon",
+      "category": "工具系统",
+      "description": "查看和管理已装 App 的权限、组件与数据，玩机必备。",
+      "packageName": "io.github.muntashirakon.AppManager",
+      "license": "GPL-3.0-only",
+      "iconUrl": null,
+      "source": {
+        "type": "github",
+        "repo": "MuntashirAkon/AppManager"
+      },
+      "version": "4.1.1",
+      "versionName": "App Manager v4.1.1",
+      "releaseNotes": "App Manager v4.1.1 improves permissions, installation, ADB connectivity, and several other parts of the application. Visit Settings > About > Version/Changelog for details.\r\n\r\n**Revoke Internet Permission**\r\nApp Manager can now block internet for individual applications utilizing the eBPF rules in root or ADB mode. To block internet for an application, go to the \"Uses permissions\" tab and click on the toggle button next to `android.permission.INTERNET` to revoke the permission.\r\n  \r\n_Known Limitation._ The eBPF rules are lost after a reboot. App Manager attempts to restore the rules right after a reboot. However, in ADB mode, it might take a while to connect to wireless debugging depending on the availability of a Wi-Fi connection. This might allow applications that start after a reboot to use internet.  \r\n\r\n**Others**\r\n- Added support for editing `.bat` files  \r\n- Improved installation reliability and performance  \r\n- Improved permission management  \r\n- Improved ADB pairing, connections, and mode handling  \r\n- Improved settings transitions and startup messages  \r\n- Fixed displaying profiles after creating a profile for the first time  \r\n- Fixed intercepting browser URLs  \r\n- Fixed listing applications on Android 17  \r\n- Fixed title ordering in What's New dialog.  \r\n\r\n**Full Changelog**: https://github.com/MuntashirAkon/AppManager/compare/v4.1.0...v4.1.1",
+      "publishedAt": "2026-09-04T11:52:33Z",
+      "apk": {
+        "name": "AppManager_v4.1.1.apk",
+        "size": 28270163,
+        "downloadUrl": "https://github.com/MuntashirAkon/AppManager/releases/download/v4.1.1/AppManager_v4.1.1.apk",
+        "digest": "sha256:2540d6d9352acd8b04d6210140630a380abb1bc46ad4745c89ad97603dee3c40"
+      },
+      "sourceUrl": "https://github.com/MuntashirAkon/AppManager/releases/tag/v4.1.1"
+    },
+    {
+      "id": "shizuku",
+      "name": "Shizuku",
+      "author": "RikkaApps",
+      "category": "工具系统",
+      "description": "让普通 App 直接调用系统 API，免 root 玩转高级功能。",
+      "packageName": "moe.shizuku.privileged.api",
+      "license": "Apache-2.0",
+      "iconUrl": null,
+      "source": {
+        "type": "github",
+        "repo": "RikkaApps/Shizuku"
+      },
+      "version": "13.6.0",
+      "versionName": "v13.6.0",
+      "releaseNotes": "## What's Changed\r\n- Support Android16 QPR1\r\n- Support auto start without root on Android13+ when connected to a trusted WiFi\r\n- Update the start command\r\n```sh\r\npm_path=$(pm path moe.shizuku.privileged.api) && apk_path=${pm_path#package:} && $(dirname $apk_path)/lib/*/libshizuku.so\r\n```\r\nYou can copy `libshizuku.so` file to any executable location, such as /data/local/tmp/shizuku\r\n\r\n**Full Changelog**: https://github.com/RikkaApps/Shizuku/compare/v13.5.4...v13.6.0",
+      "publishedAt": "2025-05-25T13:19:47Z",
+      "apk": {
+        "name": "shizuku-v13.6.0.r1086.2650830c-release.apk",
+        "size": 2571773,
+        "downloadUrl": "https://github.com/RikkaApps/Shizuku/releases/download/v13.6.0/shizuku-v13.6.0.r1086.2650830c-release.apk",
+        "digest": null
+      },
+      "sourceUrl": "https://github.com/RikkaApps/Shizuku/releases/tag/v13.6.0"
+    },
+    {
+      "id": "termux",
+      "name": "Termux",
+      "author": "Termux",
+      "category": "工具系统",
+      "description": "手机上的 Linux 终端，包管理器齐全，能跑真正的命令行。",
+      "packageName": "com.termux",
+      "license": "GPL-3.0-only",
+      "iconUrl": "https://f-droid.org/repo/com.termux/en-US/icon.png",
+      "source": {
+        "type": "fdroid",
+        "package": "com.termux"
+      },
+      "version": "0.118.3",
+      "versionName": "0.118.3",
+      "versionCode": 1002,
+      "releaseNotes": "",
+      "publishedAt": null,
+      "apk": {
+        "name": "com.termux_1002.apk",
+        "size": 113880067,
+        "downloadUrl": "https://f-droid.org/repo/com.termux_1002.apk",
+        "digest": null
+      },
+      "sourceUrl": "https://f-droid.org/packages/com.termux/"
+    },
+    {
+      "id": "localsend",
+      "name": "LocalSend",
+      "author": "LocalSend",
+      "category": "工具系统",
+      "description": "局域网内跨平台传文件，不用注册、不用云端。",
+      "packageName": "org.localsend.localsend_app",
+      "license": "Apache-2.0",
+      "iconUrl": null,
+      "source": {
+        "type": "github",
+        "repo": "localsend/localsend"
+      },
+      "version": "1.19.1",
+      "versionName": "v1.19.1",
+      "releaseNotes": "Contains crucial bug fixes and QoL changes for Android TV.\r\n\r\n- feat: show a banner in the receive tab instead of a popup for what's new after an update (@Tienisto)\r\n- feat(android): draw a focus ring around the focused control on TV (@Tienisto)\r\n- security: verify the saved fingerprint when sending to a favorite device (@Tienisto)\r\n- security: limit the size of JSON request bodies to prevent memory exhaustion (@Tienisto)\r\n- perf: stop the rotating logo animation when idle, covered or in background (@juanjomurillo12)\r\n- fix: show loading indicator while importing a large file selection from \"Send to\" or launch arguments (@zhangkom)\r\n- fix: keep multicast discovery working on old kernels without `SO_REUSEPORT` (@k6G52m4Dz75W)\r\n- fix: remove dead Ko-fi donate button (@Bittu-the-coder)\r\n- fix(cli): remove the file of an upload that did not complete (@imeerkhurram)\r\n- fix(android): navigation fixes for TV (@Tienisto)\r\n- fix(linux): drag and drop from Dolphin and other portal-based file managers adds no files (@mehmetbahadirgungor)\r\n\r\n[Full Changelog](https://github.com/localsend/localsend/blob/main/app/assets/CHANGELOG.md)",
+      "publishedAt": "2026-12-12T13:22:09Z",
+      "apk": {
+        "name": "LocalSend-1.19.1-android-arm64v8.apk",
+        "size": 46890169,
+        "downloadUrl": "https://github.com/localsend/localsend/releases/download/v1.19.1/LocalSend-1.19.1-android-arm64v8.apk",
+        "digest": "sha256:9e392521bab55d38a893b506da66700a5712b874fea63182932ed0b8aa8ccf2d"
+      },
+      "sourceUrl": "https://github.com/localsend/localsend/releases/tag/v1.19.1"
+    },
+    {
+      "id": "kde-connect",
+      "name": "KDE Connect",
+      "author": "KDE",
+      "category": "工具系统",
+      "description": "手机与电脑互联：共享剪贴板、传文件、同步通知。",
+      "packageName": "org.kde.kdeconnect_tp",
+      "license": "GPL-3.0-only",
+      "iconUrl": "https://f-droid.org/repo/org.kde.kdeconnect_tp/en-US/icon.png",
+      "source": {
+        "type": "fdroid",
+        "package": "org.kde.kdeconnect_tp"
+      },
+      "version": "1.37.6",
+      "versionName": "1.37.6",
+      "versionCode": 13706,
+      "releaseNotes": "",
+      "publishedAt": null,
+      "apk": {
+        "name": "org.kde.kdeconnect_tp_13706.apk",
+        "size": 7352414,
+        "downloadUrl": "https://f-droid.org/repo/org.kde.kdeconnect_tp_13706.apk",
+        "digest": null
+      },
+      "sourceUrl": "https://f-droid.org/packages/org.kde.kdeconnect_tp/"
+    },
+    {
+      "id": "syncthing-fork",
+      "name": "Syncthing-Fork",
+      "author": "researchxxl",
+      "category": "工具系统",
+      "description": "设备间自动同步文件夹，数据不经第三方服务器。（官方安卓版已停更，此为社区续作）",
+      "packageName": "com.github.catfriend1.syncthingfork",
+      "license": "MPL-2.0",
+      "iconUrl": null,
+      "source": {
+        "type": "github",
+        "repo": "researchxxl/syncthing-android"
+      },
+      "version": "2.2.0.2",
+      "versionName": "Syncthing-Fork v2.2.0.2",
+      "releaseNotes": "### Enhancements\r\n- feat(folder, ui): add max file size to trashcan and simple versioners by @researchxxl\r\n- feat(run-conditions): add a configurable minimum battery level (#472) by @anchoringpoint\r\n\r\n### Other\r\n- removed custom https cert import settings screen (continued as feat branch with debug builds in the meantime)\r\n- ⚠️ this release fixes @felixwiemuth report in GHSA-7wg4-c788-mjqv (many thanks!!)\r\n",
+      "publishedAt": "2026-12-15T13:24:38Z",
+      "apk": {
+        "name": "com.github.catfriend1.syncthingfork_release_v2.2.0.2_arm64-v8a.apk",
+        "size": 19319025,
+        "downloadUrl": "https://github.com/researchxxl/syncthing-android/releases/download/v2.2.0.2/com.github.catfriend1.syncthingfork_release_v2.2.0.2_arm64-v8a.apk",
+        "digest": "sha256:8eebab610dfd6c3428aa7f1e8996c47e49c2006a8dd5782d6d3b9987ca0605b1"
+      },
+      "sourceUrl": "https://github.com/researchxxl/syncthing-android/releases/tag/v2.2.0.2"
+    },
+    {
+      "id": "cromite",
+      "name": "Cromite",
+      "author": "uazo",
+      "category": "浏览器隐私",
+      "description": "注重隐私的 Chromium 浏览器，内置广告拦截。",
+      "packageName": "org.cromite.cromite",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "source": {
+        "type": "github",
+        "repo": "uazo/cromite"
+      },
+      "version": "153.0.8010.37-11507ac1061b5ea227806f5e84db5a57df6ccf6a",
+      "versionName": "v153.0.8010.37-11507ac1061b5ea227806f5e84db5a57df6ccf6a",
+      "releaseNotes": "https://github.com/uazo/cromite/issues/3040#issuecomment-5679359966\r\n",
+      "publishedAt": "2026-09-15T11:51:14Z",
+      "apk": {
+        "name": "arm64_ChromePublic.apk",
+        "size": 323809949,
+        "downloadUrl": "https://github.com/uazo/cromite/releases/download/v153.0.8010.37-11507ac1061b5ea227806f5e84db5a57df6ccf6a/arm64_ChromePublic.apk",
+        "digest": "sha256:9db12af1af021f42b4371e76d0e9fe476a7085bbbbc76bc410a538d028bf6071"
+      },
+      "sourceUrl": "https://github.com/uazo/cromite/releases/tag/v153.0.8010.37-11507ac1061b5ea227806f5e84db5a57df6ccf6a"
+    },
+    {
+      "id": "tor-browser",
+      "name": "Tor Browser",
+      "author": "Tor Project",
+      "category": "浏览器隐私",
+      "description": "通过 Tor 网络匿名上网的官方浏览器。",
+      "packageName": "org.torproject.torbrowser",
+      "license": "MPL-2.0",
+      "iconUrl": null,
+      "source": {
+        "type": "tor",
+        "package": "org.torproject.torbrowser"
+      },
+      "version": "16.0.4",
+      "versionName": "16.0.4",
+      "releaseNotes": "",
+      "publishedAt": null,
+      "apk": {
+        "name": "tor-browser-android-aarch64-16.0.4.apk",
+        "size": 115526063,
+        "downloadUrl": "https://dist.torproject.org/torbrowser/16.0.4/tor-browser-android-aarch64-16.0.4.apk",
+        "digest": null
+      },
+      "sourceUrl": "https://www.torproject.org/download/"
+    },
+    {
+      "id": "orbot",
+      "name": "Orbot",
+      "author": "Guardian Project",
+      "category": "浏览器隐私",
+      "description": "把手机流量接入 Tor 网络的代理工具。",
+      "packageName": "org.torproject.android",
+      "license": "BSD-3-Clause",
+      "iconUrl": null,
+      "source": {
+        "type": "github",
+        "repo": "guardianproject/orbot"
+      },
+      "version": "17.9.9-RC-2-tor-0.4.9.18.1",
+      "versionName": "Orbot for Android v17.9.9 RC 2 (tor 0.4.9.18.1)",
+      "releaseNotes": "e7477f72a update to 17.9.9-RC-2-tor-0.4.9.18.1\r\nf5ff30dd7 (origin/master, origin/HEAD) fix libs typo\r\nfe2435c2a update to tor-android 0.4.9.18.1\r\n98543f47a Merge branch 'r8-play-obfuscation'\r\nb16807245 update kotlin and android biometric dependencies\r\n8602e5320 Merge remote-tracking branch 'weblate/weblate-guardianproject-orbot'\r\n6ea4a97cc Upgrade to lyrebird 0.10.1\r\n80517d62e Translated using Weblate (Chinese (Simplified Han script))\r\n7817f55f6 Translated using Weblate (Azerbaijani)\r\n083ffd2d4 Merge pull request #1872 from guardianproject/dependabot/bundler/addressable-2.10.0\r\nb2f891090 Bump addressable from 2.9.1 to 2.10.0\r\n17e21d2b6 (origin/r8-play-obfuscation, r8-play-obfuscation) fix for Google Play complaint about lack of DEX optimisation:\r\naae96f7ff Weblate doesn't like having duplicate languages (de and de-DE for instance) remove the shortcode \"de\" in favor of the \"de-DE\"\r\n0066a76c2 update gradle wrapper 9.9.2->9.9.3\r\n6c5357c31 better ChooseApps fix, the uppercasing would break other locales ie romance langs\r\n4829f9f0e Partially fix issue with Choose Apps not being spaced out #1864, #1860\r\n109da47be Closes #1864 Connectivity was not localized!!!!!!!!\r\ne3dbccca4 remove scripts for getting geoip, it will be packaged in next tor-android relesae\r\n47ebc2e84 orbot doesnt need jtorctl dependency\r\n3d20752b4 bump agp 9.5.2->9.5.3\r\n6cfd5e5c6 Merge branch 'master' of github.com:guardianproject/orbot\r\nfe2b53a85 Based on feedback from Google Play, we need to explicitly declare wifi is optional Required hardware feature declarations are restricting your app's availability Your app declares a requirement for hardware features that are unsupported by some devices. Users on these devices can't install your app because of the following unsupported hardware features:\r\n",
+      "publishedAt": "2026-12-04T19:41:13Z",
+      "apk": {
+        "name": "Orbot-17.9.9-RC-2-tor-0.4.9.18.1-fullperm-play-arm64-v8a-release.apk",
+        "size": 26860467,
+        "downloadUrl": "https://github.com/guardianproject/orbot-android/releases/download/17.9.9-RC-2-tor-0.4.9.18.1/Orbot-17.9.9-RC-2-tor-0.4.9.18.1-fullperm-play-arm64-v8a-release.apk",
+        "digest": "sha256:4d372ff20184a1d447ca171e0afb9faf67f4a481a5c955a11e319edc4bdf04a4"
+      },
+      "sourceUrl": "https://github.com/guardianproject/orbot-android/releases/tag/17.9.9-RC-2-tor-0.4.9.18.1"
+    },
+    {
+      "id": "netguard",
+      "name": "NetGuard",
+      "author": "M66B",
+      "category": "浏览器隐私",
+      "description": "免 root 防火墙，逐个 App 控制能不能联网。",
+      "packageName": "eu.faircode.netguard",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "source": {
+        "type": "github",
+        "repo": "M66B/NetGuard"
+      },
+      "version": "2.337",
+      "versionName": "2.337",
+      "releaseNotes": "* Fixed display artifact on some Android versions\r\n* All changes: https://github.com/M66B/NetGuard/compare/2.336...2.337?w=1\r\n",
+      "publishedAt": "2026-08-01T21:29:40Z",
+      "apk": {
+        "name": "NetGuard-v2.337-release.apk",
+        "size": 3222200,
+        "downloadUrl": "https://github.com/M66B/NetGuard/releases/download/2.337/NetGuard-v2.337-release.apk",
+        "digest": "sha256:150a0362f04408c2d3cc7fb38d7e126445019d523489c8d82df6fb456c4e6ad2"
+      },
+      "sourceUrl": "https://github.com/M66B/NetGuard/releases/tag/2.337"
+    },
+    {
+      "id": "newpipe",
+      "name": "NewPipe",
+      "author": "Team NewPipe",
+      "category": "影音阅读",
+      "description": "轻量开源的 YouTube 客户端，无广告、可后台播放。",
+      "packageName": "org.schabi.newpipe",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "source": {
+        "type": "github",
+        "repo": "TeamNewPipe/NewPipe"
+      },
+      "version": "0.29.3",
+      "versionName": "v0.29.3",
+      "releaseNotes": "This is a hotfix update which resolves recent problems with Bandcamp and SoundCloud.\r\n\r\n[SoundCloud] Fixed not being able to extract streams by adding support for aac_96k audio streams\r\n[Bandcamp] Bypass client verification\r\n[Bandcamp] Fixed search when using a non-English content language\r\n",
+      "publishedAt": "2026-11-10T09:52:10Z",
+      "apk": {
+        "name": "NewPipe_v0.29.3.apk",
+        "size": 16980865,
+        "downloadUrl": "https://github.com/TeamNewPipe/NewPipe/releases/download/v0.29.3/NewPipe_v0.29.3.apk",
+        "digest": "sha256:0ab2b9b5103bd3173cb4540f9a2fe660d93a44ac17254e7d13b26d1d8f012192"
+      },
+      "sourceUrl": "https://github.com/TeamNewPipe/NewPipe/releases/tag/v0.29.3"
+    },
+    {
+      "id": "mpv-android",
+      "name": "mpv-android",
+      "author": "mpv-android",
+      "category": "影音阅读",
+      "description": "mpv 播放器的安卓版，格式通吃、硬解流畅。",
+      "packageName": "is.xyz.mpv",
+      "license": "MIT",
+      "iconUrl": null,
+      "source": {
+        "type": "github",
+        "repo": "mpv-android/mpv-android"
+      },
+      "version": "2026-09-17",
+      "versionName": "2026-09-17 Build",
+      "releaseNotes": "#### :information_source: New `allstorage` APK\r\n \r\nThe `api29` APK has been removed and replaced with `allstorage`, which uses the \"manage external storage\" permission to allow unrestricted file access without having to downgrade the API level.\r\nIt will stay separate and not be shipped to Google Play.\r\n\r\n## Change log\r\n\r\n- Fixes:\r\n  - Fixed freeze/long delay before first TLS connection (@obscenelyvague)\r\n  - hwdec-related bug fixes\r\n\r\n## Full set of build dependencies\r\n\r\n* Android NDK r30\r\n* mbedtls 3.6.7\r\n* dav1d videolan/dav1d@362bc1138228390a0a521ecf3af18b23c6afeb9e\r\n* ffmpeg ffmpeg/ffmpeg@094a2f8a2a5e7fa64736e067de224ce28fdf5979\r\n* libxml2 2.15.4\r\n* fontconfig 2.18.3\r\n* freetype 2.14.3\r\n* fribidi 1.0.16\r\n* harfbuzz 14.4.0\r\n* libunibreak 8.0\r\n* libass libass/libass@b2fe9d8770678a7b5271387d38c20657ebf3429a\r\n* lua 5.2.4\r\n* libplacebo haasn/libplacebo@3330a515d62139259c26239014f286e233bd3a5c\r\n* curl 8.21.0\r\n* libmpv mpv-player/mpv@0b7ed670f7c353dd3dd4f8ae0fc788a181a15aa6\r\n* mpv-android fdf74f6830c47dbaa8a22ac79726e8303f1db5af\r\n\r\n\r\n### :arrow_down_small: Which APK do I download? :arrow_down_small: \r\n\r\nYou generally want to get **`arm64-v8a`**. Try `armeabi-v7a` for old devices. Or `x86` otherwise.\r\nIf you are unsure then the `universal` APK will work everywhere.\r\n\r\n**Note**: Android TV is supported, but only available on F-Droid or by installing the APK manually using e.g. [Downloader](https://play.google.com/store/apps/details?id=com.esaba.downloader).",
+      "publishedAt": "2026-09-17T15:33:45Z",
+      "apk": {
+        "name": "app-default-arm64-v8a-release.apk",
+        "size": 34290346,
+        "downloadUrl": "https://github.com/mpv-android/mpv-android/releases/download/2026-09-17/app-default-arm64-v8a-release.apk",
+        "digest": "sha256:0b0e0a534dd6b8d2b117f06952e0600064ad97702e48bff02543e3e32107803d"
+      },
+      "sourceUrl": "https://github.com/mpv-android/mpv-android/releases/tag/2026-09-17"
+    },
+    {
+      "id": "vlc",
+      "name": "VLC",
+      "author": "VideoLAN",
+      "category": "影音阅读",
+      "description": "什么格式都能播的老牌播放器。",
+      "packageName": "org.videolan.vlc",
+      "license": "GPL-3.0-only",
+      "iconUrl": "https://f-droid.org/repo/org.videolan.vlc/en-US/icon.png",
+      "source": {
+        "type": "fdroid",
+        "package": "org.videolan.vlc"
+      },
+      "version": "3.7.2",
+      "versionName": "3.7.2",
+      "versionCode": 13070206,
+      "releaseNotes": "",
+      "publishedAt": null,
+      "apk": {
+        "name": "org.videolan.vlc_13070206.apk",
+        "size": 49645764,
+        "downloadUrl": "https://f-droid.org/repo/org.videolan.vlc_13070206.apk",
+        "digest": null
+      },
+      "sourceUrl": "https://f-droid.org/packages/org.videolan.vlc/"
+    },
+    {
+      "id": "antennapod",
+      "name": "AntennaPod",
+      "author": "AntennaPod",
+      "category": "影音阅读",
+      "description": "开源播客客户端，订阅、下载、倍速都齐全。",
+      "packageName": "de.danoeh.antennapod",
+      "license": "GPL-3.0-only",
+      "iconUrl": "https://f-droid.org/repo/de.danoeh.antennapod/en-US/icon.png",
+      "source": {
+        "type": "fdroid",
+        "package": "de.danoeh.antennapod"
+      },
+      "version": "3.13.0",
+      "versionName": "3.13.0",
+      "versionCode": 3130095,
+      "releaseNotes": "",
+      "publishedAt": null,
+      "apk": {
+        "name": "de.danoeh.antennapod_3130095.apk",
+        "size": 16592245,
+        "downloadUrl": "https://f-droid.org/repo/de.danoeh.antennapod_3130095.apk",
+        "digest": null
+      },
+      "sourceUrl": "https://f-droid.org/packages/de.danoeh.antennapod/"
+    },
+    {
+      "id": "koreader",
+      "name": "KOReader",
+      "author": "KOReader",
+      "category": "影音阅读",
+      "description": "支持 PDF/EPUB 的电子书阅读器，排版可调性极强。",
+      "packageName": "org.koreader.launcher",
+      "license": "AGPL-3.0",
+      "iconUrl": null,
+      "source": {
+        "type": "github",
+        "repo": "koreader/koreader"
+      },
+      "version": "2026.07.1",
+      "versionName": "KOReader 2026.07.1",
+      "releaseNotes": "Minor bug fixes, mainly for some virtual artifacts in rounded corners (#15753).\r\n\r\n## What's Changed\r\n* Fix OPDS 2.0 http header (https://github.com/koreader/koreader/pull/15751) @hius07\r\n* bump base (https://github.com/koreader/koreader/pull/15746) @benoit-pierre\r\n* Maintain scroll offset for a kept open, multi-page QuickMenu (https://github.com/koreader/koreader/pull/15756) @asz3\r\n* luxl: keep attribute values that are not ASCII (https://github.com/koreader/koreader/pull/15758) @iav\r\n* Support tolino fw >=5.18 (https://github.com/koreader/koreader/pull/15759) @beedaddy\r\n* OPDS2.0: fix author (https://github.com/koreader/koreader/pull/15770) @hius07\r\n* Wallabag: skip archive dir in recursive scan (https://github.com/koreader/koreader/pull/15767) @liskin\r\n\r\n## New Contributors\r\n* @asz3 made their first contribution in https://github.com/koreader/koreader/pull/15756\r\n\r\n**Full Changelog**: https://github.com/koreader/koreader/compare/v2026.07...v2026.07.1",
+      "publishedAt": "2026-08-01T11:10:30Z",
+      "apk": {
+        "name": "koreader-android-arm64-v2026.07.1.apk",
+        "size": 30084751,
+        "downloadUrl": "https://github.com/koreader/koreader/releases/download/v2026.07.1/koreader-android-arm64-v2026.07.1.apk",
+        "digest": "sha256:89cecbe06eacd2ff7d91e37152d6beeb52809f2ca38060b6515ed8b00d152412"
+      },
+      "sourceUrl": "https://github.com/koreader/koreader/releases/tag/v2026.07.1"
+    },
+    {
+      "id": "mihon",
+      "name": "Mihon",
+      "author": "Mihon",
+      "category": "影音阅读",
+      "description": "开源漫画阅读器，图源扩展生态丰富。",
+      "packageName": "app.mihon",
+      "license": "Apache-2.0",
+      "iconUrl": null,
+      "source": {
+        "type": "github",
+        "repo": "mihonapp/mihon"
+      },
+      "version": "0.21.3",
+      "versionName": "Mihon v0.21.3",
+      "releaseNotes": "Consider supporting the development on [Patreon](https://www.patreon.com/mihon/membership) or [OpenCollective](https://opencollective.com/mihon/contribute) to keep Mihon improving!\r\n\r\nCheck out the [past release notes](https://github.com/mihonapp/mihon/releases) if you're upgrading from an earlier version.\r\n\r\n<!-->\r\n\r\n> [!NOTE]\r\n>\r\n> ### This is the last major version to support Tachiyomi's backup format (.tachibk) and extensions made for it.\r\n>\r\n> After this version, Mihon won't be able to restore backups in Tachiyomi's backup format (.tachibk). The next version will also drop compatibility with extensions made for Tachiyomi (1.4 extensions). This is being done to reduce maintenance burden and simplify things for upcoming features.\r\n>\r\n> From the next update, the only way to restore a .tachibk backup will be to restore it on this version and then update to the latest version.\r\n\r\n### ✨ New Features\r\n- Added a Time Format setting to show times in 12 or 24 hour format, or to follow your language or system (Settings → Appearance) (@MajorTanya)\r\n- Added a \"Redact sensitive headers\" setting (on by default) that hides login tokens from logs, so they are safe to share (Settings → Advanced) (@MajorTanya)\r\n\r\n### ⚙️ Changes\r\n- Library updates now start with the sources that have the most entries in your library (@AntsyLich)\r\n\r\n### 🚀 Improvements\r\n- Creating and restoring backups is faster and uses much less memory, so big libraries no longer run out of memory (@NGB-Was-Taken, @AntsyLich)\r\n\r\n### 🧩 Fixes\r\n- Fixed WebView crashing for sources that set an Origin header (@AntsyLich)\r\n- Fixed WebView sending a source's headers to other sites (@AntsyLich)\r\n- Fixed downloads not showing for entries of a source that shares its name with another source (@AntsyLich)\r\n- Fixed covers reloading when removing an entry from your library (@AntsyLich)\r\n- Fixed the More tab icon pausing and then bouncing back when leaving the tab (@AntsyLich)\r\n- Fixed the Shizuku extension installer not being available with Sui (@AntsyLich)\r\n- Fixed the extension update count being hidden when tab names are long, like in German (@Sahil-669, @AntsyLich)\r\n\r\n### 🧹 Removals\r\n- Removed the \"Split tall images\" download setting with it being handled in the reader directly (@AntsyLich)\r\n\r\n### 🔧 Under the hood\r\n- The download queue screen was rebuilt (@AntsyLich)\r\n- Updated OkHttp, which now blocks the compromised eMudhra certificates on devices without Google Play Services (@renovate)\r\n\r\n<!-->\r\n\r\n## And in [v0.21.2](https://github.com/mihonapp/mihon/releases/tag/v0.21.2)\r\n\r\n### 🧩 Fixes\r\n- Fixed Comick showing reading progress with long decimal numbers (@MajorTanya)\r\n- Fixed updating from v0.20.x failing on some older databases, which left the app on the updating screen or crashing on launch (@AntsyLich)\r\n- Fixed a crash when using the back gesture while the reader or a dialog was closing (@AntsyLich)\r\n- Fixed Kitsu login failing with \"Failed to bypass Cloudflare\" (@AntsyLich)\r\n- Fixed the tracker start date being a day off when adding tracking to an entry you already read, in some timezones (@hazptr)\r\n- Fixed the paged reader crashing when moving to another chapter with \"Split wide pages\" on (@AntsyLich)\r\n- Fixed a crash when opening the filters of some sources (@AntsyLich)\r\n- Fixed a crash when installing an extension on devices where the system installer can't ask for confirmation (@AntsyLich)\r\n- Fixed a crash when tapping in the long strip reader as it closed (@AntsyLich)\r\n- Fixed some chapters downloaded before v0.21.0 no longer showing as downloaded (@AntsyLich)\r\n- Fixed the app slowing down or running out of memory when many requests to a site hit a Cloudflare challenge at once (@tigeryu8900, @AntsyLich)\r\n\r\n<!-->\r\n\r\n## And in [v0.21.1](https://github.com/mihonapp/mihon/releases/tag/v0.21.1)\r\n\r\n### 🧩 Fixes\r\n- Fixed refreshing chapters failing with the app language set to Arabic or another language with its own digits (@AntsyLich)\r\n- Fixed a crash on launch on some Samsung de",
+      "publishedAt": "2026-10-25T21:53:00Z",
+      "apk": {
+        "name": "mihon-arm64-v8a-v0.21.3.apk",
+        "size": 27755052,
+        "downloadUrl": "https://github.com/mihonapp/mihon/releases/download/v0.21.3/mihon-arm64-v8a-v0.21.3.apk",
+        "digest": "sha256:0026bd25ce5b1c6bdc5bd2c9589a08a811ddc4fa7c994cf937729d5b7010619d"
+      },
+      "sourceUrl": "https://github.com/mihonapp/mihon/releases/tag/v0.21.3"
+    },
+    {
+      "id": "organic-maps",
+      "name": "Organic Maps",
+      "author": "Organic Maps",
+      "category": "生活安全",
+      "description": "离线地图与导航，不追踪、不用账号。",
+      "packageName": "app.organicmaps.web",
+      "license": "Apache-2.0",
+      "iconUrl": null,
+      "source": {
+        "type": "github",
+        "repo": "organicmaps/organicmaps"
+      },
+      "version": "2026.12.02-5-android",
+      "versionName": "2026.12.02-5-android",
+      "releaseNotes": "• Pick a starting point on the map or elevation chart and follow a saved track in either direction\n• Improved address search in the US and Canada. Search is faster everywhere\n• OpenStreetMap data as of December 2\n• Avoid stairs when walking or cycling. Cyclists can also avoid unpaved roads\n• Walking routes mark difficult trails so you can choose to avoid them\n• Improved track recording and GPS recovery\n• Android Auto fixes\n• Faster, smoother map animations\nMore at omaps.org/news\nSee [a detailed announce](https://organicmaps.app/news/) on our website when app updates are published in all stores.\nYou can get automatic app updates from GitHub [using Obtainium](https://github.com/organicmaps/organicmaps/wiki/Installing-Organic-Maps-from-GitHub-using-Obtainium).\n\nsha256sum:\n\n```\nd2cf20e0d4b8b092f7a9fbc693359e41cf4eae48da2b62ee3fdc0d1d38a1f010  OrganicMaps-26120205-web-release.apk\n```\n",
+      "publishedAt": "2026-12-02T23:48:55Z",
+      "apk": {
+        "name": "OrganicMaps-26120205-web-release.apk",
+        "size": 66071726,
+        "downloadUrl": "https://github.com/organicmaps/organicmaps/releases/download/2026.12.02-5-android/OrganicMaps-26120205-web-release.apk",
+        "digest": "sha256:d2cf20e0d4b8b092f7a9fbc693359e41cf4eae48da2b62ee3fdc0d1d38a1f010"
+      },
+      "sourceUrl": "https://github.com/organicmaps/organicmaps/releases/tag/2026.12.02-5-android"
+    },
+    {
+      "id": "bitwarden",
+      "name": "Bitwarden",
+      "author": "Bitwarden",
+      "category": "生活安全",
+      "description": "开源密码管理器，跨设备同步。",
+      "packageName": "com.x8bit.bitwarden",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "source": {
+        "type": "github",
+        "repo": "bitwarden/android"
+      },
+      "version": "2026.12.0",
+      "versionName": "Password Manager 2026.12.0 (22118)",
+      "releaseNotes": "# Overview\r\n* Improved account security\r\n* Fixed the Use accessibility setting showing as off when turned on\r\n\r\n<!-- Release notes generated using configuration in .github/release.yml at release/2026.11-rc67 -->\r\n\r\n## What's Changed\r\n### ✨ Community Highlight\r\n* [PM-46511] [PM-41337] fix: use distinct vault icon for My Vault quick-action tile by @rack0911 in https://github.com/bitwarden/android/pull/7584\r\n* [PM-46627] fix: Don't force Key Connector users promoted to admin to set a master password by @acul021 in https://github.com/bitwarden/android/pull/7594\r\n* [PM-46955] [PM-43426] fix: Read identity titles case-insensitively by @feather2222 in https://github.com/bitwarden/android/pull/7616\r\n* [PM-40773] bug: Track accessibility service connection state from the service by @7heMech in https://github.com/bitwarden/android/pull/7302\r\n### :shipit: Feature Development\r\n* [PM-45372] feat: Add Navigation3 base classes and tools to the UI module by @david-livefront in https://github.com/bitwarden/android/pull/7507\r\n* PM-45252: feat: Premium upgrade paths by @david-livefront in https://github.com/bitwarden/android/pull/7579\r\n* PM-45252: feat: Update the Premium dialog copy and preserve the plan badge state on soft-logout by @david-livefront in https://github.com/bitwarden/android/pull/7607\r\n* PM-47137: feat: Hover states to support HorizonOS by @david-livefront in https://github.com/bitwarden/android/pull/7623\r\n* PM-45495: feat: Update onboarding flow by @david-livefront in https://github.com/bitwarden/android/pull/7614\r\n* [PM-45793] feat: Add feature flag for SDK cipher operations by @aj-rosado in https://github.com/bitwarden/android/pull/7634\r\n* [Pm 45495] feat: final step live checks by @merrick-cr in https://github.com/bitwarden/android/pull/7645\r\n* [PM-45495] feat: Update onboarding unlock setup copy by @merrick-cr in https://github.com/bitwarden/android/pull/7646\r\n* 🍒 [PM-48424] feat: Pass the p384-passkeys flag to the SDK by @vvolkgang in https://github.com/bitwarden/android/pull/7708\r\n### 🐛 Bug fixes\r\n* [Pm-46191] bug: kdf upgrade refactor by @merrick-cr in https://github.com/bitwarden/android/pull/7565\r\n* PM-46434: bug: Handle multiple sync requests by @david-livefront in https://github.com/bitwarden/android/pull/7580\r\n* [PM-46700] fix: Share a single server config state flow instance by @merrick-cr in https://github.com/bitwarden/android/pull/7603\r\n* PM-45475: bug: Sync before updating password to ensure correct policies are in place by @david-livefront in https://github.com/bitwarden/android/pull/7573\r\n* [PM-10886] fix: Avoid crash when user state is null in VaultItemListingViewModel by @aj-rosado in https://github.com/bitwarden/android/pull/7608\r\n* [PM-42224] fix: Poll login-with-device updates only while foregrounded by @aj-rosado in https://github.com/bitwarden/android/pull/7602\r\n* [BWA-115] fix: Add a clear button to the Authenticator Edit Item key field by @aj-rosado in https://github.com/bitwarden/android/pull/7629\r\n* [PM-47529] fix: Send trimmed, lowercased master password salt on registration by @mpbw2 in https://github.com/bitwarden/android/pull/7642\r\n* [PM-47648] fix: Show card brand once in vault screen subtitles by @paolomolo in https://github.com/bitwarden/android/pull/7648\r\n* 🍒 [PM-48637] fix: Pass rpID instead of origin to passkey-rs verification by @aj-rosado in https://github.com/bitwarden/android/pull/7717\r\n### ⚙️ Maintenance\r\n* [PM-46482] chore: Fix broken doc links and add docs README by @merrick-cr in https://github.com/bitwarden/android/pull/7583\r\n* [PM-45372] refactor: Migrate the Authenticator module to Navigation3 by @david-livefront in https://github.com/bitwarden/android/pull/7509\r\n* [PM-45372] refactor: Migrate the Test Harness module to Navigation3 by @david-livefront in https://github.com/bitwarden/android/pull/7508\r\n* [PM-45372] refactor: Migrate the App module to Navigation3 by @david-livefront in https://github.com/bitwarden/android/pull/7510\r\n* Crowdin Pull by @bw-ghapp[bot] in https://gith",
+      "publishedAt": "2026-12-11T13:41:33Z",
+      "apk": {
+        "name": "com.x8bit.bitwarden-fdroid.apk",
+        "size": 100464191,
+        "downloadUrl": "https://github.com/bitwarden/android/releases/download/v2026.12.0-bwpm/com.x8bit.bitwarden-fdroid.apk",
+        "digest": "sha256:d48b2ac731fa540de33a87e2949951985644cde3f49feb66c64e8886861a859a"
+      },
+      "sourceUrl": "https://github.com/bitwarden/android/releases/tag/v2026.12.0-bwpm"
+    },
+    {
+      "id": "keepassdx",
+      "name": "KeePassDX",
+      "author": "Kunzisoft",
+      "category": "生活安全",
+      "description": "本地密码保险库，兼容 KeePass 数据库格式。",
+      "packageName": "com.kunzisoft.keepass.libre",
+      "license": "GPL-3.0-or-later",
+      "iconUrl": null,
+      "source": {
+        "type": "github",
+        "repo": "Kunzisoft/KeePassDX"
+      },
+      "version": "4.6.2",
+      "versionName": "🔓 Love lock",
+      "releaseNotes": " * Fix lock button in notification #2853\r\n * Fix unwanted lock after reload or merge #2852 \r\n\r\nBuild Free\r\nMD5 : 1eac15813765a88637911a314e97d908\r\nSHA1 : e0ebab180ebae9761e23c7170c1c0cf31f3fc53d\r\nSHA256 : e56623b8ae5fb618e0c8db4346879ae276391a72e8d106d785d2a10fd4d0bbe0\r\nCRC32 : dadb4a97\r\n\r\nBuild Libre\r\nMD5 : fd3c5f9bbd47b70834a7b67699a2b013\r\nSHA1 : 70ceb0c283528a5939068d17339e22ea0a155e9c\r\nSHA256 : cd63cd41cb9aabc35099bdfa19b1f89c54839227e037e7251ef32609513fa4af\r\nCRC32 : 5e627055",
+      "publishedAt": "2026-12-13T12:18:24Z",
+      "apk": {
+        "name": "KeePassDX-4.6.2-libre.apk",
+        "size": 16359011,
+        "downloadUrl": "https://github.com/Kunzisoft/KeePassDX/releases/download/4.6.2/KeePassDX-4.6.2-libre.apk",
+        "digest": "sha256:cd63cd41cb9aabc35099bdfa19b1f89c54839227e037e7251ef32609513fa4af"
+      },
+      "sourceUrl": "https://github.com/Kunzisoft/KeePassDX/releases/tag/4.6.2"
+    },
+    {
+      "id": "aegis",
+      "name": "Aegis",
+      "author": "beemdevelopment",
+      "category": "生活安全",
+      "description": "两步验证器，加密备份、指纹解锁。",
+      "packageName": "com.beemdevelopment.aegis",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "source": {
+        "type": "github",
+        "repo": "beemdevelopment/Aegis"
+      },
+      "version": "3.4.3",
+      "versionName": "v3.4.3",
+      "releaseNotes": "## New features\r\n\r\n* Support for importing encrypted Proton Authenticator exports\r\n\r\n## Fixed bugs\r\n\r\n* A maliciously crafted icon pack could overwrite Aegis' internal files if imported, including the vault file (thanks @GICodeWarrior for reporting this issue)\r\n",
+      "publishedAt": "2026-09-06T10:31:12Z",
+      "apk": {
+        "name": "aegis-v3.4.3.apk",
+        "size": 6881897,
+        "downloadUrl": "https://github.com/beemdevelopment/Aegis/releases/download/v3.4.3/aegis-v3.4.3.apk",
+        "digest": "sha256:fa091c91912c0d56ec3553394fac4158f9a9d178e93bcbb35419601d788cb528"
+      },
+      "sourceUrl": "https://github.com/beemdevelopment/Aegis/releases/tag/v3.4.3"
+    },
+    {
+      "id": "heliboard",
+      "name": "HeliBoard",
+      "author": "HeliBorg",
+      "category": "生活安全",
+      "description": "注重隐私的开源键盘，不联网、不收集输入。",
+      "packageName": "helium314.keyboard",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "source": {
+        "type": "github",
+        "repo": "HeliBorg/HeliBoard"
+      },
+      "version": "4.2",
+      "versionName": "HeliBoard 4.2",
+      "releaseNotes": "Changes since HeliBoard 4.2-beta1:\r\n* fix crash for weird layouts, by @MiMoHo (#2619)\r\n* fix crash on startup (#2856)\r\n* load .combined wordlists like .dict dictionaries (might be much slower though)\r\n",
+      "publishedAt": "2026-10-12T17:32:37Z",
+      "apk": {
+        "name": "HeliBoard_4.2-release.apk",
+        "size": 22431797,
+        "downloadUrl": "https://github.com/HeliBorg/HeliBoard/releases/download/v4.2/HeliBoard_4.2-release.apk",
+        "digest": "sha256:69b2b2fb349934371b1ed2d3569541cc0bda987f8aaf5eb5f5b157961f76de86"
+      },
+      "sourceUrl": "https://github.com/HeliBorg/HeliBoard/releases/tag/v4.2"
+    },
+    {
+      "id": "ytdlnis",
+      "name": "YTDLnis",
+      "author": "deniscerri",
+      "category": "生活安全",
+      "description": "基于 yt-dlp 的音视频下载器，站点支持广。（替代已停更的 Seal）",
+      "packageName": "com.deniscerri.ytdl",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "source": {
+        "type": "github",
+        "repo": "deniscerri/ytdlnis"
+      },
+      "version": "1.9.1.1",
+      "versionName": "1.9.1.1",
+      "releaseNotes": "# Hotfix\r\n\r\n- Fix bottom navigation bar hiding the More button, sorry\r\n- Register application in lrclib lyrics api so its not throttled, also added retry policy\r\n- Made restore settings only accept json files\r\n\r\n## Autogenerated changes\r\n* Translations update from Hosted Weblate by @weblate in https://github.com/deniscerri/ytdlnis/pull/1429\r\n\r\n\r\n**Full Changelog**: https://github.com/deniscerri/ytdlnis/compare/v1.9.1...v1.9.1.1",
+      "publishedAt": "2026-10-19T15:02:39Z",
+      "apk": {
+        "name": "YTDLnis-1.9.1.1-foss-arm64-v8a-release.apk",
+        "size": 69952104,
+        "downloadUrl": "https://github.com/deniscerri/ytdlnis/releases/download/v1.9.1.1/YTDLnis-1.9.1.1-foss-arm64-v8a-release.apk",
+        "digest": "sha256:2b8cb1a7ca9a45df85d6de20611bbc5aa9137f66658e82bf79a7307cfe6ca58b"
+      },
+      "sourceUrl": "https://github.com/deniscerri/ytdlnis/releases/tag/v1.9.1.1"
+    },
+    {
+      "id": "mindustry",
+      "name": "Mindustry",
+      "author": "Anuken",
+      "category": "游戏",
+      "description": "塔防加工厂建造的策略游戏，内容量惊人。",
+      "packageName": "io.anuke.mindustry",
+      "license": "GPL-3.0-or-later",
+      "iconUrl": "https://f-droid.org/repo/io.anuke.mindustry/en-US/icon.png",
+      "source": {
+        "type": "fdroid",
+        "package": "io.anuke.mindustry"
+      },
+      "version": "8-fdroid-160.8",
+      "versionName": "8-fdroid-160.8",
+      "versionCode": 1116,
+      "releaseNotes": "",
+      "publishedAt": null,
+      "apk": {
+        "name": "io.anuke.mindustry_1116.apk",
+        "size": 78190876,
+        "downloadUrl": "https://f-droid.org/repo/io.anuke.mindustry_1116.apk",
+        "digest": null
+      },
+      "sourceUrl": "https://f-droid.org/packages/io.anuke.mindustry/"
+    },
+    {
+      "id": "shattered-pixel-dungeon",
+      "name": "Shattered Pixel Dungeon",
+      "author": "00-Evan",
+      "category": "游戏",
+      "description": "经典地牢 Roguelike，每局都是新地图。",
+      "packageName": "com.shatteredpixel.shatteredpixeldungeon",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "source": {
+        "type": "github",
+        "repo": "00-Evan/shattered-pixel-dungeon"
+      },
+      "version": "4.0.4",
+      "versionName": "v4.0.4",
+      "releaseNotes": "v4.0 is arguably Shattered's biggest update yet! There's a massive new quest, a bunch of new in-game art, 6 new enchantments, and plenty smaller changes and adjustments.\r\n\r\n---\r\n\r\n**Blog posts related to this update:**\r\n- [Shattered Pixel Dungeon v4.0.3!](https://shatteredpixel.com/blog/shattered-pixel-dungeon-v403.html)\r\n- [Shattered Pixel Dungeon v4.0.0!](https://shatteredpixel.com/blog/shattered-pixel-dungeon-v400.html)\r\n- [Coming Soon to Shattered: The Vault Quest!](https://shatteredpixel.com/blog/coming-soon-to-shattered-the-vault-quest.html)\r\n- [Status Update: v4.0 Beta Soon!](https://shatteredpixel.com/blog/status-update-v40-beta-soon.html)\r\n- [Coming Soon to Shattered: New Enchants and Pixel Art!](https://shatteredpixel.com/blog/coming-soon-to-shattered-new-enchants-and-pixel-art.html)\r\n- [Coming Soon to Shattered: A New City Quest!](https://shatteredpixel.com/blog/coming-soon-to-shattered-a-new-city-quest.html)\r\n\r\n---\r\n\r\nThe following builds of Shattered Pixel Dungeon are available for this update:\r\n\r\n**Android 5.0(API 21)+ Devices:**\r\n[![Get it on Google Play](https://shatteredpixel.com/assets/images/badges/gplay.png)](https://play.google.com/store/apps/details?id=com.shatteredpixel.shatteredpixeldungeon) [![Itch.io](https://shatteredpixel.com/assets/images/badges/itch.png)](https://shattered-pixel.itch.io/shattered-pixel-dungeon)\r\nYou can directly download the open-source [Android build](https://github.com/00-Evan/shattered-pixel-dungeon/releases/download/v4.0.4/ShatteredPD-v4.0.4-Android.apk) and the [Google Play build](https://github.com/00-Evan/shattered-pixel-dungeon/releases/download/v4.0.4/ShatteredPD-v4.0.4-GPlay.apk) from Github.\r\n\r\n**iOS 13+ Devices:**\r\n[![Download on the App Store](https://shatteredpixel.com/assets/images/badges/appstore.png)](https://apps.apple.com/app/shattered-pixel-dungeon/id1563121109)\r\nDue to [Apple's Developer Agreements](https://developer.apple.com/support/terms/), I am not currently able to offer a direct download for iOS.\r\n\r\n**Computers: (OpenGL 2.0+ GPU)**\r\n[![Steam](https://shatteredpixel.com/assets/images/badges/steam.png)](https://store.steampowered.com/app/1769170/Shattered_Pixel_Dungeon/) [![GOG.com](https://shatteredpixel.com/assets/images/badges/gog.png)](https://www.gog.com/game/shattered_pixel_dungeon) [![Itch.io](https://shatteredpixel.com/assets/images/badges/itch.png)](https://shattered-pixel.itch.io/shattered-pixel-dungeon)\r\nYou can directly download the open-source [Windows 10+](https://github.com/00-Evan/shattered-pixel-dungeon/releases/download/v4.0.4/ShatteredPD-v4.0.4-Windows.zip), [MacOS 10.12+](https://github.com/00-Evan/shattered-pixel-dungeon/releases/download/v4.0.4/ShatteredPD-v4.0.4-macOS.zip), and [Linux (glibc 2.17+)](https://github.com/00-Evan/shattered-pixel-dungeon/releases/download/v4.0.4/ShatteredPD-v4.0.4-Linux.zip) builds from Github.\r\nThere is also an open-source [multi-platform JAR build](https://github.com/00-Evan/shattered-pixel-dungeon/releases/download/v4.0.4/ShatteredPD-v4.0.4-Java.jar), which requires a separate installation of Java 11+.\r\n\r\n---\r\n\r\nv4.0.0 was the last version of Shattered Pixel Dungeon to support iOS 12, due to a new requirement by Apple when uploading to the App Store. iOS 13/14 support will also likely be dropped after v4.1.0 for similar reasons.\r\n\r\n` original release date: September 9th, 2026 `\r\n` latest patch date: December 16th, 2026 `\r\n` internal version number: 937 `",
+      "publishedAt": "2026-12-17T05:00:09Z",
+      "apk": {
+        "name": "ShatteredPD-v4.0.4-Android.apk",
+        "size": 30575830,
+        "downloadUrl": "https://github.com/00-Evan/shattered-pixel-dungeon/releases/download/v4.0.4/ShatteredPD-v4.0.4-Android.apk",
+        "digest": "sha256:04660408c27e9bcb8d30f209d08c18d830aea172b63a382ad48647658c2e7eba"
+      },
+      "sourceUrl": "https://github.com/00-Evan/shattered-pixel-dungeon/releases/tag/v4.0.4"
+    },
+    {
+      "id": "lichess",
+      "name": "Lichess",
+      "author": "Lichess",
+      "category": "游戏",
+      "description": "免费开源的国际象棋平台客户端。",
+      "packageName": "org.lichess.mobileV2",
+      "license": "GPL-3.0-or-later",
+      "iconUrl": null,
+      "source": {
+        "type": "github",
+        "repo": "lichess-org/mobile"
+      },
+      "version": "0.32.4",
+      "versionName": "Version 0.32.4",
+      "releaseNotes": "## Notable changes\r\n* Account switcher\r\n* Network routing settings\r\n* Android daily puzzle widget\r\n* Android community blog widget\r\n* Improved board scanner model\r\n* Websocket connection honours the system proxy settings and VPN On Demand on iOS\r\n* Other improvements and bug fixes\r\n\r\n## What's Changed\r\n* Android daily puzzle widget by @jsaruzhan in https://github.com/lichess-org/mobile/pull/3762\r\n* Upgrade Flutter and SDK by @slick-daddy in https://github.com/lichess-org/mobile/pull/4016\r\n* Implement Close Account Feature Natively by @slick-daddy in https://github.com/lichess-org/mobile/pull/3836\r\n* Support multiple accounts by @emateuguiu in https://github.com/lichess-org/mobile/pull/3842\r\n* Decode piece set thumbnails at display size by @tomasSiSa18 in https://github.com/lichess-org/mobile/pull/4029\r\n* display fulltournament name in appbar by @HaonRekcef in https://github.com/lichess-org/mobile/pull/4043\r\n* always enable pull to refresh on home screen by @HaonRekcef in https://github.com/lichess-org/mobile/pull/4042\r\n* migrate semantics header by @HaonRekcef in https://github.com/lichess-org/mobile/pull/4041\r\n* android autofill otp by @HaonRekcef in https://github.com/lichess-org/mobile/pull/4040\r\n* add computer name + level to analysis by @HaonRekcef in https://github.com/lichess-org/mobile/pull/4011\r\n* Improve link handling by @HaonRekcef in https://github.com/lichess-org/mobile/pull/3792\r\n* Chunk batch solve per lila limit by @veloce in https://github.com/lichess-org/mobile/pull/4048\r\n* improve clear analysis wording by @HaonRekcef in https://github.com/lichess-org/mobile/pull/4076\r\n* Fix Android FCM background handler entry point by @slick-daddy in https://github.com/lichess-org/mobile/pull/4066\r\n* Upgrade Flutter to 3.50.1 by @slick-daddy in https://github.com/lichess-org/mobile/pull/4062\r\n* fix: prevent arena TV glitches from racing tournament reloads by @slick-daddy in https://github.com/lichess-org/mobile/pull/4067\r\n* Android community widget by @jsaruzhan in https://github.com/lichess-org/mobile/pull/3775\r\n* Prevent hitting accidentally a move while using navigation button in analysis screen on iOS by @veloce in https://github.com/lichess-org/mobile/pull/4090\r\n* Add recap banner widget by @fitztrev in https://github.com/lichess-org/mobile/pull/4087\r\n* Reset storm clock display on new run by @Legalunicorn in https://github.com/lichess-org/mobile/pull/4031\r\n* Fix arena game numbering when pairings are capped by @slick-daddy in https://github.com/lichess-org/mobile/pull/4064\r\n* New Crowdin mobile translations by @github-actions[bot] in https://github.com/lichess-org/mobile/pull/4033\r\n* New Crowdin lila sources and translations by @github-actions[bot] in https://github.com/lichess-org/mobile/pull/4032\r\n* feat(board-editor): use ChessQ v6 with photo orientation by @slick-daddy in https://github.com/lichess-org/mobile/pull/4122\r\n* Adapt to server API changes for broadcast player performances by @allanjoseph98 in https://github.com/lichess-org/mobile/pull/4118\r\n* Show image links in user bios as images, like lichess.org by @emateuguiu in https://github.com/lichess-org/mobile/pull/4113\r\n* Socket routing by @veloce in https://github.com/lichess-org/mobile/pull/4125\r\n* Cupertino websocket by @veloce in https://github.com/lichess-org/mobile/pull/4135\r\n* New Crowdin lila sources and translations by @github-actions[bot] in https://github.com/lichess-org/mobile/pull/4110\r\n* New Crowdin mobile translations by @github-actions[bot] in https://github.com/lichess-org/mobile/pull/4111\r\n* Honor the landscape board position on puzzle screens by @schoblaska in https://github.com/lichess-org/mobile/pull/4132\r\n* Replace cross-spawn with foreground-child 4 in Firebase scripts by @slick-daddy in https://github.com/lichess-org/mobile/pull/4129\r\n* Bump websocket-driver from 0.7.5 to 0.8.3 in /scripts/firebase by @dependabot[bot] in https://github.com/lichess-org/mobile/pull/4137\r\n* Bump fast-xml-parser from 5.11.2 to 5.12.1 in /scripts/firebase",
+      "publishedAt": "2026-12-09T14:21:11Z",
+      "apk": {
+        "name": "3204.apk",
+        "size": 250577193,
+        "downloadUrl": "https://github.com/lichess-org/mobile/releases/download/v0.32.4/3204.apk",
+        "digest": "sha256:5bb2cf606d03605a3d6637dcc56585129000f1aae5eb80349e086dae5f7b1bdb"
+      },
+      "sourceUrl": "https://github.com/lichess-org/mobile/releases/tag/v0.32.4"
+    }
+  ]
+}

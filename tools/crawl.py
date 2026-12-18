@@ -51,6 +51,18 @@ def http_get_json(url, etag=None, token=None):
         raise
 
 
+def head_size(url):
+    """Best-effort APK size via HEAD; None when the server won't say."""
+    try:
+        req = urllib.request.Request(url, method="HEAD")
+        req.add_header("User-Agent", USER_AGENT)
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            length = resp.headers.get("Content-Length")
+            return int(length) if length else None
+    except Exception:
+        return None
+
+
 def pick_apk_asset(assets, include, exclude):
     """Choose the arm64/universal APK from a GitHub release asset list."""
     apks = []
@@ -87,6 +99,39 @@ def pick_apk_asset(assets, include, exclude):
 
 def crawl_github(app, etags, token):
     repo = app["source"]["repo"]
+    suffix = app["source"].get("releaseTagSuffix")
+    if suffix:
+        # Some repos interleave several products; pick the newest stable
+        # release whose tag carries this product's suffix.
+        list_url = f"https://api.github.com/repos/{repo}/releases?per_page=30"
+        _, releases, _ = http_get_json(list_url, None, token)
+        data = next(
+            (r for r in releases
+             if not r.get("prerelease") and r.get("tag_name", "").endswith(suffix)),
+            None,
+        )
+        if data is None:
+            raise RuntimeError(f"no stable *{suffix} release in {repo}")
+        asset = pick_apk_asset(
+            data.get("assets", []),
+            app["source"].get("assetInclude"),
+            app["source"].get("assetExclude"),
+        )
+        if asset is None:
+            raise RuntimeError(f"no APK asset matched in {repo} {data.get('tag_name')}")
+        return {
+            "version": data.get("tag_name", "").lstrip("v").removesuffix(suffix),
+            "versionName": data.get("name") or data.get("tag_name", ""),
+            "releaseNotes": (data.get("body") or "")[:4000],
+            "publishedAt": data.get("published_at"),
+            "apk": {
+                "name": asset["name"],
+                "size": asset.get("size"),
+                "downloadUrl": asset.get("browser_download_url"),
+                "digest": asset.get("digest"),
+            },
+            "sourceUrl": data.get("html_url"),
+        }
     url = f"https://api.github.com/repos/{repo}/releases/latest"
     status, data, etag = http_get_json(url, etags.get(url), token)
     if status == 304:
@@ -126,10 +171,18 @@ def crawl_fdroid(app, etags, token):
     packages = data.get("packages") or []
     if not packages:
         raise RuntimeError(f"no packages in F-Droid entry {pkg}")
-    suggested = data.get("suggestedVersionCode")
-    chosen = next(
-        (p for p in packages if p.get("versionCode") == suggested), packages[0]
-    )
+    abi_suffix = app["source"].get("fdroidAbiSuffix")
+    if abi_suffix:
+        # Per-ABI versionCodes (e.g. VLC): suggested may point at x86_64;
+        # pick the newest code ending with the arm64 digit.
+        candidates = [p for p in packages
+                      if str(p.get("versionCode", "")).endswith(abi_suffix)]
+        chosen = max(candidates, key=lambda p: p["versionCode"]) if candidates else packages[0]
+    else:
+        suggested = data.get("suggestedVersionCode")
+        chosen = next(
+            (p for p in packages if p.get("versionCode") == suggested), packages[0]
+        )
     return {
         "version": chosen.get("versionName", ""),
         "versionName": chosen.get("versionName", ""),
@@ -137,12 +190,43 @@ def crawl_fdroid(app, etags, token):
         "releaseNotes": "",
         "publishedAt": None,
         "apk": {
-            "name": chosen.get("apkName"),
-            "size": chosen.get("size"),
-            "downloadUrl": f"https://f-droid.org/repo/{chosen.get('apkName')}",
-            "digest": ("sha256:" + chosen["hash"]) if chosen.get("hash") else None,
+            # F-Droid API v1 only reports versionName/versionCode; the repo
+            # file name is deterministic and size comes from a HEAD request.
+            "name": f"{pkg}_{chosen.get('versionCode')}.apk",
+            "size": head_size(
+                f"https://f-droid.org/repo/{pkg}_{chosen.get('versionCode')}.apk"
+            ),
+            "downloadUrl": f"https://f-droid.org/repo/{pkg}_{chosen.get('versionCode')}.apk",
+            "digest": None,
         },
         "sourceUrl": f"https://f-droid.org/packages/{pkg}/",
+    }
+
+
+def crawl_tor(app, etags, token):
+    """Tor Browser: official dist only (no GitHub/F-Droid-main APK)."""
+    url = "https://aus1.torproject.org/torbrowser/update_3/release/downloads.json"
+    status, data, etag = http_get_json(url, etags.get(url))
+    if status == 304:
+        return None
+    if etag:
+        etags[url] = etag
+    version = data["version"]
+    name = f"tor-browser-android-aarch64-{version}.apk"
+    return {
+        "version": version,
+        "versionName": version,
+        "releaseNotes": "",
+        "publishedAt": None,
+        "apk": {
+            "name": name,
+            "size": head_size(
+                f"https://dist.torproject.org/torbrowser/{version}/{name}"
+            ),
+            "downloadUrl": f"https://dist.torproject.org/torbrowser/{version}/{name}",
+            "digest": None,
+        },
+        "sourceUrl": "https://www.torproject.org/download/",
     }
 
 
@@ -172,11 +256,13 @@ def main():
         entry["source"] = {
             "type": app["source"]["type"],
             **({"repo": app["source"]["repo"]} if app["source"]["type"] == "github"
-               else {"package": app["source"]["package"]}),
+               else {"package": app["source"].get("package", app["packageName"])}),
         }
         try:
             if app["source"]["type"] == "github":
                 fresh = crawl_github(app, etags, token)
+            elif app["source"]["type"] == "tor":
+                fresh = crawl_tor(app, etags, token)
             else:
                 fresh = crawl_fdroid(app, etags, token)
         except Exception as e:  # keep previous entry, report plainly
