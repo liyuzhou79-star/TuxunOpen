@@ -756,6 +756,16 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 .onSurfaceVariant,
                         )
                     }
+                    Text(
+                        "有官方截图的 " +
+                            apps.count { it.screenshots.isNotEmpty() } +
+                            " 个，有官方图标的 " +
+                            apps.count { !it.iconUrl.isNullOrBlank() } +
+                            " 个",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
                     val sized = apps.filter { it.apkSize > 0 }
                     if (sized.isNotEmpty()) {
                         Text(

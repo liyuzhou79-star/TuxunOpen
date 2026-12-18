@@ -85,7 +85,7 @@ suspend fun loadImageCached(
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 10_000
             readTimeout = 20_000
-            setRequestProperty("User-Agent", "TuxunOpen/0.4.1 (Android)")
+            setRequestProperty("User-Agent", "TuxunOpen/0.4.2 (Android)")
         }
         try {
             if (conn.responseCode in 200..299) {
