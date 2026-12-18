@@ -26,7 +26,12 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.CloudOff
@@ -118,6 +123,18 @@ val CATEGORY_INTROS = mapOf(
     "官方外链" to "许可证不允许商店内下载的项目，点开去作者官方页面获取。",
 )
 
+/** Icon per home category shortcut; proven icon set only. */
+fun categoryIcon(category: String) = when (category) {
+    "工具系统" -> Icons.Filled.Settings
+    "浏览器隐私" -> Icons.Filled.VerifiedUser
+    "影音阅读" -> Icons.Filled.Description
+    "生活安全" -> Icons.Filled.Favorite
+    "游戏" -> Icons.Filled.Apps
+    "自动发现" -> Icons.Filled.Search
+    "官方外链" -> Icons.Filled.OpenInNew
+    else -> Icons.Filled.Apps
+}
+
 @Composable
 fun CatalogFreshness(state: StoreState) {
     val cs = state.catalogState ?: return
@@ -185,7 +202,12 @@ fun CatalogFreshness(state: StoreState) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> Unit) {
+fun HomeScreen(
+    state: StoreState,
+    onApp: (CatalogApp) -> Unit,
+    onCategory: (String) -> Unit = {},
+    onSearch: () -> Unit,
+) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Column(modifier = Modifier.fillMaxSize()) {
         LargeTopAppBar(
@@ -282,6 +304,91 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                         }
                     }
                     item(key = "freshness") { CatalogFreshness(state) }
+                    // Category shortcut grid (v0.8.0): two columns,
+                    // tap jumps to the category tab pre-selected.
+                    val gridCategories = CATEGORIES.filter { cat ->
+                        apps.any { it.category == cat }
+                    }
+                    if (gridCategories.isNotEmpty()) {
+                        item(key = "title-category-grid") {
+                            SectionTitle("按分类逛")
+                        }
+                        item(key = "category-grid") {
+                            Column(
+                                verticalArrangement =
+                                    Arrangement.spacedBy(10.dp),
+                            ) {
+                                for (pair in gridCategories.chunked(2)) {
+                                    Row(
+                                        horizontalArrangement =
+                                            Arrangement.spacedBy(10.dp),
+                                    ) {
+                                        for (cat in pair) {
+                                            val count = apps.count {
+                                                it.category == cat
+                                            }
+                                            Card(
+                                                onClick = {
+                                                    Haptics.tick()
+                                                    onCategory(cat)
+                                                },
+                                                shape = MaterialTheme.shapes
+                                                    .extraLarge,
+                                                colors = CardDefaults
+                                                    .cardColors(
+                                                        containerColor =
+                                                            MaterialTheme
+                                                                .colorScheme
+                                                                .surfaceContainerLow,
+                                                    ),
+                                                modifier =
+                                                    Modifier.weight(1f),
+                                            ) {
+                                                Column(
+                                                    modifier = Modifier
+                                                        .padding(16.dp),
+                                                ) {
+                                                    Icon(
+                                                        categoryIcon(cat),
+                                                        contentDescription =
+                                                            null,
+                                                        tint = MaterialTheme
+                                                            .colorScheme
+                                                            .primary,
+                                                        modifier = Modifier
+                                                            .size(28.dp),
+                                                    )
+                                                    Spacer(
+                                                        Modifier.height(8.dp),
+                                                    )
+                                                    Text(
+                                                        cat,
+                                                        style = MaterialTheme
+                                                            .typography
+                                                            .titleMedium,
+                                                        fontWeight =
+                                                            FontWeight.Bold,
+                                                    )
+                                                    Text(
+                                                        "$count 个 App",
+                                                        style = MaterialTheme
+                                                            .typography
+                                                            .bodySmall,
+                                                        color = MaterialTheme
+                                                            .colorScheme
+                                                            .onSurfaceVariant,
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        if (pair.size == 1) {
+                                            Spacer(Modifier.weight(1f))
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                     item(key = "icon-preload") {
                         // Warm the icon cache for the cards below so
                         // the first scroll does not pop icons in.
@@ -709,8 +816,24 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CategoryScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
-    var selected by remember { mutableStateOf(CATEGORIES.first()) }
+fun CategoryScreen(
+    state: StoreState,
+    initialCategory: String? = null,
+    onApp: (CatalogApp) -> Unit,
+) {
+    var selected by remember {
+        mutableStateOf(
+            initialCategory?.takeIf { it in CATEGORIES }
+                ?: CATEGORIES.first(),
+        )
+    }
+    // Home shortcut grid jump: honor a changed target even if this
+    // screen was already composed once.
+    androidx.compose.runtime.LaunchedEffect(initialCategory) {
+        if (initialCategory != null && initialCategory in CATEGORIES) {
+            selected = initialCategory
+        }
+    }
     var sort by remember { mutableStateOf(SortMode.DEFAULT) }
     Column(modifier = Modifier.fillMaxSize()) {
         LargeTopAppBar(
@@ -814,7 +937,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             value = query,
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            placeholder = { Text("按名称、作者或包名搜") },
+            placeholder = { Text("按名称、作者、包名或首字母搜（如 tx）") },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
             trailingIcon = if (query.isNotEmpty()) {
                 {
@@ -895,6 +1018,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         var smallOnly by remember { mutableStateOf(false) }
         var sourceFilter by remember { mutableStateOf<String?>(null) }
         var categoryFilter by remember { mutableStateOf<String?>(null) }
+        var authorFilter by remember { mutableStateOf<String?>(null) }
         Row(
             modifier = Modifier.fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
@@ -941,18 +1065,69 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             }
         }
         val q = query.trim().lowercase()
-        val results = sortApps(state.apps.filter { app ->
+        // Base results before the author filter, so author chips can
+        // aggregate counts over everything the query matched.
+        val baseResults = state.apps.filter { app ->
             (q.isEmpty() || app.name.lowercase().contains(q) ||
                 app.author.lowercase().contains(q) ||
                 app.packageName.lowercase().contains(q) ||
                 app.description.lowercase().contains(q) ||
-                app.intro.contains(q)) &&
+                app.intro.contains(q) ||
+                // 首字母： tx -> TuxunOpen, llq -> 浏览器
+                SearchInitials.matches(
+                    q, app.name, app.author, app.category,
+                )) &&
                 (!favoritesOnly || app.id in state.favorites) &&
                 (!onlyInStore || !app.isExternal) &&
                 (!smallOnly || (app.apkSize in 1 until 10_485_760L)) &&
                 (sourceFilter == null || app.sourceLabel == sourceFilter) &&
                 (categoryFilter == null || app.category == categoryFilter)
-        }, sort)
+        }
+        // Author aggregation chips (v0.8.0): who made the matches,
+        // biggest first; tap to see only that author's apps.
+        val authorGroups = baseResults
+            .filter { it.author.isNotBlank() }
+            .groupBy { it.author }
+            .entries
+            .sortedByDescending { it.value.size }
+            .take(12)
+        if (authorGroups.size > 1 || authorFilter != null) {
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("按作者", style = MaterialTheme.typography.labelLarge)
+                for ((author, authored) in authorGroups) {
+                    FilterChip(
+                        selected = authorFilter == author,
+                        onClick = {
+                            authorFilter =
+                                if (authorFilter == author) null else author
+                            Haptics.tick()
+                        },
+                        label = { Text("$author · ${authored.size} 个") },
+                    )
+                }
+                if (authorFilter != null &&
+                    authorGroups.none { it.key == authorFilter }
+                ) {
+                    FilterChip(
+                        selected = true,
+                        onClick = { authorFilter = null },
+                        label = { Text("$authorFilter · 清除") },
+                    )
+                }
+            }
+        }
+        val results = sortApps(
+            baseResults.filter { app ->
+                authorFilter == null || app.author == authorFilter
+            },
+            sort,
+        )
         Text(
             "找到 ${results.size} 个",
             style = MaterialTheme.typography.labelLarge,
@@ -1147,6 +1322,30 @@ fun BatchProgressCard(state: StoreState) {
     }
 }
 
+/** Updates ordering (v0.8.0): by package size or release time. */
+enum class UpdateSort(val label: String) {
+    DEFAULT("默认"),
+    SIZE_DESC("体积大到小"),
+    SIZE_ASC("体积小到大"),
+    NEWEST("最近发布"),
+    OLDEST("最早发布"),
+}
+
+fun sortUpdates(
+    apps: List<CatalogApp>,
+    mode: UpdateSort,
+): List<CatalogApp> = when (mode) {
+    UpdateSort.DEFAULT -> apps
+    UpdateSort.SIZE_DESC -> apps.sortedByDescending { it.apkSize }
+    UpdateSort.SIZE_ASC -> apps.sortedBy {
+        if (it.apkSize > 0) it.apkSize else Long.MAX_VALUE
+    }
+    UpdateSort.NEWEST -> apps.sortedByDescending { it.publishedAt ?: "" }
+    UpdateSort.OLDEST -> apps.sortedBy {
+        it.publishedAt?.takeIf { d -> d.isNotBlank() } ?: "9999"
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UpdatesScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
@@ -1176,9 +1375,45 @@ fun UpdatesScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             info != null && hasUpdate(app, info) &&
                 app.id in state.ignoredUpdates
         }
+        val upToDate = installedApps.filter { app ->
+            app !in updates && app !in ignored
+        }
+        var updateSort by remember { mutableStateOf(UpdateSort.DEFAULT) }
+        var onlyUpdatable by remember { mutableStateOf(true) }
+        val sortedUpdates = sortUpdates(updates, updateSort)
+        val sortedIgnored = sortUpdates(ignored, updateSort)
+        val sortedUpToDate = sortUpdates(upToDate, updateSort)
         BatchProgressCard(state)
+        if (installedApps.isNotEmpty()) {
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                FilterChip(
+                    selected = onlyUpdatable,
+                    onClick = {
+                        onlyUpdatable = !onlyUpdatable
+                        Haptics.tick()
+                    },
+                    label = { Text("只看可更新") },
+                )
+                for (mode in UpdateSort.entries) {
+                    FilterChip(
+                        selected = updateSort == mode,
+                        onClick = {
+                            updateSort = mode
+                            Haptics.tick()
+                        },
+                        label = { Text(mode.label) },
+                    )
+                }
+            }
+        }
         when {
-            updates.isEmpty() -> {
+            updates.isEmpty() && onlyUpdatable -> {
                 EmptyState(
                     icon = Icons.Filled.CheckCircle,
                     title = "都已经是最新版",
@@ -1211,31 +1446,46 @@ fun UpdatesScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = "${updates.size} 个 App 有新版，共 " +
-                                    com.tuxunopen.android.data.formatSize(
-                                        updates.sumOf { it.apkSize },
-                                    ),
+                                text = if (updates.isEmpty()) {
+                                    "没有可更新的，下面是你装的全部 App"
+                                } else {
+                                    "${updates.size} 个 App 有新版，共 " +
+                                        com.tuxunopen.android.data
+                                            .formatSize(
+                                                updates.sumOf {
+                                                    it.apkSize
+                                                },
+                                            )
+                                },
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.weight(1f),
                             )
-                            Button(
-                                onClick = { updates.forEach { state.download(it) } },
-                                shapes = ButtonDefaults.shapes(),
-                            ) {
-                                Text("全部更新")
+                            if (updates.isNotEmpty()) {
+                                Button(
+                                    onClick = {
+                                        updates.forEach {
+                                            state.download(it)
+                                        }
+                                    },
+                                    shapes = ButtonDefaults.shapes(),
+                                ) {
+                                    Text("全部更新")
+                                }
                             }
                         }
-                        androidx.compose.material3.TextButton(
-                            onClick = {
-                                state.setIgnored(
-                                    state.ignoredUpdates +
-                                        updates.map { it.id }.toSet(),
-                                )
-                            },
-                        ) { Text("这些都先不更新") }
+                        if (updates.isNotEmpty()) {
+                            androidx.compose.material3.TextButton(
+                                onClick = {
+                                    state.setIgnored(
+                                        state.ignoredUpdates +
+                                            updates.map { it.id }.toSet(),
+                                    )
+                                },
+                            ) { Text("这些都先不更新") }
+                        }
                     }
-                    items(updates, key = { it.id }) { app ->
+                    items(sortedUpdates, key = { it.id }) { app ->
                         val info = state.installed(app)
                         Column(modifier = Modifier.animateItem()) {
                             AppRow(
@@ -1271,7 +1521,7 @@ fun UpdatesScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                 ) { Text("全部恢复提醒") }
                             }
                         }
-                        items(ignored, key = { "ig-" + it.id }) { app ->
+                        items(sortedIgnored, key = { "ig-" + it.id }) { app ->
                             Column(modifier = Modifier.animateItem()) {
                                 AppRow(
                                     app = app,
@@ -1288,6 +1538,45 @@ fun UpdatesScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                 androidx.compose.material3.TextButton(
                                     onClick = { state.toggleIgnored(app) },
                                 ) { Text("恢复提醒") }
+                            }
+                        }
+                    }
+                    if (!onlyUpdatable && sortedUpToDate.isNotEmpty()) {
+                        item(key = "uptodate-title") {
+                            SectionTitle("已是最新版")
+                        }
+                        items(
+                            sortedUpToDate,
+                            key = { "ok-" + it.id },
+                        ) { app ->
+                            Column(modifier = Modifier.animateItem()) {
+                                AppRow(
+                                    app = app,
+                                    favorite = app.id in state.favorites,
+                                    installed = state.installed(app),
+                                    download = state.downloads[app.id]
+                                        ?: DownloadState.Idle,
+                                    onClick = { onApp(app) },
+                                    onDownload = { state.download(app) },
+                                    onInstall = { state.install(app) },
+                                    onOpen = { state.open(app) },
+                                    onCancel = {
+                                        state.cancelDownload(app)
+                                    },
+                                )
+                                Text(
+                                    text = "已装 " +
+                                        (state.installed(app)
+                                            ?.versionName ?: "最新版") +
+                                        "，暂时没有新版",
+                                    style = MaterialTheme.typography
+                                        .bodySmall,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                    modifier = Modifier.padding(
+                                        start = 8.dp, top = 4.dp,
+                                    ),
+                                )
                             }
                         }
                     }

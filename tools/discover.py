@@ -15,16 +15,27 @@ Gates (all must pass):
   (own apps are added by hand, never auto-discovered).
 - Quality signals: >=200 stars, pushed within 180 days, has a description.
 - Latest stable release within 365 days with a real APK asset
-  (arm64/universal, no debug/x86-only builds), size 0.5-300 MB.
+  (arm64/universal, no debug/x86-only builds), size 0.5-300 MB. The
+  365-day freshness gate applies to external-only listings too, both
+  when first discovered and on later runs: an already-listed external
+  app whose latest release has gone stale is dropped back to
+  candidates (a fresh release refreshes its stored version/date).
 - Package name extractable from the repo's Gradle/Manifest files.
 - Name/description free of mod/crack/unlocked-style wording.
 - Not already in the curated list or previously discovered.
 At most MAX_ADD_PER_RUN new apps join per run, best-starred first.
 
 New entries carry a verified official icon and screenshots when the
-project publishes them (fastlane metadata, F-Droid repo images for the
+project publishes them (fastlane/metadata image trees in
+en-US/zh-CN/zh-Hans, .github screenshots, F-Droid repo images for the
 same package, or launcher icons in the repo); see probe_icon /
 probe_screenshots. crawl.py backfills anything still missing later.
+Descriptions/intros are cleaned plain text (markdown, links and emoji
+spam stripped, capped; intro falls back to the first sentence).
+F-Droid discoveries are filed under the store category their official
+F-Droid categories map to (see FDROID_CATEGORY_MAP), not a blanket
+自动发现, and already-discovered F-Droid apps still sitting in 自动发现
+are re-filed when the index says where they belong.
 New entries also carry a `permissions` list of plain android.permission.*
 names from official sources only (the repo's own AndroidManifest.xml, or
 the F-Droid index-v2 package manifest); empty when not reliably
@@ -38,6 +49,7 @@ quality gates and per-run caps are unchanged by the rotation.
 """
 
 import base64
+import html
 import json
 import os
 import re
@@ -155,6 +167,104 @@ def parse_time(s):
             tzinfo=timezone.utc)
     except ValueError:
         return None
+
+
+def is_stale_release(published, now):
+    """True when a release date is missing/unparseable or older than
+    MAX_RELEASE_AGE_DAYS. One freshness rule for in-store and
+    external-only listings alike."""
+    if isinstance(published, str):
+        published = parse_time(published)
+    return not published or now - published > timedelta(
+        days=MAX_RELEASE_AGE_DAYS)
+
+
+def discovery_bucket(reasons, package):
+    """Where a checked repo lands: "passed" (no reasons), "external"
+    (the license is the ONLY blocker and the package is known — the
+    listing jumps to the official page instead of downloading
+    in-store), else "candidate". A stale release is not a license
+    reason, so stale repos are candidates even when their license
+    would otherwise make them external-only."""
+    if not reasons:
+        return "passed"
+    if package and all("license" in r for r in reasons):
+        return "external"
+    return "candidate"
+
+
+INTRO_LIMIT = 80
+DESCRIPTION_LIMIT = 200
+# Pictographs, dingbats, variation selectors, ZWJ and keycap marks.
+# Deliberately not arrows/math/CJK punctuation, which carry meaning.
+_EMOJI_RE = re.compile(
+    "[\U0001f000-\U0001faff\u2600-\u27bf\ufe0f\u200d\u20e3]")
+
+
+def truncate_text(text, limit):
+    """Cap at `limit` chars (ellipsis included), preferring a break at
+    a space/comma when one falls late enough not to waste the card."""
+    if len(text) <= limit:
+        return text
+    cut = text[:limit - 1].rstrip()
+    brk = max(cut.rfind(sep) for sep in (" ", "，", ",", "、", "；", ";"))
+    if brk >= limit * 0.6:
+        cut = cut[:brk].rstrip(" ,，、；;")
+    return cut + "…"
+
+
+def clean_text(raw, limit=None):
+    """Plain-text version of a description/intro from an official
+    source: markdown images/links/emphasis, HTML tags, bare URLs,
+    :shortcode: and unicode emoji stripped, whitespace collapsed.
+    Link text is kept; image alt text and URLs are not. Mirrors
+    crawl.py so discovered entries arrive already clean."""
+    if not isinstance(raw, str):
+        return ""
+    text = html.unescape(raw)
+    text = re.sub(r"!\[[^\]]*\]\([^)]*\)", " ", text)       # md images
+    text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)    # md links
+    text = re.sub(r"\[([^\]]+)\]\[[^\]]*\]", r"\1", text)   # ref links
+    text = re.sub(r"<https?://[^>\s]+>", " ", text)         # autolinks
+    text = re.sub(r"(?:https?://|www\.)\S+?(?=[.,;:!?)]*(?:\s|$))",
+                  " ", text)  # bare URLs, sentence punctuation kept
+    text = re.sub(r"<[^>]+>", " ", text)                    # HTML tags
+    text = re.sub(r":[a-zA-Z0-9_+-]+:", " ", text)          # :emoji:
+    text = _EMOJI_RE.sub(" ", text)
+    text = re.sub(r"(?m)^\s{0,3}(?:#{1,6}|>|[-*+])\s+", "", text)
+    text = text.replace("**", "").replace("__", "") \
+        .replace("~~", "").replace("`", "").replace("|", " ") \
+        .replace("[", " ").replace("]", " ")
+    # Single * / _ emphasis markers at word edges; snake_case survives.
+    text = re.sub(r"(?<!\w)[*_]+(?=\w)|(?<=\w)[*_]+(?!\w)", "", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"\s+([.,;:!?。，；：！？])", r"\1", text)
+    text = text.strip(" -–—·•/\\:：;；,，[]{}<>*_#~")
+    return truncate_text(text, limit) if limit else text
+
+
+def first_sentence(text):
+    """First sentence of already-cleaned text; a very short opener is
+    joined with the next sentence instead of standing alone."""
+    parts = [p.strip() for p in re.split(
+        r"(?<=[。！？；])\s*|(?<=[!?;])\s+|(?<=\.)\s+(?=[A-Z0-9\"'“])", text)
+        if p.strip()]
+    if not parts:
+        return ""
+    first = parts[0]
+    if len(first) < 12 and len(parts) > 1:
+        joiner = "" if first[-1] in "。！？；" else " "
+        first = first + joiner + parts[1]
+    return first
+
+
+def clean_intro(intro, description=None, limit=INTRO_LIMIT):
+    """One-line card intro: the cleaned intro when it says anything,
+    else the description's first sentence, capped at `limit` chars."""
+    cleaned = clean_text(intro)
+    if len(cleaned) < 4:
+        cleaned = first_sentence(clean_text(description))
+    return truncate_text(cleaned, limit)
 
 
 def pick_apk(assets):
@@ -324,32 +434,70 @@ def verify_image(url):
         return False
 
 
-def probe_icon(repo, package):
-    """Official icon for a newly discovered app, verified reachable.
+# Official image trees, most-likely first. Locales: en-US is the
+# canonical fastlane/F-Droid locale; zh-CN and zh-Hans cover projects
+# that only publish Chinese store metadata. Roots: the standard
+# fastlane tree, the metadata/android tree some projects use instead,
+# and the bare metadata tree (e.g. KOReader's metadata/en-US/images).
+# Mirrors crawl.py, which keeps backfilling whatever is still missing.
+IMAGE_LOCALES = ("en-US", "zh-CN", "zh-Hans")
+METADATA_IMAGE_ROOTS = (
+    "fastlane/metadata/android", "metadata/android", "metadata")
+# Repo screenshot folders outside store metadata; only ever used after
+# the real phoneScreenshots trees, and only verified image URLs.
+GITHUB_SCREENSHOT_DIRS = (".github/screenshots", ".github")
+_SCREENSHOT_NAME_RE = re.compile(r"screenshot|screen[-_ ]?shot", re.I)
+_NON_SCREENSHOT_RE = re.compile(
+    r"icon|logo|banner|badge|feature[-_ ]?graphic", re.I)
+IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp")
 
-    Probe order: the project's fastlane metadata (en-US, then zh-CN),
-    the F-Droid repo icon for the same package, then launcher icons in
-    the repo's mipmap folders. None when nothing verifies; crawl.py
-    keeps backfilling on later runs."""
+
+def _dedupe(urls):
+    seen, out = set(), []
+    for url in urls:
+        if url not in seen:
+            seen.add(url)
+            out.append(url)
+    return out
+
+
+def icon_candidates(repo, package):
+    """Every official icon URL worth probing, best first: store
+    metadata trees, the F-Droid repo icon, .github/repo-root icons,
+    then launcher icons in mipmap folders."""
     candidates = []
     if repo:
-        for locale in ("en-US", "zh-CN"):
-            candidates.append(
-                f"https://raw.githubusercontent.com/{repo}/HEAD/fastlane"
-                f"/metadata/android/{locale}/images/icon.png")
+        for root in METADATA_IMAGE_ROOTS:
+            for locale in IMAGE_LOCALES:
+                candidates.append(
+                    f"https://raw.githubusercontent.com/{repo}/HEAD/"
+                    f"{root}/{locale}/images/icon.png")
     if package:
-        candidates.append(
-            f"https://f-droid.org/repo/{package}/en-US/icon.png")
+        for locale in IMAGE_LOCALES:
+            candidates.append(
+                f"https://f-droid.org/repo/{package}/{locale}/icon.png")
     if repo:
+        for path in (".github/icon.png", ".github/images/icon.png",
+                     "icon.png"):
+            candidates.append(
+                f"https://raw.githubusercontent.com/{repo}/HEAD/{path}")
         for density in ("xxxhdpi", "xxhdpi", "xhdpi"):
             for prefix in ("app/src/main/res", "android/app/src/main/res",
-                           "src/main/res"):
+                           "src/main/res", "manager/src/main/res",
+                           "androidApp/src/main/res"):
                 for name in ("ic_launcher.png", "ic_launcher.webp",
                              "ic_launcher_round.png"):
                     candidates.append(
                         f"https://raw.githubusercontent.com/{repo}/HEAD/"
                         f"{prefix}/mipmap-{density}/{name}")
-    for url in candidates:
+    return _dedupe(candidates)
+
+
+def probe_icon(repo, package):
+    """Official icon for a newly discovered app, verified reachable;
+    None when nothing verifies (crawl.py keeps backfilling later).
+    See icon_candidates for the probe order."""
+    for url in icon_candidates(repo, package):
         if verify_image(url):
             return url
     return None
@@ -360,47 +508,102 @@ def natural_key(name):
             for p in re.split(r"(\d+)", name)]
 
 
+def screenshot_listing_paths():
+    """Repo folders to list via the contents API, best first: every
+    metadata root in en-US, then zh-CN, then zh-Hans, then the
+    .github screenshot folders as a last resort."""
+    paths = [f"{root}/{locale}/images/phoneScreenshots"
+             for locale in IMAGE_LOCALES
+             for root in METADATA_IMAGE_ROOTS]
+    return paths + list(GITHUB_SCREENSHOT_DIRS)
+
+
+def _screenshot_files(path, listing):
+    """Image files in a contents listing that plausibly are phone
+    screenshots. Store-metadata folders are taken as-is; .github
+    folders drop icons/logos/banners/badges, and the .github root
+    itself only counts files actually named like screenshots."""
+    files = [f for f in listing
+             if isinstance(f, dict) and f.get("type") == "file"
+             and f.get("name", "").lower().endswith(IMAGE_EXTS)]
+    if path.startswith(".github"):
+        files = [f for f in files
+                 if not _NON_SCREENSHOT_RE.search(f["name"])]
+        if path == ".github":
+            files = [f for f in files
+                     if _SCREENSHOT_NAME_RE.search(f["name"])]
+    files.sort(key=lambda f: natural_key(f["name"]))
+    return files
+
+
+def list_repo_screenshots(repo):
+    """Screenshot URLs from the repo's own metadata/.github folders,
+    via the contents API (real file names, not guesses), each
+    verified to serve an image, at most 6 from the first folder that
+    has any. Returns [] when every folder definitively has nothing
+    (404 or no usable images) so the caller need not re-probe the
+    same paths numerically, or None when a non-404 API failure leaves
+    the answer unknown and numeric probing is still worthwhile."""
+    unknown = False
+    for path in screenshot_listing_paths():
+        try:
+            listing = api(
+                f"https://api.github.com/repos/{repo}/contents/{path}")
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                unknown = True
+            continue
+        except Exception:
+            unknown = True
+            continue
+        if not isinstance(listing, list):
+            continue
+        urls = []
+        for f in _screenshot_files(path, listing)[:12]:
+            url = f.get("download_url") or (
+                f"https://raw.githubusercontent.com/{repo}/HEAD/"
+                f"{path}/{f['name']}")
+            if verify_image(url):
+                urls.append(url)
+            if len(urls) >= 6:
+                break
+        if urls:
+            return urls
+    return None if unknown else []
+
+
+def screenshot_numeric_bases(repo, package, include_repo=True):
+    """Numeric-probing bases mirroring screenshot_listing_paths, plus
+    the F-Droid repo image tree for the same package."""
+    bases = []
+    if repo and include_repo:
+        for path in screenshot_listing_paths():
+            if path == ".github":
+                continue  # root files are named, never 1.png-style
+            bases.append(
+                f"https://raw.githubusercontent.com/{repo}/HEAD/{path}")
+    if package:
+        for locale in IMAGE_LOCALES:
+            bases.append(
+                f"https://f-droid.org/repo/{package}/{locale}"
+                "/phoneScreenshots")
+    return _dedupe(bases)
+
+
 def probe_screenshots(repo, package):
     """Official screenshots, verified reachable, at most 6: the repo's
-    fastlane phoneScreenshots listing via the contents API (real file
-    names), else numeric probing of fastlane/F-Droid image trees."""
+    metadata/.github folders listed via the contents API, else numeric
+    probing of the same trees and the F-Droid images for the same
+    package. When the contents listing definitively found nothing in
+    the repo, numeric probing skips the repo trees instead of
+    re-asking the same paths."""
+    include_repo = True
     if repo:
-        for locale in ("en-US", "zh-CN"):
-            path = (f"fastlane/metadata/android/{locale}"
-                    "/images/phoneScreenshots")
-            try:
-                listing = api(
-                    f"https://api.github.com/repos/{repo}/contents/{path}")
-            except Exception:
-                continue
-            if not isinstance(listing, list):
-                continue
-            files = [f for f in listing
-                     if f.get("type") == "file"
-                     and f.get("name", "").lower().endswith(
-                         (".png", ".jpg", ".jpeg", ".webp"))]
-            files.sort(key=lambda f: natural_key(f["name"]))
-            urls = []
-            for f in files:
-                url = f.get("download_url") or (
-                    f"https://raw.githubusercontent.com/{repo}/HEAD/"
-                    f"{path}/{f['name']}")
-                if verify_image(url):
-                    urls.append(url)
-                if len(urls) >= 6:
-                    break
-            if urls:
-                return urls
-    bases = []
-    if repo:
-        for locale in ("en-US", "zh-CN"):
-            bases.append(
-                f"https://raw.githubusercontent.com/{repo}/HEAD/fastlane"
-                f"/metadata/android/{locale}/images/phoneScreenshots")
-    if package:
-        bases.append(
-            f"https://f-droid.org/repo/{package}/en-US/phoneScreenshots")
-    for base in bases:
+        urls = list_repo_screenshots(repo)
+        if urls:
+            return urls
+        include_repo = urls is None
+    for base in screenshot_numeric_bases(repo, package, include_repo):
         urls, exts = [], ("png", "jpg", "webp")
         for i in range(1, 7):
             for ext in exts:
@@ -428,12 +631,84 @@ def deadline_passed():
     return datetime.now(timezone.utc) > dl
 
 
-def discover_fdroid(known_packages, now):
+# F-Droid's official category names -> this store's categories. Keys
+# are casefolded; unknown categories fall back to 自动发现. When an app
+# carries several, the most specific store category wins (a multimedia
+# internet app is 影音阅读, a system security app is 浏览器隐私), so
+# generic 工具系统 never swallows a more telling category.
+FDROID_CATEGORY_MAP = {
+    "games": "游戏",
+    "multimedia": "影音阅读", "reading": "影音阅读",
+    "graphics": "影音阅读", "music": "影音阅读", "video": "影音阅读",
+    "internet": "浏览器隐私", "connectivity": "浏览器隐私",
+    "security": "浏览器隐私", "privacy": "浏览器隐私",
+    "money": "生活安全", "navigation": "生活安全",
+    "sports & health": "生活安全", "health": "生活安全",
+    "time": "生活安全", "science & education": "生活安全",
+    "education": "生活安全", "phone & sms": "生活安全",
+    "social": "生活安全", "shopping": "生活安全",
+    "travel": "生活安全", "weather": "生活安全",
+    "food & drink": "生活安全", "lifestyle": "生活安全",
+    "home": "生活安全", "parenting": "生活安全",
+    "development": "工具系统", "system": "工具系统",
+    "theming": "工具系统", "writing": "工具系统",
+    "productivity": "工具系统", "tools": "工具系统",
+    "accessibility": "工具系统", "automation": "工具系统",
+    "backup": "工具系统",
+}
+FDROID_CATEGORY_PRIORITY = ("游戏", "影音阅读", "浏览器隐私",
+                            "生活安全", "工具系统")
+# Localized F-Droid metadata preference: Chinese first for this
+# store's readers, then the canonical English.
+FDROID_LOCALES = ("zh-Hans", "zh-CN", "en-US", "en")
+
+
+def fdroid_category_names(categories):
+    """Plain category names from index-v2 metadata (strings, or
+    locale dicts in some index flavours)."""
+    names = []
+    for cat in categories or []:
+        if isinstance(cat, dict):
+            cat = next((cat[loc] for loc in FDROID_LOCALES
+                        if cat.get(loc)), None)
+        if isinstance(cat, str) and cat.strip():
+            names.append(cat.strip())
+    return names
+
+
+def fdroid_store_category(categories):
+    """Store category for an F-Droid app's official categories, or
+    自动发现 when none of them map."""
+    mapped = {FDROID_CATEGORY_MAP[name.casefold()]
+              for name in fdroid_category_names(categories)
+              if name.casefold() in FDROID_CATEGORY_MAP}
+    for category in FDROID_CATEGORY_PRIORITY:
+        if category in mapped:
+            return category
+    return "自动发现"
+
+
+def fdroid_localized(mapping):
+    """Best localized value from an index-v2 {locale: value} dict."""
+    if isinstance(mapping, str):
+        return mapping
+    if not isinstance(mapping, dict):
+        return None
+    for locale in FDROID_LOCALES:
+        if mapping.get(locale):
+            return mapping[locale]
+    return None
+
+
+def discover_fdroid(known_packages, now, existing=None):
     """New/updated F-Droid apps passing the same license+quality gates.
 
     Uses the official F-Droid index-v2. Dedup by package name; when an app
     exists on both GitHub (developer-signed) and F-Droid, GitHub wins and
     the F-Droid copy is skipped (documented one-source-per-app rule).
+    New apps are filed under the store category their F-Droid
+    categories map to; already-discovered F-Droid apps still in
+    自动发现 are re-filed in place from the same index pass.
     """
     out, held = [], []
     try:
@@ -445,6 +720,27 @@ def discover_fdroid(known_packages, now):
         print(f"WARN fdroid index failed: {e}", file=sys.stderr)
         return out, held
     packages = index.get("packages", {})
+    # Re-file known F-Droid discoveries that predate category mapping.
+    # Index is already downloaded, so this pass costs no requests and
+    # is not bounded by the per-run check cap.
+    existing_by_pkg = {
+        e["packageName"]: e for e in (existing or [])
+        if e.get("packageName")
+        and (e.get("source") or {}).get("type") == "fdroid"}
+    refiled = 0
+    for pkg, entry in existing_by_pkg.items():
+        if entry.get("category") not in (None, "", "自动发现"):
+            continue
+        meta = (packages.get(pkg) or {}).get("metadata", {})
+        category = fdroid_store_category(meta.get("categories"))
+        if category != "自动发现":
+            entry["category"] = category
+            entry["fdroidCategories"] = fdroid_category_names(
+                meta.get("categories"))
+            refiled += 1
+    if refiled:
+        print(f"discovery fdroid: re-filed {refiled} known apps "
+              "out of 自动发现")
     rows = []
     for pkg, info in packages.items():
         meta = info.get("metadata", {})
@@ -459,10 +755,13 @@ def discover_fdroid(known_packages, now):
             continue
         meta = info.get("metadata", {})
         license_id = meta.get("license")
-        name = (meta.get("name", {}).get("en-US")
-                or meta.get("name", {}).get("en") or pkg)
-        summary = (meta.get("summary", {}).get("en-US")
-                   or meta.get("summary", {}).get("en") or "")
+        name = fdroid_localized(meta.get("name")) or pkg
+        summary = fdroid_localized(meta.get("summary")) or ""
+        if not summary:
+            # No summary: the long description's first cleaned
+            # sentence still says what the app is.
+            summary = first_sentence(clean_text(
+                fdroid_localized(meta.get("description"))))
         reasons = []
         if not license_id:
             reasons.append("no license detected")
@@ -470,13 +769,13 @@ def discover_fdroid(known_packages, now):
             reasons.append(f"license not OSI-allowed: {license_id}")
         if meta.get("antiFeatures"):
             reasons.append(f"anti-features: {','.join(meta['antiFeatures'])}")
-        if not summary:
+        if not clean_text(summary):
             reasons.append("no description")
         if BAD_WORDS.search(f"{name} {summary}"):
             reasons.append("mod/crack-style wording")
         updated = datetime.fromtimestamp(updated_ms / 1000, timezone.utc) \
             if updated_ms else None
-        if not updated or now - updated > timedelta(days=MAX_RELEASE_AGE_DAYS):
+        if is_stale_release(updated, now):
             reasons.append(f"not updated within {MAX_RELEASE_AGE_DAYS} days")
         versions = info.get("versions", {})
         if not versions:
@@ -485,7 +784,8 @@ def discover_fdroid(known_packages, now):
         record = {
             "repo": f"fdroid:{pkg}", "name": name,
             "author": meta.get("authorName") or "F-Droid",
-            "description": summary[:200], "license": license_id,
+            "description": clean_text(summary, DESCRIPTION_LIMIT),
+            "license": license_id,
             "stars": 0, "packageName": pkg,
             "checkedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         }
@@ -494,36 +794,55 @@ def discover_fdroid(known_packages, now):
             held.append(record)
         else:
             slug = re.sub(r"[^a-z0-9]+", "-", pkg.lower()).strip("-")
-            # Official F-Droid images only, and only once verified to
-            # really serve an image.
+            # Official F-Droid images only, Chinese locale first, and
+            # only once verified to really serve an image.
             icon = None
-            icon_path = (meta.get("icon", {}).get("en-US", {})
-                         .get("name"))
             icon_candidates = []
-            if icon_path:
+            icons = meta.get("icon") or {}
+            for locale in FDROID_LOCALES:
+                icon_name = (icons.get(locale) or {}).get("name") \
+                    if isinstance(icons, dict) else None
+                if icon_name:
+                    icon_candidates.append(
+                        f"https://f-droid.org/repo/{pkg}/{locale}/"
+                        f"{icon_name}")
+            for locale in ("zh-Hans", "en-US"):
                 icon_candidates.append(
-                    f"https://f-droid.org/repo/{pkg}/en-US/{icon_path}")
-            icon_candidates.append(
-                f"https://f-droid.org/repo/{pkg}/en-US/icon.png")
-            for candidate in icon_candidates:
+                    f"https://f-droid.org/repo/{pkg}/{locale}/icon.png")
+            for candidate in _dedupe(icon_candidates):
                 if verify_image(candidate):
                     icon = candidate
                     break
+            # First locale with verified phone screenshots wins;
+            # locales are never mixed in one list.
             shots = []
-            for shot in (meta.get("screenshots", {}).get("en-US", {})
-                         .get("phone", []) or []):
-                if shot.get("name"):
-                    url = (f"https://f-droid.org/repo/{pkg}/en-US/"
-                           f"phoneScreenshots/{shot['name']}")
-                    if verify_image(url):
-                        shots.append(url)
-                if len(shots) >= 6:
+            all_shots = meta.get("screenshots") or {}
+            for locale in FDROID_LOCALES:
+                locale_shots = []
+                phone = (all_shots.get(locale) or {}).get("phone", []) \
+                    if isinstance(all_shots, dict) else []
+                for shot in phone or []:
+                    if isinstance(shot, dict) and shot.get("name"):
+                        url = (f"https://f-droid.org/repo/{pkg}/{locale}/"
+                               f"phoneScreenshots/{shot['name']}")
+                        if verify_image(url):
+                            locale_shots.append(url)
+                    if len(locale_shots) >= 6:
+                        break
+                if locale_shots:
+                    shots = locale_shots
                     break
             out.append({
                 "screenshots": shots,
                 "id": f"auto-fd-{slug}", "name": name,
-                "author": record["author"], "category": "自动发现",
-                "description": summary[:200], "packageName": pkg,
+                "author": record["author"],
+                "category": fdroid_store_category(
+                    meta.get("categories")),
+                "fdroidCategories": fdroid_category_names(
+                    meta.get("categories")),
+                "description": record["description"],
+                "intro": clean_intro(None, summary),
+                "packageName": pkg,
                 "license": license_id, "iconUrl": icon,
                 "permissions": fdroid_entry_permissions(info),
                 "origin": "auto",
@@ -532,6 +851,62 @@ def discover_fdroid(known_packages, now):
     print(f"discovery fdroid: checked {checked}, passed {len(out)}, "
           f"held {len(held)}")
     return out, held
+
+
+def refresh_external_entries(discovered, now, fetch_latest=None):
+    """Re-check already-listed external-only apps against the same
+    365-day freshness gate new discoveries face.
+
+    Their stored publishedAt is from discovery day and never moves on
+    its own, so only entries that look stale (or dateless) are
+    re-checked against the repo's latest release: a fresh release
+    refreshes version/publishedAt in place, a stale or missing one
+    drops the entry back to candidates. An API failure keeps the
+    entry — a network blip must not delist a live project.
+    Returns (kept_entries, dropped_candidate_records)."""
+    if fetch_latest is None:
+        def fetch_latest(repo):
+            return api(
+                f"https://api.github.com/repos/{repo}/releases/latest")
+    kept, dropped = [], []
+    for entry in discovered:
+        repo = (entry.get("source") or {}).get("repo")
+        if entry.get("downloadPolicy") != "external" or not repo \
+                or not is_stale_release(entry.get("publishedAt"), now):
+            kept.append(entry)
+            continue
+        try:
+            release = fetch_latest(repo)
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                kept.append(entry)  # unknown, not proven stale
+                continue
+            release = None
+        except Exception:
+            kept.append(entry)
+            continue
+        if release and not release.get("prerelease") \
+                and not release.get("draft") \
+                and not is_stale_release(
+                    release.get("published_at"), now):
+            entry["version"] = release.get(
+                "tag_name", "").lstrip("v") or entry.get("version", "")
+            entry["publishedAt"] = release.get("published_at")
+            kept.append(entry)
+            continue
+        dropped.append({
+            "repo": repo, "name": entry.get("name"),
+            "author": entry.get("author"),
+            "description": entry.get("description", ""),
+            "license": entry.get("license"),
+            "stars": entry.get("stars") or 0,
+            "packageName": entry.get("packageName"),
+            "checkedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "reasons": [
+                f"external listing dropped: latest release older "
+                f"than {MAX_RELEASE_AGE_DAYS} days"],
+        })
+    return kept, dropped
 
 
 def main():
@@ -545,7 +920,16 @@ def main():
     if DISCOVERED_FILE.exists():
         discovered = json.loads(
             DISCOVERED_FILE.read_text(encoding="utf-8")).get("apps", [])
-    known_repos = set()
+    now = datetime.now(timezone.utc)
+    # External-only listings face the same 365-day freshness gate on
+    # every run, not just discovery day; stale ones drop to
+    # candidates and are excluded from re-adding this run.
+    discovered, dropped_external = refresh_external_entries(
+        discovered, now)
+    for record in dropped_external:
+        print(f"DROPPED external {record['repo']}: "
+              f"{record['reasons'][0]}")
+    known_repos = {r["repo"].lower() for r in dropped_external}
     known_packages = set()
     for a in curated + discovered:
         if a.get("source", {}).get("repo"):
@@ -553,7 +937,6 @@ def main():
         if a.get("packageName"):
             known_packages.add(a["packageName"])
 
-    now = datetime.now(timezone.utc)
     pushed_after = (now - timedelta(days=MAX_PUSH_AGE_DAYS)).strftime("%Y-%m-%d")
 
     seed = run_seed(now)
@@ -576,7 +959,7 @@ def main():
         time.sleep(1)  # search API is rate-sensitive; be polite
 
     print(f"discovery: {len(found)} repos from search")
-    candidates, passed, external = [], [], []
+    candidates, passed, external = list(dropped_external), [], []
     checked = 0
     for repo in sorted(found.values(), key=lambda r: -r.get("stargazers_count", 0)):
         full = repo["full_name"]
@@ -603,13 +986,12 @@ def main():
         if not pushed or now - pushed > timedelta(days=MAX_PUSH_AGE_DAYS):
             reasons.append(f"not pushed within {MAX_PUSH_AGE_DAYS} days")
         desc = (repo.get("description") or "").strip()
-        if not desc:
+        if not clean_text(desc):
             reasons.append("no description")
         if BAD_WORDS.search(f"{repo['name']} {desc}"):
             reasons.append("mod/crack-style wording")
 
         release = asset = package = None
-        license_reasons = [r for r in reasons if "license" in r]
         other_reasons = [r for r in reasons if "license" not in r]
         if not other_reasons:
             try:
@@ -621,9 +1003,10 @@ def main():
         if release is not None:
             if release.get("prerelease") or release.get("draft"):
                 reasons.append("latest release is prerelease/draft")
-            published = parse_time(release.get("published_at"))
-            if not published or now - published > timedelta(
-                    days=MAX_RELEASE_AGE_DAYS):
+            # Freshness gate for in-store AND external-only alike:
+            # a stale release is a non-license reason, so
+            # discovery_bucket can never route it to external.
+            if is_stale_release(release.get("published_at"), now):
                 reasons.append(f"release older than {MAX_RELEASE_AGE_DAYS} days")
             asset = pick_apk(release.get("assets", []))
             if asset is None:
@@ -642,16 +1025,16 @@ def main():
             "repo": full,
             "name": repo["name"],
             "author": repo["owner"]["login"],
-            "description": desc[:200],
+            "description": clean_text(desc, DESCRIPTION_LIMIT),
             "license": license_id,
             "stars": repo.get("stargazers_count", 0),
             "packageName": package,
             "checkedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         }
-        non_license = [r for r in reasons if "license" not in r]
-        if not reasons:
+        bucket = discovery_bucket(reasons, package)
+        if bucket == "passed":
             passed.append((repo, record, asset))
-        elif license_reasons and not non_license and package:
+        elif bucket == "external":
             # Legit official project, only the license blocks in-store
             # download: list as external-only, button jumps to GitHub.
             record["version"] = (release.get("tag_name", "").lstrip("v")
@@ -671,6 +1054,7 @@ def main():
             "author": repo["owner"]["login"],
             "category": "自动发现",
             "description": record["description"],
+            "intro": clean_intro(None, record["description"]),
             "packageName": record["packageName"],
             "license": record["license"],
             "iconUrl": probe_icon(repo["full_name"],
@@ -698,6 +1082,7 @@ def main():
             "id": f"ext-{slug}", "name": repo["name"],
             "author": repo["owner"]["login"], "category": "官方外链",
             "description": record["description"],
+            "intro": clean_intro(None, record["description"]),
             "packageName": record["packageName"],
             "license": record["license"],
             "iconUrl": probe_icon(repo["full_name"],
@@ -723,7 +1108,7 @@ def main():
         candidates.append(record)
 
     # F-Droid discovery, same gates, dedup across sources.
-    fd_passed, fd_held = discover_fdroid(known_packages, now)
+    fd_passed, fd_held = discover_fdroid(known_packages, now, existing=discovered)
     candidates.extend(fd_held)
     room = max(0, MAX_ADD_PER_RUN - len(added))
     for entry in fd_passed[:room]:

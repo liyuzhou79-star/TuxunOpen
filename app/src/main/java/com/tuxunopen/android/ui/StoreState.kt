@@ -84,6 +84,60 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         Haptics.tick()
     }
 
+    /** Download-finished auto-install (v0.8.0, UI-local pref until
+     *  the data layer carries it). Default off: installing is the
+     *  user's call unless they explicitly opt in. */
+    var autoInstall by mutableStateOf(UiPrefsStore.autoInstall(context))
+        private set
+
+    fun updateAutoInstall(value: Boolean) {
+        autoInstall = value
+        UiPrefsStore.saveAutoInstall(context, value)
+        Haptics.tick()
+    }
+
+    /** AMOLED pure-black dark (v0.8.0, UI-local pref). */
+    var amoledDark by mutableStateOf(UiPrefsStore.amoledDark(context))
+        private set
+
+    fun updateAmoledDark(value: Boolean) {
+        amoledDark = value
+        UiPrefsStore.saveAmoledDark(context, value)
+        Haptics.tick()
+    }
+
+    /** Favorite tags by app id (v0.8.0, UI-local store). */
+    var favoriteTags by mutableStateOf(FavoriteTagsStore.load(context))
+        private set
+
+    fun tagsOf(app: CatalogApp): List<String> =
+        favoriteTags[app.id] ?: emptyList()
+
+    fun setFavoriteTags(app: CatalogApp, tags: Collection<String>) {
+        val cleaned = FavoriteTagsStore.clean(tags)
+        favoriteTags = if (cleaned.isEmpty()) {
+            favoriteTags - app.id
+        } else {
+            favoriteTags + (app.id to cleaned)
+        }
+        FavoriteTagsStore.save(context, favoriteTags)
+        Haptics.tick()
+    }
+
+    /** Merge imported tags (backup restore); never wipes existing. */
+    fun mergeFavoriteTags(incoming: Map<String, List<String>>) {
+        if (incoming.isEmpty()) return
+        val merged = favoriteTags.toMutableMap()
+        for ((id, tags) in incoming) {
+            val union = FavoriteTagsStore.clean(
+                (merged[id] ?: emptyList()) + tags,
+            )
+            if (union.isEmpty()) merged.remove(id) else merged[id] = union
+        }
+        favoriteTags = merged
+        FavoriteTagsStore.save(context, favoriteTags)
+    }
+
     /** Newly-added catalog log + size trend, from local snapshots. */
     var newlyAddedLog by mutableStateOf(CatalogSnapshotStore.log(context))
         private set
@@ -115,6 +169,8 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     // cancelled while it waits for a gate slot, the token is bumped
     // so any late state callback is dropped, and the gate waiter
     // removes itself (or hands its granted slot on) on cancellation.
+    // Last download token auto-installed per app (repeat-callback guard).
+    private val autoInstalledTokens = mutableMapOf<String, Long>()
     private val downloadJobs = mutableMapOf<String, Job>()
     private val downloadTokens = mutableMapOf<String, Long>()
     private var nextDownloadToken = 0L
@@ -345,6 +401,20 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     scope.launch(Dispatchers.Main) {
                         if (downloadTokens[app.id] == token) {
                             downloads[app.id] = state
+                            // Auto-install opt-in: the moment a
+                            // verified package is ready, hand it to
+                            // the system installer exactly like the
+                            // manual "待安装" tap does (install()
+                            // re-checks the unknown-sources grant).
+                            // Guarded per download token so a repeat
+                            // Ready callback cannot relaunch it.
+                            if (state is DownloadState.ReadyToInstall &&
+                                autoInstall &&
+                                autoInstalledTokens[app.id] != token
+                            ) {
+                                autoInstalledTokens[app.id] = token
+                                install(app)
+                            }
                         }
                     }
                 }

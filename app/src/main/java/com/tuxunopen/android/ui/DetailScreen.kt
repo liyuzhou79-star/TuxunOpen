@@ -7,13 +7,17 @@ package com.tuxunopen.android.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -312,15 +317,20 @@ fun DetailScreen(
 
             if (app.screenshots.isNotEmpty()) {
                 SectionTitle("长什么样")
+                var viewerIndex by remember {
+                    mutableStateOf<Int?>(null)
+                }
                 Row(
                     modifier = Modifier.fillMaxWidth()
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    var viewerShot by remember { mutableStateOf<String?>(null) }
-                    for (shot in app.screenshots) {
+                    for ((index, shot) in app.screenshots.withIndex()) {
                         Card(
-                            onClick = { viewerShot = shot },
+                            onClick = {
+                                viewerIndex = index
+                                Haptics.tick()
+                            },
                             shape = MaterialTheme.shapes.large,
                             colors = CardDefaults.cardColors(
                                 containerColor =
@@ -333,34 +343,26 @@ fun DetailScreen(
                             )
                         }
                     }
-                    viewerShot?.let { shot ->
-                        androidx.compose.ui.window.Dialog(
-                            onDismissRequest = { viewerShot = null },
-                        ) {
-                            Card(
-                                onClick = { viewerShot = null },
-                                shape = MaterialTheme.shapes.extraLarge,
-                            ) {
-                                RemoteImage(
-                                    url = shot,
-                                    modifier = Modifier.fillMaxWidth()
-                                        .height(560.dp),
-                                )
-                            }
-                        }
-                    }
                 }
                 Text(
-                    "截图来自作者官方渠道。",
+                    "截图来自作者官方渠道，点任意一张全屏看，左右滑换图。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                viewerIndex?.let { startIndex ->
+                    ScreenshotGallery(
+                        screenshots = app.screenshots,
+                        startIndex = startIndex,
+                        appName = app.name,
+                        onDismiss = { viewerIndex = null },
+                    )
+                }
             }
 
             val sameAuthor = state.apps.filter {
                 it.author == app.author && it.id != app.id &&
                     app.author.isNotBlank()
-            }.take(5)
+            }.take(8)
             if (sameAuthor.isNotEmpty()) {
                 SectionTitle("同一作者")
                 GroupCard {
@@ -384,7 +386,7 @@ fun DetailScreen(
             }
             val related = state.apps.filter {
                 it.category == app.category && it.id != app.id
-            }.take(5)
+            }.sortedByDescending { it.stars ?: 0 }.take(8)
             if (related.isNotEmpty()) {
                 SectionTitle("同类 App")
                 GroupCard {
@@ -818,6 +820,127 @@ fun DetailScreen(
 }
 
 /** One plain-language permission group with a ? explanation. */
+/**
+ * Fullscreen screenshot gallery (v0.8.0): tap a thumbnail, swipe
+ * sideways through every screenshot, page dots + "n / total" tell
+ * you where you are, close button / back / tap outside exits.
+ * Fit (not Crop) so nothing of the screenshot is cut off.
+ */
+@OptIn(
+    androidx.compose.foundation.ExperimentalFoundationApi::class,
+)
+@Composable
+private fun ScreenshotGallery(
+    screenshots: List<String>,
+    startIndex: Int,
+    appName: String,
+    onDismiss: () -> Unit,
+) {
+    val pagerState = androidx.compose.foundation.pager
+        .rememberPagerState(
+            initialPage = startIndex.coerceIn(
+                0, (screenshots.size - 1).coerceAtLeast(0),
+            ),
+            pageCount = { screenshots.size },
+        )
+    androidx.compose.runtime.LaunchedEffect(pagerState.currentPage) {
+        Haptics.tick()
+    }
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(
+            usePlatformDefaultWidth = false,
+        ),
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize()
+                .background(MaterialTheme.colorScheme.background),
+        ) {
+            androidx.compose.foundation.pager.HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize(),
+            ) { page ->
+                RemoteImage(
+                    url = screenshots[page],
+                    modifier = Modifier.fillMaxSize()
+                        .padding(horizontal = 8.dp, vertical = 64.dp),
+                    contentScale = androidx.compose.ui.layout
+                        .ContentScale.Fit,
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .align(Alignment.TopCenter)
+                    .statusBarsPadding()
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = appName,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = onDismiss) {
+                    Icon(
+                        Icons.Filled.Close,
+                        contentDescription = "关闭截图",
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier.align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(bottom = 22.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                if (screenshots.size > 1) {
+                    Row(
+                        horizontalArrangement =
+                            Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        for (i in screenshots.indices) {
+                            Box(
+                                modifier = Modifier.size(
+                                    width = if (
+                                        i == pagerState.currentPage
+                                    ) {
+                                        18.dp
+                                    } else {
+                                        8.dp
+                                    },
+                                    height = 8.dp,
+                                ).background(
+                                    color = if (
+                                        i == pagerState.currentPage
+                                    ) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme
+                                            .onSurfaceVariant
+                                    },
+                                    shape = MaterialTheme.shapes
+                                        .extraSmall,
+                                ),
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                }
+                Text(
+                    text = "${pagerState.currentPage + 1} / " +
+                        "${screenshots.size}",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun PermissionGroupRow(group: PermissionGroup) {
     var show by remember { mutableStateOf(false) }

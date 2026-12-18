@@ -532,7 +532,11 @@ fun SectionTitle(text: String) {
 
 /** Remote image with disk-free simple loading; null while loading/failed. */
 @Composable
-fun RemoteImage(url: String, modifier: Modifier = Modifier) {
+fun RemoteImage(
+    url: String,
+    modifier: Modifier = Modifier,
+    contentScale: ContentScale = ContentScale.Crop,
+) {
     var bitmap by remember(url) { mutableStateOf<ImageBitmap?>(null) }
     val imgContext = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(url) {
@@ -544,7 +548,7 @@ fun RemoteImage(url: String, modifier: Modifier = Modifier) {
             bitmap = bmp,
             contentDescription = null,
             modifier = modifier,
-            contentScale = ContentScale.Crop,
+            contentScale = contentScale,
         )
     } else {
         Box(modifier = modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh))

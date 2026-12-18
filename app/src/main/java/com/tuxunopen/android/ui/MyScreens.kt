@@ -54,6 +54,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.AlertDialog
@@ -89,6 +90,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.launch
+import org.json.JSONArray
+import org.json.JSONObject
 import com.tuxunopen.android.BuildConfig
 import com.tuxunopen.android.R
 import com.tuxunopen.android.data.AppLog
@@ -97,7 +100,7 @@ import com.tuxunopen.android.data.DownloadRecords
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.formatDateTime
 
-enum class MyPage { ROOT, RECORDS, INSTALLED, FAVORITES, OFFLINE, NEWLY, STATS, LICENSES, SETTINGS, ABOUT }
+enum class MyPage { ROOT, RECORDS, INSTALLED, FAVORITES, OFFLINE, NEWLY, STATS, HEALTH, LICENSES, SETTINGS, ABOUT }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -115,6 +118,9 @@ fun MyScreen(
         MyPage.OFFLINE -> OfflineScreen(state, onApp) { onPage(MyPage.ROOT) }
         MyPage.NEWLY -> NewlyScreen(state, onApp) { onPage(MyPage.ROOT) }
         MyPage.STATS -> StatsScreen(state) { onPage(MyPage.ROOT) }
+        MyPage.HEALTH -> CatalogHealthScreen(state, onApp) {
+            onPage(MyPage.ROOT)
+        }
         MyPage.LICENSES -> LicensesScreen(state) { onPage(MyPage.ROOT) }
         MyPage.SETTINGS -> SettingsScreen(state) { onPage(MyPage.ROOT) }
         MyPage.ABOUT -> AboutScreen(state) { onPage(MyPage.ROOT) }
@@ -238,6 +244,13 @@ private fun MyRoot(state: StoreState, onPage: (MyPage) -> Unit) {
                 }
                 MenuRow(Icons.Filled.BarChart, "商店统计", "收录了多少、都从哪来") {
                     onPage(MyPage.STATS)
+                }
+                MenuRow(
+                    Icons.Filled.VerifiedUser,
+                    "目录健康度",
+                    "图标、截图、权限齐不齐，缺口在哪",
+                ) {
+                    onPage(MyPage.HEALTH)
                 }
                 MenuRow(Icons.Filled.Settings, "设置", "刷新、下载、提醒") {
                     onPage(MyPage.SETTINGS)
@@ -888,6 +901,11 @@ private fun SettingsScreen(state: StoreState, onBack: () -> Unit) {
                     "下完发一条通知，点它安装",
                     s.notifyDone,
                 ) { state.updateSettings(s.copy(notifyDone = it)) }
+                SwitchRow(
+                    Icons.Filled.SystemUpdate, "下载完成自动安装",
+                    "下完校验通过就直接打开系统安装界面，不用再点待安装",
+                    state.autoInstall,
+                ) { state.updateAutoInstall(it) }
                 Column(
                     modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
                 ) {
@@ -934,6 +952,11 @@ private fun SettingsScreen(state: StoreState, onBack: () -> Unit) {
                     "跟着壁纸变色（Android 12 以上）",
                     s.dynamicColor,
                 ) { state.updateSettings(s.copy(dynamicColor = it)) }
+                SwitchRow(
+                    Icons.Filled.DarkMode, "AMOLED 纯黑深色",
+                    "深色模式下背景变纯黑，OLED 屏更省电；浅色时不生效",
+                    state.amoledDark,
+                ) { state.updateAmoledDark(it) }
                 SwitchRow(
                     Icons.Filled.Vibration, "震动反馈",
                     "点按和切换时轻轻震一下",
@@ -1049,8 +1072,11 @@ private fun SettingsScreen(state: StoreState, onBack: () -> Unit) {
                         com.tuxunopen.android.data.StoreSettings(),
                     )
                     state.updateFontScaleLevel(0)
+                    state.updateAutoInstall(false)
+                    state.updateAmoledDark(false)
                 }
             }
+            SettingsBackupCard(state)
             Spacer(Modifier.height(24.dp))
         }
     }
@@ -1220,6 +1246,10 @@ private fun FavoritesScreen(
     onBack: () -> Unit,
 ) {
     var favSort by remember { mutableStateOf(0) }
+    // Tag filter (v0.8.0): null = all, "" = untagged, else tag name.
+    var tagFilter by remember { mutableStateOf<String?>(null) }
+    var tagEditApp by remember { mutableStateOf<CatalogApp?>(null) }
+    var tagEditText by remember { mutableStateOf("") }
     var showImport by remember { mutableStateOf(false) }
     var importText by remember { mutableStateOf("") }
     var importError by remember { mutableStateOf<String?>(null) }
@@ -1227,10 +1257,19 @@ private fun FavoritesScreen(
     val favContext = LocalContext.current
     val favClipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     val favoritesRaw = state.apps.filter { it.id in state.favorites }
-    val favorites = when (favSort) {
+    val favoritesSorted = when (favSort) {
         1 -> favoritesRaw.sortedByDescending { it.stars ?: 0 }
         2 -> favoritesRaw.sortedBy { it.name.lowercase() }
         else -> favoritesRaw
+    }
+    val allTags = favoritesRaw
+        .flatMap { state.tagsOf(it) }
+        .distinct()
+        .sorted()
+    val favorites = when (val filter = tagFilter) {
+        null -> favoritesSorted
+        "" -> favoritesSorted.filter { state.tagsOf(it).isEmpty() }
+        else -> favoritesSorted.filter { filter in state.tagsOf(it) }
     }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("我的收藏", onBack)
@@ -1413,6 +1452,134 @@ private fun FavoritesScreen(
                 }
             }
         }
+        if (favoritesRaw.isNotEmpty()) {
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("标签", style = MaterialTheme.typography.labelLarge)
+                FilterChip(
+                    selected = tagFilter == null,
+                    onClick = { tagFilter = null; Haptics.tick() },
+                    label = { Text("全部 ${favoritesRaw.size}") },
+                )
+                FilterChip(
+                    selected = tagFilter == "",
+                    onClick = { tagFilter = ""; Haptics.tick() },
+                    label = {
+                        Text(
+                            "未打标签 " + favoritesRaw.count {
+                                state.tagsOf(it).isEmpty()
+                            },
+                        )
+                    },
+                )
+                for (tag in allTags) {
+                    FilterChip(
+                        selected = tagFilter == tag,
+                        onClick = {
+                            tagFilter =
+                                if (tagFilter == tag) null else tag
+                            Haptics.tick()
+                        },
+                        label = {
+                            Text(
+                                "$tag " + favoritesRaw.count {
+                                    tag in state.tagsOf(it)
+                                },
+                            )
+                        },
+                    )
+                }
+            }
+        }
+        tagEditApp?.let { editApp ->
+            AlertDialog(
+                onDismissRequest = { tagEditApp = null },
+                title = { Text("给「${editApp.name}」打标签") },
+                text = {
+                    Column(
+                        modifier = Modifier.verticalScroll(
+                            rememberScrollState(),
+                        ),
+                    ) {
+                        Text(
+                            "用逗号或空格分开，最多 6 个。" +
+                                "比如：常用、待试、影音。清空就是去掉全部标签。",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        OutlinedTextField(
+                            value = tagEditText,
+                            onValueChange = { tagEditText = it },
+                            placeholder = { Text("常用，待试") },
+                            singleLine = true,
+                            shape = MaterialTheme.shapes.large,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Row(
+                            horizontalArrangement =
+                                Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.horizontalScroll(
+                                rememberScrollState(),
+                            ),
+                        ) {
+                            for (preset in listOf(
+                                "常用", "待试", "工具", "影音", "游戏",
+                            )) {
+                                FilterChip(
+                                    selected = preset in tagEditText
+                                        .split(
+                                            Regex("[,，、\\s]+"),
+                                        ),
+                                    onClick = {
+                                        val current = tagEditText
+                                            .split(
+                                                Regex("[,，、\\s]+"),
+                                            )
+                                            .filter { it.isNotBlank() }
+                                        tagEditText = if (
+                                            preset in current
+                                        ) {
+                                            (current - preset)
+                                                .joinToString("，")
+                                        } else {
+                                            (current + preset)
+                                                .joinToString("，")
+                                        }
+                                        Haptics.tick()
+                                    },
+                                    label = { Text(preset) },
+                                )
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            state.setFavoriteTags(
+                                editApp,
+                                tagEditText.split(
+                                    Regex("[,，、\\s]+"),
+                                ),
+                            )
+                            tagEditApp = null
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) { Text("保存") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { tagEditApp = null }) {
+                        Text("取消")
+                    }
+                },
+            )
+        }
         AnimatedContent(
             targetState = favorites.isEmpty(),
             label = "favorites",
@@ -1420,8 +1587,16 @@ private fun FavoritesScreen(
         if (empty) {
             EmptyState(
                 icon = Icons.Filled.Favorite,
-                title = "还没收藏",
-                subtitle = "在 App 详情页点爱心，就能把喜欢的 App 收在这里。",
+                title = if (favoritesRaw.isEmpty()) {
+                    "还没收藏"
+                } else {
+                    "这个标签下还没有 App"
+                },
+                subtitle = if (favoritesRaw.isEmpty()) {
+                    "在 App 详情页点爱心，就能把喜欢的 App 收在这里。"
+                } else {
+                    "点上面的「全部」看所有收藏，或给收藏打上这个标签。"
+                },
             )
         } else {
             LazyColumn(
@@ -1430,18 +1605,56 @@ private fun FavoritesScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 items(favorites, key = { it.id }) { app ->
-                    AppRow(
-                        modifier = Modifier.animateItem(),
-                        app = app,
-                                favorite = app.id in state.favorites,
-                        installed = state.installed(app),
-                        download = state.downloads[app.id] ?: DownloadState.Idle,
-                        onClick = { onApp(app) },
-                        onDownload = { state.download(app) },
-                        onInstall = { state.install(app) },
-                        onOpen = { state.open(app) },
-                        onCancel = { state.cancelDownload(app) },
-                    )
+                    Column(modifier = Modifier.animateItem()) {
+                        AppRow(
+                            app = app,
+                            favorite = app.id in state.favorites,
+                            installed = state.installed(app),
+                            download = state.downloads[app.id]
+                                ?: DownloadState.Idle,
+                            onClick = { onApp(app) },
+                            onDownload = { state.download(app) },
+                            onInstall = { state.install(app) },
+                            onOpen = { state.open(app) },
+                            onCancel = { state.cancelDownload(app) },
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                                .horizontalScroll(rememberScrollState())
+                                .padding(start = 8.dp, top = 4.dp),
+                            horizontalArrangement =
+                                Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            for (tag in state.tagsOf(app)) {
+                                FilterChip(
+                                    selected = tagFilter == tag,
+                                    onClick = {
+                                        tagFilter =
+                                            if (tagFilter == tag) {
+                                                null
+                                            } else {
+                                                tag
+                                            }
+                                    },
+                                    label = { Text(tag) },
+                                )
+                            }
+                            TextButton(onClick = {
+                                tagEditText =
+                                    state.tagsOf(app).joinToString("，")
+                                tagEditApp = app
+                            }) {
+                                Text(
+                                    if (state.tagsOf(app).isEmpty()) {
+                                        "打标签"
+                                    } else {
+                                        "改标签"
+                                    },
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -1456,11 +1669,18 @@ private fun favoritesExportText(state: StoreState): String {
         v.replace("\\", "\\\\").replace("\"", "\\\"")
     val items = state.favorites.sorted().joinToString(",") { id ->
         val app = state.apps.firstOrNull { it.id == id }
+        val tags = state.favoriteTags[id] ?: emptyList()
+        val tagsJson = if (tags.isEmpty()) {
+            ""
+        } else {
+            ",\"tags\":[" +
+                tags.joinToString(",") { "\"${esc(it)}\"" } + "]"
+        }
         if (app == null) {
-            "{\"id\":\"${esc(id)}\"}"
+            "{\"id\":\"${esc(id)}\"$tagsJson}"
         } else {
             "{\"id\":\"${esc(app.id)}\",\"name\":\"${esc(app.name)}\" ," +
-                "\"packageName\":\"${esc(app.packageName)}\"}"
+                "\"packageName\":\"${esc(app.packageName)}\"$tagsJson}"
         }
     }
     return "{\"app\":\"TuxunOpen\",\"type\":\"favorites\",\"version\":1," +
@@ -1882,4 +2102,496 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
             Spacer(Modifier.height(24.dp))
         }
     }
+}
+
+/**
+ * Catalog health (v0.8.0): how complete the directory data is —
+ * icon / screenshot / permission coverage bars up top, then the
+ * actual gap lists; tapping a gap row opens that app's detail.
+ * "缺权限" means the catalog has no permission list recorded for
+ * it (it may truly need none, or the crawler has not captured
+ * it yet) — the copy says so instead of pretending certainty.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CatalogHealthScreen(
+    state: StoreState,
+    onApp: (CatalogApp) -> Unit,
+    onBack: () -> Unit,
+) {
+    val apps = state.apps
+    val total = apps.size
+    val withIcon = apps.count { !it.iconUrl.isNullOrBlank() }
+    val withShots = apps.count { it.screenshots.isNotEmpty() }
+    val withPerms = apps.count { it.permissions.isNotEmpty() }
+    val inStore = apps.filter { !it.isExternal }
+    val withSize = inStore.count { it.apkSize > 0 }
+    val withDigest = inStore.count { !it.digest.isNullOrBlank() }
+    val withStars = apps.count { it.stars != null }
+    val withHistory = apps.count { it.history.isNotEmpty() }
+    val score = if (total > 0) {
+        ((withIcon + withShots + withPerms) * 100) / (total * 3)
+    } else {
+        0
+    }
+    Column(modifier = Modifier.fillMaxSize()) {
+        SubTopBar("目录健康度", onBack)
+        Column(
+            modifier = Modifier.fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            GroupCard {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    Text(
+                        "目录完整度 $score 分",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "共 $total 个 App。分数是图标、截图、权限" +
+                            "三项覆盖率的平均，满分 100。" +
+                            "缺口多半是作者官方没提供，" +
+                            "或爬虫还没抓到，不影响下载安装。",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    StatRow("有官方图标", withIcon, total)
+                    StatRow("有官方截图", withShots, total)
+                    StatRow("有权限清单", withPerms, total)
+                    StatRow("店内包有体积信息", withSize, inStore.size)
+                    StatRow("店内包有校验值", withDigest, inStore.size)
+                    StatRow("有星标数", withStars, total)
+                    StatRow("有版本历史", withHistory, total)
+                }
+            }
+            HealthGapSection(
+                title = "缺图标",
+                gap = apps.filter { it.iconUrl.isNullOrBlank() },
+                note = "这些 App 在列表里只能显示字母图块。",
+                onApp = onApp,
+            )
+            HealthGapSection(
+                title = "缺截图",
+                gap = apps.filter { it.screenshots.isEmpty() },
+                note = "详情页看不到长什么样，装之前只能看介绍。",
+                onApp = onApp,
+            )
+            HealthGapSection(
+                title = "缺权限清单",
+                gap = apps.filter { it.permissions.isEmpty() },
+                note = "目录里没记录它要哪些权限（可能真不要，" +
+                    "也可能还没抓到）。装好后详情页会列出真实权限。",
+                onApp = onApp,
+            )
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun HealthGapSection(
+    title: String,
+    gap: List<CatalogApp>,
+    note: String,
+    onApp: (CatalogApp) -> Unit,
+) {
+    var expanded by remember(title) { mutableStateOf(false) }
+    SectionTitle("$title（${gap.size} 个）")
+    if (gap.isEmpty()) {
+        GroupCard {
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .padding(horizontal = 18.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    Icons.Filled.VerifiedUser,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    "这一项全齐了，没有缺口。",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
+        return
+    }
+    Text(
+        note,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 4.dp),
+    )
+    val shown = if (expanded) gap else gap.take(8)
+    GroupCard {
+        Column {
+            for (app in shown) {
+                Row(
+                    modifier = Modifier.fillMaxWidth()
+                        .clickable(role = Role.Button) {
+                            Haptics.tick()
+                            onApp(app)
+                        }
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    AppIcon(app, size = 40)
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            app.name,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            "${app.author} · ${app.category}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                    }
+                    Icon(
+                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = "看详情",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+    if (gap.size > 8) {
+        OutlinedButton(
+            onClick = {
+                expanded = !expanded
+                Haptics.tick()
+            },
+            shapes = ButtonDefaults.shapes(),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(
+                if (expanded) {
+                    "收起，只看前 8 个"
+                } else {
+                    "展开全部 ${gap.size} 个"
+                },
+            )
+        }
+    }
+}
+
+/**
+ * Settings backup (v0.8.0): export every known preference plus
+ * favorites / tags / ignored updates as one JSON text (share or
+ * copy), and import it back by pasting. Import merges favorites
+ * and tags, and only overwrites settings fields actually present
+ * in the backup, so an old backup cannot reset newer switches.
+ */
+@Composable
+private fun SettingsBackupCard(state: StoreState) {
+    val context = LocalContext.current
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    var showImport by remember { mutableStateOf(false) }
+    var importText by remember { mutableStateOf("") }
+    var importError by remember { mutableStateOf<String?>(null) }
+    var feedback by remember { mutableStateOf<String?>(null) }
+    GroupCard {
+        Column(modifier = Modifier.padding(18.dp)) {
+            Text(
+                "设置备份",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "把全部设置、收藏、收藏标签和忽略的更新打包成" +
+                    "一段文本。换手机或重装后粘贴回来就能恢复。",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(12.dp))
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.horizontalScroll(
+                    rememberScrollState(),
+                ),
+            ) {
+                Button(
+                    onClick = {
+                        val text = "TuxunOpen 设置备份。" +
+                            "在 TuxunOpen「设置」里点「导入备份」，" +
+                            "粘贴下面这段就能恢复：\n" +
+                            settingsBackupText(state)
+                        context.startActivity(
+                            Intent.createChooser(
+                                Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(Intent.EXTRA_TEXT, text)
+                                },
+                                "导出设置备份",
+                            ),
+                        )
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) {
+                    Icon(Icons.Filled.Share, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("导出备份")
+                }
+                OutlinedButton(
+                    onClick = {
+                        clipboard.setText(
+                            androidx.compose.ui.text.AnnotatedString(
+                                settingsBackupText(state),
+                            ),
+                        )
+                        feedback = "备份文本已复制，粘贴到别处保存。"
+                        Haptics.tick()
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text("复制备份") }
+                OutlinedButton(
+                    onClick = {
+                        importError = null
+                        showImport = true
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text("导入备份") }
+            }
+            AnimatedVisibility(visible = feedback != null) {
+                Text(
+                    text = feedback ?: "",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(top = 10.dp),
+                )
+            }
+        }
+    }
+    if (showImport) {
+        AlertDialog(
+            onDismissRequest = { showImport = false },
+            title = { Text("导入设置备份") },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(
+                        rememberScrollState(),
+                    ),
+                ) {
+                    Text(
+                        "把之前导出的备份文本粘贴进来。设置按备份" +
+                            "恢复；收藏和标签是合并，不会删掉现有的。",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    OutlinedTextField(
+                        value = importText,
+                        onValueChange = {
+                            importText = it
+                            importError = null
+                        },
+                        placeholder = { Text("粘贴导出的备份文本") },
+                        minLines = 4,
+                        maxLines = 8,
+                        shape = MaterialTheme.shapes.large,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    TextButton(onClick = {
+                        val clip = clipboard.getText()?.text
+                        if (clip.isNullOrBlank()) {
+                            importError =
+                                "剪贴板里没有文字，先复制备份文本再来。"
+                        } else {
+                            importText = clip
+                            importError = null
+                        }
+                    }) { Text("从剪贴板粘贴") }
+                    AnimatedVisibility(visible = importError != null) {
+                        Text(
+                            text = importError ?: "",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val result = applySettingsBackup(state, importText)
+                        if (result == null) {
+                            importError =
+                                "没读到可导入的备份。确认粘贴的是" +
+                                    "导出的那段文本。"
+                        } else {
+                            feedback = result
+                            importText = ""
+                            importError = null
+                            showImport = false
+                            Haptics.doubleClick()
+                        }
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text("导入") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showImport = false }) {
+                    Text("取消")
+                }
+            },
+        )
+    }
+}
+
+private fun settingsBackupText(state: StoreState): String {
+    val s = state.settings
+    val settings = JSONObject()
+        .put("autoRefresh", s.autoRefresh)
+        .put("wifiOnly", s.wifiOnly)
+        .put("notifyDone", s.notifyDone)
+        .put("saveLog", s.saveLog)
+        .put("haptics", s.haptics)
+        .put("dynamicColor", s.dynamicColor)
+        .put("themeMode", s.themeMode)
+        .put("downloadConcurrency", s.downloadConcurrency)
+        .put("fontScaleLevel", state.fontScaleLevel)
+        .put("autoInstall", state.autoInstall)
+        .put("amoledDark", state.amoledDark)
+    val favorites = JSONArray()
+    state.favorites.sorted().forEach { favorites.put(it) }
+    val tags = JSONObject()
+    for ((id, list) in state.favoriteTags) {
+        val arr = JSONArray()
+        list.forEach { arr.put(it) }
+        tags.put(id, arr)
+    }
+    val ignored = JSONArray()
+    state.ignoredUpdates.sorted().forEach { ignored.put(it) }
+    return JSONObject()
+        .put("app", "TuxunOpen")
+        .put("type", "settings-backup")
+        .put("version", 1)
+        .put("settings", settings)
+        .put("favorites", favorites)
+        .put("favoriteTags", tags)
+        .put("ignoredUpdates", ignored)
+        .toString()
+}
+
+/** Returns a plain-words summary, or null when nothing parsed. */
+private fun applySettingsBackup(
+    state: StoreState,
+    raw: String,
+): String? {
+    val start = raw.indexOf('{')
+    val end = raw.lastIndexOf('}')
+    if (start < 0 || end <= start) return null
+    val root = try {
+        JSONObject(raw.substring(start, end + 1))
+    } catch (_: Exception) {
+        return null
+    }
+    val type = root.optString("type")
+    if (type.isNotEmpty() && type != "settings-backup") return null
+    var applied = 0
+    val settings = root.optJSONObject("settings")
+    if (settings != null) {
+        val cur = state.settings
+        fun bool(key: String, fallback: Boolean): Boolean =
+            if (settings.has(key)) settings.optBoolean(key, fallback)
+            else fallback
+        state.updateSettings(
+            cur.copy(
+                autoRefresh = bool("autoRefresh", cur.autoRefresh),
+                wifiOnly = bool("wifiOnly", cur.wifiOnly),
+                notifyDone = bool("notifyDone", cur.notifyDone),
+                saveLog = bool("saveLog", cur.saveLog),
+                haptics = bool("haptics", cur.haptics),
+                dynamicColor = bool("dynamicColor", cur.dynamicColor),
+                themeMode = if (settings.has("themeMode")) {
+                    settings.optInt("themeMode", cur.themeMode)
+                        .coerceIn(0, 2)
+                } else {
+                    cur.themeMode
+                },
+                downloadConcurrency =
+                    if (settings.has("downloadConcurrency")) {
+                        settings.optInt(
+                            "downloadConcurrency",
+                            cur.downloadConcurrency,
+                        ).coerceIn(1, 3)
+                    } else {
+                        cur.downloadConcurrency
+                    },
+            ),
+        )
+        if (settings.has("fontScaleLevel")) {
+            state.updateFontScaleLevel(
+                settings.optInt("fontScaleLevel", 0).coerceIn(0, 2),
+            )
+        }
+        if (settings.has("autoInstall")) {
+            state.updateAutoInstall(
+                settings.optBoolean("autoInstall", false),
+            )
+        }
+        if (settings.has("amoledDark")) {
+            state.updateAmoledDark(
+                settings.optBoolean("amoledDark", false),
+            )
+        }
+        applied++
+    }
+    var addedFavorites = 0
+    val favorites = root.optJSONArray("favorites")
+    if (favorites != null) {
+        val known = state.apps.map { it.id }.toSet()
+        val ids = (0 until favorites.length())
+            .map { favorites.optString(it) }
+            .filter { it in known }
+            .toSet()
+        if (ids.isNotEmpty()) {
+            addedFavorites = state.importFavorites(ids)
+            applied++
+        }
+    }
+    val tags = root.optJSONObject("favoriteTags")
+    if (tags != null) {
+        val incoming = LinkedHashMap<String, List<String>>()
+        val keys = tags.keys()
+        while (keys.hasNext()) {
+            val id = keys.next()
+            val arr = tags.optJSONArray(id) ?: continue
+            incoming[id] = (0 until arr.length())
+                .map { arr.optString(it) }
+        }
+        if (incoming.isNotEmpty()) {
+            state.mergeFavoriteTags(incoming)
+            applied++
+        }
+    }
+    val ignored = root.optJSONArray("ignoredUpdates")
+    if (ignored != null) {
+        val ids = (0 until ignored.length())
+            .map { ignored.optString(it) }
+            .filter { it.isNotBlank() }
+            .toSet()
+        if (ids.isNotEmpty()) {
+            state.setIgnored(state.ignoredUpdates + ids)
+            applied++
+        }
+    }
+    if (applied == 0) return null
+    return "备份导入完成：设置已恢复" +
+        if (addedFavorites > 0) {
+            "，新增 $addedFavorites 个收藏。"
+        } else {
+            "。"
+        }
 }

@@ -89,6 +89,7 @@ private fun StoreRoot() {
     var detailApp by remember { mutableStateOf<CatalogApp?>(null) }
     var searching by remember { mutableStateOf(false) }
     var myPage by remember { mutableStateOf(MyPage.ROOT) }
+    var categoryJump by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
         Haptics.enabled = state.settings.haptics
@@ -134,6 +135,7 @@ private fun StoreRoot() {
             2 -> true
             else -> androidx.compose.foundation.isSystemInDarkTheme()
         },
+        amoled = state.amoledDark,
     ) {
         Scaffold(
             bottomBar = {
@@ -215,9 +217,16 @@ private fun StoreRoot() {
                         currentTab == Tab.HOME -> HomeScreen(
                             state,
                             onApp = { detailApp = it },
+                            onCategory = { category ->
+                                categoryJump = category
+                                tab = Tab.CATEGORY
+                            },
                             onSearch = { searching = true },
                         )
-                        currentTab == Tab.CATEGORY -> CategoryScreen(state) {
+                        currentTab == Tab.CATEGORY -> CategoryScreen(
+                            state,
+                            initialCategory = categoryJump,
+                        ) {
                             detailApp = it
                         }
                         currentTab == Tab.UPDATES -> UpdatesScreen(state) {

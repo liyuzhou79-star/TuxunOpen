@@ -117,16 +117,36 @@ fun TuxunOpenTheme(
     // binding to content. When set, it wins over largeFont.
     fontScale: Float = 1f,
     darkTheme: Boolean = isSystemInDarkTheme(),
+    // AMOLED pure-black dark (v0.8.0): only bites when darkTheme is
+    // on; before content so trailing-lambda call sites keep binding.
+    amoled: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
-    val colorScheme: ColorScheme = when {
+    val baseScheme: ColorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             if (darkTheme) dynamicDarkColorScheme(context)
             else dynamicLightColorScheme(context)
         }
         darkTheme -> darkScheme(CatPalette)
         else -> lightScheme(CatPalette)
+    }
+    // AMOLED: same roles, backgrounds/surfaces dropped to pure
+    // black so OLED pixels can actually turn off. Containers keep
+    // a hair of lift so cards still read as cards.
+    val colorScheme: ColorScheme = if (darkTheme && amoled) {
+        baseScheme.copy(
+            background = Color(0xFF000000),
+            surface = Color(0xFF000000),
+            surfaceDim = Color(0xFF000000),
+            surfaceContainerLowest = Color(0xFF000000),
+            surfaceContainerLow = Color(0xFF0A0A0A),
+            surfaceContainer = Color(0xFF111111),
+            surfaceContainerHigh = Color(0xFF1A1A1A),
+            surfaceContainerHighest = Color(0xFF222222),
+        )
+    } else {
+        baseScheme
     }
     val density = androidx.compose.ui.platform.LocalDensity.current
     val factor = when {

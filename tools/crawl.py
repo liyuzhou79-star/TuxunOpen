@@ -18,10 +18,14 @@ Permissions come only from official sources: the F-Droid index-v2 package
 manifest, or the project's own AndroidManifest.xml in its GitHub repo.
 When neither is reliably available the list stays empty — never guessed.
 Top-level catalog meta carries counts by origin/downloadPolicy/category
-next to generatedAt/appCount.
+next to generatedAt/appCount, plus an `authors` summary (name, app count,
+total stars) aggregated over the catalog. Card intros are cleaned plain
+text: markdown, links and emoji spam stripped, length capped, with the
+description's first sentence as fallback.
 
 Icons and screenshots come only from official sources (the project's own
-fastlane metadata or launcher icons in its repo, or the F-Droid repo image
+fastlane/metadata image trees in en-US/zh-CN/zh-Hans, its .github
+screenshots, or launcher icons in its repo, or the F-Droid repo image
 tree for the same package) and are only recorded after the URL is verified
 to serve a real image. Apps missing an icon or screenshots are backfilled
 on every run until found; once found, the previous entry's verified URLs
@@ -34,6 +38,7 @@ included; nothing is scraped from third-party stores.
 """
 
 import base64
+import html
 import json
 import os
 import re
@@ -262,6 +267,106 @@ def catalog_counts(results):
     }
 
 
+def author_summary(results):
+    """Top-level `authors`: one row per author (name, app count, total
+    stars), most apps first, then most stars, then name. Author names
+    differing only by case are one author (GitHub logins are
+    case-insensitive); the first spelling seen is displayed. Missing or
+    non-integer star counts contribute 0, never a guess."""
+    tally = {}
+    for entry in results:
+        author = entry.get("author")
+        name = author.strip() if isinstance(author, str) else ""
+        if not name:
+            continue
+        row = tally.setdefault(
+            name.casefold(),
+            {"name": name, "count": 0, "totalStars": 0})
+        row["count"] += 1
+        stars = entry.get("stars")
+        if isinstance(stars, int) and not isinstance(stars, bool) \
+                and stars > 0:
+            row["totalStars"] += stars
+    return sorted(
+        tally.values(),
+        key=lambda r: (-r["count"], -r["totalStars"],
+                       r["name"].casefold()))
+
+
+INTRO_LIMIT = 80
+DESCRIPTION_LIMIT = 200
+# Pictographs, dingbats, variation selectors, ZWJ and keycap marks.
+# Deliberately not arrows/math/CJK punctuation, which carry meaning.
+_EMOJI_RE = re.compile(
+    "[\U0001f000-\U0001faff\u2600-\u27bf\ufe0f\u200d\u20e3]")
+
+
+def truncate_text(text, limit):
+    """Cap at `limit` chars (ellipsis included), preferring a break at
+    a space/comma when one falls late enough not to waste the card."""
+    if len(text) <= limit:
+        return text
+    cut = text[:limit - 1].rstrip()
+    brk = max(cut.rfind(sep) for sep in (" ", "，", ",", "、", "；", ";"))
+    if brk >= limit * 0.6:
+        cut = cut[:brk].rstrip(" ,，、；;")
+    return cut + "…"
+
+
+def clean_text(raw, limit=None):
+    """Plain-text version of a description/intro from an official
+    source: markdown images/links/emphasis, HTML tags, bare URLs,
+    :shortcode: and unicode emoji stripped, whitespace collapsed.
+    Link text is kept (it usually carries the meaning); image alt
+    text and URLs are not."""
+    if not isinstance(raw, str):
+        return ""
+    text = html.unescape(raw)
+    text = re.sub(r"!\[[^\]]*\]\([^)]*\)", " ", text)       # md images
+    text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)    # md links
+    text = re.sub(r"\[([^\]]+)\]\[[^\]]*\]", r"\1", text)   # ref links
+    text = re.sub(r"<https?://[^>\s]+>", " ", text)         # autolinks
+    text = re.sub(r"(?:https?://|www\.)\S+?(?=[.,;:!?)]*(?:\s|$))",
+                  " ", text)  # bare URLs, sentence punctuation kept
+    text = re.sub(r"<[^>]+>", " ", text)                    # HTML tags
+    text = re.sub(r":[a-zA-Z0-9_+-]+:", " ", text)          # :emoji:
+    text = _EMOJI_RE.sub(" ", text)
+    text = re.sub(r"(?m)^\s{0,3}(?:#{1,6}|>|[-*+])\s+", "", text)
+    text = text.replace("**", "").replace("__", "") \
+        .replace("~~", "").replace("`", "").replace("|", " ") \
+        .replace("[", " ").replace("]", " ")
+    # Single * / _ emphasis markers at word edges; snake_case survives.
+    text = re.sub(r"(?<!\w)[*_]+(?=\w)|(?<=\w)[*_]+(?!\w)", "", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"\s+([.,;:!?。，；：！？])", r"\1", text)
+    text = text.strip(" -–—·•/\\:：;；,，[]{}<>*_#~")
+    return truncate_text(text, limit) if limit else text
+
+
+def first_sentence(text):
+    """First sentence of already-cleaned text; a very short opener is
+    joined with the next sentence instead of standing alone."""
+    parts = [p.strip() for p in re.split(
+        r"(?<=[。！？；])\s*|(?<=[!?;])\s+|(?<=\.)\s+(?=[A-Z0-9\"'“])", text)
+        if p.strip()]
+    if not parts:
+        return ""
+    first = parts[0]
+    if len(first) < 12 and len(parts) > 1:
+        joiner = "" if first[-1] in "。！？；" else " "
+        first = first + joiner + parts[1]
+    return first
+
+
+def clean_intro(intro, description=None, limit=INTRO_LIMIT):
+    """One-line card intro: the cleaned intro when it says anything,
+    else the description's first sentence, capped at `limit` chars."""
+    cleaned = clean_text(intro)
+    if len(cleaned) < 4:
+        cleaned = first_sentence(clean_text(description))
+    return truncate_text(cleaned, limit)
+
+
 IMAGE_MAGIC = (b"\x89PNG", b"\xff\xd8\xff", b"GIF8")
 
 
@@ -302,39 +407,76 @@ def verify_image(url):
         return False
 
 
-def probe_icon(app, previous_entry):
-    """Official icon for apps that do not have one yet.
+# Official image trees, most-likely first. Locales: en-US is the
+# canonical fastlane/F-Droid locale; zh-CN and zh-Hans cover projects
+# that only publish Chinese store metadata. Roots: the standard
+# fastlane tree, the metadata/android tree some projects use instead,
+# and the bare metadata tree (e.g. KOReader's metadata/en-US/images).
+IMAGE_LOCALES = ("en-US", "zh-CN", "zh-Hans")
+METADATA_IMAGE_ROOTS = (
+    "fastlane/metadata/android", "metadata/android", "metadata")
+# Repo screenshot folders outside store metadata; only ever used after
+# the real phoneScreenshots trees, and only verified image URLs.
+GITHUB_SCREENSHOT_DIRS = (".github/screenshots", ".github")
+_SCREENSHOT_NAME_RE = re.compile(r"screenshot|screen[-_ ]?shot", re.I)
+_NON_SCREENSHOT_RE = re.compile(
+    r"icon|logo|banner|badge|feature[-_ ]?graphic", re.I)
+IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp")
 
-    Probe order: the project's fastlane metadata (en-US, then zh-CN),
-    the F-Droid repo icon for the same package, then launcher icons in
-    the repo's mipmap folders. Only verified image URLs are returned;
-    a previously verified icon is kept without re-probing.
-    """
-    if app.get("iconUrl"):
-        return app["iconUrl"]
-    if previous_entry and previous_entry.get("iconUrl"):
-        return previous_entry["iconUrl"]
+
+def _dedupe(urls):
+    seen, out = set(), []
+    for url in urls:
+        if url not in seen:
+            seen.add(url)
+            out.append(url)
+    return out
+
+
+def icon_candidates(repo, pkg):
+    """Every official icon URL worth probing, best first: store
+    metadata trees, the F-Droid repo icon, .github/repo-root icons,
+    then launcher icons in mipmap folders."""
     candidates = []
-    repo = app["source"].get("repo") \
-        if app["source"]["type"] == "github" else None
     if repo:
-        for locale in ("en-US", "zh-CN"):
-            candidates.append(
-                f"https://raw.githubusercontent.com/{repo}/HEAD/fastlane"
-                f"/metadata/android/{locale}/images/icon.png")
-    pkg = app["source"].get("package") or app.get("packageName")
+        for root in METADATA_IMAGE_ROOTS:
+            for locale in IMAGE_LOCALES:
+                candidates.append(
+                    f"https://raw.githubusercontent.com/{repo}/HEAD/"
+                    f"{root}/{locale}/images/icon.png")
     if pkg:
-        candidates.append(f"https://f-droid.org/repo/{pkg}/en-US/icon.png")
+        for locale in IMAGE_LOCALES:
+            candidates.append(
+                f"https://f-droid.org/repo/{pkg}/{locale}/icon.png")
     if repo:
+        for path in (".github/icon.png", ".github/images/icon.png",
+                     "icon.png"):
+            candidates.append(
+                f"https://raw.githubusercontent.com/{repo}/HEAD/{path}")
         for density in ("xxxhdpi", "xxhdpi", "xhdpi"):
             for prefix in ("app/src/main/res", "android/app/src/main/res",
-                           "src/main/res"):
+                           "src/main/res", "manager/src/main/res",
+                           "androidApp/src/main/res"):
                 for name in ("ic_launcher.png", "ic_launcher.webp",
                              "ic_launcher_round.png"):
                     candidates.append(
                         f"https://raw.githubusercontent.com/{repo}/HEAD/"
                         f"{prefix}/mipmap-{density}/{name}")
-    for url in candidates:
+    return _dedupe(candidates)
+
+
+def probe_icon(app, previous_entry):
+    """Official icon for apps that do not have one yet; only verified
+    image URLs are returned, and a previously verified icon is kept
+    without re-probing. See icon_candidates for the probe order."""
+    if app.get("iconUrl"):
+        return app["iconUrl"]
+    if previous_entry and previous_entry.get("iconUrl"):
+        return previous_entry["iconUrl"]
+    repo = app["source"].get("repo") \
+        if app["source"]["type"] == "github" else None
+    pkg = app["source"].get("package") or app.get("packageName")
+    for url in icon_candidates(repo, pkg):
         if verify_image(url):
             return url
     return None
@@ -345,30 +487,62 @@ def natural_key(name):
             for p in re.split(r"(\d+)", name)]
 
 
-def list_fastlane_screenshots(repo, token):
-    """Screenshot URLs from the repo's fastlane metadata, via the GitHub
-    contents API (real file names, not guesses). Empty when the project
-    keeps no fastlane screenshots. Needs a token to stay well inside
-    rate limits; without one the caller falls back to numeric probing."""
+def screenshot_listing_paths():
+    """Repo folders to list via the contents API, best first: every
+    metadata root in en-US, then zh-CN, then zh-Hans, then the
+    .github screenshot folders as a last resort."""
+    paths = [f"{root}/{locale}/images/phoneScreenshots"
+             for locale in IMAGE_LOCALES
+             for root in METADATA_IMAGE_ROOTS]
+    return paths + list(GITHUB_SCREENSHOT_DIRS)
+
+
+def _screenshot_files(path, listing):
+    """Image files in a contents listing that plausibly are phone
+    screenshots. Store-metadata folders are taken as-is; .github
+    folders drop icons/logos/banners/badges, and the .github root
+    itself only counts files actually named like screenshots."""
+    files = [f for f in listing
+             if isinstance(f, dict) and f.get("type") == "file"
+             and f.get("name", "").lower().endswith(IMAGE_EXTS)]
+    if path.startswith(".github"):
+        files = [f for f in files
+                 if not _NON_SCREENSHOT_RE.search(f["name"])]
+        if path == ".github":
+            files = [f for f in files
+                     if _SCREENSHOT_NAME_RE.search(f["name"])]
+    files.sort(key=lambda f: natural_key(f["name"]))
+    return files
+
+
+def list_repo_screenshots(repo, token):
+    """Screenshot URLs from the repo's own metadata/.github folders,
+    via the GitHub contents API (real file names, not guesses), each
+    verified to serve an image, at most 6 from the first folder that
+    has any. Needs a token to stay well inside rate limits.
+
+    Returns [] when every folder definitively has nothing (404 or no
+    usable images) so the caller need not re-probe the same paths
+    numerically, or None when the answer is unknown (no token, or a
+    non-404 API failure) and numeric probing is still worthwhile."""
     if not token:
-        return []
-    for locale in ("en-US", "zh-CN"):
-        path = (f"fastlane/metadata/android/{locale}"
-                "/images/phoneScreenshots")
+        return None
+    unknown = False
+    for path in screenshot_listing_paths():
         url = f"https://api.github.com/repos/{repo}/contents/{path}"
         try:
             _, listing, _ = http_get_json(url, None, token)
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                unknown = True
+            continue
         except Exception:
+            unknown = True
             continue
         if not isinstance(listing, list):
             continue
-        files = [f for f in listing
-                 if f.get("type") == "file"
-                 and f.get("name", "").lower().endswith(
-                     (".png", ".jpg", ".jpeg", ".webp"))]
-        files.sort(key=lambda f: natural_key(f["name"]))
         urls = []
-        for f in files:
+        for f in _screenshot_files(path, listing)[:12]:
             url = f.get("download_url") or (
                 f"https://raw.githubusercontent.com/{repo}/HEAD/{path}/"
                 f"{f['name']}")
@@ -378,7 +552,7 @@ def list_fastlane_screenshots(repo, token):
                 break
         if urls:
             return urls
-    return []
+    return None if unknown else []
 
 
 def probe_numeric_screenshots(bases):
@@ -401,10 +575,31 @@ def probe_numeric_screenshots(bases):
     return []
 
 
+def screenshot_numeric_bases(repo, pkg, include_repo=True):
+    """Numeric-probing bases mirroring screenshot_listing_paths, plus
+    the F-Droid repo image tree for the same package."""
+    bases = []
+    if repo and include_repo:
+        for path in screenshot_listing_paths():
+            if path == ".github":
+                continue  # root files are named, never 1.png-style
+            bases.append(
+                f"https://raw.githubusercontent.com/{repo}/HEAD/{path}")
+    if pkg:
+        for locale in IMAGE_LOCALES:
+            bases.append(
+                f"https://f-droid.org/repo/{pkg}/{locale}"
+                "/phoneScreenshots")
+    return _dedupe(bases)
+
+
 def probe_screenshots(app, previous_entry, token=None):
-    """Official screenshots only: the project's fastlane metadata or the
-    F-Droid repo images for the same package, verified reachable, at
-    most 6. A previously verified list is kept without re-probing."""
+    """Official screenshots only, verified reachable, at most 6: the
+    repo's metadata/.github folders listed via the contents API, else
+    numeric probing of the same trees and the F-Droid images for the
+    same package. A previously verified list is kept as-is. When the
+    contents listing definitively found nothing in the repo, numeric
+    probing skips the repo trees instead of re-asking the same paths."""
     if app.get("screenshots"):
         return app["screenshots"][:6]
     if previous_entry and previous_entry.get("screenshots"):
@@ -412,20 +607,14 @@ def probe_screenshots(app, previous_entry, token=None):
     repo = app["source"].get("repo") \
         if app["source"]["type"] == "github" else None
     pkg = app["source"].get("package") or app.get("packageName")
+    include_repo = True
     if repo:
-        urls = list_fastlane_screenshots(repo, token)
+        urls = list_repo_screenshots(repo, token)
         if urls:
             return urls
-    bases = []
-    if repo:
-        for locale in ("en-US", "zh-CN"):
-            bases.append(
-                f"https://raw.githubusercontent.com/{repo}/HEAD/fastlane"
-                f"/metadata/android/{locale}/images/phoneScreenshots")
-    if pkg:
-        bases.append(
-            f"https://f-droid.org/repo/{pkg}/en-US/phoneScreenshots")
-    return probe_numeric_screenshots(bases)
+        include_repo = urls is None
+    return probe_numeric_screenshots(
+        screenshot_numeric_bases(repo, pkg, include_repo))
 
 
 def head_size(url):
@@ -734,8 +923,13 @@ def main():
             "id", "name", "author", "category", "description",
             "packageName", "license", "iconUrl", "origin",
         ) if k in app}
-        intro = (app.get("intro") or app.get("description") or "").strip()
-        entry["intro"] = intro[:80]
+        # Cleaned plain text for cards/detail: markdown, links and
+        # emoji spam out, capped; intro falls back to the
+        # description's first sentence when it says nothing itself.
+        entry["intro"] = clean_intro(
+            app.get("intro"), app.get("description"))
+        entry["description"] = clean_text(
+            app.get("description"), DESCRIPTION_LIMIT) or entry["intro"]
         entry["licenseName"] = LICENSE_NAMES.get(
             app.get("license"),
             "许可证未标注" if app.get("license") in (None, "", "NOASSERTION")
@@ -868,6 +1062,7 @@ def main():
         "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "appCount": len(results),
         **catalog_counts(results),
+        "authors": author_summary(results),
         "apps": results,
     }
     CATALOG_FILE.write_text(
