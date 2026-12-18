@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-18T19:30:57Z",
-  "appCount": 34,
+  "generatedAt": "2026-12-18T20:37:56Z",
+  "appCount": 40,
   "apps": [
     {
       "id": "obtainium",
@@ -14,7 +14,17 @@
       "origin": "curated",
       "intro": "直接从 GitHub 等来源追踪并更新 App，不用等商店上架。",
       "licenseName": "GNU General Public License v3.0",
+      "stars": 22769,
+      "forks": 755,
       "downloadPolicy": "in-store",
+      "screenshots": [
+        "https://raw.githubusercontent.com/ImranR98/Obtainium/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
+        "https://raw.githubusercontent.com/ImranR98/Obtainium/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/ImranR98/Obtainium/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
+        "https://raw.githubusercontent.com/ImranR98/Obtainium/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png",
+        "https://raw.githubusercontent.com/ImranR98/Obtainium/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png",
+        "https://raw.githubusercontent.com/ImranR98/Obtainium/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
+      ],
       "source": {
         "type": "github",
         "repo": "ImranR98/Obtainium"
@@ -59,7 +69,10 @@
       "origin": "curated",
       "intro": "开源的 Play 商店客户端，可匿名下载免费 App。",
       "licenseName": "GNU General Public License v3.0",
-      "downloadPolicy": "in-store"
+      "downloadPolicy": "in-store",
+      "stars": null,
+      "forks": null,
+      "screenshots": []
     },
     {
       "id": "app-manager",
@@ -73,7 +86,17 @@
       "origin": "curated",
       "intro": "查看和管理已装 App 的权限、组件与数据，玩机必备。",
       "licenseName": "GNU General Public License v3.0",
+      "stars": 9993,
+      "forks": 548,
       "downloadPolicy": "in-store",
+      "screenshots": [
+        "https://raw.githubusercontent.com/MuntashirAkon/AppManager/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
+        "https://raw.githubusercontent.com/MuntashirAkon/AppManager/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/MuntashirAkon/AppManager/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
+        "https://raw.githubusercontent.com/MuntashirAkon/AppManager/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png",
+        "https://raw.githubusercontent.com/MuntashirAkon/AppManager/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png",
+        "https://raw.githubusercontent.com/MuntashirAkon/AppManager/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
+      ],
       "source": {
         "type": "github",
         "repo": "MuntashirAkon/AppManager"
@@ -102,7 +125,10 @@
       "origin": "curated",
       "intro": "让普通 App 直接调用系统 API，免 root 玩转高级功能。",
       "licenseName": "Apache License 2.0",
+      "stars": 37113,
+      "forks": 4060,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "RikkaApps/Shizuku"
@@ -147,7 +173,15 @@
       "origin": "curated",
       "intro": "手机上的 Linux 终端，包管理器齐全，能跑真正的命令行。",
       "licenseName": "GNU General Public License v3.0",
-      "downloadPolicy": "in-store"
+      "downloadPolicy": "in-store",
+      "stars": null,
+      "forks": null,
+      "screenshots": [
+        "https://f-droid.org/repo/com.termux/en-US/phoneScreenshots/1.jpg",
+        "https://f-droid.org/repo/com.termux/en-US/phoneScreenshots/2.jpg",
+        "https://f-droid.org/repo/com.termux/en-US/phoneScreenshots/3.jpg",
+        "https://f-droid.org/repo/com.termux/en-US/phoneScreenshots/4.jpg"
+      ]
     },
     {
       "id": "localsend",
@@ -161,7 +195,17 @@
       "origin": "curated",
       "intro": "局域网内跨平台传文件，不用注册、不用云端。",
       "licenseName": "Apache License 2.0",
+      "stars": 104715,
+      "forks": 6107,
       "downloadPolicy": "in-store",
+      "screenshots": [
+        "https://raw.githubusercontent.com/localsend/localsend/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg",
+        "https://raw.githubusercontent.com/localsend/localsend/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg",
+        "https://raw.githubusercontent.com/localsend/localsend/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg",
+        "https://raw.githubusercontent.com/localsend/localsend/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.jpg",
+        "https://raw.githubusercontent.com/localsend/localsend/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.jpg",
+        "https://raw.githubusercontent.com/localsend/localsend/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.jpg"
+      ],
       "source": {
         "type": "github",
         "repo": "localsend/localsend"
@@ -206,7 +250,10 @@
       "origin": "curated",
       "intro": "手机与电脑互联：共享剪贴板、传文件、同步通知。",
       "licenseName": "GNU General Public License v3.0",
-      "downloadPolicy": "in-store"
+      "downloadPolicy": "in-store",
+      "stars": null,
+      "forks": null,
+      "screenshots": []
     },
     {
       "id": "syncthing-fork",
@@ -220,7 +267,10 @@
       "origin": "curated",
       "intro": "设备间自动同步文件夹，数据不经第三方服务器。（官方安卓版已停更，此为社区续作）",
       "licenseName": "Mozilla Public License 2.0",
+      "stars": 3657,
+      "forks": 159,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "researchxxl/syncthing-android"
@@ -249,7 +299,10 @@
       "origin": "curated",
       "intro": "注重隐私的 Chromium 浏览器，内置广告拦截。",
       "licenseName": "GNU General Public License v3.0",
+      "stars": 8645,
+      "forks": 345,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "uazo/cromite"
@@ -293,7 +346,10 @@
       "origin": "curated",
       "intro": "通过 Tor 网络匿名上网的官方浏览器。",
       "licenseName": "Mozilla Public License 2.0",
-      "downloadPolicy": "in-store"
+      "downloadPolicy": "in-store",
+      "stars": null,
+      "forks": null,
+      "screenshots": []
     },
     {
       "id": "orbot",
@@ -307,7 +363,10 @@
       "origin": "curated",
       "intro": "把手机流量接入 Tor 网络的代理工具。",
       "licenseName": "BSD 3-Clause License",
+      "stars": 3794,
+      "forks": 502,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "guardianproject/orbot"
@@ -336,7 +395,17 @@
       "origin": "curated",
       "intro": "免 root 防火墙，逐个 App 控制能不能联网。",
       "licenseName": "GNU General Public License v3.0",
+      "stars": 4091,
+      "forks": 386,
       "downloadPolicy": "in-store",
+      "screenshots": [
+        "https://raw.githubusercontent.com/M66B/NetGuard/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg",
+        "https://raw.githubusercontent.com/M66B/NetGuard/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg",
+        "https://raw.githubusercontent.com/M66B/NetGuard/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg",
+        "https://raw.githubusercontent.com/M66B/NetGuard/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.jpg",
+        "https://raw.githubusercontent.com/M66B/NetGuard/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.jpg",
+        "https://raw.githubusercontent.com/M66B/NetGuard/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.jpg"
+      ],
       "source": {
         "type": "github",
         "repo": "M66B/NetGuard"
@@ -365,7 +434,10 @@
       "origin": "curated",
       "intro": "轻量开源的 YouTube 客户端，无广告、可后台播放。",
       "licenseName": "GNU General Public License v3.0",
+      "stars": 41491,
+      "forks": 4125,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "TeamNewPipe/NewPipe"
@@ -394,7 +466,14 @@
       "origin": "curated",
       "intro": "mpv 播放器的安卓版，格式通吃、硬解流畅。",
       "licenseName": "MIT License",
+      "stars": 3783,
+      "forks": 587,
       "downloadPolicy": "in-store",
+      "screenshots": [
+        "https://raw.githubusercontent.com/mpv-android/mpv-android/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg",
+        "https://raw.githubusercontent.com/mpv-android/mpv-android/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/mpv-android/mpv-android/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png"
+      ],
       "source": {
         "type": "github",
         "repo": "mpv-android/mpv-android"
@@ -439,7 +518,10 @@
       "origin": "curated",
       "intro": "什么格式都能播的老牌播放器。",
       "licenseName": "GNU General Public License v3.0",
-      "downloadPolicy": "in-store"
+      "downloadPolicy": "in-store",
+      "stars": null,
+      "forks": null,
+      "screenshots": []
     },
     {
       "id": "antennapod",
@@ -469,7 +551,10 @@
       "origin": "curated",
       "intro": "开源播客客户端，订阅、下载、倍速都齐全。",
       "licenseName": "GNU General Public License v3.0",
-      "downloadPolicy": "in-store"
+      "downloadPolicy": "in-store",
+      "stars": null,
+      "forks": null,
+      "screenshots": []
     },
     {
       "id": "koreader",
@@ -483,7 +568,10 @@
       "origin": "curated",
       "intro": "支持 PDF/EPUB 的电子书阅读器，排版可调性极强。",
       "licenseName": "GNU Affero General Public License v3.0",
+      "stars": 31884,
+      "forks": 2107,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "koreader/koreader"
@@ -512,7 +600,15 @@
       "origin": "curated",
       "intro": "开源漫画阅读器，图源扩展生态丰富。",
       "licenseName": "Apache License 2.0",
+      "stars": 26313,
+      "forks": 1993,
       "downloadPolicy": "in-store",
+      "screenshots": [
+        "https://raw.githubusercontent.com/mihonapp/mihon/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
+        "https://raw.githubusercontent.com/mihonapp/mihon/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/mihonapp/mihon/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
+        "https://raw.githubusercontent.com/mihonapp/mihon/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png"
+      ],
       "source": {
         "type": "github",
         "repo": "mihonapp/mihon"
@@ -541,7 +637,10 @@
       "origin": "curated",
       "intro": "离线地图与导航，不追踪、不用账号。",
       "licenseName": "Apache License 2.0",
+      "stars": 16368,
+      "forks": 1802,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "organicmaps/organicmaps"
@@ -570,7 +669,10 @@
       "origin": "curated",
       "intro": "开源密码管理器，跨设备同步。",
       "licenseName": "GNU General Public License v3.0",
+      "stars": 9809,
+      "forks": 1172,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "bitwarden/android"
@@ -599,7 +701,10 @@
       "origin": "curated",
       "intro": "本地密码保险库，兼容 KeePass 数据库格式。",
       "licenseName": "GNU General Public License v3.0 or later",
+      "stars": 7941,
+      "forks": 469,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "Kunzisoft/KeePassDX"
@@ -628,7 +733,10 @@
       "origin": "curated",
       "intro": "两步验证器，加密备份、指纹解锁。",
       "licenseName": "GNU General Public License v3.0",
+      "stars": 13858,
+      "forks": 650,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "beemdevelopment/Aegis"
@@ -657,7 +765,17 @@
       "origin": "curated",
       "intro": "注重隐私的开源键盘，不联网、不收集输入。",
       "licenseName": "GNU General Public License v3.0",
+      "stars": 6846,
+      "forks": 791,
       "downloadPolicy": "in-store",
+      "screenshots": [
+        "https://raw.githubusercontent.com/HeliBorg/HeliBoard/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
+        "https://raw.githubusercontent.com/HeliBorg/HeliBoard/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/HeliBorg/HeliBoard/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
+        "https://raw.githubusercontent.com/HeliBorg/HeliBoard/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png",
+        "https://raw.githubusercontent.com/HeliBorg/HeliBoard/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png",
+        "https://raw.githubusercontent.com/HeliBorg/HeliBoard/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
+      ],
       "source": {
         "type": "github",
         "repo": "HeliBorg/HeliBoard"
@@ -686,7 +804,10 @@
       "origin": "curated",
       "intro": "基于 yt-dlp 的音视频下载器，站点支持广。（替代已停更的 Seal）",
       "licenseName": "GNU General Public License v3.0",
+      "stars": 11669,
+      "forks": 576,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "deniscerri/ytdlnis"
@@ -731,7 +852,17 @@
       "origin": "curated",
       "intro": "塔防加工厂建造的策略游戏，内容量惊人。",
       "licenseName": "GNU General Public License v3.0 or later",
-      "downloadPolicy": "in-store"
+      "downloadPolicy": "in-store",
+      "stars": null,
+      "forks": null,
+      "screenshots": [
+        "https://f-droid.org/repo/io.anuke.mindustry/en-US/phoneScreenshots/1.png",
+        "https://f-droid.org/repo/io.anuke.mindustry/en-US/phoneScreenshots/2.png",
+        "https://f-droid.org/repo/io.anuke.mindustry/en-US/phoneScreenshots/3.png",
+        "https://f-droid.org/repo/io.anuke.mindustry/en-US/phoneScreenshots/4.png",
+        "https://f-droid.org/repo/io.anuke.mindustry/en-US/phoneScreenshots/5.png",
+        "https://f-droid.org/repo/io.anuke.mindustry/en-US/phoneScreenshots/6.png"
+      ]
     },
     {
       "id": "shattered-pixel-dungeon",
@@ -745,7 +876,10 @@
       "origin": "curated",
       "intro": "经典地牢 Roguelike，每局都是新地图。",
       "licenseName": "GNU General Public License v3.0",
+      "stars": 6980,
+      "forks": 1825,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "00-Evan/shattered-pixel-dungeon"
@@ -774,7 +908,10 @@
       "origin": "curated",
       "intro": "免费开源的国际象棋平台客户端。",
       "licenseName": "GNU General Public License v3.0 or later",
+      "stars": 2733,
+      "forks": 592,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "lichess-org/mobile"
@@ -803,7 +940,10 @@
       "origin": "auto",
       "intro": "Morphe app patcher for Android",
       "licenseName": "GNU General Public License v3.0",
+      "stars": 11734,
+      "forks": 341,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "MorpheApp/morphe-manager"
@@ -832,7 +972,10 @@
       "origin": "auto",
       "intro": "Open source real-time translation app for Android that runs locally",
       "licenseName": "Apache License 2.0",
+      "stars": 10817,
+      "forks": 983,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "niedev/RTranslator"
@@ -861,7 +1004,17 @@
       "origin": "auto",
       "intro": "Material Design file manager for Android",
       "licenseName": "GNU General Public License v3.0",
+      "stars": 9812,
+      "forks": 824,
       "downloadPolicy": "in-store",
+      "screenshots": [
+        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
+        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
+        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png",
+        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png",
+        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
+      ],
       "source": {
         "type": "github",
         "repo": "zhanghai/MaterialFiles"
@@ -890,7 +1043,10 @@
       "origin": "auto",
       "intro": "🌸 The Cutest Music Player With Support Local File and Youtube Music for Android!",
       "licenseName": "GNU General Public License v3.0",
+      "stars": 9562,
+      "forks": 404,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "rukamori/ArchiveTune"
@@ -919,7 +1075,10 @@
       "origin": "auto",
       "intro": "Pixiv第三方Android客户端",
       "licenseName": "GNU General Public License v2.0",
+      "stars": 8682,
+      "forks": 282,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "CeuiLiSA/Pixiv-Shaft"
@@ -947,8 +1106,13 @@
       "iconUrl": null,
       "origin": "auto",
       "intro": "ehviewer，用爱发电，快乐前行",
-      "licenseName": "NOASSERTION",
+      "licenseName": "许可证未标注",
+      "stars": 30665,
+      "forks": 820,
       "downloadPolicy": "external",
+      "screenshots": [
+        "https://raw.githubusercontent.com/xiaojieonly/Ehviewer_CN_SXJ/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png"
+      ],
       "source": {
         "type": "github",
         "repo": "xiaojieonly/Ehviewer_CN_SXJ"
@@ -976,8 +1140,11 @@
       "iconUrl": null,
       "origin": "auto",
       "intro": "Text editor - Notes, ToDo & Filemanager (for Android) - Markdown, todo.txt, plai",
-      "licenseName": "NOASSERTION",
+      "licenseName": "许可证未标注",
+      "stars": 6596,
+      "forks": 589,
       "downloadPolicy": "external",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "gsantner/markor"
@@ -993,6 +1160,210 @@
         "digest": null
       },
       "sourceUrl": "https://github.com/gsantner/markor"
+    },
+    {
+      "id": "auto-installerx-revived",
+      "name": "InstallerX-Revived",
+      "author": "wxxsfxyzm",
+      "category": "自动发现",
+      "description": "More Expressive InstallerX !",
+      "packageName": "com.rosan.installer",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "intro": "More Expressive InstallerX !",
+      "licenseName": "GNU General Public License v3.0",
+      "stars": 8082,
+      "forks": 303,
+      "downloadPolicy": "in-store",
+      "screenshots": [],
+      "source": {
+        "type": "github",
+        "repo": "wxxsfxyzm/InstallerX-Revived"
+      },
+      "version": "26.09",
+      "versionName": "26.09",
+      "releaseNotes": "[English](#english) | [中文](#chinese)\r\n\r\n<a id=\"english\"></a>\r\n\r\n<!-- English changelog begin -->\r\n\r\n## Highlights\r\n\r\n* One APK for online and offline use, with configurable network access and download modes\r\n* More control over signature analysis, profile authorization, and installation sources\r\n* Operation history, backup and restore, and installed-module version comparison\r\n* Better installation compatibility, archived-app handling in system package manager mode, and stability fixes\r\n* 26.09 is the last release supporting Android 8.0 and 8.1\r\n\r\n---\r\n\r\n## What's Changed\r\n\r\n### New Features\r\n\r\n* Added: network source modes: Full download (default), Smart, and Low storage. A single APK can be streamed when supported; package archives are still downloaded in full. Streaming cannot perform full APK signature verification; Android performs the final check. Choose Full download when full pre-install signature analysis is needed. @Shikochin\r\n* Added: configurable app signature analysis, a separate split-package analysis toggle, and details such as certificate summaries, signature schemes, and verification issues. App signature analysis is on by default; split-package analysis is off. On supported system SDKs, InstallerX can detect Android 17 v3.2 and ML-DSA signatures.\r\n* Added: Oplus OS SDK compatibility checks on OPPO and OnePlus devices when **Show OEM extra info** is enabled. If the device version is too low, InstallerX shows both versions and disables installation.\r\n* Added: an Unknown scope to handle abnormal installation behavior on certain OPPO and vivo systems.\r\n* Added: Smart authorization, which tries enabled fallback authorizers in the order chosen by the user. None is available only when system session installation is supported.\r\n* Added: Auto-approve session installs. It is disabled by default and should only be enabled for trusted sources. Install requester settings can also use no override, the initiating app, or a selected installed app.\r\n* Added: install pre-approval support and improved existing permission-confirmation flows. Apps that request an installation result now receive success, failure, or cancellation results, improving compatibility with third-party callers.\r\n* Added: operation history. You can enable or disable it, keep or clear existing records when disabling it, and control history indicators separately. Up to 100 records are retained.\r\n* Added: backup and restore for profiles, scopes, app settings, and history. Backups are validated before a confirmed restore replaces the current settings.\r\n* Added: detection of installed Magisk, KernelSU, and APatch modules, with version comparison while installing a new module.\r\n* Added: archived-app restoration and removal of archived entries when running as the system package manager on Android 15 and later. Low storage, offline operation, and an unavailable original installer now have actionable messages.\r\n* Added: install-dialog display options to show only differences or always show old and new values, and to expand temporary settings by default.\r\n\r\n### Improvements\r\n\r\n* Improved: install-source identification and unknown-source permission prompts, including clearer messages when the requesting app is hidden. Fixed user-list loading with custom authorizers and restricted install options that Dhizuku does not support.\r\n* Improved: local APK, APKS, APKM, XAPK, and ZIP parsing to reduce unnecessary temporary files and repeated extraction, with better handling of unusual ZIP formats. Improved split selection and batch analysis, and added a separate writing-progress stage during installation.\r\n* Improved: queuing for consecutive install, uninstall, and session-confirmation requests, strengthened confirmation-source checks, and prevented repeated submissions. Fixed stale notifications during rapid stage changes and background actions triggered while a session is closing.\r\n* Improved: Material 3 and Miuix settings, back, and sheet interactions. Settings better adapt",
+      "publishedAt": "2026-09-30T05:04:25Z",
+      "apk": {
+        "name": "InstallerX-Revived-online-26.09.apk",
+        "size": 6058248,
+        "downloadUrl": "https://github.com/wxxsfxyzm/InstallerX-Revived/releases/download/26.09/InstallerX-Revived-online-26.09.apk",
+        "digest": "sha256:fe7ac4737885a0426042222e27ed0a637e481e72c742ebe09142fd51448ae85b"
+      },
+      "sourceUrl": "https://github.com/wxxsfxyzm/InstallerX-Revived/releases/tag/26.09"
+    },
+    {
+      "id": "auto-client",
+      "name": "client",
+      "author": "Droid-ify",
+      "category": "自动发现",
+      "description": "Clutterfree F-Droid client, [mirror] https://codeberg.org/droidify/client",
+      "packageName": "com.looker.droidify",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "intro": "Clutterfree F-Droid client, [mirror] https://codeberg.org/droidify/client",
+      "licenseName": "GNU General Public License v3.0",
+      "stars": 7931,
+      "forks": 247,
+      "downloadPolicy": "in-store",
+      "screenshots": [],
+      "source": {
+        "type": "github",
+        "repo": "Droid-ify/client"
+      },
+      "version": "0.7.8",
+      "versionName": "Release v0.7.8",
+      "releaseNotes": "## Fixed\r\n\r\n- Repo state after import\r\n- QR Scanner working\r\n- Root installer deleting APK\r\n- Material You theming\r\n\r\n**Full Changelog**: https://github.com/Droid-ify/client/compare/v0.7.7...v0.7.8",
+      "publishedAt": "2026-09-12T18:59:36Z",
+      "apk": {
+        "name": "app-release.apk",
+        "size": 5997579,
+        "downloadUrl": "https://github.com/Droid-ify/client/releases/download/v0.7.8/app-release.apk",
+        "digest": "sha256:3e7934ff9b811c2f77794793381241095a02bac2d163bf922cb5a5a0ed25ca82"
+      },
+      "sourceUrl": "https://github.com/Droid-ify/client/releases/tag/v0.7.8"
+    },
+    {
+      "id": "auto-moonlight-android",
+      "name": "moonlight-android",
+      "author": "moonlight-stream",
+      "category": "自动发现",
+      "description": "GameStream client for Android",
+      "packageName": "com.limelight",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "intro": "GameStream client for Android",
+      "licenseName": "GNU General Public License v3.0",
+      "stars": 7846,
+      "forks": 2004,
+      "downloadPolicy": "in-store",
+      "screenshots": [],
+      "source": {
+        "type": "github",
+        "repo": "moonlight-stream/moonlight-android"
+      },
+      "version": "12.2",
+      "versionName": "Moonlight Android v12.2",
+      "releaseNotes": "- Updated target API to Android 16\r\n- Added support for keyboard capture on Android 16.1 and later\r\n- Added mappings for newer keycodes (like F13-F24)\r\n- Fixed crashes and ANRs when using gamepads with RGB LEDs\r\n- Fixed '+' key on the virtual keyboard\r\n- Fixed crash on Meta Quest\r\n- Improved Xbox controller support using the built-in USB driver\r\n- Updated dependencies to the latest versions\r\n- Updated translations",
+      "publishedAt": "2026-09-12T19:28:27Z",
+      "apk": {
+        "name": "app-nonRoot-release.apk",
+        "size": 11137885,
+        "downloadUrl": "https://github.com/moonlight-stream/moonlight-android/releases/download/v12.2/app-nonRoot-release.apk",
+        "digest": "sha256:a871f6190365386ef3ac5722a016d4da015ee1555631ec257f6e5dc3f4a45fe0"
+      },
+      "sourceUrl": "https://github.com/moonlight-stream/moonlight-android/releases/tag/v12.2"
+    },
+    {
+      "id": "auto-hail",
+      "name": "Hail",
+      "author": "aistra0528",
+      "category": "自动发现",
+      "description": "Disable / Hide / Suspend / Uninstall Android apps without root.",
+      "packageName": "com.aistra.hail",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "intro": "Disable / Hide / Suspend / Uninstall Android apps without root.",
+      "licenseName": "GNU General Public License v3.0",
+      "stars": 7803,
+      "forks": 315,
+      "downloadPolicy": "in-store",
+      "screenshots": [
+        "https://raw.githubusercontent.com/aistra0528/Hail/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
+        "https://raw.githubusercontent.com/aistra0528/Hail/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/aistra0528/Hail/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
+        "https://raw.githubusercontent.com/aistra0528/Hail/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "aistra0528/Hail"
+      },
+      "version": "1.11.0",
+      "versionName": "雹 Hail v1.11.0",
+      "releaseNotes": "- 修复 Root 工作模式在低版本 Android 上失效的问题，感谢 @LuoYunXi0407\r\n- 修复 `Island/Insular - Hide` 模式在部分系统上无法启动应用的问题，感谢 @andy-math\r\n- 修复界面空指针异常，感谢 @lerdb\r\n- 使用 libxposed 并澄清了模块描述\r\n---\r\n- Fix Root modes not working on old Android versions, thanks to @LuoYunXi0407\r\n- Fix `Island/Insular - Hide` mode can not launch apps in some stock ROM, thanks to @andy-math\r\n- Fix a NullPointerException, thanks to @lerdb\r\n- Use libxposed and clarify the module description",
+      "publishedAt": "2026-08-26T07:23:01Z",
+      "apk": {
+        "name": "Hail-v1.11.0.apk",
+        "size": 5760575,
+        "downloadUrl": "https://github.com/aistra0528/Hail/releases/download/v1.11.0/Hail-v1.11.0.apk",
+        "digest": "sha256:3be0c4a210b0472198ea3b675fcbd5720fa16288dcff119557644ea947003236"
+      },
+      "sourceUrl": "https://github.com/aistra0528/Hail/releases/tag/v1.11.0"
+    },
+    {
+      "id": "auto-plain-app",
+      "name": "plain-app",
+      "author": "plainhub",
+      "category": "自动发现",
+      "description": "🔥 PlainApp is an open-source app that lets you securely manage your phone from a web browser. Access files, media, contacts, SMS, calls, and more through a simple, easy-to-use interface on your deskto",
+      "packageName": "com.ismartcoding.plain",
+      "license": "AGPL-3.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "intro": "🔥 PlainApp is an open-source app that lets you securely manage your phone from a",
+      "licenseName": "GNU Affero General Public License v3.0",
+      "stars": 7412,
+      "forks": 465,
+      "downloadPolicy": "in-store",
+      "screenshots": [
+        "https://raw.githubusercontent.com/plainhub/plain-app/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
+        "https://raw.githubusercontent.com/plainhub/plain-app/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/plainhub/plain-app/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
+        "https://raw.githubusercontent.com/plainhub/plain-app/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png",
+        "https://raw.githubusercontent.com/plainhub/plain-app/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png",
+        "https://raw.githubusercontent.com/plainhub/plain-app/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "plainhub/plain-app"
+      },
+      "version": "4.0.10",
+      "versionName": "Release 4.0.10",
+      "releaseNotes": "## What's Changed\r\n\r\n- [feature] Share Android phone cameras with zoom, torch, and lens controls.\r\n- [feature] Mirror and control Android screens with lower latency.\r\n- [bug] Keep image-folder thumbnails stable when the list refreshes.\r\n- [bug] Keep video capture at the selected frame rate.\r\n- [bug] Show confirmation after a remote permission request is accepted.\r\n\r\n## Security\r\n\r\n### Build provenance\r\nDownload an installer and `release-provenance.jsonl` and verify with the GitHub CLI:\r\n```sh\r\ngh attestation verify PlainApp-4.0.10-64bit-Recommended.apk \\\r\n  --repo plainhub/plain-app \\\r\n  --signer-workflow plainhub/plain-app/.github/workflows/build-apk-release.yml \\\r\n  --source-digest d9ef90770b65c2ff1e4ec0d312a6b177f7675220 --signer-digest d9ef90770b65c2ff1e4ec0d312a6b177f7675220 \\\r\n  --bundle release-provenance.jsonl\r\n```\r\n\r\n\r\n\r\n### VirusTotal Scan\r\n| File | Status | Scan Report |\r\n|------|--------|-------------|\r\n| `PlainApp-4.0.10-64bit-Recommended.apk` | ✅ 0/62 Clean | [View Report](https://www.virustotal.com/gui/file/fb08f9bc103b472a4568e87f10ca8efd6600ef39c60c6c843e501192b3ac00ae/detection) |\r\n| `PlainApp-4.0.10-Old-32bit.apk` | ✅ 0/67 Clean | [View Report](https://www.virustotal.com/gui/file/d10d7beda6b20c00b6e804b9c1efbf85caae5c8e00db4da1392699a5d35b271f/detection) |\r\n",
+      "publishedAt": "2026-12-17T06:52:52Z",
+      "apk": {
+        "name": "PlainApp-4.0.10-64bit-Recommended.apk",
+        "size": 79725411,
+        "downloadUrl": "https://github.com/plainhub/plain-app/releases/download/v4.0.10/PlainApp-4.0.10-64bit-Recommended.apk",
+        "digest": "sha256:fb08f9bc103b472a4568e87f10ca8efd6600ef39c60c6c843e501192b3ac00ae"
+      },
+      "sourceUrl": "https://github.com/plainhub/plain-app/releases/tag/v4.0.10"
+    },
+    {
+      "id": "ext-urlcheck",
+      "name": "URLCheck",
+      "author": "TrianguloY",
+      "category": "官方外链",
+      "description": "Android app by TrianguloY: URLCheck",
+      "packageName": "com.trianguloy.urlchecker",
+      "license": "NOASSERTION",
+      "iconUrl": null,
+      "origin": "auto",
+      "intro": "Android app by TrianguloY: URLCheck",
+      "licenseName": "许可证未标注",
+      "stars": 2196,
+      "forks": 140,
+      "downloadPolicy": "external",
+      "screenshots": [],
+      "source": {
+        "type": "github",
+        "repo": "TrianguloY/URLCheck"
+      },
+      "version": "3.5",
+      "versionName": "3.5",
+      "releaseNotes": "",
+      "publishedAt": "2026-04-07T18:11:50Z",
+      "apk": {
+        "name": "",
+        "size": null,
+        "downloadUrl": "",
+        "digest": null
+      },
+      "sourceUrl": "https://github.com/TrianguloY/URLCheck"
     }
   ]
 }
