@@ -80,7 +80,7 @@ fun MyScreen(
 ) {
     when (page) {
         MyPage.ROOT -> MyRoot(state, onPage)
-        MyPage.RECORDS -> RecordsScreen(onBack = { onPage(MyPage.ROOT) })
+        MyPage.RECORDS -> RecordsScreen(state, onApp, onBack = { onPage(MyPage.ROOT) })
         MyPage.INSTALLED -> InstalledScreen(state, onApp) { onPage(MyPage.ROOT) }
         MyPage.SETTINGS -> SettingsScreen(state) { onPage(MyPage.ROOT) }
         MyPage.ABOUT -> AboutScreen(state) { onPage(MyPage.ROOT) }
@@ -172,7 +172,7 @@ private fun SubTopBar(title: String, onBack: () -> Unit) {
 }
 
 @Composable
-private fun RecordsScreen(onBack: () -> Unit) {
+private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     val records = remember { DownloadRecords.list(context) }
     Column(modifier = Modifier.fillMaxSize()) {
@@ -190,7 +190,9 @@ private fun RecordsScreen(onBack: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 items(records, key = { it.appId + it.timeMillis }) { record ->
+                    val recordApp = state.apps.firstOrNull { it.id == record.appId }
                     Card(
+                        onClick = { recordApp?.let(onApp) },
                         modifier = Modifier.fillMaxWidth(),
                         shape = MaterialTheme.shapes.large,
                         colors = CardDefaults.cardColors(
@@ -361,19 +363,19 @@ private fun AboutScreen(state: StoreState, onBack: () -> Unit) {
                 ) {
                     Image(
                         painter = painterResource(R.drawable.app_icon),
-                        contentDescription = "图寻开源商店图标",
+                        contentDescription = "TuxunOpen 图标",
                         modifier = Modifier.size(72.dp)
                             .clip(MaterialTheme.shapes.extraLarge),
                     )
                     Spacer(Modifier.width(16.dp))
                     Column {
                         Text(
-                            "图寻开源商店",
+                            "TuxunOpen",
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            "TuxunOpen ${BuildConfig.VERSION_NAME}",
+                            "图寻开源商店 · 版本 ${BuildConfig.VERSION_NAME}",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

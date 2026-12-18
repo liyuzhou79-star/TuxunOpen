@@ -118,9 +118,9 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
         LargeTopAppBar(
             title = {
                 Column {
-                    Text("图寻开源商店", fontWeight = FontWeight.Bold)
+                    Text("TuxunOpen", fontWeight = FontWeight.Bold)
                     Text(
-                        "TuxunOpen",
+                        "图寻开源商店 · 开源 App 精选",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
