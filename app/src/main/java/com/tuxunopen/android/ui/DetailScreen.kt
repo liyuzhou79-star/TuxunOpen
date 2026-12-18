@@ -235,6 +235,34 @@ fun DetailScreen(
                 FactChip(Icons.Filled.Folder, app.category)
             }
 
+            val ageDays = try {
+                val d = java.text.SimpleDateFormat(
+                    "yyyy-MM-dd", java.util.Locale.US,
+                ).parse(app.publishedAt.substringBefore('T'))
+                if (d == null) 0L else
+                    (System.currentTimeMillis() - d.time) / 86_400_000L
+            } catch (_: Exception) {
+                0L
+            }
+            if (ageDays > 365) {
+                GroupCard {
+                    Column(modifier = Modifier.padding(18.dp)) {
+                        Text(
+                            "这个 App 超过一年没更新了",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            "作者可能已经停更。装之前想清楚：旧版本可能有" +
+                                "没修的安全问题，也可能和新系统不合。",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+
             if (app.screenshots.isNotEmpty()) {
                 SectionTitle("长什么样")
                 Row(
