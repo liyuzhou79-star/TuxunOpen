@@ -120,7 +120,15 @@ fun CatalogFreshness(state: StoreState) {
                 )
                 Text(
                     text = cs.refreshError
-                        ?: "目录生成于 ${formatDate(cs.catalog.generatedAt)}" +
+                        ?: ("精选 " +
+                            cs.catalog.apps.count { it.origin == "curated" } +
+                            " · 自动发现 " +
+                            cs.catalog.apps.count {
+                                it.origin == "auto" && !it.isExternal
+                            } +
+                            " · 官方外链 " +
+                            cs.catalog.apps.count { it.isExternal } +
+                            "，目录生成于 ${formatDate(cs.catalog.generatedAt)}") +
                         if (cs.fetchedAtMillis > 0) {
                             "，本机更新于 ${formatDateTime(cs.fetchedAtMillis)}"
                         } else {
