@@ -74,7 +74,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     )
         private set
 
-    fun setFontScaleLevel(level: Int) {
+    fun updateFontScaleLevel(level: Int) {
         val clamped = level.coerceIn(0, 2)
         fontScaleLevel = clamped
         FontScaleStore.save(context, clamped)

@@ -973,7 +973,7 @@ private fun SettingsScreen(state: StoreState, onBack: () -> Unit) {
                             FilterChip(
                                 selected = state.fontScaleLevel == level,
                                 onClick = {
-                                    state.setFontScaleLevel(level)
+                                    state.updateFontScaleLevel(level)
                                 },
                                 label = { Text(label) },
                             )
@@ -1048,7 +1048,7 @@ private fun SettingsScreen(state: StoreState, onBack: () -> Unit) {
                     state.updateSettings(
                         com.tuxunopen.android.data.StoreSettings(),
                     )
-                    state.setFontScaleLevel(0)
+                    state.updateFontScaleLevel(0)
                 }
             }
             Spacer(Modifier.height(24.dp))
