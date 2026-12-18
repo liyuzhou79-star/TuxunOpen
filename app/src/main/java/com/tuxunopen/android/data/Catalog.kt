@@ -50,6 +50,11 @@ data class CatalogApp(
     val forks: Long? = null,
     val screenshots: List<String> = emptyList(),
     val history: List<HistoryEntry> = emptyList(),
+    // Permissions the catalog knows about, short names without the
+    // "android.permission." prefix (same shape as InstalledInfo).
+    // Empty when the crawler has not collected them for this app;
+    // that means "unknown", never "asks for nothing".
+    val permissions: List<String> = emptyList(),
 ) {
     val isExternal: Boolean get() = downloadPolicy == "external"
     val sourceLabel: String
@@ -134,6 +139,20 @@ object CatalogParser {
                                     ?.optLong("size") ?: 0L,
                             )
                         }.filter { it.version.isNotBlank() }
+                    } ?: emptyList(),
+                    // Tolerate both plain strings and {"name": "..."}
+                    // objects, whichever shape the crawler emits.
+                    permissions = a.optJSONArray("permissions")?.let { arr ->
+                        (0 until arr.length()).mapNotNull { i ->
+                            val raw = when (val entry = arr.opt(i)) {
+                                is String -> entry
+                                is JSONObject -> entry.optString("name")
+                                else -> ""
+                            }
+                            raw.trim()
+                                .removePrefix("android.permission.")
+                                .ifBlank { null }
+                        }.distinct()
                     } ?: emptyList(),
                 ),
             )
@@ -244,16 +263,37 @@ data class StoreSettings(
     val dynamicColor: Boolean = true,
     val largeFont: Boolean = false,
     val themeMode: Int = 0,
-    // Simultaneous downloads, 1..3. Last field so existing positional
-    // construction keeps compiling; old installs load the default 2.
+    // Simultaneous downloads, 1..3.
     val downloadConcurrency: Int = 2,
-)
+    // Accessibility font size: 0 normal, 1 large, 2 extra large.
+    // Last field so existing positional construction keeps compiling.
+    // Supersedes the old largeFont switch: when changing it, also set
+    // largeFont = fontScale > 0 so the two never disagree.
+    val fontScale: Int = 0,
+) {
+    /** Multiplier the theme applies on top of the system font scale. */
+    val fontScaleFactor: Float
+        get() = when (fontScale.coerceIn(0, 2)) {
+            1 -> 1.18f
+            2 -> 1.36f
+            else -> 1f
+        }
+}
 
 object SettingsStore {
     private const val PREFS = "tuxunopen-settings"
 
     fun load(context: Context): StoreSettings {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        // Backward compatible: installs from before the three-step
+        // font size only have the largeFont switch; true means step 1.
+        val fontScale = if (p.contains("fontScale")) {
+            p.getInt("fontScale", 0).coerceIn(0, 2)
+        } else if (p.getBoolean("largeFont", false)) {
+            1
+        } else {
+            0
+        }
         return StoreSettings(
             autoRefresh = p.getBoolean("autoRefresh", true),
             wifiOnly = p.getBoolean("wifiOnly", false),
@@ -261,14 +301,23 @@ object SettingsStore {
             saveLog = p.getBoolean("saveLog", true),
             haptics = p.getBoolean("haptics", true),
             dynamicColor = p.getBoolean("dynamicColor", true),
-            largeFont = p.getBoolean("largeFont", false),
+            largeFont = fontScale > 0,
             themeMode = p.getInt("themeMode", 0),
             downloadConcurrency = p.getInt("downloadConcurrency", 2)
                 .coerceIn(1, 3),
+            fontScale = fontScale,
         )
     }
 
     fun save(context: Context, s: StoreSettings) {
+        // Reconcile the two font fields: an old-style toggle that only
+        // flipped largeFont still counts as step 1, and largeFont is
+        // always written back in sync for any reader that uses it.
+        val fontScale = when {
+            s.fontScale > 0 -> s.fontScale.coerceIn(0, 2)
+            s.largeFont -> 1
+            else -> 0
+        }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putBoolean("autoRefresh", s.autoRefresh)
             .putBoolean("wifiOnly", s.wifiOnly)
@@ -276,9 +325,10 @@ object SettingsStore {
             .putBoolean("saveLog", s.saveLog)
             .putBoolean("haptics", s.haptics)
             .putBoolean("dynamicColor", s.dynamicColor)
-            .putBoolean("largeFont", s.largeFont)
+            .putBoolean("largeFont", fontScale > 0)
             .putInt("themeMode", s.themeMode)
             .putInt("downloadConcurrency", s.downloadConcurrency.coerceIn(1, 3))
+            .putInt("fontScale", fontScale)
             .apply()
     }
 }
@@ -372,6 +422,30 @@ object InstalledApps {
 
     fun launchIntent(context: Context, packageName: String) =
         context.packageManager.getLaunchIntentForPackage(packageName)
+
+    /**
+     * Permissions an installed package declares, as plain short strings
+     * without the "android.permission." prefix, sorted and de-duplicated.
+     * Empty when the package is not installed or declares none; use
+     * [info] first if the UI must tell those two apart.
+     */
+    fun requestedPermissions(
+        context: Context,
+        packageName: String,
+    ): List<String> {
+        val pkg = try {
+            context.packageManager.getPackageInfo(
+                packageName, PackageManager.GET_PERMISSIONS,
+            )
+        } catch (_: PackageManager.NameNotFoundException) {
+            return emptyList()
+        }
+        return (pkg.requestedPermissions ?: emptyArray())
+            .map { it.removePrefix("android.permission.") }
+            .filter { it.isNotBlank() }
+            .distinct()
+            .sorted()
+    }
 }
 
 /**
@@ -686,4 +760,146 @@ fun licenseFullName(spdx: String): String = when {
     spdx == "CC0-1.0" -> "Creative Commons Zero v1.0 Universal"
     spdx.isBlank() -> "未标注许可证"
     else -> spdx
+}
+
+/** One point on the catalog-size trend: when, and how many apps. */
+data class CatalogCountSnapshot(
+    val dateMillis: Long,
+    val count: Int,
+)
+
+/**
+ * What changed between the previously seen catalog and a new one.
+ * On the very first snapshot [isFirstSnapshot] is true and
+ * [newlyAddedIds] is empty: everything is new to this install, and
+ * claiming the whole catalog just arrived would be a lie.
+ */
+data class CatalogDiff(
+    val newlyAddedIds: List<String>,
+    val removedIds: List<String>,
+    val previousCount: Int,
+    val currentCount: Int,
+    val isFirstSnapshot: Boolean,
+)
+
+/**
+ * Local catalog snapshots powering the "新收录" section and the
+ * catalog-size trend chart. Stores the last seen app ids, the most
+ * recent non-empty batch of newly added ids (so the section survives
+ * restarts and no-change refreshes), and up to 60 daily count points.
+ */
+object CatalogSnapshotStore {
+    private const val PREFS = "tuxunopen-catalog-snapshots"
+    private const val MAX_SNAPSHOTS = 60
+
+    private fun prefs(context: Context) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    /** App ids from the last recorded catalog; empty before the first. */
+    fun lastSeenIds(context: Context): Set<String> =
+        (prefs(context).getString("lastSeenIds", "") ?: "")
+            .split("\n").filter { it.isNotBlank() }.toSet()
+
+    /** Most recent batch of newly added ids, newest catalog order. */
+    fun lastNewlyAddedIds(context: Context): List<String> =
+        (prefs(context).getString("lastNewlyAddedIds", "") ?: "")
+            .split("\n").filter { it.isNotBlank() }
+
+    /** When that batch was first seen; 0 when there is none yet. */
+    fun lastNewlyAddedAtMillis(context: Context): Long =
+        prefs(context).getLong("lastNewlyAddedAt", 0L)
+
+    /** Count trend points, oldest first, at most 60. */
+    fun countSnapshots(context: Context): List<CatalogCountSnapshot> =
+        (prefs(context).getString("countSnapshots", "") ?: "")
+            .split("\n").filter { it.isNotBlank() }.mapNotNull { row ->
+                val parts = row.split(":")
+                if (parts.size != 2) {
+                    null
+                } else {
+                    val date = parts[0].toLongOrNull()
+                    val count = parts[1].toIntOrNull()
+                    if (date == null || count == null) {
+                        null
+                    } else {
+                        CatalogCountSnapshot(date, count)
+                    }
+                }
+            }
+
+    /**
+     * Ids in [catalog] that the previous snapshot did not have,
+     * without persisting anything. Empty before the first snapshot.
+     */
+    fun newlyAddedIds(context: Context, catalog: Catalog): List<String> {
+        val previous = lastSeenIds(context)
+        if (previous.isEmpty()) return emptyList()
+        return catalog.apps.map { it.id }
+            .filter { it.isNotBlank() && it !in previous }
+            .distinct()
+    }
+
+    /**
+     * Record [catalog] as the latest seen catalog and report the diff
+     * against the previous one. Call once per catalog load/refresh,
+     * not per recomposition. Same-day count points coalesce into one
+     * (the latest), so a day of refreshes cannot flush the trend.
+     */
+    fun record(
+        context: Context,
+        catalog: Catalog,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): CatalogDiff {
+        val previous = lastSeenIds(context)
+        val currentIds = catalog.apps.map { it.id }
+            .filter { it.isNotBlank() }.distinct()
+        val current = currentIds.toSet()
+        val isFirst = previous.isEmpty()
+        val newlyAdded = if (isFirst) {
+            emptyList()
+        } else {
+            currentIds.filter { it !in previous }
+        }
+        val removed = if (isFirst) {
+            emptyList()
+        } else {
+            previous.filter { it !in current }.sorted()
+        }
+        val dayFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        val today = dayFormat.format(Date(nowMillis))
+        val snapshots = countSnapshots(context).toMutableList()
+        val last = snapshots.lastOrNull()
+        if (last != null &&
+            dayFormat.format(Date(last.dateMillis)) == today
+        ) {
+            snapshots[snapshots.lastIndex] =
+                CatalogCountSnapshot(nowMillis, catalog.apps.size)
+        } else {
+            snapshots.add(CatalogCountSnapshot(nowMillis, catalog.apps.size))
+        }
+        val editor = prefs(context).edit()
+            .putString("lastSeenIds", currentIds.joinToString("\n"))
+            .putString(
+                "countSnapshots",
+                snapshots.takeLast(MAX_SNAPSHOTS)
+                    .joinToString("\n") { "${it.dateMillis}:${it.count}" },
+            )
+        if (newlyAdded.isNotEmpty()) {
+            editor.putString(
+                "lastNewlyAddedIds", newlyAdded.joinToString("\n"),
+            ).putLong("lastNewlyAddedAt", nowMillis)
+        }
+        editor.apply()
+        return CatalogDiff(
+            newlyAddedIds = newlyAdded,
+            removedIds = removed,
+            previousCount = previous.size,
+            currentCount = catalog.apps.size,
+            isFirstSnapshot = isFirst,
+        )
+    }
+
+    fun clear(context: Context) {
+        prefs(context).edit().clear().apply()
+    }
 }

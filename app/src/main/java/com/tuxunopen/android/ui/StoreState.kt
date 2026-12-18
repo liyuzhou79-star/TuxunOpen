@@ -23,7 +23,12 @@ import com.tuxunopen.android.data.SettingsStore
 import com.tuxunopen.android.data.StoreSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -62,6 +67,39 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     var refreshNote by mutableStateOf<String?>(null)
         private set
 
+    /** Three-step font scale level (0 标准 / 1 大 / 2 特大), UI-local
+     *  pref; migrates the old large-font switch on first read. */
+    var fontScaleLevel by mutableStateOf(
+        FontScaleStore.load(context, settings.largeFont),
+    )
+        private set
+
+    fun setFontScaleLevel(level: Int) {
+        val clamped = level.coerceIn(0, 2)
+        fontScaleLevel = clamped
+        FontScaleStore.save(context, clamped)
+        // Keep the data-layer switch in sync so nothing disagrees.
+        settings = settings.copy(largeFont = clamped > 0)
+        SettingsStore.save(context, settings)
+        Haptics.tick()
+    }
+
+    /** Newly-added catalog log + size trend, from local snapshots. */
+    var newlyAddedLog by mutableStateOf(CatalogSnapshotStore.log(context))
+        private set
+    var snapshotPoints by mutableStateOf(
+        CatalogSnapshotStore.points(context),
+    )
+        private set
+
+    /** Record a catalog sighting (IO thread): updates the
+     *  newly-added log and the trend points. */
+    private fun recordCatalog(apps: List<CatalogApp>) {
+        val (log, points) = CatalogSnapshotStore.record(context, apps)
+        newlyAddedLog = log
+        snapshotPoints = points
+    }
+
     fun clearRecentlyViewed() {
         com.tuxunopen.android.data.RecentlyViewedStore.clear(context)
         recentlyViewed = emptyList()
@@ -72,8 +110,19 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         com.tuxunopen.android.data.IgnoredUpdatesStore.save(context, ids)
     }
 
+    // Live download jobs + a per-app generation token. Cancelling a
+    // QUEUED download must stop it from ever starting: the job is
+    // cancelled while it waits for a gate slot, the token is bumped
+    // so any late state callback is dropped, and the gate waiter
+    // removes itself (or hands its granted slot on) on cancellation.
+    private val downloadJobs = mutableMapOf<String, Job>()
+    private val downloadTokens = mutableMapOf<String, Long>()
+    private var nextDownloadToken = 0L
+
     fun cancelDownload(app: CatalogApp) {
         Downloader.cancel(app.id)
+        downloadTokens[app.id] = ++nextDownloadToken
+        downloadJobs.remove(app.id)?.cancel()
         downloads[app.id] = DownloadState.Idle
         Haptics.tick()
     }
@@ -113,6 +162,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         scope.launch(Dispatchers.IO) {
             com.tuxunopen.android.data.StorageCleaner.cleanOldDownloads(context)
             val local = CatalogRepository.loadLocal(context)
+            if (local != null) recordCatalog(local.catalog.apps)
             withContext(Dispatchers.Main) { catalogState = local }
             if (settings.autoRefresh) refresh()
         }
@@ -138,6 +188,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 val oldIds = catalogState?.catalog?.apps
                     ?.map { it.id }?.toSet() ?: emptySet()
                 val fresh = CatalogRepository.fetchRemote(context)
+                recordCatalog(fresh.catalog.apps)
                 val added = fresh.catalog.apps.count { it.id !in oldIds }
                 withContext(Dispatchers.Main) {
                     catalogState = fresh
@@ -194,7 +245,13 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     // are handed over explicitly; raising the limit wakes queued jobs.
     private val gateMutex = Mutex()
     private var activeDownloads = 0
-    private val gateWaiters = ArrayDeque<CompletableDeferred<Unit>>()
+
+    private class GateWaiter {
+        val deferred = CompletableDeferred<Unit>()
+        var granted = false
+    }
+
+    private val gateWaiters = ArrayDeque<GateWaiter>()
 
     private fun downloadLimit(): Int =
         settings.downloadConcurrency.coerceIn(1, 3)
@@ -205,11 +262,27 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 activeDownloads++
                 null
             } else {
-                CompletableDeferred<Unit>().also { gateWaiters.addLast(it) }
+                GateWaiter().also { gateWaiters.addLast(it) }
             }
-        }
+        } ?: return
         // When woken, the slot was already counted for us by the waker.
-        waiter?.await()
+        try {
+            waiter.deferred.await()
+        } catch (e: CancellationException) {
+            // Cancelled while queued (or just as the slot was granted):
+            // leave the queue, and if the slot was already counted for
+            // us, hand it on so the queue never stalls or leaks.
+            val wasGranted = withContext(NonCancellable) {
+                gateMutex.withLock {
+                    gateWaiters.remove(waiter)
+                    waiter.granted
+                }
+            }
+            if (wasGranted) {
+                withContext(NonCancellable) { releaseDownloadSlot() }
+            }
+            throw e
+        }
     }
 
     private suspend fun releaseDownloadSlot() {
@@ -223,7 +296,8 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 null
             }
             if (next != null) {
-                next.complete(Unit)
+                next.granted = true
+                next.deferred.complete(Unit)
             } else {
                 activeDownloads = (activeDownloads - 1).coerceAtLeast(0)
             }
@@ -236,7 +310,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 gateWaiters.isNotEmpty()
             ) {
                 activeDownloads++
-                gateWaiters.removeFirst().complete(Unit)
+                val next = gateWaiters.removeFirst()
+                next.granted = true
+                next.deferred.complete(Unit)
             }
         }
     }
@@ -249,17 +325,37 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         ) return
         Haptics.click()
         downloads[app.id] = DownloadState.Queued
-        scope.launch(Dispatchers.IO) {
+        val token = ++nextDownloadToken
+        downloadTokens[app.id] = token
+        val job = scope.launch(Dispatchers.IO) {
             // At most downloadConcurrency at once; the rest queue.
+            // A cancel while queued cancels this job inside
+            // acquireDownloadSlot, so the transfer never starts.
             acquireDownloadSlot()
             try {
+                // Belt and braces: if we were cancelled (or superseded
+                // by a fresh download of the same app) between the
+                // slot grant and here, do not start the transfer.
+                if (!currentCoroutineContext().isActive ||
+                    downloadTokens[app.id] != token
+                ) {
+                    return@launch
+                }
                 Downloader.downloadAndVerify(context, app) { state ->
-                    scope.launch(Dispatchers.Main) { downloads[app.id] = state }
+                    scope.launch(Dispatchers.Main) {
+                        if (downloadTokens[app.id] == token) {
+                            downloads[app.id] = state
+                        }
+                    }
                 }
             } finally {
-                releaseDownloadSlot()
+                withContext(NonCancellable) { releaseDownloadSlot() }
+                if (downloadJobs[app.id] === coroutineContext[Job]) {
+                    downloadJobs.remove(app.id)
+                }
             }
         }
+        downloadJobs[app.id] = job
     }
 
     fun install(app: CatalogApp) {

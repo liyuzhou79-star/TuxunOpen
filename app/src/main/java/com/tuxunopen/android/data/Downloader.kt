@@ -18,7 +18,11 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /** Live state of one app's download, driven by the UI layer. */
 sealed interface DownloadState {
@@ -593,4 +597,284 @@ object Downloader {
             AppLog.log(context, "下载完成提醒发送失败：${e.message}")
         }
     }
+}
+
+/**
+ * One APK file sitting in the download cache. [appId] and [version]
+ * are parsed from the file name ("<id>-<version>.apk"); either may be
+ * null when the name does not follow that shape. [isPartial] marks a
+ * ".part" file from an unfinished download: it can be deleted or
+ * resumed by downloading again, but never installed as-is.
+ */
+data class CachedApk(
+    val file: File,
+    val appId: String?,
+    val version: String?,
+    val sizeBytes: Long,
+    val modifiedMillis: Long,
+    val isPartial: Boolean = false,
+)
+
+/** Offline package management over the download cache directory. */
+object OfflinePackages {
+    private fun downloadDir(context: Context): File =
+        File(context.cacheDir, "downloads")
+
+    /**
+     * Parse "<id>-<version>" out of a cache file name. A known catalog
+     * id wins (longest prefix match, since ids and versions can both
+     * contain hyphens); otherwise split at the last hyphen whose tail
+     * looks like a version (starts with a digit, or v + digit).
+     */
+    private fun parseName(
+        baseName: String,
+        catalog: List<CatalogApp>,
+    ): Pair<String?, String?> {
+        val known = catalog.map { it.id }.filter { it.isNotBlank() }
+            .filter { baseName.startsWith("$it-") }
+            .maxByOrNull { it.length }
+        if (known != null) {
+            return known to baseName.removePrefix("$known-")
+                .ifBlank { null }
+        }
+        val cut = baseName.lastIndexOf('-')
+        if (cut > 0) {
+            val tail = baseName.substring(cut + 1)
+            val looksLikeVersion = tail.firstOrNull()?.isDigit() == true ||
+                (tail.length > 1 &&
+                    (tail[0] == 'v' || tail[0] == 'V') &&
+                    tail[1].isDigit())
+            if (looksLikeVersion) {
+                return baseName.substring(0, cut) to tail
+            }
+        }
+        return baseName.ifBlank { null } to null
+    }
+
+    /**
+     * Cached APKs, newest first, including unfinished ".part" files.
+     * Pass the catalog so id/version parsing is exact; without it a
+     * best-effort split of the file name is used.
+     */
+    fun list(
+        context: Context,
+        catalog: List<CatalogApp> = emptyList(),
+    ): List<CachedApk> {
+        val files = downloadDir(context).listFiles() ?: return emptyList()
+        return files.filter { it.isFile }
+            .filter {
+                it.name.endsWith(".apk") || it.name.endsWith(".apk.part")
+            }
+            .map { file ->
+                val isPartial = file.name.endsWith(".part")
+                val baseName = file.name
+                    .removeSuffix(".part").removeSuffix(".apk")
+                val (appId, version) = parseName(baseName, catalog)
+                CachedApk(
+                    file = file,
+                    appId = appId,
+                    version = version,
+                    sizeBytes = file.length(),
+                    modifiedMillis = file.lastModified(),
+                    isPartial = isPartial,
+                )
+            }
+            .sortedByDescending { it.modifiedMillis }
+    }
+
+    /** Total cache bytes; partial downloads count unless excluded. */
+    fun totalBytes(
+        context: Context,
+        includePartial: Boolean = true,
+    ): Long = list(context)
+        .filter { includePartial || !it.isPartial }
+        .sumOf { it.sizeBytes }
+
+    /**
+     * Delete one cached package. Refuses anything outside the download
+     * cache directory, so a stray path can never delete other files.
+     */
+    fun delete(context: Context, file: File): Boolean {
+        return try {
+            val dir = downloadDir(context).canonicalFile
+            val target = file.canonicalFile
+            if (target.parentFile != dir) return false
+            target.delete()
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    fun delete(context: Context, cached: CachedApk): Boolean =
+        delete(context, cached.file)
+
+    /** Delete every cached package; returns bytes freed. */
+    fun deleteAll(context: Context): Long {
+        var freed = 0L
+        for (cached in list(context)) {
+            if (delete(context, cached)) freed += cached.sizeBytes
+        }
+        return freed
+    }
+
+    /**
+     * Check a cached package before offering install. Returns a
+     * plain-language problem, or null when it may be installed.
+     * When the catalog app is known this reuses the full download
+     * verification (package name, digest, signing certificate);
+     * when it is not, only that the file is a readable APK is checked,
+     * so the UI should say the source could not be confirmed.
+     */
+    fun verifyBeforeInstall(
+        context: Context,
+        cached: CachedApk,
+        app: CatalogApp? = null,
+    ): String? {
+        if (cached.isPartial) {
+            return "这个安装包还没下载完，不能直接安装。重新下载可以接着下。"
+        }
+        if (!cached.file.exists() || cached.file.length() == 0L) {
+            return "这个安装包文件已经不在了，重新下载吧。"
+        }
+        if (app != null) {
+            // The catalog digest belongs to the catalog version only;
+            // an older cached package is still package/signature
+            // checked, but must not fail the new version's digest.
+            val effective = if (cached.version != null &&
+                cached.version != app.version
+            ) {
+                app.copy(digest = null)
+            } else {
+                app
+            }
+            return Downloader.verify(context, effective, cached.file)
+        }
+        val archive = context.packageManager
+            .getPackageArchiveInfo(cached.file.absolutePath, 0)
+            ?: return "这个文件不是能安装的 APK，已拦下不装。"
+        if (archive.packageName.isNullOrBlank()) {
+            return "这个文件不是能安装的 APK，已拦下不装。"
+        }
+        return null
+    }
+}
+
+/**
+ * Icon preloading into the same disk cache the UI image loader uses:
+ * cacheDir/icons/<lowercase sha256 hex of the URL, no extension>.
+ * That naming is copied exactly from Components.loadImageCached, so
+ * a preloaded icon is a cache hit there and vice versa. If that
+ * naming ever changes, [cacheFile] must change with it.
+ */
+object IconPreloader {
+    private const val MAX_ICON_BYTES = 512L * 1024
+
+    // One preload pass at a time; a second caller waits, then finds
+    // everything already cached and returns quickly.
+    private val preloadMutex = Mutex()
+
+    fun cacheDir(context: Context): File =
+        File(context.cacheDir, "icons").apply { mkdirs() }
+
+    /** Cache file for [url]; the one shared naming rule, see above. */
+    fun cacheFile(context: Context, url: String): File {
+        val key = MessageDigest.getInstance("SHA-256")
+            .digest(url.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
+        return File(cacheDir(context), key)
+    }
+
+    fun isCached(context: Context, url: String): Boolean {
+        val file = cacheFile(context, url)
+        return file.exists() && file.length() > 0
+    }
+
+    /** True for PNG/JPEG/GIF/WebP magic bytes; error pages are not icons. */
+    private fun looksLikeImage(bytes: ByteArray): Boolean {
+        if (bytes.size < 4) return false
+        val png = bytes[0] == 0x89.toByte() && bytes[1] == 0x50.toByte()
+        val jpeg = bytes[0] == 0xFF.toByte() && bytes[1] == 0xD8.toByte()
+        val gif = bytes[0] == 'G'.code.toByte() &&
+            bytes[1] == 'I'.code.toByte() && bytes[2] == 'F'.code.toByte()
+        val webp = bytes.size >= 12 &&
+            bytes[0] == 'R'.code.toByte() && bytes[1] == 'I'.code.toByte() &&
+            bytes[8] == 'W'.code.toByte() && bytes[9] == 'E'.code.toByte()
+        return png || jpeg || gif || webp
+    }
+
+    private fun downloadOne(context: Context, url: String): Boolean {
+        val target = cacheFile(context, url)
+        if (target.exists() && target.length() > 0) return false
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 10_000
+            readTimeout = 20_000
+            setRequestProperty("User-Agent", "TuxunOpen/0.5.0 (Android)")
+        }
+        try {
+            if (conn.responseCode !in 200..299) return false
+            val bytes = conn.inputStream.use { input ->
+                val out = java.io.ByteArrayOutputStream()
+                val buffer = ByteArray(16 * 1024)
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read < 0) break
+                    out.write(buffer, 0, read)
+                    if (out.size() > MAX_ICON_BYTES) return false
+                }
+                out.toByteArray()
+            }
+            if (!looksLikeImage(bytes)) return false
+            // Write beside then rename, so a killed preload never
+            // leaves a truncated icon in the shared cache.
+            val tmp = File(target.parentFile, target.name + ".tmp")
+            tmp.writeBytes(bytes)
+            if (!tmp.renameTo(target)) {
+                tmp.copyTo(target, overwrite = true)
+                tmp.delete()
+            }
+            return true
+        } catch (_: Exception) {
+            return false
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    /**
+     * Download up to [maxCount] not-yet-cached icons from [urls],
+     * skipping blanks, duplicates and anything already cached.
+     * Sequential on purpose: preloading must not crowd out the
+     * catalog fetch or a real download. Returns how many icons were
+     * newly cached. Failures are silent; the UI loader retries on
+     * demand and shows the placeholder meanwhile.
+     */
+    suspend fun preload(
+        context: Context,
+        urls: List<String>,
+        maxCount: Int = 60,
+    ): Int = preloadMutex.withLock {
+        withContext(Dispatchers.IO) {
+            var downloaded = 0
+            val seen = HashSet<String>()
+            for (url in urls) {
+                if (downloaded >= maxCount) break
+                val clean = url.trim()
+                if (clean.isEmpty() || !seen.add(clean)) continue
+                if (isCached(context, clean)) continue
+                if (downloadOne(context, clean)) downloaded++
+            }
+            downloaded
+        }
+    }
+
+    /** Preload catalog icons in list order; see [preload]. */
+    suspend fun preloadApps(
+        context: Context,
+        apps: List<CatalogApp>,
+        maxCount: Int = 60,
+    ): Int = preload(
+        context,
+        apps.mapNotNull { it.iconUrl },
+        maxCount,
+    )
 }

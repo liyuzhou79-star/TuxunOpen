@@ -25,6 +25,16 @@ New entries carry a verified official icon and screenshots when the
 project publishes them (fastlane metadata, F-Droid repo images for the
 same package, or launcher icons in the repo); see probe_icon /
 probe_screenshots. crawl.py backfills anything still missing later.
+New entries also carry a `permissions` list of plain android.permission.*
+names from official sources only (the repo's own AndroidManifest.xml, or
+the F-Droid index-v2 package manifest); empty when not reliably
+extractable, never guessed.
+
+Search coverage rotates per run: each run takes a window of the query
+pool below (offset by run number / epoch hour) and alternates the sort
+between stars and recently-updated, so hourly runs sweep different
+corners instead of re-checking the same top-starred repos. All license/
+quality gates and per-run caps are unchanged by the rotation.
 """
 
 import base64
@@ -75,12 +85,56 @@ BAD_WORDS = re.compile(
     r"\b(modded|mod apk|cracked|crack|premium unlocked|unlocked premium|"
     r"free premium|hack(ed)? apk|cheat)\b", re.IGNORECASE)
 
+# Query pool, core queries interleaved with topic sweeps so every
+# rotating window mixes proven and exploratory searches. Each run uses
+# QUERIES_PER_RUN of them (see select_queries); gates appended in main()
+# (stars/pushed/archived/fork) apply to every query alike.
 QUERIES = [
     "topic:android-app",
+    "topic:jetpack-compose android",
     "topic:android-application",
+    "android topic:privacy",
     "topic:android topic:apk",
+    "topic:kotlin-android",
     "android app topic:open-source",
+    "android topic:fdroid",
+    "topic:android",
+    "android topic:material3",
+    "android app language:Kotlin",
+    "android topic:offline",
+    "topic:foss android",
+    "android app language:Java",
+    "topic:android-ui android",
+    "android topic:open-source-app",
 ]
+QUERIES_PER_RUN = 6
+
+
+def run_seed(now=None):
+    """Rotation seed: explicit env, else the Actions run number, else
+    the epoch hour — anything that advances once per scheduled run."""
+    for env in ("DISCOVERY_RUN_SEED", "GITHUB_RUN_NUMBER"):
+        try:
+            return int(os.environ[env])
+        except (KeyError, ValueError):
+            continue
+    now = now or datetime.now(timezone.utc)
+    return int(now.timestamp()) // 3600
+
+
+def select_queries(seed):
+    """This run's window of the pool; consecutive seeds step by a whole
+    window, so the full pool is swept every few runs."""
+    start = (seed * QUERIES_PER_RUN) % len(QUERIES)
+    return [QUERIES[(start + i) % len(QUERIES)]
+            for i in range(min(QUERIES_PER_RUN, len(QUERIES)))]
+
+
+def search_sort(seed):
+    """Alternate top-starred with recently-updated: the stars sort
+    re-finds known giants, the updated sort surfaces active smaller
+    apps the stars window never reaches."""
+    return "stars" if seed % 2 == 0 else "updated"
 
 
 def api(url):
@@ -150,6 +204,88 @@ def extract_package(repo):
         if m:
             return m.group(1) or m.group(2)
     return None
+
+
+PERMISSIONS_LIMIT = 50
+PERMISSION_RE = re.compile(r"^[A-Za-z][\w]*(?:\.[\w]+)+$")
+MANIFEST_PATHS = [
+    "app/src/main/AndroidManifest.xml",
+    "android/app/src/main/AndroidManifest.xml",
+    "src/main/AndroidManifest.xml",
+]
+
+
+def normalize_permissions(raw):
+    """Deduped, capped plain permission names (strings or F-Droid index
+    {"name": ...} dicts); implausible names are dropped, never fixed up
+    into a guess. Mirrors crawl.py."""
+    out, seen = [], set()
+    for item in raw or []:
+        name = item.get("name") if isinstance(item, dict) else item
+        if not isinstance(name, str):
+            continue
+        name = name.strip()
+        if len(name) > 128 or not PERMISSION_RE.match(name):
+            continue
+        if name in seen:
+            continue
+        seen.add(name)
+        out.append(name)
+        if len(out) >= PERMISSIONS_LIMIT:
+            break
+    return out
+
+
+def parse_manifest_permissions(text):
+    """uses-permission names from a real AndroidManifest.xml, or None
+    when the text is not a manifest at all."""
+    if not text or "<manifest" not in text:
+        return None
+    names = []
+    for tag in re.findall(
+            r"<uses-permission(?:-sdk-23)?\b[^>]*>", text):
+        m = re.search(r'android:name\s*=\s*"([^"]+)"', tag)
+        if m:
+            names.append(m.group(1))
+    return normalize_permissions(names)
+
+
+def fetch_permissions(repo):
+    """Permissions from the project's own manifest, [] when not
+    reliably extractable. Only called for apps actually being added
+    (<=10/run) and only with a token; crawl.py backfills the rest."""
+    if not TOKEN or not repo:
+        return []
+    for path in MANIFEST_PATHS:
+        try:
+            data = api(
+                f"https://api.github.com/repos/{repo}/contents/{path}")
+        except Exception:
+            continue
+        if data.get("encoding") != "base64" or not data.get("content"):
+            continue
+        text = base64.b64decode(data["content"]).decode(
+            "utf-8", "replace")
+        perms = parse_manifest_permissions(text)
+        if perms is not None:
+            return perms
+    return []
+
+
+def fdroid_entry_permissions(info):
+    """Permissions from an F-Droid index-v2 package entry: the
+    highest-versionCode version's manifest usesPermission lists."""
+    best, best_code = None, -1
+    for version in (info.get("versions") or {}).values():
+        manifest = (version or {}).get("manifest") or {}
+        code = manifest.get("versionCode") or 0
+        if code >= best_code:
+            best, best_code = manifest, code
+    if best is None:
+        return []
+    return normalize_permissions(
+        list(best.get("usesPermission") or [])
+        + list(best.get("usesPermissionSdk23") or []))
 
 
 IMAGE_MAGIC = (b"\x89PNG", b"\xff\xd8\xff", b"GIF8")
@@ -389,6 +525,7 @@ def discover_fdroid(known_packages, now):
                 "author": record["author"], "category": "自动发现",
                 "description": summary[:200], "packageName": pkg,
                 "license": license_id, "iconUrl": icon,
+                "permissions": fdroid_entry_permissions(info),
                 "origin": "auto",
                 "source": {"type": "fdroid", "package": pkg},
             })
@@ -419,12 +556,16 @@ def main():
     now = datetime.now(timezone.utc)
     pushed_after = (now - timedelta(days=MAX_PUSH_AGE_DAYS)).strftime("%Y-%m-%d")
 
+    seed = run_seed(now)
+    sort = search_sort(seed)
+    queries = select_queries(seed)
+    print(f"discovery: seed {seed}, sort={sort}, queries={queries}")
     found = {}
-    for q in QUERIES:
+    for q in queries:
         query = f"{q} stars:>={MIN_STARS} pushed:>{pushed_after} archived:false fork:false"
         url = ("https://api.github.com/search/repositories?q="
                + urllib.parse.quote(query)
-               + "&sort=stars&order=desc&per_page=50")
+               + f"&sort={sort}&order=desc&per_page=50")
         try:
             data = api(url)
         except Exception as e:
@@ -536,6 +677,7 @@ def main():
                                   record["packageName"]),
             "screenshots": probe_screenshots(repo["full_name"],
                                              record["packageName"]),
+            "permissions": fetch_permissions(repo["full_name"]),
             "origin": "auto",
             "stars": repo.get("stargazers_count"),
             "forks": repo.get("forks_count"),
@@ -562,6 +704,7 @@ def main():
                                   record["packageName"]),
             "screenshots": probe_screenshots(repo["full_name"],
                                              record["packageName"]),
+            "permissions": fetch_permissions(repo["full_name"]),
             "origin": "auto", "downloadPolicy": "external",
             "stars": repo.get("stargazers_count"),
             "forks": repo.get("forks_count"),

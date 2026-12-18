@@ -112,6 +112,10 @@ val AppShapes = Shapes(
 fun TuxunOpenTheme(
     dynamicColor: Boolean = true,
     largeFont: Boolean = false,
+    // Three-step accessibility scale factor (1f / 1.18f / 1.35f).
+    // Before the content lambda so trailing-lambda call sites keep
+    // binding to content. When set, it wins over largeFont.
+    fontScale: Float = 1f,
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
@@ -125,9 +129,14 @@ fun TuxunOpenTheme(
         else -> lightScheme(CatPalette)
     }
     val density = androidx.compose.ui.platform.LocalDensity.current
+    val factor = when {
+        fontScale != 1f -> fontScale
+        largeFont -> 1.18f
+        else -> 1f
+    }
     val scaled = androidx.compose.ui.unit.Density(
         density = density.density,
-        fontScale = density.fontScale * if (largeFont) 1.18f else 1f,
+        fontScale = density.fontScale * factor,
     )
     androidx.compose.runtime.CompositionLocalProvider(
         androidx.compose.ui.platform.LocalDensity provides scaled,

@@ -202,6 +202,20 @@ fun DetailScreen(
                             }
                         }
                     }
+                    if (download is DownloadState.Downloading &&
+                        (download.note != null || download.attempt > 1)
+                    ) {
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            text = download.note
+                                ?: "网络中断，正在重试" +
+                                "（第 ${download.attempt} 次）…",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme
+                                .onPrimaryContainer,
+                        )
+                    }
                     if (download is DownloadState.Failed) {
                         Spacer(Modifier.height(10.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -393,19 +407,56 @@ fun DetailScreen(
                 }
             }
 
-            if (installed != null && installed.permissions.isNotEmpty()) {
-                SectionTitle("它要的权限")
-                GroupCard {
-                    Column(modifier = Modifier.padding(18.dp)) {
+            SectionTitle("它要的权限")
+            GroupCard {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    if (installed != null &&
+                        installed.permissions.isNotEmpty()
+                    ) {
                         Text(
-                            "已装版本声明了 ${installed.permissions.size} 项权限：" +
-                                installed.permissions.joinToString("、"),
+                            "这是你手机里已装版本真实声明的 " +
+                                "${installed.permissions.size} 项权限，" +
+                                "按用途分组，点问号看大白话说明。",
                             style = MaterialTheme.typography.bodyMedium,
                         )
+                        Spacer(Modifier.height(8.dp))
+                        for (group in groupPermissions(
+                            installed.permissions,
+                        )) {
+                            PermissionGroupRow(group)
+                        }
+                        Spacer(Modifier.height(6.dp))
                         Text(
-                            "权限越少越好。看不懂的权限名可以去作者官方页面查说明。",
+                            "权限越少越好。敏感权限（位置、通讯录、短信）" +
+                                "如果和这个 App 的功能对不上，就别装。",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                    } else if (installed != null) {
+                        Text(
+                            "已装版本没有声明任何权限，很干净。",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    } else if (app.permissions.isNotEmpty()) {
+                        Text(
+                            "还没装，这是目录从官方来源拿到的 " +
+                                "${app.permissions.size} 项权限，" +
+                                "按用途分组，点问号看大白话说明。",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        for (group in groupPermissions(app.permissions)) {
+                            PermissionGroupRow(group)
+                        }
+                    } else {
+                        Text(
+                            "还没装，暂时看不到它要哪些权限：" +
+                                "目录里还没有这个 App 的权限清单。" +
+                                "装好之后回到这一页，这里会列出它真实" +
+                                "声明的全部权限。安装时系统也会逐项" +
+                                "让你确认，敏感权限可以拒绝。",
+                            style = MaterialTheme.typography.bodyMedium,
                         )
                     }
                 }
@@ -763,6 +814,59 @@ fun DetailScreen(
             }
             Spacer(Modifier.height(24.dp))
         }
+    }
+}
+
+/** One plain-language permission group with a ? explanation. */
+@Composable
+private fun PermissionGroupRow(group: PermissionGroup) {
+    var show by remember { mutableStateOf(false) }
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = group.title + "（" + group.items.size + " 项）",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                text = group.items.joinToString("、"),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        IconButton(onClick = { show = true }) {
+            Icon(
+                Icons.Filled.HelpOutline,
+                contentDescription = group.title + "权限是什么？",
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+    if (show) {
+        AlertDialog(
+            onDismissRequest = { show = false },
+            title = { Text(group.title + "权限") },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(
+                        rememberScrollState(),
+                    ),
+                ) {
+                    Text(
+                        group.explanation,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { show = false }) {
+                    Text("知道了")
+                }
+            },
+        )
     }
 }
 

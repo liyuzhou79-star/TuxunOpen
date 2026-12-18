@@ -19,7 +19,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
@@ -41,6 +44,7 @@ import androidx.compose.material3.InputChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -55,12 +59,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.formatDate
 import com.tuxunopen.android.data.formatDateTime
+import com.tuxunopen.android.data.formatSize
+import com.tuxunopen.android.data.formatStars
 import com.tuxunopen.android.data.hasUpdate
 
 enum class SortMode(val label: String) {
@@ -274,6 +282,159 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                         }
                     }
                     item(key = "freshness") { CatalogFreshness(state) }
+                    item(key = "icon-preload") {
+                        // Warm the icon cache for the cards below so
+                        // the first scroll does not pop icons in.
+                        val preloadContext =
+                            androidx.compose.ui.platform.LocalContext.current
+                        val preloadUrls = apps.filter { !it.isExternal }
+                            .sortedByDescending { it.stars ?: 0 }
+                            .mapNotNull { it.iconUrl }.take(12)
+                        androidx.compose.runtime.LaunchedEffect(
+                            preloadUrls,
+                        ) {
+                            for (url in preloadUrls) {
+                                loadImageCached(preloadContext, url)
+                            }
+                        }
+                    }
+                    val featuredCards = apps.filter {
+                        it.origin == "curated" && !it.isExternal
+                    }.sortedByDescending { it.stars ?: 0 }.take(8)
+                    if (featuredCards.size >= 2) {
+                        item(key = "title-featured-cards") {
+                            SectionTitle("精选大卡")
+                        }
+                        item(key = "featured-cards") {
+                            val rowState = rememberLazyListState()
+                            LazyRow(
+                                state = rowState,
+                                flingBehavior = rememberSnapFlingBehavior(
+                                    rowState,
+                                ),
+                                horizontalArrangement =
+                                    Arrangement.spacedBy(12.dp),
+                                contentPadding = PaddingValues(
+                                    horizontal = 2.dp,
+                                ),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                items(
+                                    featuredCards,
+                                    key = { "card-" + it.id },
+                                ) { app ->
+                                    Card(
+                                        onClick = { onApp(app) },
+                                        shape = MaterialTheme.shapes
+                                            .extraLarge,
+                                        colors = CardDefaults.cardColors(
+                                            containerColor = MaterialTheme
+                                                .colorScheme
+                                                .surfaceContainerLow,
+                                        ),
+                                        modifier = Modifier.width(252.dp),
+                                    ) {
+                                        Column(
+                                            modifier = Modifier
+                                                .padding(18.dp),
+                                        ) {
+                                            AppIcon(app, size = 64)
+                                            Spacer(Modifier.height(12.dp))
+                                            Text(
+                                                app.name,
+                                                style = MaterialTheme
+                                                    .typography.titleLarge,
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 1,
+                                                overflow =
+                                                    TextOverflow.Ellipsis,
+                                            )
+                                            Text(
+                                                app.intro,
+                                                style = MaterialTheme
+                                                    .typography.bodyMedium,
+                                                color = MaterialTheme
+                                                    .colorScheme
+                                                    .onSurfaceVariant,
+                                                maxLines = 2,
+                                                overflow =
+                                                    TextOverflow.Ellipsis,
+                                                modifier = Modifier
+                                                    .height(44.dp),
+                                            )
+                                            Spacer(Modifier.height(8.dp))
+                                            Text(
+                                                text = listOfNotNull(
+                                                    app.stars?.let {
+                                                        "★ " +
+                                                            formatStars(it)
+                                                    },
+                                                    app.licenseName,
+                                                    formatSize(app.apkSize),
+                                                ).joinToString(" · "),
+                                                style = MaterialTheme
+                                                    .typography.labelMedium,
+                                                color = MaterialTheme
+                                                    .colorScheme.primary,
+                                                fontWeight =
+                                                    FontWeight.SemiBold,
+                                                maxLines = 1,
+                                                overflow =
+                                                    TextOverflow.Ellipsis,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    val newlyAdded = state.newlyAddedLog
+                        .mapNotNull { entry ->
+                            apps.firstOrNull { it.id == entry.appId }
+                                ?.let { entry to it }
+                        }
+                        .distinctBy { it.second.id }
+                        .take(5)
+                    if (newlyAdded.isNotEmpty()) {
+                        item(key = "title-newly") {
+                            SectionTitle("新收录")
+                        }
+                        items(
+                            newlyAdded,
+                            key = { "new-" + it.second.id },
+                        ) { (entry, app) ->
+                            Column(modifier = Modifier.animateItem()) {
+                                AppRow(
+                                    app = app,
+                                    favorite = app.id in state.favorites,
+                                    installed = state.installed(app),
+                                    download = state.downloads[app.id]
+                                        ?: DownloadState.Idle,
+                                    onClick = { onApp(app) },
+                                    onDownload = { state.download(app) },
+                                    onInstall = { state.install(app) },
+                                    onOpen = { state.open(app) },
+                                    onCancel = {
+                                        state.cancelDownload(app)
+                                    },
+                                )
+                                Text(
+                                    text = "新收录于 " +
+                                        com.tuxunopen.android.data
+                                            .formatDateTime(
+                                                entry.timeMillis,
+                                            ),
+                                    style = MaterialTheme.typography
+                                        .bodySmall,
+                                    color = MaterialTheme.colorScheme
+                                        .primary,
+                                    modifier = Modifier.padding(
+                                        start = 8.dp, top = 4.dp,
+                                    ),
+                                )
+                            }
+                        }
+                    }
                     val featuredPool = apps.filter { !it.isExternal }
                     if (featuredPool.isNotEmpty()) {
                         val day = (System.currentTimeMillis() / 86_400_000L)
@@ -846,6 +1007,146 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
     }
 }
 
+/**
+ * Aggregate progress for a batch update: how many are downloading /
+ * queued / verifying / ready, bytes done of total, combined speed
+ * and a plain-words ETA. Hidden when nothing is in flight.
+ */
+@Composable
+fun BatchProgressCard(state: StoreState) {
+    val entries = state.downloads.entries.toList()
+    val downloading = entries.mapNotNull {
+        (it.value as? DownloadState.Downloading)?.let { d -> it.key to d }
+    }
+    val queuedIds = entries.filter { it.value == DownloadState.Queued }
+        .map { it.key }
+    val verifying = entries.count { it.value == DownloadState.Verifying }
+    val ready = entries.count {
+        it.value is DownloadState.ReadyToInstall
+    }
+    val active = downloading.size + queuedIds.size + verifying
+    if (active == 0 && ready == 0) return
+    val doneBytes = downloading.sumOf { it.second.doneBytes }
+    val queuedBytes = queuedIds.sumOf { id ->
+        state.apps.firstOrNull { it.id == id }?.apkSize ?: 0L
+    }
+    val totalBytes = downloading.sumOf {
+        maxOf(it.second.totalBytes, it.second.doneBytes)
+    } + queuedBytes
+    val speed = downloading.sumOf { it.second.bytesPerSecond }
+    val fraction = if (totalBytes > 0) {
+        (doneBytes.toFloat() / totalBytes).coerceIn(0f, 1f)
+    } else {
+        0f
+    }
+    val etaText = when {
+        active == 0 -> "都下完了，点「待安装」逐个装"
+        speed <= 0L -> "正在连接，速度出来后会显示还要多久"
+        else -> {
+            val remainSec = (totalBytes - doneBytes)
+                .coerceAtLeast(0L) / speed
+            when {
+                remainSec < 60 -> "不到 1 分钟下完"
+                remainSec < 3600 -> "大约还要 ${remainSec / 60} 分钟"
+                else -> "大约还要 ${remainSec / 3600} 小时 " +
+                    "${(remainSec % 3600) / 60} 分钟"
+            }
+        }
+    }
+    val retryNote = downloading.firstNotNullOfOrNull {
+        it.second.note ?: if (it.second.attempt > 1) {
+            "有下载在重试（第 ${it.second.attempt} 次）…"
+        } else {
+            null
+        }
+    }
+    Card(
+        modifier = Modifier.fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 6.dp),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+        ),
+    ) {
+        Column(modifier = Modifier.padding(18.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = when {
+                            active > 0 ->
+                                "正在批量更新：下载中 ${downloading.size} 个" +
+                                    if (queuedIds.isNotEmpty()) {
+                                        "，排队 ${queuedIds.size} 个"
+                                    } else {
+                                        ""
+                                    } +
+                                    if (verifying > 0) {
+                                        "，校验中 $verifying 个"
+                                    } else {
+                                        ""
+                                    } +
+                                    if (ready > 0) {
+                                        "，已下好 $ready 个"
+                                    } else {
+                                        ""
+                                    }
+                            else -> "已下好 $ready 个，等你安装"
+                        },
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme
+                            .onPrimaryContainer,
+                    )
+                    Text(
+                        text = "已下 " + formatSize(doneBytes) +
+                            " / 共 " + formatSize(totalBytes) +
+                            if (speed > 0) {
+                                " · " + formatSize(speed) + "/s"
+                            } else {
+                                ""
+                            } +
+                            " · " + etaText,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onPrimaryContainer,
+                    )
+                    if (retryNote != null) {
+                        Text(
+                            text = retryNote,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme
+                                .onPrimaryContainer,
+                        )
+                    }
+                }
+                if (active > 0) {
+                    androidx.compose.material3.TextButton(
+                        onClick = {
+                            val ids = (downloading.map { it.first } +
+                                queuedIds).toSet()
+                            state.apps.filter { it.id in ids }
+                                .forEach { state.cancelDownload(it) }
+                        },
+                    ) { Text("全部取消") }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            LinearProgressIndicator(
+                progress = { fraction },
+                modifier = Modifier.fillMaxWidth().height(8.dp)
+                    .clip(MaterialTheme.shapes.extraSmall),
+            )
+            Text(
+                text = "总进度 ${(fraction * 100).toInt()}%",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UpdatesScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
@@ -875,6 +1176,7 @@ fun UpdatesScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             info != null && hasUpdate(app, info) &&
                 app.id in state.ignoredUpdates
         }
+        BatchProgressCard(state)
         when {
             updates.isEmpty() -> {
                 EmptyState(

@@ -256,6 +256,23 @@ fun InstallButton(
                             .height(6.dp)
                             .clip(MaterialTheme.shapes.extraSmall),
                     )
+                    // Retry wiring: the downloader's plain-language
+                    // note (or the attempt count) is shown, never
+                    // swallowed, so a stall reads as a retry.
+                    val retryNote = state.note ?: if (state.attempt > 1) {
+                        "网络中断，正在重试（第 ${state.attempt} 次）…"
+                    } else {
+                        null
+                    }
+                    if (retryNote != null) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = retryNote,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
                 }
             }
             DownloadState.Queued -> {
@@ -411,6 +428,18 @@ fun AppRow(
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (download is DownloadState.Downloading &&
+                    (download.note != null || download.attempt > 1)
+                ) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = download.note
+                            ?: "网络中断，正在重试（第 ${download.attempt} 次）…",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
                 if (download is DownloadState.Failed) {
                     Spacer(Modifier.height(4.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {

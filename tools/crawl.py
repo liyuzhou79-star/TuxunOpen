@@ -11,8 +11,14 @@ official source for its latest release:
   package list doubles as the version history.
 
 Each entry also carries a `history` array (up to 5 recent versions with
-trimmed notes and APK name/size/downloadUrl/digest when available); older
-app builds simply ignore the unknown field.
+trimmed notes and APK name/size/downloadUrl/digest when available) and a
+`permissions` list of plain android.permission.* names (the app translates
+them for display); older app builds simply ignore the unknown fields.
+Permissions come only from official sources: the F-Droid index-v2 package
+manifest, or the project's own AndroidManifest.xml in its GitHub repo.
+When neither is reliably available the list stays empty — never guessed.
+Top-level catalog meta carries counts by origin/downloadPolicy/category
+next to generatedAt/appCount.
 
 Icons and screenshots come only from official sources (the project's own
 fastlane metadata or launcher icons in its repo, or the F-Droid repo image
@@ -27,6 +33,7 @@ empties the store. Only apps on the curated/discovered lists are ever
 included; nothing is scraped from third-party stores.
 """
 
+import base64
 import json
 import os
 import re
@@ -95,6 +102,164 @@ def http_get_json(url, etag=None, token=None):
         if e.code == 304:
             return 304, None, etag
         raise
+
+
+PERMISSIONS_LIMIT = 50
+PERMISSION_RE = re.compile(r"^[A-Za-z][\w]*(?:\.[\w]+)+$")
+MANIFEST_PATHS = [
+    "app/src/main/AndroidManifest.xml",
+    "android/app/src/main/AndroidManifest.xml",
+    "src/main/AndroidManifest.xml",
+]
+FDROID_INDEX_URL = "https://f-droid.org/repo/index-v2.json"
+
+
+def normalize_permissions(raw):
+    """Deduped, capped list of plain permission names.
+
+    Accepts strings or F-Droid index dicts ({"name": ...}). Anything that
+    is not a plausible dotted permission name is dropped, never repaired
+    into a guess. Order is the source's order."""
+    out, seen = [], set()
+    for item in raw or []:
+        name = item.get("name") if isinstance(item, dict) else item
+        if not isinstance(name, str):
+            continue
+        name = name.strip()
+        if len(name) > 128 or not PERMISSION_RE.match(name):
+            continue
+        if name in seen:
+            continue
+        seen.add(name)
+        out.append(name)
+        if len(out) >= PERMISSIONS_LIMIT:
+            break
+    return out
+
+
+def parse_manifest_permissions(text):
+    """uses-permission names from a real AndroidManifest.xml, or None
+    when the text is not a manifest at all (so callers can tell 'manifest
+    found, declares none' apart from 'no manifest found')."""
+    if not text or "<manifest" not in text:
+        return None
+    names = []
+    for tag in re.findall(
+            r"<uses-permission(?:-sdk-23)?\b[^>]*>", text):
+        m = re.search(r'android:name\s*=\s*"([^"]+)"', tag)
+        if m:
+            names.append(m.group(1))
+    return normalize_permissions(names)
+
+
+def fetch_github_permissions(repo, token):
+    """Permissions from the project's own manifest in its repo, else
+    None. Token-gated like star counts: without one, a local run keeps
+    its small rate budget for releases and permissions backfill later."""
+    if not token or not repo:
+        return None
+    for path in MANIFEST_PATHS:
+        try:
+            _, data, _ = http_get_json(
+                f"https://api.github.com/repos/{repo}/contents/{path}",
+                None, token)
+        except Exception:
+            continue
+        if not isinstance(data, dict) \
+                or data.get("encoding") != "base64" \
+                or not data.get("content"):
+            continue
+        text = base64.b64decode(data["content"]).decode(
+            "utf-8", "replace")
+        perms = parse_manifest_permissions(text)
+        if perms is not None:
+            return perms
+    return None
+
+
+def fdroid_index_permissions(index):
+    """{package: permissions} from an F-Droid index-v2 document: the
+    highest-versionCode version's manifest usesPermission lists."""
+    out = {}
+    for pkg, info in (index or {}).get("packages", {}).items():
+        best, best_code = None, -1
+        for version in (info.get("versions") or {}).values():
+            manifest = (version or {}).get("manifest") or {}
+            code = manifest.get("versionCode") or 0
+            if code >= best_code:
+                best, best_code = manifest, code
+        if best is None:
+            continue
+        out[pkg] = normalize_permissions(
+            list(best.get("usesPermission") or [])
+            + list(best.get("usesPermissionSdk23") or []))
+    return out
+
+
+def fetch_fdroid_permissions(etags):
+    """One index-v2 fetch per run (ETag-cached); None on 304/failure so
+    callers keep whatever permissions they already have."""
+    try:
+        status, index, etag = http_get_json(
+            FDROID_INDEX_URL, etags.get(FDROID_INDEX_URL))
+    except Exception:
+        return None
+    if status == 304 or not index:
+        return None
+    if etag:
+        etags[FDROID_INDEX_URL] = etag
+    return fdroid_index_permissions(index)
+
+
+def backfill_permissions(results, apps_by_id, previous, etags, token):
+    """Fill/refresh entry["permissions"] from official sources only.
+
+    Fetches when the previous catalog had no permissions field for the
+    app yet (first rollout / new app), its version changed since, or
+    the list is still empty — like icon/screenshot backfill, an empty
+    list keeps retrying on later runs instead of sticking forever after
+    one failed fetch. Failures keep the existing list (possibly empty)
+    — permissions are never fabricated."""
+    fdroid_perms = ...  # sentinel: index not fetched yet this run
+    for entry in results:
+        entry["permissions"] = normalize_permissions(
+            entry.get("permissions"))
+        app = apps_by_id.get(entry["id"]) or {}
+        prev = previous.get(entry["id"])
+        need = prev is None or "permissions" not in prev \
+            or not entry["permissions"] \
+            or (entry.get("version") or "") != (prev.get("version") or "")
+        if not need:
+            continue
+        source = app.get("source") or entry.get("source") or {}
+        fetched = None
+        if source.get("type") == "github":
+            fetched = fetch_github_permissions(source.get("repo"), token)
+        elif source.get("type") == "fdroid":
+            if fdroid_perms is ...:
+                fdroid_perms = fetch_fdroid_permissions(etags)
+            if fdroid_perms is not None:
+                fetched = fdroid_perms.get(
+                    source.get("package") or entry.get("packageName"))
+        # tor / unknown sources have no official manifest feed: stay [].
+        if fetched is not None:
+            entry["permissions"] = normalize_permissions(fetched)
+
+
+def catalog_counts(results):
+    """Top-level meta: how many apps by origin, download policy and
+    category (sorted keys, so diffs stay stable run to run)."""
+    def count(key, default):
+        tally = {}
+        for entry in results:
+            value = entry.get(key) or default
+            tally[value] = tally.get(value, 0) + 1
+        return dict(sorted(tally.items()))
+    return {
+        "countsByOrigin": count("origin", "curated"),
+        "countsByPolicy": count("downloadPolicy", "in-store"),
+        "countsByCategory": count("category", "未分类"),
+    }
 
 
 IMAGE_MAGIC = (b"\x89PNG", b"\xff\xd8\xff", b"GIF8")
@@ -605,6 +770,13 @@ def main():
                 if app["id"] in previous:
                     entry["stars"] = previous[app["id"]].get("stars")
                     entry["forks"] = previous[app["id"]].get("forks")
+        prev_entry = previous.get(app["id"]) or {}
+        # Previous catalog wins over the list entry (it may be newer);
+        # backfill_permissions() refreshes from the official source when
+        # the field is new or the version moved.
+        entry["permissions"] = normalize_permissions(
+            prev_entry["permissions"] if "permissions" in prev_entry
+            else app.get("permissions"))
         entry["downloadPolicy"] = app.get("downloadPolicy", "in-store")
         entry["screenshots"] = probe_screenshots(
             app, previous.get(app["id"]), token)
@@ -629,7 +801,10 @@ def main():
                         "digest": None},
                 "sourceUrl": app.get("sourceUrl")
                 or f"https://github.com/{app['source'].get('repo', '')}",
-                "history": prev.get("history", []),
+                # Even a legacy previous entry must not leak an APK
+                # URL into an external app's history.
+                "history": [{**h, "apk": None}
+                            for h in prev.get("history", [])],
             })
             if app["source"].get("repo"):
                 try:
@@ -684,9 +859,15 @@ def main():
         results.append(entry)
         time.sleep(0.3)  # be polite to the APIs
 
+    # Icon/screenshot/history backfill happens per app above; permissions
+    # backfill here, once every entry's final version is known.
+    backfill_permissions(
+        results, {a["id"]: a for a in apps}, previous, etags, token)
+
     catalog = {
         "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "appCount": len(results),
+        **catalog_counts(results),
         "apps": results,
     }
     CATALOG_FILE.write_text(

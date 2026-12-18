@@ -11,9 +11,11 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -45,6 +47,7 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Refresh
@@ -94,7 +97,7 @@ import com.tuxunopen.android.data.DownloadRecords
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.formatDateTime
 
-enum class MyPage { ROOT, RECORDS, INSTALLED, FAVORITES, STATS, LICENSES, SETTINGS, ABOUT }
+enum class MyPage { ROOT, RECORDS, INSTALLED, FAVORITES, OFFLINE, NEWLY, STATS, LICENSES, SETTINGS, ABOUT }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -109,6 +112,8 @@ fun MyScreen(
         MyPage.RECORDS -> RecordsScreen(state, onApp, onBack = { onPage(MyPage.ROOT) })
         MyPage.INSTALLED -> InstalledScreen(state, onApp) { onPage(MyPage.ROOT) }
         MyPage.FAVORITES -> FavoritesScreen(state, onApp) { onPage(MyPage.ROOT) }
+        MyPage.OFFLINE -> OfflineScreen(state, onApp) { onPage(MyPage.ROOT) }
+        MyPage.NEWLY -> NewlyScreen(state, onApp) { onPage(MyPage.ROOT) }
         MyPage.STATS -> StatsScreen(state) { onPage(MyPage.ROOT) }
         MyPage.LICENSES -> LicensesScreen(state) { onPage(MyPage.ROOT) }
         MyPage.SETTINGS -> SettingsScreen(state) { onPage(MyPage.ROOT) }
@@ -141,6 +146,35 @@ private fun MyRoot(state: StoreState, onPage: (MyPage) -> Unit) {
                     "收藏了 ${state.favorites.size} 个 App",
                 ) {
                     onPage(MyPage.FAVORITES)
+                }
+                val offlineContext = LocalContext.current
+                val offlinePackages = remember(state.apps) {
+                    OfflinePackages.list(offlineContext, state.apps)
+                }
+                MenuRow(
+                    Icons.Filled.Download,
+                    "离线安装包",
+                    if (offlinePackages.isEmpty()) {
+                        "缓存里还没有下好的安装包"
+                    } else {
+                        "缓存了 ${offlinePackages.size} 个安装包，共 " +
+                            com.tuxunopen.android.data.formatSize(
+                                offlinePackages.sumOf { it.sizeBytes },
+                            )
+                    },
+                ) {
+                    onPage(MyPage.OFFLINE)
+                }
+                MenuRow(
+                    Icons.Filled.NewReleases,
+                    "新收录日志",
+                    if (state.newlyAddedLog.isEmpty()) {
+                        "目录新增 App 时会记在这里"
+                    } else {
+                        "最近新收录了 ${state.newlyAddedLog.size} 个 App"
+                    },
+                ) {
+                    onPage(MyPage.NEWLY)
                 }
             }
             GroupCard {
@@ -267,6 +301,378 @@ private fun SubTopBar(title: String, onBack: () -> Unit) {
             }
         },
     )
+}
+
+/**
+ * Offline packages: APKs already downloaded into the store cache.
+ * List / size / install / delete / clean-all, all on real files.
+ */
+@Composable
+private fun OfflineScreen(
+    state: StoreState,
+    onApp: (CatalogApp) -> Unit,
+    onBack: () -> Unit,
+) {
+    val context = LocalContext.current
+    var tick by remember { mutableStateOf(0) }
+    var confirmClean by remember { mutableStateOf(false) }
+    var note by remember { mutableStateOf<String?>(null) }
+    @Suppress("UNUSED_EXPRESSION")
+    tick
+    val packages = OfflinePackages.list(context, state.apps)
+    val activeIds = state.downloads.entries.filter {
+        it.value is DownloadState.Downloading ||
+            it.value == DownloadState.Queued ||
+            it.value == DownloadState.Verifying
+    }.map { it.key }.toSet()
+    Column(modifier = Modifier.fillMaxSize()) {
+        SubTopBar("离线安装包", onBack)
+        if (packages.isEmpty()) {
+            EmptyState(
+                icon = Icons.Filled.Download,
+                title = "缓存里还没有安装包",
+                subtitle = "在商店里下载过的 App 安装包会留在这里，" +
+                    "没网时也能直接装。去首页逛逛吧。",
+            )
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = androidx.compose.foundation.layout
+                    .PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                item(key = "offline-summary") {
+                    GroupCard {
+                        Column(modifier = Modifier.padding(18.dp)) {
+                            Text(
+                                "共 ${packages.size} 个安装包，占 " +
+                                    com.tuxunopen.android.data
+                                        .formatSize(
+                                            packages.sumOf {
+                                                it.sizeBytes
+                                            },
+                                        ),
+                                style = MaterialTheme.typography
+                                    .titleMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                "这些是已经下到手机里的安装包，" +
+                                    "没网也能装。删掉只是清缓存，" +
+                                    "不影响已经装好的 App。",
+                                style = MaterialTheme.typography
+                                    .bodyMedium,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                            )
+                            if (note != null) {
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    note ?: "",
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                    color = MaterialTheme.colorScheme
+                                        .primary,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                            }
+                            Spacer(Modifier.height(10.dp))
+                            OutlinedButton(
+                                onClick = { confirmClean = true },
+                                shapes = ButtonDefaults.shapes(),
+                            ) {
+                                Icon(
+                                    Icons.Filled.Delete,
+                                    contentDescription = null,
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text("全部清理")
+                            }
+                        }
+                    }
+                }
+                items(packages, key = { it.file.absolutePath }) { pkg ->
+                    val isActive = pkg.app?.id in activeIds
+                    Card(
+                        modifier = Modifier.fillMaxWidth()
+                            .animateItem(),
+                        shape = MaterialTheme.shapes.large,
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme
+                                .surfaceContainerLow,
+                        ),
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Row(
+                                verticalAlignment =
+                                    Alignment.CenterVertically,
+                            ) {
+                                if (pkg.app != null) {
+                                    AppIcon(pkg.app, size = 48)
+                                } else {
+                                    Icon(
+                                        Icons.Filled.Apps,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme
+                                            .primary,
+                                        modifier = Modifier.size(48.dp),
+                                    )
+                                }
+                                Spacer(Modifier.width(14.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = pkg.app?.name
+                                            ?: pkg.file.name,
+                                        style = MaterialTheme.typography
+                                            .titleMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                    Text(
+                                        text = listOf(
+                                            pkg.versionLabel
+                                                .ifBlank { "版本未知" },
+                                            com.tuxunopen.android.data
+                                                .formatSize(
+                                                    pkg.sizeBytes,
+                                                ),
+                                            com.tuxunopen.android.data
+                                                .formatDateTime(
+                                                    pkg.modifiedMillis,
+                                                ),
+                                        ).joinToString(" · ") +
+                                            if (pkg.partial) {
+                                                " · 没下完"
+                                            } else {
+                                                ""
+                                            } +
+                                            if (isActive) {
+                                                " · 正在下载"
+                                            } else {
+                                                ""
+                                            },
+                                        style = MaterialTheme.typography
+                                            .bodyMedium,
+                                        color = MaterialTheme.colorScheme
+                                            .onSurfaceVariant,
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.height(10.dp))
+                            Row(
+                                horizontalArrangement =
+                                    Arrangement.spacedBy(8.dp),
+                            ) {
+                                if (!pkg.partial) {
+                                    Button(
+                                        onClick = {
+                                            if (!com.tuxunopen.android
+                                                    .data.Downloader
+                                                    .canInstall(context)
+                                            ) {
+                                                note = "还没允许 " +
+                                                    "TuxunOpen 安装应用，" +
+                                                    "去系统设置里允许后" +
+                                                    "再回来装。"
+                                                try {
+                                                    context.startActivity(
+                                                        Intent(
+                                                            android.provider
+                                                                .Settings
+                                                                .ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                                            Uri.parse(
+                                                                "package:" +
+                                                                    context
+                                                                        .packageName,
+                                                            ),
+                                                        ).addFlags(
+                                                            Intent
+                                                                .FLAG_ACTIVITY_NEW_TASK,
+                                                        ),
+                                                    )
+                                                } catch (_: Exception) {
+                                                }
+                                            } else {
+                                                try {
+                                                    context.startActivity(
+                                                        com.tuxunopen
+                                                            .android.data
+                                                            .Downloader
+                                                            .installIntent(
+                                                                context,
+                                                                pkg.file,
+                                                            ),
+                                                    )
+                                                } catch (e: Exception) {
+                                                    note = "调起安装失败：" +
+                                                        (e.message ?: "")
+                                                }
+                                            }
+                                        },
+                                        shapes = ButtonDefaults.shapes(),
+                                    ) { Text("安装这个包") }
+                                }
+                                if (pkg.app != null) {
+                                    OutlinedButton(
+                                        onClick = { onApp(pkg.app) },
+                                        shapes = ButtonDefaults.shapes(),
+                                    ) { Text("看详情") }
+                                }
+                                OutlinedButton(
+                                    onClick = {
+                                        pkg.file.delete()
+                                        note = "已删除 " +
+                                            (pkg.app?.name
+                                                ?: pkg.file.name)
+                                        tick++
+                                        Haptics.tick()
+                                    },
+                                    enabled = !isActive,
+                                    shapes = ButtonDefaults.shapes(),
+                                ) {
+                                    Icon(
+                                        Icons.Filled.Delete,
+                                        contentDescription = null,
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("删除")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (confirmClean) {
+        AlertDialog(
+            onDismissRequest = { confirmClean = false },
+            title = { Text("全部清理？") },
+            text = {
+                Text(
+                    "会删掉缓存里的 ${packages.size} 个安装包" +
+                        "（正在下载的不会动）。已经装好的 App 不受影响，" +
+                        "以后想装要重新下载。",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    var freed = 0L
+                    var kept = 0
+                    for (pkg in packages) {
+                        if (pkg.app?.id in activeIds) {
+                            kept++
+                        } else {
+                            freed += pkg.sizeBytes
+                            pkg.file.delete()
+                        }
+                    }
+                    note = "已清理 " +
+                        com.tuxunopen.android.data.formatSize(freed) +
+                        if (kept > 0) {
+                            "，正在下载的 $kept 个没动"
+                        } else {
+                            ""
+                        }
+                    confirmClean = false
+                    tick++
+                    Haptics.doubleClick()
+                }) { Text("清理") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmClean = false }) {
+                    Text("先不")
+                }
+            },
+        )
+    }
+}
+
+/** Newly-added catalog log, from local snapshot comparison. */
+@Composable
+private fun NewlyScreen(
+    state: StoreState,
+    onApp: (CatalogApp) -> Unit,
+    onBack: () -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        SubTopBar("新收录日志", onBack)
+        if (state.newlyAddedLog.isEmpty()) {
+            EmptyState(
+                icon = Icons.Filled.NewReleases,
+                title = "还没有新收录记录",
+                subtitle = "目录下次新增 App 时会记在这里。" +
+                    "第一次打开只记下现有目录，不把老 App 算成新收录。",
+            )
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = androidx.compose.foundation.layout
+                    .PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                items(
+                    state.newlyAddedLog,
+                    key = { it.timeMillis.toString() + "-" + it.appId },
+                ) { entry ->
+                    val app = state.apps.firstOrNull {
+                        it.id == entry.appId
+                    }
+                    if (app != null) {
+                        Column(modifier = Modifier.animateItem()) {
+                            AppRow(
+                                app = app,
+                                favorite = app.id in state.favorites,
+                                installed = state.installed(app),
+                                download = state.downloads[app.id]
+                                    ?: DownloadState.Idle,
+                                onClick = { onApp(app) },
+                                onDownload = { state.download(app) },
+                                onInstall = { state.install(app) },
+                                onOpen = { state.open(app) },
+                                onCancel = {
+                                    state.cancelDownload(app)
+                                },
+                            )
+                            Text(
+                                text = "新收录于 " + formatDateTime(
+                                    entry.timeMillis,
+                                ),
+                                style = MaterialTheme.typography
+                                    .bodySmall,
+                                color = MaterialTheme.colorScheme
+                                    .primary,
+                                modifier = Modifier.padding(
+                                    start = 8.dp, top = 4.dp,
+                                ),
+                            )
+                        }
+                    } else {
+                        GroupCard {
+                            Column(
+                                modifier = Modifier.padding(18.dp),
+                            ) {
+                                Text(
+                                    entry.appName,
+                                    style = MaterialTheme.typography
+                                        .titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                                Text(
+                                    "新收录于 " + formatDateTime(
+                                        entry.timeMillis,
+                                    ) + "，现在目录里已经没有它了。",
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -533,12 +939,52 @@ private fun SettingsScreen(state: StoreState, onBack: () -> Unit) {
                     "点按和切换时轻轻震一下",
                     s.haptics,
                 ) { state.updateSettings(s.copy(haptics = it)) }
-                SwitchRow(
-                    Icons.Filled.FormatSize,
-                    "大字体",
-                    "字放大一号，看得更清楚",
-                    state.settings.largeFont,
-                ) { state.updateSettings(state.settings.copy(largeFont = it)) }
+                Column(
+                    modifier = Modifier.padding(
+                        horizontal = 18.dp, vertical = 10.dp,
+                    ),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Filled.FormatSize,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                        Spacer(Modifier.width(16.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                "字体大小",
+                                style = MaterialTheme.typography
+                                    .titleMedium,
+                            )
+                            Text(
+                                "整个商店的字一起变大，立即生效",
+                                style = MaterialTheme.typography
+                                    .bodyMedium,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for ((level, label) in
+                            FontScaleStore.labels.withIndex()) {
+                            FilterChip(
+                                selected = state.fontScaleLevel == level,
+                                onClick = {
+                                    state.setFontScaleLevel(level)
+                                },
+                                label = { Text(label) },
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "预览：开源 App 精选，下载直连官方渠道。",
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
                 Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.DarkMode, contentDescription = null)
@@ -602,6 +1048,7 @@ private fun SettingsScreen(state: StoreState, onBack: () -> Unit) {
                     state.updateSettings(
                         com.tuxunopen.android.data.StoreSettings(),
                     )
+                    state.setFontScaleLevel(0)
                 }
             }
             Spacer(Modifier.height(24.dp))
@@ -1175,6 +1622,97 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                         )
+                    }
+                }
+            }
+            SectionTitle("收录趋势")
+            GroupCard {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    val points = state.snapshotPoints
+                    if (points.size < 2) {
+                        Text(
+                            "趋势从现在开始记：每次目录有变化就记一个点，" +
+                                "攒够两个点就能看收录涨跌。现在共收录 " +
+                                "${apps.size} 个 App。",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                    } else {
+                        val first = points.first()
+                        val last = points.last()
+                        val delta = last.total - first.total
+                        Text(
+                            text = "从 ${first.total} 个到 ${last.total} 个" +
+                                when {
+                                    delta > 0 -> "，多了 $delta 个"
+                                    delta < 0 -> "，少了 ${-delta} 个"
+                                    else -> "，总数没变"
+                                } +
+                                "（本机记录 ${points.size} 个点）",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        val maxTotal = points.maxOf { it.total }
+                            .coerceAtLeast(1)
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement =
+                                Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.Bottom,
+                        ) {
+                            for (point in points) {
+                                val frac = point.total.toFloat() /
+                                    maxTotal
+                                val animated by animateFloatAsState(
+                                    targetValue = frac,
+                                    label = "trend-" + point.timeMillis,
+                                )
+                                Column(
+                                    horizontalAlignment =
+                                        Alignment.CenterHorizontally,
+                                ) {
+                                    Text(
+                                        point.total.toString(),
+                                        style = MaterialTheme.typography
+                                            .labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                    Spacer(Modifier.height(4.dp))
+                                    Box(
+                                        modifier = Modifier.width(30.dp)
+                                            .height(
+                                                (24 + 96 * animated).dp,
+                                            )
+                                            .clip(
+                                                MaterialTheme.shapes
+                                                    .small,
+                                            )
+                                            .background(
+                                                MaterialTheme.colorScheme
+                                                    .primary,
+                                            ),
+                                    )
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(
+                                        java.text.SimpleDateFormat(
+                                            "MM-dd",
+                                            java.util.Locale.US,
+                                        ).format(
+                                            java.util.Date(
+                                                point.timeMillis,
+                                            ),
+                                        ),
+                                        style = MaterialTheme.typography
+                                            .labelSmall,
+                                        color = MaterialTheme.colorScheme
+                                            .onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }

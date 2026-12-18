@@ -44,6 +44,7 @@ import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.ui.CategoryScreen
 import com.tuxunopen.android.ui.DetailScreen
+import com.tuxunopen.android.ui.FontScaleStore
 import com.tuxunopen.android.ui.Haptics
 import com.tuxunopen.android.ui.HomeScreen
 import com.tuxunopen.android.ui.MyPage
@@ -123,7 +124,11 @@ private fun StoreRoot() {
 
     TuxunOpenTheme(
         dynamicColor = state.settings.dynamicColor,
-        largeFont = state.settings.largeFont,
+        // Font scale level supersedes the old large-font switch
+        // (migrated in FontScaleStore); pass largeFont=false so the
+        // factor is never applied twice.
+        largeFont = false,
+        fontScale = FontScaleStore.factor(state.fontScaleLevel),
         darkTheme = when (state.settings.themeMode) {
             1 -> false
             2 -> true
