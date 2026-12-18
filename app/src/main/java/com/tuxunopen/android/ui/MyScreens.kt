@@ -321,8 +321,22 @@ private fun InstalledScreen(
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
     val installed = state.apps.filter { state.installed(it) != null }
+        .sortedByDescending { state.installed(it)?.apkBytes ?: 0L }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("已装清单", onBack)
+        if (installed.isNotEmpty()) {
+            val total = installed.sumOf {
+                state.installed(it)?.apkBytes ?: 0L
+            }
+            Text(
+                "共 ${installed.size} 个，占 " +
+                    com.tuxunopen.android.data.formatSize(total) +
+                    "（按安装包大小从大到小）",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+        }
         if (installed.isEmpty()) {
             EmptyState(
                 icon = Icons.Filled.Apps,

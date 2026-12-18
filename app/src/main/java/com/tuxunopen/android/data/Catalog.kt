@@ -174,7 +174,7 @@ object CatalogRepository {
         val conn = (URL(CATALOG_URL).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15_000
             readTimeout = 30_000
-            setRequestProperty("User-Agent", "TuxunOpen/0.2.1 (Android)")
+            setRequestProperty("User-Agent", "TuxunOpen/0.2.2 (Android)")
             setRequestProperty("Accept", "application/json")
             if (!etag.isNullOrBlank() && cacheFile(context).exists()) {
                 setRequestProperty("If-None-Match", etag)
@@ -293,17 +293,20 @@ data class InstalledInfo(
     val versionName: String?,
     val versionCode: Long,
     val certSha256: String?,
+    val apkBytes: Long = 0L,
+    val permissions: List<String> = emptyList(),
 )
 
 object InstalledApps {
     fun info(context: Context, packageName: String): InstalledInfo? {
         val pm = context.packageManager
-        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            PackageManager.GET_SIGNING_CERTIFICATES
-        } else {
-            @Suppress("DEPRECATION")
-            PackageManager.GET_SIGNATURES
-        }
+        val flags = PackageManager.GET_PERMISSIONS or
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                PackageManager.GET_SIGNING_CERTIFICATES
+            } else {
+                @Suppress("DEPRECATION")
+                PackageManager.GET_SIGNATURES
+            }
         val pkg = try {
             pm.getPackageInfo(packageName, flags)
         } catch (_: PackageManager.NameNotFoundException) {
@@ -316,7 +319,15 @@ object InstalledApps {
             pkg.versionCode.toLong()
         }
         val cert = signingCertSha256(pkg)
-        return InstalledInfo(pkg.versionName, code, cert)
+        val apkBytes = try {
+            java.io.File(pkg.applicationInfo?.sourceDir ?: "").length()
+        } catch (_: Exception) {
+            0L
+        }
+        val perms = (pkg.requestedPermissions ?: emptyArray())
+            .map { it.removePrefix("android.permission.") }
+            .sorted()
+        return InstalledInfo(pkg.versionName, code, cert, apkBytes, perms)
     }
 
     fun signingCertSha256(pkg: android.content.pm.PackageInfo): String? {

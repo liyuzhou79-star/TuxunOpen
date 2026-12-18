@@ -288,6 +288,24 @@ fun DetailScreen(
                 }
             }
 
+            if (installed != null && installed.permissions.isNotEmpty()) {
+                SectionTitle("它要的权限")
+                GroupCard {
+                    Column(modifier = Modifier.padding(18.dp)) {
+                        Text(
+                            "已装版本声明了 ${installed.permissions.size} 项权限：" +
+                                installed.permissions.joinToString("、"),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Text(
+                            "权限越少越好。看不懂的权限名可以去作者官方页面查说明。",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+
             if (app.releaseNotes.isNotBlank()) {
                 SectionTitle("这次更新了什么")
                 Card(
