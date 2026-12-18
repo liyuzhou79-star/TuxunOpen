@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-18T18:13:43Z",
-  "appCount": 27,
+  "generatedAt": "2026-12-18T19:30:57Z",
+  "appCount": 34,
   "apps": [
     {
       "id": "obtainium",
@@ -11,6 +11,10 @@
       "packageName": "dev.imranr.obtainium",
       "license": "GPL-3.0",
       "iconUrl": "https://raw.githubusercontent.com/ImranR98/Obtainium/HEAD/assets/graphics/icon-512x512.png",
+      "origin": "curated",
+      "intro": "直接从 GitHub 等来源追踪并更新 App，不用等商店上架。",
+      "licenseName": "GNU General Public License v3.0",
+      "downloadPolicy": "in-store",
       "source": {
         "type": "github",
         "repo": "ImranR98/Obtainium"
@@ -51,7 +55,11 @@
         "downloadUrl": "https://f-droid.org/repo/com.aurora.store_76.apk",
         "digest": null
       },
-      "sourceUrl": "https://f-droid.org/packages/com.aurora.store/"
+      "sourceUrl": "https://f-droid.org/packages/com.aurora.store/",
+      "origin": "curated",
+      "intro": "开源的 Play 商店客户端，可匿名下载免费 App。",
+      "licenseName": "GNU General Public License v3.0",
+      "downloadPolicy": "in-store"
     },
     {
       "id": "app-manager",
@@ -62,6 +70,10 @@
       "packageName": "io.github.muntashirakon.AppManager",
       "license": "GPL-3.0-only",
       "iconUrl": "https://f-droid.org/repo/io.github.muntashirakon.AppManager/en-US/icon.png",
+      "origin": "curated",
+      "intro": "查看和管理已装 App 的权限、组件与数据，玩机必备。",
+      "licenseName": "GNU General Public License v3.0",
+      "downloadPolicy": "in-store",
       "source": {
         "type": "github",
         "repo": "MuntashirAkon/AppManager"
@@ -86,7 +98,11 @@
       "description": "让普通 App 直接调用系统 API，免 root 玩转高级功能。",
       "packageName": "moe.shizuku.privileged.api",
       "license": "Apache-2.0",
-      "iconUrl": null,
+      "iconUrl": "https://raw.githubusercontent.com/RikkaApps/Shizuku/master/manager/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "origin": "curated",
+      "intro": "让普通 App 直接调用系统 API，免 root 玩转高级功能。",
+      "licenseName": "Apache License 2.0",
+      "downloadPolicy": "in-store",
       "source": {
         "type": "github",
         "repo": "RikkaApps/Shizuku"
@@ -127,7 +143,11 @@
         "downloadUrl": "https://f-droid.org/repo/com.termux_1002.apk",
         "digest": null
       },
-      "sourceUrl": "https://f-droid.org/packages/com.termux/"
+      "sourceUrl": "https://f-droid.org/packages/com.termux/",
+      "origin": "curated",
+      "intro": "手机上的 Linux 终端，包管理器齐全，能跑真正的命令行。",
+      "licenseName": "GNU General Public License v3.0",
+      "downloadPolicy": "in-store"
     },
     {
       "id": "localsend",
@@ -138,6 +158,10 @@
       "packageName": "org.localsend.localsend_app",
       "license": "Apache-2.0",
       "iconUrl": "https://f-droid.org/repo/org.localsend.localsend_app/en-US/icon.png",
+      "origin": "curated",
+      "intro": "局域网内跨平台传文件，不用注册、不用云端。",
+      "licenseName": "Apache License 2.0",
+      "downloadPolicy": "in-store",
       "source": {
         "type": "github",
         "repo": "localsend/localsend"
@@ -178,7 +202,11 @@
         "downloadUrl": "https://f-droid.org/repo/org.kde.kdeconnect_tp_13706.apk",
         "digest": null
       },
-      "sourceUrl": "https://f-droid.org/packages/org.kde.kdeconnect_tp/"
+      "sourceUrl": "https://f-droid.org/packages/org.kde.kdeconnect_tp/",
+      "origin": "curated",
+      "intro": "手机与电脑互联：共享剪贴板、传文件、同步通知。",
+      "licenseName": "GNU General Public License v3.0",
+      "downloadPolicy": "in-store"
     },
     {
       "id": "syncthing-fork",
@@ -189,6 +217,10 @@
       "packageName": "com.github.catfriend1.syncthingfork",
       "license": "MPL-2.0",
       "iconUrl": "https://f-droid.org/repo/com.github.catfriend1.syncthingfork/en-US/icon.png",
+      "origin": "curated",
+      "intro": "设备间自动同步文件夹，数据不经第三方服务器。（官方安卓版已停更，此为社区续作）",
+      "licenseName": "Mozilla Public License 2.0",
+      "downloadPolicy": "in-store",
       "source": {
         "type": "github",
         "repo": "researchxxl/syncthing-android"
@@ -213,7 +245,11 @@
       "description": "注重隐私的 Chromium 浏览器，内置广告拦截。",
       "packageName": "org.cromite.cromite",
       "license": "GPL-3.0",
-      "iconUrl": null,
+      "iconUrl": "https://www.cromite.org/app_icon.png",
+      "origin": "curated",
+      "intro": "注重隐私的 Chromium 浏览器，内置广告拦截。",
+      "licenseName": "GNU General Public License v3.0",
+      "downloadPolicy": "in-store",
       "source": {
         "type": "github",
         "repo": "uazo/cromite"
@@ -253,7 +289,11 @@
         "downloadUrl": "https://dist.torproject.org/torbrowser/16.0.4/tor-browser-android-aarch64-16.0.4.apk",
         "digest": null
       },
-      "sourceUrl": "https://www.torproject.org/download/"
+      "sourceUrl": "https://www.torproject.org/download/",
+      "origin": "curated",
+      "intro": "通过 Tor 网络匿名上网的官方浏览器。",
+      "licenseName": "Mozilla Public License 2.0",
+      "downloadPolicy": "in-store"
     },
     {
       "id": "orbot",
@@ -264,6 +304,10 @@
       "packageName": "org.torproject.android",
       "license": "BSD-3-Clause",
       "iconUrl": "https://raw.githubusercontent.com/guardianproject/orbot/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "origin": "curated",
+      "intro": "把手机流量接入 Tor 网络的代理工具。",
+      "licenseName": "BSD 3-Clause License",
+      "downloadPolicy": "in-store",
       "source": {
         "type": "github",
         "repo": "guardianproject/orbot"
@@ -289,6 +333,10 @@
       "packageName": "eu.faircode.netguard",
       "license": "GPL-3.0",
       "iconUrl": "https://f-droid.org/repo/eu.faircode.netguard/en-US/icon.png",
+      "origin": "curated",
+      "intro": "免 root 防火墙，逐个 App 控制能不能联网。",
+      "licenseName": "GNU General Public License v3.0",
+      "downloadPolicy": "in-store",
       "source": {
         "type": "github",
         "repo": "M66B/NetGuard"
@@ -314,6 +362,10 @@
       "packageName": "org.schabi.newpipe",
       "license": "GPL-3.0",
       "iconUrl": "https://f-droid.org/repo/org.schabi.newpipe/en-US/icon.png",
+      "origin": "curated",
+      "intro": "轻量开源的 YouTube 客户端，无广告、可后台播放。",
+      "licenseName": "GNU General Public License v3.0",
+      "downloadPolicy": "in-store",
       "source": {
         "type": "github",
         "repo": "TeamNewPipe/NewPipe"
@@ -339,6 +391,10 @@
       "packageName": "is.xyz.mpv",
       "license": "MIT",
       "iconUrl": "https://f-droid.org/repo/is.xyz.mpv/en-US/icon.png",
+      "origin": "curated",
+      "intro": "mpv 播放器的安卓版，格式通吃、硬解流畅。",
+      "licenseName": "MIT License",
+      "downloadPolicy": "in-store",
       "source": {
         "type": "github",
         "repo": "mpv-android/mpv-android"
@@ -379,7 +435,11 @@
         "downloadUrl": "https://f-droid.org/repo/org.videolan.vlc_13070206.apk",
         "digest": null
       },
-      "sourceUrl": "https://f-droid.org/packages/org.videolan.vlc/"
+      "sourceUrl": "https://f-droid.org/packages/org.videolan.vlc/",
+      "origin": "curated",
+      "intro": "什么格式都能播的老牌播放器。",
+      "licenseName": "GNU General Public License v3.0",
+      "downloadPolicy": "in-store"
     },
     {
       "id": "antennapod",
@@ -405,7 +465,11 @@
         "downloadUrl": "https://f-droid.org/repo/de.danoeh.antennapod_3130095.apk",
         "digest": null
       },
-      "sourceUrl": "https://f-droid.org/packages/de.danoeh.antennapod/"
+      "sourceUrl": "https://f-droid.org/packages/de.danoeh.antennapod/",
+      "origin": "curated",
+      "intro": "开源播客客户端，订阅、下载、倍速都齐全。",
+      "licenseName": "GNU General Public License v3.0",
+      "downloadPolicy": "in-store"
     },
     {
       "id": "koreader",
@@ -416,6 +480,10 @@
       "packageName": "org.koreader.launcher",
       "license": "AGPL-3.0",
       "iconUrl": "https://raw.githubusercontent.com/koreader/koreader/HEAD/metadata/en-US/images/icon.png",
+      "origin": "curated",
+      "intro": "支持 PDF/EPUB 的电子书阅读器，排版可调性极强。",
+      "licenseName": "GNU Affero General Public License v3.0",
+      "downloadPolicy": "in-store",
       "source": {
         "type": "github",
         "repo": "koreader/koreader"
@@ -441,6 +509,10 @@
       "packageName": "app.mihon",
       "license": "Apache-2.0",
       "iconUrl": "https://raw.githubusercontent.com/mihonapp/mihon/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+      "origin": "curated",
+      "intro": "开源漫画阅读器，图源扩展生态丰富。",
+      "licenseName": "Apache License 2.0",
+      "downloadPolicy": "in-store",
       "source": {
         "type": "github",
         "repo": "mihonapp/mihon"
@@ -466,6 +538,10 @@
       "packageName": "app.organicmaps.web",
       "license": "Apache-2.0",
       "iconUrl": "https://f-droid.org/repo/app.organicmaps/en-US/icon.png",
+      "origin": "curated",
+      "intro": "离线地图与导航，不追踪、不用账号。",
+      "licenseName": "Apache License 2.0",
+      "downloadPolicy": "in-store",
       "source": {
         "type": "github",
         "repo": "organicmaps/organicmaps"
@@ -490,7 +566,11 @@
       "description": "开源密码管理器，跨设备同步。",
       "packageName": "com.x8bit.bitwarden",
       "license": "GPL-3.0",
-      "iconUrl": null,
+      "iconUrl": "https://raw.githubusercontent.com/bitwarden/f-droid/main/fdroid/repo/com.x8bit.bitwarden/en-US/icon.png",
+      "origin": "curated",
+      "intro": "开源密码管理器，跨设备同步。",
+      "licenseName": "GNU General Public License v3.0",
+      "downloadPolicy": "in-store",
       "source": {
         "type": "github",
         "repo": "bitwarden/android"
@@ -516,6 +596,10 @@
       "packageName": "com.kunzisoft.keepass.libre",
       "license": "GPL-3.0-or-later",
       "iconUrl": "https://f-droid.org/repo/com.kunzisoft.keepass.libre/en-US/icon.png",
+      "origin": "curated",
+      "intro": "本地密码保险库，兼容 KeePass 数据库格式。",
+      "licenseName": "GNU General Public License v3.0 or later",
+      "downloadPolicy": "in-store",
       "source": {
         "type": "github",
         "repo": "Kunzisoft/KeePassDX"
@@ -541,6 +625,10 @@
       "packageName": "com.beemdevelopment.aegis",
       "license": "GPL-3.0",
       "iconUrl": "https://f-droid.org/repo/com.beemdevelopment.aegis/en-US/icon.png",
+      "origin": "curated",
+      "intro": "两步验证器，加密备份、指纹解锁。",
+      "licenseName": "GNU General Public License v3.0",
+      "downloadPolicy": "in-store",
       "source": {
         "type": "github",
         "repo": "beemdevelopment/Aegis"
@@ -566,6 +654,10 @@
       "packageName": "helium314.keyboard",
       "license": "GPL-3.0",
       "iconUrl": "https://f-droid.org/repo/helium314.keyboard/en-US/icon.png",
+      "origin": "curated",
+      "intro": "注重隐私的开源键盘，不联网、不收集输入。",
+      "licenseName": "GNU General Public License v3.0",
+      "downloadPolicy": "in-store",
       "source": {
         "type": "github",
         "repo": "HeliBorg/HeliBoard"
@@ -591,6 +683,10 @@
       "packageName": "com.deniscerri.ytdl",
       "license": "GPL-3.0",
       "iconUrl": "https://f-droid.org/repo/com.deniscerri.ytdl/en-US/icon.png",
+      "origin": "curated",
+      "intro": "基于 yt-dlp 的音视频下载器，站点支持广。（替代已停更的 Seal）",
+      "licenseName": "GNU General Public License v3.0",
+      "downloadPolicy": "in-store",
       "source": {
         "type": "github",
         "repo": "deniscerri/ytdlnis"
@@ -631,7 +727,11 @@
         "downloadUrl": "https://f-droid.org/repo/io.anuke.mindustry_1116.apk",
         "digest": null
       },
-      "sourceUrl": "https://f-droid.org/packages/io.anuke.mindustry/"
+      "sourceUrl": "https://f-droid.org/packages/io.anuke.mindustry/",
+      "origin": "curated",
+      "intro": "塔防加工厂建造的策略游戏，内容量惊人。",
+      "licenseName": "GNU General Public License v3.0 or later",
+      "downloadPolicy": "in-store"
     },
     {
       "id": "shattered-pixel-dungeon",
@@ -642,6 +742,10 @@
       "packageName": "com.shatteredpixel.shatteredpixeldungeon",
       "license": "GPL-3.0",
       "iconUrl": "https://f-droid.org/repo/com.shatteredpixel.shatteredpixeldungeon/en-US/icon.png",
+      "origin": "curated",
+      "intro": "经典地牢 Roguelike，每局都是新地图。",
+      "licenseName": "GNU General Public License v3.0",
+      "downloadPolicy": "in-store",
       "source": {
         "type": "github",
         "repo": "00-Evan/shattered-pixel-dungeon"
@@ -667,6 +771,10 @@
       "packageName": "org.lichess.mobileV2",
       "license": "GPL-3.0-or-later",
       "iconUrl": "https://f-droid.org/repo/org.lichess.mobileV2/en-US/icon.png",
+      "origin": "curated",
+      "intro": "免费开源的国际象棋平台客户端。",
+      "licenseName": "GNU General Public License v3.0 or later",
+      "downloadPolicy": "in-store",
       "source": {
         "type": "github",
         "repo": "lichess-org/mobile"
@@ -682,6 +790,209 @@
         "digest": "sha256:5bb2cf606d03605a3d6637dcc56585129000f1aae5eb80349e086dae5f7b1bdb"
       },
       "sourceUrl": "https://github.com/lichess-org/mobile/releases/tag/v0.32.4"
+    },
+    {
+      "id": "auto-morphe-manager",
+      "name": "morphe-manager",
+      "author": "MorpheApp",
+      "category": "自动发现",
+      "description": "Morphe app patcher for Android",
+      "packageName": "app.morphe.manager",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "intro": "Morphe app patcher for Android",
+      "licenseName": "GNU General Public License v3.0",
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "MorpheApp/morphe-manager"
+      },
+      "version": "2.11.0",
+      "versionName": "v2.11.0",
+      "releaseNotes": "## [2.11.0](https://github.com/MorpheApp/morphe-manager/compare/v2.10.2...v2.11.0) (2026-12-11)\n\n### Features\n\n* Add an \"Installed, not patched\" filter to the app list ([e3a5dc1](https://github.com/MorpheApp/morphe-manager/commit/e3a5dc1235c08e410f69b61a09836d5e5aabda63))\n* Bring back Install as Play Store for the system installer ([23867d5](https://github.com/MorpheApp/morphe-manager/commit/23867d531f1bf6f42d503662acc67a03a6b6061f))\n* Find apps left out of the added sources when searching ([5e642d1](https://github.com/MorpheApp/morphe-manager/commit/5e642d182ab328075953a9b8db72622c70a1e004))\n* Leave source errors of the launch check to the home alert ([271f775](https://github.com/MorpheApp/morphe-manager/commit/271f775972416c9e8b01239fb6f2a16dbf4b6403))\n* Let Treat Wheel hide the root mount from other apps ([#1576](https://github.com/MorpheApp/morphe-manager/issues/1576)) ([396e778](https://github.com/MorpheApp/morphe-manager/commit/396e7789bbc9148cf4ef64df13bfd016b454ada7))\n* List the patches a source no longer offers in the patch selection ([eeaafb4](https://github.com/MorpheApp/morphe-manager/commit/eeaafb4e38d3badb50c919eb90132884f8d08879))\n* Move the hidden sources notice into the source tab row ([4f3cea8](https://github.com/MorpheApp/morphe-manager/commit/4f3cea8f2d1bad0b482fcf8e4d6e4d8ee320caf2))\n* Move the patching report into the result summary and number its warnings ([01628b7](https://github.com/MorpheApp/morphe-manager/commit/01628b7e6f01f855385603f4dea5357b9b742238))\n* Offer Install as Play Store only for root and Shizuku ([4dedaa8](https://github.com/MorpheApp/morphe-manager/commit/4dedaa84855f3c70a29f579e37ab1fd4e79ba581))\n* Open community patches on the search that found nothing ([939a8ee](https://github.com/MorpheApp/morphe-manager/commit/939a8eea5396e59bfed79aa31cd49e7a23ddbd42))\n* Open the contributor card in the list under the person ([a66fbce](https://github.com/MorpheApp/morphe-manager/commit/a66fbce12234c60c943fccf6b2197d3b2ebe978d))\n* Open the patching report at the log's end and soften warning notices ([9676232](https://github.com/MorpheApp/morphe-manager/commit/9676232e5d48d8375f03f025cce2876310ad4c03))\n* Open the sources needing attention from home alerts ([9eb119e](https://github.com/MorpheApp/morphe-manager/commit/9eb119ebf1c5080ef77ac753b9a5deff5c05677c))\n* Report patch warnings after patching and keep the queue screen in place ([6504616](https://github.com/MorpheApp/morphe-manager/commit/650461675b949700c57f0045bcfa68adc7ac3d80))\n* Run a wave of color through the wordmark on touch ([19d60ad](https://github.com/MorpheApp/morphe-manager/commit/19d60ade251f5ad8bb34011e25aff3d311a671f3))\n* **Settings - Credits:** Add contributor popout menu summarizing their contributions to Morphe ([#1607](https://github.com/MorpheApp/morphe-manager/issues/1607)) ([22ae6ef](https://github.com/MorpheApp/morphe-manager/commit/22ae6ef56faca2ab8afeeb57284428d07d74a044))\n* Show patch counts and dim hidden sources in an app's patch sources ([20ab830](https://github.com/MorpheApp/morphe-manager/commit/20ab8301d99e8dd0b0ecf408fbc0b9bad64277aa))\n* Show patch warnings after a batch run in neutral colors ([106a43f](https://github.com/MorpheApp/morphe-manager/commit/106a43f2c5547e3a132bb4b2296c01219b4d7298))\n* Support GitLab personal access tokens ([38cefb5](https://github.com/MorpheApp/morphe-manager/commit/38cefb5ba85a771c39a9b108ef90a4be3f94069a))\n\n### Performance Improvements\n\n* Keep source changes from recomposing every home dialog ([9880649](https://github.com/MorpheApp/morphe-manager/commit/9880649ecc32414332ae915a40027c58d5864211))\n* Keep source updates from recomposing the whole home screen ([1737fff](https://github.com/MorpheApp/morphe-manager/commit/1737fff43f22124ca246b8a256bf7001dea300b5))\n* Look up whether an app can be opened off the main thread ([f634bfd](https://github.com/MorpheApp/morphe-manager/commit/f634bfd8c93f73087489191e3be915bd76fe1eec))\n* Scope a patching run's sources once instead of on every read (",
+      "publishedAt": "2026-12-11T11:29:51Z",
+      "apk": {
+        "name": "morphe-manager-2.11.0.apk",
+        "size": 48039094,
+        "downloadUrl": "https://github.com/MorpheApp/morphe-manager/releases/download/v2.11.0/morphe-manager-2.11.0.apk",
+        "digest": "sha256:fd5611bb56aaaaa4e060110789590b263fbf4f30edb49aa23663d57cf83fe54a"
+      },
+      "sourceUrl": "https://github.com/MorpheApp/morphe-manager/releases/tag/v2.11.0"
+    },
+    {
+      "id": "auto-rtranslator",
+      "name": "RTranslator",
+      "author": "niedev",
+      "category": "自动发现",
+      "description": "Open source real-time translation app for Android that runs locally",
+      "packageName": "nie.translator.rtranslator",
+      "license": "Apache-2.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "intro": "Open source real-time translation app for Android that runs locally",
+      "licenseName": "Apache License 2.0",
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "niedev/RTranslator"
+      },
+      "version": "2.1.5",
+      "versionName": "RTranslator 2.1.5",
+      "releaseNotes": "What's new:\r\n- Added a setting to show both transcription and translation in WalkieTalkie and Conversation mode (PR #128, made by @JedLee6)\r\n- Fixed a bug where on Vivo phones, the audio recording wouldn't work (issue #155, thanks to @NikolaCavendish for the help with debugging)\r\n.",
+      "publishedAt": "2026-02-22T11:37:26Z",
+      "apk": {
+        "name": "RTranslator_2.1.5.apk",
+        "size": 97933823,
+        "downloadUrl": "https://github.com/niedev/RTranslator/releases/download/2.1.5/RTranslator_2.1.5.apk",
+        "digest": "sha256:6dbc90f569cb5f0a4ed6520ebe40e3d77ae314a0a79a2b40245a71efb45649f7"
+      },
+      "sourceUrl": "https://github.com/niedev/RTranslator/releases/tag/2.1.5"
+    },
+    {
+      "id": "auto-materialfiles",
+      "name": "MaterialFiles",
+      "author": "zhanghai",
+      "category": "自动发现",
+      "description": "Material Design file manager for Android",
+      "packageName": "me.zhanghai.android.files",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "intro": "Material Design file manager for Android",
+      "licenseName": "GNU General Public License v3.0",
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "zhanghai/MaterialFiles"
+      },
+      "version": "1.7.5",
+      "versionName": "v1.7.5",
+      "releaseNotes": "- Added support for Shizuku.\r\n- Added Danish and Galician translation.\r\n- Changed encryption when creating ZIP archive from ZipCrypto to AES-256.\r\n- Material Design 2 theme may be removed in the upcoming version 1.8.0.\r\n- Other bug fixes and improvements.",
+      "publishedAt": "2026-09-20T06:28:21Z",
+      "apk": {
+        "name": "app-release-universal.apk",
+        "size": 13747821,
+        "downloadUrl": "https://github.com/zhanghai/MaterialFiles/releases/download/v1.7.5/app-release-universal.apk",
+        "digest": "sha256:f2e7f028fbddf51d7ee90ace27a1ae4b247511e12514d1def6c9e52435feac40"
+      },
+      "sourceUrl": "https://github.com/zhanghai/MaterialFiles/releases/tag/v1.7.5"
+    },
+    {
+      "id": "auto-archivetune",
+      "name": "ArchiveTune",
+      "author": "rukamori",
+      "category": "自动发现",
+      "description": "🌸 The Cutest Music Player With Support Local File and Youtube Music for Android!",
+      "packageName": "moe.rukamori.archivetune",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "intro": "🌸 The Cutest Music Player With Support Local File and Youtube Music for Android!",
+      "licenseName": "GNU General Public License v3.0",
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "rukamori/ArchiveTune"
+      },
+      "version": "16.1.0",
+      "versionName": "16.1.0",
+      "releaseNotes": "# ArchiveTune v16.1.0\r\n\r\nArchiveTune **16.1.0** is a minor release focused on improving YouTube Music playback reliability, expanding the modules system, strengthening media-session integration, and refining lyrics controls and application settings.\r\n\r\nThis update introduces **hardware-backed module attestation**, expanded module capabilities for lyrics, track metadata, and Canvas, **official audio playback for music videos**, synchronized YouTube Music lyrics, and improved network fallback handling. It also addresses media notification issues, improves YouTube deep-link compatibility, and brings several interface refinements.\r\n\r\n---\r\n\r\n## ✨ Highlights\r\n\r\n### ⚡ YouTube Music Playback & Stream Reliability\r\n\r\nYouTube Music playback receives additional improvements to stream resolution, account compatibility, and network handling.\r\n\r\n- Added **official audio stream prioritization** when playing music videos, with video playback as a fallback when the official audio stream is unavailable.\r\n- Improved handling of `NO_FORMAT` responses across authenticated and anonymous YouTube streaming clients.\r\n- Extended stream resolution error handling to recognize rejected-login conditions associated with missing playable formats.\r\n- Added **IPv4-preferred DNS resolution** and playback address-family fallback support.\r\n- Refined network connection handling with conditional DNS configuration and connection-aware fallback behavior.\r\n- Updated YouTube account parsing to recognize renamed `accountItem` entries and `datasyncIdToken` values.\r\n\r\n**Contributor:** @rukamori @mikooochi \r\n\r\n---\r\n\r\n### 🧩 Expanded Modules System & Hardware Attestation\r\n\r\nThe modules system now supports more content integrations and gives external providers greater control over playback behavior.\r\n\r\n- Added **opt-in hardware-backed application attestation** for modules.\r\n- Expanded module content capabilities to support:\r\n  - **Lyrics** providers.\r\n  - **Track metadata** providers.\r\n  - **Canvas** integrations.\r\n- Extended module playback resolution to provide the **full song context**, allowing modules to use more complete track information.\r\n- Added support for modules to handle their **own playback errors** through module-specific recovery behavior.\r\n- Improved playback error attribution to distinguish between module-provided audio and YouTube Music sources.\r\n- Refined module audio selection and resolution logic.\r\n\r\nThese changes expand the scope of module integrations beyond audio-stream resolution.\r\n\r\n**Contributor:** @rukamori @mikooochi \r\n\r\n---\r\n\r\n### 🎤 Lyrics, Synchronization & Sharing\r\n\r\nLyrics functionality receives additional source support, more flexible controls, and a refreshed sharing experience.\r\n\r\n- Added **synchronized YouTube Music lyrics** through the `ANDROID_MUSIC` Innertube client.\r\n- Replaced the previous auto-hide lyrics controls switch with a **three-option button group**:\r\n  - **Hide** — Keep lyrics controls hidden.\r\n  - **Auto** — Automatically manage control visibility.\r\n  - **Show** — Keep lyrics controls visible.\r\n- Replaced hardcoded legacy preference migration with automatic migration handling.\r\n- Refreshed the **Lyrics Share dialog** with updated presentation and visual styling.\r\n- Replaced device blur-level handling with **Haze-based blur effects** in the lyrics sharing interface.\r\n- Refactored the lyrics style selection indicator into a reusable component.\r\n- Removed the built-in **Musixmatch lyrics provider**.\r\n\r\n**Contributor:** @rukamori @mikooochi @adam-adrian \r\n\r\n---\r\n\r\n### 🎨 Interface, Playback Errors & Settings\r\n\r\nSeveral interfaces receive targeted refinements for improved clarity and consistency.\r\n\r\n- Redesigned the **Playback Error dialog** with clearer source attribution for YouTube Music and module playback failures.\r\n- Removed the playback error dialog's previous toggle control.\r\n- Refreshed **Experimental Settings** with an updated layout and presentation.\r\n- Improved the Lyrics Share dialog's styling and component organizat",
+      "publishedAt": "2026-11-23T12:07:01Z",
+      "apk": {
+        "name": "app-gms-mobile-arm64-release.apk",
+        "size": 38659484,
+        "downloadUrl": "https://github.com/rukamori/ArchiveTune/releases/download/v16.1.0/app-gms-mobile-arm64-release.apk",
+        "digest": "sha256:a368497ec18e51f7218fd3fecbb55b222e065db9ada9ab93d62f74712fce99a9"
+      },
+      "sourceUrl": "https://github.com/rukamori/ArchiveTune/releases/tag/v16.1.0"
+    },
+    {
+      "id": "auto-pixiv-shaft",
+      "name": "Pixiv-Shaft",
+      "author": "CeuiLiSA",
+      "category": "自动发现",
+      "description": "Pixiv第三方Android客户端",
+      "packageName": "ceui.pixiv",
+      "license": "GPL-2.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "intro": "Pixiv第三方Android客户端",
+      "licenseName": "GNU General Public License v2.0",
+      "downloadPolicy": "in-store",
+      "source": {
+        "type": "github",
+        "repo": "CeuiLiSA/Pixiv-Shaft"
+      },
+      "version": "4.9.15",
+      "versionName": "v4.9.15",
+      "releaseNotes": "### 新功能\n\n- 全新推出「Shaft珍藏库」，支持作品、自定义多标签频道、热门标签与社区全景四大板块及多维筛选。\n- Shaft珍藏库支持作品/标签检索、按现用名与曾用名找画师，以及画师高赞收录与标签聚合详情页。\n- 发现页 Shaft 榜单改版为四层卡片与真实封面，新增稳定画师、高收藏率、单图插画与多图合集榜。\n- 新增跨端云同步 V2 与新版设置页，支持双向扫码与 8 位 PIN 码快捷登录。\n- 画单新增收藏夹批量加作、自定义分组与广场搜索；屏蔽标签新增白名单与冲突判定。\n- 重构下载路径与文件名设置页并支持既有文件整理迁移；新增触感反馈精细设置与物理弹簧分段控件。\n- 安全 DNS 支持 ALPN 优先级、HTTP/3 QUIC 与路径探测；第一方接口接入轻量 Cronet 传输。\n\n### 重要修复\n\n- 修复浏览历史邮箱自助恢复与验证码续填问题。\n- 修复详情页关注态回写覆盖、生命周期切换及状态保存后更新弹窗崩溃。\n- 修复下载进度内存堆积、屏蔽标签正则崩溃与小说系列加载竞态问题。\n- 修复瀑布流角标换行裁切、高状态栏顶栏无法收起及互动通知红点同步问题。\n\n### 其它\n\n- 统一右上角三点菜单样式动效，优化液态玻璃质感、画单顶栏与小说详情页状态栏模糊。\n- 非 Lite 版侧边栏新增开发者反馈入口，移除登录与注册页冗余代理提示。\n\n```\nSHA-1: 81865505F973BDA62FFBF65153AE2BACBF4AA7E8\nSHA-256: 64B5B36DA8E7BC4C92C960E8F26EC08D6EAD21DDF7A6F7F46812F9DB6AC3BA10\n```\n\n",
+      "publishedAt": "2026-12-16T06:44:26Z",
+      "apk": {
+        "name": "PixShaft_4.9.15_classic.apk",
+        "size": 29992808,
+        "downloadUrl": "https://github.com/CeuiLiSA/Pixiv-Shaft/releases/download/v4.9.15/PixShaft_4.9.15_classic.apk",
+        "digest": "sha256:64b5b36da8e7bc4c92c960e8f26ec08d6ead21ddf7a6f7f46812f9db6ac3ba10"
+      },
+      "sourceUrl": "https://github.com/CeuiLiSA/Pixiv-Shaft/releases/tag/v4.9.15"
+    },
+    {
+      "id": "ext-ehviewer-cn-sxj",
+      "name": "Ehviewer_CN_SXJ",
+      "author": "xiaojieonly",
+      "category": "官方外链",
+      "description": "ehviewer，用爱发电，快乐前行",
+      "packageName": "com.hippo.ehviewer",
+      "license": "NOASSERTION",
+      "iconUrl": null,
+      "origin": "auto",
+      "intro": "ehviewer，用爱发电，快乐前行",
+      "licenseName": "NOASSERTION",
+      "downloadPolicy": "external",
+      "source": {
+        "type": "github",
+        "repo": "xiaojieonly/Ehviewer_CN_SXJ"
+      },
+      "version": "2.0.2.11",
+      "versionName": "2.0.2.11",
+      "releaseNotes": "",
+      "publishedAt": "2026-12-09T15:32:19Z",
+      "apk": {
+        "name": "",
+        "size": null,
+        "downloadUrl": "",
+        "digest": null
+      },
+      "sourceUrl": "https://github.com/xiaojieonly/Ehviewer_CN_SXJ"
+    },
+    {
+      "id": "ext-markor",
+      "name": "markor",
+      "author": "gsantner",
+      "category": "官方外链",
+      "description": "Text editor - Notes, ToDo & Filemanager (for Android) - Markdown, todo.txt, plaintext, math, ..",
+      "packageName": "net.gsantner.markor",
+      "license": "NOASSERTION",
+      "iconUrl": null,
+      "origin": "auto",
+      "intro": "Text editor - Notes, ToDo & Filemanager (for Android) - Markdown, todo.txt, plai",
+      "licenseName": "NOASSERTION",
+      "downloadPolicy": "external",
+      "source": {
+        "type": "github",
+        "repo": "gsantner/markor"
+      },
+      "version": "2026.10.0",
+      "versionName": "2026.10.0",
+      "releaseNotes": "",
+      "publishedAt": "2026-10-25T21:23:23Z",
+      "apk": {
+        "name": "",
+        "size": null,
+        "downloadUrl": "",
+        "digest": null
+      },
+      "sourceUrl": "https://github.com/gsantner/markor"
     }
   ]
 }

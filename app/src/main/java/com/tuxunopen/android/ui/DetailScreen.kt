@@ -53,6 +53,7 @@ import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.formatDate
 import com.tuxunopen.android.data.formatSize
+import com.tuxunopen.android.data.formatStars
 
 /**
  * Detail page, written for people who have never heard of GitHub:
@@ -243,6 +244,17 @@ fun DetailScreen(state: StoreState, app: CatalogApp, onBack: () -> Unit) {
                         helpTitle = app.licenseName,
                         helpBody = licenseExplanation(app.license),
                     )
+                    if (app.stars != null) {
+                        HelpRow(
+                            label = "星标",
+                            value = "★ ${formatStars(app.stars)}" +
+                                (app.forks?.let { " · 被复制 ${formatStars(it)} 次" } ?: ""),
+                            helpTitle = "星标是什么？",
+                            helpBody = "星标就是 GitHub 上的点赞收藏：多少人给这个项目点过星。" +
+                                "星越多，通常说明用的人越多、越受认可；" +
+                                "但星多不等于绝对安全，所以商店还会核对来源、许可证和安装包。",
+                        )
+                    }
                     HelpRow(
                         label = "官方来源",
                         value = app.sourceLabel,

@@ -296,7 +296,28 @@ def main():
         intro = (app.get("intro") or app.get("description") or "").strip()
         entry["intro"] = intro[:80]
         entry["licenseName"] = LICENSE_NAMES.get(
-            app.get("license"), app.get("license") or "许可证未标注")
+            app.get("license"),
+            "许可证未标注" if app.get("license") in (None, "", "NOASSERTION")
+            else app.get("license"))
+        entry["stars"] = app.get("stars")
+        entry["forks"] = app.get("forks")
+        if app["source"]["type"] == "github" and app["source"].get("repo"):
+            # Star/fork counts, ETag-cached; failure keeps previous values.
+            url = f"https://api.github.com/repos/{app['source']['repo']}"
+            try:
+                status, data, etag = http_get_json(url, etags.get(url), token)
+                if status != 304 and data:
+                    entry["stars"] = data.get("stargazers_count")
+                    entry["forks"] = data.get("forks_count")
+                    if etag:
+                        etags[url] = etag
+                elif app["id"] in previous:
+                    entry["stars"] = previous[app["id"]].get("stars")
+                    entry["forks"] = previous[app["id"]].get("forks")
+            except Exception:
+                if app["id"] in previous:
+                    entry["stars"] = previous[app["id"]].get("stars")
+                    entry["forks"] = previous[app["id"]].get("forks")
         entry["downloadPolicy"] = app.get("downloadPolicy", "in-store")
         entry["source"] = {
             "type": app["source"]["type"],

@@ -379,6 +379,8 @@ def main():
             "license": record["license"],
             "iconUrl": None,
             "origin": "auto",
+            "stars": repo.get("stargazers_count"),
+            "forks": repo.get("forks_count"),
             "source": {"type": "github", "repo": repo["full_name"]},
         }
         discovered.append(entry)
@@ -399,6 +401,8 @@ def main():
             "packageName": record["packageName"],
             "license": record["license"], "iconUrl": None,
             "origin": "auto", "downloadPolicy": "external",
+            "stars": repo.get("stargazers_count"),
+            "forks": repo.get("forks_count"),
             "version": record.get("version", ""),
             "publishedAt": record.get("publishedAt"),
             "sourceUrl": repo["html_url"],

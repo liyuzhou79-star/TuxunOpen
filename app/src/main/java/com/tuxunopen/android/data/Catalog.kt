@@ -38,6 +38,8 @@ data class CatalogApp(
     val licenseName: String = license, // full name, not just SPDX id
     val intro: String = description, // one-line card intro
     val downloadPolicy: String = "in-store", // in-store / external
+    val stars: Long? = null, // GitHub stars; null for F-Droid-only
+    val forks: Long? = null,
 ) {
     val isExternal: Boolean get() = downloadPolicy == "external"
     val sourceLabel: String
@@ -96,6 +98,16 @@ object CatalogParser {
                         .ifBlank { a.optString("description") },
                     downloadPolicy = a.optString("downloadPolicy")
                         .ifBlank { "in-store" },
+                    stars = if (a.has("stars") && !a.isNull("stars")) {
+                        a.optLong("stars")
+                    } else {
+                        null
+                    },
+                    forks = if (a.has("forks") && !a.isNull("forks")) {
+                        a.optLong("forks")
+                    } else {
+                        null
+                    },
                 ),
             )
         }
@@ -339,3 +351,7 @@ fun formatDateTime(millis: Long): String {
     if (millis <= 0) return "未知"
     return SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date(millis))
 }
+
+/** 12345 -> "1.2万", 999 -> "999". */
+fun formatStars(stars: Long): String =
+    if (stars >= 10_000) "%.1f万".format(stars / 10_000.0) else stars.toString()
