@@ -282,6 +282,30 @@ fun DetailScreen(
                 )
             }
 
+            val sameAuthor = state.apps.filter {
+                it.author == app.author && it.id != app.id &&
+                    app.author.isNotBlank()
+            }.take(5)
+            if (sameAuthor.isNotEmpty()) {
+                SectionTitle("同一作者")
+                GroupCard {
+                    Column {
+                        for (rel in sameAuthor) {
+                            AppRow(
+                                app = rel,
+                                favorite = rel.id in state.favorites,
+                                installed = state.installed(rel),
+                                download = state.downloads[rel.id]
+                                    ?: DownloadState.Idle,
+                                onClick = { onApp(rel) },
+                                onDownload = { state.download(rel) },
+                                onInstall = { state.install(rel) },
+                                onOpen = { state.open(rel) },
+                            )
+                        }
+                    }
+                }
+            }
             val related = state.apps.filter {
                 it.category == app.category && it.id != app.id
             }.take(5)
