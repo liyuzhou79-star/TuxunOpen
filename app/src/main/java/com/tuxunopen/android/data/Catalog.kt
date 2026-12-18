@@ -170,7 +170,7 @@ object CatalogRepository {
         val conn = (URL(CATALOG_URL).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15_000
             readTimeout = 30_000
-            setRequestProperty("User-Agent", "TuxunOpen/0.1.6 (Android)")
+            setRequestProperty("User-Agent", "TuxunOpen/0.1.7 (Android)")
             setRequestProperty("Accept", "application/json")
         }
         try {
@@ -394,5 +394,34 @@ object SearchHistoryStore {
     fun clear(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .remove("queries").apply()
+    }
+}
+
+object RecentlyViewedStore {
+    private const val PREFS = "tuxunopen-recent"
+    fun list(context: Context): List<String> =
+        (context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString("ids", "") ?: "").split(",").filter { it.isNotBlank() }
+
+    fun add(context: Context, id: String): List<String> {
+        val next = (listOf(id) + list(context).filter { it != id }).take(10)
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putString("ids", next.joinToString(",")).apply()
+        return next
+    }
+}
+
+object IgnoredUpdatesStore {
+    private const val PREFS = "tuxunopen-ignored"
+    fun list(context: Context): Set<String> =
+        (context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString("ids", "") ?: "").split(",").filter { it.isNotBlank() }.toSet()
+
+    fun toggle(context: Context, id: String): Set<String> {
+        val cur = list(context).toMutableSet()
+        if (!cur.add(id)) cur.remove(id)
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putString("ids", cur.joinToString(",")).apply()
+        return cur
     }
 }

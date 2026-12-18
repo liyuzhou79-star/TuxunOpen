@@ -118,7 +118,7 @@ private fun StoreRoot() {
     state.installedTick
     val updateCount = state.apps.count { app ->
         val info = state.installed(app)
-        info != null && hasUpdate(app, info)
+        info != null && hasUpdate(app, info) && app.id !in state.ignoredUpdates
     }
 
     TuxunOpenTheme(dynamicColor = state.settings.dynamicColor, largeFont = state.settings.largeFont) {
@@ -190,7 +190,14 @@ private fun StoreRoot() {
                 ) { (currentTab, _, isSearching) ->
                     val app = detailApp
                     when {
-                        app != null -> DetailScreen(state, app, { detailApp = it }) { detailApp = null }
+                        app != null -> {
+                            androidx.compose.runtime.LaunchedEffect(app.id) {
+                                state.markViewed(app)
+                            }
+                            DetailScreen(state, app, { detailApp = it }) {
+                                detailApp = null
+                            }
+                        }
                         isSearching -> SearchScreen(state) { detailApp = it }
                         currentTab == Tab.HOME -> HomeScreen(
                             state,

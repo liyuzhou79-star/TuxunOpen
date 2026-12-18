@@ -185,6 +185,32 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     item(key = "freshness") { CatalogFreshness(state) }
+                    val recentViewed = state.recentlyViewed
+                        .mapNotNull { id -> apps.firstOrNull { it.id == id } }
+                        .take(5)
+                    if (recentViewed.isNotEmpty()) {
+                        item(key = "title-viewed") { SectionTitle("最近看过") }
+                        items(recentViewed, key = { "viewed-" + it.id }) { app ->
+                            AppRow(
+                                app = app,
+                                installed = state.installed(app),
+                                download = state.downloads[app.id]
+                                    ?: DownloadState.Idle,
+                                onClick = { onApp(app) },
+                                onDownload = { state.download(app) },
+                                onInstall = { state.install(app) },
+                                onOpen = { state.open(app) },
+                            )
+                        }
+                    }
+                    item(key = "random-pick") {
+                        androidx.compose.material3.OutlinedButton(
+                            onClick = { apps.randomOrNull()?.let(onApp) },
+                            shapes = androidx.compose.material3
+                                .ButtonDefaults.shapes(),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text("随便逛逛：随机看一个 App") }
+                    }
                     val recent = sortApps(apps, SortMode.UPDATED).take(5)
                     if (recent.isNotEmpty()) {
                         item(key = "title-recent") { SectionTitle("最近更新") }
@@ -445,7 +471,13 @@ fun UpdatesScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         val installedApps = state.apps.filter { state.installed(it) != null }
         val updates = installedApps.filter { app ->
             val info = state.installed(app)
-            info != null && hasUpdate(app, info)
+            info != null && hasUpdate(app, info) &&
+                app.id !in state.ignoredUpdates
+        }
+        val ignored = installedApps.filter { app ->
+            val info = state.installed(app)
+            info != null && hasUpdate(app, info) &&
+                app.id in state.ignoredUpdates
         }
         when {
             updates.isEmpty() -> {
@@ -508,6 +540,31 @@ fun UpdatesScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(start = 8.dp, top = 4.dp),
                                 )
+                            }
+                            androidx.compose.material3.TextButton(
+                                onClick = { state.toggleIgnored(app) },
+                            ) { Text("这个先不更新") }
+                        }
+                    }
+                    if (ignored.isNotEmpty()) {
+                        item(key = "ignored-title") {
+                            SectionTitle("已忽略的更新")
+                        }
+                        items(ignored, key = { "ig-" + it.id }) { app ->
+                            Column {
+                                AppRow(
+                                    app = app,
+                                    installed = state.installed(app),
+                                    download = state.downloads[app.id]
+                                        ?: DownloadState.Idle,
+                                    onClick = { onApp(app) },
+                                    onDownload = { state.download(app) },
+                                    onInstall = { state.install(app) },
+                                    onOpen = { state.open(app) },
+                                )
+                                androidx.compose.material3.TextButton(
+                                    onClick = { state.toggleIgnored(app) },
+                                ) { Text("恢复提醒") }
                             }
                         }
                     }
