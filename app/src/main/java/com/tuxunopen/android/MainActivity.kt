@@ -121,7 +121,15 @@ private fun StoreRoot() {
         info != null && hasUpdate(app, info) && app.id !in state.ignoredUpdates
     }
 
-    TuxunOpenTheme(dynamicColor = state.settings.dynamicColor, largeFont = state.settings.largeFont) {
+    TuxunOpenTheme(
+        dynamicColor = state.settings.dynamicColor,
+        largeFont = state.settings.largeFont,
+        darkTheme = when (state.settings.themeMode) {
+            1 -> false
+            2 -> true
+            else -> androidx.compose.foundation.isSystemInDarkTheme()
+        },
+    ) {
         Scaffold(
             bottomBar = {
                 if (detailApp == null && !searching) {

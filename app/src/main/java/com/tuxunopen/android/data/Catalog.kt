@@ -170,7 +170,7 @@ object CatalogRepository {
         val conn = (URL(CATALOG_URL).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15_000
             readTimeout = 30_000
-            setRequestProperty("User-Agent", "TuxunOpen/0.1.7 (Android)")
+            setRequestProperty("User-Agent", "TuxunOpen/0.1.8 (Android)")
             setRequestProperty("Accept", "application/json")
         }
         try {
@@ -199,6 +199,7 @@ data class StoreSettings(
     val haptics: Boolean = true,
     val dynamicColor: Boolean = true,
     val largeFont: Boolean = false,
+    val themeMode: Int = 0,
 )
 
 object SettingsStore {
@@ -214,6 +215,7 @@ object SettingsStore {
             haptics = p.getBoolean("haptics", true),
             dynamicColor = p.getBoolean("dynamicColor", true),
             largeFont = p.getBoolean("largeFont", false),
+            themeMode = p.getInt("themeMode", 0),
         )
     }
 
@@ -226,6 +228,7 @@ object SettingsStore {
             .putBoolean("haptics", s.haptics)
             .putBoolean("dynamicColor", s.dynamicColor)
             .putBoolean("largeFont", s.largeFont)
+            .putInt("themeMode", s.themeMode)
             .apply()
     }
 }
@@ -424,4 +427,27 @@ object IgnoredUpdatesStore {
             .edit().putString("ids", cur.joinToString(",")).apply()
         return cur
     }
+}
+
+/** Full license name for display; SPDX id stays the machine key. */
+fun licenseFullName(spdx: String): String = when {
+    spdx.startsWith("AGPL-3") -> "GNU Affero General Public License v3.0"
+    spdx.startsWith("GPL-3") -> "GNU General Public License v3.0"
+    spdx.startsWith("GPL-2") -> "GNU General Public License v2.0"
+    spdx.startsWith("LGPL-3") -> "GNU Lesser General Public License v3.0"
+    spdx.startsWith("LGPL-2.1") -> "GNU Lesser General Public License v2.1"
+    spdx == "Apache-2.0" -> "Apache License 2.0"
+    spdx == "MIT" -> "MIT License"
+    spdx == "MPL-2.0" -> "Mozilla Public License 2.0"
+    spdx == "BSD-2-Clause" -> "BSD 2-Clause License"
+    spdx == "BSD-3-Clause" -> "BSD 3-Clause License"
+    spdx == "EPL-1.0" -> "Eclipse Public License 1.0"
+    spdx == "EPL-2.0" -> "Eclipse Public License 2.0"
+    spdx.startsWith("EUPL") -> "European Union Public Licence"
+    spdx == "ISC" -> "ISC License"
+    spdx == "Zlib" -> "zlib License"
+    spdx == "Unlicense" -> "The Unlicense"
+    spdx == "CC0-1.0" -> "Creative Commons Zero v1.0 Universal"
+    spdx.isBlank() -> "未标注许可证"
+    else -> spdx
 }

@@ -32,6 +32,8 @@ import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FormatSize
+import androidx.compose.material.icons.filled.Gavel
+import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.BarChart
@@ -75,7 +77,7 @@ import com.tuxunopen.android.data.DownloadRecords
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.formatDateTime
 
-enum class MyPage { ROOT, RECORDS, INSTALLED, FAVORITES, STATS, SETTINGS, ABOUT }
+enum class MyPage { ROOT, RECORDS, INSTALLED, FAVORITES, STATS, LICENSES, SETTINGS, ABOUT }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -91,6 +93,7 @@ fun MyScreen(
         MyPage.INSTALLED -> InstalledScreen(state, onApp) { onPage(MyPage.ROOT) }
         MyPage.FAVORITES -> FavoritesScreen(state, onApp) { onPage(MyPage.ROOT) }
         MyPage.STATS -> StatsScreen(state) { onPage(MyPage.ROOT) }
+        MyPage.LICENSES -> LicensesScreen(state) { onPage(MyPage.ROOT) }
         MyPage.SETTINGS -> SettingsScreen(state) { onPage(MyPage.ROOT) }
         MyPage.ABOUT -> AboutScreen(state) { onPage(MyPage.ROOT) }
     }
@@ -141,6 +144,9 @@ private fun MyRoot(state: StoreState, onPage: (MyPage) -> Unit) {
                     com.tuxunopen.android.data.StorageCleaner.clean(cleanContext)
                     cacheBytes = com.tuxunopen.android.data.StorageCleaner
                         .cacheBytes(cleanContext)
+                }
+                MenuRow(Icons.Filled.Gavel, "许可证说明", "开源许可证都是啥意思") {
+                    onPage(MyPage.LICENSES)
                 }
                 MenuRow(Icons.Filled.BarChart, "商店统计", "收录了多少、都从哪来") {
                     onPage(MyPage.STATS)
@@ -375,6 +381,36 @@ private fun SettingsScreen(state: StoreState, onBack: () -> Unit) {
                     "字放大一号，看得更清楚",
                     state.settings.largeFont,
                 ) { state.updateSettings(state.settings.copy(largeFont = it)) }
+                Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.DarkMode, contentDescription = null)
+                        Spacer(Modifier.width(12.dp))
+                        Column {
+                            Text("深色模式", style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                "跟随系统、一直浅色或一直深色",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for ((mode, label) in listOf(
+                            0 to "跟随系统", 1 to "浅色", 2 to "深色",
+                        )) {
+                            FilterChip(
+                                selected = state.settings.themeMode == mode,
+                                onClick = {
+                                    state.updateSettings(
+                                        state.settings.copy(themeMode = mode),
+                                    )
+                                },
+                                label = { Text(label) },
+                            )
+                        }
+                    }
+                }
             }
             Spacer(Modifier.height(24.dp))
         }
@@ -626,5 +662,57 @@ private fun StatRow(label: String, count: Int, total: Int) {
             progress = { if (total > 0) count.toFloat() / total else 0f },
             modifier = Modifier.fillMaxWidth().height(6.dp),
         )
+    }
+}
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
+    val present = state.apps.map { it.license }.distinct().sorted()
+    val all = (present + listOf(
+        "MIT", "Apache-2.0", "GPL-2.0", "GPL-3.0", "LGPL-2.1", "LGPL-3.0",
+        "AGPL-3.0", "MPL-2.0", "BSD-2-Clause", "BSD-3-Clause", "EPL-1.0",
+        "EPL-2.0", "EUPL-1.2", "ISC", "Zlib", "Unlicense", "CC0-1.0",
+    )).distinct()
+    Column(modifier = Modifier.fillMaxSize()) {
+        SubTopBar("许可证说明", onBack)
+        Column(
+            modifier = Modifier.fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                "TuxunOpen 只在店内提供 OSI 认可的开源许可证 App；" +
+                    "许可证不允许的只给官方外链。下面每种都用大白话讲清：" +
+                    "能干啥、必须干啥、不能干啥。",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            for (spdx in all) {
+                val count = state.apps.count { it.license == spdx }
+                GroupCard {
+                    Column(modifier = Modifier.padding(18.dp)) {
+                        Text(
+                            com.tuxunopen.android.data.licenseFullName(spdx),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            spdx + if (count > 0) " · 目录里 $count 个 App" else "",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            licenseExplanation(spdx),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(24.dp))
+        }
     }
 }
