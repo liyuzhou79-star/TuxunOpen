@@ -330,6 +330,27 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                             modifier = Modifier.fillMaxWidth(),
                         ) { Text("随便逛逛：随机看一个 App") }
                     }
+                    val newAuto = apps.filter {
+                        it.origin == "auto" && !it.isExternal
+                    }.take(5)
+                    if (newAuto.isNotEmpty()) {
+                        item(key = "title-auto") {
+                            SectionTitle("自动发现新货")
+                        }
+                        items(newAuto, key = { "auto-" + it.id }) { app ->
+                            AppRow(
+                                app = app,
+                                favorite = app.id in state.favorites,
+                                installed = state.installed(app),
+                                download = state.downloads[app.id]
+                                    ?: DownloadState.Idle,
+                                onClick = { onApp(app) },
+                                onDownload = { state.download(app) },
+                                onInstall = { state.install(app) },
+                                onOpen = { state.open(app) },
+                            )
+                        }
+                    }
                     val recent = sortApps(apps, SortMode.UPDATED).take(5)
                     if (recent.isNotEmpty()) {
                         item(key = "title-recent") { SectionTitle("最近更新") }
