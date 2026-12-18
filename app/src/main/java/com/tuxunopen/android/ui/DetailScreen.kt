@@ -274,6 +274,7 @@ fun DetailScreen(
                         for (rel in related) {
                             AppRow(
                                 app = rel,
+                                favorite = rel.id in state.favorites,
                                 installed = state.installed(rel),
                                 download = state.downloads[rel.id]
                                     ?: DownloadState.Idle,

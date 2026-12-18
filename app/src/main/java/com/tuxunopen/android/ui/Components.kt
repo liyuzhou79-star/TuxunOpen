@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SystemUpdate
@@ -83,7 +84,7 @@ suspend fun loadImageCached(
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 10_000
             readTimeout = 20_000
-            setRequestProperty("User-Agent", "TuxunOpen/0.2.0 (Android)")
+            setRequestProperty("User-Agent", "TuxunOpen/0.2.1 (Android)")
         }
         try {
             if (conn.responseCode in 200..299) {
@@ -323,6 +324,7 @@ fun AppRow(
     app: CatalogApp,
     installed: InstalledInfo?,
     download: DownloadState,
+    favorite: Boolean = false,
     onClick: () -> Unit,
     onDownload: () -> Unit,
     onInstall: () -> Unit,
@@ -343,13 +345,25 @@ fun AppRow(
             AppIcon(app)
             Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = app.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = app.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (favorite) {
+                        Spacer(Modifier.width(4.dp))
+                        Icon(
+                            Icons.Filled.Favorite,
+                            contentDescription = "已收藏",
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                }
                 Text(
                     text = app.intro,
                     style = MaterialTheme.typography.bodyMedium,

@@ -257,6 +257,7 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                         items(recentViewed, key = { "viewed-" + it.id }) { app ->
                             AppRow(
                                 app = app,
+                                favorite = app.id in state.favorites,
                                 installed = state.installed(app),
                                 download = state.downloads[app.id]
                                     ?: DownloadState.Idle,
@@ -281,6 +282,7 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                         items(recent, key = { "recent-" + it.id }) { app ->
                             AppRow(
                                 app = app,
+                                favorite = app.id in state.favorites,
                                 installed = state.installed(app),
                                 download = state.downloads[app.id]
                                     ?: DownloadState.Idle,
@@ -299,6 +301,7 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                         items(popular, key = { "pop-" + it.id }) { app ->
                             AppRow(
                                 app = app,
+                                favorite = app.id in state.favorites,
                                 installed = state.installed(app),
                                 download = state.downloads[app.id]
                                     ?: DownloadState.Idle,
@@ -316,6 +319,7 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                         items(group, key = { it.id }) { app ->
                             AppRow(
                                 app = app,
+                                favorite = app.id in state.favorites,
                                 installed = state.installed(app),
                                 download = state.downloads[app.id] ?: DownloadState.Idle,
                                 onClick = { onApp(app) },
@@ -391,6 +395,7 @@ fun CategoryScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     items(group, key = { it.id }) { app ->
                         AppRow(
                             app = app,
+                                favorite = app.id in state.favorites,
                             installed = state.installed(app),
                             download = state.downloads[app.id] ?: DownloadState.Idle,
                             onClick = { onApp(app) },
@@ -502,6 +507,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 items(results, key = { it.id }) { app ->
                     AppRow(
                         app = app,
+                                favorite = app.id in state.favorites,
                         installed = state.installed(app),
                         download = state.downloads[app.id] ?: DownloadState.Idle,
                         onClick = {
@@ -595,6 +601,7 @@ fun UpdatesScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         Column {
                             AppRow(
                                 app = app,
+                                favorite = app.id in state.favorites,
                                 installed = info,
                                 download = state.downloads[app.id] ?: DownloadState.Idle,
                                 onClick = { onApp(app) },
@@ -623,6 +630,7 @@ fun UpdatesScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                             Column {
                                 AppRow(
                                     app = app,
+                                favorite = app.id in state.favorites,
                                     installed = state.installed(app),
                                     download = state.downloads[app.id]
                                         ?: DownloadState.Idle,

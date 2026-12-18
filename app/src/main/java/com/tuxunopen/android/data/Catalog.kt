@@ -167,19 +167,41 @@ object CatalogRepository {
      * caller can keep showing the old catalog with a retry entry.
      */
     fun fetchRemote(context: Context): CatalogState {
+        val prefs = context.getSharedPreferences(
+            "tuxunopen-catalog", Context.MODE_PRIVATE,
+        )
+        val etag = prefs.getString("etag", null)
         val conn = (URL(CATALOG_URL).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15_000
             readTimeout = 30_000
-            setRequestProperty("User-Agent", "TuxunOpen/0.2.0 (Android)")
+            setRequestProperty("User-Agent", "TuxunOpen/0.2.1 (Android)")
             setRequestProperty("Accept", "application/json")
+            if (!etag.isNullOrBlank() && cacheFile(context).exists()) {
+                setRequestProperty("If-None-Match", etag)
+            }
         }
         try {
             val code = conn.responseCode
+            if (code == 304) {
+                // Catalog unchanged: reuse cache, save the traffic.
+                val cached = loadCached(context)
+                if (cached != null) {
+                    val now = System.currentTimeMillis()
+                    cacheMetaFile(context).writeText(now.toString())
+                    AppLog.log(context, "目录没变，沿用缓存")
+                    return CatalogState(
+                        cached.catalog, CatalogOrigin.NETWORK, now,
+                    )
+                }
+            }
             if (code !in 200..299) throw IllegalStateException("服务器返回 $code")
             val text = conn.inputStream.bufferedReader().use { it.readText() }
             val catalog = CatalogParser.parse(text)
             if (catalog.apps.isEmpty()) throw IllegalStateException("目录是空的")
             cacheFile(context).writeText(text)
+            conn.getHeaderField("ETag")?.let {
+                prefs.edit().putString("etag", it).apply()
+            }
             val now = System.currentTimeMillis()
             cacheMetaFile(context).writeText(now.toString())
             AppLog.log(context, "目录刷新成功：${catalog.apps.size} 个 App")

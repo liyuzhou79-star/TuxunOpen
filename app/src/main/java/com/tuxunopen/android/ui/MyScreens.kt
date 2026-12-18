@@ -338,6 +338,7 @@ private fun InstalledScreen(
                 items(installed, key = { it.id }) { app ->
                     AppRow(
                         app = app,
+                                favorite = app.id in state.favorites,
                         installed = state.installed(app),
                         download = state.downloads[app.id] ?: DownloadState.Idle,
                         onClick = { onApp(app) },
@@ -639,6 +640,7 @@ private fun FavoritesScreen(
                 items(favorites, key = { it.id }) { app ->
                     AppRow(
                         app = app,
+                                favorite = app.id in state.favorites,
                         installed = state.installed(app),
                         download = state.downloads[app.id] ?: DownloadState.Idle,
                         onClick = { onApp(app) },
