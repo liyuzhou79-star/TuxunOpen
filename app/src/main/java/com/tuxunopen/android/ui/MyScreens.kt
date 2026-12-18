@@ -1,0 +1,449 @@
+package com.tuxunopen.android.ui
+
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material.icons.filled.Vibration
+import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
+import com.tuxunopen.android.BuildConfig
+import com.tuxunopen.android.R
+import com.tuxunopen.android.data.AppLog
+import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.DownloadRecords
+import com.tuxunopen.android.data.DownloadState
+import com.tuxunopen.android.data.formatDateTime
+
+enum class MyPage { ROOT, RECORDS, INSTALLED, SETTINGS, ABOUT }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MyScreen(
+    state: StoreState,
+    page: MyPage,
+    onPage: (MyPage) -> Unit,
+    onApp: (CatalogApp) -> Unit,
+) {
+    when (page) {
+        MyPage.ROOT -> MyRoot(state, onPage)
+        MyPage.RECORDS -> RecordsScreen(onBack = { onPage(MyPage.ROOT) })
+        MyPage.INSTALLED -> InstalledScreen(state, onApp) { onPage(MyPage.ROOT) }
+        MyPage.SETTINGS -> SettingsScreen(state) { onPage(MyPage.ROOT) }
+        MyPage.ABOUT -> AboutScreen(state) { onPage(MyPage.ROOT) }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MyRoot(state: StoreState, onPage: (MyPage) -> Unit) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        LargeTopAppBar(title = { Text("我的", fontWeight = FontWeight.Bold) })
+        Column(
+            modifier = Modifier.fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            CatalogFreshness(state)
+            GroupCard {
+                MenuRow(Icons.Filled.History, "下载记录", "下过哪些 App、成没成") {
+                    onPage(MyPage.RECORDS)
+                }
+                MenuRow(Icons.Filled.Apps, "已装清单", "目录里你装了哪些") {
+                    onPage(MyPage.INSTALLED)
+                }
+            }
+            GroupCard {
+                MenuRow(Icons.Filled.Settings, "设置", "刷新、下载、提醒") {
+                    onPage(MyPage.SETTINGS)
+                }
+                MenuRow(Icons.Filled.Info, "关于", "版本、源码、日志") {
+                    onPage(MyPage.ABOUT)
+                }
+            }
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+fun GroupCard(content: @Composable () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ),
+    ) {
+        Column(modifier = Modifier.padding(vertical = 6.dp)) { content() }
+    }
+}
+
+@Composable
+fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable { onClick() }
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.width(16.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SubTopBar(title: String, onBack: () -> Unit) {
+    LargeTopAppBar(
+        title = { Text(title, fontWeight = FontWeight.Bold) },
+        navigationIcon = {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+            }
+        },
+    )
+}
+
+@Composable
+private fun RecordsScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val records = remember { DownloadRecords.list(context) }
+    Column(modifier = Modifier.fillMaxSize()) {
+        SubTopBar("下载记录", onBack)
+        if (records.isEmpty()) {
+            EmptyState(
+                icon = Icons.Filled.Download,
+                title = "还没下载过",
+                subtitle = "在商店里下的 App 会记在这里。",
+            )
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                items(records, key = { it.appId + it.timeMillis }) { record ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.large,
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        ),
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text(
+                                "${record.appName} ${record.version}",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            Text(
+                                formatDateTime(record.timeMillis) +
+                                    if (record.ok) " · 已校验" else " · 没下成",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Text(
+                                record.note,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = if (record.ok) {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                } else {
+                                    MaterialTheme.colorScheme.error
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun InstalledScreen(
+    state: StoreState,
+    onApp: (CatalogApp) -> Unit,
+    onBack: () -> Unit,
+) {
+    @Suppress("UNUSED_EXPRESSION")
+    state.installedTick
+    val installed = state.apps.filter { state.installed(it) != null }
+    Column(modifier = Modifier.fillMaxSize()) {
+        SubTopBar("已装清单", onBack)
+        if (installed.isEmpty()) {
+            EmptyState(
+                icon = Icons.Filled.Apps,
+                title = "还没装目录里的 App",
+                subtitle = "装了之后会列在这里，更新页也会盯着新版。",
+            )
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                items(installed, key = { it.id }) { app ->
+                    AppRow(
+                        app = app,
+                        installed = state.installed(app),
+                        download = state.downloads[app.id] ?: DownloadState.Idle,
+                        onClick = { onApp(app) },
+                        onDownload = { state.download(app) },
+                        onInstall = { state.install(app) },
+                        onOpen = { state.open(app) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SwitchRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.width(16.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+
+@Composable
+private fun SettingsScreen(state: StoreState, onBack: () -> Unit) {
+    val s = state.settings
+    Column(modifier = Modifier.fillMaxSize()) {
+        SubTopBar("设置", onBack)
+        Column(
+            modifier = Modifier.fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            GroupCard {
+                SwitchRow(
+                    Icons.Filled.Refresh, "目录自动刷新",
+                    "打开商店时自动拉最新目录",
+                    s.autoRefresh,
+                ) { state.updateSettings(s.copy(autoRefresh = it)) }
+                SwitchRow(
+                    Icons.Filled.Wifi, "仅 Wi-Fi 下载",
+                    "没连 Wi-Fi 时不下载，省流量",
+                    s.wifiOnly,
+                ) { state.updateSettings(s.copy(wifiOnly = it)) }
+                SwitchRow(
+                    Icons.Filled.Notifications, "下载完成提醒",
+                    "下完发一条通知，点它安装",
+                    s.notifyDone,
+                ) { state.updateSettings(s.copy(notifyDone = it)) }
+            }
+            GroupCard {
+                SwitchRow(
+                    Icons.Filled.Palette, "动态颜色",
+                    "跟着壁纸变色（Android 12 以上）",
+                    s.dynamicColor,
+                ) { state.updateSettings(s.copy(dynamicColor = it)) }
+                SwitchRow(
+                    Icons.Filled.Vibration, "震动反馈",
+                    "点按和切换时轻轻震一下",
+                    s.haptics,
+                ) { state.updateSettings(s.copy(haptics = it)) }
+            }
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun AboutScreen(state: StoreState, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val s = state.settings
+    Column(modifier = Modifier.fillMaxSize()) {
+        SubTopBar("关于", onBack)
+        Column(
+            modifier = Modifier.fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLarge,
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                ),
+            ) {
+                Row(
+                    modifier = Modifier.padding(20.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.app_icon),
+                        contentDescription = "图寻开源商店图标",
+                        modifier = Modifier.size(72.dp)
+                            .clip(MaterialTheme.shapes.extraLarge),
+                    )
+                    Spacer(Modifier.width(16.dp))
+                    Column {
+                        Text(
+                            "图寻开源商店",
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            "TuxunOpen ${BuildConfig.VERSION_NAME}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            "GitHub 与 F-Droid 开源 App 精选",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+            Text(
+                "关于",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(start = 4.dp, top = 8.dp),
+            )
+            GroupCard {
+                MenuRow(Icons.Filled.Code, "查看原始码", "商店和爬虫的全部源码") {
+                    openUrl(context, "https://github.com/liyuzhou79-star/TuxunOpen")
+                }
+                MenuRow(Icons.Filled.Description, "开源许可证", "GPL-3.0") {
+                    openUrl(
+                        context,
+                        "https://github.com/liyuzhou79-star/TuxunOpen/blob/main/LICENSE",
+                    )
+                }
+                MenuRow(Icons.Filled.SystemUpdate, "取得更新", "看商店自己的新版") {
+                    openUrl(
+                        context,
+                        "https://github.com/liyuzhou79-star/TuxunOpen/releases",
+                    )
+                }
+            }
+            Text(
+                "侦错",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(start = 4.dp, top = 8.dp),
+            )
+            GroupCard {
+                SwitchRow(
+                    Icons.Filled.BugReport, "保存日志",
+                    "记下刷新和下载的情况，出问题时能查",
+                    s.saveLog,
+                ) { state.updateSettings(s.copy(saveLog = it)) }
+                MenuRow(Icons.Filled.Description, "导出日志", "把日志文件发出去") {
+                    val file = state.exportLogFile()
+                    val uri = FileProvider.getUriForFile(
+                        context, "${context.packageName}.fileprovider", file,
+                    )
+                    val intent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    context.startActivity(Intent.createChooser(intent, "导出日志"))
+                }
+                MenuRow(Icons.Filled.Refresh, "清空日志", "删掉已保存的日志") {
+                    AppLog.clear(context)
+                    Haptics.tick()
+                }
+            }
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+private fun openUrl(context: android.content.Context, url: String) {
+    try {
+        context.startActivity(
+            Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    } catch (_: Exception) {
+        // No browser installed: nothing sensible to do.
+    }
+}

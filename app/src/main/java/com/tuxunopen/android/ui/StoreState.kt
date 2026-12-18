@@ -1,0 +1,162 @@
+package com.tuxunopen.android.ui
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.tuxunopen.android.data.AppLog
+import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.CatalogOrigin
+import com.tuxunopen.android.data.CatalogRepository
+import com.tuxunopen.android.data.CatalogState
+import com.tuxunopen.android.data.DownloadState
+import com.tuxunopen.android.data.Downloader
+import com.tuxunopen.android.data.InstalledApps
+import com.tuxunopen.android.data.InstalledInfo
+import com.tuxunopen.android.data.NetworkCheck
+import com.tuxunopen.android.data.SettingsStore
+import com.tuxunopen.android.data.StoreSettings
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+
+/** Single UI state holder for the whole store. */
+class StoreState(private val context: Context, private val scope: CoroutineScope) {
+
+    var catalogState by mutableStateOf<CatalogState?>(null)
+        private set
+    var refreshing by mutableStateOf(false)
+        private set
+    var settings by mutableStateOf(SettingsStore.load(context))
+        private set
+    var installedTick by mutableStateOf(0)
+        private set
+
+    val downloads = mutableStateMapOf<String, DownloadState>()
+    private val installedCache = mutableMapOf<String, InstalledInfo?>()
+    private var installedCacheTick = -1
+
+    val apps: List<CatalogApp> get() = catalogState?.catalog?.apps ?: emptyList()
+
+    fun start() {
+        scope.launch(Dispatchers.IO) {
+            val local = CatalogRepository.loadLocal(context)
+            withContext(Dispatchers.Main) { catalogState = local }
+            if (settings.autoRefresh) refresh()
+        }
+    }
+
+    fun refresh() {
+        if (refreshing) return
+        refreshing = true
+        scope.launch(Dispatchers.IO) {
+            try {
+                val fresh = CatalogRepository.fetchRemote(context)
+                withContext(Dispatchers.Main) { catalogState = fresh }
+            } catch (e: Exception) {
+                AppLog.log(context, "目录刷新失败：${e.message}")
+                withContext(Dispatchers.Main) {
+                    val current = catalogState
+                    if (current != null) {
+                        catalogState = current.copy(
+                            refreshError = if (!NetworkCheck.isOnline(context)) {
+                                "现在没网，显示的是${originText(current.origin)}目录。"
+                            } else {
+                                "目录刷新失败：${e.message ?: "网络出错"}，显示的是旧目录。"
+                            },
+                        )
+                    }
+                }
+            } finally {
+                withContext(Dispatchers.Main) { refreshing = false }
+            }
+        }
+    }
+
+    fun originText(origin: CatalogOrigin): String = when (origin) {
+        CatalogOrigin.NETWORK -> "最新"
+        CatalogOrigin.CACHE -> "上次缓存的"
+        CatalogOrigin.BUNDLED -> "包内自带的"
+    }
+
+    fun installed(app: CatalogApp): InstalledInfo? {
+        if (installedCacheTick != installedTick) {
+            installedCache.clear()
+            installedCacheTick = installedTick
+        }
+        return installedCache.getOrPut(app.packageName) {
+            InstalledApps.info(context, app.packageName)
+        }
+    }
+
+    /** Re-read installed state (after returning from the system installer). */
+    fun refreshInstalled() {
+        installedTick++
+    }
+
+    fun download(app: CatalogApp) {
+        val current = downloads[app.id]
+        if (current is DownloadState.Downloading || current is DownloadState.Verifying) return
+        Haptics.click()
+        scope.launch(Dispatchers.IO) {
+            Downloader.downloadAndVerify(context, app) { state ->
+                scope.launch(Dispatchers.Main) { downloads[app.id] = state }
+            }
+        }
+    }
+
+    fun install(app: CatalogApp) {
+        val state = downloads[app.id] as? DownloadState.ReadyToInstall ?: return
+        if (!Downloader.canInstall(context)) {
+            // Send the user to the system toggle, plainly.
+            try {
+                context.startActivity(
+                    Intent(
+                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:${context.packageName}"),
+                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            } catch (e: Exception) {
+                AppLog.log(context, "打开安装权限设置失败：${e.message}")
+            }
+            downloads[app.id] = DownloadState.Failed(
+                "还没允许图寻开源商店安装应用。已打开系统设置，允许后回来点「待安装」。",
+            )
+            return
+        }
+        Haptics.doubleClick()
+        try {
+            context.startActivity(Downloader.installIntent(context, state.file))
+        } catch (e: Exception) {
+            downloads[app.id] = DownloadState.Failed("调起安装失败：${e.message}")
+        }
+    }
+
+    fun open(app: CatalogApp) {
+        val intent = InstalledApps.launchIntent(context, app.packageName)
+        if (intent != null) {
+            Haptics.click()
+            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+    }
+
+    fun updateSettings(next: StoreSettings) {
+        settings = next
+        SettingsStore.save(context, next)
+        Haptics.enabled = next.haptics
+        Haptics.tick()
+    }
+
+    fun exportLogFile(): File {
+        val dir = File(context.cacheDir, "downloads").apply { mkdirs() }
+        val file = File(dir, "tuxunopen-log.txt")
+        file.writeText(AppLog.read(context))
+        return file
+    }
+}

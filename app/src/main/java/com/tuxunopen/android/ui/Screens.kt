@@ -1,0 +1,388 @@
+package com.tuxunopen.android.ui
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SearchOff
+import androidx.compose.material.icons.filled.Storefront
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.DownloadState
+import com.tuxunopen.android.data.formatDate
+import com.tuxunopen.android.data.formatDateTime
+import com.tuxunopen.android.data.hasUpdate
+
+val CATEGORIES = listOf("工具系统", "浏览器隐私", "影音阅读", "生活安全", "游戏")
+
+@Composable
+fun CatalogFreshness(state: StoreState) {
+    val cs = state.catalogState ?: return
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        ),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                if (cs.refreshError != null) Icons.Filled.CloudOff else Icons.Filled.Storefront,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.padding(horizontal = 6.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "GitHub 与 F-Droid 开源 App 精选 · 共 ${cs.catalog.apps.size} 个",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = cs.refreshError
+                        ?: "目录生成于 ${formatDate(cs.catalog.generatedAt)}" +
+                        if (cs.fetchedAtMillis > 0) {
+                            "，本机更新于 ${formatDateTime(cs.fetchedAtMillis)}"
+                        } else {
+                            "（包内自带，联网后自动更新）"
+                        },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (state.refreshing) {
+                LoadingIndicator(modifier = Modifier.height(24.dp))
+            } else {
+                IconButton(onClick = { state.refresh() }) {
+                    Icon(Icons.Filled.Refresh, contentDescription = "刷新目录")
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> Unit) {
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    Column(modifier = Modifier.fillMaxSize()) {
+        LargeTopAppBar(
+            title = {
+                Column {
+                    Text("图寻开源商店", fontWeight = FontWeight.Bold)
+                    Text(
+                        "TuxunOpen",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
+            actions = {
+                IconButton(onClick = onSearch) {
+                    Icon(Icons.Filled.Search, contentDescription = "搜索")
+                }
+            },
+            scrollBehavior = scrollBehavior,
+        )
+        PullToRefreshBox(
+            isRefreshing = state.refreshing,
+            onRefresh = { state.refresh() },
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            val apps = state.apps
+            if (apps.isEmpty()) {
+                EmptyState(
+                    icon = Icons.Filled.Storefront,
+                    title = "目录还没加载出来",
+                    subtitle = "联网后点刷新，商店会把最新目录拉下来。",
+                    actionLabel = "刷新目录",
+                    onAction = { state.refresh() },
+                )
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize()
+                        .nestedScroll(scrollBehavior.nestedScrollConnection),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    item(key = "freshness") { CatalogFreshness(state) }
+                    for (category in CATEGORIES) {
+                        val group = apps.filter { it.category == category }
+                        if (group.isEmpty()) continue
+                        item(key = "title-$category") { SectionTitle(category) }
+                        items(group, key = { it.id }) { app ->
+                            AppRow(
+                                app = app,
+                                installed = state.installed(app),
+                                download = state.downloads[app.id] ?: DownloadState.Idle,
+                                onClick = { onApp(app) },
+                                onDownload = { state.download(app) },
+                                onInstall = { state.install(app) },
+                                onOpen = { state.open(app) },
+                            )
+                        }
+                    }
+                    item(key = "footer") {
+                        Text(
+                            text = "全部 App 来自 GitHub / F-Droid / Tor 官方来源，下载在商店内完成，" +
+                                "安装前会核对包名与校验值。每个 App 的许可证见详情页。",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(vertical = 20.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CategoryScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
+    var selected by remember { mutableStateOf(CATEGORIES.first()) }
+    Column(modifier = Modifier.fillMaxSize()) {
+        LargeTopAppBar(
+            title = { Text("分类", fontWeight = FontWeight.Bold) },
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            for (category in CATEGORIES) {
+                FilterChip(
+                    selected = selected == category,
+                    onClick = {
+                        selected = category
+                        Haptics.tick()
+                    },
+                    label = { Text(category) },
+                )
+            }
+        }
+        AnimatedContent(targetState = selected, label = "category") { category ->
+            val group = state.apps.filter { it.category == category }
+            if (group.isEmpty()) {
+                EmptyState(
+                    icon = Icons.Filled.SearchOff,
+                    title = "这个分类暂时是空的",
+                    subtitle = "目录刷新后如果有新 App，会出现在这里。",
+                    actionLabel = "刷新目录",
+                    onAction = { state.refresh() },
+                )
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    items(group, key = { it.id }) { app ->
+                        AppRow(
+                            app = app,
+                            installed = state.installed(app),
+                            download = state.downloads[app.id] ?: DownloadState.Idle,
+                            onClick = { onApp(app) },
+                            onDownload = { state.download(app) },
+                            onInstall = { state.install(app) },
+                            onOpen = { state.open(app) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
+    var query by remember { mutableStateOf("") }
+    Column(modifier = Modifier.fillMaxSize()) {
+        LargeTopAppBar(
+            title = { Text("搜索", fontWeight = FontWeight.Bold) },
+        )
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            placeholder = { Text("按名称、作者或包名搜") },
+            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+            singleLine = true,
+            shape = MaterialTheme.shapes.extraLarge,
+        )
+        val q = query.trim().lowercase()
+        val results = if (q.isEmpty()) {
+            state.apps
+        } else {
+            state.apps.filter {
+                it.name.lowercase().contains(q) ||
+                    it.author.lowercase().contains(q) ||
+                    it.packageName.lowercase().contains(q) ||
+                    it.description.lowercase().contains(q)
+            }
+        }
+        if (results.isEmpty()) {
+            EmptyState(
+                icon = Icons.Filled.SearchOff,
+                title = "没找到「$query」",
+                subtitle = "换个关键词试试。想推荐新 App，可以去仓库提建议，核对过来源后会收录。",
+            )
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                items(results, key = { it.id }) { app ->
+                    AppRow(
+                        app = app,
+                        installed = state.installed(app),
+                        download = state.downloads[app.id] ?: DownloadState.Idle,
+                        onClick = { onApp(app) },
+                        onDownload = { state.download(app) },
+                        onInstall = { state.install(app) },
+                        onOpen = { state.open(app) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun UpdatesScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        LargeTopAppBar(
+            title = { Text("更新", fontWeight = FontWeight.Bold) },
+            actions = {
+                IconButton(onClick = {
+                    state.refreshInstalled()
+                    state.refresh()
+                }) {
+                    Icon(Icons.Filled.Refresh, contentDescription = "重新检测")
+                }
+            },
+        )
+        // Reading installedTick makes this recompose after installs.
+        @Suppress("UNUSED_EXPRESSION")
+        state.installedTick
+        val installedApps = state.apps.filter { state.installed(it) != null }
+        val updates = installedApps.filter { app ->
+            val info = state.installed(app)
+            info != null && hasUpdate(app, info)
+        }
+        when {
+            updates.isEmpty() -> {
+                EmptyState(
+                    icon = Icons.Filled.CheckCircle,
+                    title = "都已经是最新版",
+                    subtitle = if (installedApps.isEmpty()) {
+                        "你还没装过目录里的 App，去首页逛逛吧。"
+                    } else {
+                        "目录里你装了 ${installedApps.size} 个 App，暂时没有新版。"
+                    },
+                    actionLabel = "重新检测",
+                    onAction = {
+                        state.refreshInstalled()
+                        state.refresh()
+                    },
+                )
+            }
+            else -> {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    item(key = "summary") {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "${updates.size} 个 App 有新版",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Button(
+                                onClick = { updates.forEach { state.download(it) } },
+                                shapes = ButtonDefaults.shapes(),
+                            ) {
+                                Text("全部更新")
+                            }
+                        }
+                    }
+                    items(updates, key = { it.id }) { app ->
+                        val info = state.installed(app)
+                        Column {
+                            AppRow(
+                                app = app,
+                                installed = info,
+                                download = state.downloads[app.id] ?: DownloadState.Idle,
+                                onClick = { onApp(app) },
+                                onDownload = { state.download(app) },
+                                onInstall = { state.install(app) },
+                                onOpen = { state.open(app) },
+                            )
+                            if (info != null) {
+                                Text(
+                                    text = "已装 ${info.versionName ?: "未知版本"} → 新版 ${app.versionName}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(start = 8.dp, top = 4.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

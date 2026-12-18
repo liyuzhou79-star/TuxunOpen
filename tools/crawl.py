@@ -269,11 +269,15 @@ def main():
             failures.append(f"{app['id']}: {e}")
             fresh = None
             if app["id"] in previous:
-                results.append(previous[app["id"]])
+                kept = dict(previous[app["id"]])
+                kept.update(entry)  # curated fields (icon etc.) always win
+                results.append(kept)
                 continue
         if fresh is None:  # 304 unchanged
             if app["id"] in previous:
-                results.append(previous[app["id"]])
+                kept = dict(previous[app["id"]])
+                kept.update(entry)  # curated fields (icon etc.) always win
+                results.append(kept)
                 continue
             failures.append(f"{app['id']}: unchanged but no previous entry")
             continue

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T17:57:51Z",
+  "generatedAt": "2026-12-18T18:13:43Z",
   "appCount": 27,
   "apps": [
     {
@@ -10,7 +10,7 @@
       "description": "直接从 GitHub 等来源追踪并更新 App，不用等商店上架。",
       "packageName": "dev.imranr.obtainium",
       "license": "GPL-3.0",
-      "iconUrl": null,
+      "iconUrl": "https://raw.githubusercontent.com/ImranR98/Obtainium/HEAD/assets/graphics/icon-512x512.png",
       "source": {
         "type": "github",
         "repo": "ImranR98/Obtainium"
@@ -61,7 +61,7 @@
       "description": "查看和管理已装 App 的权限、组件与数据，玩机必备。",
       "packageName": "io.github.muntashirakon.AppManager",
       "license": "GPL-3.0-only",
-      "iconUrl": null,
+      "iconUrl": "https://f-droid.org/repo/io.github.muntashirakon.AppManager/en-US/icon.png",
       "source": {
         "type": "github",
         "repo": "MuntashirAkon/AppManager"
@@ -137,7 +137,7 @@
       "description": "局域网内跨平台传文件，不用注册、不用云端。",
       "packageName": "org.localsend.localsend_app",
       "license": "Apache-2.0",
-      "iconUrl": null,
+      "iconUrl": "https://f-droid.org/repo/org.localsend.localsend_app/en-US/icon.png",
       "source": {
         "type": "github",
         "repo": "localsend/localsend"
@@ -188,7 +188,7 @@
       "description": "设备间自动同步文件夹，数据不经第三方服务器。（官方安卓版已停更，此为社区续作）",
       "packageName": "com.github.catfriend1.syncthingfork",
       "license": "MPL-2.0",
-      "iconUrl": null,
+      "iconUrl": "https://f-droid.org/repo/com.github.catfriend1.syncthingfork/en-US/icon.png",
       "source": {
         "type": "github",
         "repo": "researchxxl/syncthing-android"
@@ -238,7 +238,7 @@
       "description": "通过 Tor 网络匿名上网的官方浏览器。",
       "packageName": "org.torproject.torbrowser",
       "license": "MPL-2.0",
-      "iconUrl": null,
+      "iconUrl": "https://guardianproject.info/fdroid/repo/org.torproject.torbrowser/en-US/icon.png",
       "source": {
         "type": "tor",
         "package": "org.torproject.torbrowser"
@@ -263,7 +263,7 @@
       "description": "把手机流量接入 Tor 网络的代理工具。",
       "packageName": "org.torproject.android",
       "license": "BSD-3-Clause",
-      "iconUrl": null,
+      "iconUrl": "https://raw.githubusercontent.com/guardianproject/orbot/HEAD/fastlane/metadata/android/en-US/images/icon.png",
       "source": {
         "type": "github",
         "repo": "guardianproject/orbot"
@@ -288,7 +288,7 @@
       "description": "免 root 防火墙，逐个 App 控制能不能联网。",
       "packageName": "eu.faircode.netguard",
       "license": "GPL-3.0",
-      "iconUrl": null,
+      "iconUrl": "https://f-droid.org/repo/eu.faircode.netguard/en-US/icon.png",
       "source": {
         "type": "github",
         "repo": "M66B/NetGuard"
@@ -313,7 +313,7 @@
       "description": "轻量开源的 YouTube 客户端，无广告、可后台播放。",
       "packageName": "org.schabi.newpipe",
       "license": "GPL-3.0",
-      "iconUrl": null,
+      "iconUrl": "https://f-droid.org/repo/org.schabi.newpipe/en-US/icon.png",
       "source": {
         "type": "github",
         "repo": "TeamNewPipe/NewPipe"
@@ -338,7 +338,7 @@
       "description": "mpv 播放器的安卓版，格式通吃、硬解流畅。",
       "packageName": "is.xyz.mpv",
       "license": "MIT",
-      "iconUrl": null,
+      "iconUrl": "https://f-droid.org/repo/is.xyz.mpv/en-US/icon.png",
       "source": {
         "type": "github",
         "repo": "mpv-android/mpv-android"
@@ -415,7 +415,7 @@
       "description": "支持 PDF/EPUB 的电子书阅读器，排版可调性极强。",
       "packageName": "org.koreader.launcher",
       "license": "AGPL-3.0",
-      "iconUrl": null,
+      "iconUrl": "https://raw.githubusercontent.com/koreader/koreader/HEAD/metadata/en-US/images/icon.png",
       "source": {
         "type": "github",
         "repo": "koreader/koreader"
@@ -440,7 +440,7 @@
       "description": "开源漫画阅读器，图源扩展生态丰富。",
       "packageName": "app.mihon",
       "license": "Apache-2.0",
-      "iconUrl": null,
+      "iconUrl": "https://raw.githubusercontent.com/mihonapp/mihon/HEAD/fastlane/metadata/android/en-US/images/icon.png",
       "source": {
         "type": "github",
         "repo": "mihonapp/mihon"
@@ -465,7 +465,7 @@
       "description": "离线地图与导航，不追踪、不用账号。",
       "packageName": "app.organicmaps.web",
       "license": "Apache-2.0",
-      "iconUrl": null,
+      "iconUrl": "https://f-droid.org/repo/app.organicmaps/en-US/icon.png",
       "source": {
         "type": "github",
         "repo": "organicmaps/organicmaps"
@@ -515,7 +515,7 @@
       "description": "本地密码保险库，兼容 KeePass 数据库格式。",
       "packageName": "com.kunzisoft.keepass.libre",
       "license": "GPL-3.0-or-later",
-      "iconUrl": null,
+      "iconUrl": "https://f-droid.org/repo/com.kunzisoft.keepass.libre/en-US/icon.png",
       "source": {
         "type": "github",
         "repo": "Kunzisoft/KeePassDX"
@@ -540,7 +540,7 @@
       "description": "两步验证器，加密备份、指纹解锁。",
       "packageName": "com.beemdevelopment.aegis",
       "license": "GPL-3.0",
-      "iconUrl": null,
+      "iconUrl": "https://f-droid.org/repo/com.beemdevelopment.aegis/en-US/icon.png",
       "source": {
         "type": "github",
         "repo": "beemdevelopment/Aegis"
@@ -565,7 +565,7 @@
       "description": "注重隐私的开源键盘，不联网、不收集输入。",
       "packageName": "helium314.keyboard",
       "license": "GPL-3.0",
-      "iconUrl": null,
+      "iconUrl": "https://f-droid.org/repo/helium314.keyboard/en-US/icon.png",
       "source": {
         "type": "github",
         "repo": "HeliBorg/HeliBoard"
@@ -590,7 +590,7 @@
       "description": "基于 yt-dlp 的音视频下载器，站点支持广。（替代已停更的 Seal）",
       "packageName": "com.deniscerri.ytdl",
       "license": "GPL-3.0",
-      "iconUrl": null,
+      "iconUrl": "https://f-droid.org/repo/com.deniscerri.ytdl/en-US/icon.png",
       "source": {
         "type": "github",
         "repo": "deniscerri/ytdlnis"
@@ -641,7 +641,7 @@
       "description": "经典地牢 Roguelike，每局都是新地图。",
       "packageName": "com.shatteredpixel.shatteredpixeldungeon",
       "license": "GPL-3.0",
-      "iconUrl": null,
+      "iconUrl": "https://f-droid.org/repo/com.shatteredpixel.shatteredpixeldungeon/en-US/icon.png",
       "source": {
         "type": "github",
         "repo": "00-Evan/shattered-pixel-dungeon"
@@ -666,7 +666,7 @@
       "description": "免费开源的国际象棋平台客户端。",
       "packageName": "org.lichess.mobileV2",
       "license": "GPL-3.0-or-later",
-      "iconUrl": null,
+      "iconUrl": "https://f-droid.org/repo/org.lichess.mobileV2/en-US/icon.png",
       "source": {
         "type": "github",
         "repo": "lichess-org/mobile"

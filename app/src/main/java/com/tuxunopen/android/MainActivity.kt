@@ -1,0 +1,211 @@
+package com.tuxunopen.android
+
+import android.Manifest
+import android.app.Application
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.hasUpdate
+import com.tuxunopen.android.ui.CategoryScreen
+import com.tuxunopen.android.ui.DetailScreen
+import com.tuxunopen.android.ui.Haptics
+import com.tuxunopen.android.ui.HomeScreen
+import com.tuxunopen.android.ui.MyPage
+import com.tuxunopen.android.ui.MyScreen
+import com.tuxunopen.android.ui.SearchScreen
+import com.tuxunopen.android.ui.StoreState
+import com.tuxunopen.android.ui.TuxunOpenTheme
+import com.tuxunopen.android.ui.UpdatesScreen
+
+class TuxunOpenApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        Haptics.init(this)
+    }
+}
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                this, Manifest.permission.POST_NOTIFICATIONS,
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+        }
+        setContent {
+            StoreRoot()
+        }
+    }
+}
+
+private enum class Tab { HOME, CATEGORY, UPDATES, MY }
+
+@Composable
+private fun StoreRoot() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val state = remember { StoreState(context.applicationContext, scope) }
+    var tab by remember { mutableStateOf(Tab.HOME) }
+    var detailApp by remember { mutableStateOf<CatalogApp?>(null) }
+    var searching by remember { mutableStateOf(false) }
+    var myPage by remember { mutableStateOf(MyPage.ROOT) }
+
+    LaunchedEffect(Unit) {
+        Haptics.enabled = state.settings.haptics
+        state.start()
+    }
+    // Coming back from the system installer: re-read what's installed.
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                state.refreshInstalled()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    BackHandler(enabled = detailApp != null || searching || myPage != MyPage.ROOT) {
+        when {
+            detailApp != null -> detailApp = null
+            searching -> searching = false
+            else -> myPage = MyPage.ROOT
+        }
+    }
+
+    @Suppress("UNUSED_EXPRESSION")
+    state.installedTick
+    val updateCount = state.apps.count { app ->
+        val info = state.installed(app)
+        info != null && hasUpdate(app, info)
+    }
+
+    TuxunOpenTheme(dynamicColor = state.settings.dynamicColor) {
+        Scaffold(
+            bottomBar = {
+                if (detailApp == null && !searching) {
+                    NavigationBar {
+                        NavigationBarItem(
+                            selected = tab == Tab.HOME,
+                            onClick = {
+                                tab = Tab.HOME
+                                Haptics.tick()
+                            },
+                            icon = { Icon(Icons.Filled.Home, contentDescription = "首页") },
+                            label = { Text("首页") },
+                        )
+                        NavigationBarItem(
+                            selected = tab == Tab.CATEGORY,
+                            onClick = {
+                                tab = Tab.CATEGORY
+                                Haptics.tick()
+                            },
+                            icon = {
+                                Icon(Icons.Filled.Category, contentDescription = "分类")
+                            },
+                            label = { Text("分类") },
+                        )
+                        NavigationBarItem(
+                            selected = tab == Tab.UPDATES,
+                            onClick = {
+                                tab = Tab.UPDATES
+                                Haptics.tick()
+                            },
+                            icon = {
+                                BadgedBox(
+                                    badge = {
+                                        if (updateCount > 0) {
+                                            Badge { Text(updateCount.toString()) }
+                                        }
+                                    },
+                                ) {
+                                    Icon(
+                                        Icons.Filled.SystemUpdate,
+                                        contentDescription = "更新",
+                                    )
+                                }
+                            },
+                            label = { Text("更新") },
+                        )
+                        NavigationBarItem(
+                            selected = tab == Tab.MY,
+                            onClick = {
+                                tab = Tab.MY
+                                Haptics.tick()
+                            },
+                            icon = { Icon(Icons.Filled.Person, contentDescription = "我的") },
+                            label = { Text("我的") },
+                        )
+                    }
+                }
+            },
+        ) { padding ->
+            Box(
+                modifier = Modifier.fillMaxSize().padding(padding),
+            ) {
+                AnimatedContent(
+                    targetState = Triple(tab, detailApp?.id, searching),
+                    label = "store-nav",
+                ) { (currentTab, _, isSearching) ->
+                    val app = detailApp
+                    when {
+                        app != null -> DetailScreen(state, app) { detailApp = null }
+                        isSearching -> SearchScreen(state) { detailApp = it }
+                        currentTab == Tab.HOME -> HomeScreen(
+                            state,
+                            onApp = { detailApp = it },
+                            onSearch = { searching = true },
+                        )
+                        currentTab == Tab.CATEGORY -> CategoryScreen(state) {
+                            detailApp = it
+                        }
+                        currentTab == Tab.UPDATES -> UpdatesScreen(state) {
+                            detailApp = it
+                        }
+                        else -> MyScreen(
+                            state = state,
+                            page = myPage,
+                            onPage = { myPage = it },
+                            onApp = { detailApp = it },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

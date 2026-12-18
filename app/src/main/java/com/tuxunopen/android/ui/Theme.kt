@@ -1,0 +1,127 @@
+package com.tuxunopen.android.ui
+
+import android.os.Build
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+
+/**
+ * 全 App 唯一主题入口，照 Beta M2E 样板写法：
+ * MaterialExpressiveTheme + MotionScheme.expressive()，
+ * 颜色只用 lightColorScheme()/darkColorScheme() 拼，
+ * 形状只用 shapes token；色值只许出现在这一个文件里。
+ * 品牌色走黑猫图标的黑白 + 分支绿点缀。
+ */
+private data class Palette(
+    val primary: Color,
+    val primaryContainer: Color,
+    val onPrimaryContainer: Color,
+    val secondary: Color,
+    val tertiary: Color,
+    val darkPrimary: Color,
+    val darkPrimaryContainer: Color,
+    val darkOnPrimaryContainer: Color,
+)
+
+private val CatPalette = Palette(
+    primary = Color(0xFF1B5E20),
+    primaryContainer = Color(0xFFC8E6C9),
+    onPrimaryContainer = Color(0xFF002200),
+    secondary = Color(0xFF455A4E),
+    tertiary = Color(0xFF5D4037),
+    darkPrimary = Color(0xFFA5D6A7),
+    darkPrimaryContainer = Color(0xFF1B5E20),
+    darkOnPrimaryContainer = Color(0xFFC8E6C9),
+)
+
+private fun lightScheme(p: Palette): ColorScheme = lightColorScheme(
+    primary = p.primary,
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = p.primaryContainer,
+    onPrimaryContainer = p.onPrimaryContainer,
+    secondary = p.secondary,
+    secondaryContainer = Color(0xFFD7E8DB),
+    onSecondaryContainer = Color(0xFF0E1F14),
+    tertiary = p.tertiary,
+    error = Color(0xFFBA1A1A),
+    onError = Color(0xFFFFFFFF),
+    errorContainer = Color(0xFFFFDAD6),
+    onErrorContainer = Color(0xFF410002),
+    background = Color(0xFFF4F7F4),
+    surface = Color(0xFFF4F7F4),
+    surfaceContainerLow = Color(0xFFEFF4EF),
+    surfaceContainer = Color(0xFFE8EEE8),
+    surfaceContainerHigh = Color(0xFFE2E9E2),
+    onSurface = Color(0xFF191C19),
+    onSurfaceVariant = Color(0xFF424940),
+    outline = Color(0xFF72796F),
+)
+
+private fun darkScheme(p: Palette): ColorScheme = darkColorScheme(
+    primary = p.darkPrimary,
+    onPrimary = Color(0xFF003300),
+    primaryContainer = p.darkPrimaryContainer,
+    onPrimaryContainer = p.darkOnPrimaryContainer,
+    secondary = Color(0xFFBCCBBB),
+    secondaryContainer = Color(0xFF33473A),
+    onSecondaryContainer = Color(0xFFD7E8DB),
+    tertiary = Color(0xFFD7C2B8),
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005),
+    errorContainer = Color(0xFF93000A),
+    onErrorContainer = Color(0xFFFFDAD6),
+    background = Color(0xFF101410),
+    surface = Color(0xFF101410),
+    surfaceContainerLow = Color(0xFF171C17),
+    surfaceContainer = Color(0xFF1B211B),
+    surfaceContainerHigh = Color(0xFF252B25),
+    onSurface = Color(0xFFE1E4DE),
+    onSurfaceVariant = Color(0xFFC2C8BF),
+    outline = Color(0xFF8C938A),
+)
+
+/** Expressive 形状档：只用 shapes token，UI 代码里不手写圆角（Beta 样板）。 */
+val AppShapes = Shapes(
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(20.dp),
+    largeIncreased = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(28.dp),
+    extraLargeIncreased = RoundedCornerShape(36.dp),
+    extraExtraLarge = RoundedCornerShape(44.dp),
+)
+
+@Composable
+fun TuxunOpenTheme(
+    dynamicColor: Boolean = true,
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit,
+) {
+    val context = LocalContext.current
+    val colorScheme: ColorScheme = when {
+        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+            if (darkTheme) dynamicDarkColorScheme(context)
+            else dynamicLightColorScheme(context)
+        }
+        darkTheme -> darkScheme(CatPalette)
+        else -> lightScheme(CatPalette)
+    }
+    MaterialExpressiveTheme(
+        colorScheme = colorScheme,
+        motionScheme = MotionScheme.expressive(),
+        shapes = AppShapes,
+        content = content,
+    )
+}

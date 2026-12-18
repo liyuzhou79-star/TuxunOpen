@@ -1,0 +1,369 @@
+package com.tuxunopen.android.ui
+
+import android.graphics.BitmapFactory
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.DownloadState
+import com.tuxunopen.android.data.InstalledInfo
+import com.tuxunopen.android.data.formatSize
+import com.tuxunopen.android.data.hasUpdate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.net.HttpURLConnection
+import java.net.URL
+
+/** App icon: real icon from the catalog when present, letter tile otherwise. */
+@Composable
+fun AppIcon(app: CatalogApp, size: Int = 52) {
+    var bitmap by remember(app.id, app.iconUrl) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(app.iconUrl) {
+        val url = app.iconUrl ?: return@LaunchedEffect
+        bitmap = withContext(Dispatchers.IO) {
+            try {
+                val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 10_000
+                    readTimeout = 15_000
+                    setRequestProperty("User-Agent", "TuxunOpen/0.1.0 (Android)")
+                }
+                try {
+                    if (conn.responseCode in 200..299) {
+                        BitmapFactory.decodeStream(conn.inputStream)?.asImageBitmap()
+                    } else {
+                        null
+                    }
+                } finally {
+                    conn.disconnect()
+                }
+            } catch (_: Exception) {
+                null
+            }
+        }
+    }
+    val shape = MaterialTheme.shapes.large
+    val bmp = bitmap
+    if (bmp != null) {
+        Image(
+            bitmap = bmp,
+            contentDescription = app.name,
+            modifier = Modifier.size(size.dp).clip(shape),
+            contentScale = ContentScale.Crop,
+        )
+    } else {
+        val containers = listOf(
+            MaterialTheme.colorScheme.primaryContainer to
+                MaterialTheme.colorScheme.onPrimaryContainer,
+            MaterialTheme.colorScheme.secondaryContainer to
+                MaterialTheme.colorScheme.onSecondaryContainer,
+            MaterialTheme.colorScheme.tertiaryContainer to
+                MaterialTheme.colorScheme.onTertiaryContainer,
+        )
+        val (bg, fg) = containers[(app.id.hashCode() and Int.MAX_VALUE) % containers.size]
+        // No official icon source for this app: honest generic placeholder,
+        // never a redrawn fake brand mark.
+        Box(
+            modifier = Modifier.size(size.dp).clip(shape).background(bg),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                Icons.Filled.Apps,
+                contentDescription = app.name,
+                tint = fg,
+                modifier = Modifier.size((size * 0.52f).dp),
+            )
+        }
+    }
+}
+
+@Composable
+fun SourceBadge(app: CatalogApp) {
+    AssistChip(
+        onClick = {},
+        label = { Text(app.sourceLabel) },
+    )
+}
+
+/**
+ * The one real action button used in lists and detail.
+ * States: 安装 / 更新 / 打开 / 下载中% / 校验中 / 待安装 / 重试.
+ */
+@Composable
+fun InstallButton(
+    app: CatalogApp,
+    installed: InstalledInfo?,
+    download: DownloadState,
+    onDownload: () -> Unit,
+    onInstall: () -> Unit,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val update = installed != null && hasUpdate(app, installed)
+    AnimatedContent(targetState = download, label = "install-button") { state ->
+        when (state) {
+            is DownloadState.Downloading -> {
+                Column(modifier = modifier) {
+                    Button(
+                        onClick = {},
+                        enabled = false,
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        LoadingIndicator(modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("下载中 ${state.percent}%")
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    LinearProgressIndicator(
+                        progress = { state.percent / 100f },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+            DownloadState.Verifying -> {
+                Button(
+                    onClick = {},
+                    enabled = false,
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = modifier,
+                ) {
+                    LoadingIndicator(modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("校验中")
+                }
+            }
+            is DownloadState.ReadyToInstall -> {
+                Button(
+                    onClick = onInstall,
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = modifier,
+                ) {
+                    Icon(Icons.Filled.CheckCircle, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("待安装，点这里装")
+                }
+            }
+            is DownloadState.Failed -> {
+                OutlinedButton(
+                    onClick = onDownload,
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = modifier,
+                ) {
+                    Icon(Icons.Filled.Refresh, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("重试")
+                }
+            }
+            DownloadState.Idle -> {
+                when {
+                    installed == null -> Button(
+                        onClick = onDownload,
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = modifier,
+                    ) {
+                        Icon(Icons.Filled.Download, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("安装")
+                    }
+                    update -> Button(
+                        onClick = onDownload,
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = modifier,
+                    ) {
+                        Icon(Icons.Filled.SystemUpdate, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("更新")
+                    }
+                    else -> OutlinedButton(
+                        onClick = onOpen,
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = modifier,
+                    ) {
+                        Icon(Icons.Filled.OpenInNew, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("打开")
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** One catalog row: icon, name, one-line intro, version + size, action. */
+@Composable
+fun AppRow(
+    app: CatalogApp,
+    installed: InstalledInfo?,
+    download: DownloadState,
+    onClick: () -> Unit,
+    onDownload: () -> Unit,
+    onInstall: () -> Unit,
+    onOpen: () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable { onClick() },
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AppIcon(app)
+            Spacer(Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = app.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = app.description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "${app.versionName} · ${formatSize(app.apkSize)} · ${app.sourceLabel}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (download is DownloadState.Failed) {
+                    Spacer(Modifier.height(4.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Filled.ErrorOutline,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = download.reason,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.width(10.dp))
+            InstallButton(
+                app = app,
+                installed = installed,
+                download = download,
+                onDownload = onDownload,
+                onInstall = onInstall,
+                onOpen = onOpen,
+            )
+        }
+    }
+}
+
+/** Proper empty state: icon + one line + optional action. Never a blank board. */
+@Composable
+fun EmptyState(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 48.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Box(
+            modifier = Modifier.size(84.dp)
+                .clip(MaterialTheme.shapes.extraLarge)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                icon,
+                contentDescription = null,
+                modifier = Modifier.size(40.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = subtitle,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (actionLabel != null && onAction != null) {
+            Spacer(Modifier.height(18.dp))
+            Button(onClick = onAction, shapes = ButtonDefaults.shapes()) {
+                Text(actionLabel)
+            }
+        }
+    }
+}
+
+@Composable
+fun SectionTitle(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.padding(start = 4.dp, top = 20.dp, bottom = 10.dp),
+    )
+}

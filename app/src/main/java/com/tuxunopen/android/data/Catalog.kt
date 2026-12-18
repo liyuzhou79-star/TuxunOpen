@@ -1,0 +1,329 @@
+package com.tuxunopen.android.data
+
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import org.json.JSONObject
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.MessageDigest
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/** One app entry in catalog.json, as produced by tools/crawl.py. */
+data class CatalogApp(
+    val id: String,
+    val name: String,
+    val author: String,
+    val category: String,
+    val description: String,
+    val packageName: String,
+    val license: String,
+    val iconUrl: String?,
+    val sourceType: String, // github / fdroid / tor
+    val sourceRepo: String?,
+    val sourceUrl: String?,
+    val version: String,
+    val versionName: String,
+    val versionCode: Long?,
+    val publishedAt: String?,
+    val releaseNotes: String,
+    val apkName: String,
+    val apkSize: Long,
+    val downloadUrl: String,
+    val digest: String?, // "sha256:..." when the source provides it
+) {
+    val sourceLabel: String
+        get() = when (sourceType) {
+            "github" -> "GitHub"
+            "fdroid" -> "F-Droid"
+            "tor" -> "Tor 官方"
+            else -> sourceType
+        }
+}
+
+data class Catalog(
+    val generatedAt: String,
+    val apps: List<CatalogApp>,
+)
+
+object CatalogParser {
+    fun parse(text: String): Catalog {
+        val root = JSONObject(text)
+        val arr = root.getJSONArray("apps")
+        val apps = ArrayList<CatalogApp>(arr.length())
+        for (i in 0 until arr.length()) {
+            val a = arr.getJSONObject(i)
+            val source = a.optJSONObject("source") ?: JSONObject()
+            val apk = a.optJSONObject("apk") ?: JSONObject()
+            apps.add(
+                CatalogApp(
+                    id = a.optString("id"),
+                    name = a.optString("name"),
+                    author = a.optString("author"),
+                    category = a.optString("category"),
+                    description = a.optString("description"),
+                    packageName = a.optString("packageName"),
+                    license = a.optString("license"),
+                    iconUrl = a.optString("iconUrl").ifBlank { null },
+                    sourceType = source.optString("type"),
+                    sourceRepo = source.optString("repo").ifBlank { null },
+                    sourceUrl = a.optString("sourceUrl").ifBlank { null },
+                    version = a.optString("version"),
+                    versionName = a.optString("versionName").ifBlank { a.optString("version") },
+                    versionCode = if (a.has("versionCode") && !a.isNull("versionCode")) {
+                        a.optLong("versionCode")
+                    } else {
+                        null
+                    },
+                    publishedAt = a.optString("publishedAt").ifBlank { null },
+                    releaseNotes = a.optString("releaseNotes"),
+                    apkName = apk.optString("name"),
+                    apkSize = apk.optLong("size"),
+                    downloadUrl = apk.optString("downloadUrl"),
+                    digest = apk.optString("digest").ifBlank { null },
+                ),
+            )
+        }
+        return Catalog(generatedAt = root.optString("generatedAt"), apps = apps)
+    }
+}
+
+/** Where the catalog on screen came from, shown honestly in the UI. */
+enum class CatalogOrigin { NETWORK, CACHE, BUNDLED }
+
+data class CatalogState(
+    val catalog: Catalog,
+    val origin: CatalogOrigin,
+    val fetchedAtMillis: Long,
+    val refreshError: String? = null,
+)
+
+object CatalogRepository {
+    const val CATALOG_URL =
+        "https://raw.githubusercontent.com/liyuzhou79-star/TuxunOpen/main/catalog/catalog.json"
+
+    private fun cacheFile(context: Context) = File(context.filesDir, "catalog-cache.json")
+    private fun cacheMetaFile(context: Context) = File(context.filesDir, "catalog-cache.meta")
+
+    /** Bundled fallback shipped inside the APK: offline never white-screens. */
+    fun loadBundled(context: Context): Catalog {
+        val text = context.assets.open("catalog-fallback.json")
+            .bufferedReader().use { it.readText() }
+        return CatalogParser.parse(text)
+    }
+
+    fun loadCached(context: Context): CatalogState? {
+        val f = cacheFile(context)
+        if (!f.exists()) return null
+        return try {
+            val fetchedAt = cacheMetaFile(context)
+                .takeIf { it.exists() }?.readText()?.trim()?.toLongOrNull() ?: 0L
+            CatalogState(CatalogParser.parse(f.readText()), CatalogOrigin.CACHE, fetchedAt)
+        } catch (e: Exception) {
+            AppLog.log(context, "缓存目录读取失败：${e.message}")
+            null
+        }
+    }
+
+    /** Best available catalog right now without touching the network. */
+    fun loadLocal(context: Context): CatalogState =
+        loadCached(context)
+            ?: CatalogState(loadBundled(context), CatalogOrigin.BUNDLED, 0L)
+
+    /**
+     * Fetch the freshest catalog from the repo. Throws on failure so the
+     * caller can keep showing the old catalog with a retry entry.
+     */
+    fun fetchRemote(context: Context): CatalogState {
+        val conn = (URL(CATALOG_URL).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 15_000
+            readTimeout = 30_000
+            setRequestProperty("User-Agent", "TuxunOpen/0.1.0 (Android)")
+            setRequestProperty("Accept", "application/json")
+        }
+        try {
+            val code = conn.responseCode
+            if (code !in 200..299) throw IllegalStateException("服务器返回 $code")
+            val text = conn.inputStream.bufferedReader().use { it.readText() }
+            val catalog = CatalogParser.parse(text)
+            if (catalog.apps.isEmpty()) throw IllegalStateException("目录是空的")
+            cacheFile(context).writeText(text)
+            val now = System.currentTimeMillis()
+            cacheMetaFile(context).writeText(now.toString())
+            AppLog.log(context, "目录刷新成功：${catalog.apps.size} 个 App")
+            return CatalogState(catalog, CatalogOrigin.NETWORK, now)
+        } finally {
+            conn.disconnect()
+        }
+    }
+}
+
+/** User settings, persisted in SharedPreferences. Every switch is real. */
+data class StoreSettings(
+    val autoRefresh: Boolean = true,
+    val wifiOnly: Boolean = false,
+    val notifyDone: Boolean = true,
+    val saveLog: Boolean = true,
+    val haptics: Boolean = true,
+    val dynamicColor: Boolean = true,
+)
+
+object SettingsStore {
+    private const val PREFS = "tuxunopen-settings"
+
+    fun load(context: Context): StoreSettings {
+        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        return StoreSettings(
+            autoRefresh = p.getBoolean("autoRefresh", true),
+            wifiOnly = p.getBoolean("wifiOnly", false),
+            notifyDone = p.getBoolean("notifyDone", true),
+            saveLog = p.getBoolean("saveLog", true),
+            haptics = p.getBoolean("haptics", true),
+            dynamicColor = p.getBoolean("dynamicColor", true),
+        )
+    }
+
+    fun save(context: Context, s: StoreSettings) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean("autoRefresh", s.autoRefresh)
+            .putBoolean("wifiOnly", s.wifiOnly)
+            .putBoolean("notifyDone", s.notifyDone)
+            .putBoolean("saveLog", s.saveLog)
+            .putBoolean("haptics", s.haptics)
+            .putBoolean("dynamicColor", s.dynamicColor)
+            .apply()
+    }
+}
+
+/** Debug log shared by the About page export. Honors the save-log switch. */
+object AppLog {
+    private fun file(context: Context) = File(context.filesDir, "tuxunopen.log")
+
+    fun log(context: Context, message: String) {
+        try {
+            if (!SettingsStore.load(context).saveLog) return
+            val stamp = SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(Date())
+            file(context).appendText("[$stamp] $message\n")
+            // Keep the log bounded.
+            val f = file(context)
+            if (f.length() > 512 * 1024) {
+                val tail = f.readText().takeLast(256 * 1024)
+                f.writeText(tail)
+            }
+        } catch (_: Exception) {
+            // Logging must never crash the store.
+        }
+    }
+
+    fun read(context: Context): String {
+        val f = file(context)
+        return if (f.exists()) f.readText() else "（暂无日志）"
+    }
+
+    fun clear(context: Context) {
+        try {
+            file(context).delete()
+        } catch (_: Exception) {
+        }
+    }
+}
+
+/** Installed-state lookup for one catalog package. */
+data class InstalledInfo(
+    val versionName: String?,
+    val versionCode: Long,
+    val certSha256: String?,
+)
+
+object InstalledApps {
+    fun info(context: Context, packageName: String): InstalledInfo? {
+        val pm = context.packageManager
+        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            PackageManager.GET_SIGNING_CERTIFICATES
+        } else {
+            @Suppress("DEPRECATION")
+            PackageManager.GET_SIGNATURES
+        }
+        val pkg = try {
+            pm.getPackageInfo(packageName, flags)
+        } catch (_: PackageManager.NameNotFoundException) {
+            return null
+        }
+        val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            pkg.longVersionCode
+        } else {
+            @Suppress("DEPRECATION")
+            pkg.versionCode.toLong()
+        }
+        val cert = signingCertSha256(pkg)
+        return InstalledInfo(pkg.versionName, code, cert)
+    }
+
+    fun signingCertSha256(pkg: android.content.pm.PackageInfo): String? {
+        val bytes: ByteArray? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            pkg.signingInfo?.apkContentsSigners?.firstOrNull()?.toByteArray()
+        } else {
+            @Suppress("DEPRECATION")
+            pkg.signatures?.firstOrNull()?.toByteArray()
+        }
+        if (bytes == null) return null
+        val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
+        return digest.joinToString(":") { "%02X".format(it) }
+    }
+
+    fun launchIntent(context: Context, packageName: String) =
+        context.packageManager.getLaunchIntentForPackage(packageName)
+}
+
+/**
+ * Is the catalog version newer than what's installed?
+ * versionCode wins when both sides have it; otherwise compare dotted
+ * numeric version names. Equal or unparseable means "no update shown"
+ * rather than nagging with a fake update.
+ */
+fun hasUpdate(app: CatalogApp, installed: InstalledInfo): Boolean {
+    val catalogCode = app.versionCode
+    if (catalogCode != null && catalogCode > 0) {
+        return catalogCode > installed.versionCode
+    }
+    return compareVersions(app.version, installed.versionName ?: "") > 0
+}
+
+fun compareVersions(a: String, b: String): Int {
+    fun parts(v: String): List<Int> =
+        v.trim().removePrefix("v").removePrefix("V")
+            .split(Regex("[^0-9]+"))
+            .filter { it.isNotEmpty() }
+            .mapNotNull { it.toIntOrNull() }
+    val pa = parts(a)
+    val pb = parts(b)
+    val n = maxOf(pa.size, pb.size)
+    for (i in 0 until n) {
+        val x = pa.getOrElse(i) { 0 }
+        val y = pb.getOrElse(i) { 0 }
+        if (x != y) return if (x > y) 1 else -1
+    }
+    return 0
+}
+
+fun formatSize(bytes: Long): String {
+    if (bytes <= 0) return "大小未知"
+    val mb = bytes / (1024.0 * 1024.0)
+    return if (mb >= 100) "%.0f MB".format(mb)
+    else if (mb >= 1) "%.1f MB".format(mb)
+    else "%.0f KB".format(bytes / 1024.0)
+}
+
+/** "2026-12-18T17:56:45Z" -> "2026-12-18" for display; raw text if odd. */
+fun formatDate(iso: String?): String {
+    if (iso.isNullOrBlank()) return "未知"
+    return iso.substringBefore('T').ifBlank { iso }
+}
+
+fun formatDateTime(millis: Long): String {
+    if (millis <= 0) return "未知"
+    return SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date(millis))
+}
