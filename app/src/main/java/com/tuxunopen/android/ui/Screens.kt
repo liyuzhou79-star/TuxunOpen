@@ -6,6 +6,16 @@
 package com.tuxunopen.android.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,6 +29,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -54,12 +66,14 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,14 +89,18 @@ import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.formatStars
 import com.tuxunopen.android.data.hasUpdate
+import kotlinx.coroutines.launch
 
 enum class SortMode(val label: String) {
-    DEFAULT("默认"), STARS("星标最高"), UPDATED("最近更新"), SIZE("体积最小"),
+    DEFAULT("默认"), QUALITY("质量最高"), STARS("星标最高"),
+    UPDATED("最近更新"), SIZE("体积最小"),
 }
 
 fun sortApps(apps: List<CatalogApp>, mode: SortMode): List<CatalogApp> =
     when (mode) {
         SortMode.DEFAULT -> apps
+        // Unscored (-1) sinks to the end, never floats up.
+        SortMode.QUALITY -> apps.sortedByDescending { it.quality }
         SortMode.STARS -> apps.sortedByDescending { it.stars ?: -1 }
         SortMode.UPDATED -> apps.sortedByDescending { it.publishedAt ?: "" }
         SortMode.SIZE -> apps.sortedBy { if (it.apkSize > 0) it.apkSize else Long.MAX_VALUE }
@@ -234,7 +252,11 @@ fun HomeScreen(
             modifier = Modifier.fillMaxSize(),
         ) {
             val apps = state.apps
-            if (apps.isEmpty()) {
+            if (apps.isEmpty() &&
+                (state.refreshing || state.catalogState == null)
+            ) {
+                HomeSkeleton()
+            } else if (apps.isEmpty()) {
                 EmptyState(
                     icon = Icons.Filled.Storefront,
                     title = "目录还没加载出来",
@@ -1764,6 +1786,239 @@ fun UpdatesScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * Home skeleton (v1.0.0): shown only while the first catalog load
+ * is in flight, so a cold start reads as "loading" instead of an
+ * empty store. Pulsing placeholder blocks in the same shapes the
+ * real cards use; no fake text, no fake buttons.
+ */
+@Composable
+fun HomeSkeleton() {
+    val transition = rememberInfiniteTransition(label = "skeleton")
+    val alpha by transition.animateFloat(
+        initialValue = 0.35f,
+        targetValue = 0.8f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(900),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "skeleton-alpha",
+    )
+    val block = MaterialTheme.colorScheme.surfaceContainerHigh
+        .copy(alpha = alpha)
+    Column(
+        modifier = Modifier.fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            "正在加载目录…",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Box(
+            modifier = Modifier.fillMaxWidth().height(72.dp)
+                .clip(MaterialTheme.shapes.large).background(block),
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(
+                modifier = Modifier.weight(1f).height(96.dp)
+                    .clip(MaterialTheme.shapes.extraLarge)
+                    .background(block),
+            )
+            Box(
+                modifier = Modifier.weight(1f).height(96.dp)
+                    .clip(MaterialTheme.shapes.extraLarge)
+                    .background(block),
+            )
+        }
+        repeat(6) {
+            Card(
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme
+                        .surfaceContainerLow,
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        modifier = Modifier.size(52.dp)
+                            .clip(MaterialTheme.shapes.large)
+                            .background(block),
+                    )
+                    Spacer(Modifier.width(14.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Box(
+                            modifier = Modifier.fillMaxWidth(0.55f)
+                                .height(18.dp)
+                                .clip(MaterialTheme.shapes.small)
+                                .background(block),
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Box(
+                            modifier = Modifier.fillMaxWidth(0.85f)
+                                .height(14.dp)
+                                .clip(MaterialTheme.shapes.small)
+                                .background(block),
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Box(
+                            modifier = Modifier.fillMaxWidth(0.4f)
+                                .height(12.dp)
+                                .clip(MaterialTheme.shapes.small)
+                                .background(block),
+                        )
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Box(
+                        modifier = Modifier.width(72.dp).height(40.dp)
+                            .clip(MaterialTheme.shapes.extraLarge)
+                            .background(block),
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(24.dp))
+    }
+}
+
+/**
+ * First-launch onboarding (v1.0.0): three plain-language pages,
+ * skip any time, finish on the last page. Shown once; the seen
+ * flag lives in UiPrefsStore (existing users who already saw the
+ * old welcome card are not shown it again).
+ */
+@Composable
+fun OnboardingScreen(onFinish: () -> Unit) {
+    val pages = listOf(
+        Triple(
+            Icons.Filled.Storefront,
+            "欢迎来到 TuxunOpen",
+            "这里全是开源 App，精选自 GitHub 和 F-Droid。" +
+                "商店不托管安装包，下载直连作者官方渠道。",
+        ),
+        Triple(
+            Icons.Filled.VerifiedUser,
+            "装之前先核对",
+            "每个 App 都写清许可证和来源，安装前核对包名和校验值。" +
+                "许可证不允许店内下载的，会标成「官方外链」，去作者页面获取。",
+        ),
+        Triple(
+            Icons.Filled.Favorite,
+            "逛起来很顺手",
+            "点卡片看详情，收藏喜欢的，更新页盯着新版，" +
+                "下载队列统一管进度。质量分帮你看资料齐不齐。",
+        ),
+    )
+    val pagerState = rememberPagerState(pageCount = { pages.size })
+    val scope = rememberCoroutineScope()
+    val page = pagerState.currentPage
+    Column(
+        modifier = Modifier.fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .padding(horizontal = 24.dp, vertical = 16.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+        ) {
+            TextButton(onClick = {
+                Haptics.tick()
+                onFinish()
+            }) { Text("跳过") }
+        }
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+        ) { index ->
+            val (icon, title, body) = pages[index]
+            Column(
+                modifier = Modifier.fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Box(
+                    modifier = Modifier.size(120.dp)
+                        .clip(MaterialTheme.shapes.extraLarge)
+                        .background(
+                            MaterialTheme.colorScheme.primaryContainer,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        icon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme
+                            .onPrimaryContainer,
+                        modifier = Modifier.size(60.dp),
+                    )
+                }
+                Spacer(Modifier.height(28.dp))
+                Text(
+                    title,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    body,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            for (i in pages.indices) {
+                Box(
+                    modifier = Modifier
+                        .padding(horizontal = 4.dp)
+                        .size(if (i == page) 10.dp else 8.dp)
+                        .clip(CircleShape)
+                        .background(
+                            if (i == page) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme
+                                    .surfaceContainerHigh
+                            },
+                        ),
+                )
+            }
+        }
+        Button(
+            onClick = {
+                Haptics.tick()
+                if (page >= pages.lastIndex) {
+                    onFinish()
+                } else {
+                    scope.launch {
+                        pagerState.animateScrollToPage(page + 1)
+                    }
+                }
+            },
+            shapes = ButtonDefaults.shapes(),
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+        ) {
+            Text(
+                if (page >= pages.lastIndex) "开始逛商店" else "下一页",
+                style = MaterialTheme.typography.titleMedium,
+            )
         }
     }
 }

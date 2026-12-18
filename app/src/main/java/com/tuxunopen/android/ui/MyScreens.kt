@@ -6,6 +6,8 @@
 package com.tuxunopen.android.ui
 
 import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import android.net.Uri
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -53,6 +55,8 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material.icons.filled.Settings
@@ -65,6 +69,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -789,9 +794,17 @@ private fun DownloadQueueScreen(
         it.second is DownloadState.Failed ||
             it.second is DownloadState.ReadyToInstall
     }
+    val pausable = entries.count {
+        it.second is DownloadState.Downloading ||
+            it.second == DownloadState.Queued
+    }
+    val pausedApps = state.apps.filter {
+        it.id in state.pausedDownloads
+    }
+    var showPauseConfirm by remember { mutableStateOf(false) }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("下载队列", onBack)
-        if (entries.isEmpty()) {
+        if (entries.isEmpty() && pausedApps.isEmpty()) {
             EmptyState(
                 icon = Icons.Filled.Queue,
                 title = "队列是空的",
@@ -839,8 +852,20 @@ private fun DownloadQueueScreen(
                                 color = MaterialTheme.colorScheme
                                     .onSurfaceVariant,
                             )
+                            if (pausedApps.isNotEmpty()) {
+                                Text(
+                                    "已暂停 ${pausedApps.size} 个，" +
+                                        "点「继续全部」重新下载。",
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                    color = MaterialTheme.colorScheme
+                                        .primary,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                            }
                             if (active.isNotEmpty() ||
-                                finished.isNotEmpty()
+                                finished.isNotEmpty() ||
+                                pausedApps.isNotEmpty()
                             ) {
                                 Spacer(Modifier.height(10.dp))
                                 Row(
@@ -850,6 +875,44 @@ private fun DownloadQueueScreen(
                                         rememberScrollState(),
                                     ),
                                 ) {
+                                    if (pausable > 0) {
+                                        Button(
+                                            onClick = {
+                                                showPauseConfirm = true
+                                                Haptics.tick()
+                                            },
+                                            shapes = ButtonDefaults
+                                                .shapes(),
+                                        ) {
+                                            Icon(
+                                                Icons.Filled.Pause,
+                                                contentDescription = null,
+                                            )
+                                            Spacer(Modifier.width(6.dp))
+                                            Text("全部暂停")
+                                        }
+                                    }
+                                    if (pausedApps.isNotEmpty()) {
+                                        Button(
+                                            onClick = {
+                                                state
+                                                    .resumePausedDownloads()
+                                            },
+                                            shapes = ButtonDefaults
+                                                .shapes(),
+                                        ) {
+                                            Icon(
+                                                Icons.Filled.PlayArrow,
+                                                contentDescription = null,
+                                            )
+                                            Spacer(Modifier.width(6.dp))
+                                            Text(
+                                                "继续全部（" +
+                                                    pausedApps.size +
+                                                    "）",
+                                            )
+                                        }
+                                    }
                                     if (active.isNotEmpty()) {
                                         OutlinedButton(
                                             onClick = {
@@ -890,6 +953,88 @@ private fun DownloadQueueScreen(
                                             Text("清除已结束")
                                         }
                                     }
+                                }
+                            }
+                        }
+                    }
+                }
+                if (pausedApps.isNotEmpty()) {
+                    item(key = "paused-title") {
+                        SectionTitle("已暂停")
+                    }
+                    items(
+                        pausedApps,
+                        key = { "paused-" + it.id },
+                    ) { app ->
+                        Card(
+                            onClick = { onApp(app) },
+                            modifier = Modifier.animateItem()
+                                .fillMaxWidth(),
+                            shape = MaterialTheme.shapes.large,
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme
+                                    .colorScheme.surfaceContainerLow,
+                            ),
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                            ) {
+                                Row(
+                                    verticalAlignment =
+                                        Alignment.CenterVertically,
+                                ) {
+                                    AppIcon(app, size = 48)
+                                    Spacer(Modifier.width(12.dp))
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                    ) {
+                                        Text(
+                                            app.name,
+                                            style = MaterialTheme
+                                                .typography.titleMedium,
+                                            fontWeight =
+                                                FontWeight.SemiBold,
+                                        )
+                                        Text(
+                                            "已暂停，继续时会从头下载",
+                                            style = MaterialTheme
+                                                .typography.bodyMedium,
+                                            color = MaterialTheme
+                                                .colorScheme
+                                                .onSurfaceVariant,
+                                        )
+                                    }
+                                    Icon(
+                                        Icons.Filled.Pause,
+                                        contentDescription = "已暂停",
+                                        tint = MaterialTheme.colorScheme
+                                            .primary,
+                                    )
+                                }
+                                Spacer(Modifier.height(12.dp))
+                                Row(
+                                    horizontalArrangement =
+                                        Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Button(
+                                        onClick = {
+                                            state.download(app)
+                                        },
+                                        shapes = ButtonDefaults.shapes(),
+                                    ) {
+                                        Icon(
+                                            Icons.Filled.PlayArrow,
+                                            contentDescription = null,
+                                        )
+                                        Spacer(Modifier.width(6.dp))
+                                        Text("继续下载")
+                                    }
+                                    OutlinedButton(
+                                        onClick = {
+                                            state.dismissPaused(app)
+                                        },
+                                        shapes = ButtonDefaults.shapes(),
+                                    ) { Text("移除") }
                                 }
                             }
                         }
@@ -1067,6 +1212,34 @@ private fun DownloadQueueScreen(
             }
         }
     }
+    if (showPauseConfirm) {
+        AlertDialog(
+            onDismissRequest = { showPauseConfirm = false },
+            title = { Text("全部暂停？") },
+            text = {
+                Text(
+                    "说实话：下载没有真暂停。暂停会取消正在下和" +
+                        "排队的 $pausable 个，半成品会删掉；" +
+                        "点「继续全部」时从头重新下载。" +
+                        "正在校验的那个不受影响。",
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showPauseConfirm = false
+                        state.pauseAllDownloads()
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text("暂停全部") }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showPauseConfirm = false },
+                ) { Text("先不") }
+            },
+        )
+    }
 }
 
 @Composable
@@ -1190,6 +1363,37 @@ private fun InstalledScreen(
     state.installedTick
     val context = LocalContext.current
     var uninstallTarget by remember { mutableStateOf<CatalogApp?>(null) }
+    // Batch uninstall multi-select (v1.0.0). Android only ever
+    // uninstalls one app per system confirmation, so the batch
+    // is a queue: each system screen returning launches the next.
+    var selecting by remember { mutableStateOf(false) }
+    var selectedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var showBatchConfirm by remember { mutableStateOf(false) }
+    var uninstallQueue by remember {
+        mutableStateOf<List<CatalogApp>>(emptyList())
+    }
+    var uninstallLauncher:
+        androidx.activity.result.ActivityResultLauncher<Intent>? = null
+    uninstallLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) {
+        val rest = uninstallQueue.drop(1)
+        uninstallQueue = rest
+        state.refreshInstalled()
+        val next = rest.firstOrNull()
+        if (next != null) {
+            try {
+                uninstallLauncher?.launch(
+                    Intent(
+                        Intent.ACTION_DELETE,
+                        Uri.parse("package:" + next.packageName),
+                    ),
+                )
+            } catch (_: Exception) {
+                uninstallQueue = emptyList()
+            }
+        }
+    }
     val installed = state.apps.filter { state.installed(it) != null }
         .sortedByDescending { state.installed(it)?.apkBytes ?: 0L }
     val total = installed.sumOf { state.installed(it)?.apkBytes ?: 0L }
@@ -1238,6 +1442,100 @@ private fun InstalledScreen(
                                 color = MaterialTheme.colorScheme
                                     .onSurfaceVariant,
                             )
+                            Spacer(Modifier.height(10.dp))
+                            Row(
+                                horizontalArrangement =
+                                    Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.horizontalScroll(
+                                    rememberScrollState(),
+                                ),
+                            ) {
+                                if (!selecting) {
+                                    OutlinedButton(
+                                        onClick = {
+                                            selecting = true
+                                            selectedIds = emptySet()
+                                            Haptics.tick()
+                                        },
+                                        shapes = ButtonDefaults
+                                            .shapes(),
+                                    ) {
+                                        Icon(
+                                            Icons.Filled.Delete,
+                                            contentDescription = null,
+                                        )
+                                        Spacer(Modifier.width(6.dp))
+                                        Text("批量卸载")
+                                    }
+                                } else {
+                                    Button(
+                                        onClick = {
+                                            if (selectedIds
+                                                    .isNotEmpty()
+                                            ) {
+                                                showBatchConfirm = true
+                                            }
+                                        },
+                                        enabled =
+                                            selectedIds.isNotEmpty(),
+                                        shapes = ButtonDefaults
+                                            .shapes(),
+                                    ) {
+                                        Text(
+                                            "卸载所选（" +
+                                                selectedIds.size + "）",
+                                        )
+                                    }
+                                    OutlinedButton(
+                                        onClick = {
+                                            selectedIds =
+                                                if (selectedIds.size ==
+                                                    installed.size
+                                                ) {
+                                                    emptySet()
+                                                } else {
+                                                    installed
+                                                        .map { it.id }
+                                                        .toSet()
+                                                }
+                                            Haptics.tick()
+                                        },
+                                        shapes = ButtonDefaults
+                                            .shapes(),
+                                    ) {
+                                        Text(
+                                            if (selectedIds.size ==
+                                                installed.size
+                                            ) {
+                                                "取消全选"
+                                            } else {
+                                                "全选"
+                                            },
+                                        )
+                                    }
+                                    OutlinedButton(
+                                        onClick = {
+                                            selecting = false
+                                            selectedIds = emptySet()
+                                            Haptics.tick()
+                                        },
+                                        shapes = ButtonDefaults
+                                            .shapes(),
+                                    ) { Text("退出多选") }
+                                }
+                            }
+                            if (selecting) {
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    "点卡片勾选要卸载的 App。" +
+                                        "系统会逐个弹确认，" +
+                                        "不是一次全删。",
+                                    style = MaterialTheme.typography
+                                        .bodySmall,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                )
+                            }
                         }
                     }
                 }
@@ -1257,12 +1555,31 @@ private fun InstalledScreen(
                         label = "installed-share-" + app.id,
                     )
                     Card(
-                        onClick = { onApp(app) },
+                        onClick = {
+                            if (selecting) {
+                                selectedIds =
+                                    if (app.id in selectedIds) {
+                                        selectedIds - app.id
+                                    } else {
+                                        selectedIds + app.id
+                                    }
+                                Haptics.tick()
+                            } else {
+                                onApp(app)
+                            }
+                        },
                         modifier = Modifier.animateItem().fillMaxWidth(),
                         shape = MaterialTheme.shapes.large,
                         colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme
-                                .surfaceContainerLow,
+                            containerColor = if (selecting &&
+                                app.id in selectedIds
+                            ) {
+                                MaterialTheme.colorScheme
+                                    .secondaryContainer
+                            } else {
+                                MaterialTheme.colorScheme
+                                    .surfaceContainerLow
+                            },
                         ),
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
@@ -1270,6 +1587,20 @@ private fun InstalledScreen(
                                 verticalAlignment =
                                     Alignment.CenterVertically,
                             ) {
+                                if (selecting) {
+                                    Checkbox(
+                                        checked =
+                                            app.id in selectedIds,
+                                        onCheckedChange = { checked ->
+                                            selectedIds = if (checked) {
+                                                selectedIds + app.id
+                                            } else {
+                                                selectedIds - app.id
+                                            }
+                                            Haptics.tick()
+                                        },
+                                    )
+                                }
                                 Text(
                                     (index + 1).toString(),
                                     style = MaterialTheme.typography
@@ -1326,6 +1657,7 @@ private fun InstalledScreen(
                                     .height(8.dp)
                                     .clip(MaterialTheme.shapes.extraSmall),
                             )
+                            if (!selecting) {
                             Spacer(Modifier.height(12.dp))
                             Row(
                                 horizontalArrangement =
@@ -1361,11 +1693,60 @@ private fun InstalledScreen(
                                     Text("卸载")
                                 }
                             }
+                            }
                         }
                     }
                 }
             }
         }
+    }
+    if (showBatchConfirm) {
+        val targets = installed.filter { it.id in selectedIds }
+        AlertDialog(
+            onDismissRequest = { showBatchConfirm = false },
+            title = { Text("卸载所选 ${targets.size} 个？") },
+            text = {
+                Text(
+                    targets.joinToString("、") { it.name } +
+                        "。\n系统会逐个弹卸载确认，" +
+                        "每个都要你点一次；中途取消某个，" +
+                        "后面的还会继续问。数据会一起删掉，" +
+                        "想装回来随时能在商店里重新下载。",
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showBatchConfirm = false
+                        selecting = false
+                        selectedIds = emptySet()
+                        uninstallQueue = targets
+                        val first = targets.firstOrNull()
+                        if (first != null) {
+                            try {
+                                uninstallLauncher?.launch(
+                                    Intent(
+                                        Intent.ACTION_DELETE,
+                                        Uri.parse(
+                                            "package:" +
+                                                first.packageName,
+                                        ),
+                                    ),
+                                )
+                            } catch (_: Exception) {
+                                uninstallQueue = emptyList()
+                            }
+                        }
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text("开始卸载") }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showBatchConfirm = false },
+                ) { Text("取消") }
+            },
+        )
     }
     uninstallTarget?.let { app ->
         AlertDialog(
@@ -1928,6 +2309,74 @@ private fun AboutScreen(state: StoreState, onBack: () -> Unit) {
                         "https://github.com/liyuzhou79-star/TuxunOpen/releases",
                     )
                 }
+            }
+            Text(
+                "版本历程",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(start = 4.dp, top = 8.dp),
+            )
+            GroupCard {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    val history = listOf(
+                        "v1.0.0" to "正式版里程碑：质量分与按质量排序、" +
+                            "首次启动引导、批量卸载多选、" +
+                            "下载队列暂停全部/继续、统计质量分布、" +
+                            "首页骨架屏、久未更新标注。",
+                        "v0.9.0" to "下载队列统一管理、详情分享、" +
+                            "已装占用排行、更新提醒通知、收藏批量下载。",
+                        "v0.8.0" to "截图全屏画廊、同作者/同类推荐、" +
+                            "搜索拼音、收藏标签、目录健康度、" +
+                            "下载完成自动安装、AMOLED 深色。",
+                        "v0.7.0" to "批量更新总进度、权限大白话分组、" +
+                            "精选大卡、离线包管理、新收录日志、" +
+                            "统计趋势、无障碍字号。",
+                        "v0.6.0" to "下载断点续传与自动重试、版本历史、" +
+                            "收藏导出导入、统计图表扩容。",
+                        "v0.5.0" to "超大版打包：下载取消、刷新增量提示、" +
+                            "搜索筛选与历史、更新忽略、详情信息补齐。",
+                        "v0.1.0" to "首版：GitHub 与 F-Droid 开源精选，" +
+                            "店内直连官方渠道下载，安装前核对。",
+                    )
+                    for ((version, notes) in history) {
+                        Row(
+                            modifier = Modifier
+                                .padding(vertical = 6.dp),
+                        ) {
+                            Text(
+                                version,
+                                style = MaterialTheme.typography
+                                    .titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme
+                                    .primary,
+                                modifier = Modifier.width(64.dp),
+                            )
+                            Text(
+                                notes,
+                                style = MaterialTheme.typography
+                                    .bodyMedium,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "当前版本 v${BuildConfig.VERSION_NAME}。" +
+                            "完整更新说明在发布页。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                }
+            }
+            GroupCard {
+                MenuRow(
+                    Icons.Filled.Refresh, "再看一次新手引导",
+                    "三页介绍，随时可跳过",
+                ) { state.reopenOnboarding() }
             }
             Text(
                 "侦错",
@@ -2786,6 +3235,68 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         .sumOf { it.value.size }
                     if (otherAuthors > 0) {
                         StatRow("其他作者", otherAuthors, apps.size)
+                    }
+                }
+            }
+            SectionTitle("质量分布")
+            GroupCard {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    val scored = apps.filter { it.quality >= 0 }
+                    if (scored.isEmpty()) {
+                        Text(
+                            "目录还没给 App 打质量分，" +
+                                "下次目录更新后这里会有分布。",
+                            style = MaterialTheme.typography
+                                .bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                    } else {
+                        Text(
+                            "平均质量分 " +
+                                (scored.sumOf { it.quality } /
+                                    scored.size) +
+                                " 分（已评分 ${scored.size} 个）。" +
+                                "看的是资料齐不齐：" +
+                                "图标、截图、权限、版本历史、" +
+                                "校验值和介绍。",
+                            style = MaterialTheme.typography
+                                .bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        val buckets = listOf(
+                            "优秀（80–100）" to apps.count {
+                                it.quality >= 80
+                            },
+                            "良好（60–79）" to apps.count {
+                                it.quality in 60..79
+                            },
+                            "一般（40–59）" to apps.count {
+                                it.quality in 40..59
+                            },
+                            "待提升（0–39）" to apps.count {
+                                it.quality in 0..39
+                            },
+                        )
+                        for ((label, count) in buckets) {
+                            StatRow(label, count, apps.size)
+                        }
+                        val unscored = apps.count { it.quality < 0 }
+                        if (unscored > 0) {
+                            StatRow("还没评分", unscored, apps.size)
+                        }
+                        val staleCount = apps.count { isStale(it) }
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            "其中 $staleCount 个超过一年没发新版，" +
+                                "卡片和详情里会标「久未更新」。",
+                            style = MaterialTheme.typography
+                                .bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
                     }
                 }
             }

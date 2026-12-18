@@ -27,6 +27,13 @@ entry carries a `quality` score (0-100, see quality_score) rating how
 complete its catalog record is. Entries sharing a packageName are
 deduped to one (curated, then developer-signed in-store, wins); dropped
 duplicates are reported as warnings, never silently listed twice.
+Every entry also carries `stale` (true only when its latest release
+date is provably older than 365 days; dateless F-Droid/Tor entries are
+never guessed stale) and `featured`: the top FEATURED_LIMIT eligible
+apps by quality+stars (half the slots reserved for curated, half for
+auto-discovered, leftovers filled from either; stale and external-only
+listings are never featured). Top-level meta carries featuredCount /
+staleCount next to the other counts.
 
 Icons and screenshots come only from official sources (the project's own
 fastlane/metadata image trees in en-US/zh-CN/zh-Hans, its .github
@@ -45,13 +52,14 @@ included; nothing is scraped from third-party stores.
 import base64
 import html
 import json
+import math
 import os
 import re
 import sys
 import time
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -386,6 +394,127 @@ def dedupe_results(results):
         else:
             dropped.append((entry, incumbent))
     return kept, dropped
+
+
+STALE_DAYS = 365
+FEATURED_LIMIT = 12
+FEATURED_MIN_QUALITY = 60
+
+
+def parse_published_at(value):
+    """Aware datetime from an ISO release date, or None. Accepts the
+    GitHub `...Z` form, offset forms, and bare dates; anything else
+    is unknown, never guessed."""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    text = value.strip()
+    try:
+        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed
+
+
+def entry_published_at(entry):
+    """Newest provable release date: the entry's own publishedAt, else
+    the newest dated history entry (external/legacy rows)."""
+    dates = [parse_published_at(entry.get("publishedAt"))]
+    dates += [parse_published_at(h.get("publishedAt"))
+              for h in entry.get("history") or []
+              if isinstance(h, dict)]
+    known = [d for d in dates if d is not None]
+    return max(known) if known else None
+
+
+def is_stale(entry, now=None):
+    """True only when the latest release is provably older than
+    STALE_DAYS. Dateless entries (F-Droid/Tor report no date) and
+    future dates are not stale — absence of a date proves nothing."""
+    published = entry_published_at(entry)
+    if published is None:
+        return False
+    now = now or datetime.now(timezone.utc)
+    return now - published > timedelta(days=STALE_DAYS)
+
+
+def mark_stale(results, now=None):
+    """Set entry["stale"] on every entry; returns the stale count."""
+    now = now or datetime.now(timezone.utc)
+    count = 0
+    for entry in results:
+        entry["stale"] = is_stale(entry, now)
+        count += entry["stale"]
+    return count
+
+
+def _entry_stars(entry):
+    stars = entry.get("stars")
+    return stars if isinstance(stars, int) \
+        and not isinstance(stars, bool) and stars > 0 else 0
+
+
+def _entry_quality(entry):
+    quality = entry.get("quality")
+    if isinstance(quality, (int, float)) \
+            and not isinstance(quality, bool):
+        return quality
+    return quality_score(entry)
+
+
+def featured_score(entry):
+    """Quality (0-100) plus a log-scaled star bonus (0-25, saturating
+    at 100k stars), so a complete record beats a famous-but-bare one
+    and star counts cannot swamp record quality."""
+    return _entry_quality(entry) + 25.0 * min(
+        1.0, math.log10(1 + _entry_stars(entry)) / 5.0)
+
+
+def mark_featured(results, limit=FEATURED_LIMIT):
+    """Flag the top `limit` apps featured=true, everyone else false.
+
+    Eligible: in-store (external-only listings cannot be installed
+    from the store), not stale, quality >= FEATURED_MIN_QUALITY.
+    Half the slots are reserved for curated apps and half for
+    auto-discovered ones, so neither side can crowd the other out of
+    the featured row; unfilled reserved slots go to the best of
+    either side. Ranking is featured_score, then quality, then
+    stars, then id — fully deterministic. Returns the featured
+    count. Expects stale flags set (mark_stale); entries without one
+    are treated as not stale."""
+    for entry in results:
+        entry["featured"] = False
+    if limit <= 0:
+        return 0
+    eligible = [
+        e for e in results
+        if not e.get("stale")
+        and e.get("downloadPolicy") != "external"
+        and _entry_quality(e) >= FEATURED_MIN_QUALITY]
+    ranked = sorted(
+        eligible,
+        key=lambda e: (-featured_score(e), -_entry_quality(e),
+                       -_entry_stars(e), str(e.get("id") or "")))
+    chosen, chosen_ids = [], set()
+
+    def take(entry):
+        if id(entry) not in chosen_ids and len(chosen) < limit:
+            chosen_ids.add(id(entry))
+            chosen.append(entry)
+
+    reserve = limit // 2
+    for origin in ("curated", "auto"):
+        side = [e for e in ranked
+                if (e.get("origin") if e.get("origin") in
+                    ("curated", "auto") else "curated") == origin]
+        for entry in side[:reserve]:
+            take(entry)
+    for entry in ranked:  # fill leftover slots from either side
+        take(entry)
+    for entry in chosen:
+        entry["featured"] = True
+    return len(chosen)
 
 
 INTRO_LIMIT = 80
@@ -1191,8 +1320,8 @@ def main():
     # legacy catalog rows get the same treatment as fresh crawls:
     # release notes cleaned/capped, duplicate packageNames deduped
     # (curated / developer-signed copy kept, drops reported), then
-    # permissions backfilled and the quality score stored last, once
-    # every field it rates is final.
+    # permissions backfilled, the quality score stored once every
+    # field it rates is final, then stale/featured flags derived.
     for entry in results:
         entry["releaseNotes"] = clean_release_notes(
             entry.get("releaseNotes"))
@@ -1213,10 +1342,16 @@ def main():
         results, {a["id"]: a for a in apps}, previous, etags, token)
     for entry in results:
         entry["quality"] = quality_score(entry)
+    # Stale first (featured eligibility depends on it), then the
+    # quality+stars featured row, capped at FEATURED_LIMIT.
+    stale_count = mark_stale(results)
+    featured_count = mark_featured(results)
 
     catalog = {
         "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "appCount": len(results),
+        "featuredCount": featured_count,
+        "staleCount": stale_count,
         **catalog_counts(results),
         "authors": author_summary(results),
         "apps": results,

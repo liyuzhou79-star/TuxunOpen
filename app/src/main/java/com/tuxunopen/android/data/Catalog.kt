@@ -58,10 +58,19 @@ data class CatalogApp(
     // that means "unknown", never "asks for nothing".
     val permissions: List<String> = emptyList(),
     // Crawler quality score; -1 = not scored yet (old catalogs).
-    // Last field so existing positional construction keeps compiling.
     val quality: Int = -1,
+    // Editorial pick for the home featured row. Default false:
+    // old catalogs without the field simply feature nothing.
+    val featured: Boolean = false,
+    // Source looks abandoned / long unmaintained per the crawler.
+    // Default false (unknown is not stale); UI may badge or demote,
+    // never hide solely on this flag.
+    // Appended last so existing positional construction keeps compiling.
+    val stale: Boolean = false,
 ) {
     val isExternal: Boolean get() = downloadPolicy == "external"
+    val isFeatured: Boolean get() = featured
+    val isStale: Boolean get() = stale
     val sourceLabel: String
         get() = when (sourceType) {
             "github" -> "GitHub"
@@ -77,6 +86,27 @@ data class Catalog(
 )
 
 object CatalogParser {
+    /**
+     * Tolerant boolean: true/false, "true"/"yes"/"1", or 1/0 under
+     * [key] (or its is-prefixed alias); absent/null/odd = [fallback].
+     */
+    private fun optFlag(a: JSONObject, key: String, fallback: Boolean): Boolean {
+        for (k in listOf(key, "is" + key.replaceFirstChar { it.uppercase() })) {
+            if (!a.has(k) || a.isNull(k)) continue
+            return when (val v = a.opt(k)) {
+                is Boolean -> v
+                is Number -> v.toInt() != 0
+                is String -> when (v.trim().lowercase()) {
+                    "true", "yes", "1" -> true
+                    "false", "no", "0", "" -> false
+                    else -> fallback
+                }
+                else -> fallback
+            }
+        }
+        return fallback
+    }
+
     fun parse(text: String): Catalog {
         val root = JSONObject(text)
         val arr = root.getJSONArray("apps")
@@ -164,6 +194,8 @@ object CatalogParser {
                     } else {
                         -1
                     },
+                    featured = optFlag(a, "featured", false),
+                    stale = optFlag(a, "stale", false),
                 ),
             )
         }
@@ -1186,5 +1218,91 @@ object SettingsBackup {
             downloadHistoryCount = downloads
                 ?.let { DownloadRecords.replaceAll(context, it).size } ?: 0,
         )
+    }
+}
+
+/**
+ * Quality ordering, best first: scored apps by score descending,
+ * unscored (quality < 0, old catalogs) after all scored ones, then
+ * stars descending (unknown last), then name, then id — fully
+ * deterministic so lists never reshuffle between recompositions.
+ */
+val catalogQualityComparator: Comparator<CatalogApp> =
+    compareByDescending<CatalogApp> { it.quality }
+        .thenByDescending { it.stars ?: -1L }
+        .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
+        .thenBy { it.id }
+
+/** This list in [catalogQualityComparator] order; receiver untouched. */
+fun List<CatalogApp>.sortedByQuality(): List<CatalogApp> =
+    sortedWith(catalogQualityComparator)
+
+/** Editorial picks only, best quality first; empty on old catalogs. */
+fun List<CatalogApp>.featuredApps(): List<CatalogApp> =
+    filter { it.featured }.sortedByQuality()
+
+/** Apps the crawler flags stale; see [CatalogApp.stale]. */
+fun List<CatalogApp>.staleApps(): List<CatalogApp> =
+    filter { it.stale }.sortedByQuality()
+
+/**
+ * Home featured row: editorial picks when the catalog has any,
+ * otherwise the top-quality non-stale apps, so the row is never
+ * empty just because an old catalog predates the featured flag.
+ * At most [limit] entries.
+ */
+fun List<CatalogApp>.featuredOrTop(limit: Int = 8): List<CatalogApp> {
+    if (limit <= 0) return emptyList()
+    val picks = featuredApps()
+    val pool = if (picks.isNotEmpty()) {
+        picks
+    } else {
+        filter { !it.stale }.sortedByQuality()
+    }
+    return pool.take(limit)
+}
+
+/**
+ * First-launch onboarding seen flag, versioned: bump
+ * [CURRENT_VERSION] when the onboarding content changes enough to
+ * show again, and installs that saw an older version see it once
+ * more. Fresh installs start unseen; [markSeen] is the only writer
+ * the UI needs (finish or skip both count as seen).
+ */
+object OnboardingStore {
+    private const val PREFS = "tuxunopen-onboarding"
+    const val CURRENT_VERSION = 1
+
+    private fun prefs(context: Context) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    /** Onboarding version last completed/skipped; 0 = never. */
+    fun seenVersion(context: Context): Int =
+        prefs(context).getInt("seenVersion", 0)
+
+    /** When onboarding was last seen; 0 = never. */
+    fun seenAtMillis(context: Context): Long =
+        prefs(context).getLong("seenAt", 0L)
+
+    fun hasSeen(context: Context): Boolean =
+        seenVersion(context) >= CURRENT_VERSION
+
+    /** True on first launch (and after a [CURRENT_VERSION] bump). */
+    fun shouldShow(context: Context): Boolean = !hasSeen(context)
+
+    fun markSeen(
+        context: Context,
+        version: Int = CURRENT_VERSION,
+        nowMillis: Long = System.currentTimeMillis(),
+    ) {
+        prefs(context).edit()
+            .putInt("seenVersion", maxOf(version, seenVersion(context)))
+            .putLong("seenAt", nowMillis)
+            .apply()
+    }
+
+    /** Forget the flag (settings "replay onboarding" / testing). */
+    fun reset(context: Context) {
+        prefs(context).edit().clear().apply()
     }
 }

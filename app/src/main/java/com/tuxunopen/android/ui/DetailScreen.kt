@@ -51,6 +51,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -63,6 +64,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -267,6 +269,87 @@ fun DetailScreen(
             ) {
                 FactChip(Icons.Filled.CalendarMonth, "${com.tuxunopen.android.data.formatAge(app.publishedAt)}")
                 FactChip(Icons.Filled.Folder, app.category)
+            }
+
+            // Quality score (v1.0.0): catalog-record completeness,
+            // said plainly so it is never read as an app rating.
+            GroupCard {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "质量分",
+                            style = MaterialTheme.typography
+                                .titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (app.quality >= 0) {
+                            Text(
+                                "${app.quality} 分" +
+                                    (qualityTier(app.quality)
+                                        ?.let { " · $it" } ?: ""),
+                                style = MaterialTheme.typography
+                                    .titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme
+                                    .primary,
+                            )
+                        } else {
+                            Text(
+                                "还没评分",
+                                style = MaterialTheme.typography
+                                    .titleMedium,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                            )
+                        }
+                    }
+                    if (app.quality >= 0) {
+                        Spacer(Modifier.height(10.dp))
+                        LinearProgressIndicator(
+                            progress = {
+                                app.quality.coerceIn(0, 100) / 100f
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                                .height(8.dp)
+                                .clip(MaterialTheme.shapes.extraSmall),
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        if (app.quality >= 0) {
+                            "满分 100，看的是这个 App 在商店里的资料" +
+                                "齐不齐：图标、截图、权限、版本历史、" +
+                                "校验值和介绍。分高说明资料全、好判断，" +
+                                "不是给 App 本身打的好坏分。"
+                        } else {
+                            "目录还没给它打分，下次目录更新后会补上。" +
+                                "这不代表 App 有问题。"
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                    if (isStale(app)) {
+                        Spacer(Modifier.height(8.dp))
+                        Row(
+                            verticalAlignment =
+                                Alignment.CenterVertically,
+                        ) {
+                            StaleBadge(app)
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                "超过一年没发新版了（" +
+                                    formatAge(app.publishedAt) +
+                                    "），作者可能已经停更。",
+                                style = MaterialTheme.typography
+                                    .bodyMedium,
+                                color = MaterialTheme.colorScheme
+                                    .error,
+                            )
+                        }
+                    }
+                }
             }
 
             val ageDays = try {

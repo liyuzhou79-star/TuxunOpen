@@ -325,6 +325,7 @@ object UiPrefsStore {
     private const val KEY_AMOLED = "amoledDark"
     private const val KEY_UPDATE_NOTIFY = "updateNotify"
     private const val KEY_NOTIFIED_UPDATES = "notifiedUpdates"
+    private const val KEY_ONBOARDING_DONE = "onboardingDone"
 
     fun autoInstall(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -366,6 +367,22 @@ object UiPrefsStore {
             .getString(KEY_NOTIFIED_UPDATES, "")
             ?.split("\n")?.filter { it.isNotBlank() }?.toSet()
             ?: emptySet()
+
+    /** First-launch onboarding (v1.0.0). Existing users who
+     *  already dismissed the old welcome card count as done, so
+     *  an upgrade never replays the intro at them. */
+    fun onboardingDone(context: Context): Boolean {
+        val prefs = context.getSharedPreferences(
+            PREFS, Context.MODE_PRIVATE,
+        )
+        return prefs.getBoolean(KEY_ONBOARDING_DONE, false) ||
+            prefs.getBoolean("welcomeSeen", false)
+    }
+
+    fun saveOnboardingDone(context: Context, value: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_ONBOARDING_DONE, value).apply()
+    }
 
     fun saveNotifiedUpdates(context: Context, keys: Set<String>) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()

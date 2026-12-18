@@ -49,6 +49,7 @@ import com.tuxunopen.android.ui.Haptics
 import com.tuxunopen.android.ui.HomeScreen
 import com.tuxunopen.android.ui.MyPage
 import com.tuxunopen.android.ui.MyScreen
+import com.tuxunopen.android.ui.OnboardingScreen
 import com.tuxunopen.android.ui.SearchScreen
 import com.tuxunopen.android.ui.StoreState
 import com.tuxunopen.android.ui.TuxunOpenTheme
@@ -137,6 +138,9 @@ private fun StoreRoot() {
         },
         amoled = state.amoledDark,
     ) {
+        if (!state.onboardingDone) {
+            OnboardingScreen { state.finishOnboarding() }
+        } else {
         Scaffold(
             bottomBar = {
                 if (detailApp == null && !searching) {
@@ -241,6 +245,7 @@ private fun StoreRoot() {
                     }
                 }
             }
+        }
         }
     }
 }

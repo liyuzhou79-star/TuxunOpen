@@ -60,6 +60,25 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     )
         private set
 
+    /** First-launch onboarding gate (v1.0.0), UI-local pref. */
+    var onboardingDone by mutableStateOf(
+        UiPrefsStore.onboardingDone(context),
+    )
+        private set
+
+    fun finishOnboarding() {
+        onboardingDone = true
+        UiPrefsStore.saveOnboardingDone(context, true)
+        Haptics.doubleClick()
+    }
+
+    /** About page: replay the intro on demand. */
+    fun reopenOnboarding() {
+        onboardingDone = false
+        UiPrefsStore.saveOnboardingDone(context, false)
+        Haptics.tick()
+    }
+
     fun markViewed(app: CatalogApp) {
         recentlyViewed =
             com.tuxunopen.android.data.RecentlyViewedStore.add(context, app.id)
@@ -190,6 +209,46 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private val downloadJobs = mutableMapOf<String, Job>()
     private val downloadTokens = mutableMapOf<String, Long>()
     private var nextDownloadToken = 0L
+
+    /**
+     * Paused-by-user downloads (v1.0.0 queue pause-all). The data
+     * layer has no true pause: cancelling deletes the partial
+     * file, so "pause" here honestly means cancel-and-remember,
+     * and resume re-downloads from scratch. The queue UI says
+     * exactly that before the user confirms.
+     */
+    var pausedDownloads by mutableStateOf<Set<String>>(emptySet())
+        private set
+
+    /** Cancel every downloading/queued app and remember them.
+     *  Verifying is left alone (it cannot be cancelled safely).
+     *  Returns how many were paused. */
+    fun pauseAllDownloads(): Int {
+        val active = apps.filter { app ->
+            val d = downloads[app.id]
+            d is DownloadState.Downloading ||
+                d == DownloadState.Queued
+        }
+        if (active.isEmpty()) return 0
+        pausedDownloads = pausedDownloads + active.map { it.id }
+        active.forEach { cancelDownload(it) }
+        return active.size
+    }
+
+    /** Re-download everything remembered by pause-all. */
+    fun resumePausedDownloads(): Int {
+        val targets = apps.filter { it.id in pausedDownloads }
+        pausedDownloads = emptySet()
+        targets.forEach { download(it) }
+        return targets.size
+    }
+
+    fun dismissPaused(app: CatalogApp) {
+        if (app.id in pausedDownloads) {
+            pausedDownloads = pausedDownloads - app.id
+            Haptics.tick()
+        }
+    }
 
     fun cancelDownload(app: CatalogApp) {
         Downloader.cancel(app.id)
@@ -446,6 +505,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             current is DownloadState.Verifying ||
             current is DownloadState.Queued
         ) return
+        if (app.id in pausedDownloads) {
+            pausedDownloads = pausedDownloads - app.id
+        }
         Haptics.click()
         downloads[app.id] = DownloadState.Queued
         val token = ++nextDownloadToken

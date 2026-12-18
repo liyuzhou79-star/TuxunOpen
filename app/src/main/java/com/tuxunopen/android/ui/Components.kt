@@ -10,6 +10,8 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -149,9 +151,56 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
     }
 }
 
+/** Plain tier for a 0-100 quality score; null when unscored (-1). */
+fun qualityTier(quality: Int): String? = when {
+    quality < 0 -> null
+    quality >= 80 -> "优秀"
+    quality >= 60 -> "良好"
+    quality >= 40 -> "一般"
+    else -> "待提升"
+}
+
+/** Days since the catalog release date; null when unknown.
+ *  No stale field in the catalog yet, so this is computed
+ *  UI-side from publishedAt. */
+fun staleDays(app: CatalogApp): Long? {
+    val date = try {
+        java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+            .parse((app.publishedAt ?: "").substringBefore('T'))
+    } catch (_: Exception) {
+        null
+    } ?: return null
+    return ((System.currentTimeMillis() - date.time) / 86_400_000L)
+        .coerceAtLeast(0L)
+}
+
+/** Over a year without a release: possibly unmaintained. */
+fun isStale(app: CatalogApp): Boolean = (staleDays(app) ?: 0L) > 365L
+
+@Composable
+fun QualityBadge(app: CatalogApp) {
+    if (app.quality < 0) return
+    Badge(
+        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    ) { Text("质量 ${app.quality}") }
+}
+
+@Composable
+fun StaleBadge(app: CatalogApp) {
+    if (!isStale(app)) return
+    Badge(
+        containerColor = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+    ) { Text("久未更新") }
+}
+
 @Composable
 fun SourceBadge(app: CatalogApp) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier.horizontalScroll(rememberScrollState()),
+    ) {
         AssistChip(
             onClick = {},
             label = { Text(app.sourceLabel) },
@@ -172,6 +221,24 @@ fun SourceBadge(app: CatalogApp) {
             AssistChip(
                 onClick = {},
                 label = { Text("官方外链") },
+            )
+        }
+        if (app.quality >= 0) {
+            AssistChip(
+                onClick = {},
+                label = {
+                    Text(
+                        "质量分 ${app.quality}" +
+                            (qualityTier(app.quality)
+                                ?.let { " · $it" } ?: ""),
+                    )
+                },
+            )
+        }
+        if (isStale(app)) {
+            AssistChip(
+                onClick = {},
+                label = { Text("久未更新") },
             )
         }
     }
@@ -402,6 +469,14 @@ fun AppRow(
                             contentColor = MaterialTheme.colorScheme
                                 .onPrimaryContainer,
                         ) { Text("精选") }
+                    }
+                    if (app.quality >= 0) {
+                        Spacer(Modifier.width(6.dp))
+                        QualityBadge(app)
+                    }
+                    if (isStale(app)) {
+                        Spacer(Modifier.width(6.dp))
+                        StaleBadge(app)
                     }
                     if (favorite) {
                         Spacer(Modifier.width(4.dp))

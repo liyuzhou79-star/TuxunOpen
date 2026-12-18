@@ -20,6 +20,9 @@ import java.net.URL
 import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -192,6 +195,63 @@ object Downloader {
     private val cancelledIds =
         java.util.Collections.synchronizedSet(mutableSetOf<String>())
 
+    // Global pause gate: while true, every in-flight transfer blocks
+    // in its progress callback (connection held, .part kept) and new
+    // attempts wait before opening a connection. In-memory only —
+    // a process restart resumes normally, nothing stays stuck paused.
+    private val pausedAllState = MutableStateFlow(false)
+
+    /** Observe for pause/resume button state; see [pauseAll]. */
+    val pausedAll: StateFlow<Boolean> = pausedAllState.asStateFlow()
+
+    val isPausedAll: Boolean get() = pausedAllState.value
+
+    /** Pause every current and newly started download. */
+    fun pauseAll() {
+        pausedAllState.value = true
+    }
+
+    /** Release the gate; paused transfers continue where they stopped. */
+    fun resumeAll() {
+        pausedAllState.value = false
+    }
+
+    /** Flip the gate; returns the new paused state. */
+    fun togglePauseAll(): Boolean {
+        pausedAllState.value = !pausedAllState.value
+        return pausedAllState.value
+    }
+
+    /**
+     * Blocking gate for the (non-suspend) progress callback: waits
+     * while paused, calling [onPaused] once per pause episode so the
+     * UI can say so. Returns milliseconds spent paused, for honest
+     * speed math. Cancel while paused aborts like any other cancel.
+     */
+    private fun awaitResumeBlocking(
+        appId: String,
+        onPaused: () -> Unit,
+    ): Long {
+        if (!isPausedAll) return 0L
+        val since = System.currentTimeMillis()
+        onPaused()
+        while (isPausedAll) {
+            if (isCancelled(appId)) {
+                throw java.util.concurrent.CancellationException("cancelled")
+            }
+            try {
+                Thread.sleep(200L)
+            } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
+                throw java.util.concurrent.CancellationException("cancelled")
+            }
+        }
+        if (isCancelled(appId)) {
+            throw java.util.concurrent.CancellationException("cancelled")
+        }
+        return System.currentTimeMillis() - since
+    }
+
     private fun percentOf(done: Long, total: Long): Int =
         if (total > 0) (done * 100 / total).toInt().coerceIn(0, 100) else 0
 
@@ -244,6 +304,29 @@ object Downloader {
             // Only an explicit cancel deletes it.
             var attempt = 1
             while (true) {
+                // Paused before this attempt even starts (pause-all,
+                // then a new download): wait here instead of opening
+                // a connection just to block inside it.
+                if (isPausedAll) {
+                    val keptPaused = if (part.exists()) part.length() else 0L
+                    onState(
+                        DownloadState.Downloading(
+                            percentOf(keptPaused, app.apkSize), keptPaused,
+                            app.apkSize,
+                            bytesPerSecond = 0L,
+                            attempt = attempt,
+                            note = "已全部暂停，点继续恢复下载",
+                        ),
+                    )
+                    while (isPausedAll) {
+                        if (isCancelled(app.id)) {
+                            throw java.util.concurrent.CancellationException(
+                                "cancelled",
+                            )
+                        }
+                        delay(200L)
+                    }
+                }
                 val kept = if (part.exists()) part.length() else 0L
                 onState(
                     DownloadState.Downloading(
@@ -258,6 +341,7 @@ object Downloader {
                     ),
                 )
                 val startedAt = System.currentTimeMillis()
+                var pausedMillis = 0L
                 try {
                     downloadTo(app.downloadUrl, target, app.apkSize) {
                         done, total, sessionBytes ->
@@ -266,8 +350,22 @@ object Downloader {
                                 "cancelled",
                             )
                         }
-                        val elapsed = (System.currentTimeMillis() - startedAt)
-                            .coerceAtLeast(1L)
+                        // Global pause gate, checked on every chunk:
+                        // blocks this transfer thread until resumeAll
+                        // (or cancel). Paused time is excluded below
+                        // so the speed never craters after a resume.
+                        pausedMillis += awaitResumeBlocking(app.id) {
+                            onState(
+                                DownloadState.Downloading(
+                                    percentOf(done, total), done, total,
+                                    bytesPerSecond = 0L,
+                                    attempt = attempt,
+                                    note = "已全部暂停，点继续恢复下载",
+                                ),
+                            )
+                        }
+                        val elapsed = (System.currentTimeMillis() -
+                            startedAt - pausedMillis).coerceAtLeast(1L)
                         // Speed counts only bytes fetched in this try, so
                         // resumed bytes never fake a huge instant speed.
                         val speed = sessionBytes * 1000L / elapsed

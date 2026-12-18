@@ -50,6 +50,14 @@ the most recently updated packages and rotate the rest through the
 remaining recently-updated pool. All license/quality gates, per-run
 caps and the continuous-mode deadline are unchanged by the rotation.
 
+F-Droid anti-features (Tracking, NonFreeNet, Ads, ...) exclude an app
+from in-store listing whenever the index provides them — metadata or
+latest-version level, list or dict form: new discoveries land in
+candidates with the anti-features named, and an already-discovered
+F-Droid app that gains anti-features is dropped back to candidates
+the same way. GitHub repos carry no anti-feature feed, so absence of
+the field there proves nothing and is never recorded as "clean".
+
 Duplicate packageNames across sources are deduped to one listing —
 curated beats auto-discovered, developer-signed (GitHub in-store)
 beats F-Droid/external copies — whether the duplicate was already in
@@ -163,6 +171,57 @@ QUERIES = [
     "android topic:firewall",
     "android topic:sync",
     "android topic:todo",
+    # Language/framework expansion: stacks the Kotlin/Java sweeps
+    # miss (Flutter/React Native/Capacitor shells, MAUI, native C++,
+    # Go/Python ports, Godot games). Same gates appended in main().
+    "topic:flutter android",
+    "topic:react-native android",
+    'android app language:"C++"',
+    'android app language:"C#"',
+    "android app language:Go",
+    "android app language:Python",
+    "topic:capacitor android",
+    "topic:godot android",
+    "topic:compose-multiplatform",
+    "android topic:material-design-3",
+    # Everyday-category topic expansion, interleaved by theme like
+    # the block above so rotating windows stay mixed.
+    "android topic:notes",
+    "android topic:todo-app",
+    "android topic:weather-app",
+    "android topic:ebook-reader",
+    "android topic:rss",
+    "android topic:podcast-player",
+    "android topic:file-explorer",
+    "android topic:photo-gallery",
+    "android topic:calendar-app",
+    "android topic:offline-maps",
+    "android topic:vpn",
+    "android topic:ad-blocker",
+    "android topic:matrix",
+    "android topic:fediverse",
+    "android topic:translation",
+    "android topic:dictionary",
+    "android topic:fitness",
+    "android topic:finance",
+    "android topic:qr-code",
+    "android topic:barcode-scanner",
+    "android topic:pdf-reader",
+    "android topic:text-editor",
+    "android topic:markdown",
+    "android topic:terminal",
+    "android topic:ssh",
+    "android topic:home-automation",
+    "android topic:android-game",
+    "android topic:emulator",
+    "android topic:chess",
+    "android topic:puzzle-game",
+    "android topic:clock",
+    "android topic:timer",
+    "android topic:shopping-list",
+    "android topic:recipe",
+    "android topic:public-transport",
+    "android topic:navigation",
 ]
 QUERIES_PER_RUN = 6
 
@@ -852,6 +911,64 @@ def fdroid_check_order(rows, known_packages, seed, cap=MAX_CHECK_PER_RUN):
     return head + rotated
 
 
+# F-Droid anti-features that bar in-store listing. The store's stance
+# is strict: ANY anti-feature the index reports holds the app out of
+# the in-store catalog (candidate with the names recorded), exactly as
+# before — this set only names the well-known ones for the reason
+# text; unknown/future anti-features are held too, never waved in.
+FDROID_ANTI_FEATURES_KNOWN = {
+    "Ads", "Tracking", "NonFreeNet", "NonFreeAdd", "NonFreeDep",
+    "NonFreeAssets", "UpstreamNonFree", "KnownVuln", "NoSourceSince",
+    "TetheredNet", "DisabledAlgorithm", "NSFW",
+}
+
+
+def _anti_feature_names(raw):
+    """Names from one antiFeatures value in any index flavour: a list
+    of strings, a list of {"name"/"id": ...} dicts, or a dict keyed
+    by name (index-v2 localizes the description under each name)."""
+    names = []
+    if isinstance(raw, dict):
+        raw = list(raw.keys())
+    for item in raw or []:
+        if isinstance(item, dict):
+            item = item.get("name") or item.get("id")
+        if isinstance(item, str) and item.strip():
+            names.append(item.strip())
+    return names
+
+
+def fdroid_anti_features(info):
+    """Sorted anti-feature names for an index-v2 package entry: the
+    union of metadata-level and latest-version-level antiFeatures
+    (either may lag the other). Empty when the index reports none."""
+    info = info or {}
+    names = set(_anti_feature_names(
+        (info.get("metadata") or {}).get("antiFeatures")))
+    best, best_code = None, -1
+    for version in (info.get("versions") or {}).values():
+        code = ((version or {}).get("manifest") or {}).get(
+            "versionCode") or 0
+        if code >= best_code:
+            best, best_code = version, code
+    if best:
+        names.update(_anti_feature_names(best.get("antiFeatures")))
+    return sorted(names)
+
+
+def anti_feature_reason(names):
+    """Candidate reason naming the excluding anti-features, or None
+    when there are none. Known names are listed plainly; unknown
+    ones are marked as such so a future anti-feature is visible in
+    candidates.json instead of silently passing or failing."""
+    if not names:
+        return None
+    labelled = [n if n in FDROID_ANTI_FEATURES_KNOWN
+                else f"{n} (unknown)" for n in names]
+    return ("anti-features exclude in-store listing: "
+            + ",".join(labelled))
+
+
 def discover_fdroid(known_packages, now, existing=None, seed=None):
     """New/updated F-Droid apps passing the same license+quality gates.
 
@@ -880,16 +997,50 @@ def discover_fdroid(known_packages, now, existing=None, seed=None):
         if e.get("packageName")
         and (e.get("source") or {}).get("type") == "fdroid"}
     refiled = 0
+    dropped_anti = []
     for pkg, entry in existing_by_pkg.items():
+        info = packages.get(pkg)
+        if info is None:
+            continue  # vanished from index: unknown, not proven bad
+        # Anti-feature exclusion applies to already-listed apps too,
+        # not just discovery day (same precedent as the external
+        # freshness re-check): an app that gained Tracking/NonFreeNet
+        # etc. drops back to candidates with the reason named. Its
+        # package stays in known_packages, so it cannot re-join this
+        # same run through the new-discovery path below.
+        anti = fdroid_anti_features(info)
+        entry["antiFeatures"] = anti
+        if anti:
+            dropped_anti.append(entry)
+            held.append({
+                "repo": f"fdroid:{pkg}", "name": entry.get("name"),
+                "author": entry.get("author"),
+                "description": entry.get("description", ""),
+                "license": entry.get("license"),
+                "stars": entry.get("stars") or 0,
+                "packageName": pkg,
+                "antiFeatures": anti,
+                "checkedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "reasons": [
+                    f"listed app dropped: {anti_feature_reason(anti)}"],
+            })
+            continue
         if entry.get("category") not in (None, "", "自动发现"):
             continue
-        meta = (packages.get(pkg) or {}).get("metadata", {})
+        meta = info.get("metadata", {})
         category = fdroid_store_category(meta.get("categories"))
         if category != "自动发现":
             entry["category"] = category
             entry["fdroidCategories"] = fdroid_category_names(
                 meta.get("categories"))
             refiled += 1
+    if dropped_anti and existing is not None:
+        dropped_ids = {id(e) for e in dropped_anti}
+        existing[:] = [e for e in existing
+                       if id(e) not in dropped_ids]
+        for entry in dropped_anti:
+            print(f"DROPPED fdroid {entry.get('packageName')}: "
+                  f"{anti_feature_reason(entry['antiFeatures'])}")
     if refiled:
         print(f"discovery fdroid: re-filed {refiled} known apps "
               "out of 自动发现")
@@ -919,8 +1070,9 @@ def discover_fdroid(known_packages, now, existing=None, seed=None):
             reasons.append("no license detected")
         elif license_id not in ALLOWED_LICENSES:
             reasons.append(f"license not OSI-allowed: {license_id}")
-        if meta.get("antiFeatures"):
-            reasons.append(f"anti-features: {','.join(meta['antiFeatures'])}")
+        anti = fdroid_anti_features(info)
+        if anti:
+            reasons.append(anti_feature_reason(anti))
         if not clean_text(summary):
             reasons.append("no description")
         if BAD_WORDS.search(f"{name} {summary}"):
@@ -939,6 +1091,7 @@ def discover_fdroid(known_packages, now, existing=None, seed=None):
             "description": clean_text(summary, DESCRIPTION_LIMIT),
             "license": license_id,
             "stars": 0, "packageName": pkg,
+            "antiFeatures": anti,
             "checkedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         }
         if reasons:
@@ -996,6 +1149,7 @@ def discover_fdroid(known_packages, now, existing=None, seed=None):
                 "intro": clean_intro(None, summary),
                 "packageName": pkg,
                 "license": license_id, "iconUrl": icon,
+                "antiFeatures": anti,
                 "permissions": fdroid_entry_permissions(info),
                 "origin": "auto",
                 "source": {"type": "fdroid", "package": pkg},
