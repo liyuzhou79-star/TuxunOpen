@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
@@ -119,6 +120,24 @@ private fun MyRoot(state: StoreState, onPage: (MyPage) -> Unit) {
                 }
             }
             GroupCard {
+                val cleanContext = LocalContext.current
+                var cacheBytes by androidx.compose.runtime.remember {
+                    androidx.compose.runtime.mutableStateOf(
+                        com.tuxunopen.android.data.StorageCleaner
+                            .cacheBytes(cleanContext),
+                    )
+                }
+                MenuRow(
+                    Icons.Filled.CleaningServices,
+                    "清理下载缓存",
+                    "已下载安装包和图标缓存共 " +
+                        com.tuxunopen.android.data.formatSize(cacheBytes) +
+                        "，点一下清掉",
+                ) {
+                    com.tuxunopen.android.data.StorageCleaner.clean(cleanContext)
+                    cacheBytes = com.tuxunopen.android.data.StorageCleaner
+                        .cacheBytes(cleanContext)
+                }
                 MenuRow(Icons.Filled.BarChart, "商店统计", "收录了多少、都从哪来") {
                     onPage(MyPage.STATS)
                 }

@@ -24,6 +24,7 @@ sealed interface DownloadState {
     data class Downloading(val percent: Int, val doneBytes: Long, val totalBytes: Long) :
         DownloadState
 
+    data object Queued : DownloadState
     data object Verifying : DownloadState
     data class ReadyToInstall(val file: File) : DownloadState
     data class Failed(val reason: String) : DownloadState
@@ -90,6 +91,31 @@ object NetworkCheck {
         val caps = cm.getNetworkCapabilities(network) ?: return false
         return caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
             caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+    }
+}
+
+object StorageCleaner {
+    fun cacheBytes(context: Context): Long =
+        listOf(File(context.cacheDir, "downloads"), File(context.cacheDir, "icons"))
+            .sumOf { dir -> dir.walkTopDown().filter { it.isFile }.sumOf { it.length() } }
+
+    fun clean(context: Context): Long {
+        var freed = 0L
+        for (name in listOf("downloads", "icons")) {
+            val dir = File(context.cacheDir, name)
+            dir.walkTopDown().filter { it.isFile }.forEach {
+                freed += it.length(); it.delete()
+            }
+        }
+        return freed
+    }
+
+    /** Drop downloaded APKs older than a week so cache never piles up. */
+    fun cleanOldDownloads(context: Context) {
+        val cutoff = System.currentTimeMillis() - 7L * 24 * 3600 * 1000
+        File(context.cacheDir, "downloads").listFiles()
+            ?.filter { it.isFile && it.lastModified() < cutoff }
+            ?.forEach { it.delete() }
     }
 }
 
@@ -184,7 +210,7 @@ object Downloader {
                 connectTimeout = 20_000
                 readTimeout = 60_000
                 instanceFollowRedirects = false
-                setRequestProperty("User-Agent", "TuxunOpen/0.1.3 (Android)")
+                setRequestProperty("User-Agent", "TuxunOpen/0.1.4 (Android)")
             }
             try {
                 val code = conn.responseCode

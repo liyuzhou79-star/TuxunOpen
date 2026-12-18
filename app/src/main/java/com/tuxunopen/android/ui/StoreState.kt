@@ -56,6 +56,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     fun start() {
         scope.launch(Dispatchers.IO) {
+            com.tuxunopen.android.data.StorageCleaner.cleanOldDownloads(context)
             val local = CatalogRepository.loadLocal(context)
             withContext(Dispatchers.Main) { catalogState = local }
             if (settings.autoRefresh) refresh()
@@ -122,13 +123,25 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         installedTick++
     }
 
+    private val downloadSlots = kotlinx.coroutines.sync.Semaphore(2)
+
     fun download(app: CatalogApp) {
         val current = downloads[app.id]
-        if (current is DownloadState.Downloading || current is DownloadState.Verifying) return
+        if (current is DownloadState.Downloading ||
+            current is DownloadState.Verifying ||
+            current is DownloadState.Queued
+        ) return
         Haptics.click()
+        downloads[app.id] = DownloadState.Queued
         scope.launch(Dispatchers.IO) {
-            Downloader.downloadAndVerify(context, app) { state ->
-                scope.launch(Dispatchers.Main) { downloads[app.id] = state }
+            // At most 2 downloads at once; the rest queue honestly.
+            downloadSlots.acquire()
+            try {
+                Downloader.downloadAndVerify(context, app) { state ->
+                    scope.launch(Dispatchers.Main) { downloads[app.id] = state }
+                }
+            } finally {
+                downloadSlots.release()
             }
         }
     }
@@ -148,7 +161,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 AppLog.log(context, "打开安装权限设置失败：${e.message}")
             }
             downloads[app.id] = DownloadState.Failed(
-                "还没允许图寻开源商店安装应用。已打开系统设置，允许后回来点「待安装」。",
+                "还没允许 TuxunOpen 安装应用。已打开系统设置，允许后回来点「待安装」。",
             )
             return
         }

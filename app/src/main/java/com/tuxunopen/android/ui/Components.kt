@@ -66,32 +66,50 @@ import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URL
 
+/** Load an image with a small on-disk cache so lists stay fast offline. */
+suspend fun loadImageCached(
+    context: android.content.Context,
+    url: String,
+): ImageBitmap? = withContext(Dispatchers.IO) {
+    val dir = java.io.File(context.cacheDir, "icons").apply { mkdirs() }
+    val key = java.security.MessageDigest.getInstance("SHA-256")
+        .digest(url.toByteArray()).joinToString("") { "%02x".format(it) }
+    val file = java.io.File(dir, key)
+    if (file.exists() && file.length() > 0) {
+        BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap()
+            ?.let { return@withContext it }
+    }
+    try {
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 10_000
+            readTimeout = 20_000
+            setRequestProperty("User-Agent", "TuxunOpen/0.1.4 (Android)")
+        }
+        try {
+            if (conn.responseCode in 200..299) {
+                val bytes = conn.inputStream.readBytes()
+                file.writeBytes(bytes)
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                    ?.asImageBitmap()
+            } else {
+                null
+            }
+        } finally {
+            conn.disconnect()
+        }
+    } catch (_: Exception) {
+        null
+    }
+}
+
 /** App icon: real icon from the catalog when present, letter tile otherwise. */
 @Composable
 fun AppIcon(app: CatalogApp, size: Int = 52) {
     var bitmap by remember(app.id, app.iconUrl) { mutableStateOf<ImageBitmap?>(null) }
+    val iconContext = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(app.iconUrl) {
         val url = app.iconUrl ?: return@LaunchedEffect
-        bitmap = withContext(Dispatchers.IO) {
-            try {
-                val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 10_000
-                    readTimeout = 15_000
-                    setRequestProperty("User-Agent", "TuxunOpen/0.1.3 (Android)")
-                }
-                try {
-                    if (conn.responseCode in 200..299) {
-                        BitmapFactory.decodeStream(conn.inputStream)?.asImageBitmap()
-                    } else {
-                        null
-                    }
-                } finally {
-                    conn.disconnect()
-                }
-            } catch (_: Exception) {
-                null
-            }
-        }
+        bitmap = loadImageCached(iconContext, url)
     }
     val shape = MaterialTheme.shapes.large
     val bmp = bitmap
@@ -190,6 +208,7 @@ fun InstallButton(
     // 2026-12-19). Percent updates now recompose in place.
     val kind = when (download) {
         is DownloadState.Downloading -> "downloading"
+        DownloadState.Queued -> "queued"
         DownloadState.Verifying -> "verifying"
         is DownloadState.ReadyToInstall -> "ready"
         is DownloadState.Failed -> "failed"
@@ -215,6 +234,18 @@ fun InstallButton(
                             .height(6.dp)
                             .clip(MaterialTheme.shapes.extraSmall),
                     )
+                }
+            }
+            DownloadState.Queued -> {
+                Button(
+                    onClick = {},
+                    enabled = false,
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = modifier,
+                ) {
+                    LoadingIndicator(modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("排队中")
                 }
             }
             DownloadState.Verifying -> {
@@ -426,27 +457,9 @@ fun SectionTitle(text: String) {
 @Composable
 fun RemoteImage(url: String, modifier: Modifier = Modifier) {
     var bitmap by remember(url) { mutableStateOf<ImageBitmap?>(null) }
+    val imgContext = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(url) {
-        bitmap = withContext(Dispatchers.IO) {
-            try {
-                val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 10_000
-                    readTimeout = 20_000
-                    setRequestProperty("User-Agent", "TuxunOpen/0.1.3 (Android)")
-                }
-                try {
-                    if (conn.responseCode in 200..299) {
-                        BitmapFactory.decodeStream(conn.inputStream)?.asImageBitmap()
-                    } else {
-                        null
-                    }
-                } finally {
-                    conn.disconnect()
-                }
-            } catch (_: Exception) {
-                null
-            }
-        }
+        bitmap = loadImageCached(imgContext, url)
     }
     val bmp = bitmap
     if (bmp != null) {
