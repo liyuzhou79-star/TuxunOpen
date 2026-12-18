@@ -361,25 +361,30 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                     }
                     val recent = sortApps(apps, SortMode.UPDATED).take(5)
                     if (recent.isNotEmpty()) {
-                        item(key = "title-small") {
-                            SectionTitle("轻量小应用")
-                        }
-                        items(
-                            cs.catalog.apps
-                                .filter {
-                                    !it.isExternal &&
-                                        it.apkSize in 1 until 10_485_760L
-                                }
-                                .sortedByDescending { it.stars ?: 0 }
-                                .take(5),
-                            key = { "small-${it.id}" },
-                        ) { app ->
-                            AppRow(
-                                app = app,
-                                installed = state.installed[app.packageName],
-                                isFavorite = app.id in state.favorites,
-                                onClick = { onApp(app) },
-                            )
+                        val smallApps = apps.filter {
+                            !it.isExternal &&
+                                it.apkSize in 1 until 10_485_760L
+                        }.sortedByDescending { it.stars ?: 0 }.take(5)
+                        if (smallApps.isNotEmpty()) {
+                            item(key = "title-small") {
+                                SectionTitle("轻量小应用")
+                            }
+                            items(
+                                smallApps,
+                                key = { "small-" + it.id },
+                            ) { app ->
+                                AppRow(
+                                    app = app,
+                                    favorite = app.id in state.favorites,
+                                    installed = state.installed(app),
+                                    download = state.downloads[app.id]
+                                        ?: DownloadState.Idle,
+                                    onClick = { onApp(app) },
+                                    onDownload = { state.download(app) },
+                                    onInstall = { state.install(app) },
+                                    onOpen = { state.open(app) },
+                                )
+                            }
                         }
                         item(key = "title-recent") { SectionTitle("最近更新") }
                         items(recent, key = { "recent-" + it.id }) { app ->
