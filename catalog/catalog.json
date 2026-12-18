@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T19:33:14Z",
+  "generatedAt": "2026-12-18T20:22:27Z",
   "appCount": 34,
   "apps": [
     {
@@ -17,6 +17,14 @@
       "stars": 22769,
       "forks": 755,
       "downloadPolicy": "in-store",
+      "screenshots": [
+        "https://raw.githubusercontent.com/ImranR98/Obtainium/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
+        "https://raw.githubusercontent.com/ImranR98/Obtainium/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/ImranR98/Obtainium/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
+        "https://raw.githubusercontent.com/ImranR98/Obtainium/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png",
+        "https://raw.githubusercontent.com/ImranR98/Obtainium/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png",
+        "https://raw.githubusercontent.com/ImranR98/Obtainium/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
+      ],
       "source": {
         "type": "github",
         "repo": "ImranR98/Obtainium"
@@ -63,7 +71,8 @@
       "licenseName": "GNU General Public License v3.0",
       "downloadPolicy": "in-store",
       "stars": null,
-      "forks": null
+      "forks": null,
+      "screenshots": []
     },
     {
       "id": "app-manager",
@@ -77,9 +86,17 @@
       "origin": "curated",
       "intro": "查看和管理已装 App 的权限、组件与数据，玩机必备。",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 9993,
+      "stars": 9992,
       "forks": 548,
       "downloadPolicy": "in-store",
+      "screenshots": [
+        "https://raw.githubusercontent.com/MuntashirAkon/AppManager/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
+        "https://raw.githubusercontent.com/MuntashirAkon/AppManager/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/MuntashirAkon/AppManager/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
+        "https://raw.githubusercontent.com/MuntashirAkon/AppManager/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png",
+        "https://raw.githubusercontent.com/MuntashirAkon/AppManager/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png",
+        "https://raw.githubusercontent.com/MuntashirAkon/AppManager/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
+      ],
       "source": {
         "type": "github",
         "repo": "MuntashirAkon/AppManager"
@@ -108,9 +125,10 @@
       "origin": "curated",
       "intro": "让普通 App 直接调用系统 API，免 root 玩转高级功能。",
       "licenseName": "Apache License 2.0",
-      "stars": 37110,
+      "stars": 37113,
       "forks": 4060,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "RikkaApps/Shizuku"
@@ -157,7 +175,13 @@
       "licenseName": "GNU General Public License v3.0",
       "downloadPolicy": "in-store",
       "stars": null,
-      "forks": null
+      "forks": null,
+      "screenshots": [
+        "https://f-droid.org/repo/com.termux/en-US/phoneScreenshots/1.jpg",
+        "https://f-droid.org/repo/com.termux/en-US/phoneScreenshots/2.jpg",
+        "https://f-droid.org/repo/com.termux/en-US/phoneScreenshots/3.jpg",
+        "https://f-droid.org/repo/com.termux/en-US/phoneScreenshots/4.jpg"
+      ]
     },
     {
       "id": "localsend",
@@ -171,9 +195,17 @@
       "origin": "curated",
       "intro": "局域网内跨平台传文件，不用注册、不用云端。",
       "licenseName": "Apache License 2.0",
-      "stars": 104714,
+      "stars": 104715,
       "forks": 6107,
       "downloadPolicy": "in-store",
+      "screenshots": [
+        "https://raw.githubusercontent.com/localsend/localsend/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg",
+        "https://raw.githubusercontent.com/localsend/localsend/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg",
+        "https://raw.githubusercontent.com/localsend/localsend/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg",
+        "https://raw.githubusercontent.com/localsend/localsend/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.jpg",
+        "https://raw.githubusercontent.com/localsend/localsend/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.jpg",
+        "https://raw.githubusercontent.com/localsend/localsend/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.jpg"
+      ],
       "source": {
         "type": "github",
         "repo": "localsend/localsend"
@@ -220,7 +252,8 @@
       "licenseName": "GNU General Public License v3.0",
       "downloadPolicy": "in-store",
       "stars": null,
-      "forks": null
+      "forks": null,
+      "screenshots": []
     },
     {
       "id": "syncthing-fork",
@@ -237,6 +270,7 @@
       "stars": 3657,
       "forks": 159,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "researchxxl/syncthing-android"
@@ -268,6 +302,7 @@
       "stars": 8645,
       "forks": 345,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "uazo/cromite"
@@ -313,7 +348,8 @@
       "licenseName": "Mozilla Public License 2.0",
       "downloadPolicy": "in-store",
       "stars": null,
-      "forks": null
+      "forks": null,
+      "screenshots": []
     },
     {
       "id": "orbot",
@@ -330,6 +366,7 @@
       "stars": 3794,
       "forks": 502,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "guardianproject/orbot"
@@ -361,6 +398,14 @@
       "stars": 4091,
       "forks": 386,
       "downloadPolicy": "in-store",
+      "screenshots": [
+        "https://raw.githubusercontent.com/M66B/NetGuard/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg",
+        "https://raw.githubusercontent.com/M66B/NetGuard/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg",
+        "https://raw.githubusercontent.com/M66B/NetGuard/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg",
+        "https://raw.githubusercontent.com/M66B/NetGuard/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.jpg",
+        "https://raw.githubusercontent.com/M66B/NetGuard/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.jpg",
+        "https://raw.githubusercontent.com/M66B/NetGuard/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.jpg"
+      ],
       "source": {
         "type": "github",
         "repo": "M66B/NetGuard"
@@ -390,8 +435,9 @@
       "intro": "轻量开源的 YouTube 客户端，无广告、可后台播放。",
       "licenseName": "GNU General Public License v3.0",
       "stars": 41490,
-      "forks": 4124,
+      "forks": 4125,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "TeamNewPipe/NewPipe"
@@ -423,6 +469,11 @@
       "stars": 3783,
       "forks": 587,
       "downloadPolicy": "in-store",
+      "screenshots": [
+        "https://raw.githubusercontent.com/mpv-android/mpv-android/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg",
+        "https://raw.githubusercontent.com/mpv-android/mpv-android/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/mpv-android/mpv-android/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png"
+      ],
       "source": {
         "type": "github",
         "repo": "mpv-android/mpv-android"
@@ -469,7 +520,8 @@
       "licenseName": "GNU General Public License v3.0",
       "downloadPolicy": "in-store",
       "stars": null,
-      "forks": null
+      "forks": null,
+      "screenshots": []
     },
     {
       "id": "antennapod",
@@ -501,7 +553,8 @@
       "licenseName": "GNU General Public License v3.0",
       "downloadPolicy": "in-store",
       "stars": null,
-      "forks": null
+      "forks": null,
+      "screenshots": []
     },
     {
       "id": "koreader",
@@ -515,9 +568,10 @@
       "origin": "curated",
       "intro": "支持 PDF/EPUB 的电子书阅读器，排版可调性极强。",
       "licenseName": "GNU Affero General Public License v3.0",
-      "stars": 31883,
+      "stars": 31884,
       "forks": 2107,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "koreader/koreader"
@@ -549,6 +603,12 @@
       "stars": 26312,
       "forks": 1993,
       "downloadPolicy": "in-store",
+      "screenshots": [
+        "https://raw.githubusercontent.com/mihonapp/mihon/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
+        "https://raw.githubusercontent.com/mihonapp/mihon/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/mihonapp/mihon/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
+        "https://raw.githubusercontent.com/mihonapp/mihon/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png"
+      ],
       "source": {
         "type": "github",
         "repo": "mihonapp/mihon"
@@ -580,6 +640,7 @@
       "stars": 16368,
       "forks": 1802,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "organicmaps/organicmaps"
@@ -608,9 +669,10 @@
       "origin": "curated",
       "intro": "开源密码管理器，跨设备同步。",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 9808,
+      "stars": 9809,
       "forks": 1172,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "bitwarden/android"
@@ -642,6 +704,7 @@
       "stars": 7941,
       "forks": 469,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "Kunzisoft/KeePassDX"
@@ -673,6 +736,7 @@
       "stars": 13858,
       "forks": 650,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "beemdevelopment/Aegis"
@@ -704,6 +768,14 @@
       "stars": 6846,
       "forks": 791,
       "downloadPolicy": "in-store",
+      "screenshots": [
+        "https://raw.githubusercontent.com/HeliBorg/HeliBoard/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
+        "https://raw.githubusercontent.com/HeliBorg/HeliBoard/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/HeliBorg/HeliBoard/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
+        "https://raw.githubusercontent.com/HeliBorg/HeliBoard/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png",
+        "https://raw.githubusercontent.com/HeliBorg/HeliBoard/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png",
+        "https://raw.githubusercontent.com/HeliBorg/HeliBoard/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
+      ],
       "source": {
         "type": "github",
         "repo": "HeliBorg/HeliBoard"
@@ -732,9 +804,10 @@
       "origin": "curated",
       "intro": "基于 yt-dlp 的音视频下载器，站点支持广。（替代已停更的 Seal）",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 11668,
+      "stars": 11669,
       "forks": 576,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "deniscerri/ytdlnis"
@@ -781,7 +854,15 @@
       "licenseName": "GNU General Public License v3.0 or later",
       "downloadPolicy": "in-store",
       "stars": null,
-      "forks": null
+      "forks": null,
+      "screenshots": [
+        "https://f-droid.org/repo/io.anuke.mindustry/en-US/phoneScreenshots/1.png",
+        "https://f-droid.org/repo/io.anuke.mindustry/en-US/phoneScreenshots/2.png",
+        "https://f-droid.org/repo/io.anuke.mindustry/en-US/phoneScreenshots/3.png",
+        "https://f-droid.org/repo/io.anuke.mindustry/en-US/phoneScreenshots/4.png",
+        "https://f-droid.org/repo/io.anuke.mindustry/en-US/phoneScreenshots/5.png",
+        "https://f-droid.org/repo/io.anuke.mindustry/en-US/phoneScreenshots/6.png"
+      ]
     },
     {
       "id": "shattered-pixel-dungeon",
@@ -798,6 +879,7 @@
       "stars": 6980,
       "forks": 1825,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "00-Evan/shattered-pixel-dungeon"
@@ -829,6 +911,7 @@
       "stars": 2733,
       "forks": 592,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "lichess-org/mobile"
@@ -857,9 +940,10 @@
       "origin": "auto",
       "intro": "Morphe app patcher for Android",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 11733,
+      "stars": 11734,
       "forks": 341,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "MorpheApp/morphe-manager"
@@ -891,6 +975,7 @@
       "stars": 10817,
       "forks": 983,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "niedev/RTranslator"
@@ -922,6 +1007,14 @@
       "stars": 9812,
       "forks": 824,
       "downloadPolicy": "in-store",
+      "screenshots": [
+        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
+        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
+        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png",
+        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png",
+        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
+      ],
       "source": {
         "type": "github",
         "repo": "zhanghai/MaterialFiles"
@@ -950,9 +1043,10 @@
       "origin": "auto",
       "intro": "🌸 The Cutest Music Player With Support Local File and Youtube Music for Android!",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 9559,
+      "stars": 9561,
       "forks": 404,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "rukamori/ArchiveTune"
@@ -984,6 +1078,7 @@
       "stars": 8682,
       "forks": 282,
       "downloadPolicy": "in-store",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "CeuiLiSA/Pixiv-Shaft"
@@ -1015,6 +1110,9 @@
       "stars": 30664,
       "forks": 820,
       "downloadPolicy": "external",
+      "screenshots": [
+        "https://raw.githubusercontent.com/xiaojieonly/Ehviewer_CN_SXJ/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png"
+      ],
       "source": {
         "type": "github",
         "repo": "xiaojieonly/Ehviewer_CN_SXJ"
@@ -1046,6 +1144,7 @@
       "stars": 6596,
       "forks": 589,
       "downloadPolicy": "external",
+      "screenshots": [],
       "source": {
         "type": "github",
         "repo": "gsantner/markor"
