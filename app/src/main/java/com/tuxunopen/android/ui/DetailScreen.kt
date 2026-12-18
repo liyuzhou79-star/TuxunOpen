@@ -238,7 +238,7 @@ fun DetailScreen(
             val ageDays = try {
                 val d = java.text.SimpleDateFormat(
                     "yyyy-MM-dd", java.util.Locale.US,
-                ).parse(app.publishedAt.substringBefore('T'))
+                ).parse((app.publishedAt ?: "").substringBefore('T'))
                 if (d == null) 0L else
                     (System.currentTimeMillis() - d.time) / 86_400_000L
             } catch (_: Exception) {
