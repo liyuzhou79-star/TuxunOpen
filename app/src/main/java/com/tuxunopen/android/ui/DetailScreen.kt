@@ -415,6 +415,16 @@ fun DetailScreen(
                             if (app.sourceRepo != null) InfoRow("官方仓库", app.sourceRepo)
                             if (app.sourceUrl != null) InfoRow("发布页面", app.sourceUrl)
                             InfoRow("包名", app.packageName)
+                            val clipboard = androidx.compose.ui.platform
+                                .LocalClipboardManager.current
+                            androidx.compose.material3.TextButton(
+                                onClick = {
+                                    clipboard.setText(
+                                        androidx.compose.ui.text
+                                            .AnnotatedString(app.packageName),
+                                    )
+                                },
+                            ) { Text("复制包名") }
                             InfoRow("下载文件", app.apkName)
                             InfoRow(
                                 "校验值",

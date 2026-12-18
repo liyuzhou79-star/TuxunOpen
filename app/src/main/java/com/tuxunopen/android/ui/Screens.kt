@@ -514,6 +514,26 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 )
             }
         }
+        if (query.isEmpty()) {
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("热门", style = MaterialTheme.typography.labelLarge)
+                for (kw in listOf(
+                    "浏览器", "播放器", "下载", "密码", "聊天", "文件", "键盘",
+                )) {
+                    FilterChip(
+                        selected = false,
+                        onClick = { query = kw },
+                        label = { Text(kw) },
+                    )
+                }
+            }
+        }
         SortRow(sort) { sort = it }
         var onlyInStore by remember { mutableStateOf(false) }
         var sourceFilter by remember { mutableStateOf<String?>(null) }
@@ -546,6 +566,12 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 (!onlyInStore || !app.isExternal) &&
                 (sourceFilter == null || app.sourceLabel == sourceFilter)
         }, sort)
+        Text(
+            "找到 ${results.size} 个",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+        )
         if (results.isEmpty()) {
             EmptyState(
                 icon = Icons.Filled.SearchOff,
