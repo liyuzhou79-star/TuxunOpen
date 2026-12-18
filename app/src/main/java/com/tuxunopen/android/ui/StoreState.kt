@@ -56,6 +56,25 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             com.tuxunopen.android.data.RecentlyViewedStore.add(context, app.id)
     }
 
+    var refreshNote by mutableStateOf<String?>(null)
+        private set
+
+    fun clearRecentlyViewed() {
+        com.tuxunopen.android.data.RecentlyViewedStore.clear(context)
+        recentlyViewed = emptyList()
+    }
+
+    fun setIgnored(ids: Set<String>) {
+        ignoredUpdates = ids
+        com.tuxunopen.android.data.IgnoredUpdatesStore.save(context, ids)
+    }
+
+    fun cancelDownload(app: CatalogApp) {
+        Downloader.cancel(app.id)
+        downloads[app.id] = DownloadState.Idle
+        Haptics.tick()
+    }
+
     fun toggleIgnored(app: CatalogApp) {
         ignoredUpdates =
             com.tuxunopen.android.data.IgnoredUpdatesStore.toggle(context, app.id)
@@ -98,8 +117,18 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         refreshing = true
         scope.launch(Dispatchers.IO) {
             try {
+                val oldIds = catalogState?.catalog?.apps
+                    ?.map { it.id }?.toSet() ?: emptySet()
                 val fresh = CatalogRepository.fetchRemote(context)
-                withContext(Dispatchers.Main) { catalogState = fresh }
+                val added = fresh.catalog.apps.count { it.id !in oldIds }
+                withContext(Dispatchers.Main) {
+                    catalogState = fresh
+                    refreshNote = when {
+                        oldIds.isEmpty() -> null
+                        added > 0 -> "目录刚更新：新增 $added 个 App"
+                        else -> "目录已是最新"
+                    }
+                }
             } catch (e: Exception) {
                 AppLog.log(context, "目录刷新失败：${e.message}")
                 withContext(Dispatchers.Main) {

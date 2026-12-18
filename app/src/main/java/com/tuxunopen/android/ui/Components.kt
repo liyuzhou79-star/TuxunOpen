@@ -85,7 +85,7 @@ suspend fun loadImageCached(
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 10_000
             readTimeout = 20_000
-            setRequestProperty("User-Agent", "TuxunOpen/0.4.2 (Android)")
+            setRequestProperty("User-Agent", "TuxunOpen/0.5.0 (Android)")
         }
         try {
             if (conn.responseCode in 200..299) {
@@ -161,6 +161,12 @@ fun SourceBadge(app: CatalogApp) {
                 label = { Text("自动发现") },
             )
         }
+        if (app.isExternal) {
+            AssistChip(
+                onClick = {},
+                label = { Text("官方外链") },
+            )
+        }
     }
 }
 
@@ -176,6 +182,7 @@ fun InstallButton(
     onDownload: () -> Unit,
     onInstall: () -> Unit,
     onOpen: () -> Unit,
+    onCancel: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     if (app.isExternal) {
@@ -221,14 +228,13 @@ fun InstallButton(
             is DownloadState.Downloading -> {
                 Column(modifier = modifier) {
                     Button(
-                        onClick = {},
-                        enabled = false,
+                        onClick = onCancel,
                         shapes = ButtonDefaults.shapes(),
                     ) {
                         LoadingIndicator(modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            "下载中 ${state.percent}%" +
+                            "下载中 ${state.percent}% · 点按取消" +
                                 if (state.bytesPerSecond > 0) {
                                     " · " + formatSize(state.bytesPerSecond) + "/s"
                                 } else {
@@ -247,14 +253,13 @@ fun InstallButton(
             }
             DownloadState.Queued -> {
                 Button(
-                    onClick = {},
-                    enabled = false,
+                    onClick = onCancel,
                     shapes = ButtonDefaults.shapes(),
                     modifier = modifier,
                 ) {
                     LoadingIndicator(modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("排队中")
+                    Text("排队中 · 点按取消")
                 }
             }
             DownloadState.Verifying -> {
@@ -337,6 +342,7 @@ fun AppRow(
     onDownload: () -> Unit,
     onInstall: () -> Unit,
     onOpen: () -> Unit,
+    onCancel: () -> Unit = {},
 ) {
     Card(
         onClick = onClick,
@@ -413,6 +419,7 @@ fun AppRow(
                 onDownload = onDownload,
                 onInstall = onInstall,
                 onOpen = onOpen,
+                onCancel = onCancel,
             )
         }
     }

@@ -139,6 +139,7 @@ fun DetailScreen(
                             onDownload = { state.download(app) },
                             onInstall = { state.install(app) },
                             onOpen = { state.open(app) },
+                            onCancel = { state.cancelDownload(app) },
                             modifier = Modifier.weight(1f),
                         )
                         Spacer(Modifier.width(4.dp))
@@ -347,6 +348,7 @@ fun DetailScreen(
                                 onDownload = { state.download(rel) },
                                 onInstall = { state.install(rel) },
                                 onOpen = { state.open(rel) },
+                                onCancel = { state.cancelDownload(rel) },
                             )
                         }
                     }
@@ -370,6 +372,7 @@ fun DetailScreen(
                                 onDownload = { state.download(rel) },
                                 onInstall = { state.install(rel) },
                                 onOpen = { state.open(rel) },
+                                onCancel = { state.cancelDownload(rel) },
                             )
                         }
                     }
@@ -489,6 +492,56 @@ fun DetailScreen(
                             "对不上就拦下不装，并告诉你原因，防止装到冒牌或被篡改的包。",
                     )
                     Spacer(Modifier.height(6.dp))
+                    val linkContext =
+                        androidx.compose.ui.platform.LocalContext.current
+                    val linkClipboard = androidx.compose.ui.platform
+                        .LocalClipboardManager.current
+                    Row(
+                        modifier = Modifier.horizontalScroll(
+                            rememberScrollState(),
+                        ),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        val repoUrl = app.sourceRepo
+                            ?.let { "https://github.com/$it" }
+                        if (repoUrl != null) {
+                            AssistChip(
+                                onClick = {
+                                    linkContext.startActivity(
+                                        android.content.Intent(
+                                            android.content.Intent.ACTION_VIEW,
+                                            android.net.Uri.parse(repoUrl),
+                                        ),
+                                    )
+                                },
+                                label = { Text("官方仓库") },
+                            )
+                        }
+                        if (app.sourceUrl != null) {
+                            AssistChip(
+                                onClick = {
+                                    linkContext.startActivity(
+                                        android.content.Intent(
+                                            android.content.Intent.ACTION_VIEW,
+                                            android.net.Uri.parse(app.sourceUrl),
+                                        ),
+                                    )
+                                },
+                                label = { Text("发布页面") },
+                            )
+                        }
+                        if (!app.isExternal && app.downloadUrl.isNotBlank()) {
+                            AssistChip(
+                                onClick = {
+                                    linkClipboard.setText(
+                                        androidx.compose.ui.text
+                                            .AnnotatedString(app.downloadUrl),
+                                    )
+                                },
+                                label = { Text("复制官方下载链接") },
+                            )
+                        }
+                    }
                     TextButton(onClick = { techExpanded = !techExpanded }) {
                         Text(if (techExpanded) "收起技术细节" else "看技术细节")
                         Icon(

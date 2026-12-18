@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
@@ -35,6 +36,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.InputChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
@@ -92,6 +94,16 @@ fun SortRow(mode: SortMode, onMode: (SortMode) -> Unit) {
 
 val CATEGORIES = listOf("工具系统", "浏览器隐私", "影音阅读", "生活安全", "游戏", "自动发现", "官方外链")
 
+val CATEGORY_INTROS = mapOf(
+    "工具系统" to "文件、安装、系统增强这类干活用的工具。",
+    "浏览器隐私" to "浏览器、密码、网络隐私，守住你的数据。",
+    "影音阅读" to "看视频、听音乐、读书看漫画。",
+    "生活安全" to "日常用得上的安全与生活小帮手。",
+    "游戏" to "开源游戏，免费玩、没内购套路。",
+    "自动发现" to "爬虫按严格门槛自动收录的开源 App，来源和许可证都核对过。",
+    "官方外链" to "许可证不允许商店内下载的项目，点开去作者官方页面获取。",
+)
+
 @Composable
 fun CatalogFreshness(state: StoreState) {
     val cs = state.catalogState ?: return
@@ -118,6 +130,14 @@ fun CatalogFreshness(state: StoreState) {
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
+                if (state.refreshNote != null && cs.refreshError == null) {
+                    Text(
+                        text = state.refreshNote ?: "",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
                 Text(
                     text = cs.refreshError
                         ?: ("精选 " +
@@ -315,7 +335,19 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                         .mapNotNull { id -> apps.firstOrNull { it.id == id } }
                         .take(5)
                     if (recentViewed.isNotEmpty()) {
-                        item(key = "title-viewed") { SectionTitle("最近看过") }
+                        item(key = "title-viewed") {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Box(modifier = Modifier.weight(1f)) {
+                                    SectionTitle("最近看过")
+                                }
+                                androidx.compose.material3.TextButton(
+                                    onClick = { state.clearRecentlyViewed() },
+                                ) { Text("清空") }
+                            }
+                        }
                         items(recentViewed, key = { "viewed-" + it.id }) { app ->
                             AppRow(
                                 app = app,
@@ -327,6 +359,49 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                                 onDownload = { state.download(app) },
                                 onInstall = { state.install(app) },
                                 onOpen = { state.open(app) },
+                                onCancel = { state.cancelDownload(app) },
+                            )
+                        }
+                    }
+                    val curatedTop = apps.filter {
+                        it.origin == "curated" && !it.isExternal
+                    }.sortedByDescending { it.stars ?: 0 }.take(5)
+                    if (curatedTop.isNotEmpty()) {
+                        item(key = "title-curated") {
+                            SectionTitle("精选推荐")
+                        }
+                        items(curatedTop, key = { "cur-" + it.id }) { app ->
+                            AppRow(
+                                app = app,
+                                favorite = app.id in state.favorites,
+                                installed = state.installed(app),
+                                download = state.downloads[app.id]
+                                    ?: DownloadState.Idle,
+                                onClick = { onApp(app) },
+                                onDownload = { state.download(app) },
+                                onInstall = { state.install(app) },
+                                onOpen = { state.open(app) },
+                                onCancel = { state.cancelDownload(app) },
+                            )
+                        }
+                    }
+                    val externalApps = apps.filter { it.isExternal }.take(5)
+                    if (externalApps.isNotEmpty()) {
+                        item(key = "title-external") {
+                            SectionTitle("官方外链专区")
+                        }
+                        items(externalApps, key = { "ext-" + it.id }) { app ->
+                            AppRow(
+                                app = app,
+                                favorite = app.id in state.favorites,
+                                installed = state.installed(app),
+                                download = state.downloads[app.id]
+                                    ?: DownloadState.Idle,
+                                onClick = { onApp(app) },
+                                onDownload = { state.download(app) },
+                                onInstall = { state.install(app) },
+                                onOpen = { state.open(app) },
+                                onCancel = { state.cancelDownload(app) },
                             )
                         }
                     }
@@ -356,6 +431,7 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                                 onDownload = { state.download(app) },
                                 onInstall = { state.install(app) },
                                 onOpen = { state.open(app) },
+                                onCancel = { state.cancelDownload(app) },
                             )
                         }
                     }
@@ -383,6 +459,7 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                                     onDownload = { state.download(app) },
                                     onInstall = { state.install(app) },
                                     onOpen = { state.open(app) },
+                                    onCancel = { state.cancelDownload(app) },
                                 )
                             }
                         }
@@ -398,6 +475,7 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                                 onDownload = { state.download(app) },
                                 onInstall = { state.install(app) },
                                 onOpen = { state.open(app) },
+                                onCancel = { state.cancelDownload(app) },
                             )
                         }
                     }
@@ -417,6 +495,7 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                                 onDownload = { state.download(app) },
                                 onInstall = { state.install(app) },
                                 onOpen = { state.open(app) },
+                                onCancel = { state.cancelDownload(app) },
                             )
                         }
                     }
@@ -434,6 +513,7 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                                 onDownload = { state.download(app) },
                                 onInstall = { state.install(app) },
                                 onOpen = { state.open(app) },
+                                onCancel = { state.cancelDownload(app) },
                             )
                         }
                     }
@@ -487,6 +567,12 @@ fun CategoryScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             }
         }
         SortRow(sort) { sort = it }
+        Text(
+            text = CATEGORY_INTROS[selected] ?: "",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+        )
         AnimatedContent(targetState = selected, label = "category") { category ->
             val group = sortApps(state.apps.filter { it.category == category }, sort)
             if (group.isEmpty()) {
@@ -513,6 +599,7 @@ fun CategoryScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                             onDownload = { state.download(app) },
                             onInstall = { state.install(app) },
                             onOpen = { state.open(app) },
+                            onCancel = { state.cancelDownload(app) },
                         )
                     }
                 }
@@ -542,6 +629,15 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             placeholder = { Text("按名称、作者或包名搜") },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+            trailingIcon = if (query.isNotEmpty()) {
+                {
+                    IconButton(onClick = { query = "" }) {
+                        Icon(Icons.Filled.Close, contentDescription = "清空搜索")
+                    }
+                }
+            } else {
+                null
+            },
             singleLine = true,
             shape = MaterialTheme.shapes.extraLarge,
         )
@@ -555,10 +651,25 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             ) {
                 Text("最近搜过", style = MaterialTheme.typography.labelLarge)
                 for (h in history) {
-                    FilterChip(
+                    InputChip(
                         selected = false,
                         onClick = { query = h },
                         label = { Text(h) },
+                        trailingIcon = {
+                            IconButton(
+                                onClick = {
+                                    history = com.tuxunopen.android.data
+                                        .SearchHistoryStore.remove(context, h)
+                                },
+                                modifier = Modifier.size(18.dp),
+                            ) {
+                                Icon(
+                                    Icons.Filled.Close,
+                                    contentDescription = "删掉这条记录",
+                                    modifier = Modifier.size(14.dp),
+                                )
+                            }
+                        },
                     )
                 }
                 FilterChip(
@@ -595,6 +706,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         var onlyInStore by remember { mutableStateOf(false) }
         var smallOnly by remember { mutableStateOf(false) }
         var sourceFilter by remember { mutableStateOf<String?>(null) }
+        var categoryFilter by remember { mutableStateOf<String?>(null) }
         Row(
             modifier = Modifier.fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
@@ -611,6 +723,15 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 onClick = { smallOnly = !smallOnly },
                 label = { Text("小体积 <10MB") },
             )
+            for (cat in CATEGORIES) {
+                FilterChip(
+                    selected = categoryFilter == cat,
+                    onClick = {
+                        categoryFilter = if (categoryFilter == cat) null else cat
+                    },
+                    label = { Text(cat) },
+                )
+            }
             for (src in listOf("GitHub", "F-Droid", "Tor 官方")) {
                 FilterChip(
                     selected = sourceFilter == src,
@@ -628,7 +749,8 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 app.intro.contains(q)) &&
                 (!onlyInStore || !app.isExternal) &&
                 (!smallOnly || (app.apkSize in 1 until 10_485_760L)) &&
-                (sourceFilter == null || app.sourceLabel == sourceFilter)
+                (sourceFilter == null || app.sourceLabel == sourceFilter) &&
+                (categoryFilter == null || app.category == categoryFilter)
         }, sort)
         Text(
             "找到 ${results.size} 个",
@@ -662,6 +784,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         onDownload = { state.download(app) },
                         onInstall = { state.install(app) },
                         onOpen = { state.open(app) },
+                        onCancel = { state.cancelDownload(app) },
                     )
                 }
             }
@@ -747,6 +870,14 @@ fun UpdatesScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                 Text("全部更新")
                             }
                         }
+                        androidx.compose.material3.TextButton(
+                            onClick = {
+                                state.setIgnored(
+                                    state.ignoredUpdates +
+                                        updates.map { it.id }.toSet(),
+                                )
+                            },
+                        ) { Text("这些都先不更新") }
                     }
                     items(updates, key = { it.id }) { app ->
                         val info = state.installed(app)
@@ -760,6 +891,7 @@ fun UpdatesScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                 onDownload = { state.download(app) },
                                 onInstall = { state.install(app) },
                                 onOpen = { state.open(app) },
+                                onCancel = { state.cancelDownload(app) },
                             )
                             if (info != null) {
                                 Text(
@@ -776,7 +908,12 @@ fun UpdatesScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     }
                     if (ignored.isNotEmpty()) {
                         item(key = "ignored-title") {
-                            SectionTitle("已忽略的更新")
+                            Column {
+                                SectionTitle("已忽略的更新")
+                                androidx.compose.material3.TextButton(
+                                    onClick = { state.setIgnored(emptySet()) },
+                                ) { Text("全部恢复提醒") }
+                            }
                         }
                         items(ignored, key = { "ig-" + it.id }) { app ->
                             Column {
@@ -790,6 +927,7 @@ fun UpdatesScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                     onDownload = { state.download(app) },
                                     onInstall = { state.install(app) },
                                     onOpen = { state.open(app) },
+                                    onCancel = { state.cancelDownload(app) },
                                 )
                                 androidx.compose.material3.TextButton(
                                     onClick = { state.toggleIgnored(app) },

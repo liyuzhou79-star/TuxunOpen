@@ -276,6 +276,16 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                 recordsTick++
             }) { Text("清空记录") }
         }
+        if (records.isNotEmpty()) {
+            Text(
+                "一共下载过 ${records.size} 次，成功 " +
+                    "${records.count { it.ok }} 次，没下成 " +
+                    "${records.count { !it.ok }} 次",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+            )
+        }
         if (records.isEmpty()) {
             EmptyState(
                 icon = Icons.Filled.Download,
@@ -374,6 +384,7 @@ private fun InstalledScreen(
                         onDownload = { state.download(app) },
                         onInstall = { state.install(app) },
                         onOpen = { state.open(app) },
+                        onCancel = { state.cancelDownload(app) },
                     )
                 }
             }
@@ -482,6 +493,31 @@ private fun SettingsScreen(state: StoreState, onBack: () -> Unit) {
                         }
                     }
                 }
+                val settingsContext =
+                    androidx.compose.ui.platform.LocalContext.current
+                var cacheNote by remember { mutableStateOf("") }
+                MenuRow(
+                    Icons.Filled.Refresh,
+                    "清理图标缓存",
+                    if (cacheNote.isEmpty()) {
+                        "删掉缓存的 App 图标和截图，下次打开重新加载"
+                    } else {
+                        cacheNote
+                    },
+                ) {
+                    val freed = com.tuxunopen.android.data.StorageCleaner
+                        .cleanIcons(settingsContext)
+                    cacheNote = "已清理 " +
+                        com.tuxunopen.android.data.formatSize(freed)
+                }
+                MenuRow(
+                    Icons.Filled.Info,
+                    "目录信息",
+                    "共 ${state.apps.size} 个 App，目录生成于 " +
+                        com.tuxunopen.android.data.formatDate(
+                            state.catalogState?.catalog?.generatedAt,
+                        ),
+                ) { state.refresh() }
                 MenuRow(
                     Icons.Filled.Refresh,
                     "恢复默认设置",
@@ -660,7 +696,13 @@ private fun FavoritesScreen(
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
 ) {
-    val favorites = state.apps.filter { it.id in state.favorites }
+    var favSort by remember { mutableStateOf(0) }
+    val favoritesRaw = state.apps.filter { it.id in state.favorites }
+    val favorites = when (favSort) {
+        1 -> favoritesRaw.sortedByDescending { it.stars ?: 0 }
+        2 -> favoritesRaw.sortedBy { it.name.lowercase() }
+        else -> favoritesRaw
+    }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("我的收藏", onBack)
         val notInstalled = favorites.filter {
@@ -681,6 +723,23 @@ private fun FavoritesScreen(
                     onClick = { notInstalled.forEach { state.download(it) } },
                     shapes = ButtonDefaults.shapes(),
                 ) { Text("全部下载") }
+            }
+        }
+        if (favorites.isNotEmpty()) {
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                for ((mode, label) in listOf(
+                    0 to "收藏顺序", 1 to "星标最高", 2 to "名字排序",
+                )) {
+                    FilterChip(
+                        selected = favSort == mode,
+                        onClick = { favSort = mode },
+                        label = { Text(label) },
+                    )
+                }
             }
         }
         if (favorites.isEmpty()) {
@@ -705,6 +764,7 @@ private fun FavoritesScreen(
                         onDownload = { state.download(app) },
                         onInstall = { state.install(app) },
                         onOpen = { state.open(app) },
+                        onCancel = { state.cancelDownload(app) },
                     )
                 }
             }
@@ -773,6 +833,61 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 .formatSize(
                                     sized.sumOf { it.apkSize } / sized.size,
                                 ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+            SectionTitle("收录构成")
+            GroupCard {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    StatRow(
+                        "人工精选",
+                        apps.count { it.origin == "curated" },
+                        apps.size,
+                    )
+                    StatRow(
+                        "自动发现",
+                        apps.count { it.origin == "auto" && !it.isExternal },
+                        apps.size,
+                    )
+                    StatRow(
+                        "官方外链",
+                        apps.count { it.isExternal },
+                        apps.size,
+                    )
+                    val biggest = apps.filter { it.apkSize > 0 }
+                        .maxByOrNull { it.apkSize }
+                    val smallest = apps.filter { it.apkSize > 0 }
+                        .minByOrNull { it.apkSize }
+                    val newest = apps.maxByOrNull { it.publishedAt ?: "" }
+                    if (biggest != null) {
+                        Text(
+                            "最大的 App：" + biggest.name + "（" +
+                                com.tuxunopen.android.data
+                                    .formatSize(biggest.apkSize) + "）",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                    }
+                    if (smallest != null) {
+                        Text(
+                            "最小的 App：" + smallest.name + "（" +
+                                com.tuxunopen.android.data
+                                    .formatSize(smallest.apkSize) + "）",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                    }
+                    if (newest != null) {
+                        Text(
+                            "最近更新的 App：" + newest.name + "（" +
+                                com.tuxunopen.android.data
+                                    .formatAge(newest.publishedAt) + "）",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,

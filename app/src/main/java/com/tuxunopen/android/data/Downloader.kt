@@ -119,6 +119,13 @@ object StorageCleaner {
         return freed
     }
 
+    fun cleanIcons(context: Context): Long {
+        var freed = 0L
+        File(context.cacheDir, "icons").walkTopDown()
+            .filter { it.isFile }.forEach { freed += it.length(); it.delete() }
+        return freed
+    }
+
     /** Drop downloaded APKs older than a week so cache never piles up. */
     fun cleanOldDownloads(context: Context) {
         val cutoff = System.currentTimeMillis() - 7L * 24 * 3600 * 1000
@@ -129,6 +136,11 @@ object StorageCleaner {
 }
 
 object Downloader {
+    private val cancelledIds =
+        java.util.Collections.synchronizedSet(mutableSetOf<String>())
+
+    fun cancel(appId: String) { cancelledIds.add(appId) }
+    fun isCancelled(appId: String): Boolean = appId in cancelledIds
 
     private fun downloadDir(context: Context): File =
         File(context.cacheDir, "downloads").apply { mkdirs() }
@@ -162,7 +174,11 @@ object Downloader {
         try {
             onState(DownloadState.Downloading(0, 0, app.apkSize))
             val startedAt = System.currentTimeMillis()
+            cancelledIds.remove(app.id)
             downloadTo(app.downloadUrl, target) { done, total ->
+                if (isCancelled(app.id)) {
+                    throw java.util.concurrent.CancellationException("cancelled")
+                }
                 val percent = if (total > 0) (done * 100 / total).toInt() else 0
                 val elapsed = (System.currentTimeMillis() - startedAt)
                     .coerceAtLeast(1L)
@@ -189,6 +205,19 @@ object Downloader {
             val ready = DownloadState.ReadyToInstall(target)
             onState(ready)
             return ready
+        } catch (e: java.util.concurrent.CancellationException) {
+            File(target.parentFile, target.name + ".part").delete()
+            target.delete()
+            AppLog.log(context, "已取消下载：${app.name}")
+            DownloadRecords.add(
+                context,
+                DownloadRecord(
+                    app.id, app.name, app.version,
+                    System.currentTimeMillis(), false, "你取消了下载",
+                ),
+            )
+            onState(DownloadState.Idle)
+            return DownloadState.Idle
         } catch (e: Exception) {
             AppLog.log(context, "下载失败 ${app.name}：${e.message}")
             return fail(
@@ -225,7 +254,7 @@ object Downloader {
                 connectTimeout = 20_000
                 readTimeout = 60_000
                 instanceFollowRedirects = false
-                setRequestProperty("User-Agent", "TuxunOpen/0.4.2 (Android)")
+                setRequestProperty("User-Agent", "TuxunOpen/0.5.0 (Android)")
             }
             try {
                 val code = conn.responseCode

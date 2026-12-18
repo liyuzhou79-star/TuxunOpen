@@ -174,7 +174,7 @@ object CatalogRepository {
         val conn = (URL(CATALOG_URL).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15_000
             readTimeout = 30_000
-            setRequestProperty("User-Agent", "TuxunOpen/0.4.2 (Android)")
+            setRequestProperty("User-Agent", "TuxunOpen/0.5.0 (Android)")
             setRequestProperty("Accept", "application/json")
             if (!etag.isNullOrBlank() && cacheFile(context).exists()) {
                 setRequestProperty("If-None-Match", etag)
@@ -451,6 +451,12 @@ object SearchHistoryStore {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .remove("queries").apply()
     }
+    fun remove(context: Context, query: String): List<String> {
+        val next = load(context).filter { it != query }
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString("queries", next.joinToString("\n")).apply()
+        return next
+    }
 }
 
 object RecentlyViewedStore {
@@ -465,6 +471,10 @@ object RecentlyViewedStore {
             .edit().putString("ids", next.joinToString(",")).apply()
         return next
     }
+    fun clear(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().remove("ids").apply()
+    }
 }
 
 object IgnoredUpdatesStore {
@@ -473,6 +483,10 @@ object IgnoredUpdatesStore {
         (context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString("ids", "") ?: "").split(",").filter { it.isNotBlank() }.toSet()
 
+    fun save(context: Context, ids: Set<String>) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putString("ids", ids.joinToString(",")).apply()
+    }
     fun toggle(context: Context, id: String): Set<String> {
         val cur = list(context).toMutableSet()
         if (!cur.add(id)) cur.remove(id)
