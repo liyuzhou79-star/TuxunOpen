@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T19:30:57Z",
+  "generatedAt": "2026-12-18T19:33:14Z",
   "appCount": 34,
   "apps": [
     {
@@ -14,6 +14,8 @@
       "origin": "curated",
       "intro": "直接从 GitHub 等来源追踪并更新 App，不用等商店上架。",
       "licenseName": "GNU General Public License v3.0",
+      "stars": 22769,
+      "forks": 755,
       "downloadPolicy": "in-store",
       "source": {
         "type": "github",
@@ -59,7 +61,9 @@
       "origin": "curated",
       "intro": "开源的 Play 商店客户端，可匿名下载免费 App。",
       "licenseName": "GNU General Public License v3.0",
-      "downloadPolicy": "in-store"
+      "downloadPolicy": "in-store",
+      "stars": null,
+      "forks": null
     },
     {
       "id": "app-manager",
@@ -73,6 +77,8 @@
       "origin": "curated",
       "intro": "查看和管理已装 App 的权限、组件与数据，玩机必备。",
       "licenseName": "GNU General Public License v3.0",
+      "stars": 9993,
+      "forks": 548,
       "downloadPolicy": "in-store",
       "source": {
         "type": "github",
@@ -102,6 +108,8 @@
       "origin": "curated",
       "intro": "让普通 App 直接调用系统 API，免 root 玩转高级功能。",
       "licenseName": "Apache License 2.0",
+      "stars": 37110,
+      "forks": 4060,
       "downloadPolicy": "in-store",
       "source": {
         "type": "github",
@@ -147,7 +155,9 @@
       "origin": "curated",
       "intro": "手机上的 Linux 终端，包管理器齐全，能跑真正的命令行。",
       "licenseName": "GNU General Public License v3.0",
-      "downloadPolicy": "in-store"
+      "downloadPolicy": "in-store",
+      "stars": null,
+      "forks": null
     },
     {
       "id": "localsend",
@@ -161,6 +171,8 @@
       "origin": "curated",
       "intro": "局域网内跨平台传文件，不用注册、不用云端。",
       "licenseName": "Apache License 2.0",
+      "stars": 104714,
+      "forks": 6107,
       "downloadPolicy": "in-store",
       "source": {
         "type": "github",
@@ -206,7 +218,9 @@
       "origin": "curated",
       "intro": "手机与电脑互联：共享剪贴板、传文件、同步通知。",
       "licenseName": "GNU General Public License v3.0",
-      "downloadPolicy": "in-store"
+      "downloadPolicy": "in-store",
+      "stars": null,
+      "forks": null
     },
     {
       "id": "syncthing-fork",
@@ -220,6 +234,8 @@
       "origin": "curated",
       "intro": "设备间自动同步文件夹，数据不经第三方服务器。（官方安卓版已停更，此为社区续作）",
       "licenseName": "Mozilla Public License 2.0",
+      "stars": 3657,
+      "forks": 159,
       "downloadPolicy": "in-store",
       "source": {
         "type": "github",
@@ -249,6 +265,8 @@
       "origin": "curated",
       "intro": "注重隐私的 Chromium 浏览器，内置广告拦截。",
       "licenseName": "GNU General Public License v3.0",
+      "stars": 8645,
+      "forks": 345,
       "downloadPolicy": "in-store",
       "source": {
         "type": "github",
@@ -293,7 +311,9 @@
       "origin": "curated",
       "intro": "通过 Tor 网络匿名上网的官方浏览器。",
       "licenseName": "Mozilla Public License 2.0",
-      "downloadPolicy": "in-store"
+      "downloadPolicy": "in-store",
+      "stars": null,
+      "forks": null
     },
     {
       "id": "orbot",
@@ -307,6 +327,8 @@
       "origin": "curated",
       "intro": "把手机流量接入 Tor 网络的代理工具。",
       "licenseName": "BSD 3-Clause License",
+      "stars": 3794,
+      "forks": 502,
       "downloadPolicy": "in-store",
       "source": {
         "type": "github",
@@ -336,6 +358,8 @@
       "origin": "curated",
       "intro": "免 root 防火墙，逐个 App 控制能不能联网。",
       "licenseName": "GNU General Public License v3.0",
+      "stars": 4091,
+      "forks": 386,
       "downloadPolicy": "in-store",
       "source": {
         "type": "github",
@@ -365,6 +389,8 @@
       "origin": "curated",
       "intro": "轻量开源的 YouTube 客户端，无广告、可后台播放。",
       "licenseName": "GNU General Public License v3.0",
+      "stars": 41490,
+      "forks": 4124,
       "downloadPolicy": "in-store",
       "source": {
         "type": "github",
@@ -394,6 +420,8 @@
       "origin": "curated",
       "intro": "mpv 播放器的安卓版，格式通吃、硬解流畅。",
       "licenseName": "MIT License",
+      "stars": 3783,
+      "forks": 587,
       "downloadPolicy": "in-store",
       "source": {
         "type": "github",
@@ -439,7 +467,9 @@
       "origin": "curated",
       "intro": "什么格式都能播的老牌播放器。",
       "licenseName": "GNU General Public License v3.0",
-      "downloadPolicy": "in-store"
+      "downloadPolicy": "in-store",
+      "stars": null,
+      "forks": null
     },
     {
       "id": "antennapod",
@@ -469,7 +499,9 @@
       "origin": "curated",
       "intro": "开源播客客户端，订阅、下载、倍速都齐全。",
       "licenseName": "GNU General Public License v3.0",
-      "downloadPolicy": "in-store"
+      "downloadPolicy": "in-store",
+      "stars": null,
+      "forks": null
     },
     {
       "id": "koreader",
@@ -483,6 +515,8 @@
       "origin": "curated",
       "intro": "支持 PDF/EPUB 的电子书阅读器，排版可调性极强。",
       "licenseName": "GNU Affero General Public License v3.0",
+      "stars": 31883,
+      "forks": 2107,
       "downloadPolicy": "in-store",
       "source": {
         "type": "github",
@@ -512,6 +546,8 @@
       "origin": "curated",
       "intro": "开源漫画阅读器，图源扩展生态丰富。",
       "licenseName": "Apache License 2.0",
+      "stars": 26312,
+      "forks": 1993,
       "downloadPolicy": "in-store",
       "source": {
         "type": "github",
@@ -541,6 +577,8 @@
       "origin": "curated",
       "intro": "离线地图与导航，不追踪、不用账号。",
       "licenseName": "Apache License 2.0",
+      "stars": 16368,
+      "forks": 1802,
       "downloadPolicy": "in-store",
       "source": {
         "type": "github",
@@ -570,6 +608,8 @@
       "origin": "curated",
       "intro": "开源密码管理器，跨设备同步。",
       "licenseName": "GNU General Public License v3.0",
+      "stars": 9808,
+      "forks": 1172,
       "downloadPolicy": "in-store",
       "source": {
         "type": "github",
@@ -599,6 +639,8 @@
       "origin": "curated",
       "intro": "本地密码保险库，兼容 KeePass 数据库格式。",
       "licenseName": "GNU General Public License v3.0 or later",
+      "stars": 7941,
+      "forks": 469,
       "downloadPolicy": "in-store",
       "source": {
         "type": "github",
@@ -628,6 +670,8 @@
       "origin": "curated",
       "intro": "两步验证器，加密备份、指纹解锁。",
       "licenseName": "GNU General Public License v3.0",
+      "stars": 13858,
+      "forks": 650,
       "downloadPolicy": "in-store",
       "source": {
         "type": "github",
@@ -657,6 +701,8 @@
       "origin": "curated",
       "intro": "注重隐私的开源键盘，不联网、不收集输入。",
       "licenseName": "GNU General Public License v3.0",
+      "stars": 6846,
+      "forks": 791,
       "downloadPolicy": "in-store",
       "source": {
         "type": "github",
@@ -686,6 +732,8 @@
       "origin": "curated",
       "intro": "基于 yt-dlp 的音视频下载器，站点支持广。（替代已停更的 Seal）",
       "licenseName": "GNU General Public License v3.0",
+      "stars": 11668,
+      "forks": 576,
       "downloadPolicy": "in-store",
       "source": {
         "type": "github",
@@ -731,7 +779,9 @@
       "origin": "curated",
       "intro": "塔防加工厂建造的策略游戏，内容量惊人。",
       "licenseName": "GNU General Public License v3.0 or later",
-      "downloadPolicy": "in-store"
+      "downloadPolicy": "in-store",
+      "stars": null,
+      "forks": null
     },
     {
       "id": "shattered-pixel-dungeon",
@@ -745,6 +795,8 @@
       "origin": "curated",
       "intro": "经典地牢 Roguelike，每局都是新地图。",
       "licenseName": "GNU General Public License v3.0",
+      "stars": 6980,
+      "forks": 1825,
       "downloadPolicy": "in-store",
       "source": {
         "type": "github",
@@ -774,6 +826,8 @@
       "origin": "curated",
       "intro": "免费开源的国际象棋平台客户端。",
       "licenseName": "GNU General Public License v3.0 or later",
+      "stars": 2733,
+      "forks": 592,
       "downloadPolicy": "in-store",
       "source": {
         "type": "github",
@@ -803,6 +857,8 @@
       "origin": "auto",
       "intro": "Morphe app patcher for Android",
       "licenseName": "GNU General Public License v3.0",
+      "stars": 11733,
+      "forks": 341,
       "downloadPolicy": "in-store",
       "source": {
         "type": "github",
@@ -832,6 +888,8 @@
       "origin": "auto",
       "intro": "Open source real-time translation app for Android that runs locally",
       "licenseName": "Apache License 2.0",
+      "stars": 10817,
+      "forks": 983,
       "downloadPolicy": "in-store",
       "source": {
         "type": "github",
@@ -861,6 +919,8 @@
       "origin": "auto",
       "intro": "Material Design file manager for Android",
       "licenseName": "GNU General Public License v3.0",
+      "stars": 9812,
+      "forks": 824,
       "downloadPolicy": "in-store",
       "source": {
         "type": "github",
@@ -890,6 +950,8 @@
       "origin": "auto",
       "intro": "🌸 The Cutest Music Player With Support Local File and Youtube Music for Android!",
       "licenseName": "GNU General Public License v3.0",
+      "stars": 9559,
+      "forks": 404,
       "downloadPolicy": "in-store",
       "source": {
         "type": "github",
@@ -919,6 +981,8 @@
       "origin": "auto",
       "intro": "Pixiv第三方Android客户端",
       "licenseName": "GNU General Public License v2.0",
+      "stars": 8682,
+      "forks": 282,
       "downloadPolicy": "in-store",
       "source": {
         "type": "github",
@@ -947,7 +1011,9 @@
       "iconUrl": null,
       "origin": "auto",
       "intro": "ehviewer，用爱发电，快乐前行",
-      "licenseName": "NOASSERTION",
+      "licenseName": "许可证未标注",
+      "stars": 30664,
+      "forks": 820,
       "downloadPolicy": "external",
       "source": {
         "type": "github",
@@ -976,7 +1042,9 @@
       "iconUrl": null,
       "origin": "auto",
       "intro": "Text editor - Notes, ToDo & Filemanager (for Android) - Markdown, todo.txt, plai",
-      "licenseName": "NOASSERTION",
+      "licenseName": "许可证未标注",
+      "stars": 6596,
+      "forks": 589,
       "downloadPolicy": "external",
       "source": {
         "type": "github",
