@@ -1,6 +1,23 @@
 {
-  "generatedAt": "2026-12-18T22:25:02Z",
+  "generatedAt": "2026-12-18T22:33:40Z",
   "appCount": 51,
+  "countsByOrigin": {
+    "auto": 24,
+    "curated": 27
+  },
+  "countsByPolicy": {
+    "external": 4,
+    "in-store": 47
+  },
+  "countsByCategory": {
+    "官方外链": 4,
+    "工具系统": 8,
+    "影音阅读": 6,
+    "浏览器隐私": 4,
+    "游戏": 3,
+    "生活安全": 6,
+    "自动发现": 20
+  },
   "apps": [
     {
       "id": "obtainium",
@@ -14,8 +31,21 @@
       "origin": "curated",
       "intro": "直接从 GitHub 等来源追踪并更新 App，不用等商店上架。",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 22770,
+      "stars": 22771,
       "forks": 755,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.WAKE_LOCK",
+        "android.permission.REQUEST_DELETE_PACKAGES",
+        "android.permission.ENFORCE_UPDATE_OWNERSHIP",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.QUERY_ALL_PACKAGES",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [
         "https://raw.githubusercontent.com/ImranR98/Obtainium/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
@@ -164,6 +194,29 @@
             "digest": null
           }
         }
+      ],
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "android.permission.MANAGE_EXTERNAL_STORAGE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.QUERY_ALL_PACKAGES",
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.REQUEST_DELETE_PACKAGES",
+        "android.permission.ENFORCE_UPDATE_OWNERSHIP",
+        "android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.USE_CREDENTIALS",
+        "android.permission.WAKE_LOCK",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
+        "com.aurora.store.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "moe.shizuku.manager.permission.API_V23"
       ]
     },
     {
@@ -180,6 +233,58 @@
       "licenseName": "GNU General Public License v3.0",
       "stars": 9994,
       "forks": 548,
+      "permissions": [
+        "android.permission.ACCESS_HIDDEN_PROFILES",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.ADJUST_RUNTIME_PERMISSIONS_POLICY",
+        "android.permission.BACKUP",
+        "android.permission.CHANGE_COMPONENT_ENABLED_STATE",
+        "android.permission.CHANGE_OVERLAY_PACKAGES",
+        "android.permission.CLEAR_APP_CACHE",
+        "android.permission.CLEAR_APP_USER_DATA",
+        "android.permission.DELETE_CACHE_FILES",
+        "android.permission.DELETE_PACKAGES",
+        "android.permission.DEVICE_POWER",
+        "android.permission.DUMP",
+        "android.permission.ENFORCE_UPDATE_OWNERSHIP",
+        "android.permission.FORCE_STOP_PACKAGES",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.GET_PACKAGE_SIZE",
+        "android.permission.GET_APP_OPS_STATS",
+        "android.permission.GET_RUNTIME_PERMISSIONS",
+        "android.permission.GET_TASKS",
+        "android.permission.GRANT_RUNTIME_PERMISSIONS",
+        "com.android.permission.INSTALL_EXISTING_PACKAGES",
+        "android.permission.INSTALL_TEST_ONLY_PACKAGE",
+        "android.permission.INSTALL_PACKAGES",
+        "android.permission.INTERACT_ACROSS_USERS",
+        "android.permission.INTERACT_ACROSS_USERS_FULL",
+        "android.permission.INTERNAL_DELETE_CACHE_FILES",
+        "android.permission.INTERNET",
+        "android.permission.KILL_UID",
+        "android.permission.MANAGE_APP_OPS_MODES",
+        "android.permission.MANAGE_APPOPS",
+        "android.permission.MANAGE_EXTERNAL_STORAGE",
+        "android.permission.MANAGE_NETWORK_POLICY",
+        "android.permission.MANAGE_NOTIFICATION_LISTENERS",
+        "android.permission.MANAGE_USERS",
+        "android.permission.MANAGE_SENSORS",
+        "android.permission.NETWORK_SETTINGS",
+        "android.permission.PACKAGE_USAGE_STATS",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.QUERY_ALL_PACKAGES",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.READ_LOGS",
+        "android.permission.READ_PHONE_STATE",
+        "android.permission.SET_WALLPAPER",
+        "android.permission.REAL_GET_TASKS",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.REQUEST_DELETE_PACKAGES",
+        "android.permission.REQUEST_INSTALL_PACKAGES"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [
         "https://raw.githubusercontent.com/MuntashirAkon/AppManager/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
@@ -276,6 +381,7 @@
       "licenseName": "Apache License 2.0",
       "stars": 37115,
       "forks": 4060,
+      "permissions": [],
       "downloadPolicy": "in-store",
       "screenshots": [],
       "source": {
@@ -422,6 +528,25 @@
             "digest": null
           }
         }
+      ],
+      "permissions": [
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.INTERNET",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.MANAGE_EXTERNAL_STORAGE",
+        "android.permission.WAKE_LOCK",
+        "android.permission.VIBRATE",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_LOGS",
+        "android.permission.DUMP",
+        "android.permission.WRITE_SECURE_SETTINGS",
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.PACKAGE_USAGE_STATS",
+        "com.android.alarm.permission.SET_ALARM"
       ]
     },
     {
@@ -438,6 +563,7 @@
       "licenseName": "Apache License 2.0",
       "stars": 104721,
       "forks": 6110,
+      "permissions": [],
       "downloadPolicy": "in-store",
       "screenshots": [
         "https://raw.githubusercontent.com/localsend/localsend/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg",
@@ -586,6 +712,47 @@
             "digest": null
           }
         }
+      ],
+      "permissions": [
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_LOCAL_NETWORK",
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.BLUETOOTH_SCAN",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.CHANGE_NETWORK_STATE",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.CHANGE_WIFI_STATE",
+        "android.permission.CHANGE_WIFI_MULTICAST_STATE",
+        "android.permission.READ_PHONE_STATE",
+        "android.permission.READ_CONTACTS",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.VIBRATE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.DOWNLOAD_WITHOUT_NOTIFICATION",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.READ_CALL_LOG",
+        "android.permission.SEND_SMS",
+        "android.permission.READ_SMS",
+        "android.permission.RECEIVE_SMS",
+        "android.permission.RECEIVE_MMS",
+        "android.permission.WAKE_LOCK",
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.USE_FULL_SCREEN_INTENT",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.QUERY_ALL_PACKAGES",
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.READ_LOGS",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE",
+        "android.permission.MANAGE_EXTERNAL_STORAGE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.CAMERA",
+        "org.kde.kdeconnect_tp.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
       ]
     },
     {
@@ -602,6 +769,26 @@
       "licenseName": "Mozilla Public License 2.0",
       "stars": 3658,
       "forks": 160,
+      "permissions": [
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.READ_SYNC_SETTINGS",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.CAMERA",
+        "android.permission.MANAGE_EXTERNAL_STORAGE",
+        "android.permission.CHANGE_WIFI_MULTICAST_STATE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.INTERACT_ACROSS_USERS",
+        "android.permission.ACCESS_LOCAL_NETWORK"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [
         "https://f-droid.org/repo/com.github.catfriend1.syncthingfork/en-US/phoneScreenshots/1.png",
@@ -698,6 +885,7 @@
       "licenseName": "GNU General Public License v3.0",
       "stars": 8644,
       "forks": 345,
+      "permissions": [],
       "downloadPolicy": "in-store",
       "screenshots": [],
       "source": {
@@ -816,7 +1004,8 @@
             "digest": null
           }
         }
-      ]
+      ],
+      "permissions": []
     },
     {
       "id": "orbot",
@@ -832,6 +1021,20 @@
       "licenseName": "BSD 3-Clause License",
       "stars": 3795,
       "forks": 502,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_LOCAL_NETWORK",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [
         "https://raw.githubusercontent.com/guardianproject/orbot-android/master/fastlane/metadata/android/en-US/images/phoneScreenshots/A-orbot_connected.png",
@@ -928,6 +1131,21 @@
       "licenseName": "GNU General Public License v3.0",
       "stars": 4091,
       "forks": 386,
+      "permissions": [
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.READ_PHONE_STATE",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.WAKE_LOCK",
+        "com.android.vending.BILLING",
+        "android.permission.INTERNET",
+        "android.permission.VIBRATE",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.QUERY_ALL_PACKAGES",
+        "eu.faircode.netguard.permission.ADMIN"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [
         "https://raw.githubusercontent.com/M66B/NetGuard/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg",
@@ -978,8 +1196,19 @@
       "origin": "curated",
       "intro": "轻量开源的 YouTube 客户端，无广告、可后台播放。",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 41491,
+      "stars": 41492,
       "forks": 4125,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.WAKE_LOCK",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [
         "https://raw.githubusercontent.com/TeamNewPipe/NewPipe/dev/fastlane/metadata/android/en-US/images/phoneScreenshots/00.png",
@@ -1076,6 +1305,11 @@
       "licenseName": "MIT License",
       "stars": 3783,
       "forks": 586,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [
         "https://raw.githubusercontent.com/mpv-android/mpv-android/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg",
@@ -1221,6 +1455,39 @@
             "digest": null
           }
         }
+      ],
+      "permissions": [
+        "org.videolan.vlc.permission.READ_EXTENSION_DATA",
+        "org.videolan.vlc.permission.BIND_DATA_CONSUMER",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "org.videolan.vlc.permission.REMOTE_ACCESS_CONTROL",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.READ_LOGS",
+        "android.permission.MANAGE_EXTERNAL_STORAGE",
+        "android.permission.VIBRATE",
+        "android.permission.WRITE_SETTINGS",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.INTERNET",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.CHANGE_NETWORK_STATE",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.WAKE_LOCK",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.BLUETOOTH",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "com.android.providers.tv.permission.READ_EPG_DATA",
+        "com.android.providers.tv.permission.WRITE_EPG_DATA",
+        "android.permission.POST_NOTIFICATIONS",
+        "org.videolan.vlc.MEDIA",
+        "org.videolan.vlc.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
       ]
     },
     {
@@ -1289,6 +1556,19 @@
             "digest": null
           }
         }
+      ],
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.WAKE_LOCK",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.BLUETOOTH",
+        "android.permission.VIBRATE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "de.danoeh.antennapod.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
       ]
     },
     {
@@ -1305,6 +1585,7 @@
       "licenseName": "GNU Affero General Public License v3.0",
       "stars": 31887,
       "forks": 2107,
+      "permissions": [],
       "downloadPolicy": "in-store",
       "screenshots": [],
       "source": {
@@ -1393,7 +1674,23 @@
       "intro": "开源漫画阅读器，图源扩展生态丰富。",
       "licenseName": "Apache License 2.0",
       "stars": 26315,
-      "forks": 1993,
+      "forks": 1994,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.WAKE_LOCK",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.REQUEST_DELETE_PACKAGES",
+        "android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION",
+        "android.permission.QUERY_ALL_PACKAGES",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.READ_APP_SPECIFIC_LOCALES",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [
         "https://raw.githubusercontent.com/mihonapp/mihon/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
@@ -1488,6 +1785,19 @@
       "licenseName": "Apache License 2.0",
       "stars": 16368,
       "forks": 1802,
+      "permissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_LOCATION_EXTRA_COMMANDS",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.WAKE_LOCK",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_LOCATION",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [],
       "source": {
@@ -1577,6 +1887,17 @@
       "licenseName": "GNU General Public License v3.0",
       "stars": 9811,
       "forks": 1172,
+      "permissions": [
+        "android.permission.ACCESS_LOCAL_NETWORK",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.NFC",
+        "android.permission.CAMERA",
+        "horizons.permission.HEADSET_CAMERA",
+        "android.permission.INTERNET",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.READ_USER_DICTIONARY"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [],
       "source": {
@@ -1666,6 +1987,15 @@
       "licenseName": "GNU General Public License v3.0 or later",
       "stars": 7941,
       "forks": 469,
+      "permissions": [
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.VIBRATE"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [
         "https://raw.githubusercontent.com/Kunzisoft/KeePassDX/master/fastlane/metadata/android/en-US/images/phoneScreenshots/screen1.png",
@@ -1762,6 +2092,13 @@
       "licenseName": "GNU General Public License v3.0",
       "stars": 13859,
       "forks": 650,
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.VIBRATE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [],
       "source": {
@@ -1851,6 +2188,13 @@
       "licenseName": "GNU General Public License v3.0",
       "stars": 6847,
       "forks": 792,
+      "permissions": [
+        "android.permission.READ_USER_DICTIONARY",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.VIBRATE",
+        "android.permission.WRITE_USER_DICTIONARY",
+        "android.permission.READ_CONTACTS"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [
         "https://raw.githubusercontent.com/HeliBorg/HeliBoard/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
@@ -1947,6 +2291,24 @@
       "licenseName": "GNU General Public License v3.0",
       "stars": 11669,
       "forks": 576,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.MANAGE_EXTERNAL_STORAGE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.POST_PROMOTED_NOTIFICATIONS",
+        "android.permission.ACTION_OPEN_DOCUMENT",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [
         "https://raw.githubusercontent.com/deniscerri/ytdlnis/main/fastlane/metadata/android/en-US/images/phoneScreenshots/01.png",
@@ -2102,6 +2464,11 @@
             "digest": null
           }
         }
+      ],
+      "permissions": [
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.INTERNET"
       ]
     },
     {
@@ -2118,6 +2485,7 @@
       "licenseName": "GNU General Public License v3.0",
       "stars": 6981,
       "forks": 1825,
+      "permissions": [],
       "downloadPolicy": "in-store",
       "screenshots": [
         "https://f-droid.org/repo/com.shatteredpixel.shatteredpixeldungeon/en-US/phoneScreenshots/1.png",
@@ -2214,6 +2582,9 @@
       "licenseName": "GNU General Public License v3.0 or later",
       "stars": 2733,
       "forks": 592,
+      "permissions": [
+        "android.permission.INTERNET"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [
         "https://f-droid.org/repo/org.lichess.mobileV2/en-US/phoneScreenshots/1.jpg",
@@ -2308,8 +2679,30 @@
       "origin": "auto",
       "intro": "Morphe app patcher for Android",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 11738,
+      "stars": 11740,
       "forks": 341,
+      "permissions": [
+        "android.permission.QUERY_ALL_PACKAGES",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_LOCAL_NETWORK",
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.REQUEST_DELETE_PACKAGES",
+        "android.permission.ENFORCE_UPDATE_OWNERSHIP",
+        "android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION",
+        "af.shizuku.plus.permission.API_V23",
+        "com.hamondev.shevery.permission.PRIVILEGED_API",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.POST_PROMOTED_NOTIFICATIONS",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "android.permission.WAKE_LOCK",
+        "android.permission.VIBRATE",
+        "android.permission.MANAGE_EXTERNAL_STORAGE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [],
       "source": {
@@ -2399,6 +2792,31 @@
       "licenseName": "Apache License 2.0",
       "stars": 10817,
       "forks": 983,
+      "permissions": [
+        "android.permission.MANAGE_EXTERNAL_STORAGE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.INTERNET",
+        "android.permission.SEND_DOWNLOAD_COMPLETED_INTENTS",
+        "android.permission.BROADCAST_STICKY",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MICROPHONE",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.CHANGE_WIFI_STATE",
+        "android.permission.CHANGE_WIFI_MULTICAST_STATE",
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.BLUETOOTH_SCAN",
+        "android.permission.BLUETOOTH_ADVERTISE",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.WAKE_LOCK"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [],
       "source": {
@@ -2488,6 +2906,20 @@
       "licenseName": "GNU General Public License v3.0",
       "stars": 9812,
       "forks": 824,
+      "permissions": [
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.INTERNET",
+        "android.permission.MANAGE_EXTERNAL_STORAGE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.QUERY_ALL_PACKAGES",
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.WAKE_LOCK",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "com.android.launcher.permission.INSTALL_SHORTCUT"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [
         "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
@@ -2584,6 +3016,24 @@
       "licenseName": "GNU General Public License v3.0",
       "stars": 9566,
       "forks": 404,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.WAKE_LOCK",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MICROPHONE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.VIBRATE"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [
         "https://raw.githubusercontent.com/rukamori/ArchiveTune/main/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot_1.jpg",
@@ -2680,6 +3130,22 @@
       "licenseName": "GNU General Public License v2.0",
       "stars": 8682,
       "forks": 282,
+      "permissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.CAMERA",
+        "android.permission.READ_PHONE_STATE",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.VIBRATE",
+        "android.permission.SET_WALLPAPER"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [],
       "source": {
@@ -2769,6 +3235,23 @@
       "licenseName": "许可证未标注",
       "stars": 30665,
       "forks": 820,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.WAKE_LOCK",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.MANAGE_EXTERNAL_STORAGE",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.CAMERA",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.ACCESS_DOWNLOAD_MANAGER",
+        "android.permission.REQUEST_INSTALL_PACKAGES"
+      ],
       "downloadPolicy": "external",
       "screenshots": [
         "https://raw.githubusercontent.com/xiaojieonly/Ehviewer_CN_SXJ/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png"
@@ -2835,6 +3318,14 @@
       "licenseName": "许可证未标注",
       "stars": 6597,
       "forks": 589,
+      "permissions": [
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.INTERNET",
+        "com.android.launcher.permission.INSTALL_SHORTCUT",
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.MANAGE_EXTERNAL_STORAGE"
+      ],
       "downloadPolicy": "external",
       "screenshots": [],
       "source": {
@@ -2897,8 +3388,34 @@
       "origin": "auto",
       "intro": "More Expressive InstallerX !",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 8082,
+      "stars": 8083,
       "forks": 303,
+      "permissions": [
+        "android.permission.POST_PROMOTED_NOTIFICATIONS",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.VIBRATE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.MANAGE_EXTERNAL_STORAGE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.QUERY_ALL_PACKAGES",
+        "android.permission.INSTALL_PACKAGES",
+        "android.permission.DELETE_PACKAGES",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION",
+        "android.permission.REQUEST_DELETE_PACKAGES",
+        "android.permission.MANAGE_USERS",
+        "android.permission.READ_INSTALL_SESSIONS",
+        "android.permission.READ_INSTALLED_SESSION_PATHS",
+        "android.permission.UPDATE_APP_OPS_STATS",
+        "android.permission.MANAGE_APP_OPS_MODES",
+        "com.rosan.dhizuku.permission.API"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [],
       "source": {
@@ -2988,6 +3505,21 @@
       "licenseName": "GNU General Public License v3.0",
       "stars": 7932,
       "forks": 247,
+      "permissions": [
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.INTERNET",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.REQUEST_DELETE_PACKAGES",
+        "android.permission.RUN_USER_INITIATED_JOBS",
+        "android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION",
+        "android.permission.ENFORCE_UPDATE_OWNERSHIP",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "android.permission.QUERY_ALL_PACKAGES"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [
         "https://f-droid.org/repo/com.looker.droidify/en-US/phoneScreenshots/1.png",
@@ -3082,6 +3614,17 @@
       "licenseName": "GNU General Public License v3.0",
       "stars": 7847,
       "forks": 2004,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.VIBRATE",
+        "android.permission.WAKE_LOCK",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.CAPTURE_KEYBOARD",
+        "com.android.providers.tv.permission.READ_EPG_DATA",
+        "com.android.providers.tv.permission.WRITE_EPG_DATA",
+        "android.permission.CHANGE_WIFI_MULTICAST_STATE"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [
         "https://raw.githubusercontent.com/moonlight-stream/moonlight-android/master/fastlane/metadata/android/en-US/images/phoneScreenshots/1-pc.png",
@@ -3174,6 +3717,20 @@
       "licenseName": "GNU General Public License v3.0",
       "stars": 7803,
       "forks": 315,
+      "permissions": [
+        "com.android.launcher.permission.INSTALL_SHORTCUT",
+        "android.permission.QUERY_ALL_PACKAGES",
+        "android.permission.REQUEST_DELETE_PACKAGES",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.PACKAGE_USAGE_STATS",
+        "android.permission.FORCE_STOP_PACKAGES",
+        "android.permission.CHANGE_COMPONENT_ENABLED_STATE",
+        "android.permission.MANAGE_APP_OPS_MODES",
+        "android.permission.POST_NOTIFICATIONS",
+        "com.oasisfeng.island.permission.FREEZE_PACKAGE",
+        "com.oasisfeng.island.permission.SUSPEND_PACKAGE"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [
         "https://raw.githubusercontent.com/aistra0528/Hail/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
@@ -3268,6 +3825,51 @@
       "licenseName": "GNU Affero General Public License v3.0",
       "stars": 7412,
       "forks": 465,
+      "permissions": [
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.WAKE_LOCK",
+        "android.permission.READ_PHONE_STATE",
+        "android.permission.READ_PHONE_NUMBERS",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_LOGS",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_LOCAL_NETWORK",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.CHANGE_NETWORK_STATE",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.CHANGE_WIFI_STATE",
+        "android.permission.CHANGE_WIFI_MULTICAST_STATE",
+        "android.permission.MULTICAST",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_SMS",
+        "android.permission.SEND_SMS",
+        "android.permission.READ_CONTACTS",
+        "android.permission.WRITE_CONTACTS",
+        "android.permission.READ_CALL_LOG",
+        "android.permission.WRITE_CALL_LOG",
+        "android.permission.CALL_PHONE",
+        "android.permission.REQUEST_DELETE_PACKAGES",
+        "android.permission.QUERY_ALL_PACKAGES",
+        "android.permission.MANAGE_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.BLUETOOTH_ADVERTISE",
+        "android.permission.BLUETOOTH_SCAN",
+        "android.permission.CAMERA",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.NEARBY_WIFI_DEVICES",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [
         "https://raw.githubusercontent.com/plainhub/plain-app/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
@@ -3364,6 +3966,9 @@
       "licenseName": "许可证未标注",
       "stars": 2196,
       "forks": 140,
+      "permissions": [
+        "android.permission.INTERNET"
+      ],
       "downloadPolicy": "external",
       "screenshots": [
         "https://raw.githubusercontent.com/TrianguloY/URLCheck/master/fastlane/metadata/android/en-US/images/phoneScreenshots/1-title.png",
@@ -3435,6 +4040,18 @@
       "licenseName": "MIT License",
       "stars": 6356,
       "forks": 169,
+      "permissions": [
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.HIGH_SAMPLING_RATE_SENSORS",
+        "android.permission.INTERNET",
+        "android.permission.CREDENTIAL_MANAGER_SET_ORIGIN",
+        "android.permission.READ_CALENDAR",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE",
+        "android.permission.WRITE_CALENDAR",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [],
       "source": {
@@ -3524,6 +4141,24 @@
       "licenseName": "Apache License 2.0",
       "stars": 6152,
       "forks": 410,
+      "permissions": [
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED",
+        "android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.CHANGE_NETWORK_STATE",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.QUERY_ALL_PACKAGES",
+        "android.permission.INTERACT_ACROSS_USERS",
+        "android.permission.ACCESS_LOCAL_NETWORK",
+        "android.permission.HIDE_OVERLAY_WINDOWS"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [
         "https://f-droid.org/repo/com.celzero.bravedns/en-US/phoneScreenshots/1.png",
@@ -3620,6 +4255,36 @@
       "licenseName": "GNU General Public License v2.0",
       "stars": 5795,
       "forks": 2107,
+      "permissions": [
+        "android.permission.READ_CONTACTS",
+        "android.permission.WRITE_CONTACTS",
+        "android.permission.READ_CALENDAR",
+        "android.permission.WRITE_CALENDAR",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.MANAGE_EXTERNAL_STORAGE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.CAMERA",
+        "android.permission.VIBRATE",
+        "android.permission.INTERNET",
+        "android.permission.READ_SYNC_STATS",
+        "android.permission.READ_SYNC_SETTINGS",
+        "android.permission.WRITE_SYNC_SETTINGS",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.WAKE_LOCK",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "android.permission.POST_NOTIFICATIONS",
+        "com.android.launcher.permission.INSTALL_SHORTCUT",
+        "android.permission.ACCESS_MEDIA_LOCATION",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [],
       "source": {
@@ -3709,6 +4374,7 @@
       "licenseName": "GNU General Public License v3.0",
       "stars": 5203,
       "forks": 485,
+      "permissions": [],
       "downloadPolicy": "in-store",
       "screenshots": [],
       "source": {
@@ -3798,6 +4464,14 @@
       "licenseName": "GNU General Public License v3.0",
       "stars": 4591,
       "forks": 460,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.CHANGE_WIFI_MULTICAST_STATE",
+        "android.permission.WAKE_LOCK",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [
         "https://raw.githubusercontent.com/gokadzev/Musify/master/fastlane/metadata/android/en-US/images/phoneScreenshots/01.jpg",
@@ -3892,6 +4566,21 @@
       "licenseName": "许可证未标注",
       "stars": 2170,
       "forks": 421,
+      "permissions": [
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.INTERNET",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.VIBRATE",
+        "android.permission.GET_ACCOUNTS",
+        "android.permission.MANAGE_ACCOUNTS",
+        "android.permission.AUTHENTICATE_ACCOUNTS",
+        "android.permission.READ_SYNC_STATS",
+        "android.permission.READ_SYNC_SETTINGS",
+        "android.permission.WRITE_SYNC_SETTINGS",
+        "com.android.launcher.permission.INSTALL_SHORTCUT",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
       "downloadPolicy": "external",
       "screenshots": [],
       "source": {
@@ -3950,6 +4639,11 @@
       "licenseName": "GNU General Public License v3.0",
       "stars": 4445,
       "forks": 113,
+      "permissions": [
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.INTERNET",
+        "android.permission.REQUEST_INSTALL_PACKAGES"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [
         "https://raw.githubusercontent.com/fumiama/copymanga/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
@@ -4046,6 +4740,23 @@
       "licenseName": "GNU General Public License v3.0",
       "stars": 4427,
       "forks": 178,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.WAKE_LOCK",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_LOCAL_NETWORK",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_EXTERNAL_STORAGE"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [
         "https://raw.githubusercontent.com/vivizzz007/vivi-music/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
@@ -4142,6 +4853,29 @@
       "licenseName": "GNU General Public License v3.0",
       "stars": 4114,
       "forks": 106,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.SYSTEM_OVERLAY_WINDOW",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.CHANGE_WIFI_MULTICAST_STATE",
+        "android.permission.WAKE_LOCK",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.MANAGE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.WRITE_USER_DICTIONARY",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.QUERY_ALL_PACKAGES",
+        "com.android.permission.GET_INSTALLED_APPS"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [],
       "source": {
@@ -4231,6 +4965,20 @@
       "licenseName": "GNU Affero General Public License v3.0",
       "stars": 3459,
       "forks": 564,
+      "permissions": [
+        "android.permission.READ_PHONE_STATE",
+        "android.permission.SEND_SMS",
+        "android.permission.RECEIVE_SMS",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.WAKE_LOCK",
+        "com.google.android.gms.permission.AD_ID",
+        "android.permission.ACCESS_ADSERVICES_AD_ID",
+        "android.permission.ACCESS_ADSERVICES_ATTRIBUTION"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [],
       "source": {
@@ -4320,6 +5068,18 @@
       "licenseName": "Apache License 2.0",
       "stars": 3389,
       "forks": 128,
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.MANAGE_EXTERNAL_STORAGE",
+        "android.permission.QUERY_ALL_PACKAGES",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECEIVE_BOOT_COMPLETED"
+      ],
       "downloadPolicy": "in-store",
       "screenshots": [
         "https://raw.githubusercontent.com/deltazefiro/Amarok-Hider/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
