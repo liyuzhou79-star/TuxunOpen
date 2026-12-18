@@ -16,6 +16,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -37,12 +39,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.ui.CategoryScreen
+import com.tuxunopen.android.ui.CompareScreen
+import com.tuxunopen.android.ui.CompareTray
 import com.tuxunopen.android.ui.DetailScreen
 import com.tuxunopen.android.ui.FontScaleStore
 import com.tuxunopen.android.ui.Haptics
@@ -50,6 +55,7 @@ import com.tuxunopen.android.ui.HomeScreen
 import com.tuxunopen.android.ui.MyPage
 import com.tuxunopen.android.ui.MyScreen
 import com.tuxunopen.android.ui.OnboardingScreen
+import com.tuxunopen.android.ui.QuickEntry
 import com.tuxunopen.android.ui.SearchScreen
 import com.tuxunopen.android.ui.StoreState
 import com.tuxunopen.android.ui.TuxunOpenTheme
@@ -90,6 +96,7 @@ private fun StoreRoot() {
     var detailApp by remember { mutableStateOf<CatalogApp?>(null) }
     var searching by remember { mutableStateOf(false) }
     var myPage by remember { mutableStateOf(MyPage.ROOT) }
+    var comparing by remember { mutableStateOf(false) }
     var categoryJump by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
@@ -109,8 +116,12 @@ private fun StoreRoot() {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    BackHandler(enabled = detailApp != null || searching || myPage != MyPage.ROOT) {
+    BackHandler(
+        enabled = comparing || detailApp != null || searching ||
+            myPage != MyPage.ROOT,
+    ) {
         when {
+            comparing -> comparing = false
             detailApp != null -> detailApp = null
             searching -> searching = false
             else -> myPage = MyPage.ROOT
@@ -143,7 +154,7 @@ private fun StoreRoot() {
         } else {
         Scaffold(
             bottomBar = {
-                if (detailApp == null && !searching) {
+                if (detailApp == null && !searching && !comparing) {
                     NavigationBar {
                         NavigationBarItem(
                             selected = tab == Tab.HOME,
@@ -204,16 +215,32 @@ private fun StoreRoot() {
                 modifier = Modifier.fillMaxSize().padding(padding),
             ) {
                 AnimatedContent(
-                    targetState = Triple(tab, detailApp?.id, searching),
+                    targetState = Triple(
+                        tab,
+                        if (comparing) "compare" else detailApp?.id,
+                        searching,
+                    ),
                     label = "store-nav",
                 ) { (currentTab, _, isSearching) ->
                     val app = detailApp
                     when {
+                        comparing -> CompareScreen(
+                            state,
+                            onApp = {
+                                detailApp = it
+                                comparing = false
+                            },
+                        ) { comparing = false }
                         app != null -> {
                             androidx.compose.runtime.LaunchedEffect(app.id) {
                                 state.markViewed(app)
                             }
-                            DetailScreen(state, app, { detailApp = it }) {
+                            DetailScreen(
+                                state,
+                                app,
+                                { detailApp = it },
+                                onCompare = { comparing = true },
+                            ) {
                                 detailApp = null
                             }
                         }
@@ -224,6 +251,30 @@ private fun StoreRoot() {
                             onCategory = { category ->
                                 categoryJump = category
                                 tab = Tab.CATEGORY
+                            },
+                            onQuick = { entry ->
+                                when (entry) {
+                                    QuickEntry.UPDATES ->
+                                        tab = Tab.UPDATES
+                                    QuickEntry.FAVORITES -> {
+                                        myPage = MyPage.FAVORITES
+                                        tab = Tab.MY
+                                    }
+                                    QuickEntry.QUEUE -> {
+                                        myPage = MyPage.QUEUE
+                                        tab = Tab.MY
+                                    }
+                                    QuickEntry.OFFLINE_PACKAGES -> {
+                                        myPage = MyPage.OFFLINE
+                                        tab = Tab.MY
+                                    }
+                                    QuickEntry.COMPARE ->
+                                        comparing = true
+                                    QuickEntry.SETTINGS -> {
+                                        myPage = MyPage.SETTINGS
+                                        tab = Tab.MY
+                                    }
+                                }
                             },
                             onSearch = { searching = true },
                         )
@@ -241,7 +292,16 @@ private fun StoreRoot() {
                             page = myPage,
                             onPage = { myPage = it },
                             onApp = { detailApp = it },
+                            onCompare = { comparing = true },
                         )
+                    }
+                }
+                if (!comparing) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth()
+                            .align(Alignment.BottomCenter),
+                    ) {
+                        CompareTray(state) { comparing = true }
                     }
                 }
             }

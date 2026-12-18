@@ -138,6 +138,14 @@ object DownloadRecords {
 }
 
 object NetworkCheck {
+    /** Offline mode on: the store must not touch the network at all. */
+    fun isOfflineMode(context: Context): Boolean =
+        SettingsStore.offlineModeEnabled(context)
+
+    /** May the store use the network right now (offline mode + link)? */
+    fun canUseNetwork(context: Context): Boolean =
+        !isOfflineMode(context) && isOnline(context)
+
     fun isOnline(context: Context): Boolean {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE)
             as ConnectivityManager
@@ -194,6 +202,53 @@ object Downloader {
 
     private val cancelledIds =
         java.util.Collections.synchronizedSet(mutableSetOf<String>())
+
+    // Downloads currently transferring; the speed cap is shared
+    // across all of them, so chunk sizing divides by this.
+    private val activeDownloads =
+        java.util.concurrent.atomic.AtomicInteger(0)
+
+    // Global pacing gate for the speed cap: each written chunk
+    // reserves the next time slot under the lock, then sleeps
+    // outside it until its slot. Slots are nanoTime-based millis,
+    // so wall-clock jumps cannot burst or stall transfers. A stale
+    // slot (cap was off, pause, slow network) simply starts now —
+    // credit never accumulates beyond the chunk in hand.
+    private val paceLock = Any()
+    private var nextPaceSlotMs = 0L
+
+    /**
+     * Block until [chunkBytes] fit under [limitBytesPerSecond]
+     * (shared across downloads). No-op when unlimited. Sleeps in
+     * short slices so cancel stays responsive even at tiny caps.
+     */
+    private fun pace(
+        chunkBytes: Int,
+        limitBytesPerSecond: Long,
+        isCancelled: () -> Boolean,
+    ) {
+        if (limitBytesPerSecond <= 0 || chunkBytes <= 0) return
+        val slotMs = chunkBytes * 1000L / limitBytesPerSecond
+        val waitMs = synchronized(paceLock) {
+            val now = System.nanoTime() / 1_000_000L
+            val start = maxOf(now, nextPaceSlotMs)
+            nextPaceSlotMs = start + slotMs
+            start - now
+        }
+        var remaining = waitMs
+        while (remaining > 0) {
+            if (isCancelled()) {
+                throw java.util.concurrent.CancellationException("cancelled")
+            }
+            try {
+                Thread.sleep(minOf(remaining, 100L))
+            } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
+                throw java.util.concurrent.CancellationException("cancelled")
+            }
+            remaining -= 100L
+        }
+    }
 
     // Global pause gate: while true, every in-flight transfer blocks
     // in its progress callback (connection held, .part kept) and new
@@ -284,6 +339,14 @@ object Downloader {
         onState: (DownloadState) -> Unit,
     ): DownloadState {
         val settings = SettingsStore.load(context)
+        if (settings.offlineMode) {
+            return fail(
+                context, app,
+                "离线模式已开启，不能下载。关掉离线模式后再下，" +
+                    "已下载的安装包在离线包里还能装。",
+                onState,
+            )
+        }
         if (!NetworkCheck.isOnline(context)) {
             return fail(context, app, "现在没网，连上网再下载。", onState)
         }
@@ -296,6 +359,7 @@ object Downloader {
         }
         val target = targetFile(context, app)
         val part = File(target.parentFile, target.name + ".part")
+        activeDownloads.incrementAndGet()
         try {
             cancelledIds.remove(app.id)
             // Up to 3 tries on transient network trouble. The .part file
@@ -343,8 +407,16 @@ object Downloader {
                 val startedAt = System.currentTimeMillis()
                 var pausedMillis = 0L
                 try {
-                    downloadTo(app.downloadUrl, target, app.apkSize) {
-                        done, total, sessionBytes ->
+                    downloadTo(
+                        app.downloadUrl, target, app.apkSize,
+                        // Read live per chunk: changing the cap in
+                        // settings applies to in-flight downloads too.
+                        speedLimitBytesPerSecond = {
+                            SettingsStore.downloadSpeedLimitKbps(context) *
+                                1024L
+                        },
+                        isCancelled = { isCancelled(app.id) },
+                    ) { done, total, sessionBytes ->
                         if (isCancelled(app.id)) {
                             throw java.util.concurrent.CancellationException(
                                 "cancelled",
@@ -452,6 +524,8 @@ object Downloader {
                 "下载失败：${e.message ?: "网络出错"}。检查网络后点重试。"
             }
             return fail(context, app, reason, onState)
+        } finally {
+            activeDownloads.decrementAndGet()
         }
     }
 
@@ -509,6 +583,11 @@ object Downloader {
         url: String,
         target: File,
         expectedTotal: Long,
+        // Live speed cap in bytes/s (0 = unlimited), re-read per
+        // chunk; pacing is global across downloads, see [pace].
+        // New parameters sit before the trailing lambda on purpose.
+        speedLimitBytesPerSecond: () -> Long = { 0L },
+        isCancelled: () -> Boolean = { false },
         progress: (Long, Long, Long) -> Unit,
     ) {
         val tmp = File(target.parentFile, target.name + ".part")
@@ -584,12 +663,30 @@ object Downloader {
                     FileOutputStream(tmp, append).use { output ->
                         val buffer = ByteArray(64 * 1024)
                         while (true) {
-                            val read = input.read(buffer)
+                            val limit = speedLimitBytesPerSecond()
+                            // Under a cap, read in smaller bites
+                            // (~2 per second per download) so pacing
+                            // is smooth instead of 64 KB bursts.
+                            val want = if (limit > 0) {
+                                (limit / (2L * maxOf(
+                                    1, activeDownloads.get(),
+                                ))).coerceIn(4096L, buffer.size.toLong())
+                                    .toInt()
+                            } else {
+                                buffer.size
+                            }
+                            val read = input.read(buffer, 0, want)
                             if (read < 0) break
                             output.write(buffer, 0, read)
                             done += read
                             sessionBytes += read
                             progress(done, total, sessionBytes)
+                            // After progress, so time spent paused
+                            // inside it earns no pacing credit. The
+                            // final chunk needs no pacing at all.
+                            if (total <= 0 || done < total) {
+                                pace(read, limit, isCancelled)
+                            }
                         }
                     }
                 }
@@ -964,6 +1061,9 @@ object IconPreloader {
         urls: List<String>,
         maxCount: Int = 60,
     ): Int = preloadMutex.withLock {
+        if (SettingsStore.offlineModeEnabled(context)) {
+            return@withLock 0
+        }
         withContext(Dispatchers.IO) {
             var downloaded = 0
             val seen = HashSet<String>()

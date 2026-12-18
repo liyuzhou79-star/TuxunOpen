@@ -29,6 +29,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.CompareArrows
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.ExpandLess
@@ -90,6 +92,7 @@ fun DetailScreen(
     state: StoreState,
     app: CatalogApp,
     onApp: (CatalogApp) -> Unit,
+    onCompare: () -> Unit = {},
     onBack: () -> Unit,
 ) {
     @Suppress("UNUSED_EXPRESSION")
@@ -516,6 +519,79 @@ fun DetailScreen(
                 }
             }
 
+            // Update subscription + compare entry (v1.2.0).
+            GroupCard {
+                SwitchRow(
+                    Icons.Filled.NotificationsActive,
+                    "更新提醒订阅",
+                    if (app.id in state.subscriptions) {
+                        "已订阅：装着的它有新版就发通知，" +
+                            "设置里的总开关关着也照样提醒这一款；" +
+                            "忽略了它的更新则不提醒"
+                    } else {
+                        "打开后，装着的它有新版就发通知，" +
+                            "总开关关着也提醒这一款，" +
+                            "不用盯着更新页"
+                    },
+                    app.id in state.subscriptions,
+                ) { state.toggleSubscription(app) }
+                Row(
+                    modifier = Modifier.fillMaxWidth()
+                        .padding(horizontal = 18.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        Icons.Filled.CompareArrows,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                    Spacer(Modifier.width(16.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            "加入对比",
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            when {
+                                app.id in state.compareIds &&
+                                    state.compareIds.size >= 2 ->
+                                    "已选好两个，点右边看并排对比表"
+                                app.id in state.compareIds ->
+                                    "已加入，再选一个就能并排比"
+                                state.compareIds.size >= 2 ->
+                                    "对比已选满两个，加入会换掉最早选的那个"
+                                else ->
+                                    "和另一个 App 并排比体积、星标、权限这些"
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                    }
+                    if (app.id in state.compareIds &&
+                        state.compareIds.size >= 2
+                    ) {
+                        Button(
+                            onClick = onCompare,
+                            shapes = ButtonDefaults.shapes(),
+                        ) { Text("看对比") }
+                    } else {
+                        OutlinedButton(
+                            onClick = { state.toggleCompare(app) },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(
+                                if (app.id in state.compareIds) {
+                                    "移出"
+                                } else {
+                                    "加入"
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+
             val ageDays = try {
                 val d = java.text.SimpleDateFormat(
                     "yyyy-MM-dd", java.util.Locale.US,
@@ -620,6 +696,8 @@ fun DetailScreen(
                             AppRow(
                                 app = rel,
                                 favorite = rel.id in state.favorites,
+                                compareSelected = rel.id in state.compareIds,
+                                onToggleCompare = { state.toggleCompare(rel) },
                                 installed = state.installed(rel),
                                 download = state.downloads[rel.id]
                                     ?: DownloadState.Idle,
@@ -644,6 +722,8 @@ fun DetailScreen(
                             AppRow(
                                 app = rel,
                                 favorite = rel.id in state.favorites,
+                                compareSelected = rel.id in state.compareIds,
+                                onToggleCompare = { state.toggleCompare(rel) },
                                 installed = state.installed(rel),
                                 download = state.downloads[rel.id]
                                     ?: DownloadState.Idle,

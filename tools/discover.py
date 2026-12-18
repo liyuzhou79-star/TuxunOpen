@@ -45,7 +45,16 @@ Search coverage rotates by UTC hour: the seed is the epoch hour (see
 run_seed), each hour takes a window of the query pool below,
 alternates the sort between stars and recently-updated, and cycles
 search pages 1-3, so hourly runs sweep different corners instead of
-re-checking the same top-starred repos. F-Droid checks spend their
+re-checking the same top-starred repos. Query selection is seeded by
+category gaps first (see select_queries / CATEGORY_QUERIES): most of
+each run's query slots go to the store categories with the fewest
+listed apps, underrepresented first, and the rest keep rotating
+through the general pool, so a thin category (games, say) is swept
+every run until it fills instead of waiting for its topics to rotate
+around. Category counts come from the curated + discovered lists;
+自动发现/官方外链 are origin/policy buckets, not content categories,
+and never count. Gates, caps and filing categories are unchanged —
+gap seeding only decides where to look, never what passes. F-Droid checks spend their
 cap first on recently updated packages that already pass every gate
 the downloaded index can prove (license, anti-features, description,
 wording, freshness, versions — the exact fdroid_gate_reasons the
@@ -229,6 +238,97 @@ QUERIES = [
     "android topic:navigation",
 ]
 QUERIES_PER_RUN = 6
+# Of each run's QUERIES_PER_RUN slots, this many are seeded by
+# category gaps (underrepresented store categories first, one query
+# each); the remaining slots keep the rotating general window, so
+# proven generic queries never stop sweeping entirely.
+GAP_QUERIES_PER_RUN = 4
+# Store content categories in canonical order (mirrors
+# FDROID_CATEGORY_PRIORITY below). 自动发现/官方外链 are deliberately
+# absent: they say where an app came from / how it downloads, not
+# what it is, so they must not skew the gap counts.
+STORE_CATEGORIES = ("游戏", "影音阅读", "浏览器隐私", "生活安全",
+                    "工具系统")
+# Which pool queries hunt which store category, following the same
+# filing judgement as FDROID_CATEGORY_MAP (security/privacy tools
+# under 浏览器隐私, everyday life apps under 生活安全, ...). Every
+# query here is also in QUERIES above; a query belongs to at most
+# one category, and unlisted queries are general-pool only.
+CATEGORY_QUERIES = {
+    "游戏": [
+        "android topic:android-game",
+        "android topic:emulator",
+        "android topic:chess",
+        "android topic:puzzle-game",
+        "topic:godot android",
+    ],
+    "影音阅读": [
+        "android topic:music-player",
+        "android topic:video-player",
+        "android topic:podcast",
+        "android topic:podcast-player",
+        "android topic:rss-reader",
+        "android topic:rss",
+        "android topic:ebook",
+        "android topic:ebook-reader",
+        "android topic:gallery",
+        "android topic:photo-gallery",
+        "android topic:pdf",
+        "android topic:pdf-reader",
+    ],
+    "浏览器隐私": [
+        "android topic:privacy",
+        "android topic:browser",
+        "android topic:password-manager",
+        "android topic:authenticator",
+        "android topic:vpn",
+        "android topic:ad-blocker",
+        "android topic:firewall",
+    ],
+    "生活安全": [
+        "android topic:weather",
+        "android topic:weather-app",
+        "android topic:calendar",
+        "android topic:calendar-app",
+        "android topic:maps",
+        "android topic:offline-maps",
+        "android topic:navigation",
+        "android topic:public-transport",
+        "android topic:fitness",
+        "android topic:finance",
+        "android topic:shopping-list",
+        "android topic:recipe",
+        "android topic:clock",
+        "android topic:timer",
+        "android topic:translation",
+        "android topic:dictionary",
+        "android topic:home-automation",
+        "android topic:matrix",
+        "android topic:fediverse",
+    ],
+    "工具系统": [
+        "android topic:file-manager",
+        "android topic:file-explorer",
+        "android topic:launcher",
+        "android topic:keyboard",
+        "android topic:camera",
+        "android topic:backup",
+        "android topic:self-hosted",
+        "android topic:downloader",
+        "android topic:sync",
+        "android topic:note-taking",
+        "android topic:notes",
+        "android topic:todo",
+        "android topic:todo-app",
+        "android topic:email-client",
+        "android topic:qr-code",
+        "android topic:barcode-scanner",
+        "android topic:text-editor",
+        "android topic:markdown",
+        "android topic:terminal",
+        "android topic:ssh",
+    ],
+}
 
 
 def run_seed(now=None):
@@ -247,12 +347,63 @@ def run_seed(now=None):
     return int(now.timestamp()) // 3600
 
 
-def select_queries(seed):
-    """This run's window of the pool; consecutive seeds step by a whole
-    window, so the full pool is swept every few runs."""
+def category_counts(entries):
+    """Listed apps per store content category (every
+    STORE_CATEGORIES key present). Entries in 自动发现/官方外链 or
+    with a missing/garbage category count nowhere: they carry no
+    content-category signal."""
+    counts = {category: 0 for category in STORE_CATEGORIES}
+    for entry in entries or []:
+        category = entry.get("category") if isinstance(entry, dict) \
+            else None
+        if category in counts:
+            counts[category] += 1
+    return counts
+
+
+def gap_category_order(counts, seed=0):
+    """Store categories underrepresented first: fewest listed apps
+    first, ties rotated by seed so equal categories take turns at
+    the front instead of the canonical-first one winning forever.
+    Missing counts read as 0; non-store categories are ignored."""
+    counts = counts or {}
+    return sorted(
+        STORE_CATEGORIES,
+        key=lambda c: (counts.get(c) or 0,
+                       (STORE_CATEGORIES.index(c) - seed)
+                       % len(STORE_CATEGORIES)))
+
+
+def select_queries(seed, counts=None):
+    """This run's queries. Without category counts, the rotating
+    window of the pool (consecutive seeds step by a whole window,
+    so the full pool is swept every few runs). With counts,
+    GAP_QUERIES_PER_RUN slots are seeded by category gaps first —
+    one query per underrepresented category in gap_category_order,
+    rotating within each category's queries by seed so consecutive
+    runs ask the same thin category different questions — and the
+    remaining slots come from the rotating general window. Queries
+    are deduped, gap-seeded ones first; if a category pool ever ran
+    dry the general window fills the run back up to
+    QUERIES_PER_RUN."""
     start = (seed * QUERIES_PER_RUN) % len(QUERIES)
-    return [QUERIES[(start + i) % len(QUERIES)]
-            for i in range(min(QUERIES_PER_RUN, len(QUERIES)))]
+    general = [QUERIES[(start + i) % len(QUERIES)]
+               for i in range(min(QUERIES_PER_RUN, len(QUERIES)))]
+    if counts is None:
+        return general
+    chosen = []
+    for category in gap_category_order(counts, seed):
+        if len(chosen) >= GAP_QUERIES_PER_RUN:
+            break
+        pool = CATEGORY_QUERIES.get(category) or []
+        if pool:
+            chosen.append(pool[seed % len(pool)])
+    for query in general + QUERIES:
+        if len(chosen) >= QUERIES_PER_RUN:
+            break
+        if query not in chosen:
+            chosen.append(query)
+    return chosen[:QUERIES_PER_RUN]
 
 
 def search_sort(seed):
@@ -529,7 +680,9 @@ def normalize_permissions(raw):
     {"name": ...} dicts); implausible names are dropped, never fixed up
     into a guess. Mirrors crawl.py."""
     out, seen = [], set()
-    for item in raw or []:
+    if not isinstance(raw, (list, tuple)):
+        return out
+    for item in raw:
         name = item.get("name") if isinstance(item, dict) else item
         if not isinstance(name, str):
             continue
@@ -1307,8 +1460,11 @@ def main():
     seed = run_seed(now)
     sort = search_sort(seed)
     page = search_page(seed)
-    queries = select_queries(seed)
+    counts = category_counts(curated + discovered)
+    queries = select_queries(seed, counts)
     print(f"discovery: seed {seed}, sort={sort}, page={page}, "
+          f"category counts={counts}, "
+          f"gap order={gap_category_order(counts, seed)}, "
           f"queries={queries}")
     found = {}
     for q in queries:

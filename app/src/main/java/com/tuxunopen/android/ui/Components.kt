@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.CompareArrows
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Favorite
@@ -38,6 +39,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -84,6 +86,9 @@ suspend fun loadImageCached(
         BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap()
             ?.let { return@withContext it }
     }
+    // Offline mode (v1.2.0): cache hits above still show, but
+    // nothing new is fetched over the network.
+    if (com.tuxunopen.android.data.SettingsStore.offlineModeEnabled(context)) return@withContext null
     try {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 10_000
@@ -262,6 +267,21 @@ fun InstallButton(
     if (app.isExternal) {
         // License does not allow in-store download: jump to official page.
         val context = androidx.compose.ui.platform.LocalContext.current
+        if (com.tuxunopen.android.data.SettingsStore.offlineModeEnabled(context)) {
+            // Offline mode (v1.2.0): do not jump out to the
+            // browser either; say why the button is inert.
+            OutlinedButton(
+                onClick = {},
+                enabled = false,
+                shapes = ButtonDefaults.shapes(),
+                modifier = modifier,
+            ) {
+                Icon(Icons.Filled.OpenInNew, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text("离线模式开着")
+            }
+            return
+        }
         OutlinedButton(
             onClick = {
                 val url = app.sourceUrl
@@ -430,6 +450,8 @@ fun AppRow(
     download: DownloadState,
     favorite: Boolean = false,
     pinned: Boolean = false,
+    compareSelected: Boolean = false,
+    onToggleCompare: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
     onDownload: () -> Unit,
@@ -531,6 +553,37 @@ fun AppRow(
                             color = MaterialTheme.colorScheme.error,
                         )
                     }
+                }
+            }
+            if (onToggleCompare != null) {
+                IconButton(onClick = onToggleCompare) {
+                    Icon(
+                        Icons.Filled.CompareArrows,
+                        contentDescription = if (compareSelected) {
+                            "把 ${app.name} 移出对比"
+                        } else {
+                            "把 ${app.name} 加入对比"
+                        },
+                        tint = if (compareSelected) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme
+                                .onSurfaceVariant
+                        },
+                        modifier = Modifier
+                            .size(22.dp)
+                            .background(
+                                if (compareSelected) {
+                                    MaterialTheme.colorScheme
+                                        .primaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme
+                                        .surfaceContainerHigh
+                                },
+                                MaterialTheme.shapes.small,
+                            )
+                            .padding(2.dp),
+                    )
                 }
             }
             Spacer(Modifier.width(10.dp))

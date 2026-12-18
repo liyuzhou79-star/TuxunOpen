@@ -24,7 +24,16 @@ text: markdown, links and emoji spam stripped, length capped, with the
 description's first sentence as fallback. Release notes keep their
 markdown structure but lose badges/images and are length-capped. Every
 entry carries a `quality` score (0-100, see quality_score) rating how
-complete its catalog record is. Entries sharing a packageName are
+complete its catalog record is, plus a `gaps` list naming every
+component (icon/screenshots/permissions/history/digest/intro) that
+is missing or too thin to use, so what still needs backfilling is
+explicit instead of inferred from the score; top-level meta carries
+`gapCounts` over the catalog. The written catalog is size-trimmed:
+release notes capped at RELEASE_NOTES_LIMIT, history notes at
+HISTORY_NOTES_LIMIT (all the detail page ever shows), and null-valued
+fields dropped recursively (absent == null for every reader; empty
+strings/lists/false/0 are real values and stay). Entries sharing a
+packageName are
 deduped to one (curated, then developer-signed in-store, wins); dropped
 duplicates are reported as warnings, never silently listed twice.
 Every entry also carries `stale` (true only when its latest release
@@ -147,7 +156,9 @@ def normalize_permissions(raw):
     is not a plausible dotted permission name is dropped, never repaired
     into a guess. Order is the source's order."""
     out, seen = [], set()
-    for item in raw or []:
+    if not isinstance(raw, (list, tuple)):
+        return out
+    for item in raw:
         name = item.get("name") if isinstance(item, dict) else item
         if not isinstance(name, str):
             continue
@@ -314,6 +325,38 @@ def author_summary(results):
                        r["name"].casefold()))
 
 
+def _has_icon(entry):
+    return isinstance(entry.get("iconUrl"), str) \
+        and bool(entry["iconUrl"].strip())
+
+
+def _valid_screenshots(entry):
+    raw = entry.get("screenshots")
+    return [s for s in raw if isinstance(s, str) and s.strip()] \
+        if isinstance(raw, (list, tuple)) else []
+
+
+def _history_entries(entry):
+    history = entry.get("history")
+    return [h for h in history if isinstance(h, dict)] \
+        if isinstance(history, (list, tuple)) else []
+
+
+def _digest_satisfied(entry):
+    """External-only listings have no in-store APK by design, so the
+    digest component counts as satisfied for them (quality_score and
+    completeness_gaps share this, so the two can never disagree)."""
+    apk = entry.get("apk")
+    digest = apk.get("digest") if isinstance(apk, dict) else None
+    return entry.get("downloadPolicy") == "external" or (
+        isinstance(digest, str) and bool(digest.strip()))
+
+
+def _intro_len(entry):
+    intro = entry.get("intro")
+    return len(intro.strip()) if isinstance(intro, str) else 0
+
+
 def quality_score(entry):
     """Catalog-record completeness, 0-100. Weights: icon 20,
     screenshots 20 (5 each, up to 4), permissions 15 (non-empty list;
@@ -325,30 +368,21 @@ def quality_score(entry):
     Pure function of the entry; missing/garbage fields score 0 for
     their component, never raise."""
     score = 0.0
-    if isinstance(entry.get("iconUrl"), str) and entry["iconUrl"].strip():
+    if _has_icon(entry):
         score += 20
-    raw_shots = entry.get("screenshots")
-    shots = [s for s in raw_shots
-             if isinstance(s, str) and s.strip()] \
-        if isinstance(raw_shots, (list, tuple)) else []
-    score += 5 * min(len(shots), 4)
+    score += 5 * min(len(_valid_screenshots(entry)), 4)
     if normalize_permissions(entry.get("permissions")):
         score += 15
-    history = [h for h in entry.get("history") or []
-               if isinstance(h, dict)]
+    history = _history_entries(entry)
     if history:
         score += 10 * min(len(history), HISTORY_LIMIT) / HISTORY_LIMIT
         documented = sum(1 for h in history
                          if (h.get("notes") or "").strip()
                          or h.get("publishedAt"))
         score += 5 * documented / len(history)
-    apk = entry.get("apk") or {}
-    if entry.get("downloadPolicy") == "external" \
-            or (isinstance(apk.get("digest"), str)
-                and apk["digest"].strip()):
+    if _digest_satisfied(entry):
         score += 15
-    intro = entry.get("intro")
-    intro_len = len(intro.strip()) if isinstance(intro, str) else 0
+    intro_len = _intro_len(entry)
     if intro_len >= 40:
         score += 15
     elif intro_len >= 20:
@@ -358,6 +392,72 @@ def quality_score(entry):
     elif intro_len >= 4:
         score += 4
     return int(round(min(100.0, max(0.0, score))))
+
+
+GAP_NAMES = ("icon", "screenshots", "permissions", "history",
+             "digest", "intro")
+# A gap means "missing or too thin to use", not "short of full
+# quality points": quality_score already grades the in-between (3
+# screenshots, a 30-char intro, 4 versions are all fine records),
+# while gaps is the actionable backfill list — the same components
+# quality_score rates, at their floor. An intro under this length
+# says nothing on a card; history with no documented entry (no
+# notes and no date on any version — the F-Droid/Tor shape) tells
+# the reader nothing about what changed.
+GAP_INTRO_MIN = 10
+
+
+def completeness_gaps(entry):
+    """Which catalog-record components are still missing, in
+    GAP_NAMES order: no icon, no screenshots, no permissions, no
+    documented history, no APK digest (external-only exempt, as in
+    quality_score), or an intro under GAP_INTRO_MIN chars. Pure
+    function of the entry like quality_score; missing/garbage
+    fields are gaps, never an exception."""
+    gaps = []
+    if not _has_icon(entry):
+        gaps.append("icon")
+    if not _valid_screenshots(entry):
+        gaps.append("screenshots")
+    if not normalize_permissions(entry.get("permissions")):
+        gaps.append("permissions")
+    history = _history_entries(entry)
+    if not any((isinstance(h.get("notes"), str)
+                and h["notes"].strip()) or h.get("publishedAt")
+               for h in history):
+        gaps.append("history")
+    if not _digest_satisfied(entry):
+        gaps.append("digest")
+    if _intro_len(entry) < GAP_INTRO_MIN:
+        gaps.append("intro")
+    return gaps
+
+
+def mark_gaps(results):
+    """Stamp entry["gaps"] on every entry; return top-level
+    `gapCounts` (every GAP_NAMES key present, 0 included, so the
+    meta shape is stable run to run)."""
+    counts = {name: 0 for name in GAP_NAMES}
+    for entry in results:
+        entry["gaps"] = completeness_gaps(entry)
+        for gap in entry["gaps"]:
+            counts[gap] += 1
+    return counts
+
+
+def strip_nulls(value):
+    """Copy with null-valued dict fields dropped, recursively.
+    Absent and null mean the same to every catalog reader (the app
+    parses with opt* accessors; this crawler reads its own previous
+    catalog with .get), so the nulls are pure bytes. Only None is
+    dropped: "", [], False and 0 are real values. List elements are
+    never dropped — their positions carry meaning."""
+    if isinstance(value, dict):
+        return {k: strip_nulls(v) for k, v in value.items()
+                if v is not None}
+    if isinstance(value, list):
+        return [strip_nulls(v) for v in value]
+    return value
 
 
 def _dedupe_rank(entry):
@@ -1029,8 +1129,12 @@ def pick_apk_asset(assets, include, exclude):
 
 
 HISTORY_LIMIT = 5
-HISTORY_NOTES_LIMIT = 600
-RELEASE_NOTES_LIMIT = 3000
+# Size trimming: releaseNotes is the catalog's largest field by far,
+# and the detail page shows at most 300 chars of a history note, so
+# storing more is bytes no reader ever sees. The full text stays one
+# tap away on the official release page (sourceUrl).
+HISTORY_NOTES_LIMIT = 300
+RELEASE_NOTES_LIMIT = 1500
 
 
 def clean_release_notes(raw, limit=RELEASE_NOTES_LIMIT):
@@ -1486,6 +1590,7 @@ def main():
         results, {a["id"]: a for a in apps}, previous, etags, token)
     for entry in results:
         entry["quality"] = quality_score(entry)
+    gap_counts = mark_gaps(results)
     # Stale first (featured eligibility depends on it), then the
     # quality+stars featured row, capped at FEATURED_LIMIT.
     stale_count = mark_stale(results)
@@ -1509,19 +1614,26 @@ def main():
         "appCount": len(results),
         "featuredCount": featured_count,
         "staleCount": stale_count,
+        "gapCounts": gap_counts,
         **catalog_counts(results),
         "authors": author_summary(results),
         "changelog": changelog,
         "downloadHealth": download_health,
         "apps": results,
     }
+    # Null-valued fields are dropped only here, at write time, after
+    # every consumer above (changelog, download health, gaps) has
+    # read the full entries.
     CATALOG_FILE.write_text(
-        json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        json.dumps(strip_nulls(catalog), ensure_ascii=False, indent=2)
+        + "\n", encoding="utf-8"
     )
     ETAG_FILE.write_text(
         json.dumps(etags, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     print(f"catalog: {len(results)}/{len(apps)} apps")
+    print("gaps: " + ", ".join(
+        f"{name}={gap_counts[name]}" for name in GAP_NAMES))
     digest = download_health["digest"]
     print(f"changelog: +{changelog['addedCount']} "
           f"-{changelog['removedCount']} ~{changelog['updatedCount']}; "

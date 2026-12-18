@@ -22,6 +22,7 @@ import com.tuxunopen.android.data.NetworkCheck
 import com.tuxunopen.android.data.SettingsStore
 import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.StoreSettings
+import com.tuxunopen.android.data.UpdateSubscriptionStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
@@ -141,10 +142,105 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun updateUpdateNotify(value: Boolean) {
         updateNotify = value
         UiPrefsStore.saveUpdateNotify(context, value)
+        // Keep the data-layer switch in sync: shouldNotifyUpdate
+        // reads settings.notifyUpdates, this UI pref is older.
+        if (settings.notifyUpdates != value) {
+            settings = settings.copy(notifyUpdates = value)
+            SettingsStore.save(context, settings)
+        }
         if (!value) {
             UiPrefsStore.saveNotifiedUpdates(context, emptySet())
         }
         Haptics.tick()
+    }
+
+    /** Compare selection (v1.2.0): at most two app ids, in pick
+     *  order, persisted so the tray survives a restart. Adding a
+     *  third app replaces the earliest pick (the tray shows the
+     *  swap, nothing changes silently off-screen). */
+    var compareIds by mutableStateOf(V12Prefs.compareIds(context))
+        private set
+
+    fun toggleCompare(app: CatalogApp) {
+        compareIds = when {
+            app.id in compareIds -> compareIds - app.id
+            compareIds.size < 2 -> compareIds + app.id
+            else -> listOf(compareIds[1], app.id)
+        }
+        V12Prefs.saveCompareIds(context, compareIds)
+        Haptics.tick()
+    }
+
+    fun clearCompare() {
+        if (compareIds.isEmpty()) return
+        compareIds = emptyList()
+        V12Prefs.saveCompareIds(context, compareIds)
+        Haptics.tick()
+    }
+
+    /** Download speed limit in KB/s, 0 = unlimited (v1.2.0).
+     *  Lives in data settings; Downloader's pacing gate reads
+     *  it live, so changing it also caps running downloads. */
+    val speedLimitKbps: Int
+        get() = settings.downloadSpeedLimitKbps
+
+    fun updateSpeedLimitKbps(kbps: Int) {
+        updateSettings(
+            settings.copy(
+                downloadSpeedLimitKbps = kbps.coerceAtLeast(0),
+            ),
+        )
+    }
+
+    /** Offline mode (v1.2.0, data setting): catalog refresh
+     *  and new downloads are blocked (data layer enforces both,
+     *  UI guards here give the plain-language note), uncached
+     *  icons/screenshots are not fetched. Downloads already
+     *  running are NOT cut off mid-transfer. */
+    val offlineMode: Boolean
+        get() = settings.offlineMode
+
+    fun updateOfflineMode(value: Boolean) {
+        updateSettings(settings.copy(offlineMode = value))
+        refreshNote = if (value) {
+            "离线模式已开：目录不刷新、新下载会被拦下，" +
+                "正在下的不会被掐断。"
+        } else {
+            "离线模式已关，可以刷新目录和下载了。"
+        }
+    }
+
+    /** Per-app update subscriptions (v1.2.0, data store):
+     *  a subscribed app notifies when it is installed and has
+     *  an update, even with the global reminder off; an
+     *  ignored update still wins. See shouldNotifyUpdate. */
+    var subscriptions by mutableStateOf(
+        UpdateSubscriptionStore.list(context),
+    )
+        private set
+
+    fun toggleSubscription(app: CatalogApp) {
+        val nowSubscribed =
+            UpdateSubscriptionStore.toggle(context, app.id)
+        if (nowSubscribed) {
+            // Seed the notified set with the current version so
+            // subscribing never fires a reminder for the version
+            // already on screen; only the NEXT one notifies.
+            val notified = UiPrefsStore.notifiedUpdates(context) +
+                (app.id + "@" + app.version)
+            UiPrefsStore.saveNotifiedUpdates(context, notified)
+        }
+        subscriptions = UpdateSubscriptionStore.list(context)
+        Haptics.tick()
+    }
+
+    /** Merge imported subscriptions (backup restore); never wipes. */
+    fun mergeSubscriptions(ids: Collection<String>): Int {
+        val added = UpdateSubscriptionStore.merge(context, ids)
+        if (added > 0) {
+            subscriptions = UpdateSubscriptionStore.list(context)
+        }
+        return added
     }
 
     /** Favorite tags by app id (v0.8.0, UI-local store). */
@@ -228,6 +324,14 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         private set
 
     init {
+        // One-time sync: the update-reminder switch lived in a
+        // UI pref before v1.2.0; the data layer now reads
+        // settings.notifyUpdates, so write the user's existing
+        // choice through instead of falling back to its default.
+        if (settings.notifyUpdates != updateNotify) {
+            settings = settings.copy(notifyUpdates = updateNotify)
+            SettingsStore.save(context, settings)
+        }
         scope.launch {
             Downloader.pausedAll.collect { pausedAll = it }
         }
@@ -353,7 +457,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             val local = CatalogRepository.loadLocal(context)
             if (local != null) recordCatalog(local.catalog.apps)
             withContext(Dispatchers.Main) { catalogState = local }
-            if (settings.autoRefresh) refresh()
+            if (settings.autoRefresh && !offlineMode) refresh()
         }
     }
 
@@ -363,12 +467,19 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  last pull is over 5 minutes old, so newly crawled apps/versions
      *  appear without updating the store app itself. */
     fun refreshIfStale() {
-        if (!settings.autoRefresh) return
+        if (!settings.autoRefresh || offlineMode) return
         if (System.currentTimeMillis() - lastRefreshMillis < 5 * 60_000) return
         refresh()
     }
 
     fun refresh() {
+        if (offlineMode) {
+            // Honest no-op: say why nothing happened instead of
+            // spinning and failing like a network error.
+            refreshNote = "离线模式开着，目录没有刷新。" +
+                "关掉离线模式（设置里）就能拉最新目录。"
+            return
+        }
         lastRefreshMillis = System.currentTimeMillis()
         if (refreshing) return
         refreshing = true
@@ -437,12 +548,17 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      * comes back notifies again, and repeats stay quiet.
      */
     private fun notifyNewUpdates(apps: List<CatalogApp>) {
-        if (!updateNotify) return
+        if (!updateNotify && subscriptions.isEmpty()) return
+        // Data-layer filter: ignored wins over everything, a
+        // subscription notifies even with the global switch
+        // off, otherwise the global switch decides. Either way
+        // the app must be installed with an update available.
         val updates = apps.filter { app ->
-            if (app.id in ignoredUpdates) {
-                false
-            } else {
-                val info = InstalledApps.info(context, app.packageName)
+            UpdateSubscriptionStore.shouldNotifyUpdate(
+                context, app.id,
+            ) && run {
+                val info =
+                    InstalledApps.info(context, app.packageName)
                 info != null && hasUpdate(app, info)
             }
         }
@@ -557,6 +673,14 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     fun download(app: CatalogApp) {
+        if (offlineMode) {
+            downloads[app.id] = DownloadState.Failed(
+                "离线模式开着，没有开始下载。" +
+                    "去「我的 → 设置」关掉离线模式再下。",
+            )
+            Haptics.tick()
+            return
+        }
         val current = downloads[app.id]
         if (current is DownloadState.Downloading ||
             current is DownloadState.Verifying ||

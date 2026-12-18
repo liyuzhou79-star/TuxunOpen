@@ -46,6 +46,11 @@ import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.filled.Queue
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.CompareArrows
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.NewReleases
@@ -252,11 +257,17 @@ fun CatalogFreshness(state: StoreState) {
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
+/** Home quick-entry destinations (v1.2.0), routed by MainActivity. */
+enum class QuickEntry {
+    UPDATES, FAVORITES, QUEUE, OFFLINE_PACKAGES, COMPARE, SETTINGS,
+}
+
 @Composable
 fun HomeScreen(
     state: StoreState,
     onApp: (CatalogApp) -> Unit,
     onCategory: (String) -> Unit = {},
+    onQuick: (QuickEntry) -> Unit = {},
     onSearch: () -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -359,6 +370,223 @@ fun HomeScreen(
                         }
                     }
                     item(key = "freshness") { CatalogFreshness(state) }
+                    // Offline-mode banner (v1.2.0): honest state,
+                    // one tap to the switch that turns it off.
+                    if (state.offlineMode) {
+                        item(key = "offline-banner") {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = MaterialTheme.shapes.extraLarge,
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme
+                                        .colorScheme.errorContainer,
+                                ),
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(16.dp),
+                                    verticalAlignment =
+                                        Alignment.CenterVertically,
+                                ) {
+                                    Icon(
+                                        Icons.Filled.CloudOff,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme
+                                            .onErrorContainer,
+                                    )
+                                    Spacer(Modifier.width(12.dp))
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                    ) {
+                                        Text(
+                                            "离线模式开着",
+                                            style = MaterialTheme
+                                                .typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme
+                                                .colorScheme
+                                                .onErrorContainer,
+                                        )
+                                        Text(
+                                            "目录不刷新、新下载会被拦下，" +
+                                                "没缓存的图标也不拉。" +
+                                                "已下载的安装包照样能装。",
+                                            style = MaterialTheme
+                                                .typography.bodyMedium,
+                                            color = MaterialTheme
+                                                .colorScheme
+                                                .onErrorContainer,
+                                        )
+                                    }
+                                    TextButton(
+                                        onClick = {
+                                            onQuick(QuickEntry.SETTINGS)
+                                        },
+                                    ) { Text("去设置") }
+                                }
+                            }
+                        }
+                    }
+                    // Quick entries row (v1.2.0): widget-style
+                    // shortcuts with live counts, horizontally
+                    // scrollable so small screens never squeeze.
+                    item(key = "quick-entries") {
+                        val quickContext =
+                            androidx.compose.ui.platform
+                                .LocalContext.current
+                        val updateCount = apps.count { app ->
+                            val info = state.installed(app)
+                            info != null && hasUpdate(app, info) &&
+                                app.id !in state.ignoredUpdates
+                        }
+                        val queueActive = state.downloads.values
+                            .count {
+                                it is DownloadState.Downloading ||
+                                    it is DownloadState.Verifying ||
+                                    it == DownloadState.Queued
+                            }
+                        val offlineCount = remember(apps) {
+                            OfflinePackages
+                                .list(quickContext, apps).size
+                        }
+                        val entries = listOf(
+                            Triple(
+                                Icons.Filled.SystemUpdate,
+                                "查更新",
+                                if (updateCount > 0) {
+                                    "$updateCount 个可更新"
+                                } else {
+                                    "都是最新"
+                                },
+                            ) to QuickEntry.UPDATES,
+                            Triple(
+                                Icons.Filled.Favorite,
+                                "我的收藏",
+                                "${state.favorites.size} 个",
+                            ) to QuickEntry.FAVORITES,
+                            Triple(
+                                Icons.Filled.Queue,
+                                "下载队列",
+                                if (queueActive > 0) {
+                                    "正在处理 $queueActive 个"
+                                } else {
+                                    "现在空着"
+                                },
+                            ) to QuickEntry.QUEUE,
+                            Triple(
+                                Icons.Filled.Download,
+                                "离线安装包",
+                                "$offlineCount 个已缓存",
+                            ) to QuickEntry.OFFLINE_PACKAGES,
+                            Triple(
+                                Icons.Filled.CompareArrows,
+                                "应用对比",
+                                if (state.compareIds.isEmpty()) {
+                                    "选两个比一比"
+                                } else {
+                                    "已选 ${state.compareIds.size} 个"
+                                },
+                            ) to QuickEntry.COMPARE,
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                                .horizontalScroll(
+                                    rememberScrollState(),
+                                ),
+                            horizontalArrangement =
+                                Arrangement.spacedBy(10.dp),
+                        ) {
+                            for ((entry, target) in entries) {
+                                val (icon, label, sub) = entry
+                                Card(
+                                    onClick = {
+                                        Haptics.tick()
+                                        onQuick(target)
+                                    },
+                                    shape = MaterialTheme.shapes
+                                        .extraLarge,
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = MaterialTheme
+                                            .colorScheme
+                                            .surfaceContainerLow,
+                                    ),
+                                    modifier = Modifier.width(112.dp),
+                                ) {
+                                    Column(
+                                        modifier = Modifier
+                                            .padding(14.dp),
+                                    ) {
+                                        Icon(
+                                            icon,
+                                            contentDescription = label,
+                                            tint = MaterialTheme
+                                                .colorScheme.primary,
+                                            modifier = Modifier
+                                                .size(26.dp),
+                                        )
+                                        Spacer(Modifier.height(8.dp))
+                                        Text(
+                                            label,
+                                            style = MaterialTheme
+                                                .typography.titleSmall,
+                                            fontWeight =
+                                                FontWeight.Bold,
+                                            maxLines = 1,
+                                        )
+                                        Text(
+                                            sub,
+                                            style = MaterialTheme
+                                                .typography.bodySmall,
+                                            color = MaterialTheme
+                                                .colorScheme
+                                                .onSurfaceVariant,
+                                            maxLines = 1,
+                                        )
+                                    }
+                                }
+                            }
+                            Card(
+                                onClick = {
+                                    Haptics.tick()
+                                    apps.randomOrNull()?.let(onApp)
+                                },
+                                shape = MaterialTheme.shapes.extraLarge,
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme
+                                        .colorScheme
+                                        .surfaceContainerLow,
+                                ),
+                                modifier = Modifier.width(112.dp),
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(14.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Filled.Shuffle,
+                                        contentDescription = "随便逛逛",
+                                        tint = MaterialTheme.colorScheme
+                                            .primary,
+                                        modifier = Modifier.size(26.dp),
+                                    )
+                                    Spacer(Modifier.height(8.dp))
+                                    Text(
+                                        "随便逛逛",
+                                        style = MaterialTheme.typography
+                                            .titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                    )
+                                    Text(
+                                        "随机看一个",
+                                        style = MaterialTheme.typography
+                                            .bodySmall,
+                                        color = MaterialTheme.colorScheme
+                                            .onSurfaceVariant,
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
+                        }
+                    }
                     // Category shortcut grid (v0.8.0): two columns,
                     // tap jumps to the category tab pre-selected.
                     val gridCategories = CATEGORIES.filter { cat ->
@@ -576,6 +804,8 @@ fun HomeScreen(
                                 AppRow(
                                     app = app,
                                     favorite = app.id in state.favorites,
+                                    compareSelected = app.id in state.compareIds,
+                                    onToggleCompare = { state.toggleCompare(app) },
                                     installed = state.installed(app),
                                     download = state.downloads[app.id]
                                         ?: DownloadState.Idle,
@@ -690,6 +920,8 @@ fun HomeScreen(
                                 modifier = Modifier.animateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
+                                compareSelected = app.id in state.compareIds,
+                                onToggleCompare = { state.toggleCompare(app) },
                                 installed = state.installed(app),
                                 download = state.downloads[app.id]
                                     ?: DownloadState.Idle,
@@ -719,6 +951,8 @@ fun HomeScreen(
                                 modifier = Modifier.animateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
+                                compareSelected = app.id in state.compareIds,
+                                onToggleCompare = { state.toggleCompare(app) },
                                 installed = state.installed(app),
                                 download = state.downloads[app.id]
                                     ?: DownloadState.Idle,
@@ -740,6 +974,8 @@ fun HomeScreen(
                                 modifier = Modifier.animateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
+                                compareSelected = app.id in state.compareIds,
+                                onToggleCompare = { state.toggleCompare(app) },
                                 installed = state.installed(app),
                                 download = state.downloads[app.id]
                                     ?: DownloadState.Idle,
@@ -771,6 +1007,8 @@ fun HomeScreen(
                                 modifier = Modifier.animateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
+                                compareSelected = app.id in state.compareIds,
+                                onToggleCompare = { state.toggleCompare(app) },
                                 installed = state.installed(app),
                                 download = state.downloads[app.id]
                                     ?: DownloadState.Idle,
@@ -800,6 +1038,8 @@ fun HomeScreen(
                                     modifier = Modifier.animateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
+                                    compareSelected = app.id in state.compareIds,
+                                    onToggleCompare = { state.toggleCompare(app) },
                                     installed = state.installed(app),
                                     download = state.downloads[app.id]
                                         ?: DownloadState.Idle,
@@ -817,6 +1057,8 @@ fun HomeScreen(
                                 modifier = Modifier.animateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
+                                compareSelected = app.id in state.compareIds,
+                                onToggleCompare = { state.toggleCompare(app) },
                                 installed = state.installed(app),
                                 download = state.downloads[app.id]
                                     ?: DownloadState.Idle,
@@ -838,6 +1080,8 @@ fun HomeScreen(
                                 modifier = Modifier.animateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
+                                compareSelected = app.id in state.compareIds,
+                                onToggleCompare = { state.toggleCompare(app) },
                                 installed = state.installed(app),
                                 download = state.downloads[app.id]
                                     ?: DownloadState.Idle,
@@ -858,6 +1102,8 @@ fun HomeScreen(
                                 modifier = Modifier.animateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
+                                compareSelected = app.id in state.compareIds,
+                                onToggleCompare = { state.toggleCompare(app) },
                                 installed = state.installed(app),
                                 download = state.downloads[app.id] ?: DownloadState.Idle,
                                 onClick = { onApp(app) },
@@ -985,6 +1231,8 @@ fun CategoryScreen(
                             app = app,
                             pinned = app.origin == "curated",
                                 favorite = app.id in state.favorites,
+                                compareSelected = app.id in state.compareIds,
+                                onToggleCompare = { state.toggleCompare(app) },
                             installed = state.installed(app),
                             download = state.downloads[app.id] ?: DownloadState.Idle,
                             onClick = { onApp(app) },
@@ -1512,6 +1760,8 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         modifier = Modifier.animateItem(),
                         app = app,
                                 favorite = app.id in state.favorites,
+                                compareSelected = app.id in state.compareIds,
+                                onToggleCompare = { state.toggleCompare(app) },
                         installed = state.installed(app),
                         download = state.downloads[app.id] ?: DownloadState.Idle,
                         onClick = {
@@ -1872,6 +2122,8 @@ fun UpdatesScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                             AppRow(
                                 app = app,
                                 favorite = app.id in state.favorites,
+                                compareSelected = app.id in state.compareIds,
+                                onToggleCompare = { state.toggleCompare(app) },
                                 installed = info,
                                 download = state.downloads[app.id] ?: DownloadState.Idle,
                                 onClick = { onApp(app) },
@@ -1907,6 +2159,8 @@ fun UpdatesScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                 AppRow(
                                     app = app,
                                 favorite = app.id in state.favorites,
+                                compareSelected = app.id in state.compareIds,
+                                onToggleCompare = { state.toggleCompare(app) },
                                     installed = state.installed(app),
                                     download = state.downloads[app.id]
                                         ?: DownloadState.Idle,
@@ -1934,6 +2188,8 @@ fun UpdatesScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                 AppRow(
                                     app = app,
                                     favorite = app.id in state.favorites,
+                                    compareSelected = app.id in state.compareIds,
+                                    onToggleCompare = { state.toggleCompare(app) },
                                     installed = state.installed(app),
                                     download = state.downloads[app.id]
                                         ?: DownloadState.Idle,

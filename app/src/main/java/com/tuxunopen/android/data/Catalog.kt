@@ -258,6 +258,11 @@ object CatalogRepository {
      * caller can keep showing the old catalog with a retry entry.
      */
     fun fetchRemote(context: Context): CatalogState {
+        if (SettingsStore.offlineModeEnabled(context)) {
+            throw IllegalStateException(
+                "离线模式已开启，不联网刷新目录。关掉离线模式后再刷新。",
+            )
+        }
         val prefs = context.getSharedPreferences(
             "tuxunopen-catalog", Context.MODE_PRIVATE,
         )
@@ -326,7 +331,17 @@ data class StoreSettings(
     val autoInstall: Boolean = false,
     // Notify when a catalog refresh finds updates for installed apps.
     val notifyUpdates: Boolean = true,
+    // Download speed cap in KB/s across all simultaneous downloads;
+    // 0 = unlimited. Enforced by Downloader's pacing gate.
+    val downloadSpeedLimitKbps: Int = 0,
+    // Offline mode: no catalog refresh, no downloads, no icon
+    // preloading; cached/bundled catalog and cached APKs still work.
+    // Appended fields keep existing positional construction compiling.
+    val offlineMode: Boolean = false,
 ) {
+    /** Speed cap in bytes/s; 0 = unlimited. */
+    val downloadSpeedLimitBytesPerSecond: Long
+        get() = downloadSpeedLimitKbps.coerceAtLeast(0) * 1024L
     /** Multiplier the theme applies on top of the system font scale. */
     val fontScaleFactor: Float
         get() = when (fontScale.coerceIn(0, 2)) {
@@ -372,8 +387,21 @@ object SettingsStore {
                     .getBoolean("autoInstall", false)
             },
             notifyUpdates = p.getBoolean("notifyUpdates", true),
+            downloadSpeedLimitKbps = p.getInt("downloadSpeedLimitKbps", 0)
+                .coerceAtLeast(0),
+            offlineMode = p.getBoolean("offlineMode", false),
         )
     }
+
+    /** Live speed cap (KB/s, 0 = unlimited) without loading all settings. */
+    fun downloadSpeedLimitKbps(context: Context): Int =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getInt("downloadSpeedLimitKbps", 0).coerceAtLeast(0)
+
+    /** Live offline-mode flag without loading all settings. */
+    fun offlineModeEnabled(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean("offlineMode", false)
 
     fun save(context: Context, s: StoreSettings) {
         // Reconcile the two font fields: an old-style toggle that only
@@ -397,6 +425,11 @@ object SettingsStore {
             .putInt("fontScale", fontScale)
             .putBoolean("autoInstall", s.autoInstall)
             .putBoolean("notifyUpdates", s.notifyUpdates)
+            .putInt(
+                "downloadSpeedLimitKbps",
+                s.downloadSpeedLimitKbps.coerceAtLeast(0),
+            )
+            .putBoolean("offlineMode", s.offlineMode)
             .apply()
         // Mirror autoInstall to the v0.8 UI prefs file so any reader
         // still on UiPrefsStore sees the same value.
@@ -577,6 +610,18 @@ fun formatSize(bytes: Long): String {
     return if (mb >= 100) "%.0f MB".format(mb)
     else if (mb >= 1) "%.1f MB".format(mb)
     else "%.0f KB".format(bytes / 1024.0)
+}
+
+/** Speed-cap choices for the settings UI; 0 = unlimited. */
+val downloadSpeedLimitPresetsKbps: List<Int> =
+    listOf(0, 128, 256, 512, 1024, 2048, 5120, 10240)
+
+/** 0 -> "不限速", 512 -> "512 KB/s", 2048 -> "2 MB/s". */
+fun formatSpeedLimit(kbps: Int): String = when {
+    kbps <= 0 -> "不限速"
+    kbps < 1024 -> "$kbps KB/s"
+    kbps % 1024 == 0 -> "${kbps / 1024} MB/s"
+    else -> "%.1f MB/s".format(kbps / 1024.0)
 }
 
 /** "2026-12-18T17:56:45Z" -> "2026-12-18" for display; raw text if odd. */
@@ -847,6 +892,337 @@ object IgnoredUpdatesStore {
     }
 }
 
+/**
+ * Per-app update subscriptions ("盯着这个 App，有更新就提醒我"),
+ * persisted with the subscribe timestamp. A subscription overrides
+ * the global notifyUpdates switch for that app; an ignored update
+ * still wins over a subscription. See [shouldNotifyUpdate].
+ */
+object UpdateSubscriptionStore {
+    private const val PREFS = "tuxunopen-update-subscriptions"
+
+    private fun prefs(context: Context) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    /** Subscribed id -> subscribe time millis (0 = unknown, old data). */
+    fun entries(context: Context): Map<String, Long> =
+        (prefs(context).getString("entries", "") ?: "")
+            .split("\n").filter { it.isNotBlank() }.mapNotNull { row ->
+                val parts = row.split("\t")
+                val id = parts[0].trim()
+                if (id.isEmpty()) {
+                    null
+                } else {
+                    id to (parts.getOrNull(1)?.toLongOrNull() ?: 0L)
+                }
+            }.toMap()
+
+    fun list(context: Context): Set<String> = entries(context).keys
+
+    fun isSubscribed(context: Context, id: String): Boolean =
+        id in entries(context)
+
+    private fun persist(context: Context, entries: Map<String, Long>) {
+        prefs(context).edit().putString(
+            "entries",
+            entries.entries.sortedBy { it.key }
+                .joinToString("\n") { "${it.key}\t${it.value}" },
+        ).apply()
+    }
+
+    /** Subscribe; re-subscribing keeps the original timestamp. */
+    fun subscribe(
+        context: Context,
+        id: String,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): Set<String> {
+        val clean = id.trim()
+        if (clean.isEmpty()) return list(context)
+        val cur = entries(context)
+        if (clean !in cur) persist(context, cur + (clean to nowMillis))
+        return list(context)
+    }
+
+    fun unsubscribe(context: Context, id: String): Set<String> {
+        persist(context, entries(context) - id.trim())
+        return list(context)
+    }
+
+    /** Set one app's subscription; returns the new subscribed state. */
+    fun setSubscribed(
+        context: Context,
+        id: String,
+        subscribed: Boolean,
+    ): Boolean {
+        if (subscribed) subscribe(context, id) else unsubscribe(context, id)
+        return isSubscribed(context, id.trim())
+    }
+
+    /** Flip one app's subscription; returns the new subscribed state. */
+    fun toggle(context: Context, id: String): Boolean =
+        setSubscribed(context, id, !isSubscribed(context, id.trim()))
+
+    /** Merge ids in (backup import); returns how many were new. */
+    fun merge(context: Context, ids: Collection<String>): Int {
+        val cur = entries(context).toMutableMap()
+        val before = cur.size
+        val now = System.currentTimeMillis()
+        for (id in ids) {
+            val clean = id.trim()
+            if (clean.isNotEmpty() && clean !in cur) cur[clean] = now
+        }
+        persist(context, cur)
+        return cur.size - before
+    }
+
+    /** Replace the whole set; surviving ids keep their timestamps. */
+    fun replace(context: Context, ids: Collection<String>): Set<String> {
+        val cur = entries(context)
+        val now = System.currentTimeMillis()
+        persist(
+            context,
+            ids.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+                .associateWith { cur[it] ?: now },
+        )
+        return list(context)
+    }
+
+    /** Drop subscriptions the catalog no longer knows. */
+    fun prune(context: Context, validIds: Set<String>): Set<String> {
+        persist(context, entries(context).filterKeys { it in validIds })
+        return list(context)
+    }
+
+    fun clear(context: Context) {
+        prefs(context).edit().remove("entries").apply()
+    }
+
+    /**
+     * Should an available update for [appId] notify? Ignored wins
+     * over everything; a subscription notifies even when the global
+     * notifyUpdates switch is off; otherwise the global switch decides.
+     */
+    fun shouldNotifyUpdate(context: Context, appId: String): Boolean {
+        if (appId in IgnoredUpdatesStore.list(context)) return false
+        if (isSubscribed(context, appId)) return true
+        return SettingsStore.load(context).notifyUpdates
+    }
+
+    /** Subscribed apps from [apps], catalog order kept. */
+    fun filterSubscribed(
+        context: Context,
+        apps: List<CatalogApp>,
+    ): List<CatalogApp> {
+        val ids = list(context)
+        return apps.filter { it.id in ids }
+    }
+
+    /**
+     * Subscribed apps that are installed and actually have an update
+     * (ignored ones excluded) — the notifier's work list.
+     */
+    fun subscribedUpdates(
+        context: Context,
+        apps: List<CatalogApp>,
+    ): List<CatalogApp> {
+        val ignored = IgnoredUpdatesStore.list(context)
+        return filterSubscribed(context, apps).filter { app ->
+            app.id !in ignored &&
+                InstalledApps.info(context, app.packageName)
+                    ?.let { hasUpdate(app, it) } == true
+        }
+    }
+}
+
+/**
+ * One compared field of two apps. [left]/[right] are display-ready
+ * strings ("未知" when the catalog does not know). [better] is the
+ * verdict where one side plainly wins: 1 = left, -1 = right,
+ * 0 = tie, not comparable, or either side unknown.
+ */
+data class AppFieldDiff(
+    val key: String,
+    val label: String,
+    val left: String,
+    val right: String,
+    val differs: Boolean,
+    val better: Int = 0,
+)
+
+/** Field-by-field comparison of two catalog apps; see [compareApps]. */
+data class AppComparison(
+    val left: CatalogApp,
+    val right: CatalogApp,
+    val rows: List<AppFieldDiff>,
+    // Permission set difference; all empty when either side's
+    // permissions are unknown (empty list in the catalog), because
+    // "unknown" must not read as "asks for nothing".
+    val onlyLeftPermissions: List<String> = emptyList(),
+    val onlyRightPermissions: List<String> = emptyList(),
+    val commonPermissions: List<String> = emptyList(),
+) {
+    val differingRows: List<AppFieldDiff> get() = rows.filter { it.differs }
+    val sameCount: Int get() = rows.count { !it.differs }
+    /** >0 left version newer, <0 right newer, 0 same. */
+    val versionCompare: Int get() = compareVersions(left.version, right.version)
+    /** Left APK size minus right; meaningful only when both > 0. */
+    val sizeDiffBytes: Long get() = left.apkSize - right.apkSize
+}
+
+/**
+ * Compare two apps field by field for a side-by-side UI. Rows are in
+ * display order; render [AppComparison.rows] as-is and highlight
+ * [AppFieldDiff.better]. Pure: no context, no installed-state lookup.
+ */
+fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
+    fun row(
+        key: String,
+        label: String,
+        l: String,
+        r: String,
+        better: Int = 0,
+        differs: Boolean = l != r,
+    ) = AppFieldDiff(key, label, l, r, differs, better)
+    fun higherWins(l: Long?, r: Long?): Int =
+        if (l == null || r == null || l == r) 0 else if (l > r) 1 else -1
+    fun known(v: String) = v.ifBlank { "未知" }
+    val versionCmp = compareVersions(left.version, right.version)
+    val sizeBetter = when {
+        left.apkSize <= 0 || right.apkSize <= 0 ||
+            left.apkSize == right.apkSize -> 0
+        left.apkSize < right.apkSize -> 1
+        else -> -1
+    }
+    val qualityBetter = higherWins(
+        left.quality.takeIf { it >= 0 }?.toLong(),
+        right.quality.takeIf { it >= 0 }?.toLong(),
+    )
+    val dateL = left.publishedAt?.substringBefore('T')?.ifBlank { null }
+    val dateR = right.publishedAt?.substringBefore('T')?.ifBlank { null }
+    val dateBetter = if (dateL == null || dateR == null || dateL == dateR) {
+        0
+    } else if (dateL > dateR) {
+        1
+    } else {
+        -1
+    }
+    val permsKnown = left.permissions.isNotEmpty() &&
+        right.permissions.isNotEmpty()
+    val permBetter = if (!permsKnown ||
+        left.permissions.size == right.permissions.size
+    ) {
+        0
+    } else if (left.permissions.size < right.permissions.size) {
+        1
+    } else {
+        -1
+    }
+    fun permText(app: CatalogApp) =
+        if (app.permissions.isEmpty()) "未知" else "${app.permissions.size} 个"
+    val rows = listOf(
+        row("name", "名称", known(left.name), known(right.name)),
+        row("author", "作者", known(left.author), known(right.author)),
+        row("category", "分类", known(left.category), known(right.category)),
+        row(
+            "version", "版本", known(left.versionName),
+            known(right.versionName),
+            better = versionCmp.coerceIn(-1, 1),
+            differs = versionCmp != 0 ||
+                left.versionName != right.versionName,
+        ),
+        row(
+            "versionCode", "版本代码",
+            left.versionCode?.toString() ?: "未知",
+            right.versionCode?.toString() ?: "未知",
+            better = higherWins(left.versionCode, right.versionCode),
+        ),
+        row(
+            "apkSize", "安装包大小", formatSize(left.apkSize),
+            formatSize(right.apkSize), better = sizeBetter,
+            differs = left.apkSize > 0 && right.apkSize > 0 &&
+                left.apkSize != right.apkSize,
+        ),
+        row(
+            "publishedAt", "最近更新", formatDate(left.publishedAt),
+            formatDate(right.publishedAt), better = dateBetter,
+        ),
+        row(
+            "license", "许可证", licenseFullName(left.license),
+            licenseFullName(right.license),
+        ),
+        row("source", "来源", left.sourceLabel, right.sourceLabel),
+        row(
+            "downloadPolicy", "下载方式",
+            if (left.isExternal) "跳官方源" else "商店内直下",
+            if (right.isExternal) "跳官方源" else "商店内直下",
+        ),
+        row(
+            "stars", "星标",
+            left.stars?.let { formatStars(it) } ?: "未知",
+            right.stars?.let { formatStars(it) } ?: "未知",
+            better = higherWins(left.stars, right.stars),
+        ),
+        row(
+            "forks", "Fork",
+            left.forks?.let { formatStars(it) } ?: "未知",
+            right.forks?.let { formatStars(it) } ?: "未知",
+            better = higherWins(left.forks, right.forks),
+        ),
+        row(
+            "quality", "质量分",
+            if (left.quality >= 0) left.quality.toString() else "未评分",
+            if (right.quality >= 0) right.quality.toString() else "未评分",
+            better = qualityBetter,
+        ),
+        row(
+            "permissions", "权限", permText(left), permText(right),
+            better = permBetter,
+            differs = permsKnown &&
+                left.permissions.toSet() != right.permissions.toSet(),
+        ),
+        row(
+            "screenshots", "截图", "${left.screenshots.size} 张",
+            "${right.screenshots.size} 张",
+        ),
+        row(
+            "history", "历史版本", "${left.history.size} 个",
+            "${right.history.size} 个",
+        ),
+        row(
+            "stale", "维护状态",
+            if (left.stale) "疑似停更" else "正常",
+            if (right.stale) "疑似停更" else "正常",
+            better = when {
+                left.stale == right.stale -> 0
+                left.stale -> -1
+                else -> 1
+            },
+        ),
+        row("packageName", "包名", known(left.packageName), known(right.packageName)),
+    )
+    return AppComparison(
+        left = left,
+        right = right,
+        rows = rows,
+        onlyLeftPermissions = if (permsKnown) {
+            (left.permissions.toSet() - right.permissions.toSet()).sorted()
+        } else {
+            emptyList()
+        },
+        onlyRightPermissions = if (permsKnown) {
+            (right.permissions.toSet() - left.permissions.toSet()).sorted()
+        } else {
+            emptyList()
+        },
+        commonPermissions = if (permsKnown) {
+            left.permissions.toSet()
+                .intersect(right.permissions.toSet()).sorted()
+        } else {
+            emptyList()
+        },
+    )
+}
+
 /** Full license name for display; SPDX id stays the machine key. */
 fun licenseFullName(spdx: String): String = when {
     spdx.startsWith("AGPL-3") -> "GNU Affero General Public License v3.0"
@@ -1020,6 +1396,8 @@ data class BackupImportResult(
     val searchHistoryCount: Int,
     val recentlyViewedCount: Int,
     val downloadHistoryCount: Int,
+    // Appended with a default so existing construction keeps compiling.
+    val subscriptionsAdded: Int = 0,
 )
 
 /**
@@ -1056,6 +1434,8 @@ object SettingsBackup {
             .put("fontScaleLevel", s.fontScale)
             .put("autoInstall", s.autoInstall)
             .put("notifyUpdates", s.notifyUpdates)
+            .put("downloadSpeedLimitKbps", s.downloadSpeedLimitKbps)
+            .put("offlineMode", s.offlineMode)
         val downloads = JSONArray()
         for (r in DownloadRecords.list(context)) {
             downloads.put(
@@ -1078,6 +1458,10 @@ object SettingsBackup {
             .put("settings", settings)
             .put("favorites", JSONArray(FavoritesStore.load(context).sorted()))
             .put("ignoredUpdates", JSONArray(IgnoredUpdatesStore.list(context).sorted()))
+            .put(
+                "updateSubscriptions",
+                JSONArray(UpdateSubscriptionStore.list(context).sorted()),
+            )
             .put("history", history)
             .toString(2)
     }
@@ -1130,6 +1514,8 @@ object SettingsBackup {
         val settingsObj = root.optJSONObject("settings")
         val favorites = idList(root.optJSONArray("favorites"), validIds)
         val ignored = idList(root.optJSONArray("ignoredUpdates"), validIds)
+        val subscriptions =
+            idList(root.optJSONArray("updateSubscriptions"), validIds)
         val history = root.optJSONObject("history")
         val search = stringList(history?.optJSONArray("search"))
         val recent = history?.optJSONArray("recentlyViewed")
@@ -1153,6 +1539,7 @@ object SettingsBackup {
             }
         }
         if (settingsObj == null && favorites.isEmpty() && ignored.isEmpty() &&
+            subscriptions.isEmpty() &&
             search == null && recent == null && downloads == null
         ) {
             throw IllegalArgumentException("备份里没有可导入的内容。")
@@ -1203,6 +1590,16 @@ object SettingsBackup {
                     fontScale = fontScale,
                     autoInstall = bool("autoInstall", cur.autoInstall),
                     notifyUpdates = bool("notifyUpdates", cur.notifyUpdates),
+                    downloadSpeedLimitKbps =
+                        if (settingsObj.has("downloadSpeedLimitKbps")) {
+                            settingsObj.optInt(
+                                "downloadSpeedLimitKbps",
+                                cur.downloadSpeedLimitKbps,
+                            ).coerceAtLeast(0)
+                        } else {
+                            cur.downloadSpeedLimitKbps
+                        },
+                    offlineMode = bool("offlineMode", cur.offlineMode),
                 ),
             )
             settingsApplied = true
@@ -1225,6 +1622,8 @@ object SettingsBackup {
                 ?.let { RecentlyViewedStore.replace(context, it).size } ?: 0,
             downloadHistoryCount = downloads
                 ?.let { DownloadRecords.replaceAll(context, it).size } ?: 0,
+            subscriptionsAdded =
+                UpdateSubscriptionStore.merge(context, subscriptions),
         )
     }
 }

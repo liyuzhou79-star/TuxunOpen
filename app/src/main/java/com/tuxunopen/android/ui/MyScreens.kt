@@ -55,6 +55,10 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.CompareArrows
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Notifications
@@ -127,9 +131,10 @@ fun MyScreen(
     page: MyPage,
     onPage: (MyPage) -> Unit,
     onApp: (CatalogApp) -> Unit,
+    onCompare: () -> Unit = {},
 ) {
     when (page) {
-        MyPage.ROOT -> MyRoot(state, onPage)
+        MyPage.ROOT -> MyRoot(state, onPage, onCompare)
         MyPage.QUEUE -> DownloadQueueScreen(state, onApp) { onPage(MyPage.ROOT) }
         MyPage.RECORDS -> RecordsScreen(state, onApp, onBack = { onPage(MyPage.ROOT) })
         MyPage.INSTALLED -> InstalledScreen(state, onApp) { onPage(MyPage.ROOT) }
@@ -148,7 +153,11 @@ fun MyScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun MyRoot(state: StoreState, onPage: (MyPage) -> Unit) {
+private fun MyRoot(
+    state: StoreState,
+    onPage: (MyPage) -> Unit,
+    onCompare: () -> Unit = {},
+) {
     Column(modifier = Modifier.fillMaxSize()) {
         LargeTopAppBar(title = { Text("我的", fontWeight = FontWeight.Bold) })
         Column(
@@ -192,6 +201,22 @@ private fun MyRoot(state: StoreState, onPage: (MyPage) -> Unit) {
                     "收藏了 ${state.favorites.size} 个 App",
                 ) {
                     onPage(MyPage.FAVORITES)
+                }
+                MenuRow(
+                    Icons.Filled.CompareArrows,
+                    "应用对比",
+                    if (state.compareIds.isEmpty()) {
+                        "选两个 App 并排比体积、星标、权限"
+                    } else {
+                        "已选 ${state.compareIds.size} 个，" +
+                            if (state.compareIds.size >= 2) {
+                                "点进去看对比表"
+                            } else {
+                                "再选一个就能比"
+                            }
+                    },
+                ) {
+                    onCompare()
                 }
                 val offlineContext = LocalContext.current
                 val offlinePackages = remember(state.apps) {
@@ -678,6 +703,8 @@ private fun NewlyScreen(
                             AppRow(
                                 app = app,
                                 favorite = app.id in state.favorites,
+                                compareSelected = app.id in state.compareIds,
+                                onToggleCompare = { state.toggleCompare(app) },
                                 installed = state.installed(app),
                                 download = state.downloads[app.id]
                                     ?: DownloadState.Idle,
@@ -1791,6 +1818,73 @@ private fun SettingsScreen(state: StoreState, onBack: () -> Unit) {
                         }
                     }
                 }
+                SwitchRow(
+                    Icons.Filled.CloudOff, "离线模式",
+                    "开着时目录不刷新、新下载会被拦下、" +
+                        "没缓存的图标不拉；正在下的不会被掐断，" +
+                        "已下载的安装包照样能装",
+                    state.offlineMode,
+                ) { state.updateOfflineMode(it) }
+                Column(
+                    modifier = Modifier.padding(
+                        horizontal = 18.dp, vertical = 10.dp,
+                    ),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Filled.Speed,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                        Spacer(Modifier.width(16.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                "下载限速",
+                                style = MaterialTheme.typography
+                                    .titleMedium,
+                            )
+                            Text(
+                                "现在选的是「" +
+                                    com.tuxunopen.android.data
+                                        .formatSpeedLimit(
+                                            state.speedLimitKbps,
+                                        ) +
+                                    "」。所有下载加起来不超过" +
+                                    "这个速度，立即生效，" +
+                                    "正在下的也会被压住。",
+                                style = MaterialTheme.typography
+                                    .bodyMedium,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.horizontalScroll(
+                            rememberScrollState(),
+                        ),
+                        horizontalArrangement =
+                            Arrangement.spacedBy(8.dp),
+                    ) {
+                        for (kbps in com.tuxunopen.android.data
+                            .downloadSpeedLimitPresetsKbps) {
+                            FilterChip(
+                                selected =
+                                    state.speedLimitKbps == kbps,
+                                onClick = {
+                                    state.updateSpeedLimitKbps(kbps)
+                                },
+                                label = {
+                                    Text(
+                                        com.tuxunopen.android.data
+                                            .formatSpeedLimit(kbps),
+                                    )
+                                },
+                            )
+                        }
+                    }
+                }
             }
             SectionTitle("通知")
             GroupCard {
@@ -1804,6 +1898,54 @@ private fun SettingsScreen(state: StoreState, onBack: () -> Unit) {
                     "目录刷新发现已装 App 有新版时发一条通知",
                     state.updateNotify,
                 ) { state.updateUpdateNotify(it) }
+                Row(
+                    modifier = Modifier.fillMaxWidth()
+                        .padding(horizontal = 18.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        Icons.Filled.NotificationsActive,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                    Spacer(Modifier.width(16.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            "单应用更新订阅",
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        val subscribedNames = state.apps
+                            .filter { it.id in state.subscriptions }
+                            .map { it.name }
+                        Text(
+                            if (state.subscriptions.isEmpty()) {
+                                "还没订阅。在任意 App 详情页打开" +
+                                    "「更新提醒订阅」，装着的它" +
+                                    "有新版就发通知。"
+                            } else {
+                                "已订阅 ${state.subscriptions.size} 个" +
+                                    if (subscribedNames.isNotEmpty()) {
+                                        "：" + subscribedNames
+                                            .take(5)
+                                            .joinToString("、") +
+                                            if (subscribedNames.size > 5) {
+                                                "等"
+                                            } else {
+                                                ""
+                                            }
+                                    } else {
+                                        ""
+                                    } +
+                                    "。装着的有新版就发通知，" +
+                                    "上面的总开关关着也提醒；" +
+                                    "忽略了更新的不提醒。"
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                    }
+                }
                 // System permission honesty: switches above do
                 // nothing if Android notifications are off.
                 val notifContext = LocalContext.current
@@ -2760,6 +2902,8 @@ private fun FavoritesScreen(
                         AppRow(
                             app = app,
                             favorite = app.id in state.favorites,
+                            compareSelected = app.id in state.compareIds,
+                            onToggleCompare = { state.toggleCompare(app) },
                             installed = state.installed(app),
                             download = state.downloads[app.id]
                                 ?: DownloadState.Idle,
@@ -2938,6 +3082,207 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                         )
+                    }
+                }
+            }
+            // Download-record analysis (v1.2.0): real local
+            // records only (the store keeps the newest 50),
+            // sizes estimated from the current catalog and
+            // labelled as an estimate.
+            SectionTitle("下载记录分析")
+            GroupCard {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    val recordsContext = LocalContext.current
+                    val records = remember(apps) {
+                        DownloadRecords.list(recordsContext)
+                    }
+                    if (records.isEmpty()) {
+                        Text(
+                            "还没下载记录。在商店里下过 App 之后，" +
+                                "这里会分析成功率、常下哪些、" +
+                                "最近哪天下的多。",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                    } else {
+                        val okCount = records.count { it.ok }
+                        val failCount = records.size - okCount
+                        val distinctApps =
+                            records.map { it.appId }.distinct().size
+                        val now = System.currentTimeMillis()
+                        val last7 = records.count {
+                            now - it.timeMillis < 7L * 86_400_000L
+                        }
+                        val last30 = records.count {
+                            now - it.timeMillis < 30L * 86_400_000L
+                        }
+                        Text(
+                            "最近 ${records.size} 条下载记录里，" +
+                                "成功 $okCount 次、失败 $failCount 次，" +
+                                "涉及 $distinctApps 个 App。",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        StatRow("下载成功", okCount, records.size)
+                        StatRow("下载失败", failCount, records.size)
+                        Text(
+                            "最近 7 天下了 $last7 次，" +
+                                "最近 30 天下了 $last30 次。" +
+                                "记录只保留最近 50 条，更早的" +
+                                "不在分析里。",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                        val sizeById = apps.associate {
+                            it.id to it.apkSize
+                        }
+                        val estimatedBytes = records
+                            .filter { it.ok }
+                            .sumOf { sizeById[it.appId] ?: 0L }
+                        if (estimatedBytes > 0) {
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                "成功下载的安装包按现在目录里的" +
+                                    "大小估算，一共约 " +
+                                    com.tuxunopen.android.data
+                                        .formatSize(estimatedBytes) +
+                                    "（当时下的版本大小可能不同，" +
+                                    "这是估算）。",
+                                style = MaterialTheme.typography
+                                    .bodyMedium,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                            )
+                        }
+                        val topApps = records
+                            .groupingBy { it.appName }
+                            .eachCount().entries
+                            .sortedByDescending { it.value }
+                            .take(5)
+                        if (topApps.isNotEmpty()) {
+                            Spacer(Modifier.height(10.dp))
+                            Text(
+                                "下得最多的",
+                                style = MaterialTheme.typography
+                                    .titleSmall,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            for ((name, count) in topApps) {
+                                StatRow(name, count, records.size)
+                            }
+                        }
+                        val failNotes = records
+                            .filter { !it.ok && it.note.isNotBlank() }
+                            .groupingBy { it.note }
+                            .eachCount().entries
+                            .sortedByDescending { it.value }
+                            .take(3)
+                        if (failNotes.isNotEmpty()) {
+                            Spacer(Modifier.height(10.dp))
+                            Text(
+                                "失败原因（出现最多的）",
+                                style = MaterialTheme.typography
+                                    .titleSmall,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            for ((note, count) in failNotes) {
+                                Text(
+                                    "· $note（$count 次）",
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                    color = MaterialTheme.colorScheme
+                                        .error,
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            "最近 14 天每天下了几次",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        val dayMs = 86_400_000L
+                        val todayStart = now - now % dayMs
+                        val perDay = (13 downTo 0).map { back ->
+                            val start = todayStart - back * dayMs
+                            start to records.count {
+                                it.timeMillis in start until
+                                    start + dayMs
+                            }
+                        }
+                        val maxPerDay = perDay.maxOf { it.second }
+                            .coerceAtLeast(1)
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                                .horizontalScroll(
+                                    rememberScrollState(),
+                                ),
+                            horizontalArrangement =
+                                Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.Bottom,
+                        ) {
+                            for ((dayStart, count) in perDay) {
+                                val frac =
+                                    count.toFloat() / maxPerDay
+                                val animated by animateFloatAsState(
+                                    targetValue = frac,
+                                    label = "dl-day-$dayStart",
+                                )
+                                Column(
+                                    horizontalAlignment =
+                                        Alignment.CenterHorizontally,
+                                ) {
+                                    Text(
+                                        count.toString(),
+                                        style = MaterialTheme
+                                            .typography.labelMedium,
+                                        fontWeight =
+                                            FontWeight.SemiBold,
+                                    )
+                                    Spacer(Modifier.height(4.dp))
+                                    Box(
+                                        modifier = Modifier
+                                            .width(24.dp)
+                                            .height(
+                                                (8 + 72 * animated).dp,
+                                            )
+                                            .clip(
+                                                MaterialTheme
+                                                    .shapes.small,
+                                            )
+                                            .background(
+                                                if (count > 0) {
+                                                    MaterialTheme
+                                                        .colorScheme
+                                                        .primary
+                                                } else {
+                                                    MaterialTheme
+                                                        .colorScheme
+                                                        .surfaceContainerHigh
+                                                },
+                                            ),
+                                    )
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(
+                                        java.text.SimpleDateFormat(
+                                            "MM-dd",
+                                            java.util.Locale.US,
+                                        ).format(
+                                            java.util.Date(dayStart),
+                                        ),
+                                        style = MaterialTheme
+                                            .typography.labelSmall,
+                                        color = MaterialTheme
+                                            .colorScheme
+                                            .onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -3780,6 +4125,8 @@ private fun settingsBackupText(state: StoreState): String {
         .put("autoInstall", state.autoInstall)
         .put("amoledDark", state.amoledDark)
         .put("updateNotify", state.updateNotify)
+        .put("offlineMode", s.offlineMode)
+        .put("downloadSpeedLimitKbps", s.downloadSpeedLimitKbps)
     val favorites = JSONArray()
     state.favorites.sorted().forEach { favorites.put(it) }
     val tags = JSONObject()
@@ -3790,6 +4137,8 @@ private fun settingsBackupText(state: StoreState): String {
     }
     val ignored = JSONArray()
     state.ignoredUpdates.sorted().forEach { ignored.put(it) }
+    val subscriptions = JSONArray()
+    state.subscriptions.sorted().forEach { subscriptions.put(it) }
     return JSONObject()
         .put("app", "TuxunOpen")
         .put("type", "settings-backup")
@@ -3798,6 +4147,7 @@ private fun settingsBackupText(state: StoreState): String {
         .put("favorites", favorites)
         .put("favoriteTags", tags)
         .put("ignoredUpdates", ignored)
+        .put("subscriptions", subscriptions)
         .toString()
 }
 
@@ -3845,6 +4195,16 @@ private fun applySettingsBackup(
                         ).coerceIn(1, 3)
                     } else {
                         cur.downloadConcurrency
+                    },
+                offlineMode = bool("offlineMode", cur.offlineMode),
+                downloadSpeedLimitKbps =
+                    if (settings.has("downloadSpeedLimitKbps")) {
+                        settings.optInt(
+                            "downloadSpeedLimitKbps",
+                            cur.downloadSpeedLimitKbps,
+                        ).coerceAtLeast(0)
+                    } else {
+                        cur.downloadSpeedLimitKbps
                     },
             ),
         )
@@ -3906,6 +4266,17 @@ private fun applySettingsBackup(
             .toSet()
         if (ids.isNotEmpty()) {
             state.setIgnored(state.ignoredUpdates + ids)
+            applied++
+        }
+    }
+    val subscriptions = root.optJSONArray("subscriptions")
+    if (subscriptions != null) {
+        val ids = (0 until subscriptions.length())
+            .map { subscriptions.optString(it) }
+            .filter { it.isNotBlank() }
+        if (ids.isNotEmpty() &&
+            state.mergeSubscriptions(ids) > 0
+        ) {
             applied++
         }
     }

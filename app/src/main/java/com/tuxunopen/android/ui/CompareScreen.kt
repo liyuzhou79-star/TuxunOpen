@@ -1,0 +1,616 @@
+@file:OptIn(
+    androidx.compose.material3.ExperimentalMaterial3Api::class,
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+)
+
+package com.tuxunopen.android.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CompareArrows
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.DownloadState
+import com.tuxunopen.android.data.formatSize
+import com.tuxunopen.android.data.formatStars
+import com.tuxunopen.android.data.compareApps
+import com.tuxunopen.android.data.hasUpdate
+
+/**
+ * Two-app compare (v1.2.0). Selection comes from the compare
+ * button on any list row or the detail page, or from the picker
+ * here when fewer than two are picked. The table only compares
+ * catalog facts (quality score is record completeness, stars are
+ * GitHub stars) and says so; it never claims one app is "better
+ * to use" than the other.
+ */
+@Composable
+fun CompareScreen(
+    state: StoreState,
+    onApp: (CatalogApp) -> Unit,
+    onBack: () -> Unit,
+) {
+    @Suppress("UNUSED_EXPRESSION")
+    state.installedTick
+    val picked = state.compareIds
+        .mapNotNull { id -> state.apps.firstOrNull { it.id == id } }
+    Column(modifier = Modifier.fillMaxSize()) {
+        LargeTopAppBar(
+            title = { Text("应用对比", fontWeight = FontWeight.Bold) },
+            navigationIcon = {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "返回",
+                    )
+                }
+            },
+        )
+        if (picked.size < 2) {
+            ComparePicker(state, picked)
+        } else {
+            CompareTable(state, picked[0], picked[1], onApp)
+        }
+    }
+}
+
+/** Pick the (second) app: search + tap rows, max two selected. */
+@Composable
+private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
+    var query by remember { mutableStateOf("") }
+    val q = query.trim()
+    val candidates = state.apps.filter { app ->
+        q.isEmpty() ||
+            app.name.contains(q, ignoreCase = true) ||
+            app.author.contains(q, ignoreCase = true) ||
+            app.category.contains(q) ||
+            app.intro.contains(q)
+    }
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        item(key = "picker-head") {
+            Column {
+                Text(
+                    if (picked.isEmpty()) {
+                        "选两个 App 并排比一比"
+                    } else {
+                        "已选「${picked[0].name}」，再选一个"
+                    },
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "在任何列表或详情页点对比图标也能选。" +
+                        "选满两个就自动出对比表。",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (picked.isNotEmpty()) {
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for (app in picked) {
+                            AssistChip(
+                                onClick = { state.toggleCompare(app) },
+                                label = { Text(app.name) },
+                                trailingIcon = {
+                                    Icon(
+                                        Icons.Filled.Close,
+                                        contentDescription =
+                                            "移出 ${app.name}",
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                },
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    label = { Text("搜 App 名、作者或分类") },
+                    leadingIcon = {
+                        Icon(Icons.Filled.Search, contentDescription = null)
+                    },
+                )
+            }
+        }
+        if (candidates.isEmpty()) {
+            item(key = "picker-empty") {
+                EmptyState(
+                    icon = Icons.Filled.CompareArrows,
+                    title = "没搜到",
+                    subtitle = "换个词试试，或者清空搜索看全部。",
+                    actionLabel = "清空搜索",
+                    onAction = { query = "" },
+                )
+            }
+        }
+        items(candidates.take(80), key = { "pick-" + it.id }) { app ->
+            val selected = app.id in state.compareIds
+            Card(
+                onClick = { state.toggleCompare(app) },
+                modifier = Modifier.fillMaxWidth().animateItem(),
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.cardColors(
+                    containerColor = if (selected) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerLow
+                    },
+                ),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    AppIcon(app)
+                    Spacer(Modifier.width(14.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            app.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            app.intro,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            "${app.category} · ${formatSize(app.apkSize)}" +
+                                (app.stars?.let {
+                                    " · ★ " + formatStars(it)
+                                } ?: ""),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                    }
+                    Checkbox(
+                        checked = selected,
+                        onCheckedChange = { state.toggleCompare(app) },
+                    )
+                }
+            }
+        }
+        if (candidates.size > 80) {
+            item(key = "picker-more") {
+                Text(
+                    "还有 ${candidates.size - 80} 个没列出来，" +
+                        "搜一下名字更快。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(vertical = 8.dp),
+                )
+            }
+        }
+    }
+}
+
+/** One compare row; winner -1 = left, 1 = right, 0 = no call. */
+private data class CompareRow(
+    val label: String,
+    val left: String,
+    val right: String,
+    val winner: Int = 0,
+)
+
+/**
+ * Rows come from the data layer's compareApps (better: 1 = left,
+ * -1 = right), plus two UI-only rows it cannot know: the
+ * one-line intro and whether each app is installed here.
+ */
+private fun compareRows(
+    state: StoreState,
+    a: CatalogApp,
+    b: CatalogApp,
+): List<CompareRow> {
+    fun installedText(app: CatalogApp): String {
+        val info = state.installed(app) ?: return "没装"
+        return if (hasUpdate(app, info)) {
+            "已装 ${info.versionName ?: ""}，有新版"
+        } else {
+            "已装 ${info.versionName ?: ""}，是最新"
+        }
+    }
+    val dataRows = compareApps(a, b).rows
+        .filter { it.key != "name" }
+        .map { row ->
+            CompareRow(
+                label = row.label,
+                left = row.left,
+                right = row.right,
+                winner = -row.better,
+            )
+        }
+    return listOf(CompareRow("一句话介绍", a.intro, b.intro)) +
+        dataRows +
+        CompareRow("你手机里", installedText(a), installedText(b))
+}
+
+@Composable
+private fun CompareTable(
+    state: StoreState,
+    a: CatalogApp,
+    b: CatalogApp,
+    onApp: (CatalogApp) -> Unit,
+) {
+    val rows = compareRows(state, a, b)
+    val leftWins = rows.count { it.winner == -1 }
+    val rightWins = rows.count { it.winner == 1 }
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        item(key = "compare-head") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                CompareHeadCard(
+                    state, a, onApp,
+                    modifier = Modifier.weight(1f),
+                )
+                CompareHeadCard(
+                    state, b, onApp,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+        item(key = "compare-verdict") {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLarge,
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme
+                        .secondaryContainer,
+                ),
+            ) {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    Text(
+                        "小结",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        when {
+                            leftWins == 0 && rightWins == 0 ->
+                                "能分高下的几项都打平，或者目录里" +
+                                    "还没数据，分不出来。"
+                            leftWins > rightWins ->
+                                "能比的项目里，${a.name} 占优 $leftWins 项，" +
+                                    "${b.name} 占优 $rightWins 项。"
+                            rightWins > leftWins ->
+                                "能比的项目里，${b.name} 占优 $rightWins 项，" +
+                                    "${a.name} 占优 $leftWins 项。"
+                            else ->
+                                "能比的项目里两边各占优 $leftWins 项，打平。"
+                        } +
+                            "比的是目录资料（体积、星标、更新新旧这些），" +
+                            "质量分看的是资料齐不齐，不代表哪个更好用。" +
+                            "点上面任意一个能看详情再决定。",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+        }
+        item(key = "compare-table") {
+            GroupCard {
+                Column(modifier = Modifier.padding(vertical = 6.dp)) {
+                    for ((index, row) in rows.withIndex()) {
+                        CompareRowView(row)
+                        if (index < rows.lastIndex) {
+                            Spacer(Modifier.height(2.dp))
+                        }
+                    }
+                }
+            }
+        }
+        val comparison = compareApps(a, b)
+        if (comparison.onlyLeftPermissions.isNotEmpty() ||
+            comparison.onlyRightPermissions.isNotEmpty()
+        ) {
+            item(key = "compare-permissions") {
+                GroupCard {
+                    Column(modifier = Modifier.padding(18.dp)) {
+                        Text(
+                            "权限差在哪",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        fun plainNames(raw: List<String>): String =
+                            groupPermissions(raw)
+                                .flatMap { it.items }
+                                .joinToString("、")
+                                .ifBlank { "无" }
+                        Text(
+                            "两边都要的：" +
+                                plainNames(
+                                    comparison.commonPermissions,
+                                ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            "只有 ${a.name} 要的：" +
+                                plainNames(
+                                    comparison.onlyLeftPermissions,
+                                ),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            "只有 ${b.name} 要的：" +
+                                plainNames(
+                                    comparison.onlyRightPermissions,
+                                ),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
+            }
+        }
+        item(key = "compare-actions") {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                OutlinedButton(
+                    onClick = { state.clearCompare() },
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.weight(1f),
+                ) { Text("清空重选") }
+                TextButton(
+                    onClick = {
+                        // Swap sides: re-pick in reverse order.
+                        state.toggleCompare(a)
+                        state.toggleCompare(a)
+                    },
+                    modifier = Modifier.weight(1f),
+                ) { Text("左右互换") }
+            }
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun CompareHeadCard(
+    state: StoreState,
+    app: CatalogApp,
+    onApp: (CatalogApp) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+        ),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            AppIcon(app, size = 64)
+            Spacer(Modifier.height(10.dp))
+            Text(
+                app.name,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.clickable(role = Role.Button) {
+                    onApp(app)
+                },
+            )
+            Text(
+                app.author,
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(12.dp))
+            InstallButton(
+                app = app,
+                installed = state.installed(app),
+                download = state.downloads[app.id]
+                    ?: DownloadState.Idle,
+                onDownload = { state.download(app) },
+                onInstall = { state.install(app) },
+                onOpen = { state.open(app) },
+                onCancel = { state.cancelDownload(app) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            TextButton(onClick = { state.toggleCompare(app) }) {
+                Text("换掉这个")
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompareRowView(row: CompareRow) {
+    Row(
+        modifier = Modifier.fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CompareCell(
+            text = row.left,
+            winner = row.winner == -1,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            row.label,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.width(72.dp).padding(horizontal = 4.dp),
+        )
+        CompareCell(
+            text = row.right,
+            winner = row.winner == 1,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun CompareCell(
+    text: String,
+    winner: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        if (winner) {
+            Icon(
+                Icons.Filled.CheckCircle,
+                contentDescription = "这一项占优",
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(Modifier.width(4.dp))
+        }
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = if (winner) {
+                FontWeight.Bold
+            } else {
+                FontWeight.Normal
+            },
+            color = if (winner) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            },
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+/**
+ * Floating compare tray (v1.2.0): shows the current picks over
+ * any tab/detail so selecting from a list has visible feedback
+ * and a one-tap way into the table. Rendered by MainActivity.
+ */
+@Composable
+fun CompareTray(state: StoreState, onOpen: () -> Unit) {
+    val picked = state.compareIds
+        .mapNotNull { id -> state.apps.firstOrNull { it.id == id } }
+    if (picked.isEmpty()) return
+    Card(
+        modifier = Modifier.fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.inverseSurface,
+            contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+        ),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                Icons.Filled.CompareArrows,
+                contentDescription = null,
+            )
+            Spacer(Modifier.width(10.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    "对比：" + picked.joinToString(" vs ") { it.name },
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    if (picked.size < 2) {
+                        "再选一个就能并排比"
+                    } else {
+                        "选好了，点右边看对比表"
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            TextButton(onClick = { state.clearCompare() }) {
+                Text("清空")
+            }
+            Button(
+                onClick = onOpen,
+                shapes = ButtonDefaults.shapes(),
+            ) {
+                Text(if (picked.size < 2) "去选" else "开始对比")
+            }
+        }
+    }
+}

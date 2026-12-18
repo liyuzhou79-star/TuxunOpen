@@ -440,7 +440,7 @@ object UpdateNotifier {
             val builder = androidx.core.app.NotificationCompat
                 .Builder(context, CHANNEL_ID)
                 .setSmallIcon(com.tuxunopen.android.R.mipmap.ic_launcher)
-                .setContentTitle("有 ${apps.size} 个 App 可以更新")
+                .setContentTitle("有 ${apps.size} 个 App 出了新版")
                 .setContentText(names)
                 .setStyle(
                     androidx.core.app.NotificationCompat.BigTextStyle()
@@ -607,5 +607,34 @@ object SearchInitials {
                 text.lowercase().filter { it.isLetterOrDigit() }
                     .startsWith(q)
         }
+    }
+}
+
+/**
+ * v1.2.0 compare selection, the one v1.2.0 pref the data layer
+ * does not carry: at most two app ids, newline-joined in pick
+ * order, in the same "tuxunopen-ui" prefs file. Speed limit,
+ * offline mode and update subscriptions live in the data layer
+ * (StoreSettings / UpdateSubscriptionStore) and are NOT
+ * duplicated here.
+ */
+object V12Prefs {
+    private const val PREFS = "tuxunopen-ui"
+    private const val KEY_COMPARE_IDS = "compareIds"
+
+    fun compareIds(context: Context): List<String> =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_COMPARE_IDS, "")
+            ?.split("\n")?.filter { it.isNotBlank() }
+            ?.distinct()?.take(2)
+            ?: emptyList()
+
+    fun saveCompareIds(context: Context, ids: List<String>) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString(
+                KEY_COMPARE_IDS,
+                ids.distinct().take(2).joinToString("\n"),
+            )
+            .apply()
     }
 }
