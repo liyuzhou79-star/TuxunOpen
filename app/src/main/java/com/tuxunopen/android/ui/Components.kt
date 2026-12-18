@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Badge
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -155,6 +156,12 @@ fun SourceBadge(app: CatalogApp) {
             onClick = {},
             label = { Text(app.sourceLabel) },
         )
+        if (app.origin == "curated") {
+            AssistChip(
+                onClick = {},
+                label = { Text("精选") },
+            )
+        }
         if (app.origin == "auto") {
             AssistChip(
                 onClick = {},
@@ -338,6 +345,8 @@ fun AppRow(
     installed: InstalledInfo?,
     download: DownloadState,
     favorite: Boolean = false,
+    pinned: Boolean = false,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
     onDownload: () -> Unit,
     onInstall: () -> Unit,
@@ -346,7 +355,7 @@ fun AppRow(
 ) {
     Card(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -368,6 +377,15 @@ fun AppRow(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
+                    if (pinned) {
+                        Spacer(Modifier.width(6.dp))
+                        Badge(
+                            containerColor = MaterialTheme.colorScheme
+                                .primaryContainer,
+                            contentColor = MaterialTheme.colorScheme
+                                .onPrimaryContainer,
+                        ) { Text("精选") }
+                    }
                     if (favorite) {
                         Spacer(Modifier.width(4.dp))
                         Icon(

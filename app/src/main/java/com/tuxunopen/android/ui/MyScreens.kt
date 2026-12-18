@@ -7,8 +7,12 @@ package com.tuxunopen.android.ui
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,6 +25,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -29,6 +34,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FormatSize
@@ -47,6 +53,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -58,7 +65,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -71,6 +81,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
@@ -222,7 +233,8 @@ fun GroupCard(content: @Composable () -> Unit) {
 @Composable
 fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().clickable { onClick() }
+        modifier = Modifier.fillMaxWidth()
+            .clickable(role = Role.Button) { onClick() }
             .padding(horizontal = 18.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -286,7 +298,11 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
             )
         }
-        if (records.isEmpty()) {
+        AnimatedContent(
+            targetState = records.isEmpty(),
+            label = "records",
+        ) { empty ->
+        if (empty) {
             EmptyState(
                 icon = Icons.Filled.Download,
                 title = "还没下载过",
@@ -298,22 +314,41 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(records, key = { it.appId + it.timeMillis }) { record ->
+                itemsIndexed(
+                    records,
+                    key = { index, record -> record.appId + record.timeMillis + index },
+                ) { _, record ->
                     val recordApp = state.apps.firstOrNull { it.id == record.appId }
                     Card(
                         onClick = { recordApp?.let(onApp) },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.animateItem().fillMaxWidth(),
                         shape = MaterialTheme.shapes.large,
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                         ),
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
-                            Text(
-                                "${record.appName} ${record.version}",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    "${record.appName} ${record.version}",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                IconButton(onClick = {
+                                    if (DownloadRecords.delete(context, record)) {
+                                        recordsTick++
+                                        Haptics.tick()
+                                    }
+                                }) {
+                                    Icon(
+                                        Icons.Filled.Delete,
+                                        contentDescription = "删除这条记录",
+                                        tint = MaterialTheme.colorScheme
+                                            .onSurfaceVariant,
+                                    )
+                                }
+                            }
                             Text(
                                 formatDateTime(record.timeMillis) +
                                     if (record.ok) " · 已校验" else " · 没下成",
@@ -333,6 +368,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                     }
                 }
             }
+        }
         }
     }
 }
@@ -376,6 +412,7 @@ private fun InstalledScreen(
             ) {
                 items(installed, key = { it.id }) { app ->
                     AppRow(
+                        modifier = Modifier.animateItem(),
                         app = app,
                                 favorite = app.id in state.favorites,
                         installed = state.installed(app),
@@ -445,6 +482,45 @@ private fun SettingsScreen(state: StoreState, onBack: () -> Unit) {
                     "下完发一条通知，点它安装",
                     s.notifyDone,
                 ) { state.updateSettings(s.copy(notifyDone = it)) }
+                Column(
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Filled.Download,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                        Spacer(Modifier.width(16.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                "同时下载几个",
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            Text(
+                                "一次最多同时下几个 App，其余排队。" +
+                                    "网速慢或流量贵时选 1。",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for (n in 1..3) {
+                            FilterChip(
+                                selected = s.downloadConcurrency == n,
+                                onClick = {
+                                    state.updateSettings(
+                                        s.copy(downloadConcurrency = n),
+                                    )
+                                },
+                                label = { Text("$n 个") },
+                            )
+                        }
+                    }
+                }
             }
             GroupCard {
                 SwitchRow(
@@ -697,6 +773,12 @@ private fun FavoritesScreen(
     onBack: () -> Unit,
 ) {
     var favSort by remember { mutableStateOf(0) }
+    var showImport by remember { mutableStateOf(false) }
+    var importText by remember { mutableStateOf("") }
+    var importError by remember { mutableStateOf<String?>(null) }
+    var favFeedback by remember { mutableStateOf<String?>(null) }
+    val favContext = LocalContext.current
+    val favClipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     val favoritesRaw = state.apps.filter { it.id in state.favorites }
     val favorites = when (favSort) {
         1 -> favoritesRaw.sortedByDescending { it.stars ?: 0 }
@@ -705,6 +787,148 @@ private fun FavoritesScreen(
     }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("我的收藏", onBack)
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Button(
+                onClick = {
+                    val text = "我的 TuxunOpen 收藏（${state.favorites.size} 个）。" +
+                        "在 TuxunOpen「我的收藏」里点「导入收藏」，粘贴下面这段就能恢复：\n" +
+                        favoritesExportText(state)
+                    favContext.startActivity(
+                        Intent.createChooser(
+                            Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, text)
+                            },
+                            "导出我的收藏",
+                        ),
+                    )
+                },
+                enabled = state.favorites.isNotEmpty(),
+                shapes = ButtonDefaults.shapes(),
+            ) {
+                Icon(Icons.Filled.Share, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text("导出收藏")
+            }
+            OutlinedButton(
+                onClick = {
+                    favClipboard.setText(
+                        androidx.compose.ui.text.AnnotatedString(
+                            favoritesExportText(state),
+                        ),
+                    )
+                    favFeedback = "导出文本已复制，粘贴到别处保存或发给自己。"
+                    Haptics.tick()
+                },
+                enabled = state.favorites.isNotEmpty(),
+                shapes = ButtonDefaults.shapes(),
+            ) { Text("复制导出文本") }
+            OutlinedButton(
+                onClick = {
+                    importError = null
+                    showImport = true
+                },
+                shapes = ButtonDefaults.shapes(),
+            ) {
+                Icon(Icons.Filled.Download, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text("导入收藏")
+            }
+        }
+        AnimatedVisibility(visible = favFeedback != null) {
+            Text(
+                text = favFeedback ?: "",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+            )
+        }
+        if (showImport) {
+            AlertDialog(
+                onDismissRequest = { showImport = false },
+                title = { Text("导入收藏") },
+                text = {
+                    Column(
+                        modifier = Modifier.verticalScroll(rememberScrollState()),
+                    ) {
+                        Text(
+                            "把之前导出的那段文本粘贴进来。导入是合并，" +
+                                "不会删掉你现在的收藏；目录里没有的会跳过并告诉你。",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        OutlinedTextField(
+                            value = importText,
+                            onValueChange = {
+                                importText = it
+                                importError = null
+                            },
+                            placeholder = { Text("粘贴导出的收藏文本") },
+                            minLines = 4,
+                            maxLines = 8,
+                            shape = MaterialTheme.shapes.large,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        TextButton(onClick = {
+                            val clip = favClipboard.getText()?.text
+                            if (clip.isNullOrBlank()) {
+                                importError = "剪贴板里没有文字，先复制导出的文本再来。"
+                            } else {
+                                importText = clip
+                                importError = null
+                            }
+                        }) { Text("从剪贴板粘贴") }
+                        AnimatedVisibility(visible = importError != null) {
+                            Text(
+                                text = importError ?: "",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                    }
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            val result = parseFavoritesImport(importText, state.apps)
+                            if (result.entries == 0) {
+                                importError =
+                                    "没读到可导入的内容。确认粘贴的是导出的那段文本。"
+                            } else {
+                                val added = state.importFavorites(result.ids)
+                                val already = result.ids.size - added
+                                favFeedback = "导入完成：新增 $added 个收藏" +
+                                    (if (already > 0) {
+                                        "，$already 个之前就收藏了"
+                                    } else {
+                                        ""
+                                    }) +
+                                    (if (result.unknown > 0) {
+                                        "，${result.unknown} 个目录里没有，已跳过"
+                                    } else {
+                                        ""
+                                    }) + "。"
+                                importText = ""
+                                importError = null
+                                showImport = false
+                            }
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) { Text("导入") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showImport = false }) {
+                        Text("取消")
+                    }
+                },
+            )
+        }
         val notInstalled = favorites.filter {
             state.installed(it) == null && !it.isExternal
         }
@@ -742,7 +966,11 @@ private fun FavoritesScreen(
                 }
             }
         }
-        if (favorites.isEmpty()) {
+        AnimatedContent(
+            targetState = favorites.isEmpty(),
+            label = "favorites",
+        ) { empty ->
+        if (empty) {
             EmptyState(
                 icon = Icons.Filled.Favorite,
                 title = "还没收藏",
@@ -756,6 +984,7 @@ private fun FavoritesScreen(
             ) {
                 items(favorites, key = { it.id }) { app ->
                     AppRow(
+                        modifier = Modifier.animateItem(),
                         app = app,
                                 favorite = app.id in state.favorites,
                         installed = state.installed(app),
@@ -769,9 +998,63 @@ private fun FavoritesScreen(
                 }
             }
         }
+        }
     }
 }
 
+
+/** Export format: human-shareable JSON carrying id + name + package. */
+private fun favoritesExportText(state: StoreState): String {
+    fun esc(v: String): String =
+        v.replace("\\", "\\\\").replace("\"", "\\\"")
+    val items = state.favorites.sorted().joinToString(",") { id ->
+        val app = state.apps.firstOrNull { it.id == id }
+        if (app == null) {
+            "{\"id\":\"${esc(id)}\"}"
+        } else {
+            "{\"id\":\"${esc(app.id)}\",\"name\":\"${esc(app.name)}\" ," +
+                "\"packageName\":\"${esc(app.packageName)}\"}"
+        }
+    }
+    return "{\"app\":\"TuxunOpen\",\"type\":\"favorites\",\"version\":1," +
+        "\"favorites\":[$items]}"
+}
+
+private data class FavoritesImportResult(
+    val ids: Set<String>,
+    val unknown: Int,
+    val entries: Int,
+)
+
+/**
+ * Parse pasted favorites: our exported JSON ("id" fields), or a plain
+ * list of app ids / package names separated by lines, commas or spaces.
+ * Only ids that exist in the current catalog are returned.
+ */
+private fun parseFavoritesImport(
+    raw: String,
+    apps: List<CatalogApp>,
+): FavoritesImportResult {
+    val byId = apps.associateBy { it.id }
+    val byPackage = apps.associateBy { it.packageName }
+    val jsonIds = Regex("\"id\"\\s*:\\s*\"([^\"]+)\"")
+        .findAll(raw).map { it.groupValues[1].trim() }
+        .filter { it.isNotEmpty() }.toList()
+    val entries: List<String> = if (jsonIds.isNotEmpty()) {
+        jsonIds
+    } else {
+        raw.split(Regex("[\\s,;，；]+"))
+            .map { it.trim().trim('-', '·', '•', '"', '\'') }
+            .filter { it.isNotEmpty() }
+    }
+    val found = LinkedHashSet<String>()
+    var unknown = 0
+    for (entry in entries.distinct()) {
+        val app = byId[entry] ?: byPackage[entry]
+        if (app != null) found.add(app.id) else unknown++
+    }
+    return FavoritesImportResult(found, unknown, entries.distinct().size)
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -916,10 +1199,60 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             SectionTitle("许可证分布")
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
-                    for ((label, count) in apps.groupingBy { it.licenseName }
+                    val licenseCounts = apps.groupingBy { it.licenseName }
                         .eachCount().entries.sortedByDescending { it.value }
-                        .take(10)) {
+                    for ((label, count) in licenseCounts.take(10)) {
                         StatRow(label, count, apps.size)
+                    }
+                    val otherLicenses = licenseCounts.drop(10).sumOf { it.value }
+                    if (otherLicenses > 0) {
+                        StatRow("其他许可证", otherLicenses, apps.size)
+                    }
+                }
+            }
+            SectionTitle("安装包大小分布")
+            GroupCard {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    val mb = 1024L * 1024L
+                    val buckets = listOf(
+                        "小巧（5 MB 以内）" to apps.count {
+                            it.apkSize in 1 until 5 * mb
+                        },
+                        "轻量（5–20 MB）" to apps.count {
+                            it.apkSize in 5 * mb until 20 * mb
+                        },
+                        "中等（20–50 MB）" to apps.count {
+                            it.apkSize in 20 * mb until 50 * mb
+                        },
+                        "偏大（50–100 MB）" to apps.count {
+                            it.apkSize in 50 * mb until 100 * mb
+                        },
+                        "大块头（100 MB 以上）" to apps.count {
+                            it.apkSize >= 100 * mb
+                        },
+                    )
+                    for ((label, count) in buckets) {
+                        StatRow(label, count, apps.size)
+                    }
+                    val unknownSize = apps.count { it.apkSize <= 0 }
+                    if (unknownSize > 0) {
+                        StatRow("大小未知", unknownSize, apps.size)
+                    }
+                    val sizedApps = apps.filter { it.apkSize > 0 }
+                        .sortedBy { it.apkSize }
+                    if (sizedApps.isNotEmpty()) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            "一半的 App 不超过 " +
+                                com.tuxunopen.android.data.formatSize(
+                                    sizedApps[sizedApps.size / 2].apkSize,
+                                ) + "，全部加起来 " +
+                                com.tuxunopen.android.data.formatSize(
+                                    sizedApps.sumOf { it.apkSize },
+                                ) + "。",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
@@ -930,23 +1263,33 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
 
 @Composable
 private fun StatRow(label: String, count: Int, total: Int) {
+    val fraction = if (total > 0) count.toFloat() / total else 0f
+    val animatedFraction by animateFloatAsState(
+        targetValue = fraction,
+        label = "stat-bar-$label",
+    )
     Column(modifier = Modifier.padding(vertical = 5.dp)) {
-        Row(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(
                 label,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),
             )
+            Spacer(Modifier.width(10.dp))
             Text(
-                "$count 个",
+                "$count 个 · ${(fraction * 100).toInt()}%",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
             )
         }
         Spacer(Modifier.height(4.dp))
         androidx.compose.material3.LinearProgressIndicator(
-            progress = { if (total > 0) count.toFloat() / total else 0f },
-            modifier = Modifier.fillMaxWidth().height(6.dp),
+            progress = { animatedFraction },
+            modifier = Modifier.fillMaxWidth().height(8.dp)
+                .clip(MaterialTheme.shapes.extraSmall),
         )
     }
 }

@@ -14,9 +14,11 @@ import androidx.core.content.FileProvider
 import com.tuxunopen.android.R
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
+import kotlinx.coroutines.delay
 
 /** Live state of one app's download, driven by the UI layer. */
 sealed interface DownloadState {
@@ -26,6 +28,10 @@ sealed interface DownloadState {
         val doneBytes: Long,
         val totalBytes: Long,
         val bytesPerSecond: Long = 0L,
+        // 1-based try number; >1 while an auto-retry is pending/running.
+        val attempt: Int = 1,
+        // Plain-language note for retry waits; null during plain transfer.
+        val note: String? = null,
     ) : DownloadState
 
     data object Queued : DownloadState
@@ -72,7 +78,34 @@ object DownloadRecords {
     }
 
     fun add(context: Context, record: DownloadRecord) {
-        val rows = (listOf(record) + list(context)).take(50)
+        persist(context, (listOf(record) + list(context)).take(50))
+    }
+
+    /**
+     * Delete one record (the first exact match, so identical twins keep
+     * the other copy). Returns false when it was already gone.
+     */
+    fun delete(context: Context, record: DownloadRecord): Boolean {
+        val rows = list(context).toMutableList()
+        if (!rows.remove(record)) return false
+        persist(context, rows)
+        return true
+    }
+
+    /** Delete the record at [index] in [list] order; false if out of range. */
+    fun deleteAt(context: Context, index: Int): Boolean {
+        val rows = list(context).toMutableList()
+        if (index !in rows.indices) return false
+        rows.removeAt(index)
+        persist(context, rows)
+        return true
+    }
+
+    private fun persist(context: Context, rows: List<DownloadRecord>) {
+        if (rows.isEmpty()) {
+            clear(context)
+            return
+        }
         val raw = rows.joinToString(ROW) {
             listOf(
                 it.appId, it.appName, it.version,
@@ -136,8 +169,22 @@ object StorageCleaner {
 }
 
 object Downloader {
+    private const val MAX_ATTEMPTS = 3
+    private const val RETRY_BACKOFF_MS = 1_000L
+
     private val cancelledIds =
         java.util.Collections.synchronizedSet(mutableSetOf<String>())
+
+    private fun percentOf(done: Long, total: Long): Int =
+        if (total > 0) (done * 100 / total).toInt().coerceIn(0, 100) else 0
+
+    /** Transient trouble worth an auto-retry: IO errors, 408/429, 5xx. */
+    private fun isTransient(e: Exception): Boolean = when (e) {
+        is HttpStatusException ->
+            e.code == 408 || e.code == 429 || e.code in 500..599
+        is IOException -> true
+        else -> false
+    }
 
     fun cancel(appId: String) { cancelledIds.add(appId) }
     fun isCancelled(appId: String): Boolean = appId in cancelledIds
@@ -171,21 +218,80 @@ object Downloader {
             )
         }
         val target = targetFile(context, app)
+        val part = File(target.parentFile, target.name + ".part")
         try {
-            onState(DownloadState.Downloading(0, 0, app.apkSize))
-            val startedAt = System.currentTimeMillis()
             cancelledIds.remove(app.id)
-            downloadTo(app.downloadUrl, target) { done, total ->
-                if (isCancelled(app.id)) {
-                    throw java.util.concurrent.CancellationException("cancelled")
-                }
-                val percent = if (total > 0) (done * 100 / total).toInt() else 0
-                val elapsed = (System.currentTimeMillis() - startedAt)
-                    .coerceAtLeast(1L)
-                val speed = done * 1000L / elapsed
+            // Up to 3 tries on transient network trouble. The .part file
+            // survives between tries (and after a final failure), so each
+            // retry resumes with a Range request instead of starting over.
+            // Only an explicit cancel deletes it.
+            var attempt = 1
+            while (true) {
+                val kept = if (part.exists()) part.length() else 0L
                 onState(
-                    DownloadState.Downloading(percent, done, total, speed),
+                    DownloadState.Downloading(
+                        percentOf(kept, app.apkSize), kept, app.apkSize,
+                        bytesPerSecond = 0L,
+                        attempt = attempt,
+                        note = if (attempt > 1) {
+                            "正在重试（第 $attempt/$MAX_ATTEMPTS 次）…"
+                        } else {
+                            null
+                        },
+                    ),
                 )
+                val startedAt = System.currentTimeMillis()
+                try {
+                    downloadTo(app.downloadUrl, target, app.apkSize) {
+                        done, total, sessionBytes ->
+                        if (isCancelled(app.id)) {
+                            throw java.util.concurrent.CancellationException(
+                                "cancelled",
+                            )
+                        }
+                        val elapsed = (System.currentTimeMillis() - startedAt)
+                            .coerceAtLeast(1L)
+                        // Speed counts only bytes fetched in this try, so
+                        // resumed bytes never fake a huge instant speed.
+                        val speed = sessionBytes * 1000L / elapsed
+                        onState(
+                            DownloadState.Downloading(
+                                percentOf(done, total), done, total, speed,
+                                attempt = attempt,
+                            ),
+                        )
+                    }
+                    break
+                } catch (e: java.util.concurrent.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    if (attempt >= MAX_ATTEMPTS || !isTransient(e)) throw e
+                    AppLog.log(
+                        context,
+                        "下载第 $attempt 次失败，准备重试 ${app.name}：${e.message}",
+                    )
+                    val keptNow = if (part.exists()) part.length() else 0L
+                    onState(
+                        DownloadState.Downloading(
+                            percentOf(keptNow, app.apkSize), keptNow,
+                            app.apkSize,
+                            bytesPerSecond = 0L,
+                            attempt = attempt + 1,
+                            note = "网络中断，正在重试" +
+                                "（第 ${attempt + 1}/$MAX_ATTEMPTS 次）…",
+                        ),
+                    )
+                    delay(RETRY_BACKOFF_MS shl (attempt - 1))
+                    if (isCancelled(app.id)) {
+                        throw java.util.concurrent.CancellationException(
+                            "cancelled",
+                        )
+                    }
+                    attempt++
+                }
+            }
+            if (isCancelled(app.id)) {
+                throw java.util.concurrent.CancellationException("cancelled")
             }
             onState(DownloadState.Verifying)
             val problem = verify(context, app, target)
@@ -206,7 +312,8 @@ object Downloader {
             onState(ready)
             return ready
         } catch (e: java.util.concurrent.CancellationException) {
-            File(target.parentFile, target.name + ".part").delete()
+            // Explicit cancel: the partial file goes away with it.
+            part.delete()
             target.delete()
             AppLog.log(context, "已取消下载：${app.name}")
             DownloadRecords.add(
@@ -219,12 +326,17 @@ object Downloader {
             onState(DownloadState.Idle)
             return DownloadState.Idle
         } catch (e: Exception) {
+            // Network failure keeps the .part file on purpose: the next
+            // manual retry resumes from it instead of starting over.
             AppLog.log(context, "下载失败 ${app.name}：${e.message}")
-            return fail(
-                context, app,
-                "下载失败：${e.message ?: "网络出错"}。检查网络后点重试。",
-                onState,
-            )
+            val kept = if (part.exists()) part.length() else 0L
+            val reason = if (kept > 0) {
+                "下载失败：${e.message ?: "网络出错"}。" +
+                    "已保留下载进度，检查网络后点重试可接着下。"
+            } else {
+                "下载失败：${e.message ?: "网络出错"}。检查网络后点重试。"
+            }
+            return fail(context, app, reason, onState)
         }
     }
 
@@ -246,42 +358,132 @@ object Downloader {
         return state
     }
 
-    private fun downloadTo(url: String, target: File, progress: (Long, Long) -> Unit) {
+    /** HTTP failure carrying its status code for the retry decision. */
+    private class HttpStatusException(val code: Int) :
+        IOException("服务器返回 $code")
+
+    /** Start byte of a Content-Range header, or null when absent/odd. */
+    private fun contentRangeStart(header: String?): Long? {
+        if (header.isNullOrBlank()) return null
+        val range = header.trim().removePrefix("bytes").trim()
+            .substringBefore('/')
+        return range.substringBefore('-').trim().toLongOrNull()
+    }
+
+    /** Total size of a Content-Range header; null for a star total. */
+    private fun contentRangeTotal(header: String?): Long? {
+        if (header.isNullOrBlank()) return null
+        return header.substringAfter('/', "").trim().toLongOrNull()
+    }
+
+    /**
+     * Fetch [url] into [target] through a .part sibling file.
+     *
+     * Resume contract: a leftover .part is kept and the next request
+     * carries a Range header. A 206 whose Content-Range starts exactly
+     * at the kept size appends; a 200 (server ignored Range), a 416
+     * (range not satisfiable), or a mismatched 206 restarts cleanly
+     * from byte zero within this same call. Redirects re-send the
+     * Range header. [progress] receives done bytes including the
+     * resumed prefix, the best-known total, and bytes fetched in this
+     * call only (for an honest speed). IO failures leave the .part
+     * file in place for the caller's retry; nothing here deletes it
+     * except the clean-restart cases above.
+     */
+    private fun downloadTo(
+        url: String,
+        target: File,
+        expectedTotal: Long,
+        progress: (Long, Long, Long) -> Unit,
+    ) {
+        val tmp = File(target.parentFile, target.name + ".part")
         var current = url
         var redirects = 0
+        var restartClean = false
         while (true) {
+            val existing = if (restartClean || !tmp.exists()) {
+                0L
+            } else {
+                tmp.length()
+            }
+            if (expectedTotal > 0 && existing > expectedTotal) {
+                // Kept bytes cannot belong to this APK; start over.
+                tmp.delete()
+                restartClean = true
+                continue
+            }
             val conn = (URL(current).openConnection() as HttpURLConnection).apply {
                 connectTimeout = 20_000
                 readTimeout = 60_000
                 instanceFollowRedirects = false
                 setRequestProperty("User-Agent", "TuxunOpen/0.5.0 (Android)")
+                if (existing > 0) {
+                    setRequestProperty("Range", "bytes=$existing-")
+                }
             }
             try {
                 val code = conn.responseCode
                 if (code in 300..399) {
                     val location = conn.getHeaderField("Location")
                         ?: throw IllegalStateException("下载地址跳转失败")
-                    if (++redirects > 8) throw IllegalStateException("下载地址跳转太多")
+                    if (++redirects > 8) {
+                        throw IllegalStateException("下载地址跳转太多")
+                    }
                     current = URL(URL(current), location).toString()
                     continue
                 }
-                if (code !in 200..299) {
-                    throw IllegalStateException("服务器返回 $code")
+                if (code == 416 && existing > 0) {
+                    // Server cannot serve from our offset: clean restart.
+                    tmp.delete()
+                    restartClean = true
+                    continue
                 }
-                val total = conn.contentLengthLong
-                val tmp = File(target.parentFile, target.name + ".part")
+                if (code !in 200..299) throw HttpStatusException(code)
+                val rangeHeader = conn.getHeaderField("Content-Range")
+                if (code == 206) {
+                    val start = contentRangeStart(rangeHeader)
+                    if (start != null && start != existing) {
+                        if (restartClean) {
+                            throw IOException("服务器续传响应异常")
+                        }
+                        tmp.delete()
+                        restartClean = true
+                        continue
+                    }
+                }
+                // Append only on a true 206 resume; a 200 means the
+                // server ignored Range, so truncate and write from zero.
+                val append = code == 206 && existing > 0
+                val base = if (append) existing else 0L
+                val length = conn.contentLengthLong
+                val total = when {
+                    code == 206 -> contentRangeTotal(rangeHeader)
+                        ?: if (length >= 0) base + length else expectedTotal
+                    length >= 0 -> length
+                    else -> expectedTotal
+                }
+                var done = base
+                var sessionBytes = 0L
+                progress(done, total, sessionBytes)
                 conn.inputStream.use { input ->
-                    FileOutputStream(tmp).use { output ->
+                    FileOutputStream(tmp, append).use { output ->
                         val buffer = ByteArray(64 * 1024)
-                        var done = 0L
                         while (true) {
                             val read = input.read(buffer)
                             if (read < 0) break
                             output.write(buffer, 0, read)
                             done += read
-                            progress(done, total)
+                            sessionBytes += read
+                            progress(done, total, sessionBytes)
                         }
                     }
+                }
+                if (total > 0 && done < total) {
+                    // Short read: keep the .part, caller retries/resumes.
+                    throw IOException("下载中断，只收到 $done/$total 字节")
+                }
+                if (total > 0 && done > total) {
+                    throw IOException("下载数据对不上，多收了字节")
                 }
                 if (target.exists()) target.delete()
                 if (!tmp.renameTo(target)) {

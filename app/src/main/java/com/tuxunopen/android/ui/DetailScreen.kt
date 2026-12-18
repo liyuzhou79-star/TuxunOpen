@@ -5,6 +5,7 @@
 
 package com.tuxunopen.android.ui
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,12 +29,17 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Scale
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Badge
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -41,6 +47,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.filled.HelpOutline
@@ -56,9 +63,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.DownloadState
+import com.tuxunopen.android.data.formatAge
 import com.tuxunopen.android.data.formatDate
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.formatStars
+import com.tuxunopen.android.data.hasUpdate
 
 /**
  * Detail page, written for people who have never heard of GitHub:
@@ -173,19 +182,24 @@ fun DetailScreen(
                             )
                         }
                         IconButton(onClick = { state.toggleFavorite(app) }) {
-                            Icon(
-                                if (app.id in state.favorites) {
-                                    Icons.Filled.Favorite
-                                } else {
-                                    Icons.Filled.FavoriteBorder
-                                },
-                                contentDescription = if (app.id in state.favorites) {
-                                    "取消收藏"
-                                } else {
-                                    "收藏"
-                                },
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
+                            AnimatedContent(
+                                targetState = app.id in state.favorites,
+                                label = "favorite",
+                            ) { fav ->
+                                Icon(
+                                    if (fav) {
+                                        Icons.Filled.Favorite
+                                    } else {
+                                        Icons.Filled.FavoriteBorder
+                                    },
+                                    contentDescription = if (fav) {
+                                        "取消收藏"
+                                    } else {
+                                        "收藏"
+                                    },
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                            }
                         }
                     }
                     if (download is DownloadState.Failed) {
@@ -411,6 +425,168 @@ fun DetailScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(18.dp),
                     )
+                }
+            }
+
+            // Version history entry: catalog keeps only the newest build,
+            // older releases live on the author's official releases page.
+            SectionTitle("版本历史")
+            val historyContext = androidx.compose.ui.platform.LocalContext.current
+            GroupCard {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Filled.History,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            "目录里的最新版",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Badge(
+                            containerColor = MaterialTheme.colorScheme
+                                .primaryContainer,
+                            contentColor = MaterialTheme.colorScheme
+                                .onPrimaryContainer,
+                        ) { Text("当前版本") }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    InfoRow(
+                        "版本",
+                        app.versionName +
+                            (app.versionCode?.let { "（versionCode $it）" } ?: ""),
+                    )
+                    InfoRow(
+                        "发布时间",
+                        formatDate(app.publishedAt) + " · " +
+                            formatAge(app.publishedAt),
+                    )
+                    InfoRow(
+                        "安装包",
+                        (if (app.apkName.isNotBlank()) app.apkName + " · " else "") +
+                            formatSize(app.apkSize),
+                    )
+                    if (installed != null) {
+                        InfoRow(
+                            "你手机里",
+                            (installed.versionName ?: "未知版本") +
+                                if (hasUpdate(app, installed)) {
+                                    "，可以更新到上面这个版本"
+                                } else {
+                                    "，已经是最新版"
+                                },
+                        )
+                    }
+                    if (app.history.isNotEmpty()) {
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            "最近几个版本",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        for (entry in app.history) {
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                entry.version + " · " +
+                                    formatDate(entry.publishedAt) +
+                                    if (entry.apkSize > 0) {
+                                        " · " + formatSize(entry.apkSize)
+                                    } else {
+                                        ""
+                                    },
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium,
+                            )
+                            if (entry.notes.isNotBlank()) {
+                                Text(
+                                    cleanReleaseNotes(entry.notes)
+                                        .take(300),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "商店目录只保留每个 App 的最新版，这样下载到的永远是" +
+                            "作者最新修好的版本。想看以前每个版本改了什么，" +
+                            "去作者的官方发布页，那里有完整的版本历史和更新说明。" +
+                            "旧版本可能有没修的安全问题，不建议装旧版。",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (app.releaseNotes.isBlank()) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            "官方这次没写更新说明，发布页上可能有更详细的内容。",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    val releasesUrl = app.sourceRepo
+                        ?.let { "https://github.com/$it/releases" }
+                        ?: app.sourceUrl
+                    val repoUrl = app.sourceRepo
+                        ?.let { "https://github.com/$it" }
+                    Row(
+                        modifier = Modifier.horizontalScroll(
+                            rememberScrollState(),
+                        ),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        if (releasesUrl != null) {
+                            Button(
+                                onClick = {
+                                    try {
+                                        historyContext.startActivity(
+                                            android.content.Intent(
+                                                android.content.Intent.ACTION_VIEW,
+                                                android.net.Uri.parse(releasesUrl),
+                                            ),
+                                        )
+                                    } catch (_: Exception) {
+                                    }
+                                },
+                                shapes = ButtonDefaults.shapes(),
+                            ) {
+                                Icon(
+                                    Icons.Filled.OpenInNew,
+                                    contentDescription = null,
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    if (app.sourceRepo != null) {
+                                        "查看官方发布页"
+                                    } else {
+                                        "查看官方页面"
+                                    },
+                                )
+                            }
+                        }
+                        if (repoUrl != null) {
+                            OutlinedButton(
+                                onClick = {
+                                    try {
+                                        historyContext.startActivity(
+                                            android.content.Intent(
+                                                android.content.Intent.ACTION_VIEW,
+                                                android.net.Uri.parse(repoUrl),
+                                            ),
+                                        )
+                                    } catch (_: Exception) {
+                                    }
+                                },
+                                shapes = ButtonDefaults.shapes(),
+                            ) { Text("官方仓库") }
+                        }
+                    }
                 }
             }
 

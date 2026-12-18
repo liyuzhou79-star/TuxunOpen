@@ -4,14 +4,27 @@
 Reads the curated app list in catalog/apps.json and, for each app, asks the
 official source for its latest release:
 
-- GitHub apps: GET /repos/{owner}/{repo}/releases/latest (official REST API,
-  ETag conditional requests, token from GITHUB_TOKEN when available).
-- F-Droid apps: GET https://f-droid.org/api/v1/packages/{package}.
+- GitHub apps: GET /repos/{owner}/{repo}/releases (official REST API,
+  ETag conditional requests, token from GITHUB_TOKEN when available). One
+  list call yields both the latest stable release and the version history.
+- F-Droid apps: GET https://f-droid.org/api/v1/packages/{package}; the
+  package list doubles as the version history.
+
+Each entry also carries a `history` array (up to 5 recent versions with
+trimmed notes and APK name/size/downloadUrl/digest when available); older
+app builds simply ignore the unknown field.
+
+Icons and screenshots come only from official sources (the project's own
+fastlane metadata or launcher icons in its repo, or the F-Droid repo image
+tree for the same package) and are only recorded after the URL is verified
+to serve a real image. Apps missing an icon or screenshots are backfilled
+on every run until found; once found, the previous entry's verified URLs
+are kept instead of re-probing.
 
 Writes catalog/catalog.json. Previous entries are kept when a source is
 temporarily unreachable or answers 304 Not Modified, so one bad run never
-empties the store. Only apps on the curated list are ever included; nothing
-is scraped from third-party stores.
+empties the store. Only apps on the curated/discovered lists are ever
+included; nothing is scraped from third-party stores.
 """
 
 import json
@@ -84,38 +97,170 @@ def http_get_json(url, etag=None, token=None):
         raise
 
 
-def head_ok(url):
+IMAGE_MAGIC = (b"\x89PNG", b"\xff\xd8\xff", b"GIF8")
+
+
+def verify_image(url):
+    """True only when the URL really serves an image.
+
+    HEAD first; when a server refuses HEAD or will not name a content
+    type, fall back to a tiny ranged GET and check the magic bytes, so a
+    200 HTML error page is never recorded as an icon/screenshot.
+    """
     try:
         req = urllib.request.Request(url, method="HEAD")
         req.add_header("User-Agent", USER_AGENT)
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            if resp.status != 200:
+                return False
+            ctype = (resp.headers.get("Content-Type") or "").lower()
+            if ctype.startswith("image/"):
+                return True
+            if ctype and "octet-stream" not in ctype:
+                return False
+    except urllib.error.HTTPError as e:
+        if e.code not in (403, 405, 501):
+            return False  # 404 etc.: definitively not there, no GET retry
+    except Exception:
+        pass
+    try:
+        req = urllib.request.Request(url)
+        req.add_header("User-Agent", USER_AGENT)
+        req.add_header("Range", "bytes=0-15")
         with urllib.request.urlopen(req, timeout=15) as resp:
-            return resp.status == 200
+            if resp.status not in (200, 206):
+                return False
+            head = resp.read(16)
+            return head.startswith(IMAGE_MAGIC) or (
+                head[:4] == b"RIFF" and head[8:12] == b"WEBP")
     except Exception:
         return False
 
 
-def probe_screenshots(app, previous_entry):
-    """Official screenshots only: F-Droid repo images or the project's own
-    fastlane metadata. Previous list kept when probing finds nothing."""
-    urls = []
-    if app["source"]["type"] == "fdroid":
-        pkg = app["source"].get("package", app["packageName"])
-        base = f"https://f-droid.org/repo/{pkg}/en-US/phoneScreenshots"
-    elif app["source"]["type"] == "github" and app["source"].get("repo"):
-        base = (f"https://raw.githubusercontent.com/{app['source']['repo']}"
-                "/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots")
-    else:
-        return (previous_entry or {}).get("screenshots", [])
-    for i in range(1, 7):
-        for ext in ("png", "jpg"):
-            url = f"{base}/{i}.{ext}"
-            if head_ok(url):
+def probe_icon(app, previous_entry):
+    """Official icon for apps that do not have one yet.
+
+    Probe order: the project's fastlane metadata (en-US, then zh-CN),
+    the F-Droid repo icon for the same package, then launcher icons in
+    the repo's mipmap folders. Only verified image URLs are returned;
+    a previously verified icon is kept without re-probing.
+    """
+    if app.get("iconUrl"):
+        return app["iconUrl"]
+    if previous_entry and previous_entry.get("iconUrl"):
+        return previous_entry["iconUrl"]
+    candidates = []
+    repo = app["source"].get("repo") \
+        if app["source"]["type"] == "github" else None
+    if repo:
+        for locale in ("en-US", "zh-CN"):
+            candidates.append(
+                f"https://raw.githubusercontent.com/{repo}/HEAD/fastlane"
+                f"/metadata/android/{locale}/images/icon.png")
+    pkg = app["source"].get("package") or app.get("packageName")
+    if pkg:
+        candidates.append(f"https://f-droid.org/repo/{pkg}/en-US/icon.png")
+    if repo:
+        for density in ("xxxhdpi", "xxhdpi", "xhdpi"):
+            for prefix in ("app/src/main/res", "android/app/src/main/res",
+                           "src/main/res"):
+                for name in ("ic_launcher.png", "ic_launcher.webp",
+                             "ic_launcher_round.png"):
+                    candidates.append(
+                        f"https://raw.githubusercontent.com/{repo}/HEAD/"
+                        f"{prefix}/mipmap-{density}/{name}")
+    for url in candidates:
+        if verify_image(url):
+            return url
+    return None
+
+
+def natural_key(name):
+    return [int(p) if p.isdigit() else p.lower()
+            for p in re.split(r"(\d+)", name)]
+
+
+def list_fastlane_screenshots(repo, token):
+    """Screenshot URLs from the repo's fastlane metadata, via the GitHub
+    contents API (real file names, not guesses). Empty when the project
+    keeps no fastlane screenshots. Needs a token to stay well inside
+    rate limits; without one the caller falls back to numeric probing."""
+    if not token:
+        return []
+    for locale in ("en-US", "zh-CN"):
+        path = (f"fastlane/metadata/android/{locale}"
+                "/images/phoneScreenshots")
+        url = f"https://api.github.com/repos/{repo}/contents/{path}"
+        try:
+            _, listing, _ = http_get_json(url, None, token)
+        except Exception:
+            continue
+        if not isinstance(listing, list):
+            continue
+        files = [f for f in listing
+                 if f.get("type") == "file"
+                 and f.get("name", "").lower().endswith(
+                     (".png", ".jpg", ".jpeg", ".webp"))]
+        files.sort(key=lambda f: natural_key(f["name"]))
+        urls = []
+        for f in files:
+            url = f.get("download_url") or (
+                f"https://raw.githubusercontent.com/{repo}/HEAD/{path}/"
+                f"{f['name']}")
+            if verify_image(url):
                 urls.append(url)
+            if len(urls) >= 6:
                 break
-        else:
-            if i > 1:
-                break
-    return urls or (previous_entry or {}).get("screenshots", [])
+        if urls:
+            return urls
+    return []
+
+
+def probe_numeric_screenshots(bases):
+    """Verified 1.png..6.png style screenshots under the first base that
+    has any. Locales/sources are never mixed in one list."""
+    for base in bases:
+        urls, exts = [], ("png", "jpg", "webp")
+        for i in range(1, 7):
+            for ext in exts:
+                url = f"{base}/{i}.{ext}"
+                if verify_image(url):
+                    urls.append(url)
+                    exts = (ext,)  # one naming scheme per folder
+                    break
+            else:
+                if urls or i >= 2:
+                    break  # first gap ends the run; no 1/2 => no folder
+        if urls:
+            return urls
+    return []
+
+
+def probe_screenshots(app, previous_entry, token=None):
+    """Official screenshots only: the project's fastlane metadata or the
+    F-Droid repo images for the same package, verified reachable, at
+    most 6. A previously verified list is kept without re-probing."""
+    if app.get("screenshots"):
+        return app["screenshots"][:6]
+    if previous_entry and previous_entry.get("screenshots"):
+        return previous_entry["screenshots"][:6]
+    repo = app["source"].get("repo") \
+        if app["source"]["type"] == "github" else None
+    pkg = app["source"].get("package") or app.get("packageName")
+    if repo:
+        urls = list_fastlane_screenshots(repo, token)
+        if urls:
+            return urls
+    bases = []
+    if repo:
+        for locale in ("en-US", "zh-CN"):
+            bases.append(
+                f"https://raw.githubusercontent.com/{repo}/HEAD/fastlane"
+                f"/metadata/android/{locale}/images/phoneScreenshots")
+    if pkg:
+        bases.append(
+            f"https://f-droid.org/repo/{pkg}/en-US/phoneScreenshots")
+    return probe_numeric_screenshots(bases)
 
 
 def head_size(url):
@@ -164,47 +309,92 @@ def pick_apk_asset(assets, include, exclude):
     return apks[0]
 
 
-def crawl_github(app, etags, token):
-    repo = app["source"]["repo"]
+HISTORY_LIMIT = 5
+HISTORY_NOTES_LIMIT = 600
+
+
+def trim_notes(body):
+    notes = (body or "").strip()
+    if len(notes) > HISTORY_NOTES_LIMIT:
+        notes = notes[:HISTORY_NOTES_LIMIT].rstrip() + "…"
+    return notes
+
+
+def stable_releases(releases, suffix=None):
+    """Stable releases newest-first; suffix keeps one product's releases
+    when a repo interleaves several."""
+    return [r for r in releases
+            if not r.get("draft") and not r.get("prerelease")
+            and (not suffix or r.get("tag_name", "").endswith(suffix))]
+
+
+def release_version(release, suffix=None):
+    version = release.get("tag_name", "").lstrip("v")
+    return version.removesuffix(suffix) if suffix else version
+
+
+def apk_dict(asset):
+    return {
+        "name": asset["name"],
+        "size": asset.get("size"),
+        "downloadUrl": asset.get("browser_download_url"),
+        "digest": asset.get("digest"),
+    }
+
+
+def history_from_releases(releases, app, include_apk=True):
+    """Up to 5 recent stable versions. External-only apps get metadata
+    only (apk=None): their license bars in-store download URLs."""
     suffix = app["source"].get("releaseTagSuffix")
-    if suffix:
-        # Some repos interleave several products; pick the newest stable
-        # release whose tag carries this product's suffix.
-        list_url = f"https://api.github.com/repos/{repo}/releases?per_page=30"
-        _, releases, _ = http_get_json(list_url, None, token)
-        data = next(
-            (r for r in releases
-             if not r.get("prerelease") and r.get("tag_name", "").endswith(suffix)),
-            None,
-        )
-        if data is None:
-            raise RuntimeError(f"no stable *{suffix} release in {repo}")
-        asset = pick_apk_asset(
-            data.get("assets", []),
-            app["source"].get("assetInclude"),
-            app["source"].get("assetExclude"),
-        )
-        if asset is None:
-            raise RuntimeError(f"no APK asset matched in {repo} {data.get('tag_name')}")
-        return {
-            "version": data.get("tag_name", "").lstrip("v").removesuffix(suffix),
-            "versionName": data.get("name") or data.get("tag_name", ""),
-            "releaseNotes": (data.get("body") or "")[:4000],
-            "publishedAt": data.get("published_at"),
-            "apk": {
-                "name": asset["name"],
-                "size": asset.get("size"),
-                "downloadUrl": asset.get("browser_download_url"),
-                "digest": asset.get("digest"),
-            },
-            "sourceUrl": data.get("html_url"),
-        }
-    url = f"https://api.github.com/repos/{repo}/releases/latest"
-    status, data, etag = http_get_json(url, etags.get(url), token)
+    history = []
+    for release in stable_releases(releases, suffix):
+        apk = None
+        if include_apk:
+            asset = pick_apk_asset(
+                release.get("assets", []),
+                app["source"].get("assetInclude"),
+                app["source"].get("assetExclude"),
+            )
+            if asset is None:
+                continue  # source-only release; nothing installable
+            apk = apk_dict(asset)
+        history.append({
+            "version": release_version(release, suffix),
+            "publishedAt": release.get("published_at"),
+            "notes": trim_notes(release.get("body")),
+            "apk": apk,
+        })
+        if len(history) >= HISTORY_LIMIT:
+            break
+    return history
+
+
+def fetch_releases(repo, etags, token, per_page=30, force=False):
+    """(releases_or_None_on_304) from the official releases list.
+    force skips the ETag, e.g. when the previous entry predates the
+    history field and a 304 would leave it missing forever."""
+    url = f"https://api.github.com/repos/{repo}/releases?per_page={per_page}"
+    status, releases, etag = http_get_json(
+        url, None if force else etags.get(url), token)
     if status == 304:
-        return None  # unchanged; caller keeps previous entry
+        return None
     if etag:
         etags[url] = etag
+    return releases
+
+
+def crawl_github(app, etags, token, previous_entry=None):
+    repo = app["source"]["repo"]
+    suffix = app["source"].get("releaseTagSuffix")
+    releases = fetch_releases(
+        repo, etags, token,
+        force=not (previous_entry or {}).get("history"))
+    if releases is None:
+        return None  # unchanged; caller keeps previous entry
+    data = next(iter(stable_releases(releases, suffix)), None)
+    if data is None:
+        raise RuntimeError(
+            f"no stable {'*' + suffix + ' ' if suffix else ''}release in {repo}")
     asset = pick_apk_asset(
         data.get("assets", []),
         app["source"].get("assetInclude"),
@@ -213,24 +403,24 @@ def crawl_github(app, etags, token):
     if asset is None:
         raise RuntimeError(f"no APK asset matched in {repo} {data.get('tag_name')}")
     return {
-        "version": data.get("tag_name", "").lstrip("v"),
+        "version": release_version(data, suffix),
         "versionName": data.get("name") or data.get("tag_name", ""),
         "releaseNotes": (data.get("body") or "")[:4000],
         "publishedAt": data.get("published_at"),
-        "apk": {
-            "name": asset["name"],
-            "size": asset.get("size"),
-            "downloadUrl": asset.get("browser_download_url"),
-            "digest": asset.get("digest"),
-        },
+        "apk": apk_dict(asset),
         "sourceUrl": data.get("html_url"),
+        "history": history_from_releases(releases, app),
     }
 
 
-def crawl_fdroid(app, etags, token):
+def crawl_fdroid(app, etags, token, previous_entry=None):
     pkg = app["source"]["package"]
     url = f"https://f-droid.org/api/v1/packages/{pkg}"
-    status, data, etag = http_get_json(url, etags.get(url))
+    # Skip the ETag while the previous entry has no history yet, or a
+    # 304 would keep it missing until the package next changes.
+    status, data, etag = http_get_json(
+        url, etags.get(url) if (previous_entry or {}).get("history")
+        else None)
     if status == 304:
         return None
     if etag:
@@ -250,6 +440,41 @@ def crawl_fdroid(app, etags, token):
         chosen = next(
             (p for p in packages if p.get("versionCode") == suggested), packages[0]
         )
+    # Version history from the same package list. API v1 reports only
+    # versionName/versionCode, so notes/date stay empty and each APK size
+    # comes from a HEAD request (reused from the previous entry when the
+    # same file was already measured).
+    known_sizes = {
+        (h.get("apk") or {}).get("name"): (h.get("apk") or {}).get("size")
+        for h in (previous_entry or {}).get("history", [])
+    }
+    history_packages = packages
+    if abi_suffix:
+        history_packages = [p for p in packages
+                            if str(p.get("versionCode", ""))
+                            .endswith(abi_suffix)] or packages
+    history, seen_codes = [], set()
+    for p in sorted(history_packages,
+                    key=lambda p: p.get("versionCode") or 0, reverse=True):
+        code = p.get("versionCode")
+        if code in seen_codes:
+            continue
+        seen_codes.add(code)
+        name = f"{pkg}_{code}.apk"
+        url = f"https://f-droid.org/repo/{name}"
+        history.append({
+            "version": p.get("versionName", ""),
+            "publishedAt": None,
+            "notes": "",
+            "apk": {
+                "name": name,
+                "size": known_sizes.get(name) or head_size(url),
+                "downloadUrl": url,
+                "digest": None,
+            },
+        })
+        if len(history) >= HISTORY_LIMIT:
+            break
     return {
         "version": chosen.get("versionName", ""),
         "versionName": chosen.get("versionName", ""),
@@ -267,13 +492,16 @@ def crawl_fdroid(app, etags, token):
             "digest": None,
         },
         "sourceUrl": f"https://f-droid.org/packages/{pkg}/",
+        "history": history,
     }
 
 
-def crawl_tor(app, etags, token):
+def crawl_tor(app, etags, token, previous_entry=None):
     """Tor Browser: official dist only (no GitHub/F-Droid-main APK)."""
     url = "https://aus1.torproject.org/torbrowser/update_3/release/downloads.json"
-    status, data, etag = http_get_json(url, etags.get(url))
+    status, data, etag = http_get_json(
+        url, etags.get(url) if (previous_entry or {}).get("history")
+        else None)
     if status == 304:
         return None
     if etag:
@@ -294,6 +522,20 @@ def crawl_tor(app, etags, token):
             "digest": None,
         },
         "sourceUrl": "https://www.torproject.org/download/",
+        "history": [{
+            "version": version,
+            "publishedAt": None,
+            "notes": "",
+            "apk": {
+                "name": name,
+                "size": head_size(
+                    f"https://dist.torproject.org/torbrowser/{version}/{name}"
+                ),
+                "downloadUrl":
+                    f"https://dist.torproject.org/torbrowser/{version}/{name}",
+                "digest": None,
+            },
+        }],
     }
 
 
@@ -333,10 +575,21 @@ def main():
             app.get("license"),
             "许可证未标注" if app.get("license") in (None, "", "NOASSERTION")
             else app.get("license"))
+        # Backfill a verified official icon for apps that lack one
+        # (auto-discovered apps arrive with iconUrl=None).
+        entry["iconUrl"] = probe_icon(app, previous.get(app["id"]))
         entry["stars"] = app.get("stars")
         entry["forks"] = app.get("forks")
-        if app["source"]["type"] == "github" and app["source"].get("repo"):
+        if app["id"] in previous:
+            if entry["stars"] is None:
+                entry["stars"] = previous[app["id"]].get("stars")
+            if entry["forks"] is None:
+                entry["forks"] = previous[app["id"]].get("forks")
+        if token and app["source"]["type"] == "github" \
+                and app["source"].get("repo"):
             # Star/fork counts, ETag-cached; failure keeps previous values.
+            # Skipped without a token so a local unauthenticated run spends
+            # its small rate budget on releases, not on star counts.
             url = f"https://api.github.com/repos/{app['source']['repo']}"
             try:
                 status, data, etag = http_get_json(url, etags.get(url), token)
@@ -353,8 +606,8 @@ def main():
                     entry["stars"] = previous[app["id"]].get("stars")
                     entry["forks"] = previous[app["id"]].get("forks")
         entry["downloadPolicy"] = app.get("downloadPolicy", "in-store")
-        entry["screenshots"] = app.get("screenshots") or probe_screenshots(
-            app, previous.get(app["id"]))
+        entry["screenshots"] = probe_screenshots(
+            app, previous.get(app["id"]), token)
         entry["source"] = {
             "type": app["source"]["type"],
             **({"repo": app["source"]["repo"]} if app["source"]["type"] == "github"
@@ -362,26 +615,53 @@ def main():
         }
         if entry["downloadPolicy"] == "external":
             # License does not allow in-store download: list metadata only,
-            # button jumps to the official page. No APK URL is ever used.
+            # button jumps to the official page. No APK URL is ever used,
+            # including in the version history (apk=None there).
+            prev = previous.get(app["id"], {})
             entry.update({
-                "version": app.get("version", ""),
-                "versionName": app.get("version", ""),
+                "version": prev.get("version") or app.get("version", ""),
+                "versionName": prev.get("versionName")
+                or app.get("version", ""),
                 "releaseNotes": "",
-                "publishedAt": app.get("publishedAt"),
+                "publishedAt": prev.get("publishedAt")
+                or app.get("publishedAt"),
                 "apk": {"name": "", "size": None, "downloadUrl": "",
                         "digest": None},
                 "sourceUrl": app.get("sourceUrl")
                 or f"https://github.com/{app['source'].get('repo', '')}",
+                "history": prev.get("history", []),
             })
+            if app["source"].get("repo"):
+                try:
+                    releases = fetch_releases(
+                        app["source"]["repo"], etags, token, per_page=10,
+                        force=not prev.get("history"))
+                    if releases:
+                        entry["history"] = history_from_releases(
+                            releases, app, include_apk=False)
+                        latest = next(
+                            iter(stable_releases(releases)), None)
+                        if latest:
+                            entry["version"] = release_version(latest)
+                            entry["versionName"] = \
+                                latest.get("name") or latest.get(
+                                    "tag_name", "")
+                            entry["publishedAt"] = latest.get(
+                                "published_at")
+                except Exception as e:
+                    failures.append(f"{app['id']}: history: {e}")
             results.append(entry)
             continue
         try:
             if app["source"]["type"] == "github":
-                fresh = crawl_github(app, etags, token)
+                fresh = crawl_github(
+                    app, etags, token, previous.get(app["id"]))
             elif app["source"]["type"] == "tor":
-                fresh = crawl_tor(app, etags, token)
+                fresh = crawl_tor(
+                    app, etags, token, previous.get(app["id"]))
             else:
-                fresh = crawl_fdroid(app, etags, token)
+                fresh = crawl_fdroid(
+                    app, etags, token, previous.get(app["id"]))
         except Exception as e:  # keep previous entry, report plainly
             failures.append(f"{app['id']}: {e}")
             fresh = None
@@ -399,6 +679,8 @@ def main():
             failures.append(f"{app['id']}: unchanged but no previous entry")
             continue
         entry.update(fresh)
+        if not entry.get("history") and app["id"] in previous:
+            entry["history"] = previous[app["id"]].get("history", [])
         results.append(entry)
         time.sleep(0.3)  # be polite to the APIs
 

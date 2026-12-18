@@ -23,7 +23,10 @@ import com.tuxunopen.android.data.SettingsStore
 import com.tuxunopen.android.data.StoreSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -85,6 +88,21 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         else favorites + app.id
         FavoritesStore.save(context, favorites)
         Haptics.tick()
+    }
+
+    /**
+     * Merge imported favorite ids into the current set (never replaces,
+     * so importing can't wipe existing favorites). Returns how many
+     * were newly added; ids already favorited don't count.
+     */
+    fun importFavorites(ids: Set<String>): Int {
+        val added = ids - favorites
+        if (added.isNotEmpty()) {
+            favorites = favorites + added
+            FavoritesStore.save(context, favorites)
+            Haptics.doubleClick()
+        }
+        return added.size
     }
     private val installedCache = mutableMapOf<String, InstalledInfo?>()
     private var installedCacheTick = -1
@@ -170,7 +188,58 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         installedTick++
     }
 
-    private val downloadSlots = kotlinx.coroutines.sync.Semaphore(2)
+    // Download concurrency gate: at most settings.downloadConcurrency
+    // (1..3) transfers at once, the rest queue. A plain Semaphore can't
+    // change its permit count when the user edits the setting, so slots
+    // are handed over explicitly; raising the limit wakes queued jobs.
+    private val gateMutex = Mutex()
+    private var activeDownloads = 0
+    private val gateWaiters = ArrayDeque<CompletableDeferred<Unit>>()
+
+    private fun downloadLimit(): Int =
+        settings.downloadConcurrency.coerceIn(1, 3)
+
+    private suspend fun acquireDownloadSlot() {
+        val waiter = gateMutex.withLock {
+            if (activeDownloads < downloadLimit() && gateWaiters.isEmpty()) {
+                activeDownloads++
+                null
+            } else {
+                CompletableDeferred<Unit>().also { gateWaiters.addLast(it) }
+            }
+        }
+        // When woken, the slot was already counted for us by the waker.
+        waiter?.await()
+    }
+
+    private suspend fun releaseDownloadSlot() {
+        gateMutex.withLock {
+            // Hand the slot over only if that stays within the current
+            // limit; after the user lowers it, the queue drains down
+            // to the new limit instead of staying at the old one.
+            val next = if (activeDownloads <= downloadLimit()) {
+                gateWaiters.removeFirstOrNull()
+            } else {
+                null
+            }
+            if (next != null) {
+                next.complete(Unit)
+            } else {
+                activeDownloads = (activeDownloads - 1).coerceAtLeast(0)
+            }
+        }
+    }
+
+    private suspend fun wakeDownloadQueue() {
+        gateMutex.withLock {
+            while (activeDownloads < downloadLimit() &&
+                gateWaiters.isNotEmpty()
+            ) {
+                activeDownloads++
+                gateWaiters.removeFirst().complete(Unit)
+            }
+        }
+    }
 
     fun download(app: CatalogApp) {
         val current = downloads[app.id]
@@ -181,14 +250,14 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         Haptics.click()
         downloads[app.id] = DownloadState.Queued
         scope.launch(Dispatchers.IO) {
-            // At most 2 downloads at once; the rest queue honestly.
-            downloadSlots.acquire()
+            // At most downloadConcurrency at once; the rest queue.
+            acquireDownloadSlot()
             try {
                 Downloader.downloadAndVerify(context, app) { state ->
                     scope.launch(Dispatchers.Main) { downloads[app.id] = state }
                 }
             } finally {
-                downloadSlots.release()
+                releaseDownloadSlot()
             }
         }
     }
@@ -233,6 +302,8 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         SettingsStore.save(context, next)
         Haptics.enabled = next.haptics
         Haptics.tick()
+        // A raised concurrency limit lets queued downloads start now.
+        scope.launch { wakeDownloadQueue() }
     }
 
     fun exportLogFile(): File {

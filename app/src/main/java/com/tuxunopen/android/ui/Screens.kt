@@ -25,6 +25,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
@@ -73,6 +74,11 @@ fun sortApps(apps: List<CatalogApp>, mode: SortMode): List<CatalogApp> =
         SortMode.UPDATED -> apps.sortedByDescending { it.publishedAt ?: "" }
         SortMode.SIZE -> apps.sortedBy { if (it.apkSize > 0) it.apkSize else Long.MAX_VALUE }
     }
+
+/** Curated （精选） apps pinned first; input order kept inside each
+ *  group, so the chosen sort mode still applies within both groups. */
+fun pinCuratedFirst(apps: List<CatalogApp>): List<CatalogApp> =
+    apps.sortedBy { if (it.origin == "curated") 0 else 1 }
 
 @Composable
 fun SortRow(mode: SortMode, onMode: (SortMode) -> Unit) {
@@ -350,6 +356,7 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                         }
                         items(recentViewed, key = { "viewed-" + it.id }) { app ->
                             AppRow(
+                                modifier = Modifier.animateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 installed = state.installed(app),
@@ -372,6 +379,7 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                         }
                         items(curatedTop, key = { "cur-" + it.id }) { app ->
                             AppRow(
+                                modifier = Modifier.animateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 installed = state.installed(app),
@@ -392,6 +400,7 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                         }
                         items(externalApps, key = { "ext-" + it.id }) { app ->
                             AppRow(
+                                modifier = Modifier.animateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 installed = state.installed(app),
@@ -422,6 +431,7 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                         }
                         items(newAuto, key = { "auto-" + it.id }) { app ->
                             AppRow(
+                                modifier = Modifier.animateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 installed = state.installed(app),
@@ -450,6 +460,7 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                                 key = { "small-" + it.id },
                             ) { app ->
                                 AppRow(
+                                    modifier = Modifier.animateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     installed = state.installed(app),
@@ -466,6 +477,7 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                         item(key = "title-recent") { SectionTitle("最近更新") }
                         items(recent, key = { "recent-" + it.id }) { app ->
                             AppRow(
+                                modifier = Modifier.animateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 installed = state.installed(app),
@@ -486,6 +498,7 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                         item(key = "title-popular") { SectionTitle("大家都在用") }
                         items(popular, key = { "pop-" + it.id }) { app ->
                             AppRow(
+                                modifier = Modifier.animateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 installed = state.installed(app),
@@ -505,6 +518,7 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                         item(key = "title-$category") { SectionTitle(category) }
                         items(group, key = { it.id }) { app ->
                             AppRow(
+                                modifier = Modifier.animateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 installed = state.installed(app),
@@ -567,14 +581,24 @@ fun CategoryScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             }
         }
         SortRow(sort) { sort = it }
+        val pinnedCount = state.apps.count {
+            it.category == selected && it.origin == "curated"
+        }
         Text(
-            text = CATEGORY_INTROS[selected] ?: "",
+            text = (CATEGORY_INTROS[selected] ?: "") +
+                if (pinnedCount > 0) {
+                    " 带「精选」徽章的 $pinnedCount 个排在最前面。"
+                } else {
+                    ""
+                },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
         )
         AnimatedContent(targetState = selected, label = "category") { category ->
-            val group = sortApps(state.apps.filter { it.category == category }, sort)
+            val group = pinCuratedFirst(
+                sortApps(state.apps.filter { it.category == category }, sort),
+            )
             if (group.isEmpty()) {
                 EmptyState(
                     icon = Icons.Filled.SearchOff,
@@ -591,7 +615,9 @@ fun CategoryScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 ) {
                     items(group, key = { it.id }) { app ->
                         AppRow(
+                            modifier = Modifier.animateItem(),
                             app = app,
+                            pinned = app.origin == "curated",
                                 favorite = app.id in state.favorites,
                             installed = state.installed(app),
                             download = state.downloads[app.id] ?: DownloadState.Idle,
@@ -703,6 +729,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             }
         }
         SortRow(sort) { sort = it }
+        var favoritesOnly by remember { mutableStateOf(false) }
         var onlyInStore by remember { mutableStateOf(false) }
         var smallOnly by remember { mutableStateOf(false) }
         var sourceFilter by remember { mutableStateOf<String?>(null) }
@@ -713,6 +740,18 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 .padding(horizontal = 16.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            FilterChip(
+                selected = favoritesOnly,
+                onClick = { favoritesOnly = !favoritesOnly; Haptics.tick() },
+                label = { Text("仅收藏") },
+                leadingIcon = {
+                    Icon(
+                        Icons.Filled.Favorite,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                },
+            )
             FilterChip(
                 selected = onlyInStore,
                 onClick = { onlyInStore = !onlyInStore },
@@ -747,6 +786,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 app.packageName.lowercase().contains(q) ||
                 app.description.lowercase().contains(q) ||
                 app.intro.contains(q)) &&
+                (!favoritesOnly || app.id in state.favorites) &&
                 (!onlyInStore || !app.isExternal) &&
                 (!smallOnly || (app.apkSize in 1 until 10_485_760L)) &&
                 (sourceFilter == null || app.sourceLabel == sourceFilter) &&
@@ -758,11 +798,23 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
         )
-        if (results.isEmpty()) {
+        AnimatedContent(
+            targetState = results.isEmpty(),
+            label = "search-results",
+        ) { empty ->
+        if (empty) {
             EmptyState(
                 icon = Icons.Filled.SearchOff,
-                title = "没找到「$query」",
-                subtitle = "换个关键词试试。想推荐新 App，可以去仓库提建议，核对过来源后会收录。",
+                title = if (favoritesOnly && state.favorites.isEmpty()) {
+                    "你还没收藏任何 App"
+                } else {
+                    "没找到「$query」"
+                },
+                subtitle = if (favoritesOnly) {
+                    "关掉「仅收藏」就能搜全部 App；在详情页点爱心可以收藏。"
+                } else {
+                    "换个关键词试试。想推荐新 App，可以去仓库提建议，核对过来源后会收录。"
+                },
             )
         } else {
             LazyColumn(
@@ -772,6 +824,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             ) {
                 items(results, key = { it.id }) { app ->
                     AppRow(
+                        modifier = Modifier.animateItem(),
                         app = app,
                                 favorite = app.id in state.favorites,
                         installed = state.installed(app),
@@ -788,6 +841,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     )
                 }
             }
+        }
         }
     }
 }
@@ -881,7 +935,7 @@ fun UpdatesScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     }
                     items(updates, key = { it.id }) { app ->
                         val info = state.installed(app)
-                        Column {
+                        Column(modifier = Modifier.animateItem()) {
                             AppRow(
                                 app = app,
                                 favorite = app.id in state.favorites,
@@ -916,7 +970,7 @@ fun UpdatesScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                             }
                         }
                         items(ignored, key = { "ig-" + it.id }) { app ->
-                            Column {
+                            Column(modifier = Modifier.animateItem()) {
                                 AppRow(
                                     app = app,
                                 favorite = app.id in state.favorites,

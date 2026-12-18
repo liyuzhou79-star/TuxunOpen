@@ -3,6 +3,7 @@ package com.tuxunopen.android.data
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
@@ -11,6 +12,13 @@ import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+
+data class HistoryEntry(
+    val version: String,
+    val publishedAt: String?,
+    val notes: String,
+    val apkSize: Long,
+)
 
 /** One app entry in catalog.json, as produced by tools/crawl.py. */
 data class CatalogApp(
@@ -41,6 +49,7 @@ data class CatalogApp(
     val stars: Long? = null, // GitHub stars; null for F-Droid-only
     val forks: Long? = null,
     val screenshots: List<String> = emptyList(),
+    val history: List<HistoryEntry> = emptyList(),
 ) {
     val isExternal: Boolean get() = downloadPolicy == "external"
     val sourceLabel: String
@@ -112,6 +121,19 @@ object CatalogParser {
                     screenshots = a.optJSONArray("screenshots")?.let { arr ->
                         (0 until arr.length()).map { arr.optString(it) }
                             .filter { it.isNotBlank() }
+                    } ?: emptyList(),
+                    history = a.optJSONArray("history")?.let { arr ->
+                        (0 until arr.length()).mapNotNull { i ->
+                            val h = arr.optJSONObject(i) ?: return@mapNotNull null
+                            HistoryEntry(
+                                version = h.optString("version"),
+                                publishedAt = h.optString("publishedAt")
+                                    .ifBlank { null },
+                                notes = h.optString("notes"),
+                                apkSize = h.optJSONObject("apk")
+                                    ?.optLong("size") ?: 0L,
+                            )
+                        }.filter { it.version.isNotBlank() }
                     } ?: emptyList(),
                 ),
             )
@@ -222,6 +244,9 @@ data class StoreSettings(
     val dynamicColor: Boolean = true,
     val largeFont: Boolean = false,
     val themeMode: Int = 0,
+    // Simultaneous downloads, 1..3. Last field so existing positional
+    // construction keeps compiling; old installs load the default 2.
+    val downloadConcurrency: Int = 2,
 )
 
 object SettingsStore {
@@ -238,6 +263,8 @@ object SettingsStore {
             dynamicColor = p.getBoolean("dynamicColor", true),
             largeFont = p.getBoolean("largeFont", false),
             themeMode = p.getInt("themeMode", 0),
+            downloadConcurrency = p.getInt("downloadConcurrency", 2)
+                .coerceIn(1, 3),
         )
     }
 
@@ -251,6 +278,7 @@ object SettingsStore {
             .putBoolean("dynamicColor", s.dynamicColor)
             .putBoolean("largeFont", s.largeFont)
             .putInt("themeMode", s.themeMode)
+            .putInt("downloadConcurrency", s.downloadConcurrency.coerceIn(1, 3))
             .apply()
     }
 }
@@ -423,12 +451,153 @@ fun formatStars(stars: Long): String =
 /** Favorite app ids, persisted. */
 object FavoritesStore {
     private const val PREFS = "tuxunopen-favorites"
+    private const val EXPORT_VERSION = 1
+    private const val MAX_IMPORT = 1000
+    private val ID_PATTERN = Regex("^[A-Za-z0-9][A-Za-z0-9._-]*$")
+
     fun load(context: Context): Set<String> =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getStringSet("ids", emptySet()) ?: emptySet()
+
     fun save(context: Context, ids: Set<String>) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putStringSet("ids", ids).apply()
+    }
+
+    /**
+     * Export favorites as shareable JSON text. Names ride along when the
+     * catalog knows them (human-readable backup); ids are the real key.
+     * Pure apart from the timestamp, which callers may pin.
+     */
+    fun exportJson(
+        ids: Set<String>,
+        catalog: List<CatalogApp> = emptyList(),
+        exportedAtMillis: Long = System.currentTimeMillis(),
+    ): String {
+        val names = catalog.associate { it.id to it.name }
+        val favorites = JSONArray()
+        for (id in ids.sorted()) {
+            val entry = JSONObject().put("id", id)
+            names[id]?.takeIf { it.isNotBlank() }?.let { entry.put("name", it) }
+            favorites.put(entry)
+        }
+        return JSONObject()
+            .put("app", "TuxunOpen")
+            .put("type", "favorites")
+            .put("version", EXPORT_VERSION)
+            .put("exportedAt", exportedAtMillis)
+            .put("favorites", favorites)
+            .toString(2)
+    }
+
+    /** Export the persisted favorites; see the pure overload above. */
+    fun exportJson(
+        context: Context,
+        catalog: List<CatalogApp> = emptyList(),
+    ): String = exportJson(load(context), catalog)
+
+    /**
+     * Parse exported favorites text into validated, de-duplicated ids.
+     * Accepts our export object, an object with an ids array, or a bare
+     * array of id strings / id objects; a surrounding markdown code
+     * fence from a paste is tolerated. Throws IllegalArgumentException
+     * with a plain-language reason on anything malformed.
+     */
+    fun parseImportIds(text: String): List<String> {
+        var raw = text.trim()
+        if (raw.startsWith("```")) {
+            raw = raw.removePrefix("```json").removePrefix("```")
+                .removeSuffix("```").trim()
+        }
+        if (raw.isBlank()) {
+            throw IllegalArgumentException("导入内容是空的。")
+        }
+        val array: JSONArray = try {
+            when {
+                raw.startsWith("[") -> JSONArray(raw)
+                raw.startsWith("{") -> {
+                    val root = JSONObject(raw)
+                    val type = root.optString("type")
+                    if (type.isNotBlank() && type != "favorites") {
+                        throw IllegalArgumentException(
+                            "这不是 TuxunOpen 的收藏导出内容。",
+                        )
+                    }
+                    if (root.optInt("version", EXPORT_VERSION) >
+                        EXPORT_VERSION
+                    ) {
+                        throw IllegalArgumentException(
+                            "这份收藏是更新版本导出的，当前版本读不了。",
+                        )
+                    }
+                    root.optJSONArray("favorites")
+                        ?: root.optJSONArray("ids")
+                        ?: throw IllegalArgumentException(
+                            "导入内容里找不到收藏列表。",
+                        )
+                }
+                else -> throw IllegalArgumentException(
+                    "导入内容不是收藏 JSON，请粘贴导出的完整文本。",
+                )
+            }
+        } catch (e: IllegalArgumentException) {
+            throw e
+        } catch (e: Exception) {
+            throw IllegalArgumentException(
+                "导入内容读不懂，请粘贴导出的完整文本。",
+            )
+        }
+        if (array.length() > MAX_IMPORT) {
+            throw IllegalArgumentException("导入的收藏太多了，最多 $MAX_IMPORT 个。")
+        }
+        val ids = LinkedHashSet<String>()
+        for (i in 0 until array.length()) {
+            val entry = array.opt(i)
+            val id = when (entry) {
+                is String -> entry.trim()
+                is JSONObject -> entry.optString("id").trim()
+                else -> throw IllegalArgumentException(
+                    "第 ${i + 1} 条收藏格式不对。",
+                )
+            }
+            if (id.isBlank()) continue
+            if (id.length > 128 || !ID_PATTERN.matches(id)) {
+                throw IllegalArgumentException(
+                    "第 ${i + 1} 条收藏的 id 不合法：$id",
+                )
+            }
+            ids.add(id)
+        }
+        return ids.toList()
+    }
+
+    /**
+     * Import favorites text. By default merges into the current set;
+     * [replace] swaps the whole set instead. When [validIds] is given
+     * (pass the catalog ids), unknown ids are skipped rather than
+     * stored as dead favorites. Returns how many favorites were newly
+     * added (merge) or imported in total (replace); 0 when nothing
+     * usable was inside. Malformed text throws IllegalArgumentException
+     * from [parseImportIds] and leaves the stored set untouched.
+     */
+    fun importJson(
+        context: Context,
+        text: String,
+        validIds: Set<String>? = null,
+        replace: Boolean = false,
+    ): Int {
+        val parsed = parseImportIds(text)
+            .filter { validIds == null || it in validIds }
+        if (parsed.isEmpty()) return 0
+        val current = load(context)
+        return if (replace) {
+            save(context, parsed.toSet())
+            parsed.size
+        } else {
+            val merged = current + parsed
+            save(context, merged)
+            merged.size - current.size
+        }
     }
 }
 

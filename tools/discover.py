@@ -20,6 +20,11 @@ Gates (all must pass):
 - Name/description free of mod/crack/unlocked-style wording.
 - Not already in the curated list or previously discovered.
 At most MAX_ADD_PER_RUN new apps join per run, best-starred first.
+
+New entries carry a verified official icon and screenshots when the
+project publishes them (fastlane metadata, F-Droid repo images for the
+same package, or launcher icons in the repo); see probe_icon /
+probe_screenshots. crawl.py backfills anything still missing later.
 """
 
 import base64
@@ -147,6 +152,135 @@ def extract_package(repo):
     return None
 
 
+IMAGE_MAGIC = (b"\x89PNG", b"\xff\xd8\xff", b"GIF8")
+
+
+def verify_image(url):
+    """True only when the URL really serves an image (HEAD, with a tiny
+    ranged-GET magic-byte fallback for servers that refuse HEAD)."""
+    try:
+        req = urllib.request.Request(url, method="HEAD")
+        req.add_header("User-Agent", USER_AGENT)
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            if resp.status != 200:
+                return False
+            ctype = (resp.headers.get("Content-Type") or "").lower()
+            if ctype.startswith("image/"):
+                return True
+            if ctype and "octet-stream" not in ctype:
+                return False
+    except urllib.error.HTTPError as e:
+        if e.code not in (403, 405, 501):
+            return False  # 404 etc.: definitively not there, no GET retry
+    except Exception:
+        pass
+    try:
+        req = urllib.request.Request(url)
+        req.add_header("User-Agent", USER_AGENT)
+        req.add_header("Range", "bytes=0-15")
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            if resp.status not in (200, 206):
+                return False
+            head = resp.read(16)
+            return head.startswith(IMAGE_MAGIC) or (
+                head[:4] == b"RIFF" and head[8:12] == b"WEBP")
+    except Exception:
+        return False
+
+
+def probe_icon(repo, package):
+    """Official icon for a newly discovered app, verified reachable.
+
+    Probe order: the project's fastlane metadata (en-US, then zh-CN),
+    the F-Droid repo icon for the same package, then launcher icons in
+    the repo's mipmap folders. None when nothing verifies; crawl.py
+    keeps backfilling on later runs."""
+    candidates = []
+    if repo:
+        for locale in ("en-US", "zh-CN"):
+            candidates.append(
+                f"https://raw.githubusercontent.com/{repo}/HEAD/fastlane"
+                f"/metadata/android/{locale}/images/icon.png")
+    if package:
+        candidates.append(
+            f"https://f-droid.org/repo/{package}/en-US/icon.png")
+    if repo:
+        for density in ("xxxhdpi", "xxhdpi", "xhdpi"):
+            for prefix in ("app/src/main/res", "android/app/src/main/res",
+                           "src/main/res"):
+                for name in ("ic_launcher.png", "ic_launcher.webp",
+                             "ic_launcher_round.png"):
+                    candidates.append(
+                        f"https://raw.githubusercontent.com/{repo}/HEAD/"
+                        f"{prefix}/mipmap-{density}/{name}")
+    for url in candidates:
+        if verify_image(url):
+            return url
+    return None
+
+
+def natural_key(name):
+    return [int(p) if p.isdigit() else p.lower()
+            for p in re.split(r"(\d+)", name)]
+
+
+def probe_screenshots(repo, package):
+    """Official screenshots, verified reachable, at most 6: the repo's
+    fastlane phoneScreenshots listing via the contents API (real file
+    names), else numeric probing of fastlane/F-Droid image trees."""
+    if repo:
+        for locale in ("en-US", "zh-CN"):
+            path = (f"fastlane/metadata/android/{locale}"
+                    "/images/phoneScreenshots")
+            try:
+                listing = api(
+                    f"https://api.github.com/repos/{repo}/contents/{path}")
+            except Exception:
+                continue
+            if not isinstance(listing, list):
+                continue
+            files = [f for f in listing
+                     if f.get("type") == "file"
+                     and f.get("name", "").lower().endswith(
+                         (".png", ".jpg", ".jpeg", ".webp"))]
+            files.sort(key=lambda f: natural_key(f["name"]))
+            urls = []
+            for f in files:
+                url = f.get("download_url") or (
+                    f"https://raw.githubusercontent.com/{repo}/HEAD/"
+                    f"{path}/{f['name']}")
+                if verify_image(url):
+                    urls.append(url)
+                if len(urls) >= 6:
+                    break
+            if urls:
+                return urls
+    bases = []
+    if repo:
+        for locale in ("en-US", "zh-CN"):
+            bases.append(
+                f"https://raw.githubusercontent.com/{repo}/HEAD/fastlane"
+                f"/metadata/android/{locale}/images/phoneScreenshots")
+    if package:
+        bases.append(
+            f"https://f-droid.org/repo/{package}/en-US/phoneScreenshots")
+    for base in bases:
+        urls, exts = [], ("png", "jpg", "webp")
+        for i in range(1, 7):
+            for ext in exts:
+                url = f"{base}/{i}.{ext}"
+                if verify_image(url):
+                    urls.append(url)
+                    exts = (ext,)  # one naming scheme per folder
+                    break
+            else:
+                if urls or i >= 2:
+                    break  # first gap ends the run; no 1/2 => no folder
+        if urls:
+            return urls
+    return []
+
+
 def deadline_passed():
     if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
         return False
@@ -224,18 +358,31 @@ def discover_fdroid(known_packages, now):
             held.append(record)
         else:
             slug = re.sub(r"[^a-z0-9]+", "-", pkg.lower()).strip("-")
+            # Official F-Droid images only, and only once verified to
+            # really serve an image.
             icon = None
             icon_path = (meta.get("icon", {}).get("en-US", {})
                          .get("name"))
+            icon_candidates = []
             if icon_path:
-                icon = f"https://f-droid.org/repo/{pkg}/en-US/{icon_path}"
+                icon_candidates.append(
+                    f"https://f-droid.org/repo/{pkg}/en-US/{icon_path}")
+            icon_candidates.append(
+                f"https://f-droid.org/repo/{pkg}/en-US/icon.png")
+            for candidate in icon_candidates:
+                if verify_image(candidate):
+                    icon = candidate
+                    break
             shots = []
             for shot in (meta.get("screenshots", {}).get("en-US", {})
-                         .get("phone", []) or [])[:6]:
+                         .get("phone", []) or []):
                 if shot.get("name"):
-                    shots.append(
-                        f"https://f-droid.org/repo/{pkg}/en-US/"
-                        f"phoneScreenshots/{shot['name']}")
+                    url = (f"https://f-droid.org/repo/{pkg}/en-US/"
+                           f"phoneScreenshots/{shot['name']}")
+                    if verify_image(url):
+                        shots.append(url)
+                if len(shots) >= 6:
+                    break
             out.append({
                 "screenshots": shots,
                 "id": f"auto-fd-{slug}", "name": name,
@@ -385,7 +532,10 @@ def main():
             "description": record["description"],
             "packageName": record["packageName"],
             "license": record["license"],
-            "iconUrl": None,
+            "iconUrl": probe_icon(repo["full_name"],
+                                  record["packageName"]),
+            "screenshots": probe_screenshots(repo["full_name"],
+                                             record["packageName"]),
             "origin": "auto",
             "stars": repo.get("stargazers_count"),
             "forks": repo.get("forks_count"),
@@ -407,7 +557,11 @@ def main():
             "author": repo["owner"]["login"], "category": "官方外链",
             "description": record["description"],
             "packageName": record["packageName"],
-            "license": record["license"], "iconUrl": None,
+            "license": record["license"],
+            "iconUrl": probe_icon(repo["full_name"],
+                                  record["packageName"]),
+            "screenshots": probe_screenshots(repo["full_name"],
+                                             record["packageName"]),
             "origin": "auto", "downloadPolicy": "external",
             "stars": repo.get("stargazers_count"),
             "forks": repo.get("forks_count"),

@@ -23,7 +23,7 @@
       "description": "Open source real-time translation app for Android that runs locally",
       "packageName": "nie.translator.rtranslator",
       "license": "Apache-2.0",
-      "iconUrl": null,
+      "iconUrl": "https://raw.githubusercontent.com/niedev/RTranslator/HEAD/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
       "origin": "auto",
       "source": {
         "type": "github",
@@ -38,12 +38,20 @@
       "description": "Material Design file manager for Android",
       "packageName": "me.zhanghai.android.files",
       "license": "GPL-3.0",
-      "iconUrl": null,
+      "iconUrl": "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/icon.png",
       "origin": "auto",
       "source": {
         "type": "github",
         "repo": "zhanghai/MaterialFiles"
-      }
+      },
+      "screenshots": [
+        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
+        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
+        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png",
+        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png",
+        "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
+      ]
     },
     {
       "id": "auto-archivetune",
@@ -53,7 +61,7 @@
       "description": "🌸 The Cutest Music Player With Support Local File and Youtube Music for Android!",
       "packageName": "moe.rukamori.archivetune",
       "license": "GPL-3.0",
-      "iconUrl": null,
+      "iconUrl": "https://raw.githubusercontent.com/rukamori/ArchiveTune/HEAD/fastlane/metadata/android/en-US/images/icon.png",
       "origin": "auto",
       "source": {
         "type": "github",
@@ -68,7 +76,7 @@
       "description": "Pixiv第三方Android客户端",
       "packageName": "ceui.pixiv",
       "license": "GPL-2.0",
-      "iconUrl": null,
+      "iconUrl": "https://raw.githubusercontent.com/CeuiLiSA/Pixiv-Shaft/HEAD/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp",
       "origin": "auto",
       "source": {
         "type": "github",
@@ -83,7 +91,7 @@
       "description": "ehviewer，用爱发电，快乐前行",
       "packageName": "com.hippo.ehviewer",
       "license": "NOASSERTION",
-      "iconUrl": null,
+      "iconUrl": "https://raw.githubusercontent.com/xiaojieonly/Ehviewer_CN_SXJ/HEAD/fastlane/metadata/android/en-US/images/icon.png",
       "origin": "auto",
       "downloadPolicy": "external",
       "version": "2.0.2.11",
@@ -92,7 +100,10 @@
       "source": {
         "type": "github",
         "repo": "xiaojieonly/Ehviewer_CN_SXJ"
-      }
+      },
+      "screenshots": [
+        "https://raw.githubusercontent.com/xiaojieonly/Ehviewer_CN_SXJ/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png"
+      ]
     },
     {
       "id": "ext-markor",
@@ -102,7 +113,7 @@
       "description": "Text editor - Notes, ToDo & Filemanager (for Android) - Markdown, todo.txt, plaintext, math, ..",
       "packageName": "net.gsantner.markor",
       "license": "NOASSERTION",
-      "iconUrl": null,
+      "iconUrl": "https://f-droid.org/repo/net.gsantner.markor/en-US/icon.png",
       "origin": "auto",
       "downloadPolicy": "external",
       "version": "2026.10.0",
@@ -138,14 +149,20 @@
       "description": "Clutterfree F-Droid client, [mirror] https://codeberg.org/droidify/client",
       "packageName": "com.looker.droidify",
       "license": "GPL-3.0",
-      "iconUrl": null,
+      "iconUrl": "https://f-droid.org/repo/com.looker.droidify/en-US/icon.png",
       "origin": "auto",
       "stars": 7931,
       "forks": 247,
       "source": {
         "type": "github",
         "repo": "Droid-ify/client"
-      }
+      },
+      "screenshots": [
+        "https://f-droid.org/repo/com.looker.droidify/en-US/phoneScreenshots/1.png",
+        "https://f-droid.org/repo/com.looker.droidify/en-US/phoneScreenshots/2.png",
+        "https://f-droid.org/repo/com.looker.droidify/en-US/phoneScreenshots/3.png",
+        "https://f-droid.org/repo/com.looker.droidify/en-US/phoneScreenshots/4.png"
+      ]
     },
     {
       "id": "auto-moonlight-android",
@@ -155,7 +172,7 @@
       "description": "GameStream client for Android",
       "packageName": "com.limelight",
       "license": "GPL-3.0",
-      "iconUrl": null,
+      "iconUrl": "https://raw.githubusercontent.com/moonlight-stream/moonlight-android/HEAD/fastlane/metadata/android/en-US/images/icon.png",
       "origin": "auto",
       "stars": 7846,
       "forks": 2004,
@@ -172,14 +189,20 @@
       "description": "Disable / Hide / Suspend / Uninstall Android apps without root.",
       "packageName": "com.aistra.hail",
       "license": "GPL-3.0",
-      "iconUrl": null,
+      "iconUrl": "https://raw.githubusercontent.com/aistra0528/Hail/HEAD/fastlane/metadata/android/en-US/images/icon.png",
       "origin": "auto",
       "stars": 7803,
       "forks": 315,
       "source": {
         "type": "github",
         "repo": "aistra0528/Hail"
-      }
+      },
+      "screenshots": [
+        "https://raw.githubusercontent.com/aistra0528/Hail/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
+        "https://raw.githubusercontent.com/aistra0528/Hail/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/aistra0528/Hail/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
+        "https://raw.githubusercontent.com/aistra0528/Hail/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png"
+      ]
     },
     {
       "id": "auto-plain-app",
@@ -189,14 +212,22 @@
       "description": "🔥 PlainApp is an open-source app that lets you securely manage your phone from a web browser. Access files, media, contacts, SMS, calls, and more through a simple, easy-to-use interface on your deskto",
       "packageName": "com.ismartcoding.plain",
       "license": "AGPL-3.0",
-      "iconUrl": null,
+      "iconUrl": "https://raw.githubusercontent.com/plainhub/plain-app/HEAD/fastlane/metadata/android/en-US/images/icon.png",
       "origin": "auto",
       "stars": 7412,
       "forks": 465,
       "source": {
         "type": "github",
         "repo": "plainhub/plain-app"
-      }
+      },
+      "screenshots": [
+        "https://raw.githubusercontent.com/plainhub/plain-app/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
+        "https://raw.githubusercontent.com/plainhub/plain-app/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/plainhub/plain-app/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
+        "https://raw.githubusercontent.com/plainhub/plain-app/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png",
+        "https://raw.githubusercontent.com/plainhub/plain-app/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png",
+        "https://raw.githubusercontent.com/plainhub/plain-app/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
+      ]
     },
     {
       "id": "ext-urlcheck",
@@ -206,7 +237,7 @@
       "description": "Android app by TrianguloY: URLCheck",
       "packageName": "com.trianguloy.urlchecker",
       "license": "NOASSERTION",
-      "iconUrl": null,
+      "iconUrl": "https://raw.githubusercontent.com/TrianguloY/URLCheck/HEAD/fastlane/metadata/android/en-US/images/icon.png",
       "origin": "auto",
       "downloadPolicy": "external",
       "stars": 2196,
@@ -227,7 +258,7 @@
       "description": ":electron: An unofficial https://bgm.tv ui first app client for Android and iOS, built with React Native. 一个无广告、以爱好为驱动、不以盈利为目的、专门做 ACG 的类似豆瓣的追番记录，bgm.tv 第三方客户端。为移动端重新设计，内置大量加强的网页端难以实现的功能，且提供了相当的自定义选项。",
       "packageName": "com.czy0729.bangumi",
       "license": "MIT",
-      "iconUrl": null,
+      "iconUrl": "https://raw.githubusercontent.com/czy0729/Bangumi/HEAD/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
       "origin": "auto",
       "stars": 6356,
       "forks": 169,
@@ -244,14 +275,22 @@
       "description": "DNS over HTTPS / DNS over Tor / DNSCrypt client, WireGuard proxifier, firewall, and connection tracker for Android.",
       "packageName": "com.celzero.bravedns",
       "license": "Apache-2.0",
-      "iconUrl": null,
+      "iconUrl": "https://raw.githubusercontent.com/celzero/rethink-app/HEAD/fastlane/metadata/android/en-US/images/icon.png",
       "origin": "auto",
       "stars": 6152,
       "forks": 410,
       "source": {
         "type": "github",
         "repo": "celzero/rethink-app"
-      }
+      },
+      "screenshots": [
+        "https://f-droid.org/repo/com.celzero.bravedns/en-US/phoneScreenshots/1.png",
+        "https://f-droid.org/repo/com.celzero.bravedns/en-US/phoneScreenshots/2.png",
+        "https://f-droid.org/repo/com.celzero.bravedns/en-US/phoneScreenshots/3.png",
+        "https://f-droid.org/repo/com.celzero.bravedns/en-US/phoneScreenshots/4.png",
+        "https://f-droid.org/repo/com.celzero.bravedns/en-US/phoneScreenshots/5.png",
+        "https://f-droid.org/repo/com.celzero.bravedns/en-US/phoneScreenshots/6.png"
+      ]
     },
     {
       "id": "auto-android",
@@ -261,7 +300,7 @@
       "description": "📱 Nextcloud Android app",
       "packageName": "com.owncloud.android",
       "license": "GPL-2.0",
-      "iconUrl": null,
+      "iconUrl": "https://f-droid.org/repo/com.owncloud.android/en-US/icon.png",
       "origin": "auto",
       "stars": 5795,
       "forks": 2107,
@@ -295,7 +334,7 @@
       "description": "Unlock the full potential of music: Stream effortlessly with one app!",
       "packageName": "com.gokadzev.musify",
       "license": "GPL-3.0",
-      "iconUrl": null,
+      "iconUrl": "https://raw.githubusercontent.com/gokadzev/Musify/HEAD/fastlane/metadata/android/en-US/images/icon.png",
       "origin": "auto",
       "stars": 4590,
       "forks": 460,
@@ -333,14 +372,22 @@
       "description": "拷贝漫画的第三方APP，仅提供基础功能，更多丰富功能请移步官方版本",
       "packageName": "top.fumiama.copymanga",
       "license": "GPL-3.0",
-      "iconUrl": null,
+      "iconUrl": "https://raw.githubusercontent.com/fumiama/copymanga/HEAD/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
       "origin": "auto",
       "stars": 4445,
       "forks": 113,
       "source": {
         "type": "github",
         "repo": "fumiama/copymanga"
-      }
+      },
+      "screenshots": [
+        "https://raw.githubusercontent.com/fumiama/copymanga/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
+        "https://raw.githubusercontent.com/fumiama/copymanga/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/fumiama/copymanga/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
+        "https://raw.githubusercontent.com/fumiama/copymanga/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png",
+        "https://raw.githubusercontent.com/fumiama/copymanga/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png",
+        "https://raw.githubusercontent.com/fumiama/copymanga/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
+      ]
     },
     {
       "id": "auto-vivi-music",
@@ -350,14 +397,22 @@
       "description": "Vivi-Music is an expressive Material 3–based YouTube Music client for Android.",
       "packageName": "com.music.vivi",
       "license": "GPL-3.0",
-      "iconUrl": null,
+      "iconUrl": "https://raw.githubusercontent.com/vivizzz007/vivi-music/HEAD/fastlane/metadata/android/en-US/images/icon.png",
       "origin": "auto",
       "stars": 4427,
       "forks": 178,
       "source": {
         "type": "github",
         "repo": "vivizzz007/vivi-music"
-      }
+      },
+      "screenshots": [
+        "https://raw.githubusercontent.com/vivizzz007/vivi-music/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
+        "https://raw.githubusercontent.com/vivizzz007/vivi-music/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/vivizzz007/vivi-music/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
+        "https://raw.githubusercontent.com/vivizzz007/vivi-music/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png",
+        "https://raw.githubusercontent.com/vivizzz007/vivi-music/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png",
+        "https://raw.githubusercontent.com/vivizzz007/vivi-music/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
+      ]
     },
     {
       "id": "auto-easybangumi",
@@ -384,7 +439,7 @@
       "description": "Open-source SMS gateway. Turn your Android phone into an SMS API: send and receive SMS from your apps over REST and webhooks. Self-hostable, with a free hosted plan.",
       "packageName": "com.vernu.sms.dev",
       "license": "AGPL-3.0",
-      "iconUrl": null,
+      "iconUrl": "https://raw.githubusercontent.com/textbee/textbee/HEAD/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp",
       "origin": "auto",
       "stars": 3459,
       "forks": 564,
@@ -401,14 +456,21 @@
       "description": "Hide your private files and apps with a single click.",
       "packageName": "deltazero.amarok",
       "license": "Apache-2.0",
-      "iconUrl": null,
+      "iconUrl": "https://raw.githubusercontent.com/deltazefiro/Amarok-Hider/HEAD/fastlane/metadata/android/en-US/images/icon.png",
       "origin": "auto",
       "stars": 3389,
       "forks": 128,
       "source": {
         "type": "github",
         "repo": "deltazefiro/Amarok-Hider"
-      }
+      },
+      "screenshots": [
+        "https://raw.githubusercontent.com/deltazefiro/Amarok-Hider/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
+        "https://raw.githubusercontent.com/deltazefiro/Amarok-Hider/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/deltazefiro/Amarok-Hider/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
+        "https://raw.githubusercontent.com/deltazefiro/Amarok-Hider/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png",
+        "https://raw.githubusercontent.com/deltazefiro/Amarok-Hider/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png"
+      ]
     }
   ]
 }
