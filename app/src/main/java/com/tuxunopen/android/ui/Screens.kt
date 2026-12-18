@@ -684,7 +684,10 @@ fun UpdatesScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = "${updates.size} 个 App 有新版",
+                                text = "${updates.size} 个 App 有新版，共 " +
+                                    com.tuxunopen.android.data.formatSize(
+                                        updates.sumOf { it.apkSize },
+                                    ),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.weight(1f),

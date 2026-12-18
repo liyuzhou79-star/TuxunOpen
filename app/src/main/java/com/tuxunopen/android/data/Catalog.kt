@@ -174,7 +174,7 @@ object CatalogRepository {
         val conn = (URL(CATALOG_URL).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15_000
             readTimeout = 30_000
-            setRequestProperty("User-Agent", "TuxunOpen/0.2.9 (Android)")
+            setRequestProperty("User-Agent", "TuxunOpen/0.3.0 (Android)")
             setRequestProperty("Accept", "application/json")
             if (!etag.isNullOrBlank() && cacheFile(context).exists()) {
                 setRequestProperty("If-None-Match", etag)
@@ -389,6 +389,26 @@ fun formatSize(bytes: Long): String {
 fun formatDate(iso: String?): String {
     if (iso.isNullOrBlank()) return "未知"
     return iso.substringBefore('T').ifBlank { iso }
+}
+
+/** Plain age: 今天 / 3 天前 / 2 个月前 / 1 年前. */
+fun formatAge(iso: String?): String {
+    if (iso.isNullOrBlank()) return "时间未知"
+    val date = try {
+        SimpleDateFormat("yyyy-MM-dd", Locale.US)
+            .parse(iso.substringBefore('T'))
+    } catch (_: Exception) {
+        null
+    } ?: return formatDate(iso)
+    val days = ((System.currentTimeMillis() - date.time) / 86_400_000L)
+        .coerceAtLeast(0L)
+    return when {
+        days == 0L -> "今天更新"
+        days == 1L -> "昨天更新"
+        days < 30 -> "$days 天前更新"
+        days < 365 -> "${days / 30} 个月前更新"
+        else -> "${days / 365} 年前更新"
+    }
 }
 
 fun formatDateTime(millis: Long): String {

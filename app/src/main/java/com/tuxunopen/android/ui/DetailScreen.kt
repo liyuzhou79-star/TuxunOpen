@@ -231,7 +231,7 @@ fun DetailScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                FactChip(Icons.Filled.CalendarMonth, "${formatDate(app.publishedAt)} 更新")
+                FactChip(Icons.Filled.CalendarMonth, "${com.tuxunopen.android.data.formatAge(app.publishedAt)}")
                 FactChip(Icons.Filled.Folder, app.category)
             }
 
