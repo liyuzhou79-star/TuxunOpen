@@ -43,6 +43,7 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material.icons.filled.Wifi
@@ -71,6 +72,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import kotlinx.coroutines.launch
 import com.tuxunopen.android.BuildConfig
 import com.tuxunopen.android.R
 import com.tuxunopen.android.data.AppLog
@@ -149,6 +151,43 @@ private fun MyRoot(state: StoreState, onPage: (MyPage) -> Unit) {
                 }
                 MenuRow(Icons.Filled.Gavel, "许可证说明", "开源许可证都是啥意思") {
                     onPage(MyPage.LICENSES)
+                }
+                MenuRow(Icons.Filled.Share, "分享我的清单", "收藏和已装的 App 一键分享") {
+                    val favs = state.apps.filter { it.id in state.favorites }
+                    val installed = state.apps.filter {
+                        state.installed(it) != null
+                    }
+                    val text = buildString {
+                        appendLine("我在 TuxunOpen 的开源 App 清单")
+                        if (favs.isNotEmpty()) {
+                            appendLine("收藏：")
+                            favs.forEach {
+                                appendLine("· ${it.name} ${it.intro}")
+                            }
+                        }
+                        if (installed.isNotEmpty()) {
+                            appendLine("已装：")
+                            installed.forEach {
+                                appendLine("· ${it.name} ${it.versionName}")
+                            }
+                        }
+                        appendLine(
+                            "商店不托管安装包，全部直连作者官方渠道。",
+                        )
+                    }
+                    context.startActivity(
+                        android.content.Intent.createChooser(
+                            android.content.Intent(
+                                android.content.Intent.ACTION_SEND,
+                            ).apply {
+                                type = "text/plain"
+                                putExtra(
+                                    android.content.Intent.EXTRA_TEXT, text,
+                                )
+                            },
+                            "分享我的清单",
+                        ),
+                    )
                 }
                 MenuRow(Icons.Filled.BarChart, "商店统计", "收录了多少、都从哪来") {
                     onPage(MyPage.STATS)
@@ -485,7 +524,44 @@ private fun AboutScreen(state: StoreState, onBack: () -> Unit) {
                         "https://github.com/liyuzhou79-star/TuxunOpen/blob/main/LICENSE",
                     )
                 }
-                MenuRow(Icons.Filled.SystemUpdate, "取得更新", "看商店自己的新版") {
+                var updateText by remember {
+                    mutableStateOf("看商店自己的新版")
+                }
+                val scope = androidx.compose.runtime.rememberCoroutineScope()
+                MenuRow(Icons.Filled.SystemUpdate, "取得更新", updateText) {
+                    updateText = "正在检查…"
+                    scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                        val result = try {
+                            val conn = (java.net.URL(
+                                "https://api.github.com/repos/" +
+                                    "liyuzhou79-star/TuxunOpen/releases/latest",
+                            ).openConnection()
+                                as java.net.HttpURLConnection).apply {
+                                connectTimeout = 10_000
+                                readTimeout = 15_000
+                                setRequestProperty(
+                                    "User-Agent", "TuxunOpen/0.1.9 (Android)",
+                                )
+                            }
+                            val body = conn.inputStream.bufferedReader()
+                                .readText()
+                            conn.disconnect()
+                            val tag = org.json.JSONObject(body)
+                                .optString("tag_name").removePrefix("v")
+                            if (tag.isNotBlank() &&
+                                tag != BuildConfig.VERSION_NAME
+                            ) {
+                                "有新版 v$tag，点开去下载"
+                            } else {
+                                "已经是最新版 v${BuildConfig.VERSION_NAME}"
+                            }
+                        } catch (e: Exception) {
+                            "检查失败，点开手动看"
+                        }
+                        kotlinx.coroutines.withContext(
+                            kotlinx.coroutines.Dispatchers.Main,
+                        ) { updateText = result }
+                    }
                     openUrl(
                         context,
                         "https://github.com/liyuzhou79-star/TuxunOpen/releases",
