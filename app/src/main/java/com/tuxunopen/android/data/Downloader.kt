@@ -21,8 +21,12 @@ import java.security.MessageDigest
 /** Live state of one app's download, driven by the UI layer. */
 sealed interface DownloadState {
     data object Idle : DownloadState
-    data class Downloading(val percent: Int, val doneBytes: Long, val totalBytes: Long) :
-        DownloadState
+    data class Downloading(
+        val percent: Int,
+        val doneBytes: Long,
+        val totalBytes: Long,
+        val bytesPerSecond: Long = 0L,
+    ) : DownloadState
 
     data object Queued : DownloadState
     data object Verifying : DownloadState
@@ -152,9 +156,15 @@ object Downloader {
         val target = targetFile(context, app)
         try {
             onState(DownloadState.Downloading(0, 0, app.apkSize))
+            val startedAt = System.currentTimeMillis()
             downloadTo(app.downloadUrl, target) { done, total ->
                 val percent = if (total > 0) (done * 100 / total).toInt() else 0
-                onState(DownloadState.Downloading(percent, done, total))
+                val elapsed = (System.currentTimeMillis() - startedAt)
+                    .coerceAtLeast(1L)
+                val speed = done * 1000L / elapsed
+                onState(
+                    DownloadState.Downloading(percent, done, total, speed),
+                )
             }
             onState(DownloadState.Verifying)
             val problem = verify(context, app, target)
@@ -210,7 +220,7 @@ object Downloader {
                 connectTimeout = 20_000
                 readTimeout = 60_000
                 instanceFollowRedirects = false
-                setRequestProperty("User-Agent", "TuxunOpen/0.2.2 (Android)")
+                setRequestProperty("User-Agent", "TuxunOpen/0.2.3 (Android)")
             }
             try {
                 val code = conn.responseCode

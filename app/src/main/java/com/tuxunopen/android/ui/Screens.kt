@@ -185,6 +185,60 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    item(key = "welcome") {
+                        val welcomeContext =
+                            androidx.compose.ui.platform.LocalContext.current
+                        var showWelcome by remember {
+                            mutableStateOf(
+                                !welcomeContext.getSharedPreferences(
+                                    "tuxunopen-ui",
+                                    android.content.Context.MODE_PRIVATE,
+                                ).getBoolean("welcomeSeen", false),
+                            )
+                        }
+                        if (showWelcome) {
+                            Card(
+                                shape = MaterialTheme.shapes.extraLarge,
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme
+                                        .colorScheme.secondaryContainer,
+                                ),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Column(modifier = Modifier.padding(18.dp)) {
+                                    Text(
+                                        "欢迎来到 TuxunOpen",
+                                        style = MaterialTheme.typography
+                                            .titleLarge,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                    Spacer(Modifier.height(6.dp))
+                                    Text(
+                                        "这里全是开源 App。商店不托管安装包，" +
+                                            "下载直连作者官方渠道，安装前核对包名和校验值。" +
+                                            "许可证不允许店内下载的，会标成「官方外链」。",
+                                        style = MaterialTheme.typography
+                                            .bodyMedium,
+                                    )
+                                    Spacer(Modifier.height(8.dp))
+                                    Button(
+                                        onClick = {
+                                            welcomeContext
+                                                .getSharedPreferences(
+                                                    "tuxunopen-ui",
+                                                    android.content.Context
+                                                        .MODE_PRIVATE,
+                                                ).edit()
+                                                .putBoolean("welcomeSeen", true)
+                                                .apply()
+                                            showWelcome = false
+                                        },
+                                        shapes = ButtonDefaults.shapes(),
+                                    ) { Text("知道了，开始逛") }
+                                }
+                            }
+                        }
+                    }
                     item(key = "freshness") { CatalogFreshness(state) }
                     val featuredPool = apps.filter { !it.isExternal }
                     if (featuredPool.isNotEmpty()) {

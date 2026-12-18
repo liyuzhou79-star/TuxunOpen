@@ -84,7 +84,7 @@ suspend fun loadImageCached(
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 10_000
             readTimeout = 20_000
-            setRequestProperty("User-Agent", "TuxunOpen/0.2.2 (Android)")
+            setRequestProperty("User-Agent", "TuxunOpen/0.2.3 (Android)")
         }
         try {
             if (conn.responseCode in 200..299) {
@@ -226,7 +226,14 @@ fun InstallButton(
                     ) {
                         LoadingIndicator(modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("下载中 ${state.percent}%")
+                        Text(
+                            "下载中 ${state.percent}%" +
+                                if (state.bytesPerSecond > 0) {
+                                    " · " + formatSize(state.bytesPerSecond) + "/s"
+                                } else {
+                                    ""
+                                },
+                        )
                     }
                     Spacer(Modifier.height(6.dp))
                     LinearProgressIndicator(
