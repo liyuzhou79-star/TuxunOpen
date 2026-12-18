@@ -42,6 +42,24 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     val downloads = mutableStateMapOf<String, DownloadState>()
     var favorites by mutableStateOf(FavoritesStore.load(context))
         private set
+    var recentlyViewed by mutableStateOf(
+        com.tuxunopen.android.data.RecentlyViewedStore.list(context),
+    )
+        private set
+    var ignoredUpdates by mutableStateOf(
+        com.tuxunopen.android.data.IgnoredUpdatesStore.list(context),
+    )
+        private set
+
+    fun markViewed(app: CatalogApp) {
+        recentlyViewed =
+            com.tuxunopen.android.data.RecentlyViewedStore.add(context, app.id)
+    }
+
+    fun toggleIgnored(app: CatalogApp) {
+        ignoredUpdates =
+            com.tuxunopen.android.data.IgnoredUpdatesStore.toggle(context, app.id)
+    }
 
     fun toggleFavorite(app: CatalogApp) {
         favorites = if (app.id in favorites) favorites - app.id
