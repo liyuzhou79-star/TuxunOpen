@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.InstalledInfo
+import com.tuxunopen.android.data.formatAge
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.formatStars
 import com.tuxunopen.android.data.hasUpdate
@@ -84,7 +85,7 @@ suspend fun loadImageCached(
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 10_000
             readTimeout = 20_000
-            setRequestProperty("User-Agent", "TuxunOpen/0.3.4 (Android)")
+            setRequestProperty("User-Agent", "TuxunOpen/0.3.5 (Android)")
         }
         try {
             if (conn.responseCode in 200..299) {
@@ -380,7 +381,8 @@ fun AppRow(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "${app.versionName} · ${formatSize(app.apkSize)} · ${app.sourceLabel}" +
+                    text = "${app.versionName} · ${formatSize(app.apkSize)} · " +
+                        "${app.sourceLabel} · ${formatAge(app.publishedAt)}" +
                         (app.stars?.let { " · ★ ${formatStars(it)}" } ?: ""),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
