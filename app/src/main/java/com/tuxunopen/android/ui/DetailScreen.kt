@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Scale
 import androidx.compose.material.icons.filled.VerifiedUser
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -37,6 +38,7 @@ import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -216,16 +218,47 @@ fun DetailScreen(state: StoreState, app: CatalogApp, onBack: () -> Unit) {
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "这个 App 是开源的，意思是它的源代码公开，谁都能看、能检查。" +
-                            "安装包直接从作者的官方发布渠道（${app.sourceLabel}）下载，" +
-                            "不是别人改过的版本。开源许可证是 ${app.license.ifBlank { "见官方页面" }}，" +
-                            "简单说就是作者允许大家免费使用和分享。" +
-                            if (app.origin == "auto") {
-                                "它是由商店自动发现并通过检查后收录的。"
-                            } else {
-                                "它经过人工核对后收录进精选名单。"
-                            },
+                        if (app.isExternal) {
+                            "这个 App 的许可证（${app.licenseName}）不允许商店在店内提供下载，" +
+                                "所以这里只展示介绍，点上面的按钮会跳到作者的官方 GitHub 页面，" +
+                                "在那边下载。TuxunOpen 不托管任何安装包。"
+                        } else {
+                            "这个 App 是开源的，意思是它的源代码公开，谁都能看、能检查。" +
+                                "安装包直接从作者的官方发布渠道（${app.sourceLabel}）下载，" +
+                                "TuxunOpen 不提供镜像、不托管安装包，下载不经过商店的服务器，" +
+                                "拿到的就是作者原版，不是别人改过的。" +
+                                if (app.origin == "auto") {
+                                    "它是由商店自动发现并通过检查后收录的。"
+                                } else {
+                                    "它经过人工核对后收录进精选名单。"
+                                }
+                        },
                         style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    HelpRow(
+                        label = "开源许可证",
+                        value = app.licenseName +
+                            if (app.license.isNotBlank()) "（${app.license}）" else "",
+                        helpTitle = app.licenseName,
+                        helpBody = licenseExplanation(app.license),
+                    )
+                    HelpRow(
+                        label = "官方来源",
+                        value = app.sourceLabel,
+                        helpTitle = "什么是官方来源？",
+                        helpBody = "GitHub 是全球最大的开源代码托管平台，作者在那里发布源代码和安装包；" +
+                            "F-Droid 是专门收录开源安卓 App 的官方仓库。" +
+                            "本店只从作者自己的官方渠道拿包，不从第三方网站转存，" +
+                            "这样能保证包没被别人动过手脚。",
+                    )
+                    HelpRow(
+                        label = "安装前核对",
+                        value = "包名＋校验值",
+                        helpTitle = "安装前核对什么？",
+                        helpBody = "下载完成后、安装之前，商店会核对这个包是不是目录里登记的那个 App" +
+                            "（包名对不对、文件校验值对不对、和已装版本的签名是不是同一作者）。" +
+                            "对不上就拦下不装，并告诉你原因，防止装到冒牌或被篡改的包。",
                     )
                     Spacer(Modifier.height(6.dp))
                     TextButton(onClick = { techExpanded = !techExpanded }) {
@@ -292,5 +325,99 @@ private fun InfoRow(label: String, value: String) {
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f),
         )
+    }
+}
+
+
+@Composable
+private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: String) {
+    var show by remember { mutableStateOf(false) }
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.width(96.dp),
+        )
+        Text(
+            value,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.weight(1f),
+        )
+        IconButton(onClick = { show = true }) {
+            Icon(
+                Icons.Filled.HelpOutline,
+                contentDescription = "这是什么？",
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+    if (show) {
+        AlertDialog(
+            onDismissRequest = { show = false },
+            title = { Text(helpTitle) },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                ) { Text(helpBody, style = MaterialTheme.typography.bodyMedium) }
+            },
+            confirmButton = {
+                TextButton(onClick = { show = false }) { Text("知道了") }
+            },
+        )
+    }
+}
+
+/** Plain-language license explanations for every allowlisted license. */
+fun licenseExplanation(spdx: String): String {
+    val noWarranty = "作者不提供任何担保，出了问题不能找作者索赔。"
+    return when {
+        spdx.startsWith("AGPL") ->
+            "这是最严格的开源许可证之一。你可以免费使用、复制、修改，甚至拿去商用；" +
+                "但只要你把改过的版本给别人用（哪怕只是放在网上让人用），" +
+                "就必须把源代码也公开，并且继续用同一个许可证。$noWarranty"
+        spdx.startsWith("GPL") ->
+            "最常见的开源许可证。你可以免费使用、复制、修改、商用；" +
+                "但如果你把改过的版本分发给别人，必须同时公开源代码，" +
+                "并继续用同一个许可证，不能改成闭源。$noWarranty"
+        spdx.startsWith("LGPL") ->
+            "GPL 的宽松版。你可以免费使用、复制、修改、商用；" +
+                "如果只是调用这个库做自己的 App，你的 App 可以闭源；" +
+                "但改了这个库本身并分发，就要公开库的源代码。$noWarranty"
+        spdx.startsWith("MPL") ->
+            "你可以免费使用、复制、修改、商用。改过的文件要公开源代码并保留许可证，" +
+                "但你自己新写的文件可以闭源。$noWarranty"
+        spdx.startsWith("EPL") ->
+            "你可以免费使用、复制、修改、商用。分发改过的版本时要公开源代码，" +
+                "并保留版权声明。$noWarranty"
+        spdx.startsWith("EUPL") ->
+            "欧盟的开源许可证。你可以免费使用、复制、修改、商用；" +
+                "分发改过的版本要公开源代码并用兼容的开源许可证。$noWarranty"
+        spdx == "Apache-2.0" ->
+            "很宽松的许可证。你可以免费使用、复制、修改、商用，甚至闭源出售；" +
+                "只需保留版权声明、说明你改了什么。作者还把相关专利也授权给你用。$noWarranty"
+        spdx == "MIT" || spdx == "ISC" ->
+            "最宽松的许可证之一。随便用、随便改、可以商用也可以闭源，" +
+                "只要保留作者的版权声明就行。$noWarranty"
+        spdx.startsWith("BSD") ->
+            "很宽松的许可证。可以免费使用、复制、修改、商用、闭源；" +
+                "保留版权声明即可，不能拿作者名字给你的产品打广告。$noWarranty"
+        spdx == "Zlib" ->
+            "很宽松的许可证。可以免费使用、复制、修改、商用；" +
+                "不能谎称软件是你写的，改过的版本要标明。$noWarranty"
+        spdx == "Unlicense" || spdx == "CC0-1.0" ->
+            "作者把权利基本都放弃了，等于公共领域。随便用、随便改、可以商用，" +
+                "连署名都不强制。$noWarranty"
+        spdx.isBlank() ->
+            "这个 App 没有标注明确的开源许可证，所以商店不会在店内提供下载，" +
+                "只能跳到作者的官方页面，由你自己判断。"
+        else ->
+            "这个许可证（$spdx）不在商店认定的开源许可证名单里，" +
+                "所以商店不会在店内提供下载，只能跳到作者的官方页面。" +
+                "具体能做什么、不能做什么，以作者官方页面写的条款为准。"
     }
 }

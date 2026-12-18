@@ -57,6 +57,13 @@ MIN_STARS = 200
 MAX_PUSH_AGE_DAYS = 180
 MAX_RELEASE_AGE_DAYS = 365
 MAX_ADD_PER_RUN = 5
+MAX_EXTERNAL_PER_RUN = 5
+# Continuous mode deadline (user order 2026-12-19): keep crawling hourly
+# until 2026-12-20 09:00 Asia/Taipei (= 01:00 UTC), then scheduled runs
+# skip. To re-enable continuous mode, move this deadline forward (or set
+# DISCOVERY_DEADLINE_UTC env). Manual dispatch always runs.
+DEADLINE_UTC = os.environ.get(
+    "DISCOVERY_DEADLINE_UTC", "2026-12-20T01:00:00Z")
 MAX_CHECK_PER_RUN = 60
 OWNER_EXCLUDE = {"liyuzhou79-star"}
 BAD_WORDS = re.compile(
@@ -140,7 +147,107 @@ def extract_package(repo):
     return None
 
 
+def deadline_passed():
+    if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
+        return False
+    try:
+        dl = datetime.strptime(DEADLINE_UTC, "%Y-%m-%dT%H:%M:%SZ").replace(
+            tzinfo=timezone.utc)
+    except ValueError:
+        return False
+    return datetime.now(timezone.utc) > dl
+
+
+def discover_fdroid(known_packages, now):
+    """New/updated F-Droid apps passing the same license+quality gates.
+
+    Uses the official F-Droid index-v2. Dedup by package name; when an app
+    exists on both GitHub (developer-signed) and F-Droid, GitHub wins and
+    the F-Droid copy is skipped (documented one-source-per-app rule).
+    """
+    out, held = [], []
+    try:
+        req = urllib.request.Request("https://f-droid.org/repo/index-v2.json")
+        req.add_header("User-Agent", USER_AGENT)
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            index = json.loads(resp.read().decode("utf-8", "replace"))
+    except Exception as e:
+        print(f"WARN fdroid index failed: {e}", file=sys.stderr)
+        return out, held
+    packages = index.get("packages", {})
+    rows = []
+    for pkg, info in packages.items():
+        meta = info.get("metadata", {})
+        updated = meta.get("lastUpdated") or 0
+        rows.append((updated, pkg, info))
+    rows.sort(reverse=True)
+    checked = 0
+    for updated_ms, pkg, info in rows:
+        if checked >= MAX_CHECK_PER_RUN:
+            break
+        if pkg in known_packages:
+            continue
+        meta = info.get("metadata", {})
+        license_id = meta.get("license")
+        name = (meta.get("name", {}).get("en-US")
+                or meta.get("name", {}).get("en") or pkg)
+        summary = (meta.get("summary", {}).get("en-US")
+                   or meta.get("summary", {}).get("en") or "")
+        reasons = []
+        if not license_id:
+            reasons.append("no license detected")
+        elif license_id not in ALLOWED_LICENSES:
+            reasons.append(f"license not OSI-allowed: {license_id}")
+        if meta.get("antiFeatures"):
+            reasons.append(f"anti-features: {','.join(meta['antiFeatures'])}")
+        if not summary:
+            reasons.append("no description")
+        if BAD_WORDS.search(f"{name} {summary}"):
+            reasons.append("mod/crack-style wording")
+        updated = datetime.fromtimestamp(updated_ms / 1000, timezone.utc) \
+            if updated_ms else None
+        if not updated or now - updated > timedelta(days=MAX_RELEASE_AGE_DAYS):
+            reasons.append(f"not updated within {MAX_RELEASE_AGE_DAYS} days")
+        versions = info.get("versions", {})
+        if not versions:
+            reasons.append("no versions in F-Droid index")
+        checked += 1
+        record = {
+            "repo": f"fdroid:{pkg}", "name": name,
+            "author": meta.get("authorName") or "F-Droid",
+            "description": summary[:200], "license": license_id,
+            "stars": 0, "packageName": pkg,
+            "checkedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        }
+        if reasons:
+            record["reasons"] = reasons
+            held.append(record)
+        else:
+            slug = re.sub(r"[^a-z0-9]+", "-", pkg.lower()).strip("-")
+            icon = None
+            icon_path = (meta.get("icon", {}).get("en-US", {})
+                         .get("name"))
+            if icon_path:
+                icon = f"https://f-droid.org/repo/{pkg}/en-US/{icon_path}"
+            out.append({
+                "id": f"auto-fd-{slug}", "name": name,
+                "author": record["author"], "category": "自动发现",
+                "description": summary[:200], "packageName": pkg,
+                "license": license_id, "iconUrl": icon,
+                "origin": "auto",
+                "source": {"type": "fdroid", "package": pkg},
+            })
+    print(f"discovery fdroid: checked {checked}, passed {len(out)}, "
+          f"held {len(held)}")
+    return out, held
+
+
 def main():
+    if deadline_passed():
+        print(f"continuous discovery deadline {DEADLINE_UTC} passed; "
+              "skipping scheduled run (manual dispatch still works, "
+              "move DISCOVERY_DEADLINE_UTC to re-enable)")
+        return 0
     curated = json.loads(APPS_FILE.read_text(encoding="utf-8"))["apps"]
     discovered = []
     if DISCOVERED_FILE.exists():
@@ -173,7 +280,7 @@ def main():
         time.sleep(1)  # search API is rate-sensitive; be polite
 
     print(f"discovery: {len(found)} repos from search")
-    candidates, passed = [], []
+    candidates, passed, external = [], [], []
     checked = 0
     for repo in sorted(found.values(), key=lambda r: -r.get("stargazers_count", 0)):
         full = repo["full_name"]
@@ -206,7 +313,9 @@ def main():
             reasons.append("mod/crack-style wording")
 
         release = asset = package = None
-        if not reasons:
+        license_reasons = [r for r in reasons if "license" in r]
+        other_reasons = [r for r in reasons if "license" not in r]
+        if not other_reasons:
             try:
                 release = api(
                     f"https://api.github.com/repos/{full}/releases/latest")
@@ -225,7 +334,8 @@ def main():
                 reasons.append("no arm64/universal APK asset in latest release")
             elif not (512 * 1024 <= (asset.get("size") or 0) <= 300 * 1024 * 1024):
                 reasons.append("APK size outside 0.5-300 MB")
-        if not reasons:
+        if not other_reasons and release is not None and not [
+                r for r in reasons if "license" not in r]:
             package = extract_package(full)
             if not package:
                 reasons.append("package name not extractable")
@@ -242,11 +352,19 @@ def main():
             "packageName": package,
             "checkedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         }
-        if reasons:
+        non_license = [r for r in reasons if "license" not in r]
+        if not reasons:
+            passed.append((repo, record, asset))
+        elif license_reasons and not non_license and package:
+            # Legit official project, only the license blocks in-store
+            # download: list as external-only, button jumps to GitHub.
+            record["version"] = (release.get("tag_name", "").lstrip("v")
+                                 if release else "")
+            record["publishedAt"] = release.get("published_at") if release else None
+            external.append((repo, record))
+        else:
             record["reasons"] = reasons
             candidates.append(record)
-        else:
-            passed.append((repo, record, asset))
 
     added = []
     for repo, record, asset in passed[:MAX_ADD_PER_RUN]:
@@ -271,18 +389,64 @@ def main():
         record["reasons"] = [f"passed gates; held by per-run cap {MAX_ADD_PER_RUN}"]
         candidates.append(record)
 
+    added_external = []
+    for repo, record in external[:MAX_EXTERNAL_PER_RUN]:
+        slug = re.sub(r"[^a-z0-9]+", "-", repo["name"].lower()).strip("-")
+        entry = {
+            "id": f"ext-{slug}", "name": repo["name"],
+            "author": repo["owner"]["login"], "category": "官方外链",
+            "description": record["description"],
+            "packageName": record["packageName"],
+            "license": record["license"], "iconUrl": None,
+            "origin": "auto", "downloadPolicy": "external",
+            "version": record.get("version", ""),
+            "publishedAt": record.get("publishedAt"),
+            "sourceUrl": repo["html_url"],
+            "source": {"type": "github", "repo": repo["full_name"]},
+        }
+        discovered.append(entry)
+        added_external.append(entry)
+        known_repos.add(repo["full_name"].lower())
+        known_packages.add(record["packageName"])
+    for repo, record in external[MAX_EXTERNAL_PER_RUN:]:
+        record["reasons"] = ["license blocks in-store download; "
+                             "held by external per-run cap"]
+        candidates.append(record)
+
+    # F-Droid discovery, same gates, dedup across sources.
+    fd_passed, fd_held = discover_fdroid(known_packages, now)
+    candidates.extend(fd_held)
+    room = max(0, MAX_ADD_PER_RUN - len(added))
+    for entry in fd_passed[:room]:
+        discovered.append(entry)
+        added.append(entry)
+        known_packages.add(entry["packageName"])
+    for entry in fd_passed[room:]:
+        candidates.append({
+            "repo": f"fdroid:{entry['packageName']}", "name": entry["name"],
+            "author": entry["author"], "description": entry["description"],
+            "license": entry["license"], "stars": 0,
+            "packageName": entry["packageName"],
+            "checkedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "reasons": [f"passed gates; held by per-run cap {MAX_ADD_PER_RUN}"],
+        })
+
     DISCOVERED_FILE.write_text(json.dumps(
         {"apps": discovered}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8")
     CANDIDATES_FILE.write_text(json.dumps({
         "generatedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "checked": checked,
-        "addedThisRun": [a["source"]["repo"] for a in added],
+        "addedThisRun": [a["source"].get("repo") or a["packageName"]
+                         for a in added],
+        "addedExternalThisRun": [a["source"]["repo"]
+                                 for a in added_external],
         "candidates": candidates,
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     print(f"discovery: checked {checked}, passed {len(passed)}, "
-          f"added {len(added)}, candidates {len(candidates)}")
+          f"added {len(added)}, external {len(added_external)}, "
+          f"candidates {len(candidates)}")
     for a in added:
         print(f"ADDED {a['source']['repo']} ({a['license']}, {a['packageName']})")
     return 0

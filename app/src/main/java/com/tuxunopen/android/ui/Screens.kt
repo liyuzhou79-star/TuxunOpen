@@ -59,7 +59,7 @@ import com.tuxunopen.android.data.formatDate
 import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.hasUpdate
 
-val CATEGORIES = listOf("工具系统", "浏览器隐私", "影音阅读", "生活安全", "游戏", "自动发现")
+val CATEGORIES = listOf("工具系统", "浏览器隐私", "影音阅读", "生活安全", "游戏", "自动发现", "官方外链")
 
 @Composable
 fun CatalogFreshness(state: StoreState) {

@@ -32,6 +32,38 @@ ETAG_FILE = ROOT / "catalog" / "etags.json"
 
 USER_AGENT = "TuxunOpen-Catalog/0.1 (+https://github.com/liyuzhou79-star/TuxunOpen)"
 
+# SPDX id -> full license name shown to users (never just the abbreviation).
+LICENSE_NAMES = {
+    "MIT": "MIT License",
+    "Apache-2.0": "Apache License 2.0",
+    "GPL-2.0": "GNU General Public License v2.0",
+    "GPL-2.0-only": "GNU General Public License v2.0",
+    "GPL-2.0-or-later": "GNU General Public License v2.0 or later",
+    "GPL-3.0": "GNU General Public License v3.0",
+    "GPL-3.0-only": "GNU General Public License v3.0",
+    "GPL-3.0-or-later": "GNU General Public License v3.0 or later",
+    "LGPL-2.1": "GNU Lesser General Public License v2.1",
+    "LGPL-2.1-only": "GNU Lesser General Public License v2.1",
+    "LGPL-2.1-or-later": "GNU Lesser General Public License v2.1 or later",
+    "LGPL-3.0": "GNU Lesser General Public License v3.0",
+    "LGPL-3.0-only": "GNU Lesser General Public License v3.0",
+    "LGPL-3.0-or-later": "GNU Lesser General Public License v3.0 or later",
+    "AGPL-3.0": "GNU Affero General Public License v3.0",
+    "AGPL-3.0-only": "GNU Affero General Public License v3.0",
+    "AGPL-3.0-or-later": "GNU Affero General Public License v3.0 or later",
+    "MPL-2.0": "Mozilla Public License 2.0",
+    "BSD-2-Clause": "BSD 2-Clause License",
+    "BSD-3-Clause": "BSD 3-Clause License",
+    "EPL-1.0": "Eclipse Public License 1.0",
+    "EPL-2.0": "Eclipse Public License 2.0",
+    "EUPL-1.1": "European Union Public Licence 1.1",
+    "EUPL-1.2": "European Union Public Licence 1.2",
+    "ISC": "ISC License",
+    "Zlib": "zlib License",
+    "Unlicense": "The Unlicense",
+    "CC0-1.0": "Creative Commons Zero v1.0 Universal",
+}
+
 
 def http_get_json(url, etag=None, token=None):
     """Return (status, parsed_json_or_None, new_etag)."""
@@ -261,11 +293,31 @@ def main():
             "id", "name", "author", "category", "description",
             "packageName", "license", "iconUrl", "origin",
         ) if k in app}
+        intro = (app.get("intro") or app.get("description") or "").strip()
+        entry["intro"] = intro[:80]
+        entry["licenseName"] = LICENSE_NAMES.get(
+            app.get("license"), app.get("license") or "许可证未标注")
+        entry["downloadPolicy"] = app.get("downloadPolicy", "in-store")
         entry["source"] = {
             "type": app["source"]["type"],
             **({"repo": app["source"]["repo"]} if app["source"]["type"] == "github"
                else {"package": app["source"].get("package", app["packageName"])}),
         }
+        if entry["downloadPolicy"] == "external":
+            # License does not allow in-store download: list metadata only,
+            # button jumps to the official page. No APK URL is ever used.
+            entry.update({
+                "version": app.get("version", ""),
+                "versionName": app.get("version", ""),
+                "releaseNotes": "",
+                "publishedAt": app.get("publishedAt"),
+                "apk": {"name": "", "size": None, "downloadUrl": "",
+                        "digest": None},
+                "sourceUrl": app.get("sourceUrl")
+                or f"https://github.com/{app['source'].get('repo', '')}",
+            })
+            results.append(entry)
+            continue
         try:
             if app["source"]["type"] == "github":
                 fresh = crawl_github(app, etags, token)

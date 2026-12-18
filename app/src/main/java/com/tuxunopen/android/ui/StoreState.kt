@@ -52,7 +52,19 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         }
     }
 
+    private var lastRefreshMillis = 0L
+
+    /** On resume: pull the newest catalog if auto-refresh is on and the
+     *  last pull is over 5 minutes old, so newly crawled apps/versions
+     *  appear without updating the store app itself. */
+    fun refreshIfStale() {
+        if (!settings.autoRefresh) return
+        if (System.currentTimeMillis() - lastRefreshMillis < 5 * 60_000) return
+        refresh()
+    }
+
     fun refresh() {
+        lastRefreshMillis = System.currentTimeMillis()
         if (refreshing) return
         refreshing = true
         scope.launch(Dispatchers.IO) {

@@ -157,6 +157,31 @@ fun InstallButton(
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    if (app.isExternal) {
+        // License does not allow in-store download: jump to official page.
+        val context = androidx.compose.ui.platform.LocalContext.current
+        OutlinedButton(
+            onClick = {
+                val url = app.sourceUrl
+                    ?: app.sourceRepo?.let { "https://github.com/$it" }
+                if (url != null) {
+                    context.startActivity(
+                        android.content.Intent(
+                            android.content.Intent.ACTION_VIEW,
+                            android.net.Uri.parse(url),
+                        ),
+                    )
+                }
+            },
+            shapes = ButtonDefaults.shapes(),
+            modifier = modifier,
+        ) {
+            Icon(Icons.Filled.OpenInNew, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text("前往官方 GitHub")
+        }
+        return
+    }
     val update = installed != null && hasUpdate(app, installed)
     // Animate only on state KIND changes. Keying AnimatedContent on the
     // whole DownloadState restarted the size animation on every percent
@@ -294,7 +319,7 @@ fun AppRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = app.description,
+                    text = app.intro,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,

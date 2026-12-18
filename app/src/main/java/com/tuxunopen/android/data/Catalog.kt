@@ -35,7 +35,11 @@ data class CatalogApp(
     val downloadUrl: String,
     val digest: String?, // "sha256:..." when the source provides it
     val origin: String = "curated", // curated / auto (discovery crawler)
+    val licenseName: String = license, // full name, not just SPDX id
+    val intro: String = description, // one-line card intro
+    val downloadPolicy: String = "in-store", // in-store / external
 ) {
+    val isExternal: Boolean get() = downloadPolicy == "external"
     val sourceLabel: String
         get() = when (sourceType) {
             "github" -> "GitHub"
@@ -86,6 +90,12 @@ object CatalogParser {
                     downloadUrl = apk.optString("downloadUrl"),
                     digest = apk.optString("digest").ifBlank { null },
                     origin = a.optString("origin").ifBlank { "curated" },
+                    licenseName = a.optString("licenseName")
+                        .ifBlank { a.optString("license") },
+                    intro = a.optString("intro")
+                        .ifBlank { a.optString("description") },
+                    downloadPolicy = a.optString("downloadPolicy")
+                        .ifBlank { "in-store" },
                 ),
             )
         }

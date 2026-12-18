@@ -39,5 +39,6 @@ jobs:
             echo "catalog unchanged"
           else
             git commit -m "catalog: refresh from official sources"
-            git push
+            git pull --rebase origin main || true
+            git push || (git pull --rebase origin main && git push)
           fi

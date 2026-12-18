@@ -99,6 +99,7 @@ private fun StoreRoot() {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
                 state.refreshInstalled()
+                state.refreshIfStale()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)

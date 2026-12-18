@@ -2,8 +2,10 @@ name: Discover new apps
 
 on:
   schedule:
-    # Daily discovery: keep finding new open-source Android apps on GitHub.
-    - cron: "43 3 * * *"
+    # Continuous discovery (user order): hourly until the deadline guard
+    # in tools/discover.py (2026-12-20 09:00 Asia/Taipei) stops scheduled
+    # runs. Manual dispatch always runs.
+    - cron: "23 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -44,5 +46,6 @@ jobs:
             echo "discovery unchanged"
           else
             git commit -m "discovery: refresh auto-discovered apps and candidates"
-            git push
+            git pull --rebase origin main || true
+            git push || (git pull --rebase origin main && git push)
           fi

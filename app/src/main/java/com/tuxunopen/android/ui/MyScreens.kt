@@ -380,7 +380,8 @@ private fun AboutScreen(state: StoreState, onBack: () -> Unit) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
-                            "GitHub 与 F-Droid 开源 App 精选",
+                            "GitHub 与 F-Droid 开源 App 精选。本店不托管安装包，" +
+                                "全部直接从作者官方渠道下载。",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
