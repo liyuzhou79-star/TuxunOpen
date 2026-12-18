@@ -706,7 +706,12 @@ fun UpdatesScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     subtitle = if (installedApps.isEmpty()) {
                         "你还没装过目录里的 App，去首页逛逛吧。"
                     } else {
-                        "目录里你装了 ${installedApps.size} 个 App，暂时没有新版。"
+                        "目录里你装了 ${installedApps.size} 个 App，暂时没有新版。" +
+                            if (ignored.isNotEmpty()) {
+                                "（有 ${ignored.size} 个更新被你忽略了）"
+                            } else {
+                                ""
+                            }
                     },
                     actionLabel = "重新检测",
                     onAction = {
