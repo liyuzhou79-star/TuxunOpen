@@ -175,7 +175,7 @@ private fun MyRoot(state: StoreState, onPage: (MyPage) -> Unit) {
                             "商店不托管安装包，全部直连作者官方渠道。",
                         )
                     }
-                    context.startActivity(
+                    cleanContext.startActivity(
                         android.content.Intent.createChooser(
                             android.content.Intent(
                                 android.content.Intent.ACTION_SEND,
