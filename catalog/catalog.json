@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-18T21:33:13Z",
-  "appCount": 46,
+  "generatedAt": "2026-12-18T21:54:55Z",
+  "appCount": 51,
   "apps": [
     {
       "id": "obtainium",
@@ -195,8 +195,8 @@
       "origin": "curated",
       "intro": "局域网内跨平台传文件，不用注册、不用云端。",
       "licenseName": "Apache License 2.0",
-      "stars": 104719,
-      "forks": 6108,
+      "stars": 104720,
+      "forks": 6109,
       "downloadPolicy": "in-store",
       "screenshots": [
         "https://raw.githubusercontent.com/localsend/localsend/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg",
@@ -267,7 +267,7 @@
       "origin": "curated",
       "intro": "设备间自动同步文件夹，数据不经第三方服务器。（官方安卓版已停更，此为社区续作）",
       "licenseName": "Mozilla Public License 2.0",
-      "stars": 3657,
+      "stars": 3658,
       "forks": 159,
       "downloadPolicy": "in-store",
       "screenshots": [],
@@ -434,7 +434,7 @@
       "origin": "curated",
       "intro": "轻量开源的 YouTube 客户端，无广告、可后台播放。",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 41490,
+      "stars": 41491,
       "forks": 4125,
       "downloadPolicy": "in-store",
       "screenshots": [],
@@ -568,7 +568,7 @@
       "origin": "curated",
       "intro": "支持 PDF/EPUB 的电子书阅读器，排版可调性极强。",
       "licenseName": "GNU Affero General Public License v3.0",
-      "stars": 31885,
+      "stars": 31887,
       "forks": 2107,
       "downloadPolicy": "in-store",
       "screenshots": [],
@@ -1043,7 +1043,7 @@
       "origin": "auto",
       "intro": "🌸 The Cutest Music Player With Support Local File and Youtube Music for Android!",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 9564,
+      "stars": 9565,
       "forks": 404,
       "downloadPolicy": "in-store",
       "screenshots": [],
@@ -1505,7 +1505,7 @@
       "origin": "auto",
       "intro": "Unlock the full potential of music: Stream effortlessly with one app!",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 4590,
+      "stars": 4591,
       "forks": 460,
       "downloadPolicy": "in-store",
       "screenshots": [],
@@ -1556,6 +1556,186 @@
         "digest": null
       },
       "sourceUrl": "https://github.com/UweTrottmann/SeriesGuide"
+    },
+    {
+      "id": "auto-copymanga",
+      "name": "copymanga",
+      "author": "fumiama",
+      "category": "自动发现",
+      "description": "拷贝漫画的第三方APP，仅提供基础功能，更多丰富功能请移步官方版本",
+      "packageName": "top.fumiama.copymanga",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "intro": "拷贝漫画的第三方APP，仅提供基础功能，更多丰富功能请移步官方版本",
+      "licenseName": "GNU General Public License v3.0",
+      "stars": 4445,
+      "forks": 113,
+      "downloadPolicy": "in-store",
+      "screenshots": [
+        "https://raw.githubusercontent.com/fumiama/copymanga/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
+        "https://raw.githubusercontent.com/fumiama/copymanga/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/fumiama/copymanga/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
+        "https://raw.githubusercontent.com/fumiama/copymanga/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png",
+        "https://raw.githubusercontent.com/fumiama/copymanga/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png",
+        "https://raw.githubusercontent.com/fumiama/copymanga/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "fumiama/copymanga"
+      },
+      "version": "web1.6.0",
+      "versionName": "web1.6.0",
+      "releaseNotes": "### 新增\r\n1. 竖向翻页支持瀑布流\r\n### 优化\r\n1. 阅读器启动、章节图片流式收集与大章节下载稳定性 (#200) by @xuanli20\r\n2. 同步到最新拷贝网址\r\n3. 代码结构\r\n### 修复\r\n1. 高版本安卓下按返回键直接退出程序而非回退到上个页面\r\n2. 音量键翻页无法切换到下一章节\r\n",
+      "publishedAt": "2026-07-15T13:08:54Z",
+      "apk": {
+        "name": "CopyMangaWeb_1.6.0.apk",
+        "size": 1126952,
+        "downloadUrl": "https://github.com/fumiama/copymanga/releases/download/web1.6.0/CopyMangaWeb_1.6.0.apk",
+        "digest": "sha256:19ff5cd46a80c04dd27a472ad4b3c7c971c68484a210e1b43c43ec1cc476ff66"
+      },
+      "sourceUrl": "https://github.com/fumiama/copymanga/releases/tag/web1.6.0"
+    },
+    {
+      "id": "auto-vivi-music",
+      "name": "vivi-music",
+      "author": "vivizzz007",
+      "category": "自动发现",
+      "description": "Vivi-Music is an expressive Material 3–based YouTube Music client for Android.",
+      "packageName": "com.music.vivi",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "intro": "Vivi-Music is an expressive Material 3–based YouTube Music client for Android.",
+      "licenseName": "GNU General Public License v3.0",
+      "stars": 4427,
+      "forks": 178,
+      "downloadPolicy": "in-store",
+      "screenshots": [
+        "https://raw.githubusercontent.com/vivizzz007/vivi-music/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
+        "https://raw.githubusercontent.com/vivizzz007/vivi-music/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/vivizzz007/vivi-music/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
+        "https://raw.githubusercontent.com/vivizzz007/vivi-music/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png",
+        "https://raw.githubusercontent.com/vivizzz007/vivi-music/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png",
+        "https://raw.githubusercontent.com/vivizzz007/vivi-music/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "vivizzz007/vivi-music"
+      },
+      "version": "7.0.4",
+      "versionName": "VIVI-GITHUB-DROID v7.0.4",
+      "releaseNotes": "## Improvements & Fixes\r\n\r\n### Improvements\r\n- Upgraded YouTube video artwork and thumbnails to high definition (1280x720) across player and list views\r\n- Added thumbnail shadow support for old player artwork\r\n- Upgraded JioSaavn streaming integration with intelligent title normalization and scored candidate ranking, dramatically improving song matching accuracy\r\n- Added in-memory LRU caching and HTTP connection pooling to make JioSaavn stream fetching and playback resolution ultra-fast\r\n- Unlocked 320kbps audio streaming for Western and international catalog tracks on JioSaavn\r\n- Added support for 256+ kbps (itag 141) YouTube Premium audio streaming on any network (mobile data and Wi-Fi) in Auto and High quality modes\r\n- Streamlined old player menu by removing redundant shuffle, repeat, and like controls\r\n- Optimized default lyrics provider priority: prioritized lrc.red and LRCLIB for ultra-fast lyrics fetching while moving YouLyPlus to the end to eliminate loading delays\r\n- Added LrcAPI (`api.lrc.cx`) as a new lyrics provider with synced LRC and word-by-word TTML lyrics support across global and regional catalogs\r\n- Upgraded Shazam music recognition with progressive 2.2s–10s detection, native 16kHz unprocessed audio capture, and incremental FFT fingerprinting for near-instant song matching\r\n- Replaced the Home Screen music recognition microphone icon with a new audio waveform icon\r\n- Upgraded YouLyPlus lyrics provider to v5.1.0 with updated servers, duet/background vocal markers, and music video/ISRC fallbacks\r\n- Upgraded Display Density to apply live without restarting, added larger scale presets (115%–150%), and added Landscape scaling for larger screens\r\n- Added search in Settings with direct jump-to-setting scrolling and highlight\r\n- Redesigned Wrapped with a story-style horizontal flow, Material 3 Expressive UI, audio pre-buffering, a one-click Home Screen button, and a shareable ATM summary card\r\n- Removed Playback logs option from Content Settings\r\n- Added a master AI Lyrics Translation toggle in AI Settings to enable or disable AI translation across settings and the lyrics menu\r\n- Added AI/ML API as a translation provider preset in AI Settings for lyrics translation\r\n- Added frosted blur effect for the top bar and navigation bar (legacy and floating) in portrait mode, with a toggle in Appearance Settings\r\n- Added a frosted mini player toggle in Appearance Settings (supporting Classic, New, and Apple Music mini players)\r\n- Added a floating navigation bar option in Appearance Settings\r\n- Polished the Apple Music mini player with a rounded square cropped thumbnail, centered layout, and standard play/pause/next icons\r\n- Added a floating \"+\" (Create Playlist) button to the Library Mix screen for quick playlist creation\r\n- Redesigned the Library Mix screen with Material 3 Expressive connected filter chips, connected search/sort/view bar, asymmetric Liked/Offline/My Top/Cached cards with live counts, horizontal `Artists`/`Albums`/`Playlists` carousels on the `All` tab, and a linear sync progress bar\r\n- Added playlist import from public Spotify, YouTube Music, and Apple Music links via the Library Mix FAB menu bottom sheet\r\n- Redesigned the Search and Search Results bars in Material 3 Expressive style with a connected Voice Search button (morphing to clear when text is entered), an in-app live listening sheet, and removed the inline local search toggle\r\n- Updated the VIVI Music website ([vivimusic.mkmdevilmi.workers.dev](https://vivimusic.mkmdevilmi.workers.dev/))\r\n\r\n### Bug Fixes\r\n- Fixed an issue where song volume dropped or muted completely during playback with Audio Normalization enabled\r\n- Fixed an issue where audio focus ducking (such as during keyboard typing or notifications) could leave volume stuck at a reduced level\r\n- Fixed old player layout and controls positioning\r\n- Fixed an issue where JioSaavn rejected valid matching songs due to minor album packaging differences (e.g., single releases vs album tracks)\r\n- Fi",
+      "publishedAt": "2026-12-06T17:16:04Z",
+      "apk": {
+        "name": "izzydroid-universal-foss-release.apk",
+        "size": 12692384,
+        "downloadUrl": "https://github.com/vivizzz007/vivi-music/releases/download/v7.0.4/izzydroid-universal-foss-release.apk",
+        "digest": "sha256:9c82b6e3d1050a54e245a06c6388dbe24b5465864c21d54bb5e7d8eddae68992"
+      },
+      "sourceUrl": "https://github.com/vivizzz007/vivi-music/releases/tag/v7.0.4"
+    },
+    {
+      "id": "auto-easybangumi",
+      "name": "EasyBangumi",
+      "author": "easybangumiorg",
+      "category": "自动发现",
+      "description": "纯纯看番，使用 Compose 开发的 Android 看番软件，支持多番剧源",
+      "packageName": "com.heyanle.easybangumi4",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "intro": "纯纯看番，使用 Compose 开发的 Android 看番软件，支持多番剧源",
+      "licenseName": "GNU General Public License v3.0",
+      "stars": 4114,
+      "forks": 106,
+      "downloadPolicy": "in-store",
+      "screenshots": [],
+      "source": {
+        "type": "github",
+        "repo": "easybangumiorg/EasyBangumi"
+      },
+      "version": "6.1.4",
+      "versionName": "6.1.4",
+      "releaseNotes": "1. 新增首页继续观看、播放失败自动换线、睡眠定时及历史续播跳转提示\n2. 新增源诊断功能\n3. 新增 WebDAV 云同步\n4. 优化首页标签间距与层级\n5. 修复平板横屏下载按钮无法点击的问题\n6. 修复人机校验重试、源加载和仓库下载问题\n7. 修复续播进度与 MPV 播放状态异常\n",
+      "publishedAt": "2026-10-20T05:49:03Z",
+      "apk": {
+        "name": "easybangumi-6.1.4-compat.apk",
+        "size": 38495869,
+        "downloadUrl": "https://github.com/easybangumiorg/EasyBangumi/releases/download/6.1.4/easybangumi-6.1.4-compat.apk",
+        "digest": "sha256:ef1b1f329e85f6a77243d982cc62d38ff406e11233965d167c7a76889363237a"
+      },
+      "sourceUrl": "https://github.com/easybangumiorg/EasyBangumi/releases/tag/6.1.4"
+    },
+    {
+      "id": "auto-textbee",
+      "name": "textbee",
+      "author": "textbee",
+      "category": "自动发现",
+      "description": "Open-source SMS gateway. Turn your Android phone into an SMS API: send and receive SMS from your apps over REST and webhooks. Self-hostable, with a free hosted plan.",
+      "packageName": "com.vernu.sms.dev",
+      "license": "AGPL-3.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "intro": "Open-source SMS gateway. Turn your Android phone into an SMS API: send and recei",
+      "licenseName": "GNU Affero General Public License v3.0",
+      "stars": 3459,
+      "forks": 564,
+      "downloadPolicy": "in-store",
+      "screenshots": [],
+      "source": {
+        "type": "github",
+        "repo": "textbee/textbee"
+      },
+      "version": "2.11.0",
+      "versionName": "v2.11.0",
+      "releaseNotes": "## What's Changed\n\n### 🔑 Sign in with textbee\n\n* Connect a device without copying an API key. On \"Connect this phone\", tap \"Sign in with textbee\". The app shows a short code, for example `K7QX-2M9P`, and the time it works for.\n* On the phone, tap \"Continue on this phone\" and log in. The page opens with the code filled in, and you return to the app when you are done.\n* On a computer, click \"Add device\" in the dashboard and use the \"Enter code\" tab, or open app.textbee.dev/link-device.\n* Choose \"Add as a new device\" or reconnect one of your devices. After a reinstall, the same device comes back with its Device ID, settings and history.\n* \"Don't have an account? Sign up free\" starts the same flow, so you create the account and connect the device in one go.\n* Each device gets its own key that works only for that device. These keys are listed in the dashboard apart from your own API keys, so you do not revoke one by mistake.\n* The QR code and API key way still works. Tap \"Use an API key instead\".\n\n### 🔌 Disconnect and reconnect\n\n* \"Disconnect device\" in the dashboard turns the device off and stops the app on that device at once. The device keeps its history.\n* The app shows \"This device is disconnected\" with a \"Reconnect\" button. Reconnect takes one tap and a sign-in.\n* Each disconnected device in the dashboard has its own \"Reconnect\" button.\n* When you reconnect a device that was disconnected, you choose if it turns on again.\n* Settings has a \"Reconnect this device\" row and shows the account the device is connected to.\n* When a device connects to your account, you get an email that names the device by brand and model.\n\n### 🖥️ Dashboard\n\n* Device and API key lists are easier to read on a phone.\n* API keys show the same way everywhere: the first 8 characters, ••••, and the last 4.\n\n### 🛠️ Under the hood\n\n* Updated the app's build tools and libraries for the latest Android versions.\n\n### ℹ️ Good to know\n\n* Phones on 2.10.0 and older keep working as before. They connect with the QR code or an API key.\n* Self-hosted: update the API and the dashboard before or together with the app. While sign-in is off on your server, the app opens the API key screens.\n\n### 📥 Installing\n\nDownload the apk below and allow your browser to install it when Android asks. Installing over 2.10.0 keeps your device registration and settings.\n\n**Full Changelog**: https://github.com/textbee/textbee/compare/v2.10.0...v2.11.0\n",
+      "publishedAt": "2026-11-29T18:01:01Z",
+      "apk": {
+        "name": "textbee.dev.v2.11.0.apk",
+        "size": 17618660,
+        "downloadUrl": "https://github.com/textbee/textbee/releases/download/v2.11.0/textbee.dev.v2.11.0.apk",
+        "digest": "sha256:21488624fbe8c889b90fcacdcccb6d99ee913aada09a9f3c3d80c4f1f1843fff"
+      },
+      "sourceUrl": "https://github.com/textbee/textbee/releases/tag/v2.11.0"
+    },
+    {
+      "id": "auto-amarok-hider",
+      "name": "Amarok-Hider",
+      "author": "deltazefiro",
+      "category": "自动发现",
+      "description": "Hide your private files and apps with a single click.",
+      "packageName": "deltazero.amarok",
+      "license": "Apache-2.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "intro": "Hide your private files and apps with a single click.",
+      "licenseName": "Apache License 2.0",
+      "stars": 3389,
+      "forks": 128,
+      "downloadPolicy": "in-store",
+      "screenshots": [
+        "https://raw.githubusercontent.com/deltazefiro/Amarok-Hider/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png",
+        "https://raw.githubusercontent.com/deltazefiro/Amarok-Hider/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
+        "https://raw.githubusercontent.com/deltazefiro/Amarok-Hider/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
+        "https://raw.githubusercontent.com/deltazefiro/Amarok-Hider/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png",
+        "https://raw.githubusercontent.com/deltazefiro/Amarok-Hider/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png"
+      ],
+      "source": {
+        "type": "github",
+        "repo": "deltazefiro/Amarok-Hider"
+      },
+      "version": "0.10.1",
+      "versionName": "Amarok v0.10.1",
+      "releaseNotes": "## ChangeLog\r\n\r\n- Add manual dark theme\r\n- Add customizable panic button color and persistent position (#107, #108)\r\n- Prevent hiding root managers (KSU/Magisk forks) and privilege escalation managers (Shizuku, Dhizuku, etc.)\r\n- Fix file hiding with chmod on non-primary user (#242)\r\n- Fix preference persistence for hide paths and apps (#244)\r\n- Update community translations: Arabic (by Mohamed Zeroug, Muhammad Bahaa), Bengali (by Atish Gaming YT), Estonian (by @jrthwlate), French (by Atish Gaming YT, @dadu042, Lauritz Tieste, Yaël, zNexwr), German (by Lauritz Tieste), Greek (by @VisionR1), Hebrew (by DeltaZero), Hungarian (by Mári Martin), Italian (by Hisako), Polish (by Maciej Błaszczyk), Portuguese (by @SantosSi), Russian (by @squattedwasp747), Serbian (by NEXI), Slovak (by Pa Di), Spanish (by Deleted User, Francisco Serrador), Turkish (by Croxz), Ukrainian (by Dan, Максим Горпиніч), Vietnamese (by TheSocPol332011)\r\n\r\n> The `@username` credits are generated by a [script](https://github.com/deltazefiro/Amarok-Hider/blob/main/.github/scripts/summarize_translation_contrib.py) based on your Weblate email. If you notice any mistakes, please open an issue.\r\n\r\n## 更新内容\r\n\r\n- 新增深色主题选择\r\n- 新增自定义紧急按钮颜色和持久化位置 (#107, #108)\r\n- 阻止隐藏 Root 管理器（KSU/Magisk 等）和权限提升管理器（Shizuku、Dhizuku 等）\r\n- 修复非主用户下使用 chmod 隐藏文件的问题 (#242)\r\n- 修复隐藏路径和应用的偏好持久化问题 (#244)\r\n- 更新社区翻译（详见上文）\r\n\r\n**Full Changelog**: https://github.com/deltazefiro/Amarok-Hider/compare/v0.10.0...v0.10.1\r\n\r\n## 下载版本说明 / Which version should I download?\r\n\r\n- **First time install** / 首次安装：\r\n  → Use the version without any suffix / 请下载「无后缀」版本\r\n- **Updating** / 升级已有安装：\r\n  - Installed from _F-Droid_ or _IzzyOnDroid_ / 原先通过 F-Droid 或 IzzyOnDroid 安装：\r\n    → Use the version with `-foss` suffix / 请下载带 `-foss` 后缀的版本\r\n  - Installed from _Coolapk_, _GitHub_, _AppCenter_ or other channels / 原先通过酷安、AppCenter、GitHub 或其他渠道安装：\r\n    → Use the version without suffix / 请下载「无后缀」版本\r\n",
+      "publishedAt": "2026-02-25T05:03:04Z",
+      "apk": {
+        "name": "Amarok-v0.10.1-foss.apk",
+        "size": 7450557,
+        "downloadUrl": "https://github.com/deltazefiro/Amarok-Hider/releases/download/v0.10.1/Amarok-v0.10.1-foss.apk",
+        "digest": "sha256:821c71eda949d0627393727a6462f2ac573c0381547ed384ce740096bd58a7c8"
+      },
+      "sourceUrl": "https://github.com/deltazefiro/Amarok-Hider/releases/tag/v0.10.1"
     }
   ]
 }

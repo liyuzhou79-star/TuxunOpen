@@ -324,6 +324,91 @@
         "type": "github",
         "repo": "UweTrottmann/SeriesGuide"
       }
+    },
+    {
+      "id": "auto-copymanga",
+      "name": "copymanga",
+      "author": "fumiama",
+      "category": "自动发现",
+      "description": "拷贝漫画的第三方APP，仅提供基础功能，更多丰富功能请移步官方版本",
+      "packageName": "top.fumiama.copymanga",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "stars": 4445,
+      "forks": 113,
+      "source": {
+        "type": "github",
+        "repo": "fumiama/copymanga"
+      }
+    },
+    {
+      "id": "auto-vivi-music",
+      "name": "vivi-music",
+      "author": "vivizzz007",
+      "category": "自动发现",
+      "description": "Vivi-Music is an expressive Material 3–based YouTube Music client for Android.",
+      "packageName": "com.music.vivi",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "stars": 4427,
+      "forks": 178,
+      "source": {
+        "type": "github",
+        "repo": "vivizzz007/vivi-music"
+      }
+    },
+    {
+      "id": "auto-easybangumi",
+      "name": "EasyBangumi",
+      "author": "easybangumiorg",
+      "category": "自动发现",
+      "description": "纯纯看番，使用 Compose 开发的 Android 看番软件，支持多番剧源",
+      "packageName": "com.heyanle.easybangumi4",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "stars": 4114,
+      "forks": 106,
+      "source": {
+        "type": "github",
+        "repo": "easybangumiorg/EasyBangumi"
+      }
+    },
+    {
+      "id": "auto-textbee",
+      "name": "textbee",
+      "author": "textbee",
+      "category": "自动发现",
+      "description": "Open-source SMS gateway. Turn your Android phone into an SMS API: send and receive SMS from your apps over REST and webhooks. Self-hostable, with a free hosted plan.",
+      "packageName": "com.vernu.sms.dev",
+      "license": "AGPL-3.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "stars": 3459,
+      "forks": 564,
+      "source": {
+        "type": "github",
+        "repo": "textbee/textbee"
+      }
+    },
+    {
+      "id": "auto-amarok-hider",
+      "name": "Amarok-Hider",
+      "author": "deltazefiro",
+      "category": "自动发现",
+      "description": "Hide your private files and apps with a single click.",
+      "packageName": "deltazero.amarok",
+      "license": "Apache-2.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "stars": 3389,
+      "forks": 128,
+      "source": {
+        "type": "github",
+        "repo": "deltazefiro/Amarok-Hider"
+      }
     }
   ]
 }
