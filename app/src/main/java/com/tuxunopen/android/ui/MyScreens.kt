@@ -70,6 +70,10 @@ import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material.icons.filled.Newspaper
+import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.CreateNewFolder
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material.icons.filled.Wifi
@@ -77,7 +81,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -90,6 +93,8 @@ import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
@@ -122,7 +127,10 @@ import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.hasUpdate
 
-enum class MyPage { ROOT, QUEUE, RECORDS, INSTALLED, FAVORITES, OFFLINE, NEWLY, STATS, HEALTH, LICENSES, SETTINGS, ABOUT }
+enum class MyPage {
+    ROOT, QUEUE, RECORDS, INSTALLED, FAVORITES, OFFLINE, NEWLY,
+    STATS, HEALTH, LICENSES, SETTINGS, ABOUT, STORAGE, CHANGELOG,
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -146,8 +154,16 @@ fun MyScreen(
             onPage(MyPage.ROOT)
         }
         MyPage.LICENSES -> LicensesScreen(state) { onPage(MyPage.ROOT) }
-        MyPage.SETTINGS -> SettingsScreen(state) { onPage(MyPage.ROOT) }
+        MyPage.SETTINGS -> SettingsScreen(
+            state,
+            onBack = { onPage(MyPage.ROOT) },
+            onOpenStorage = { onPage(MyPage.STORAGE) },
+        )
         MyPage.ABOUT -> AboutScreen(state) { onPage(MyPage.ROOT) }
+        MyPage.STORAGE -> StorageScreen(state) { onPage(MyPage.ROOT) }
+        MyPage.CHANGELOG -> ChangelogScreen(state, onApp) {
+            onPage(MyPage.ROOT)
+        }
     }
 }
 
@@ -237,6 +253,13 @@ private fun MyRoot(
                     onPage(MyPage.OFFLINE)
                 }
                 MenuRow(
+                    Icons.Filled.Newspaper,
+                    "更新日志聚合",
+                    "所有可更新 App 的更新说明，一页看完",
+                ) {
+                    onPage(MyPage.CHANGELOG)
+                }
+                MenuRow(
                     Icons.Filled.NewReleases,
                     "新收录日志",
                     if (state.newlyAddedLog.isEmpty()) {
@@ -250,22 +273,20 @@ private fun MyRoot(
             }
             GroupCard {
                 val cleanContext = LocalContext.current
-                var cacheBytes by androidx.compose.runtime.remember {
-                    androidx.compose.runtime.mutableStateOf(
-                        com.tuxunopen.android.data.StorageCleaner
-                            .cacheBytes(cleanContext),
-                    )
+                val storageUsage = remember(state.apps) {
+                    com.tuxunopen.android.data.StorageManager
+                        .usage(cleanContext)
                 }
                 MenuRow(
-                    Icons.Filled.CleaningServices,
-                    "清理下载缓存",
-                    "已下载安装包和图标缓存共 " +
-                        com.tuxunopen.android.data.formatSize(cacheBytes) +
-                        "，点一下清掉",
+                    Icons.Filled.Storage,
+                    "存储占用管理",
+                    "商店共占 " +
+                        com.tuxunopen.android.data.formatSize(
+                            storageUsage.totalBytes,
+                        ) +
+                        "，缓存、离线包、记录分项看和清",
                 ) {
-                    com.tuxunopen.android.data.StorageCleaner.clean(cleanContext)
-                    cacheBytes = com.tuxunopen.android.data.StorageCleaner
-                        .cacheBytes(cleanContext)
+                    onPage(MyPage.STORAGE)
                 }
                 MenuRow(Icons.Filled.Gavel, "许可证说明", "开源许可证都是啥意思") {
                     onPage(MyPage.LICENSES)
@@ -373,7 +394,7 @@ fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> U
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SubTopBar(title: String, onBack: () -> Unit) {
+fun SubTopBar(title: String, onBack: () -> Unit) {
     LargeTopAppBar(
         title = { Text(title, fontWeight = FontWeight.Bold) },
         navigationIcon = {
@@ -1752,7 +1773,11 @@ fun SwitchRow(
 }
 
 @Composable
-private fun SettingsScreen(state: StoreState, onBack: () -> Unit) {
+private fun SettingsScreen(
+    state: StoreState,
+    onBack: () -> Unit,
+    onOpenStorage: () -> Unit = {},
+) {
     val s = state.settings
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("设置", onBack)
@@ -1769,6 +1794,7 @@ private fun SettingsScreen(state: StoreState, onBack: () -> Unit) {
                     "打开商店时自动拉最新目录",
                     s.autoRefresh,
                 ) { state.updateSettings(s.copy(autoRefresh = it)) }
+                CatalogSourceCard(state)
                 SwitchRow(
                     Icons.Filled.Wifi, "仅 Wi-Fi 下载",
                     "没连 Wi-Fi 时不下载，省流量",
@@ -2098,6 +2124,15 @@ private fun SettingsScreen(state: StoreState, onBack: () -> Unit) {
                     }
                 }
             }
+            SectionTitle("存储")
+            GroupCard {
+                StoragePolicyRows(state)
+                MenuRow(
+                    Icons.Filled.Storage,
+                    "存储占用管理",
+                    "缓存、离线包、记录各占多少，分项清理",
+                ) { onOpenStorage() }
+            }
             SectionTitle("数据管理")
             DataManagementCard(state)
             SettingsBackupCard(state)
@@ -2196,11 +2231,11 @@ private fun DataManagementCard(state: StoreState) {
         }
         MenuRow(
             Icons.Filled.Favorite,
-            "清空收藏与标签",
+            "清空收藏、标签与分组",
             if (state.favorites.isEmpty()) {
                 "现在没有收藏"
             } else {
-                "删掉 ${state.favorites.size} 个收藏和它们的分组标签"
+                "删掉 ${state.favorites.size} 个收藏、标签和分组"
             },
         ) {
             if (state.favorites.isNotEmpty()) confirm = "favorites"
@@ -2245,8 +2280,8 @@ private fun DataManagementCard(state: StoreState) {
                 "清空",
             )
             "favorites" -> Triple(
-                "清空收藏与标签？",
-                "收藏和分组标签都会删掉，删之前可以先在" +
+                "清空收藏、标签与分组？",
+                "收藏、标签和分组都会删掉，删之前可以先在" +
                     "「我的收藏」里导出备份。",
                 "清空",
             )
@@ -2277,7 +2312,7 @@ private fun DataManagementCard(state: StoreState) {
                             }
                             "favorites" -> {
                                 state.clearFavorites()
-                                feedback = "收藏与标签已清空。"
+                                feedback = "收藏、标签与分组已清空。"
                             }
                             else -> {
                                 state.updateSettings(
@@ -2541,6 +2576,18 @@ private fun FavoritesScreen(
     var favSort by remember { mutableStateOf(0) }
     // Tag filter (v0.8.0): null = all, "" = untagged, else tag name.
     var tagFilter by remember { mutableStateOf<String?>(null) }
+    // Group filter (v1.3.0): null = all, "" = ungrouped, else group id.
+    var groupFilter by remember { mutableStateOf<String?>(null) }
+    var showCreateGroup by remember { mutableStateOf(false) }
+    var groupNameText by remember { mutableStateOf("") }
+    var groupError by remember { mutableStateOf<String?>(null) }
+    var renameGroupTarget by remember {
+        mutableStateOf<com.tuxunopen.android.data.FavoriteGroup?>(null)
+    }
+    var deleteGroupTarget by remember {
+        mutableStateOf<com.tuxunopen.android.data.FavoriteGroup?>(null)
+    }
+    var moveGroupApp by remember { mutableStateOf<CatalogApp?>(null) }
     var tagEditApp by remember { mutableStateOf<CatalogApp?>(null) }
     var tagEditText by remember { mutableStateOf("") }
     var showImport by remember { mutableStateOf(false) }
@@ -2559,11 +2606,18 @@ private fun FavoritesScreen(
         .flatMap { state.tagsOf(it) }
         .distinct()
         .sorted()
-    val favorites = when (val filter = tagFilter) {
+    val tagFiltered = when (val filter = tagFilter) {
         null -> favoritesSorted
         "" -> favoritesSorted.filter { state.tagsOf(it).isEmpty() }
         else -> favoritesSorted.filter { filter in state.tagsOf(it) }
     }
+    val favorites = when (val filter = groupFilter) {
+        null -> tagFiltered
+        "" -> tagFiltered.filter { state.groupOf(it) == null }
+        else -> tagFiltered.filter { state.groupOf(it)?.id == filter }
+    }
+    val selectedGroup = state.favoriteGroups
+        .firstOrNull { it.id == groupFilter }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("我的收藏", onBack)
         Row(
@@ -2576,7 +2630,7 @@ private fun FavoritesScreen(
                 onClick = {
                     val text = "我的 TuxunOpen 收藏（${state.favorites.size} 个）。" +
                         "在 TuxunOpen「我的收藏」里点「导入收藏」，粘贴下面这段就能恢复：\n" +
-                        favoritesExportText(state)
+                        favoritesExportText(state, favContext)
                     favContext.startActivity(
                         Intent.createChooser(
                             Intent(Intent.ACTION_SEND).apply {
@@ -2598,7 +2652,7 @@ private fun FavoritesScreen(
                 onClick = {
                     favClipboard.setText(
                         androidx.compose.ui.text.AnnotatedString(
-                            favoritesExportText(state),
+                            favoritesExportText(state, favContext),
                         ),
                     )
                     favFeedback = "导出文本已复制，粘贴到别处保存或发给自己。"
@@ -2680,22 +2734,63 @@ private fun FavoritesScreen(
                                 importError =
                                     "没读到可导入的内容。确认粘贴的是导出的那段文本。"
                             } else {
-                                val added = state.importFavorites(result.ids)
-                                val already = result.ids.size - added
-                                favFeedback = "导入完成：新增 $added 个收藏" +
-                                    (if (already > 0) {
-                                        "，$already 个之前就收藏了"
+                                try {
+                                    val trimmed = importText.trim()
+                                    val groupCount = try {
+                                        com.tuxunopen.android.data
+                                            .FavoritesStore
+                                            .parseImportGroups(importText)
+                                            .size
+                                    } catch (_: Exception) {
+                                        0
+                                    }
+                                    val added = if (
+                                        trimmed.startsWith("{") ||
+                                        trimmed.startsWith("[")
+                                    ) {
+                                        // Data-layer import also
+                                        // merges the groups.
+                                        val n = com.tuxunopen.android
+                                            .data.FavoritesStore
+                                            .importJson(
+                                                favContext,
+                                                importText,
+                                                state.apps
+                                                    .map { it.id }
+                                                    .toSet(),
+                                            )
+                                        state.refreshFavoriteGroups()
+                                        n
                                     } else {
-                                        ""
-                                    }) +
-                                    (if (result.unknown > 0) {
-                                        "，${result.unknown} 个目录里没有，已跳过"
-                                    } else {
-                                        ""
-                                    }) + "。"
-                                importText = ""
-                                importError = null
-                                showImport = false
+                                        state.importFavorites(result.ids)
+                                    }
+                                    val already =
+                                        (result.ids.size - added)
+                                            .coerceAtLeast(0)
+                                    favFeedback =
+                                        "导入完成：新增 $added 个收藏" +
+                                        (if (already > 0) {
+                                            "，$already 个之前就收藏了"
+                                        } else {
+                                            ""
+                                        }) +
+                                        (if (groupCount > 0) {
+                                            "，合并了 $groupCount 个分组"
+                                        } else {
+                                            ""
+                                        }) +
+                                        (if (result.unknown > 0) {
+                                            "，${result.unknown} 个目录里没有，已跳过"
+                                        } else {
+                                            ""
+                                        }) + "。"
+                                    importText = ""
+                                    importError = null
+                                    showImport = false
+                                } catch (e: IllegalArgumentException) {
+                                    importError = e.message
+                                        ?: "导入内容读不懂。"
+                                }
                             }
                         },
                         shapes = ButtonDefaults.shapes(),
@@ -2718,14 +2813,29 @@ private fun FavoritesScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "${notInstalled.size} 个收藏还没装",
+                    when {
+                        selectedGroup != null ->
+                            "「${selectedGroup.name}」组里 " +
+                                "${notInstalled.size} 个还没装"
+                        groupFilter == "" ->
+                            "未分组里 ${notInstalled.size} 个还没装"
+                        else -> "${notInstalled.size} 个收藏还没装"
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f),
                 )
                 Button(
                     onClick = { notInstalled.forEach { state.download(it) } },
                     shapes = ButtonDefaults.shapes(),
-                ) { Text("全部下载") }
+                ) {
+                    Text(
+                        if (selectedGroup != null) {
+                            "下载本组"
+                        } else {
+                            "全部下载"
+                        },
+                    )
+                }
             }
         }
         if (favorites.isNotEmpty()) {
@@ -2744,6 +2854,339 @@ private fun FavoritesScreen(
                     )
                 }
             }
+        }
+        // Favorite groups (v1.3.0): filter / create / manage.
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("分组", style = MaterialTheme.typography.labelLarge)
+            FilterChip(
+                selected = groupFilter == null,
+                onClick = { groupFilter = null; Haptics.tick() },
+                label = { Text("全部 ${favoritesRaw.size}") },
+            )
+            FilterChip(
+                selected = groupFilter == "",
+                onClick = { groupFilter = ""; Haptics.tick() },
+                label = {
+                    Text(
+                        "未分组 " + favoritesRaw.count {
+                            state.groupOf(it) == null
+                        },
+                    )
+                },
+            )
+            for (group in state.favoriteGroups) {
+                FilterChip(
+                    selected = groupFilter == group.id,
+                    onClick = {
+                        groupFilter = if (groupFilter == group.id) {
+                            null
+                        } else {
+                            group.id
+                        }
+                        Haptics.tick()
+                    },
+                    label = {
+                        Text(
+                            group.name + " " +
+                                state.groupMemberCount(group),
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            Icons.Filled.Folder,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    },
+                )
+            }
+            FilterChip(
+                selected = false,
+                onClick = {
+                    groupNameText = ""
+                    groupError = null
+                    showCreateGroup = true
+                },
+                label = { Text("新建分组") },
+                leadingIcon = {
+                    Icon(
+                        Icons.Filled.CreateNewFolder,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                },
+            )
+        }
+        if (selectedGroup != null) {
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "「${selectedGroup.name}」组共 " +
+                        "${state.groupMemberCount(selectedGroup)} 个",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                TextButton(onClick = {
+                    groupNameText = selectedGroup.name
+                    groupError = null
+                    renameGroupTarget = selectedGroup
+                }) { Text("重命名") }
+                TextButton(onClick = {
+                    deleteGroupTarget = selectedGroup
+                }) { Text("删除分组") }
+            }
+        }
+        if (showCreateGroup || renameGroupTarget != null) {
+            val renaming = renameGroupTarget
+            AlertDialog(
+                onDismissRequest = {
+                    showCreateGroup = false
+                    renameGroupTarget = null
+                },
+                title = {
+                    Text(
+                        if (renaming != null) {
+                            "重命名分组"
+                        } else {
+                            "新建收藏分组"
+                        },
+                    )
+                },
+                text = {
+                    Column(
+                        modifier = Modifier.verticalScroll(
+                            rememberScrollState(),
+                        ),
+                    ) {
+                        Text(
+                            if (renaming != null) {
+                                "改个名字，组里的 App 不动。"
+                            } else {
+                                "比如：常用、待试、影音。建好后在每个" +
+                                    "收藏下面点「移动分组」把 App 放进来，" +
+                                    "一个 App 只能在一个组里。"
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        OutlinedTextField(
+                            value = groupNameText,
+                            onValueChange = {
+                                groupNameText = it
+                                groupError = null
+                            },
+                            placeholder = { Text("分组名字") },
+                            singleLine = true,
+                            shape = MaterialTheme.shapes.large,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        AnimatedVisibility(visible = groupError != null) {
+                            Text(
+                                groupError ?: "",
+                                style = MaterialTheme.typography
+                                    .bodyMedium,
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.padding(top = 8.dp),
+                            )
+                        }
+                    }
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            try {
+                                if (renaming != null) {
+                                    state.renameFavoriteGroup(
+                                        renaming.id, groupNameText,
+                                    )
+                                    favFeedback =
+                                        "分组已改名为「${groupNameText.trim()}」。"
+                                } else {
+                                    val created =
+                                        state.createFavoriteGroup(
+                                            groupNameText,
+                                        )
+                                    groupFilter = created.id
+                                    favFeedback =
+                                        "已建分组「${created.name}」，" +
+                                            "在收藏下面点「移动分组」" +
+                                            "把 App 放进来。"
+                                }
+                                showCreateGroup = false
+                                renameGroupTarget = null
+                            } catch (e: IllegalArgumentException) {
+                                groupError = e.message
+                            }
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) { Text(if (renaming != null) "保存" else "建组") }
+                },
+                dismissButton = {
+                    TextButton(onClick = {
+                        showCreateGroup = false
+                        renameGroupTarget = null
+                    }) { Text("取消") }
+                },
+            )
+        }
+        deleteGroupTarget?.let { target ->
+            AlertDialog(
+                onDismissRequest = { deleteGroupTarget = null },
+                title = { Text("删除分组「${target.name}」？") },
+                text = {
+                    Text(
+                        "只删分组本身，组里 " +
+                            "${state.groupMemberCount(target)} 个 App " +
+                            "还是你的收藏，只是变成未分组。",
+                    )
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            state.deleteFavoriteGroup(target.id)
+                            if (groupFilter == target.id) {
+                                groupFilter = null
+                            }
+                            favFeedback =
+                                "分组「${target.name}」已删除，" +
+                                    "里面的 App 还在收藏里。"
+                            deleteGroupTarget = null
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) { Text("删除分组") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { deleteGroupTarget = null }) {
+                        Text("取消")
+                    }
+                },
+            )
+        }
+        moveGroupApp?.let { moveApp ->
+            val currentGroup = state.groupOf(moveApp)
+            AlertDialog(
+                onDismissRequest = { moveGroupApp = null },
+                title = { Text("把「${moveApp.name}」放到哪个组？") },
+                text = {
+                    Column(
+                        modifier = Modifier.verticalScroll(
+                            rememberScrollState(),
+                        ),
+                    ) {
+                        Text(
+                            "现在在" +
+                                if (currentGroup != null) {
+                                    "「${currentGroup.name}」组"
+                                } else {
+                                    "未分组"
+                                } +
+                                "。一个 App 只能在一个组里，" +
+                                "移动不会取消收藏。",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                                .clickable(role = Role.RadioButton) {
+                                    state.moveFavoriteToGroup(
+                                        moveApp, null,
+                                    )
+                                    favFeedback =
+                                        "「${moveApp.name}」已移到未分组。"
+                                    moveGroupApp = null
+                                }
+                                .padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(
+                                selected = currentGroup == null,
+                                onClick = {
+                                    state.moveFavoriteToGroup(
+                                        moveApp, null,
+                                    )
+                                    moveGroupApp = null
+                                },
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text("未分组")
+                        }
+                        for (group in state.favoriteGroups) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth()
+                                    .clickable(role = Role.RadioButton) {
+                                        state.moveFavoriteToGroup(
+                                            moveApp, group.id,
+                                        )
+                                        favFeedback =
+                                            "「${moveApp.name}」已移到" +
+                                                "「${group.name}」组。"
+                                        moveGroupApp = null
+                                    }
+                                    .padding(vertical = 6.dp),
+                                verticalAlignment =
+                                    Alignment.CenterVertically,
+                            ) {
+                                RadioButton(
+                                    selected =
+                                        currentGroup?.id == group.id,
+                                    onClick = {
+                                        state.moveFavoriteToGroup(
+                                            moveApp, group.id,
+                                        )
+                                        moveGroupApp = null
+                                    },
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Icon(
+                                    Icons.Filled.Folder,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme
+                                        .primary,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    group.name + "（" +
+                                        state.groupMemberCount(group) +
+                                        " 个）",
+                                )
+                            }
+                        }
+                        if (state.favoriteGroups.isEmpty()) {
+                            Text(
+                                "还没有分组。先点上面的「新建分组」建一个。",
+                                style = MaterialTheme.typography
+                                    .bodyMedium,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                            )
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        moveGroupApp = null
+                        groupNameText = ""
+                        groupError = null
+                        showCreateGroup = true
+                    }) { Text("新建分组") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { moveGroupApp = null }) {
+                        Text("取消")
+                    }
+                },
+            )
         }
         if (favoritesRaw.isNotEmpty()) {
             Row(
@@ -2880,15 +3323,22 @@ private fun FavoritesScreen(
         if (empty) {
             EmptyState(
                 icon = Icons.Filled.Favorite,
-                title = if (favoritesRaw.isEmpty()) {
-                    "还没收藏"
-                } else {
-                    "这个标签下还没有 App"
+                title = when {
+                    favoritesRaw.isEmpty() -> "还没收藏"
+                    selectedGroup != null ->
+                        "「${selectedGroup.name}」组还是空的"
+                    groupFilter == "" -> "没有未分组的收藏"
+                    else -> "这个筛选下还没有 App"
                 },
-                subtitle = if (favoritesRaw.isEmpty()) {
-                    "在 App 详情页点爱心，就能把喜欢的 App 收在这里。"
-                } else {
-                    "点上面的「全部」看所有收藏，或给收藏打上这个标签。"
+                subtitle = when {
+                    favoritesRaw.isEmpty() ->
+                        "在 App 详情页点爱心，就能把喜欢的 App 收在这里。"
+                    selectedGroup != null ->
+                        "在任意收藏下面点「移动分组」，" +
+                            "就能把 App 放进这个组；" +
+                            "也可以点上面「全部」看所有收藏。"
+                    else ->
+                        "点上面的「全部」看所有收藏，或换个分组/标签。"
                 },
             )
         } else {
@@ -2948,6 +3398,35 @@ private fun FavoritesScreen(
                                     },
                                 )
                             }
+                            val appGroup = state.groupOf(app)
+                            if (appGroup != null) {
+                                FilterChip(
+                                    selected = groupFilter == appGroup.id,
+                                    onClick = {
+                                        groupFilter =
+                                            if (groupFilter ==
+                                                appGroup.id
+                                            ) {
+                                                null
+                                            } else {
+                                                appGroup.id
+                                            }
+                                        Haptics.tick()
+                                    },
+                                    label = { Text(appGroup.name) },
+                                    leadingIcon = {
+                                        Icon(
+                                            Icons.Filled.Folder,
+                                            contentDescription = null,
+                                            modifier = Modifier
+                                                .size(16.dp),
+                                        )
+                                    },
+                                )
+                            }
+                            TextButton(onClick = {
+                                moveGroupApp = app
+                            }) { Text("移动分组") }
                         }
                     }
                 }
@@ -2959,27 +3438,30 @@ private fun FavoritesScreen(
 
 
 /** Export format: human-shareable JSON carrying id + name + package. */
-private fun favoritesExportText(state: StoreState): String {
-    fun esc(v: String): String =
-        v.replace("\\", "\\\\").replace("\"", "\\\"")
-    val items = state.favorites.sorted().joinToString(",") { id ->
-        val app = state.apps.firstOrNull { it.id == id }
-        val tags = state.favoriteTags[id] ?: emptyList()
-        val tagsJson = if (tags.isEmpty()) {
-            ""
-        } else {
-            ",\"tags\":[" +
-                tags.joinToString(",") { "\"${esc(it)}\"" } + "]"
-        }
-        if (app == null) {
-            "{\"id\":\"${esc(id)}\"$tagsJson}"
-        } else {
-            "{\"id\":\"${esc(app.id)}\",\"name\":\"${esc(app.name)}\" ," +
-                "\"packageName\":\"${esc(app.packageName)}\"$tagsJson}"
+/**
+ * Export text: data-layer favorites JSON (carries the groups,
+ * v1.3.0) with each app's tags injected, so one paste restores
+ * favorites + groups and the tags stay readable in the text.
+ */
+private fun favoritesExportText(
+    state: StoreState,
+    context: android.content.Context,
+): String {
+    val root = JSONObject(
+        com.tuxunopen.android.data.FavoritesStore
+            .exportJson(context, state.apps),
+    )
+    val favorites = root.optJSONArray("favorites")
+    if (favorites != null) {
+        for (i in 0 until favorites.length()) {
+            val entry = favorites.optJSONObject(i) ?: continue
+            val tags = state.favoriteTags[entry.optString("id")]
+            if (!tags.isNullOrEmpty()) {
+                entry.put("tags", JSONArray(tags))
+            }
         }
     }
-    return "{\"app\":\"TuxunOpen\",\"type\":\"favorites\",\"version\":1," +
-        "\"favorites\":[$items]}"
+    return root.toString(2)
 }
 
 private data class FavoritesImportResult(
@@ -3970,7 +4452,7 @@ private fun SettingsBackupCard(state: StoreState) {
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                "把全部设置、收藏、收藏标签和忽略的更新打包成" +
+                "把全部设置、收藏、标签、分组、保存的搜索和忽略的更新打包成" +
                     "一段文本。换手机或重装后粘贴回来就能恢复。",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -3987,7 +4469,7 @@ private fun SettingsBackupCard(state: StoreState) {
                         val text = "TuxunOpen 设置备份。" +
                             "在 TuxunOpen「设置」里点「导入备份」，" +
                             "粘贴下面这段就能恢复：\n" +
-                            settingsBackupText(state)
+                            settingsBackupText(state, context)
                         context.startActivity(
                             Intent.createChooser(
                                 Intent(Intent.ACTION_SEND).apply {
@@ -4008,7 +4490,7 @@ private fun SettingsBackupCard(state: StoreState) {
                     onClick = {
                         clipboard.setText(
                             androidx.compose.ui.text.AnnotatedString(
-                                settingsBackupText(state),
+                                settingsBackupText(state, context),
                             ),
                         )
                         feedback = "备份文本已复制，粘贴到别处保存。"
@@ -4085,7 +4567,7 @@ private fun SettingsBackupCard(state: StoreState) {
             confirmButton = {
                 Button(
                     onClick = {
-                        val result = applySettingsBackup(state, importText)
+                        val result = applySettingsBackup(state, context, importText)
                         if (result == null) {
                             importError =
                                 "没读到可导入的备份。确认粘贴的是" +
@@ -4110,7 +4592,10 @@ private fun SettingsBackupCard(state: StoreState) {
     }
 }
 
-private fun settingsBackupText(state: StoreState): String {
+private fun settingsBackupText(
+    state: StoreState,
+    context: android.content.Context,
+): String {
     val s = state.settings
     val settings = JSONObject()
         .put("autoRefresh", s.autoRefresh)
@@ -4127,6 +4612,9 @@ private fun settingsBackupText(state: StoreState): String {
         .put("updateNotify", state.updateNotify)
         .put("offlineMode", s.offlineMode)
         .put("downloadSpeedLimitKbps", s.downloadSpeedLimitKbps)
+        .put("catalogSource", s.catalogSourceOption.id)
+        .put("autoCleanAfterDownload", s.autoCleanAfterDownload)
+        .put("offlineRetentionDays", s.offlineRetentionDays)
     val favorites = JSONArray()
     state.favorites.sorted().forEach { favorites.put(it) }
     val tags = JSONObject()
@@ -4148,12 +4636,23 @@ private fun settingsBackupText(state: StoreState): String {
         .put("favoriteTags", tags)
         .put("ignoredUpdates", ignored)
         .put("subscriptions", subscriptions)
+        .put(
+            "favoriteGroups",
+            com.tuxunopen.android.data.FavoriteGroups
+                .exportJsonArray(context),
+        )
+        .put(
+            "savedSearches",
+            com.tuxunopen.android.data.SavedSearches
+                .exportJsonArray(context),
+        )
         .toString()
 }
 
 /** Returns a plain-words summary, or null when nothing parsed. */
 private fun applySettingsBackup(
     state: StoreState,
+    context: android.content.Context,
     raw: String,
 ): String? {
     val start = raw.indexOf('{')
@@ -4205,6 +4704,26 @@ private fun applySettingsBackup(
                         ).coerceAtLeast(0)
                     } else {
                         cur.downloadSpeedLimitKbps
+                    },
+                catalogSource = if (settings.has("catalogSource")) {
+                    com.tuxunopen.android.data.CatalogSource
+                        .fromId(settings.optString("catalogSource"))
+                        .id
+                } else {
+                    cur.catalogSource
+                },
+                autoCleanAfterDownload = bool(
+                    "autoCleanAfterDownload",
+                    cur.autoCleanAfterDownload,
+                ),
+                offlineRetentionDays =
+                    if (settings.has("offlineRetentionDays")) {
+                        settings.optInt(
+                            "offlineRetentionDays",
+                            cur.offlineRetentionDays,
+                        ).coerceAtLeast(0)
+                    } else {
+                        cur.offlineRetentionDays
                     },
             ),
         )
@@ -4280,8 +4799,36 @@ private fun applySettingsBackup(
             applied++
         }
     }
+    val groups = com.tuxunopen.android.data.FavoriteGroups
+        .parseJsonArray(root.optJSONArray("favoriteGroups"))
+    var addedGroups = 0
+    if (groups.isNotEmpty()) {
+        val result = com.tuxunopen.android.data.FavoriteGroups
+            .mergeImported(
+                context, groups,
+                state.apps.map { it.id }.toSet(),
+            )
+        addedGroups = result.groupsAdded + result.groupsMerged
+        state.refreshFavoriteGroups()
+        applied++
+    }
+    val searches = com.tuxunopen.android.data.SavedSearches
+        .parseJsonArray(root.optJSONArray("savedSearches"))
+    var addedSearches = 0
+    if (searches.isNotEmpty()) {
+        addedSearches = com.tuxunopen.android.data.SavedSearches
+            .mergeImported(context, searches)
+        state.refreshSavedSearches()
+        applied++
+    }
     if (applied == 0) return null
     return "备份导入完成：设置已恢复" +
+        (if (addedGroups > 0) "，合并了 $addedGroups 个收藏分组" else "") +
+        (if (addedSearches > 0) {
+            "，新增 $addedSearches 个保存的搜索"
+        } else {
+            ""
+        }) +
         if (addedFavorites > 0) {
             "，新增 $addedFavorites 个收藏。"
         } else {

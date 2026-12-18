@@ -711,14 +711,82 @@ fun DetailScreen(
                     }
                 }
             }
-            val related = state.apps.filter {
-                it.category == app.category && it.id != app.id
-            }.sortedByDescending { it.stars ?: 0 }.take(8)
+            // Related apps (v1.3.0): scored by same category,
+            // same license and similar size, with the reason
+            // said out loud under each row. Same-author apps are
+            // already listed above, so they are not repeated.
+            val related = state.apps
+                .filter {
+                    it.id != app.id &&
+                        !(it.author == app.author &&
+                            app.author.isNotBlank())
+                }
+                .map { rel ->
+                    val reasons = mutableListOf<String>()
+                    var score = 0
+                    if (rel.category == app.category) {
+                        score += 3
+                        reasons += "同分类（${app.category}）"
+                    }
+                    if (rel.license.isNotBlank() &&
+                        rel.license.equals(
+                            app.license, ignoreCase = true,
+                        )
+                    ) {
+                        score += 2
+                        reasons += "同许可证（${rel.license}）"
+                    } else if (
+                        licenseFamily(rel.license) ==
+                        licenseFamily(app.license) &&
+                        app.license.isNotBlank()
+                    ) {
+                        score += 1
+                        reasons += "许可证类型相近" +
+                            "（${licenseFamily(app.license)}）"
+                    }
+                    if (app.apkSize > 0 && rel.apkSize > 0) {
+                        val ratio = maxOf(app.apkSize, rel.apkSize)
+                            .toDouble() /
+                            minOf(app.apkSize, rel.apkSize)
+                        when {
+                            ratio <= 1.5 -> {
+                                score += 2
+                                reasons += "体积相近（" +
+                                    formatSize(rel.apkSize) +
+                                    "，这个是 " +
+                                    formatSize(app.apkSize) + "）"
+                            }
+                            ratio <= 3.0 -> {
+                                score += 1
+                                reasons += "体积接近（" +
+                                    formatSize(rel.apkSize) + "）"
+                            }
+                        }
+                    }
+                    Triple(rel, score, reasons)
+                }
+                .filter { it.second > 0 }
+                .sortedWith(
+                    compareByDescending<Triple<CatalogApp, Int, List<String>>> {
+                        it.second
+                    }.thenByDescending { it.first.quality }
+                        .thenByDescending { it.first.stars ?: 0 },
+                )
+                .take(6)
             if (related.isNotEmpty()) {
-                SectionTitle("同类 App")
+                SectionTitle("同类推荐")
+                Text(
+                    "按同分类、同许可证、体积相近挑的，" +
+                        "每条下面写了推荐理由。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(
+                        start = 4.dp, bottom = 8.dp,
+                    ),
+                )
                 GroupCard {
                     Column {
-                        for (rel in related) {
+                        for ((rel, _, reasons) in related) {
                             AppRow(
                                 app = rel,
                                 favorite = rel.id in state.favorites,
@@ -732,6 +800,18 @@ fun DetailScreen(
                                 onInstall = { state.install(rel) },
                                 onOpen = { state.open(rel) },
                                 onCancel = { state.cancelDownload(rel) },
+                            )
+                            Text(
+                                "推荐理由：" +
+                                    reasons.joinToString(" · "),
+                                style = MaterialTheme.typography
+                                    .bodySmall,
+                                color = MaterialTheme.colorScheme
+                                    .primary,
+                                modifier = Modifier.padding(
+                                    start = 18.dp, end = 18.dp,
+                                    bottom = 10.dp,
+                                ),
                             )
                         }
                     }

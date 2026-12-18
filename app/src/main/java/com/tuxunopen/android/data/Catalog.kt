@@ -214,19 +214,114 @@ object CatalogParser {
 /** Where the catalog on screen came from, shown honestly in the UI. */
 enum class CatalogOrigin { NETWORK, CACHE, BUNDLED }
 
+/**
+ * A place the catalog JSON can be fetched from. The official source
+ * is this project's own GitHub repo; the mirrors are public third
+ * party proxies/CDNs serving the same catalog.json file. A mirror
+ * only ever serves the catalog JSON: the APK download URLs inside
+ * it still point at each app's official source and are never
+ * rewritten to a mirror. Mirrors can be stale or down, which is
+ * why a failed mirror fetch falls back to the official source
+ * (see [CatalogRepository.fetchRemote]) and why the UI must show
+ * which source actually served the catalog on screen.
+ */
+enum class CatalogSource(
+    val id: String,
+    val label: String,
+    val url: String,
+    val isMirror: Boolean,
+    /** One plain-language line for the settings picker. */
+    val description: String,
+) {
+    OFFICIAL(
+        id = "official",
+        label = "官方源",
+        url = "https://raw.githubusercontent.com/liyuzhou79-star" +
+            "/TuxunOpen/main/catalog/catalog.json",
+        isMirror = false,
+        description = "直接从 TuxunOpen 官方仓库拉目录，最新最靠谱。",
+    ),
+    JSDELIVR(
+        id = "jsdelivr",
+        label = "jsDelivr 镜像",
+        url = "https://cdn.jsdelivr.net/gh/liyuzhou79-star" +
+            "/TuxunOpen@main/catalog/catalog.json",
+        isMirror = true,
+        description = "公共 CDN 镜像，只镜像目录文件；" +
+            "可能比官方慢，拉不到会自动切回官方源。",
+    ),
+    GHPROXY(
+        id = "gh-proxy",
+        label = "gh-proxy 镜像",
+        url = "https://gh-proxy.com/https://raw." +
+            "githubusercontent.com/liyuzhou79-star/TuxunOpen" +
+            "/main/catalog/catalog.json",
+        isMirror = true,
+        description = "公共代理镜像，只镜像目录文件；" +
+            "可能比官方慢，拉不到会自动切回官方源。",
+    ),
+    ;
+
+    companion object {
+        /** Unknown/blank ids (old backups, future sources) = official. */
+        fun fromId(id: String?): CatalogSource =
+            entries.firstOrNull { it.id == id?.trim()?.lowercase() }
+                ?: OFFICIAL
+    }
+}
+
 data class CatalogState(
     val catalog: Catalog,
     val origin: CatalogOrigin,
     val fetchedAtMillis: Long,
     val refreshError: String? = null,
-)
+    // Which source actually served this catalog; null for the
+    // bundled fallback (and for caches written before v1.3.0).
+    // Appended fields keep existing positional construction compiling.
+    val source: CatalogSource? = null,
+    // True when the user picked a mirror, it failed, and this
+    // catalog came from the official source instead.
+    val sourceFellBack: Boolean = false,
+) {
+    /** "官方源" / "jsDelivr 镜像" / "包内兜底目录", for honest UI copy. */
+    val sourceLabel: String
+        get() = source?.label ?: when (origin) {
+            CatalogOrigin.BUNDLED -> "包内兜底目录"
+            CatalogOrigin.CACHE -> "本地缓存（来源未知）"
+            CatalogOrigin.NETWORK -> "官方源"
+        }
+}
 
 object CatalogRepository {
     const val CATALOG_URL =
         "https://raw.githubusercontent.com/liyuzhou79-star/TuxunOpen/main/catalog/catalog.json"
 
+    /** Every selectable source, official first, for the settings UI. */
+    val sourceOptions: List<CatalogSource> = CatalogSource.entries
+
     private fun cacheFile(context: Context) = File(context.filesDir, "catalog-cache.json")
     private fun cacheMetaFile(context: Context) = File(context.filesDir, "catalog-cache.meta")
+
+    private fun catalogPrefs(context: Context) =
+        context.getSharedPreferences("tuxunopen-catalog", Context.MODE_PRIVATE)
+
+    /** The source the user picked in settings (official by default). */
+    fun selectedSource(context: Context): CatalogSource =
+        SettingsStore.catalogSource(context)
+
+    /**
+     * The source that served the most recent successful fetch, or
+     * null when no fetch has succeeded yet (or before v1.3.0).
+     */
+    fun lastSuccessfulSource(context: Context): CatalogSource? {
+        val id = catalogPrefs(context).getString("lastSource", null)
+            ?: return null
+        return CatalogSource.entries.firstOrNull { it.id == id }
+    }
+
+    /** True when the last successful fetch fell back from a mirror. */
+    fun lastFetchFellBack(context: Context): Boolean =
+        catalogPrefs(context).getBoolean("lastFellBack", false)
 
     /** Bundled fallback shipped inside the APK: offline never white-screens. */
     fun loadBundled(context: Context): Catalog {
@@ -241,7 +336,12 @@ object CatalogRepository {
         return try {
             val fetchedAt = cacheMetaFile(context)
                 .takeIf { it.exists() }?.readText()?.trim()?.toLongOrNull() ?: 0L
-            CatalogState(CatalogParser.parse(f.readText()), CatalogOrigin.CACHE, fetchedAt)
+            CatalogState(
+                CatalogParser.parse(f.readText()), CatalogOrigin.CACHE,
+                fetchedAt,
+                source = lastSuccessfulSource(context),
+                sourceFellBack = lastFetchFellBack(context),
+            )
         } catch (e: Exception) {
             AppLog.log(context, "缓存目录读取失败：${e.message}")
             null
@@ -254,25 +354,41 @@ object CatalogRepository {
             ?: CatalogState(loadBundled(context), CatalogOrigin.BUNDLED, 0L)
 
     /**
-     * Fetch the freshest catalog from the repo. Throws on failure so the
-     * caller can keep showing the old catalog with a retry entry.
+     * One fetch attempt against [source]. On success the catalog is
+     * cached and [source] is remembered as the last successful one;
+     * [fellBack] records that this was the official rescue attempt
+     * after a mirror failed. Throws on any failure (network, HTTP,
+     * unparsable or empty catalog) and leaves the old cache intact.
      */
-    fun fetchRemote(context: Context): CatalogState {
-        if (SettingsStore.offlineModeEnabled(context)) {
-            throw IllegalStateException(
-                "离线模式已开启，不联网刷新目录。关掉离线模式后再刷新。",
-            )
-        }
-        val prefs = context.getSharedPreferences(
-            "tuxunopen-catalog", Context.MODE_PRIVATE,
-        )
-        val etag = prefs.getString("etag", null)
-        val conn = (URL(CATALOG_URL).openConnection() as HttpURLConnection).apply {
+    private fun fetchFrom(
+        context: Context,
+        source: CatalogSource,
+        fellBack: Boolean,
+    ): CatalogState {
+        val prefs = catalogPrefs(context)
+        // ETags are per source, and the 304 shortcut is only honest
+        // when the cache on disk is the one this source produced.
+        val etagKey = "etag-${source.id}"
+        val etag = prefs.getString(etagKey, null)
+            ?: if (source == CatalogSource.OFFICIAL) {
+                // Pre-v1.3.0 installs stored the official ETag bare.
+                prefs.getString("etag", null)
+            } else {
+                null
+            }
+        val cacheIsFromSource =
+            lastSuccessfulSource(context) == source ||
+                (source == CatalogSource.OFFICIAL &&
+                    lastSuccessfulSource(context) == null)
+        val conn = (URL(source.url).openConnection()
+            as HttpURLConnection).apply {
             connectTimeout = 15_000
             readTimeout = 30_000
             setRequestProperty("User-Agent", "TuxunOpen/0.5.0 (Android)")
             setRequestProperty("Accept", "application/json")
-            if (!etag.isNullOrBlank() && cacheFile(context).exists()) {
+            if (!etag.isNullOrBlank() && cacheIsFromSource &&
+                cacheFile(context).exists()
+            ) {
                 setRequestProperty("If-None-Match", etag)
             }
         }
@@ -281,29 +397,89 @@ object CatalogRepository {
             if (code == 304) {
                 // Catalog unchanged: reuse cache, save the traffic.
                 val cached = loadCached(context)
-                if (cached != null) {
+                if (cached != null && cacheIsFromSource) {
                     val now = System.currentTimeMillis()
                     cacheMetaFile(context).writeText(now.toString())
-                    AppLog.log(context, "目录没变，沿用缓存")
+                    prefs.edit()
+                        .putString("lastSource", source.id)
+                        .putBoolean("lastFellBack", fellBack)
+                        .apply()
+                    AppLog.log(context, "目录没变，沿用缓存（${source.label}）")
                     return CatalogState(
                         cached.catalog, CatalogOrigin.NETWORK, now,
+                        source = source, sourceFellBack = fellBack,
                     )
                 }
+                throw IllegalStateException("服务器说目录没变，但本地没有缓存")
             }
-            if (code !in 200..299) throw IllegalStateException("服务器返回 $code")
+            if (code !in 200..299) {
+                throw IllegalStateException("${source.label}返回 $code")
+            }
             val text = conn.inputStream.bufferedReader().use { it.readText() }
+            // A mirror answering 200 with an error page fails here,
+            // exactly like a network failure: caller falls back.
             val catalog = CatalogParser.parse(text)
-            if (catalog.apps.isEmpty()) throw IllegalStateException("目录是空的")
-            cacheFile(context).writeText(text)
-            conn.getHeaderField("ETag")?.let {
-                prefs.edit().putString("etag", it).apply()
+            if (catalog.apps.isEmpty()) {
+                throw IllegalStateException("${source.label}给的目录是空的")
             }
+            cacheFile(context).writeText(text)
             val now = System.currentTimeMillis()
             cacheMetaFile(context).writeText(now.toString())
-            AppLog.log(context, "目录刷新成功：${catalog.apps.size} 个 App")
-            return CatalogState(catalog, CatalogOrigin.NETWORK, now)
+            prefs.edit().apply {
+                conn.getHeaderField("ETag")?.let { putString(etagKey, it) }
+                putString("lastSource", source.id)
+                putBoolean("lastFellBack", fellBack)
+            }.apply()
+            AppLog.log(
+                context,
+                "目录刷新成功：${catalog.apps.size} 个 App（${source.label}）",
+            )
+            return CatalogState(
+                catalog, CatalogOrigin.NETWORK, now,
+                source = source, sourceFellBack = fellBack,
+            )
         } finally {
             conn.disconnect()
+        }
+    }
+
+    /**
+     * Fetch the freshest catalog from the source picked in settings
+     * ([StoreSettings.catalogSource]). A picked mirror that fails
+     * for any reason automatically falls back to the official
+     * source, and the returned state says so via
+     * [CatalogState.sourceFellBack]; picking the official source
+     * never silently reroutes through a third-party mirror.
+     * Throws only when every attempted source failed, so the
+     * caller can keep showing the old catalog with a retry entry.
+     * The mirror choice affects the catalog JSON only; APK
+     * downloads always use the URLs inside the catalog.
+     */
+    fun fetchRemote(context: Context): CatalogState {
+        if (SettingsStore.offlineModeEnabled(context)) {
+            throw IllegalStateException(
+                "离线模式已开启，不联网刷新目录。关掉离线模式后再刷新。",
+            )
+        }
+        val selected = selectedSource(context)
+        if (!selected.isMirror) return fetchFrom(context, selected, false)
+        return try {
+            fetchFrom(context, selected, false)
+        } catch (e: Exception) {
+            AppLog.log(
+                context,
+                "${selected.label}拉目录失败（${e.message}），自动切回官方源",
+            )
+            try {
+                fetchFrom(context, CatalogSource.OFFICIAL, true)
+            } catch (officialError: Exception) {
+                throw IllegalStateException(
+                    "${selected.label}和官方源都没拉到目录：" +
+                        "${officialError.message ?: "网络出错"}。" +
+                        "先用着本地目录，检查网络后再刷新。",
+                    officialError,
+                )
+            }
         }
     }
 }
@@ -338,7 +514,24 @@ data class StoreSettings(
     // preloading; cached/bundled catalog and cached APKs still work.
     // Appended fields keep existing positional construction compiling.
     val offlineMode: Boolean = false,
+    // Catalog JSON source id, see CatalogSource ("official" /
+    // "jsdelivr" / "gh-proxy"). Mirrors serve the catalog file
+    // only; APK downloads always use the catalog's own URLs.
+    // A failed mirror fetch falls back to the official source.
+    val catalogSource: String = CatalogSource.OFFICIAL.id,
+    // After a download verifies, clean older cached packages of
+    // the same app plus expired offline packages/partials. The
+    // just-downloaded package is kept for installing. Enforced
+    // by Downloader via StorageManager; see Downloader.kt.
+    val autoCleanAfterDownload: Boolean = false,
+    // Days a cached offline package is kept before the retention
+    // cleanup may delete it; 0 = keep forever. See
+    // offlineRetentionDayPresets and StorageManager.
+    val offlineRetentionDays: Int = 7,
 ) {
+    /** [catalogSource] resolved; unknown ids read as official. */
+    val catalogSourceOption: CatalogSource
+        get() = CatalogSource.fromId(catalogSource)
     /** Speed cap in bytes/s; 0 = unlimited. */
     val downloadSpeedLimitBytesPerSecond: Long
         get() = downloadSpeedLimitKbps.coerceAtLeast(0) * 1024L
@@ -390,6 +583,13 @@ object SettingsStore {
             downloadSpeedLimitKbps = p.getInt("downloadSpeedLimitKbps", 0)
                 .coerceAtLeast(0),
             offlineMode = p.getBoolean("offlineMode", false),
+            catalogSource = CatalogSource.fromId(
+                p.getString("catalogSource", null),
+            ).id,
+            autoCleanAfterDownload =
+                p.getBoolean("autoCleanAfterDownload", false),
+            offlineRetentionDays =
+                p.getInt("offlineRetentionDays", 7).coerceAtLeast(0),
         )
     }
 
@@ -402,6 +602,23 @@ object SettingsStore {
     fun offlineModeEnabled(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getBoolean("offlineMode", false)
+
+    /** Live catalog source without loading all settings. */
+    fun catalogSource(context: Context): CatalogSource =
+        CatalogSource.fromId(
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString("catalogSource", null),
+        )
+
+    /** Live auto-clean switch without loading all settings. */
+    fun autoCleanAfterDownload(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean("autoCleanAfterDownload", false)
+
+    /** Live retention days (0 = keep forever) without loading all. */
+    fun offlineRetentionDays(context: Context): Int =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getInt("offlineRetentionDays", 7).coerceAtLeast(0)
 
     fun save(context: Context, s: StoreSettings) {
         // Reconcile the two font fields: an old-style toggle that only
@@ -430,6 +647,15 @@ object SettingsStore {
                 s.downloadSpeedLimitKbps.coerceAtLeast(0),
             )
             .putBoolean("offlineMode", s.offlineMode)
+            // Normalized on write: an unknown id can never persist.
+            .putString("catalogSource", s.catalogSourceOption.id)
+            .putBoolean(
+                "autoCleanAfterDownload", s.autoCleanAfterDownload,
+            )
+            .putInt(
+                "offlineRetentionDays",
+                s.offlineRetentionDays.coerceAtLeast(0),
+            )
             .apply()
         // Mirror autoInstall to the v0.8 UI prefs file so any reader
         // still on UiPrefsStore sees the same value.
@@ -624,6 +850,13 @@ fun formatSpeedLimit(kbps: Int): String = when {
     else -> "%.1f MB/s".format(kbps / 1024.0)
 }
 
+/** Retention choices for cached offline packages; 0 = keep forever. */
+val offlineRetentionDayPresets: List<Int> = listOf(0, 3, 7, 14, 30)
+
+/** 0 -> "一直保留", 7 -> "保留 7 天". */
+fun formatRetentionDays(days: Int): String =
+    if (days <= 0) "一直保留" else "保留 $days 天"
+
 /** "2026-12-18T17:56:45Z" -> "2026-12-18" for display; raw text if odd. */
 fun formatDate(iso: String?): String {
     if (iso.isNullOrBlank()) return "未知"
@@ -701,11 +934,42 @@ object FavoritesStore {
             .toString(2)
     }
 
-    /** Export the persisted favorites; see the pure overload above. */
+    /**
+     * Export the persisted favorites including their groups
+     * ([FavoriteGroups]). The groups field is additive: the
+     * export version stays 1 so older builds still import the
+     * favorites and simply ignore the grouping.
+     */
     fun exportJson(
         context: Context,
         catalog: List<CatalogApp> = emptyList(),
-    ): String = exportJson(load(context), catalog)
+    ): String {
+        val root = JSONObject(exportJson(load(context), catalog))
+        root.put("groups", FavoriteGroups.exportJsonArray(context))
+        return root.toString(2)
+    }
+
+    /**
+     * Groups carried by a favorites export, if any. Empty for
+     * bare-array/ids-only imports and pre-group exports. Throws
+     * on malformed JSON, like [parseImportIds].
+     */
+    fun parseImportGroups(text: String): List<FavoriteGroup> {
+        var raw = text.trim()
+        if (raw.startsWith("```")) {
+            raw = raw.removePrefix("```json").removePrefix("```")
+                .removeSuffix("```").trim()
+        }
+        if (!raw.startsWith("{")) return emptyList()
+        val root = try {
+            JSONObject(raw)
+        } catch (_: Exception) {
+            throw IllegalArgumentException(
+                "导入内容读不懂，请粘贴导出的完整文本。",
+            )
+        }
+        return FavoriteGroups.parseJsonArray(root.optJSONArray("groups"))
+    }
 
     /**
      * Parse exported favorites text into validated, de-duplicated ids.
@@ -786,10 +1050,13 @@ object FavoritesStore {
      * Import favorites text. By default merges into the current set;
      * [replace] swaps the whole set instead. When [validIds] is given
      * (pass the catalog ids), unknown ids are skipped rather than
-     * stored as dead favorites. Returns how many favorites were newly
-     * added (merge) or imported in total (replace); 0 when nothing
-     * usable was inside. Malformed text throws IllegalArgumentException
-     * from [parseImportIds] and leaves the stored set untouched.
+     * stored as dead favorites. Groups carried by the export are
+     * merged too (or replace all groups when [replace] is set);
+     * group members count as favorites. Returns how many favorites
+     * were newly added (merge) or imported in total (replace); 0
+     * when nothing usable was inside. Malformed text throws
+     * IllegalArgumentException from [parseImportIds] and leaves
+     * the stored set untouched.
      */
     fun importJson(
         context: Context,
@@ -797,11 +1064,13 @@ object FavoritesStore {
         validIds: Set<String>? = null,
         replace: Boolean = false,
     ): Int {
+        // Parse everything before applying anything.
         val parsed = parseImportIds(text)
             .filter { validIds == null || it in validIds }
-        if (parsed.isEmpty()) return 0
+        val groups = parseImportGroups(text)
+        if (parsed.isEmpty() && groups.isEmpty()) return 0
         val current = load(context)
-        return if (replace) {
+        val result = if (replace) {
             save(context, parsed.toSet())
             parsed.size
         } else {
@@ -809,6 +1078,29 @@ object FavoritesStore {
             save(context, merged)
             merged.size - current.size
         }
+        if (groups.isNotEmpty()) {
+            if (replace) {
+                val kept = FavoriteGroups.replaceAll(
+                    context,
+                    groups.map { group ->
+                        group.copy(
+                            appIds = group.appIds.filter {
+                                validIds == null || it in validIds
+                            },
+                        )
+                    },
+                )
+                // Group members are favorites, even when the
+                // favorites list itself did not repeat them.
+                val members = kept.flatMap { it.appIds }.toSet()
+                if (members.isNotEmpty()) {
+                    save(context, load(context) + members)
+                }
+            } else {
+                FavoriteGroups.mergeImported(context, groups, validIds)
+            }
+        }
+        return result
     }
 }
 
@@ -1398,17 +1690,25 @@ data class BackupImportResult(
     val downloadHistoryCount: Int,
     // Appended with a default so existing construction keeps compiling.
     val subscriptionsAdded: Int = 0,
+    // v1.3.0 sections, also appended with defaults.
+    val favoriteGroupsAdded: Int = 0,
+    val favoriteGroupsMerged: Int = 0,
+    val savedSearchesAdded: Int = 0,
 )
 
 /**
  * Whole-store backup as one JSON text: settings + favorites +
- * ignored updates + history (search, recently viewed, downloads).
+ * favorite groups + saved searches + ignored updates + history
+ * (search, recently viewed, downloads).
  * Same envelope as the v0.8 UI backup (type "settings-backup"), so
- * v1 backups import here (history simply absent) and v2 backups
- * still import in v0.8 (it ignores the history section).
- * Import merges favorites/ignored, replaces history sections that
- * are present, and only overwrites settings fields actually in the
- * backup, so an old backup cannot reset newer switches.
+ * v1 backups import here (newer sections simply absent). The
+ * version stays 2 and every newer field is additive, so a backup
+ * written here still imports in older builds, which ignore the
+ * sections they do not know instead of refusing the whole file.
+ * Import merges favorites/ignored/groups/saved searches, replaces
+ * history sections that are present, and only overwrites settings
+ * fields actually in the backup, so an old backup cannot reset
+ * newer switches.
  */
 object SettingsBackup {
     private const val BACKUP_VERSION = 2
@@ -1436,6 +1736,9 @@ object SettingsBackup {
             .put("notifyUpdates", s.notifyUpdates)
             .put("downloadSpeedLimitKbps", s.downloadSpeedLimitKbps)
             .put("offlineMode", s.offlineMode)
+            .put("catalogSource", s.catalogSourceOption.id)
+            .put("autoCleanAfterDownload", s.autoCleanAfterDownload)
+            .put("offlineRetentionDays", s.offlineRetentionDays)
         val downloads = JSONArray()
         for (r in DownloadRecords.list(context)) {
             downloads.put(
@@ -1462,6 +1765,11 @@ object SettingsBackup {
                 "updateSubscriptions",
                 JSONArray(UpdateSubscriptionStore.list(context).sorted()),
             )
+            .put(
+                "favoriteGroups",
+                FavoriteGroups.exportJsonArray(context),
+            )
+            .put("savedSearches", SavedSearches.exportJsonArray(context))
             .put("history", history)
             .toString(2)
     }
@@ -1516,6 +1824,12 @@ object SettingsBackup {
         val ignored = idList(root.optJSONArray("ignoredUpdates"), validIds)
         val subscriptions =
             idList(root.optJSONArray("updateSubscriptions"), validIds)
+        val favoriteGroups = FavoriteGroups.parseJsonArray(
+            root.optJSONArray("favoriteGroups"),
+        )
+        val savedSearches = SavedSearches.parseJsonArray(
+            root.optJSONArray("savedSearches"),
+        )
         val history = root.optJSONObject("history")
         val search = stringList(history?.optJSONArray("search"))
         val recent = history?.optJSONArray("recentlyViewed")
@@ -1539,7 +1853,8 @@ object SettingsBackup {
             }
         }
         if (settingsObj == null && favorites.isEmpty() && ignored.isEmpty() &&
-            subscriptions.isEmpty() &&
+            subscriptions.isEmpty() && favoriteGroups.isEmpty() &&
+            savedSearches.isEmpty() &&
             search == null && recent == null && downloads == null
         ) {
             throw IllegalArgumentException("备份里没有可导入的内容。")
@@ -1600,6 +1915,35 @@ object SettingsBackup {
                             cur.downloadSpeedLimitKbps
                         },
                     offlineMode = bool("offlineMode", cur.offlineMode),
+                    // Unknown/future source ids keep the current
+                    // pick instead of failing the whole import.
+                    catalogSource = if (settingsObj.has("catalogSource")) {
+                        val wanted = settingsObj
+                            .optString("catalogSource")
+                        if (CatalogSource.entries.any {
+                                it.id == wanted.trim().lowercase()
+                            }
+                        ) {
+                            CatalogSource.fromId(wanted).id
+                        } else {
+                            cur.catalogSource
+                        }
+                    } else {
+                        cur.catalogSource
+                    },
+                    autoCleanAfterDownload = bool(
+                        "autoCleanAfterDownload",
+                        cur.autoCleanAfterDownload,
+                    ),
+                    offlineRetentionDays =
+                        if (settingsObj.has("offlineRetentionDays")) {
+                            settingsObj.optInt(
+                                "offlineRetentionDays",
+                                cur.offlineRetentionDays,
+                            ).coerceAtLeast(0)
+                        } else {
+                            cur.offlineRetentionDays
+                        },
                 ),
             )
             settingsApplied = true
@@ -1612,9 +1956,18 @@ object SettingsBackup {
         if (ignored.isNotEmpty()) {
             IgnoredUpdatesStore.save(context, curIgnored + ignored)
         }
+        // Groups merge after plain favorites; their members are
+        // favorited by the merge, so count favorites at the end.
+        val groupResult = FavoriteGroups.mergeImported(
+            context, favoriteGroups, validIds,
+        )
+        val savedAdded = SavedSearches.mergeImported(
+            context, savedSearches,
+        )
         return BackupImportResult(
             settingsApplied = settingsApplied,
-            favoritesAdded = (curFavorites + favorites).size - curFavorites.size,
+            favoritesAdded =
+                FavoritesStore.load(context).size - curFavorites.size,
             ignoredAdded = (curIgnored + ignored).size - curIgnored.size,
             searchHistoryCount = search
                 ?.let { SearchHistoryStore.replace(context, it).size } ?: 0,
@@ -1624,6 +1977,9 @@ object SettingsBackup {
                 ?.let { DownloadRecords.replaceAll(context, it).size } ?: 0,
             subscriptionsAdded =
                 UpdateSubscriptionStore.merge(context, subscriptions),
+            favoriteGroupsAdded = groupResult.groupsAdded,
+            favoriteGroupsMerged = groupResult.groupsMerged,
+            savedSearchesAdded = savedAdded,
         )
     }
 }

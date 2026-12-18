@@ -59,6 +59,8 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SearchOff
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -73,7 +75,10 @@ import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -92,6 +97,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.CatalogSearchFilter
+import com.tuxunopen.android.data.SavedSearch
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.formatDate
 import com.tuxunopen.android.data.formatDateTime
@@ -206,6 +213,12 @@ fun CatalogFreshness(state: StoreState) {
                             "，本机更新于 ${formatDateTime(cs.fetchedAtMillis)}"
                         } else {
                             "（包内自带，联网后自动更新）"
+                        } +
+                        " · 目录来自${cs.sourceLabel}" +
+                        if (cs.sourceFellBack) {
+                            "（镜像没拉到，已自动切回官方源）"
+                        } else {
+                            ""
                         },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1515,6 +1528,19 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         SortRow(sort) { sort = it }
         var favoritesOnly by remember { mutableStateOf(false) }
         var onlyInStore by remember { mutableStateOf(false) }
+        // Exact license / custom size bounds from an applied saved
+        // search that the family/bucket chips cannot express.
+        var exactLicenses by remember {
+            mutableStateOf<Set<String>>(emptySet())
+        }
+        var customSizeMin by remember { mutableStateOf<Long?>(null) }
+        var customSizeMax by remember { mutableStateOf<Long?>(null) }
+        var showSaveSearch by remember { mutableStateOf(false) }
+        var saveSearchName by remember { mutableStateOf("") }
+        var saveSearchPinned by remember { mutableStateOf(false) }
+        var saveSearchError by remember { mutableStateOf<String?>(null) }
+        var showSavedManager by remember { mutableStateOf(false) }
+        var savedFeedback by remember { mutableStateOf<String?>(null) }
         // Combo filters (v1.1.0): source + license family + size
         // bucket combine with category/author/favorites (AND).
         var sizeFilter by remember { mutableStateOf<String?>(null) }
@@ -1525,7 +1551,338 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         val anyFilter = favoritesOnly || onlyInStore ||
             sizeFilter != null || licenseFilter != null ||
             sourceFilter != null || categoryFilter != null ||
-            authorFilter != null
+            authorFilter != null || exactLicenses.isNotEmpty() ||
+            customSizeMin != null || customSizeMax != null
+        // Saved search conditions (v1.3.0): pinned first, tap to
+        // apply the whole condition, manage pin/delete in dialog.
+        fun applySavedSearch(saved: SavedSearch) {
+            query = saved.query
+            favoritesOnly = saved.favoritesOnly
+            categoryFilter = saved.category
+            sort = SortMode.entries
+                .firstOrNull { it.name == saved.sort }
+                ?: SortMode.DEFAULT
+            sourceFilter = saved.filter.sources.firstOrNull()
+                ?.let { raw ->
+                    when (
+                        CatalogSearchFilter.normalizeSource(raw)
+                    ) {
+                        "github" -> "GitHub"
+                        "fdroid" -> "F-Droid"
+                        "tor" -> "Tor 官方"
+                        else -> null
+                    }
+                }
+            val families = listOf("宽松", "弱传染性", "传染性", "其他")
+            if (saved.filter.licenses.size == 1 &&
+                saved.filter.licenses.first() in families
+            ) {
+                licenseFilter = saved.filter.licenses.first()
+                exactLicenses = emptySet()
+            } else {
+                licenseFilter = null
+                exactLicenses = saved.filter.licenses
+            }
+            val lo = saved.filter.minSizeBytes
+            val hi = saved.filter.maxSizeBytes
+            sizeFilter = when {
+                lo == null && hi == 10_485_759L -> "<10MB"
+                lo == 10_485_760L && hi == 52_428_800L -> "10–50MB"
+                lo == 52_428_801L && hi == null -> ">50MB"
+                else -> null
+            }
+            if (sizeFilter == null) {
+                customSizeMin = lo
+                customSizeMax = hi
+            } else {
+                customSizeMin = null
+                customSizeMax = null
+            }
+            onlyInStore = false
+            authorFilter = null
+            state.markSavedSearchUsed(saved.id)
+            savedFeedback = "已套用保存的搜索「${saved.name}」：" +
+                saved.summary() + "。"
+            Haptics.tick()
+        }
+        val conditionMeaningful = query.isNotBlank() || anyFilter
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("保存的搜索", style = MaterialTheme.typography.labelLarge)
+            for (saved in state.savedSearches) {
+                FilterChip(
+                    selected = false,
+                    onClick = { applySavedSearch(saved) },
+                    label = { Text(saved.name) },
+                    leadingIcon = if (saved.pinned) {
+                        {
+                            Icon(
+                                Icons.Filled.PushPin,
+                                contentDescription = "已置顶",
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    } else {
+                        null
+                    },
+                )
+            }
+            FilterChip(
+                selected = false,
+                onClick = {
+                    saveSearchName = ""
+                    saveSearchPinned = false
+                    saveSearchError = null
+                    showSaveSearch = true
+                },
+                enabled = conditionMeaningful,
+                label = { Text("保存当前条件") },
+                leadingIcon = {
+                    Icon(
+                        Icons.Filled.Bookmark,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                },
+            )
+            if (state.savedSearches.isNotEmpty()) {
+                FilterChip(
+                    selected = false,
+                    onClick = { showSavedManager = true },
+                    label = { Text("管理") },
+                )
+            }
+        }
+        AnimatedVisibility(visible = savedFeedback != null) {
+            Text(
+                savedFeedback ?: "",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(
+                    horizontal = 16.dp, vertical = 2.dp,
+                ),
+            )
+        }
+        if (showSaveSearch) {
+            AlertDialog(
+                onDismissRequest = { showSaveSearch = false },
+                title = { Text("保存当前搜索条件") },
+                text = {
+                    Column(
+                        modifier = Modifier.verticalScroll(
+                            rememberScrollState(),
+                        ),
+                    ) {
+                        Text(
+                            "会保存关键词、分类、来源、许可证、" +
+                                "体积、仅收藏和排序，下次点一下就套用。" +
+                                if (onlyInStore ||
+                                    authorFilter != null
+                                ) {
+                                    "注意：「仅店内下载」和作者筛选" +
+                                        "不在保存范围内，这次不会存。"
+                                } else {
+                                    ""
+                                },
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        OutlinedTextField(
+                            value = saveSearchName,
+                            onValueChange = {
+                                saveSearchName = it
+                                saveSearchError = null
+                            },
+                            placeholder = {
+                                Text("起个名字，留空自动按条件生成")
+                            },
+                            singleLine = true,
+                            shape = MaterialTheme.shapes.large,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(top = 8.dp),
+                        ) {
+                            Checkbox(
+                                checked = saveSearchPinned,
+                                onCheckedChange = {
+                                    saveSearchPinned = it
+                                },
+                            )
+                            Text(
+                                "置顶（常用筛选排在最前面）",
+                                style = MaterialTheme.typography
+                                    .bodyMedium,
+                            )
+                        }
+                        AnimatedVisibility(
+                            visible = saveSearchError != null,
+                        ) {
+                            Text(
+                                saveSearchError ?: "",
+                                style = MaterialTheme.typography
+                                    .bodyMedium,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                    }
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            try {
+                                val bounds = when (sizeFilter) {
+                                    "<10MB" -> null to 10_485_759L
+                                    "10–50MB" ->
+                                        10_485_760L to 52_428_800L
+                                    ">50MB" -> 52_428_801L to null
+                                    else -> customSizeMin to customSizeMax
+                                }
+                                val saved = state.saveSearchCondition(
+                                    name = saveSearchName,
+                                    query = query,
+                                    filter = CatalogSearchFilter(
+                                        sources = sourceFilter
+                                            ?.let { setOf(it) }
+                                            ?: emptySet(),
+                                        licenses = licenseFilter
+                                            ?.let { setOf(it) }
+                                            ?: exactLicenses,
+                                        minSizeBytes = bounds.first,
+                                        maxSizeBytes = bounds.second,
+                                    ),
+                                    favoritesOnly = favoritesOnly,
+                                    category = categoryFilter,
+                                    sort = sort.name,
+                                    pinned = saveSearchPinned,
+                                )
+                                savedFeedback =
+                                    "已保存搜索「${saved.name}」" +
+                                    if (saved.pinned) {
+                                        "，并置顶了。"
+                                    } else {
+                                        "。"
+                                    }
+                                showSaveSearch = false
+                            } catch (e: IllegalArgumentException) {
+                                saveSearchError = e.message
+                            }
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) { Text("保存") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showSaveSearch = false }) {
+                        Text("取消")
+                    }
+                },
+            )
+        }
+        if (showSavedManager) {
+            AlertDialog(
+                onDismissRequest = { showSavedManager = false },
+                title = { Text("管理保存的搜索") },
+                text = {
+                    Column(
+                        modifier = Modifier.verticalScroll(
+                            rememberScrollState(),
+                        ),
+                        verticalArrangement =
+                            Arrangement.spacedBy(10.dp),
+                    ) {
+                        if (state.savedSearches.isEmpty()) {
+                            Text(
+                                "还没有保存的搜索。选好筛选后点" +
+                                    "「保存当前条件」就能存下来。",
+                                style = MaterialTheme.typography
+                                    .bodyMedium,
+                            )
+                        }
+                        for (saved in state.savedSearches) {
+                            Column {
+                                Row(
+                                    verticalAlignment =
+                                        Alignment.CenterVertically,
+                                ) {
+                                    if (saved.pinned) {
+                                        Icon(
+                                            Icons.Filled.PushPin,
+                                            contentDescription = "已置顶",
+                                            tint = MaterialTheme
+                                                .colorScheme.primary,
+                                            modifier = Modifier
+                                                .size(16.dp),
+                                        )
+                                        Spacer(Modifier.width(6.dp))
+                                    }
+                                    Text(
+                                        saved.name,
+                                        style = MaterialTheme
+                                            .typography.titleSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
+                                Text(
+                                    saved.summary() +
+                                        if (saved.useCount > 0) {
+                                            " · 用过 ${saved.useCount} 次"
+                                        } else {
+                                            ""
+                                        },
+                                    style = MaterialTheme.typography
+                                        .bodySmall,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                )
+                                Row(
+                                    horizontalArrangement =
+                                        Arrangement.spacedBy(8.dp),
+                                ) {
+                                    TextButton(onClick = {
+                                        applySavedSearch(saved)
+                                        showSavedManager = false
+                                    }) { Text("套用") }
+                                    TextButton(onClick = {
+                                        state.toggleSavedSearchPin(
+                                            saved.id,
+                                        )
+                                    }) {
+                                        Text(
+                                            if (saved.pinned) {
+                                                "取消置顶"
+                                            } else {
+                                                "置顶"
+                                            },
+                                        )
+                                    }
+                                    TextButton(onClick = {
+                                        state.deleteSavedSearch(
+                                            saved.id,
+                                        )
+                                        savedFeedback =
+                                            "已删除保存的搜索" +
+                                                "「${saved.name}」。"
+                                    }) { Text("删除") }
+                                }
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { showSavedManager = false }) {
+                        Text("完成")
+                    }
+                },
+            )
+        }
         Row(
             modifier = Modifier.fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
@@ -1555,6 +1912,8 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     onClick = {
                         sizeFilter =
                             if (sizeFilter == bucket) null else bucket
+                        customSizeMin = null
+                        customSizeMax = null
                         Haptics.tick()
                     },
                     label = { Text("体积 $bucket") },
@@ -1593,6 +1952,9 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         sourceFilter = null
                         categoryFilter = null
                         authorFilter = null
+                        exactLicenses = emptySet()
+                        customSizeMin = null
+                        customSizeMax = null
                         Haptics.tick()
                     },
                     label = { Text("清除筛选") },
@@ -1634,6 +1996,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                 } else {
                                     family
                                 }
+                            exactLicenses = emptySet()
                             Haptics.tick()
                         },
                         label = { Text("$family $count") },
@@ -1664,6 +2027,14 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 }) &&
                 (licenseFilter == null ||
                     licenseFamily(app.license) == licenseFilter) &&
+                (exactLicenses.isEmpty() ||
+                    CatalogSearchFilter(licenses = exactLicenses)
+                        .matches(app)) &&
+                (customSizeMin == null && customSizeMax == null ||
+                    CatalogSearchFilter(
+                        minSizeBytes = customSizeMin,
+                        maxSizeBytes = customSizeMax,
+                    ).matches(app)) &&
                 (sourceFilter == null || app.sourceLabel == sourceFilter) &&
                 (categoryFilter == null || app.category == categoryFilter)
         }
@@ -1719,6 +2090,15 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     if (onlyInStore) "仅店内下载" else null,
                     sizeFilter?.let { "体积 $it" },
                     licenseFilter?.let { "许可证 $it" },
+                    exactLicenses.takeIf { it.isNotEmpty() }
+                        ?.joinToString("/")?.let { "许可证 $it" },
+                    if (customSizeMin != null ||
+                        customSizeMax != null
+                    ) {
+                        "体积范围"
+                    } else {
+                        null
+                    },
                     sourceFilter,
                     categoryFilter,
                     authorFilter,
@@ -1979,7 +2359,11 @@ fun sortUpdates(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun UpdatesScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
+fun UpdatesScreen(
+    state: StoreState,
+    onApp: (CatalogApp) -> Unit,
+    onOpenChangelog: () -> Unit = {},
+) {
     Column(modifier = Modifier.fillMaxSize()) {
         LargeTopAppBar(
             title = { Text("更新", fontWeight = FontWeight.Bold) },
@@ -2015,6 +2399,23 @@ fun UpdatesScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         val sortedIgnored = sortUpdates(ignored, updateSort)
         val sortedUpToDate = sortUpdates(upToDate, updateSort)
         BatchProgressCard(state)
+        if (updates.isNotEmpty() || ignored.isNotEmpty()) {
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "想一次看完所有更新说明？",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                OutlinedButton(
+                    onClick = onOpenChangelog,
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text("更新日志聚合") }
+            }
+        }
         if (installedApps.isNotEmpty()) {
             Row(
                 modifier = Modifier.fillMaxWidth()

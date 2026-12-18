@@ -52,6 +52,23 @@ design and are never flagged), plus digest coverage overall and by
 source type. Health flags report, never remove: a flagged app stays
 listed until a human decides otherwise.
 
+After the per-app crawl, a gap-targeted second pass
+(backfill_image_gaps) spends its probe budget only on entries whose
+completeness_gaps still name icon/screenshots — persistent gaps from
+the previous catalog first, capped per run — trying expanded official
+paths the first pass does not (extra locales, docs/screenshots-style
+repo folders, tablet screenshot trees). An icon/screenshot URL kept
+from the previous catalog is re-verified when the app's version
+moved; a definitively dead URL (404/gone/non-image) is dropped and
+re-probed instead of being carried forever, while an unknown answer
+keeps it. The pass reports a top-level `gapBackfill` summary.
+External-only listings get `externalFlags` (stale, missing
+source/version/date/history, or license-now-allowed = promotable
+candidate; crawl.py only flags, discover.py does the promotion check
+against the real release/APK) plus a top-level `externalHealth`
+summary, and `changelogSummary` condenses the changelog into counts
+plus one plain-text line for the app's refresh prompt.
+
 Icons and screenshots come only from official sources (the project's own
 fastlane/metadata image trees in en-US/zh-CN/zh-Hans, its .github
 screenshots, or launcher icons in its repo, or the F-Droid repo image
@@ -758,6 +775,98 @@ def catalog_changelog(results, previous, previous_generated_at=None):
     }
 
 
+EXTERNAL_PROBLEM_FLAGS = (
+    "external-stale", "external-missing-source-url",
+    "external-missing-version", "external-missing-published-at",
+    "external-missing-history")
+
+
+def external_flags(entry, now=None):
+    """Health flags for one external-only listing ([] for in-store,
+    and [] for a healthy external entry). license-now-allowed is
+    not a problem: it marks a promotable candidate whose license
+    joined the allowed set — discover.py still has to prove a fresh
+    release with a usable official APK before it can move in-store,
+    so crawl.py never promotes (and never mirrors) on this alone."""
+    if entry.get("downloadPolicy") != "external":
+        return []
+    flags = []
+    if is_stale(entry, now):
+        flags.append("external-stale")
+    url = entry.get("sourceUrl")
+    if not (isinstance(url, str)
+            and url.startswith(("https://", "http://"))):
+        flags.append("external-missing-source-url")
+    if not (isinstance(entry.get("version"), str)
+            and entry["version"].strip()):
+        flags.append("external-missing-version")
+    if entry_published_at(entry) is None:
+        flags.append("external-missing-published-at")
+    if not _history_entries(entry):
+        flags.append("external-missing-history")
+    if entry.get("license") in LICENSE_NAMES:
+        flags.append("external-license-now-allowed")
+    return flags
+
+
+def mark_external_health(results, now=None):
+    """Stamp entry["externalFlags"] on every entry; return the
+    top-level `externalHealth` summary (id lists in catalog order).
+    Report only: a flagged external listing stays listed until
+    discover.py's re-check drops or promotes it."""
+    now = now or datetime.now(timezone.utc)
+    by_flag = {flag: [] for flag in
+               EXTERNAL_PROBLEM_FLAGS
+               + ("external-license-now-allowed",)}
+    external = healthy = 0
+    for entry in results:
+        entry["externalFlags"] = external_flags(entry, now)
+        if entry.get("downloadPolicy") != "external":
+            continue
+        external += 1
+        problems = [f for f in entry["externalFlags"]
+                    if f in EXTERNAL_PROBLEM_FLAGS]
+        healthy += not problems
+        for flag in entry["externalFlags"]:
+            by_flag[flag].append(entry.get("id"))
+    return {
+        "externalCount": external,
+        "healthyCount": healthy,
+        "flaggedCount": external - healthy,
+        "stale": by_flag["external-stale"],
+        "missingSourceUrl": by_flag["external-missing-source-url"],
+        "missingVersion": by_flag["external-missing-version"],
+        "missingPublishedAt": by_flag["external-missing-published-at"],
+        "missingHistory": by_flag["external-missing-history"],
+        "promotable": by_flag["external-license-now-allowed"],
+        "promotableCount": len(by_flag["external-license-now-allowed"]),
+    }
+
+
+def changelog_summary(changelog, results, previous):
+    """Top-level `changelogSummary`: the changelog condensed to
+    counts plus one plain-text line the app can show verbatim after
+    a refresh (新增/更新/移除), so it need not re-derive anything.
+    unchangedCount is derived from the shipped list, never negative."""
+    added = changelog.get("addedCount", 0)
+    removed = changelog.get("removedCount", 0)
+    updated = changelog.get("updatedCount", 0)
+    app_count = len(results)
+    text = (f"新增 {added} 个，更新 {updated} 个，移除 {removed} 个"
+            if added or removed or updated else "目录无变化")
+    return {
+        "previousGeneratedAt": changelog.get("previousGeneratedAt"),
+        "previousAppCount": len(previous or {}),
+        "appCount": app_count,
+        "netChange": app_count - len(previous or {}),
+        "addedCount": added,
+        "removedCount": removed,
+        "updatedCount": updated,
+        "unchangedCount": max(0, app_count - added - updated),
+        "text": text,
+    }
+
+
 INTRO_LIMIT = 80
 DESCRIPTION_LIMIT = 200
 # Pictographs, dingbats, variation selectors, ZWJ and keycap marks.
@@ -835,27 +944,31 @@ def clean_intro(intro, description=None, limit=INTRO_LIMIT):
 IMAGE_MAGIC = (b"\x89PNG", b"\xff\xd8\xff", b"GIF8")
 
 
-def verify_image(url):
-    """True only when the URL really serves an image.
+def image_url_status(url):
+    """"ok" / "dead" / "unknown" for an image URL.
 
-    HEAD first; when a server refuses HEAD or will not name a content
-    type, fall back to a tiny ranged GET and check the magic bytes, so a
-    200 HTML error page is never recorded as an icon/screenshot.
-    """
+    "dead" only on proof: HTTP 404/410, or a 200 whose content type
+    (or magic bytes) is definitively not an image. Network errors,
+    403/5xx and other inconclusive answers are "unknown" — callers
+    must not drop a previously verified URL on an unknown."""
+    if not isinstance(url, str) or not url.strip():
+        return "dead"
     try:
         req = urllib.request.Request(url, method="HEAD")
         req.add_header("User-Agent", USER_AGENT)
         with urllib.request.urlopen(req, timeout=10) as resp:
             if resp.status != 200:
-                return False
+                return "unknown"
             ctype = (resp.headers.get("Content-Type") or "").lower()
             if ctype.startswith("image/"):
-                return True
+                return "ok"
             if ctype and "octet-stream" not in ctype:
-                return False
+                return "dead"  # e.g. a 200 HTML error page
     except urllib.error.HTTPError as e:
+        if e.code in (404, 410):
+            return "dead"
         if e.code not in (403, 405, 501):
-            return False  # 404 etc.: definitively not there, no GET retry
+            return "unknown"
     except Exception:
         pass
     try:
@@ -864,12 +977,22 @@ def verify_image(url):
         req.add_header("Range", "bytes=0-15")
         with urllib.request.urlopen(req, timeout=15) as resp:
             if resp.status not in (200, 206):
-                return False
+                return "unknown"
             head = resp.read(16)
-            return head.startswith(IMAGE_MAGIC) or (
-                head[:4] == b"RIFF" and head[8:12] == b"WEBP")
+            if head.startswith(IMAGE_MAGIC) or (
+                    head[:4] == b"RIFF" and head[8:12] == b"WEBP"):
+                return "ok"
+            return "dead"
+    except urllib.error.HTTPError as e:
+        return "dead" if e.code in (404, 410) else "unknown"
     except Exception:
-        return False
+        return "unknown"
+
+
+def verify_image(url):
+    """True only when the URL really serves an image (see
+    image_url_status; unknown is not verified)."""
+    return image_url_status(url) == "ok"
 
 
 # Official image trees, most-likely first. Locales: en-US is the
@@ -1080,6 +1203,235 @@ def probe_screenshots(app, previous_entry, token=None):
         include_repo = urls is None
     return probe_numeric_screenshots(
         screenshot_numeric_bases(repo, pkg, include_repo))
+
+
+# Expanded official image paths for the gap-targeted second pass:
+# locales and repo folders the first pass deliberately does not spend
+# requests on for every app, tried only for entries still missing an
+# icon/screenshots after it. Still official sources only (the
+# project's own repo trees / F-Droid repo tree), still verified.
+EXTRA_IMAGE_LOCALES = ("en", "zh-TW")
+EXPANDED_SCREENSHOT_DIRS = (
+    "screenshots", "docs/screenshots", "images/screenshots",
+    "assets/screenshots", "fastlane/screenshots", "docs/images")
+GAP_BACKFILL_CAP = 12
+
+
+def expanded_icon_candidates(repo, pkg):
+    """Official icon URLs beyond icon_candidates: extra-locale store
+    metadata, .jpg/.webp store icons, drawable launcher icons."""
+    candidates = []
+    if repo:
+        for root in METADATA_IMAGE_ROOTS:
+            for locale in EXTRA_IMAGE_LOCALES:
+                candidates.append(
+                    f"https://raw.githubusercontent.com/{repo}/HEAD/"
+                    f"{root}/{locale}/images/icon.png")
+        for ext in ("jpg", "webp"):
+            candidates.append(
+                f"https://raw.githubusercontent.com/{repo}/HEAD/"
+                f"fastlane/metadata/android/en-US/images/icon.{ext}")
+        for path in ("app/src/main/res/drawable-xxxhdpi/ic_launcher.png",
+                     "app/src/main/res/drawable/ic_launcher.png",
+                     "app/src/main/res/drawable/ic_launcher.webp",
+                     "android/app/src/main/res/drawable-xxxhdpi/"
+                     "ic_launcher.png"):
+            candidates.append(
+                f"https://raw.githubusercontent.com/{repo}/HEAD/{path}")
+    if pkg:
+        for locale in EXTRA_IMAGE_LOCALES:
+            candidates.append(
+                f"https://f-droid.org/repo/{pkg}/{locale}/icon.png")
+    standard = set(icon_candidates(repo, pkg))
+    return [u for u in _dedupe(candidates) if u not in standard]
+
+
+def probe_expanded_icon(app):
+    repo = app["source"].get("repo") \
+        if app["source"]["type"] == "github" else None
+    pkg = app["source"].get("package") or app.get("packageName")
+    for url in expanded_icon_candidates(repo, pkg):
+        if verify_image(url):
+            return url
+    return None
+
+
+def _expanded_screenshot_files(path, listing):
+    """Screenshot-plausible files in an expanded folder listing.
+    Folders named screenshots are taken as-is (minus icon/logo/
+    banner files); docs/images is a mixed bag, so only files named
+    like screenshots count there."""
+    files = [f for f in listing
+             if isinstance(f, dict) and f.get("type") == "file"
+             and f.get("name", "").lower().endswith(IMAGE_EXTS)
+             and not _NON_SCREENSHOT_RE.search(f["name"])]
+    if path == "docs/images":
+        files = [f for f in files
+                 if _SCREENSHOT_NAME_RE.search(f["name"])]
+    files.sort(key=lambda f: natural_key(f["name"]))
+    return files
+
+
+def expanded_screenshot_listing_paths():
+    paths = [f"{root}/{locale}/images/phoneScreenshots"
+             for locale in EXTRA_IMAGE_LOCALES
+             for root in METADATA_IMAGE_ROOTS]
+    paths += [f"fastlane/metadata/android/en-US/images/{kind}"
+              for kind in ("sevenInchScreenshots",
+                           "tenInchScreenshots")]
+    return paths + list(EXPANDED_SCREENSHOT_DIRS)
+
+
+def probe_expanded_screenshots(app, token=None):
+    """Verified screenshots from expanded official folders only:
+    contents-API listing of extra-locale/tablet/docs screenshot
+    trees, else numeric probing of the extra-locale phone trees and
+    the F-Droid extra-locale tree. At most 6, one folder only."""
+    repo = app["source"].get("repo") \
+        if app["source"]["type"] == "github" else None
+    pkg = app["source"].get("package") or app.get("packageName")
+    if repo and token:
+        for path in expanded_screenshot_listing_paths():
+            url = f"https://api.github.com/repos/{repo}/contents/{path}"
+            try:
+                _, listing, _ = http_get_json(url, None, token)
+            except Exception:
+                continue
+            if not isinstance(listing, list):
+                continue
+            urls = []
+            for f in _expanded_screenshot_files(path, listing)[:12]:
+                furl = f.get("download_url") or (
+                    f"https://raw.githubusercontent.com/{repo}/HEAD/"
+                    f"{path}/{f['name']}")
+                if verify_image(furl):
+                    urls.append(furl)
+                if len(urls) >= 6:
+                    break
+            if urls:
+                return urls
+    bases = []
+    if repo:
+        for root in METADATA_IMAGE_ROOTS:
+            for locale in EXTRA_IMAGE_LOCALES:
+                bases.append(
+                    f"https://raw.githubusercontent.com/{repo}/HEAD/"
+                    f"{root}/{locale}/images/phoneScreenshots")
+    if pkg:
+        for locale in EXTRA_IMAGE_LOCALES:
+            bases.append(
+                f"https://f-droid.org/repo/{pkg}/{locale}"
+                "/phoneScreenshots")
+    return probe_numeric_screenshots(_dedupe(bases))
+
+
+def backfill_image_gaps(results, apps_by_id, previous, token=None,
+                        cap=GAP_BACKFILL_CAP, icon_prober=None,
+                        screenshot_prober=None, image_status=None):
+    """Gap-targeted icon/screenshot backfill over final entries.
+
+    Only entries whose completeness_gaps name icon/screenshots are
+    probed (persistent gaps — already missing in the previous
+    catalog — first, then both-missing, then stars), at most `cap`
+    entries per run so the expanded probe cannot blow the request
+    budget. Before that, icon/screenshot URLs carried over from the
+    previous catalog are re-verified when the version moved: dead
+    URLs are dropped and the entry joins the gap queue (with the
+    standard candidates retried too, since the first pass kept the
+    old URL without probing); unknown answers keep the URL.
+    Probers/status are injectable for tests. Returns the top-level
+    `gapBackfill` summary; still-missing lists cover every gap
+    entry, attempted or capped out, so nothing is hidden."""
+    image_status = image_status or image_url_status
+
+    def default_icon(app, include_standard):
+        if include_standard:
+            found = probe_icon(app, None)
+            if found:
+                return found
+        return probe_expanded_icon(app)
+
+    def default_shots(app, include_standard):
+        if include_standard:
+            found = probe_screenshots(app, None, token)
+            if found:
+                return found
+        return probe_expanded_screenshots(app, token)
+
+    icon_prober = icon_prober or default_icon
+    screenshot_prober = screenshot_prober or default_shots
+    dead_icon, dead_shots, retry_standard = [], [], {}
+    for entry in results:
+        prev = previous.get(entry.get("id")) or {}
+        if not prev or (entry.get("version") or "") == \
+                (prev.get("version") or ""):
+            continue  # just probed this run, or nothing carried over
+        if _has_icon(entry) and entry["iconUrl"] == prev.get("iconUrl") \
+                and image_status(entry["iconUrl"]) == "dead":
+            entry["iconUrl"] = None
+            dead_icon.append(entry.get("id"))
+            retry_standard.setdefault(id(entry), set()).add("icon")
+        shots = _valid_screenshots(entry)
+        if shots and shots == _valid_screenshots(prev):
+            alive = [u for u in shots if image_status(u) != "dead"]
+            if len(alive) < len(shots):
+                entry["screenshots"] = alive
+                dead_shots.append(entry.get("id"))
+                if not alive:
+                    retry_standard.setdefault(
+                        id(entry), set()).add("screenshots")
+    queue = []
+    for entry in results:
+        gaps = completeness_gaps(entry)
+        need = [g for g in ("icon", "screenshots") if g in gaps]
+        if need:
+            queue.append((entry, need))
+    def queue_key(item):
+        entry, need = item
+        prev_gaps = (previous.get(entry.get("id")) or {}).get("gaps")
+        persistent = sum(1 for g in need
+                         if isinstance(prev_gaps, list)
+                         and g in prev_gaps)
+        return (-persistent, -len(need), -_entry_stars(entry),
+                str(entry.get("id") or ""))
+    queue.sort(key=queue_key)
+    filled_icon, filled_shots, attempted = [], [], 0
+    for entry, need in queue[:max(0, cap)]:
+        app = apps_by_id.get(entry.get("id"))
+        if not app or not app.get("source"):
+            continue
+        attempted += 1
+        retry = retry_standard.get(id(entry), set())
+        if "icon" in need:
+            found = icon_prober(app, "icon" in retry)
+            if found:
+                entry["iconUrl"] = found
+                filled_icon.append(entry.get("id"))
+        if "screenshots" in need:
+            found = screenshot_prober(app, "screenshots" in retry)
+            if found:
+                entry["screenshots"] = list(found)[:6]
+                filled_shots.append(entry.get("id"))
+    still_icon = [e.get("id") for e, need in queue
+                  if "icon" in need and not _has_icon(e)]
+    still_shots = [e.get("id") for e, need in queue
+                   if "screenshots" in need
+                   and not _valid_screenshots(e)]
+    return {
+        "cap": cap,
+        "attemptedCount": attempted,
+        "gapEntryCount": len(queue),
+        "filledIcon": filled_icon,
+        "filledIconCount": len(filled_icon),
+        "filledScreenshots": filled_shots,
+        "filledScreenshotsCount": len(filled_shots),
+        "stillMissingIcon": still_icon,
+        "stillMissingIconCount": len(still_icon),
+        "stillMissingScreenshots": still_shots,
+        "stillMissingScreenshotsCount": len(still_shots),
+        "deadIconRemoved": dead_icon,
+        "deadScreenshotsRemoved": dead_shots,
+    }
 
 
 def head_size(url):
@@ -1588,6 +1940,11 @@ def main():
     # backfill here, once every entry's final version is known.
     backfill_permissions(
         results, {a["id"]: a for a in apps}, previous, etags, token)
+    # Gap-targeted second pass: expanded official image paths only
+    # for entries still missing icon/screenshots (dead carried-over
+    # URLs dropped and re-probed), before quality/gaps are stamped.
+    gap_backfill = backfill_image_gaps(
+        results, {a["id"]: a for a in apps}, previous, token)
     for entry in results:
         entry["quality"] = quality_score(entry)
     gap_counts = mark_gaps(results)
@@ -1600,6 +1957,8 @@ def main():
     changelog = catalog_changelog(
         results, previous, previous_generated_at)
     download_health = mark_download_health(results)
+    external_health = mark_external_health(results)
+    summary = changelog_summary(changelog, results, previous)
     for entry in results:
         for flag in entry["downloadFlags"]:
             # Unknown size is meta-only (a HEAD that would not answer
@@ -1618,6 +1977,9 @@ def main():
         **catalog_counts(results),
         "authors": author_summary(results),
         "changelog": changelog,
+        "changelogSummary": summary,
+        "gapBackfill": gap_backfill,
+        "externalHealth": external_health,
         "downloadHealth": download_health,
         "apps": results,
     }
@@ -1635,8 +1997,18 @@ def main():
     print("gaps: " + ", ".join(
         f"{name}={gap_counts[name]}" for name in GAP_NAMES))
     digest = download_health["digest"]
+    print(f"gap backfill: attempted {gap_backfill['attemptedCount']}/"
+          f"{gap_backfill['gapEntryCount']} gap entries, filled icon "
+          f"{gap_backfill['filledIconCount']}, screenshots "
+          f"{gap_backfill['filledScreenshotsCount']}, still missing "
+          f"icon {gap_backfill['stillMissingIconCount']}/screenshots "
+          f"{gap_backfill['stillMissingScreenshotsCount']}; external "
+          f"{external_health['externalCount']} "
+          f"(healthy {external_health['healthyCount']}, promotable "
+          f"{external_health['promotableCount']})")
     print(f"changelog: +{changelog['addedCount']} "
-          f"-{changelog['removedCount']} ~{changelog['updatedCount']}; "
+          f"-{changelog['removedCount']} ~{changelog['updatedCount']} "
+          f"({summary['text']}); "
           f"digest coverage {digest['coveragePercent']}% "
           f"({digest['withDigest']}/{download_health['inStoreCount']} "
           f"in-store)")

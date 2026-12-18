@@ -284,9 +284,14 @@ private fun StoreRoot() {
                         ) {
                             detailApp = it
                         }
-                        currentTab == Tab.UPDATES -> UpdatesScreen(state) {
-                            detailApp = it
-                        }
+                        currentTab == Tab.UPDATES -> UpdatesScreen(
+                            state,
+                            onApp = { detailApp = it },
+                            onOpenChangelog = {
+                                myPage = MyPage.CHANGELOG
+                                tab = Tab.MY
+                            },
+                        )
                         else -> MyScreen(
                             state = state,
                             page = myPage,

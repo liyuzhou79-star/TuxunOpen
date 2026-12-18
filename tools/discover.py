@@ -21,6 +21,19 @@ Gates (all must pass):
   app whose latest release has gone stale is dropped back to
   candidates (a fresh release refreshes its stored version/date).
 - Package name extractable from the repo's Gradle/Manifest files.
+Already-listed external-only apps are health-rechecked every run
+(recheck_external_entries): a vanished/archived/forked repo, a
+missing/stale latest release, or mod-style wording drops the listing
+back to candidates with the reason named; a renamed repo and fresh
+version/license/star data are refreshed in place; and when the
+license has joined ALLOWED_LICENSES the app is promoted in-store
+only after the same fresh-release + usable-APK (arm64/universal,
+0.5-300 MB) proof a new discovery needs — license alone never
+promotes, and no APK is ever mirrored. Unknown API answers keep the
+listing. Already-discovered entries still missing an icon or
+screenshots get a capped gap-targeted backfill
+(backfill_discovered_image_gaps) from the same official image trees,
+so discovered.json itself heals instead of relying on crawl.py.
 - Name/description free of mod/crack/unlocked-style wording.
 - Not already in the curated list or previously discovered.
 At most MAX_ADD_PER_RUN new apps join per run, best-starred first.
@@ -1362,59 +1375,252 @@ def discover_fdroid(known_packages, now, existing=None, seed=None):
     return out, held
 
 
-def refresh_external_entries(discovered, now, fetch_latest=None):
-    """Re-check already-listed external-only apps against the same
-    365-day freshness gate new discoveries face.
+EXTERNAL_RECHECK_CAP = 20
+IMAGE_GAP_BACKFILL_CAP = 10
 
-    Their stored publishedAt is from discovery day and never moves on
-    its own, so only entries that look stale (or dateless) are
-    re-checked against the repo's latest release: a fresh release
-    refreshes version/publishedAt in place, a stale or missing one
-    drops the entry back to candidates. An API failure keeps the
-    entry — a network blip must not delist a live project.
-    Returns (kept_entries, dropped_candidate_records)."""
+
+def backfill_discovered_image_gaps(discovered, cap=IMAGE_GAP_BACKFILL_CAP,
+                                   icon_prober=None,
+                                   screenshot_prober=None):
+    """Gap-targeted icon/screenshot backfill for already-discovered
+    entries: only entries actually missing a component are probed
+    (both-missing first, then stars), at most `cap` entries per run,
+    from the same verified official trees new discoveries use.
+    Entries added this run were just probed, so callers run this on
+    the pre-existing list. Returns a summary dict for
+    candidates.json; still-missing lists cover capped-out entries
+    too, so the remaining gap is never hidden."""
+    icon_prober = icon_prober or (
+        lambda e: probe_icon((e.get("source") or {}).get("repo"),
+                             e.get("packageName")))
+    screenshot_prober = screenshot_prober or (
+        lambda e: probe_screenshots(
+            (e.get("source") or {}).get("repo"), e.get("packageName")))
+
+    def missing(entry):
+        need = []
+        if not (isinstance(entry.get("iconUrl"), str)
+                and entry["iconUrl"].strip()):
+            need.append("icon")
+        shots = entry.get("screenshots")
+        if not (isinstance(shots, list)
+                and any(isinstance(u, str) and u.strip() for u in shots)):
+            need.append("screenshots")
+        return need
+
+    queue = [(e, missing(e)) for e in discovered]
+    queue = [(e, need) for e, need in queue if need]
+    queue.sort(key=lambda item: (
+        -len(item[1]),
+        -(item[0].get("stars") if isinstance(item[0].get("stars"), int)
+          and not isinstance(item[0].get("stars"), bool) else 0),
+        str(item[0].get("id") or "")))
+    filled_icon, filled_shots, attempted = [], [], 0
+    for entry, need in queue[:max(0, cap)]:
+        attempted += 1
+        if "icon" in need:
+            found = icon_prober(entry)
+            if found:
+                entry["iconUrl"] = found
+                filled_icon.append(entry.get("id"))
+        if "screenshots" in need:
+            found = screenshot_prober(entry)
+            if found:
+                entry["screenshots"] = list(found)[:6]
+                filled_shots.append(entry.get("id"))
+    still_icon = [e.get("id") for e, need in queue
+                  if "icon" in need and "icon" in missing(e)]
+    still_shots = [e.get("id") for e, need in queue
+                   if "screenshots" in need
+                   and "screenshots" in missing(e)]
+    return {
+        "cap": cap,
+        "attemptedCount": attempted,
+        "gapEntryCount": len(queue),
+        "filledIcon": filled_icon,
+        "filledIconCount": len(filled_icon),
+        "filledScreenshots": filled_shots,
+        "filledScreenshotsCount": len(filled_shots),
+        "stillMissingIcon": still_icon,
+        "stillMissingIconCount": len(still_icon),
+        "stillMissingScreenshots": still_shots,
+        "stillMissingScreenshotsCount": len(still_shots),
+    }
+
+
+def _external_drop_record(entry, repo, now, reason):
+    return {
+        "repo": repo, "name": entry.get("name"),
+        "author": entry.get("author"),
+        "description": entry.get("description", ""),
+        "license": entry.get("license"),
+        "stars": entry.get("stars") or 0,
+        "packageName": entry.get("packageName"),
+        "checkedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "reasons": [f"external listing dropped: {reason}"],
+    }
+
+
+def recheck_external_entries(discovered, now, fetch_repo=None,
+                             fetch_latest=None,
+                             cap=EXTERNAL_RECHECK_CAP):
+    """Health-recheck already-listed external-only apps.
+
+    Every external entry is rechecked (stale/dateless first, capped
+    per run), not just ones that already look stale:
+    - repo gone (404), archived/disabled, turned fork, transferred
+      to the store owner, mod-style wording, or no fresh stable
+      release => dropped back to candidates, reason named;
+    - renamed repo, fresh version/date, license and star/fork data
+      are refreshed in place;
+    - license now in ALLOWED_LICENSES => promoted in-store ONLY
+      with a fresh stable release carrying a usable APK (same
+      pick_apk + 0.5-300 MB gate as new discoveries) and a known
+      package name; otherwise it stays external and is reported as
+      promotable-blocked. Nothing is mirrored either way.
+    Non-404 API failures are unknown: the listing is kept as-is.
+    Returns (kept, dropped_records, promoted_records, summary);
+    kept preserves the original list order. fetch_repo/fetch_latest
+    are injectable; injecting only fetch_latest (the old
+    refresh_external_entries shape) skips repo-metadata checks."""
+    injected_latest_only = fetch_latest is not None \
+        and fetch_repo is None
+    if fetch_repo is None:
+        def fetch_repo(repo):
+            return api(f"https://api.github.com/repos/{repo}")
     if fetch_latest is None:
         def fetch_latest(repo):
             return api(
                 f"https://api.github.com/repos/{repo}/releases/latest")
-    kept, dropped = [], []
-    for entry in discovered:
-        repo = (entry.get("source") or {}).get("repo")
-        if entry.get("downloadPolicy") != "external" or not repo \
-                or not is_stale_release(entry.get("publishedAt"), now):
-            kept.append(entry)
+    external = [e for e in discovered
+                if e.get("downloadPolicy") == "external"
+                and (e.get("source") or {}).get("repo")]
+    order = sorted(
+        external,
+        key=lambda e: (
+            0 if is_stale_release(e.get("publishedAt"), now) else 1,
+            e.get("publishedAt") or "",
+            str(e.get("id") or "")))
+    checked_ids = {id(e) for e in order[:max(0, cap)]}
+    dropped, promoted, blocked = [], [], []
+    dropped_ids, unknown = set(), 0
+    for entry in order:
+        if id(entry) not in checked_ids:
             continue
+        repo = entry["source"]["repo"]
+        repo_info = {}
+        if not injected_latest_only:
+            try:
+                repo_info = fetch_repo(repo) or {}
+            except urllib.error.HTTPError as e:
+                if e.code == 404:
+                    dropped.append(_external_drop_record(
+                        entry, repo, now, "repository no longer exists"))
+                    dropped_ids.add(id(entry))
+                else:
+                    unknown += 1
+                continue
+            except Exception:
+                unknown += 1
+                continue
+            reason = None
+            if repo_info.get("archived") or repo_info.get("disabled"):
+                reason = "repository archived/disabled"
+            elif repo_info.get("fork"):
+                reason = "repository is a fork"
+            elif ((repo_info.get("owner") or {}).get("login", "")
+                    .lower() in OWNER_EXCLUDE):
+                reason = "store owner's own app (added by hand only)"
+            elif BAD_WORDS.search(
+                    f"{repo_info.get('name') or entry.get('name') or ''} "
+                    f"{repo_info.get('description') or ''}"):
+                reason = "mod/crack-style wording"
+            if reason:
+                dropped.append(_external_drop_record(
+                    entry, repo, now, reason))
+                dropped_ids.add(id(entry))
+                continue
+            full_name = repo_info.get("full_name")
+            if full_name and full_name.lower() != repo.lower():
+                # Renamed/transferred: follow the official repo so
+                # the listing does not rot into a dead link.
+                if (entry.get("sourceUrl") or "").rstrip("/").lower() \
+                        == f"https://github.com/{repo}".lower():
+                    entry["sourceUrl"] = \
+                        f"https://github.com/{full_name}"
+                entry["source"]["repo"] = repo = full_name
+            license_id = (repo_info.get("license") or {}).get("spdx_id")
+            if license_id:
+                entry["license"] = license_id
+            if isinstance(repo_info.get("stargazers_count"), int):
+                entry["stars"] = repo_info["stargazers_count"]
+            if isinstance(repo_info.get("forks_count"), int):
+                entry["forks"] = repo_info["forks_count"]
         try:
             release = fetch_latest(repo)
         except urllib.error.HTTPError as e:
-            if e.code != 404:
-                kept.append(entry)  # unknown, not proven stale
-                continue
-            release = None
+            if e.code == 404:
+                dropped.append(_external_drop_record(
+                    entry, repo, now, "no GitHub release"))
+                dropped_ids.add(id(entry))
+            else:
+                unknown += 1
+            continue
         except Exception:
-            kept.append(entry)
+            unknown += 1
             continue
-        if release and not release.get("prerelease") \
-                and not release.get("draft") \
-                and not is_stale_release(
-                    release.get("published_at"), now):
-            entry["version"] = release.get(
-                "tag_name", "").lstrip("v") or entry.get("version", "")
-            entry["publishedAt"] = release.get("published_at")
-            kept.append(entry)
+        if not release or release.get("prerelease") \
+                or release.get("draft"):
+            dropped.append(_external_drop_record(
+                entry, repo, now,
+                "latest release is prerelease/draft or missing"))
+            dropped_ids.add(id(entry))
             continue
-        dropped.append({
-            "repo": repo, "name": entry.get("name"),
-            "author": entry.get("author"),
-            "description": entry.get("description", ""),
-            "license": entry.get("license"),
-            "stars": entry.get("stars") or 0,
-            "packageName": entry.get("packageName"),
-            "checkedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "reasons": [
-                f"external listing dropped: latest release older "
-                f"than {MAX_RELEASE_AGE_DAYS} days"],
-        })
+        if is_stale_release(release.get("published_at"), now):
+            dropped.append(_external_drop_record(
+                entry, repo, now,
+                f"latest release older than {MAX_RELEASE_AGE_DAYS} days"))
+            dropped_ids.add(id(entry))
+            continue
+        entry["version"] = release.get(
+            "tag_name", "").lstrip("v") or entry.get("version", "")
+        entry["publishedAt"] = release.get("published_at")
+        if entry.get("license") in ALLOWED_LICENSES:
+            asset = pick_apk(release.get("assets", []))
+            usable = asset is not None and entry.get("packageName") \
+                and 512 * 1024 <= (asset.get("size") or 0) \
+                <= 300 * 1024 * 1024
+            if usable:
+                entry["downloadPolicy"] = "in-store"
+                if entry.get("category") == "官方外链":
+                    entry["category"] = "自动发现"
+                promoted.append({
+                    "repo": repo, "id": entry.get("id"),
+                    "license": entry.get("license"),
+                    "version": entry.get("version"),
+                    "packageName": entry.get("packageName"),
+                })
+            else:
+                blocked.append(entry.get("id"))
+    kept = [e for e in discovered if id(e) not in dropped_ids]
+    summary = {
+        "externalCount": len(external),
+        "checkedCount": len(checked_ids),
+        "uncheckedCount": len(external) - len(checked_ids),
+        "unknownCount": unknown,
+        "keptCount": len(external) - len(dropped),
+        "droppedCount": len(dropped),
+        "promotedCount": len(promoted),
+        "promotableBlocked": blocked,
+    }
+    return kept, dropped, promoted, summary
+
+
+def refresh_external_entries(discovered, now, fetch_latest=None):
+    """Compatibility wrapper: (kept, dropped) from the full external
+    health re-check (see recheck_external_entries)."""
+    kept, dropped, _promoted, _summary = recheck_external_entries(
+        discovered, now, fetch_latest=fetch_latest)
     return kept, dropped
 
 
@@ -1433,11 +1639,15 @@ def main():
     # External-only listings face the same 365-day freshness gate on
     # every run, not just discovery day; stale ones drop to
     # candidates and are excluded from re-adding this run.
-    discovered, dropped_external = refresh_external_entries(
-        discovered, now)
+    (discovered, dropped_external, promoted_external,
+     external_health) = recheck_external_entries(discovered, now)
     for record in dropped_external:
         print(f"DROPPED external {record['repo']}: "
               f"{record['reasons'][0]}")
+    for record in promoted_external:
+        print(f"PROMOTED external {record['repo']}: license "
+              f"{record['license']} now allowed, fresh release with "
+              f"usable APK; in-store from this run")
     # One listing per packageName across sources: duplicates already
     # sitting in discovered.json (vs curated, or GitHub vs F-Droid
     # copies) drop here, keeping curated/developer-signed, and are
@@ -1447,6 +1657,18 @@ def main():
     for record in duplicate_records:
         print(f"DROPPED duplicate {record['repo']}: "
               f"{record['reasons'][0]}")
+    # Gap-targeted image backfill on the pre-existing discovered
+    # list (new additions below are probed at add time).
+    image_gap_backfill = backfill_discovered_image_gaps(discovered)
+    print(f"discovery image gaps: attempted "
+          f"{image_gap_backfill['attemptedCount']}/"
+          f"{image_gap_backfill['gapEntryCount']} gap entries, filled "
+          f"icon {image_gap_backfill['filledIconCount']}, screenshots "
+          f"{image_gap_backfill['filledScreenshotsCount']}, still "
+          f"missing icon "
+          f"{image_gap_backfill['stillMissingIconCount']}/screenshots "
+          f"{image_gap_backfill['stillMissingScreenshotsCount']}; "
+          f"external health {external_health}")
     known_repos = {r["repo"].lower() for r in dropped_external}
     known_packages = set()
     for a in curated + discovered:
@@ -1691,6 +1913,9 @@ def main():
                          for a in added],
         "addedExternalThisRun": [a["source"]["repo"]
                                  for a in added_external],
+        "promotedExternalThisRun": promoted_external,
+        "externalHealth": external_health,
+        "imageGapBackfill": image_gap_backfill,
         "candidates": candidates,
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 

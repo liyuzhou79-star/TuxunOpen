@@ -1,0 +1,873 @@
+@file:OptIn(
+    androidx.compose.material3.ExperimentalMaterial3Api::class,
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+)
+
+package com.tuxunopen.android.ui
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.CloudSync
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Newspaper
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.CatalogRepository
+import com.tuxunopen.android.data.DownloadState
+import com.tuxunopen.android.data.StorageCleanResult
+import com.tuxunopen.android.data.StorageManager
+import com.tuxunopen.android.data.formatDate
+import com.tuxunopen.android.data.formatRetentionDays
+import com.tuxunopen.android.data.formatSize
+import com.tuxunopen.android.data.hasUpdate
+import com.tuxunopen.android.data.offlineRetentionDayPresets
+
+/**
+ * v1.3.0 screens: catalog mirror source picker, storage usage
+ * management, and the aggregated changelog. All numbers and
+ * actions come from the data layer (CatalogRepository /
+ * StorageManager); nothing here is a look-alike switch.
+ */
+
+/**
+ * Mirror source picker for the settings page. Says plainly which
+ * source is selected, which source actually served the catalog on
+ * screen, and that a mirror only mirrors the catalog JSON — APK
+ * downloads always stay on each app's official channel, and a
+ * failed mirror falls back to the official source.
+ */
+@Composable
+fun CatalogSourceCard(state: StoreState) {
+    val selected = state.catalogSource
+    val current = state.catalogState
+    Column(
+        modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                Icons.Filled.CloudSync,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Spacer(Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    "目录镜像源",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    "现在选的是「${selected.label}」。" +
+                        if (current != null) {
+                            "屏幕上这份目录来自「${current.sourceLabel}」" +
+                                if (current.sourceFellBack) {
+                                    "：你选的镜像没拉到，已自动切回官方源。"
+                                } else {
+                                    "。"
+                                }
+                        } else {
+                            "目录还没加载完。"
+                        },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (state.refreshing) {
+                androidx.compose.material3.LoadingIndicator(
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "镜像只镜像目录文件本身，慢或拉不到时自动回退官方源；" +
+                "安装包永远直连每个 App 的官方渠道，不走镜像。" +
+                "选官方源时不会偷偷绕道第三方镜像。",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(8.dp))
+        for (source in CatalogRepository.sourceOptions) {
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .clickable(role = Role.RadioButton) {
+                        state.updateCatalogSource(source)
+                    }
+                    .padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(
+                    selected = source == selected,
+                    onClick = { state.updateCatalogSource(source) },
+                )
+                Spacer(Modifier.width(8.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        source.label +
+                            if (source == selected) "（当前选择）" else "",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = if (source == selected) {
+                            FontWeight.SemiBold
+                        } else {
+                            FontWeight.Normal
+                        },
+                    )
+                    Text(
+                        source.description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                    Text(
+                        source.url,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        if (state.offlineMode) {
+            Text(
+                "离线模式开着：换源会先记下来，关掉离线模式刷新时才生效。",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+    }
+}
+
+/**
+ * Auto-clean + retention rows, shared by Settings and the storage
+ * page. Both are real data settings enforced by StorageManager.
+ */
+@Composable
+fun StoragePolicyRows(state: StoreState) {
+    SwitchRow(
+        Icons.Filled.CleaningServices, "下载完成自动清理",
+        "下完一个 App 后，删掉它旧版本的缓存包和过期的离线包；" +
+            "刚下好的那个保留，等你安装",
+        state.settings.autoCleanAfterDownload,
+    ) { state.updateAutoCleanAfterDownload(it) }
+    Column(
+        modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                Icons.Filled.History,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Spacer(Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    "离线包保留多久",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    "现在选的是「" +
+                        formatRetentionDays(
+                            state.settings.offlineRetentionDays,
+                        ) +
+                        "」。超过这个天数的缓存安装包和没下完的" +
+                        "半成品会被自动清掉；选一直保留就永不自动删。",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            for (days in offlineRetentionDayPresets) {
+                FilterChip(
+                    selected = state.settings.offlineRetentionDays == days,
+                    onClick = { state.updateOfflineRetentionDays(days) },
+                    label = { Text(formatRetentionDays(days)) },
+                )
+            }
+        }
+    }
+}
+
+private data class StorageRowSpec(
+    val key: String,
+    val icon: ImageVector,
+    val title: String,
+    val detail: String,
+    val bytes: Long,
+    val cleanLabel: String?,
+)
+
+/**
+ * Storage usage management: itemized real bytes (cache / offline
+ * packages / partials / catalog cache / log / records), per-item
+ * cleaning, one-tap clean, and the retention policy. Records and
+ * the catalog cache are only cleaned explicitly, with the
+ * consequence said out loud first.
+ */
+@Composable
+fun StorageScreen(state: StoreState, onBack: () -> Unit) {
+    val context = LocalContext.current
+    var tick by remember { mutableStateOf(0) }
+    var feedback by remember { mutableStateOf("") }
+    var confirm by remember { mutableStateOf<String?>(null) }
+    @Suppress("UNUSED_EXPRESSION")
+    tick
+    val usage = remember(tick) { StorageManager.usage(context) }
+
+    fun report(result: StorageCleanResult, what: String) {
+        feedback = if (result.isEmpty) {
+            "$what 没有可清理的，已经是干净的。"
+        } else {
+            buildString {
+                append(what)
+                append("完成，释放 ")
+                append(formatSize(result.freedBytes))
+                if (result.offlinePackagesDeleted > 0) {
+                    append(
+                        "，删了 ${result.offlinePackagesDeleted} 个离线包",
+                    )
+                }
+                if (result.partialsDeleted > 0) {
+                    append("，删了 ${result.partialsDeleted} 个半成品")
+                }
+                if (result.downloadRecordsCleared > 0) {
+                    append(
+                        "，清了 ${result.downloadRecordsCleared} 条下载记录",
+                    )
+                }
+                append("。")
+            }
+        }
+        tick++
+        Haptics.doubleClick()
+    }
+
+    val rows = listOf(
+        StorageRowSpec(
+            "icons", Icons.Filled.Refresh, "图标与截图缓存",
+            "${usage.iconCacheCount} 个文件，删了下次打开重新加载",
+            usage.iconCacheBytes, "清理",
+        ),
+        StorageRowSpec(
+            "offline", Icons.Filled.Download, "离线安装包",
+            "${usage.offlinePackageCount} 个下好的安装包，" +
+                "删了需要时重新下载，已装的 App 不受影响",
+            usage.offlinePackageBytes, "清理",
+        ),
+        StorageRowSpec(
+            "partials", Icons.Filled.Download, "没下完的半成品",
+            "${usage.partialCount} 个，删了就不能断点续传，下次从头下",
+            usage.partialBytes, "清理",
+        ),
+        StorageRowSpec(
+            "other", Icons.Filled.Storage, "其他缓存",
+            "不属于上面几类的缓存文件",
+            usage.otherCacheBytes, "清理",
+        ),
+        StorageRowSpec(
+            "catalog", Icons.Filled.Description, "目录缓存",
+            "上次拉到的目录。删了先用包内自带目录，刷新后恢复最新",
+            usage.catalogCacheBytes, "清理",
+        ),
+        StorageRowSpec(
+            "log", Icons.Filled.Description, "调试日志",
+            "关于页能导出的那份日志",
+            usage.logBytes, "清理",
+        ),
+        StorageRowSpec(
+            "records", Icons.Filled.History, "本地记录",
+            "设置、收藏、分组、保存的搜索等本地文件共 " +
+                formatSize(usage.recordsBytes) +
+                "，这里不一键删；下载记录 ${usage.downloadRecordCount} 条" +
+                "和搜索/浏览记录可以单独清",
+            usage.recordsBytes, "清历史记录",
+        ),
+    )
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        SubTopBar("存储占用管理", onBack)
+        Column(
+            modifier = Modifier.fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLarge,
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme
+                        .primaryContainer,
+                ),
+            ) {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Filled.Storage,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme
+                                .onPrimaryContainer,
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            "商店共占 " + formatSize(usage.totalBytes),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme
+                                .onPrimaryContainer,
+                        )
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "缓存 " + formatSize(usage.cacheBytes) +
+                            " · 离线包 " +
+                            formatSize(usage.offlineBytes) +
+                            " · 记录 " +
+                            formatSize(usage.recordsBytes) +
+                            "。一键清理能释放约 " +
+                            formatSize(usage.cleanableBytes) +
+                            "（缓存、离线包、半成品和日志；" +
+                            "目录缓存和历史记录不动）。",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onPrimaryContainer,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Button(
+                        onClick = { confirm = "all" },
+                        enabled = usage.cleanableBytes > 0,
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Icon(
+                            Icons.Filled.CleaningServices,
+                            contentDescription = null,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            "一键清理 " +
+                                formatSize(usage.cleanableBytes),
+                        )
+                    }
+                }
+            }
+            AnimatedVisibility(visible = feedback.isNotEmpty()) {
+                Text(
+                    feedback,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            SectionTitle("分项占用")
+            GroupCard {
+                for (row in rows) {
+                    Column(
+                        modifier = Modifier.padding(
+                            horizontal = 18.dp, vertical = 10.dp,
+                        ),
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                row.icon,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                            Spacer(Modifier.width(14.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    row.title,
+                                    style = MaterialTheme.typography
+                                        .titleMedium,
+                                )
+                                Text(
+                                    row.detail,
+                                    style = MaterialTheme.typography
+                                        .bodySmall,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                )
+                            }
+                            Text(
+                                formatSize(row.bytes),
+                                style = MaterialTheme.typography
+                                    .titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        LinearProgressIndicator(
+                            progress = {
+                                if (usage.totalBytes > 0) {
+                                    (row.bytes.toFloat() /
+                                        usage.totalBytes.toFloat())
+                                        .coerceIn(0f, 1f)
+                                } else {
+                                    0f
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                                .height(6.dp),
+                        )
+                        if (row.cleanLabel != null) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement =
+                                    Arrangement.End,
+                            ) {
+                                TextButton(
+                                    onClick = {
+                                        when (row.key) {
+                                            "icons" -> report(
+                                                StorageManager
+                                                    .cleanIcons(context),
+                                                "图标缓存清理",
+                                            )
+                                            "offline" ->
+                                                confirm = "offline"
+                                            "partials" ->
+                                                confirm = "partials"
+                                            "other" -> report(
+                                                StorageManager
+                                                    .cleanOtherCache(
+                                                        context,
+                                                    ),
+                                                "其他缓存清理",
+                                            )
+                                            "catalog" ->
+                                                confirm = "catalog"
+                                            "log" -> report(
+                                                StorageManager
+                                                    .cleanLog(context),
+                                                "日志清理",
+                                            )
+                                            "records" ->
+                                                confirm = "records"
+                                        }
+                                    },
+                                    enabled = row.bytes > 0 ||
+                                        row.key == "records",
+                                ) {
+                                    Icon(
+                                        Icons.Filled.Delete,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(row.cleanLabel)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            SectionTitle("保留策略")
+            GroupCard {
+                StoragePolicyRows(state)
+                MenuRow(
+                    Icons.Filled.CleaningServices,
+                    "现在按保留策略清理",
+                    "立刻删掉超过「" +
+                        formatRetentionDays(
+                            state.settings.offlineRetentionDays,
+                        ) +
+                        "」的离线包和半成品",
+                ) {
+                    report(
+                        StorageManager.applyRetentionPolicy(context),
+                        "按保留策略清理",
+                    )
+                }
+            }
+            Text(
+                "说明：这里只管 TuxunOpen 自己占的空间，不动你装好的" +
+                    " App，也不删收藏、分组和保存的搜索。" +
+                    "系统设置里清掉本应用数据会把这些一起删，慎用。",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+
+    val confirmKind = confirm
+    if (confirmKind != null) {
+        val (title, body, action) = when (confirmKind) {
+            "all" -> Triple(
+                "一键清理？",
+                "会删掉图标缓存、其他缓存、离线安装包、" +
+                    "没下完的半成品和日志，约释放 " +
+                    formatSize(usage.cleanableBytes) +
+                    "。目录缓存、历史记录、收藏分组不动；" +
+                    "离线包删了需要时重新下载。",
+                "清理",
+            )
+            "offline" -> Triple(
+                "清理离线安装包？",
+                "删掉 ${usage.offlinePackageCount} 个缓存安装包（" +
+                    formatSize(usage.offlinePackageBytes) +
+                    "）。已装的 App 不受影响，需要时重新下载。",
+                "清理",
+            )
+            "partials" -> Triple(
+                "清理没下完的半成品？",
+                "删掉 ${usage.partialCount} 个半成品（" +
+                    formatSize(usage.partialBytes) +
+                    "），之后不能断点续传，下次从头下。",
+                "清理",
+            )
+            "catalog" -> Triple(
+                "清理目录缓存？",
+                "删掉上次拉到的目录（" +
+                    formatSize(usage.catalogCacheBytes) +
+                    "）。商店会先用包内自带目录，刷新成功后" +
+                    "恢复最新目录。",
+                "清理",
+            )
+            else -> Triple(
+                "清历史记录？",
+                "清掉下载记录、搜索记录和最近看过。" +
+                    "收藏、分组、保存的搜索和设置不动。",
+                "清理",
+            )
+        }
+        AlertDialog(
+            onDismissRequest = { confirm = null },
+            title = { Text(title) },
+            text = {
+                Text(
+                    body,
+                    modifier = Modifier.verticalScroll(
+                        rememberScrollState(),
+                    ),
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        when (confirmKind) {
+                            "all" -> report(
+                                StorageManager.cleanAll(context),
+                                "一键清理",
+                            )
+                            "offline" -> report(
+                                StorageManager
+                                    .cleanOfflinePackages(context),
+                                "离线包清理",
+                            )
+                            "partials" -> report(
+                                StorageManager.cleanPartials(context),
+                                "半成品清理",
+                            )
+                            "catalog" -> {
+                                report(
+                                    StorageManager
+                                        .cleanCatalogCache(context),
+                                    "目录缓存清理",
+                                )
+                                state.reloadLocalCatalog()
+                            }
+                            else -> {
+                                report(
+                                    StorageManager
+                                        .clearRecords(context),
+                                    "历史记录清理",
+                                )
+                                state.clearRecentlyViewed()
+                            }
+                        }
+                        confirm = null
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(action) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirm = null }) {
+                    Text("取消")
+                }
+            },
+        )
+    }
+}
+
+/**
+ * Aggregated changelog: every updatable app's release notes on
+ * one page, expandable per app. Ignored updates stay visible but
+ * marked, so nothing is hidden.
+ */
+@Composable
+fun ChangelogScreen(
+    state: StoreState,
+    onApp: (CatalogApp) -> Unit,
+    onBack: () -> Unit,
+) {
+    @Suppress("UNUSED_EXPRESSION")
+    state.installedTick
+    val updates = state.apps.filter { app ->
+        val info = state.installed(app)
+        info != null && hasUpdate(app, info)
+    }.sortedWith(
+        compareBy<CatalogApp> { it.id in state.ignoredUpdates }
+            .thenByDescending { it.publishedAt ?: "" },
+    )
+    val active = updates.filter { it.id !in state.ignoredUpdates }
+    var expanded by remember { mutableStateOf<Set<String>>(emptySet()) }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        SubTopBar("更新日志聚合", onBack)
+        if (updates.isEmpty()) {
+            EmptyState(
+                icon = Icons.Filled.CheckCircle,
+                title = "没有可更新的 App",
+                subtitle = "你装的目录 App 都是最新版。" +
+                    "有新版时，它们的更新说明会在这里一页看完。",
+                actionLabel = "重新检测",
+                onAction = {
+                    state.refreshInstalled()
+                    state.refresh()
+                },
+            )
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    horizontal = 16.dp, vertical = 12.dp,
+                ),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                item(key = "changelog-summary") {
+                    Column {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                Icons.Filled.Newspaper,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                "${active.size} 个 App 有新版" +
+                                    if (updates.size > active.size) {
+                                        "，另有 ${updates.size - active.size} 个被你忽略了"
+                                    } else {
+                                        ""
+                                    } +
+                                    "，共 " +
+                                    formatSize(
+                                        active.sumOf { it.apkSize },
+                                    ),
+                                style = MaterialTheme.typography
+                                    .titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (active.isNotEmpty()) {
+                                Button(
+                                    onClick = {
+                                        active.forEach {
+                                            state.download(it)
+                                        }
+                                    },
+                                    shapes = ButtonDefaults.shapes(),
+                                ) { Text("全部更新") }
+                            }
+                        }
+                        Row(
+                            horizontalArrangement =
+                                Arrangement.spacedBy(8.dp),
+                        ) {
+                            TextButton(onClick = {
+                                expanded = updates.map { it.id }.toSet()
+                                Haptics.tick()
+                            }) { Text("全部展开") }
+                            TextButton(onClick = {
+                                expanded = emptySet()
+                                Haptics.tick()
+                            }) { Text("全部收起") }
+                        }
+                    }
+                }
+                items(updates, key = { it.id }) { app ->
+                    val info = state.installed(app)
+                    val ignored = app.id in state.ignoredUpdates
+                    val isExpanded = app.id in expanded
+                    Column(modifier = Modifier.animateItem()) {
+                        AppRow(
+                            app = app,
+                            favorite = app.id in state.favorites,
+                            compareSelected = app.id in state.compareIds,
+                            onToggleCompare = {
+                                state.toggleCompare(app)
+                            },
+                            installed = info,
+                            download = state.downloads[app.id]
+                                ?: DownloadState.Idle,
+                            onClick = { onApp(app) },
+                            onDownload = { state.download(app) },
+                            onInstall = { state.install(app) },
+                            onOpen = { state.open(app) },
+                            onCancel = { state.cancelDownload(app) },
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                                .padding(start = 8.dp, top = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                "已装 ${info?.versionName ?: "未知版本"}" +
+                                    " → 新版 ${app.versionName}" +
+                                    " · 发布于 ${formatDate(app.publishedAt)}" +
+                                    if (ignored) " · 已忽略" else "",
+                                style = MaterialTheme.typography
+                                    .bodySmall,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
+                            )
+                            TextButton(onClick = {
+                                expanded = if (isExpanded) {
+                                    expanded - app.id
+                                } else {
+                                    expanded + app.id
+                                }
+                                Haptics.tick()
+                            }) {
+                                Icon(
+                                    if (isExpanded) {
+                                        Icons.Filled.ExpandLess
+                                    } else {
+                                        Icons.Filled.ExpandMore
+                                    },
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Text(
+                                    if (isExpanded) {
+                                        "收起说明"
+                                    } else {
+                                        "看更新说明"
+                                    },
+                                )
+                            }
+                        }
+                        AnimatedVisibility(visible = isExpanded) {
+                            Card(
+                                modifier = Modifier.fillMaxWidth()
+                                    .padding(top = 4.dp),
+                                shape = MaterialTheme.shapes.large,
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme
+                                        .colorScheme.surfaceContainerLow,
+                                ),
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(16.dp),
+                                ) {
+                                    Text(
+                                        if (app.releaseNotes.isBlank()) {
+                                            "作者这次没有写更新说明。" +
+                                                "点上面的卡片进详情，" +
+                                                "能看版本历史和官方发布页。"
+                                        } else {
+                                            cleanReleaseNotes(
+                                                app.releaseNotes,
+                                            )
+                                        },
+                                        style = MaterialTheme.typography
+                                            .bodyMedium,
+                                    )
+                                    Spacer(Modifier.height(8.dp))
+                                    Row(
+                                        horizontalArrangement =
+                                            Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        OutlinedButton(
+                                            onClick = { onApp(app) },
+                                            shapes = ButtonDefaults
+                                                .shapes(),
+                                        ) { Text("看详情") }
+                                        TextButton(onClick = {
+                                            state.toggleIgnored(app)
+                                        }) {
+                                            Text(
+                                                if (ignored) {
+                                                    "恢复提醒"
+                                                } else {
+                                                    "这个先不更新"
+                                                },
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                item(key = "changelog-footer") {
+                    Text(
+                        "更新说明来自每个 App 的官方发布渠道，" +
+                            "商店不改写。点任意卡片进详情能看完整信息。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                        modifier = Modifier.padding(vertical = 8.dp),
+                    )
+                }
+            }
+        }
+    }
+}

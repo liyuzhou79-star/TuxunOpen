@@ -10,6 +10,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.tuxunopen.android.data.AppLog
 import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.CatalogSearchFilter
+import com.tuxunopen.android.data.CatalogSource
+import com.tuxunopen.android.data.FavoriteGroup
+import com.tuxunopen.android.data.FavoriteGroups
+import com.tuxunopen.android.data.SavedSearch
+import com.tuxunopen.android.data.SavedSearches
 import com.tuxunopen.android.data.CatalogOrigin
 import com.tuxunopen.android.data.CatalogRepository
 import com.tuxunopen.android.data.CatalogState
@@ -243,6 +249,150 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         return added
     }
 
+    /** Catalog source (v1.3.0, data setting): official or a
+     *  public mirror for the catalog JSON only. Picking one
+     *  refreshes right away so the settings page can say which
+     *  source actually served the catalog (mirror failure falls
+     *  back to official in the data layer, never silently). */
+    val catalogSource: CatalogSource
+        get() = settings.catalogSourceOption
+
+    fun updateCatalogSource(source: CatalogSource) {
+        if (source == catalogSource) {
+            refresh()
+            return
+        }
+        updateSettings(settings.copy(catalogSource = source.id))
+        refreshNote = if (source.isMirror) {
+            "目录源已切到${source.label}，正在刷新。" +
+                "镜像只镜像目录文件，安装包还是直连官方渠道；" +
+                "拉不到会自动切回官方源并告诉你。"
+        } else {
+            "目录源已切回官方源，正在刷新。"
+        }
+        refresh()
+    }
+
+    /** Download-finished auto-clean + offline retention (v1.3.0,
+     *  data settings enforced by StorageManager). */
+    fun updateAutoCleanAfterDownload(value: Boolean) {
+        updateSettings(settings.copy(autoCleanAfterDownload = value))
+    }
+
+    fun updateOfflineRetentionDays(days: Int) {
+        updateSettings(
+            settings.copy(offlineRetentionDays = days.coerceAtLeast(0)),
+        )
+    }
+
+    /** Favorite groups/folders (v1.3.0, data store): one group
+     *  per app, deleting a group never unfavorites its apps. */
+    var favoriteGroups by mutableStateOf(FavoriteGroups.list(context))
+        private set
+
+    fun refreshFavoriteGroups() {
+        favoriteGroups = FavoriteGroups.list(context)
+        favorites = FavoritesStore.load(context)
+    }
+
+    /** Group holding [app], counting only live favorites. */
+    fun groupOf(app: CatalogApp): FavoriteGroup? =
+        if (app.id !in favorites) {
+            null
+        } else {
+            favoriteGroups.firstOrNull { app.id in it.appIds }
+        }
+
+    /** Effective member count of a group (live favorites only). */
+    fun groupMemberCount(group: FavoriteGroup): Int =
+        group.appIds.count { it in favorites }
+
+    /** Create a group; returns it, throws plain words on error. */
+    fun createFavoriteGroup(name: String): FavoriteGroup {
+        val group = FavoriteGroups.create(context, name)
+        refreshFavoriteGroups()
+        Haptics.doubleClick()
+        return group
+    }
+
+    fun renameFavoriteGroup(groupId: String, name: String) {
+        FavoriteGroups.rename(context, groupId, name)
+        refreshFavoriteGroups()
+        Haptics.tick()
+    }
+
+    fun deleteFavoriteGroup(groupId: String) {
+        FavoriteGroups.delete(context, groupId)
+        refreshFavoriteGroups()
+        Haptics.tick()
+    }
+
+    /** Move a favorite into a group (null = ungrouped). */
+    fun moveFavoriteToGroup(app: CatalogApp, groupId: String?) {
+        FavoriteGroups.moveApp(context, app.id, groupId)
+        refreshFavoriteGroups()
+        Haptics.tick()
+    }
+
+    /** Saved search conditions (v1.3.0, data store), pinned first. */
+    var savedSearches by mutableStateOf(SavedSearches.list(context))
+        private set
+
+    fun refreshSavedSearches() {
+        savedSearches = SavedSearches.list(context)
+    }
+
+    fun saveSearchCondition(
+        name: String,
+        query: String,
+        filter: CatalogSearchFilter,
+        favoritesOnly: Boolean,
+        category: String?,
+        sort: String?,
+        pinned: Boolean,
+    ): SavedSearch {
+        val saved = SavedSearches.save(
+            context,
+            name = name,
+            query = query,
+            filter = filter,
+            favoritesOnly = favoritesOnly,
+            category = category,
+            sort = sort,
+            pinned = pinned,
+        )
+        refreshSavedSearches()
+        Haptics.doubleClick()
+        return saved
+    }
+
+    fun toggleSavedSearchPin(id: String) {
+        SavedSearches.togglePin(context, id)
+        refreshSavedSearches()
+        Haptics.tick()
+    }
+
+    fun deleteSavedSearch(id: String) {
+        SavedSearches.delete(context, id)
+        refreshSavedSearches()
+        Haptics.tick()
+    }
+
+    fun markSavedSearchUsed(id: String) {
+        SavedSearches.markUsed(context, id)
+        refreshSavedSearches()
+    }
+
+    /** After the catalog cache is cleaned on the storage page:
+     *  reload whatever is left locally (bundled fallback) so the
+     *  screen never claims a cache that is gone. */
+    fun reloadLocalCatalog() {
+        scope.launch(Dispatchers.IO) {
+            val local = CatalogRepository.loadLocal(context)
+            withContext(Dispatchers.Main) { catalogState = local }
+        }
+    }
+
     /** Favorite tags by app id (v0.8.0, UI-local store). */
     var favoriteTags by mutableStateOf(FavoriteTagsStore.load(context))
         private set
@@ -411,12 +561,14 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         Haptics.tick()
     }
 
-    /** Data-management reset: favorites and their tags together. */
+    /** Data-management reset: favorites, tags and groups together. */
     fun clearFavorites() {
         favorites = emptySet()
         FavoritesStore.save(context, favorites)
         favoriteTags = emptyMap()
         FavoriteTagsStore.save(context, favoriteTags)
+        FavoriteGroups.clear(context)
+        favoriteGroups = emptyList()
         Haptics.tick()
     }
 
@@ -444,6 +596,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             FavoritesStore.save(context, favorites)
             Haptics.doubleClick()
         }
+        refreshFavoriteGroups()
         return added.size
     }
     private val installedCache = mutableMapOf<String, InstalledInfo?>()
@@ -505,10 +658,19 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 }
                 withContext(Dispatchers.Main) {
                     catalogState = fresh
+                    val sourceNote = when {
+                        fresh.sourceFellBack ->
+                            "（${catalogSource.label}没拉到，" +
+                                "已自动切回官方源）"
+                        fresh.source?.isMirror == true ->
+                            "（目录来自${fresh.sourceLabel}）"
+                        else -> ""
+                    }
                     refreshNote = when {
-                        oldVersions.isEmpty() -> null
+                        oldVersions.isEmpty() ->
+                            sourceNote.ifBlank { null }
                         added == 0 && updated == 0 && removed == 0 ->
-                            "目录已是最新，没有变化"
+                            "目录已是最新，没有变化" + sourceNote
                         else -> buildString {
                             append("目录刚更新：")
                             val parts = mutableListOf<String>()
@@ -516,6 +678,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                             if (updated > 0) parts += "更新 $updated 个"
                             if (removed > 0) parts += "下架 $removed 个"
                             append(parts.joinToString(" · "))
+                            append(sourceNote)
                         }
                     }
                 }

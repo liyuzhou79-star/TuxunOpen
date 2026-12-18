@@ -164,6 +164,423 @@ object NetworkCheck {
     }
 }
 
+/**
+ * Itemized storage the store itself is using, in real on-disk
+ * bytes. Categories never double-count: offline packages and
+ * partials are split out of the download cache, icons out of the
+ * icon cache, and [otherCacheBytes] is whatever else sits in
+ * cacheDir. [recordsBytes] is the actual size of the store's
+ * SharedPreferences files (settings, favorites, groups, saved
+ * searches, histories, download records...), so it is the honest
+ * "记录" footprint, not an estimate.
+ */
+data class StorageUsage(
+    val iconCacheBytes: Long,
+    val iconCacheCount: Int,
+    val offlinePackageBytes: Long,
+    val offlinePackageCount: Int,
+    val partialBytes: Long,
+    val partialCount: Int,
+    val catalogCacheBytes: Long,
+    val logBytes: Long,
+    val recordsBytes: Long,
+    val downloadRecordCount: Int,
+    val otherCacheBytes: Long,
+) {
+    /** 缓存合计: icons + other cache (packages counted separately). */
+    val cacheBytes: Long get() = iconCacheBytes + otherCacheBytes
+
+    /** 离线包合计: complete packages + unfinished partials. */
+    val offlineBytes: Long get() = offlinePackageBytes + partialBytes
+
+    /** Everything itemized above. */
+    val totalBytes: Long
+        get() = cacheBytes + offlineBytes + catalogCacheBytes +
+            logBytes + recordsBytes
+
+    /**
+     * What the one-tap clean frees by default: caches, offline
+     * packages, partials and the log. Records and the catalog
+     * cache are kept unless explicitly included.
+     */
+    val cleanableBytes: Long
+        get() = cacheBytes + offlineBytes + logBytes
+}
+
+/** What a cleanup actually freed, itemized like [StorageUsage]. */
+data class StorageCleanResult(
+    val iconBytesFreed: Long = 0L,
+    val offlineBytesFreed: Long = 0L,
+    val offlinePackagesDeleted: Int = 0,
+    val partialBytesFreed: Long = 0L,
+    val partialsDeleted: Int = 0,
+    val catalogBytesFreed: Long = 0L,
+    val logBytesFreed: Long = 0L,
+    val otherCacheBytesFreed: Long = 0L,
+    val downloadRecordsCleared: Int = 0,
+) {
+    val freedBytes: Long
+        get() = iconBytesFreed + offlineBytesFreed + partialBytesFreed +
+            catalogBytesFreed + logBytesFreed + otherCacheBytesFreed
+
+    val isEmpty: Boolean
+        get() = freedBytes == 0L && downloadRecordsCleared == 0
+
+    operator fun plus(other: StorageCleanResult): StorageCleanResult =
+        StorageCleanResult(
+            iconBytesFreed = iconBytesFreed + other.iconBytesFreed,
+            offlineBytesFreed =
+                offlineBytesFreed + other.offlineBytesFreed,
+            offlinePackagesDeleted =
+                offlinePackagesDeleted + other.offlinePackagesDeleted,
+            partialBytesFreed = partialBytesFreed + other.partialBytesFreed,
+            partialsDeleted = partialsDeleted + other.partialsDeleted,
+            catalogBytesFreed = catalogBytesFreed + other.catalogBytesFreed,
+            logBytesFreed = logBytesFreed + other.logBytesFreed,
+            otherCacheBytesFreed =
+                otherCacheBytesFreed + other.otherCacheBytesFreed,
+            downloadRecordsCleared =
+                downloadRecordsCleared + other.downloadRecordsCleared,
+        )
+}
+
+/**
+ * Storage accounting and cleanup policy. Every number comes from
+ * walking the real files; every clean deletes real files and
+ * reports the bytes it actually freed (a file that refuses to
+ * delete is not counted). Nothing here touches settings,
+ * favorites, groups or saved searches.
+ */
+object StorageManager {
+    // SharedPreferences files this store owns; their on-disk size
+    // is the records footprint. Keep in sync when adding a store.
+    private val PREFS_NAMES = listOf(
+        "tuxunopen-settings",
+        "tuxunopen-catalog",
+        "tuxunopen-favorites",
+        "tuxunopen-favorite-groups",
+        "tuxunopen-saved-searches",
+        "tuxunopen-search",
+        "tuxunopen-recent",
+        "tuxunopen-ignored",
+        "tuxunopen-update-subscriptions",
+        "tuxunopen-downloads",
+        "tuxunopen-catalog-snapshots",
+        "tuxunopen-onboarding",
+        "tuxunopen-ui",
+    )
+
+    private fun dirBytes(dir: File): Long =
+        if (!dir.exists()) {
+            0L
+        } else {
+            dir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+        }
+
+    private fun dirFileCount(dir: File): Int =
+        if (!dir.exists()) {
+            0
+        } else {
+            dir.walkTopDown().count { it.isFile }
+        }
+
+    private fun fileBytes(file: File): Long =
+        if (file.exists()) file.length() else 0L
+
+    private fun recordsBytes(context: Context): Long {
+        val dir = File(context.dataDir, "shared_prefs")
+        return PREFS_NAMES.sumOf { name ->
+            fileBytes(File(dir, "$name.xml"))
+        }
+    }
+
+    /** Itemized usage right now; see [StorageUsage]. */
+    fun usage(context: Context): StorageUsage {
+        val iconsDir = File(context.cacheDir, "icons")
+        val downloadsDir = File(context.cacheDir, "downloads")
+        val packages = OfflinePackages.list(context)
+        val complete = packages.filter { !it.isPartial }
+        val partials = packages.filter { it.isPartial }
+        // Anything in the download dir that is not a known package
+        // file still counts, under other cache, never twice.
+        val packageBytes = packages.sumOf { it.sizeBytes }
+        val downloadDirBytes = dirBytes(downloadsDir)
+        val iconBytes = dirBytes(iconsDir)
+        val otherCache = (dirBytes(context.cacheDir) -
+            iconBytes - downloadDirBytes).coerceAtLeast(0L) +
+            (downloadDirBytes - packageBytes).coerceAtLeast(0L)
+        return StorageUsage(
+            iconCacheBytes = iconBytes,
+            iconCacheCount = dirFileCount(iconsDir),
+            offlinePackageBytes = complete.sumOf { it.sizeBytes },
+            offlinePackageCount = complete.size,
+            partialBytes = partials.sumOf { it.sizeBytes },
+            partialCount = partials.size,
+            catalogCacheBytes =
+                fileBytes(File(context.filesDir, "catalog-cache.json")) +
+                    fileBytes(File(context.filesDir, "catalog-cache.meta")),
+            logBytes = fileBytes(File(context.filesDir, "tuxunopen.log")),
+            recordsBytes = recordsBytes(context),
+            downloadRecordCount = DownloadRecords.list(context).size,
+            otherCacheBytes = otherCache,
+        )
+    }
+
+    private fun deleteFiles(files: List<File>): Pair<Long, Int> {
+        var freed = 0L
+        var deleted = 0
+        for (file in files) {
+            val size = file.length()
+            if (file.delete()) {
+                freed += size
+                deleted++
+            }
+        }
+        return freed to deleted
+    }
+
+    private fun deleteDirContents(dir: File): Pair<Long, Int> {
+        if (!dir.exists()) return 0L to 0
+        return deleteFiles(
+            dir.walkTopDown().filter { it.isFile }.toList(),
+        )
+    }
+
+    /** Delete the icon cache; icons re-download on demand. */
+    fun cleanIcons(context: Context): StorageCleanResult {
+        val (freed, _) = deleteDirContents(File(context.cacheDir, "icons"))
+        return StorageCleanResult(iconBytesFreed = freed)
+    }
+
+    /** Delete complete offline packages, optionally keeping [keep]. */
+    fun cleanOfflinePackages(
+        context: Context,
+        keep: File? = null,
+    ): StorageCleanResult {
+        val keepPath = keep?.canonicalPath
+        val targets = OfflinePackages.list(context)
+            .filter { !it.isPartial }
+            .filter { it.file.canonicalPath != keepPath }
+        var freed = 0L
+        var deleted = 0
+        for (target in targets) {
+            if (OfflinePackages.delete(context, target)) {
+                freed += target.sizeBytes
+                deleted++
+            }
+        }
+        return StorageCleanResult(
+            offlineBytesFreed = freed,
+            offlinePackagesDeleted = deleted,
+        )
+    }
+
+    /**
+     * Delete unfinished ".part" downloads. They can no longer be
+     * resumed after this; the next download starts from zero.
+     */
+    fun cleanPartials(context: Context): StorageCleanResult {
+        val targets = OfflinePackages.list(context)
+            .filter { it.isPartial }
+        var freed = 0L
+        var deleted = 0
+        for (target in targets) {
+            if (OfflinePackages.delete(context, target)) {
+                freed += target.sizeBytes
+                deleted++
+            }
+        }
+        return StorageCleanResult(
+            partialBytesFreed = freed,
+            partialsDeleted = deleted,
+        )
+    }
+
+    /**
+     * Delete the cached catalog. The next load falls back to the
+     * bundled catalog until a refresh succeeds, so the UI should
+     * reload its catalog state after calling this.
+     */
+    fun cleanCatalogCache(context: Context): StorageCleanResult {
+        val (freed, _) = deleteFiles(
+            listOf(
+                File(context.filesDir, "catalog-cache.json"),
+                File(context.filesDir, "catalog-cache.meta"),
+            ).filter { it.exists() },
+        )
+        return StorageCleanResult(catalogBytesFreed = freed)
+    }
+
+    fun cleanLog(context: Context): StorageCleanResult {
+        val file = File(context.filesDir, "tuxunopen.log")
+        val size = fileBytes(file)
+        return StorageCleanResult(
+            logBytesFreed = if (size > 0 && file.delete()) size else 0L,
+        )
+    }
+
+    /** Cache files that are neither icons nor download packages. */
+    fun cleanOtherCache(context: Context): StorageCleanResult {
+        val keepDirs = listOf(
+            File(context.cacheDir, "icons").canonicalPath,
+            File(context.cacheDir, "downloads").canonicalPath,
+        )
+        val targets = context.cacheDir.walkTopDown()
+            .filter { it.isFile }
+            .filter { file ->
+                keepDirs.none { dir ->
+                    file.canonicalPath.startsWith(dir + File.separator)
+                }
+            }
+            .toList()
+        // Stray non-package files inside downloads/ count as other
+        // cache in usage(); sweep those too, sparing real packages.
+        val stray = File(context.cacheDir, "downloads")
+            .listFiles()?.filter { file ->
+                file.isFile &&
+                    !file.name.endsWith(".apk") &&
+                    !file.name.endsWith(".apk.part")
+            } ?: emptyList()
+        val (freed, _) = deleteFiles(targets + stray)
+        return StorageCleanResult(otherCacheBytesFreed = freed)
+    }
+
+    /**
+     * Clear history records: download records, search history and
+     * recently viewed. Favorites, groups, saved searches and
+     * settings are not records and are never touched here.
+     */
+    fun clearRecords(context: Context): StorageCleanResult {
+        val count = DownloadRecords.list(context).size
+        DownloadRecords.clear(context)
+        SearchHistoryStore.clear(context)
+        RecentlyViewedStore.clear(context)
+        return StorageCleanResult(downloadRecordsCleared = count)
+    }
+
+    /**
+     * One-tap clean: icon cache, other cache, offline packages,
+     * partials and the log. The catalog cache and history records
+     * are only included when explicitly asked, because losing
+     * them is visible (older bundled catalog, empty history).
+     */
+    fun cleanAll(
+        context: Context,
+        includeCatalogCache: Boolean = false,
+        includeRecords: Boolean = false,
+        keepPackage: File? = null,
+    ): StorageCleanResult {
+        var result = cleanIcons(context) +
+            cleanOtherCache(context) +
+            cleanOfflinePackages(context, keep = keepPackage) +
+            cleanPartials(context) +
+            cleanLog(context)
+        if (includeCatalogCache) result += cleanCatalogCache(context)
+        if (includeRecords) result += clearRecords(context)
+        if (!result.isEmpty) {
+            AppLog.log(
+                context,
+                "存储清理：释放 ${formatSize(result.freedBytes)}",
+            )
+        }
+        return result
+    }
+
+    /**
+     * Retention policy from settings: delete offline packages
+     * (and partials) older than [StoreSettings.offlineRetentionDays].
+     * 0 days means keep forever and deletes nothing. [keep] is
+     * never deleted, however old it looks.
+     */
+    fun applyRetentionPolicy(
+        context: Context,
+        keep: File? = null,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): StorageCleanResult {
+        val days = SettingsStore.offlineRetentionDays(context)
+        if (days <= 0) return StorageCleanResult()
+        val cutoff = nowMillis - days.toLong() * 24 * 3600 * 1000
+        val keepPath = keep?.canonicalPath
+        var offlineFreed = 0L
+        var offlineDeleted = 0
+        var partialFreed = 0L
+        var partialsDeleted = 0
+        for (cached in OfflinePackages.list(context)) {
+            if (cached.modifiedMillis >= cutoff) continue
+            if (cached.file.canonicalPath == keepPath) continue
+            if (!OfflinePackages.delete(context, cached)) continue
+            if (cached.isPartial) {
+                partialFreed += cached.sizeBytes
+                partialsDeleted++
+            } else {
+                offlineFreed += cached.sizeBytes
+                offlineDeleted++
+            }
+        }
+        return StorageCleanResult(
+            offlineBytesFreed = offlineFreed,
+            offlinePackagesDeleted = offlineDeleted,
+            partialBytesFreed = partialFreed,
+            partialsDeleted = partialsDeleted,
+        )
+    }
+
+    /**
+     * The download-finished auto-clean, run by Downloader when
+     * [StoreSettings.autoCleanAfterDownload] is on: older cached
+     * packages of the same app go, expired packages/partials go
+     * by the retention policy, and the just-downloaded [keep]
+     * package always stays for installing. Returns an empty
+     * result (and deletes nothing) when the switch is off,
+     * unless [force] is set for a manual "clean old packages".
+     */
+    fun autoCleanAfterDownload(
+        context: Context,
+        appId: String?,
+        keep: File?,
+        force: Boolean = false,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): StorageCleanResult {
+        if (!force && !SettingsStore.autoCleanAfterDownload(context)) {
+            return StorageCleanResult()
+        }
+        var result = StorageCleanResult()
+        if (!appId.isNullOrBlank()) {
+            val keepPath = keep?.canonicalPath
+            var freed = 0L
+            var deleted = 0
+            for (cached in OfflinePackages.list(context)) {
+                if (cached.isPartial) continue
+                if (cached.appId != appId) continue
+                if (cached.file.canonicalPath == keepPath) continue
+                if (OfflinePackages.delete(context, cached)) {
+                    freed += cached.sizeBytes
+                    deleted++
+                }
+            }
+            result += StorageCleanResult(
+                offlineBytesFreed = freed,
+                offlinePackagesDeleted = deleted,
+            )
+        }
+        result += applyRetentionPolicy(
+            context, keep = keep, nowMillis = nowMillis,
+        )
+        if (!result.isEmpty) {
+            AppLog.log(
+                context,
+                "下载后自动清理：释放 ${formatSize(result.freedBytes)}",
+            )
+        }
+        return result
+    }
+}
+
+/**
+ * Legacy cache cleaner kept for existing callers; new UI should
+ * use [StorageManager] for itemized numbers. Behavior is the
+ * same files, now counted through the shared implementation.
+ */
 object StorageCleaner {
     fun cacheBytes(context: Context): Long =
         listOf(File(context.cacheDir, "downloads"), File(context.cacheDir, "icons"))
@@ -180,19 +597,15 @@ object StorageCleaner {
         return freed
     }
 
-    fun cleanIcons(context: Context): Long {
-        var freed = 0L
-        File(context.cacheDir, "icons").walkTopDown()
-            .filter { it.isFile }.forEach { freed += it.length(); it.delete() }
-        return freed
-    }
+    fun cleanIcons(context: Context): Long =
+        StorageManager.cleanIcons(context).iconBytesFreed
 
-    /** Drop downloaded APKs older than a week so cache never piles up. */
+    /**
+     * Drop downloaded APKs past the retention policy (7 days by
+     * default, matching the old hardcoded week; 0 = keep forever).
+     */
     fun cleanOldDownloads(context: Context) {
-        val cutoff = System.currentTimeMillis() - 7L * 24 * 3600 * 1000
-        File(context.cacheDir, "downloads").listFiles()
-            ?.filter { it.isFile && it.lastModified() < cutoff }
-            ?.forEach { it.delete() }
+        StorageManager.applyRetentionPolicy(context)
     }
 }
 
@@ -487,6 +900,12 @@ object Downloader {
                 return fail(context, app, problem, onState)
             }
             AppLog.log(context, "下载并校验通过：${app.name} ${app.version}")
+            // Auto-clean switch: older packages of this app and
+            // expired offline packages go now; the verified file
+            // itself is kept for installing. No-op when off.
+            StorageManager.autoCleanAfterDownload(
+                context, appId = app.id, keep = target,
+            )
             DownloadRecords.add(
                 context,
                 DownloadRecord(
