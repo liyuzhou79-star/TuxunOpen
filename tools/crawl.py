@@ -33,7 +33,15 @@ never guessed stale) and `featured`: the top FEATURED_LIMIT eligible
 apps by quality+stars (half the slots reserved for curated, half for
 auto-discovered, leftovers filled from either; stale and external-only
 listings are never featured). Top-level meta carries featuredCount /
-staleCount next to the other counts.
+staleCount next to the other counts, a `changelog` (added / removed /
+updated app ids versus the previous catalog; "updated" means the
+version or APK download stamp moved, not a star-count wiggle), and a
+`downloadHealth` summary: in-store APKs flagged apk-size-zero /
+apk-size-huge / apk-size-unknown / missing-download-url (also stamped
+per entry as `downloadFlags`; external-only listings carry no APK by
+design and are never flagged), plus digest coverage overall and by
+source type. Health flags report, never remove: a flagged app stays
+listed until a human decides otherwise.
 
 Icons and screenshots come only from official sources (the project's own
 fastlane/metadata image trees in en-US/zh-CN/zh-Hans, its .github
@@ -515,6 +523,139 @@ def mark_featured(results, limit=FEATURED_LIMIT):
     for entry in chosen:
         entry["featured"] = True
     return len(chosen)
+
+
+# An in-store APK larger than this is almost certainly the wrong asset
+# (a bundle/archive picked instead of the app), not a big app: the
+# largest legitimate catalog APK (Cromite) is ~309 MiB, and discovery
+# already gates new apps at 300 MB. Flagged for a human look, never
+# auto-removed.
+APK_HUGE_BYTES = 512 * 1024 * 1024
+
+
+def _apk_of(entry):
+    apk = (entry or {}).get("apk")
+    return apk if isinstance(apk, dict) else {}
+
+
+def _apk_size(entry):
+    """Numeric APK size in bytes, or None when unknown/garbage.
+    Booleans are not sizes; a missing size is unknown, not zero."""
+    size = _apk_of(entry).get("size")
+    if isinstance(size, bool) \
+            or not isinstance(size, (int, float)):
+        return None
+    return size
+
+
+def _has_digest(entry):
+    digest = _apk_of(entry).get("digest")
+    return isinstance(digest, str) and bool(digest.strip())
+
+
+def download_flags(entry):
+    """Download-health flags for one entry ([] = healthy, or
+    external-only, which has no in-store APK by design and is never
+    flagged). Zero/negative and huge sizes are provably wrong;
+    unknown size only says the source would not tell us."""
+    if entry.get("downloadPolicy") == "external":
+        return []
+    flags = []
+    size = _apk_size(entry)
+    if size is None:
+        flags.append("apk-size-unknown")
+    elif size <= 0:
+        flags.append("apk-size-zero")
+    elif size > APK_HUGE_BYTES:
+        flags.append("apk-size-huge")
+    url = _apk_of(entry).get("downloadUrl")
+    if not (isinstance(url, str) and url.strip()):
+        flags.append("missing-download-url")
+    return flags
+
+
+def mark_download_health(results):
+    """Stamp entry["downloadFlags"] on every entry and return the
+    top-level `downloadHealth` meta: flagged id lists (catalog order)
+    and digest coverage over in-store apps, overall and by source
+    type (F-Droid/Tor report no digest, so the by-source split shows
+    whether missing digests are structural or a GitHub regression).
+    coveragePercent is None when there is nothing in-store to cover —
+    never a made-up 0 or 100."""
+    flagged = {"apk-size-zero": [], "apk-size-huge": [],
+               "apk-size-unknown": [], "missing-download-url": []}
+    in_store = with_digest = 0
+    by_source = {}
+    for entry in results:
+        entry["downloadFlags"] = download_flags(entry)
+        for flag in entry["downloadFlags"]:
+            flagged[flag].append(entry.get("id"))
+        if entry.get("downloadPolicy") == "external":
+            continue
+        in_store += 1
+        source = (entry.get("source") or {}).get("type") or "unknown"
+        row = by_source.setdefault(
+            source, {"total": 0, "withDigest": 0})
+        row["total"] += 1
+        if _has_digest(entry):
+            with_digest += 1
+            row["withDigest"] += 1
+    return {
+        "inStoreCount": in_store,
+        "externalCount": len(results) - in_store,
+        "hugeThresholdBytes": APK_HUGE_BYTES,
+        "sizeZero": flagged["apk-size-zero"],
+        "sizeHuge": flagged["apk-size-huge"],
+        "sizeUnknown": flagged["apk-size-unknown"],
+        "missingDownloadUrl": flagged["missing-download-url"],
+        "digest": {
+            "withDigest": with_digest,
+            "withoutDigest": in_store - with_digest,
+            "coveragePercent": round(100.0 * with_digest / in_store, 1)
+            if in_store else None,
+            "bySource": dict(sorted(by_source.items())),
+        },
+    }
+
+
+def _version_stamp(entry):
+    """What "updated" means for the changelog: the version identity
+    and the APK a user would download. Star/fork/icon churn is not an
+    update; a same-version re-upload with a new digest/size is."""
+    apk = _apk_of(entry)
+    return (entry.get("version"), entry.get("versionName"),
+            entry.get("publishedAt"), apk.get("downloadUrl"),
+            apk.get("digest"), _apk_size(entry))
+
+
+def catalog_changelog(results, previous, previous_generated_at=None):
+    """Top-level `changelog`: added / removed / updated app ids versus
+    the previous catalog (id -> entry). Added/updated keep catalog
+    order, removed is sorted. No previous catalog (first run, or an
+    unreadable one) means everything is added and nothing removed —
+    absence of history is not a mass deletion."""
+    previous = previous or {}
+    current_ids, added, updated = [], [], []
+    for entry in results:
+        entry_id = entry.get("id")
+        if not isinstance(entry_id, str) or not entry_id:
+            continue
+        current_ids.append(entry_id)
+        if entry_id not in previous:
+            added.append(entry_id)
+        elif _version_stamp(entry) != _version_stamp(
+                previous[entry_id] or {}):
+            updated.append(entry_id)
+    removed = sorted(set(previous) - set(current_ids))
+    return {
+        "previousGeneratedAt": previous_generated_at,
+        "added": added,
+        "removed": removed,
+        "updated": updated,
+        "addedCount": len(added),
+        "removedCount": len(removed),
+        "updatedCount": len(updated),
+    }
 
 
 INTRO_LIMIT = 80
@@ -1167,10 +1308,13 @@ def main():
         apps = apps + json.loads(
             DISCOVERED_FILE.read_text(encoding="utf-8")).get("apps", [])
     previous = {}
+    previous_generated_at = None
     if CATALOG_FILE.exists():
         try:
             old = json.loads(CATALOG_FILE.read_text(encoding="utf-8"))
             previous = {a["id"]: a for a in old.get("apps", [])}
+            if isinstance(old.get("generatedAt"), str):
+                previous_generated_at = old["generatedAt"]
         except Exception:
             previous = {}
     etags = {}
@@ -1346,6 +1490,19 @@ def main():
     # quality+stars featured row, capped at FEATURED_LIMIT.
     stale_count = mark_stale(results)
     featured_count = mark_featured(results)
+    # Changelog versus the previous catalog and download health over
+    # the final (deduped) list, so both describe what actually ships.
+    changelog = catalog_changelog(
+        results, previous, previous_generated_at)
+    download_health = mark_download_health(results)
+    for entry in results:
+        for flag in entry["downloadFlags"]:
+            # Unknown size is meta-only (a HEAD that would not answer
+            # is not yet a broken download); the provably-wrong flags
+            # also warn in the run log.
+            if flag != "apk-size-unknown":
+                failures.append(
+                    f"download health {entry.get('id')}: {flag}")
 
     catalog = {
         "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -1354,6 +1511,8 @@ def main():
         "staleCount": stale_count,
         **catalog_counts(results),
         "authors": author_summary(results),
+        "changelog": changelog,
+        "downloadHealth": download_health,
         "apps": results,
     }
     CATALOG_FILE.write_text(
@@ -1363,6 +1522,12 @@ def main():
         json.dumps(etags, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     print(f"catalog: {len(results)}/{len(apps)} apps")
+    digest = download_health["digest"]
+    print(f"changelog: +{changelog['addedCount']} "
+          f"-{changelog['removedCount']} ~{changelog['updatedCount']}; "
+          f"digest coverage {digest['coveragePercent']}% "
+          f"({digest['withDigest']}/{download_health['inStoreCount']} "
+          f"in-store)")
     for f in failures:
         print(f"WARN {f}", file=sys.stderr)
     # Fail only when nothing at all could be catalogued.

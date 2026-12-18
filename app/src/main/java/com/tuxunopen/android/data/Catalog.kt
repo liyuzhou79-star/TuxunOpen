@@ -83,6 +83,10 @@ data class CatalogApp(
 data class Catalog(
     val generatedAt: String,
     val apps: List<CatalogApp>,
+    // Changelog embedded by the crawler (added/removed/updated ids
+    // since the previous catalog); null on catalogs without one.
+    // Appended last so existing construction keeps compiling.
+    val changelog: CatalogChangelog? = null,
 )
 
 object CatalogParser {
@@ -199,7 +203,11 @@ object CatalogParser {
                 ),
             )
         }
-        return Catalog(generatedAt = root.optString("generatedAt"), apps = apps)
+        return Catalog(
+            generatedAt = root.optString("generatedAt"),
+            apps = apps,
+            changelog = CatalogChangelogParser.parse(root),
+        )
     }
 }
 
@@ -1305,4 +1313,374 @@ object OnboardingStore {
     fun reset(context: Context) {
         prefs(context).edit().clear().apply()
     }
+}
+
+/**
+ * What changed in the catalog itself: ids added, removed, or updated
+ * (same id, newer release) since the previous catalog. Either parsed
+ * from a changelog the crawler embeds in catalog.json
+ * ([CatalogChangelogParser]) or computed locally from two catalogs
+ * ([catalogChangelogBetween]). An id appears in at most one list.
+ */
+data class CatalogChangelog(
+    val addedIds: List<String> = emptyList(),
+    val removedIds: List<String> = emptyList(),
+    val updatedIds: List<String> = emptyList(),
+    // Catalog timestamps the change spans, when the source knows
+    // them; null means "not stated", never guess a date for the UI.
+    val generatedAt: String? = null,
+    val previousGeneratedAt: String? = null,
+) {
+    val isEmpty: Boolean
+        get() = addedIds.isEmpty() && removedIds.isEmpty() &&
+            updatedIds.isEmpty()
+    val totalCount: Int
+        get() = addedIds.size + removedIds.size + updatedIds.size
+}
+
+/**
+ * Tolerant parser for the changelog a crawler may embed in
+ * catalog.json. Accepted shapes, in priority order:
+ *  - "changelog": {"added": [...], "removed": [...], "updated": [...]}
+ *    (aliases addedIds/newlyAddedIds/new, removedIds/deleted,
+ *    updatedIds/changed; entries are id strings or {"id": "..."} /
+ *    {"appId": "..."} objects; optional generatedAt /
+ *    previousGeneratedAt / since strings ride along)
+ *  - "changelog": [{"id": "...", "type": "added|removed|updated"}]
+ *    ("kind"/"change" also read; unknown types are skipped)
+ *  - top-level addedIds / removedIds / updatedIds arrays
+ *    (changelogAddedIds etc. also read), same entry shapes.
+ * Returns null when the catalog carries no changelog at all, so the
+ * UI can tell "no changelog published" from "nothing changed"
+ * (a present-but-empty changelog parses to an empty [CatalogChangelog]).
+ * Malformed entries are skipped, never fatal: a broken changelog must
+ * not take the whole catalog down with it.
+ */
+object CatalogChangelogParser {
+    private val ADDED_KEYS = listOf(
+        "added", "addedIds", "newlyAdded", "newlyAddedIds", "new",
+    )
+    private val REMOVED_KEYS = listOf("removed", "removedIds", "deleted")
+    private val UPDATED_KEYS = listOf("updated", "updatedIds", "changed")
+
+    /** Parse changelog JSON text (a whole catalog or a bare changelog). */
+    fun parse(text: String): CatalogChangelog? = try {
+        parse(JSONObject(text))
+    } catch (_: Exception) {
+        null
+    }
+
+    fun parse(root: JSONObject): CatalogChangelog? {
+        val node = root.opt("changelog")
+        val added = LinkedHashSet<String>()
+        val removed = LinkedHashSet<String>()
+        val updated = LinkedHashSet<String>()
+        var generatedAt: String? = null
+        var previousGeneratedAt: String? = null
+        var found = false
+        when (node) {
+            is JSONObject -> {
+                found = true
+                added += idsOf(node, ADDED_KEYS)
+                removed += idsOf(node, REMOVED_KEYS)
+                updated += idsOf(node, UPDATED_KEYS)
+                generatedAt = node.optString("generatedAt")
+                    .ifBlank { null }
+                previousGeneratedAt =
+                    node.optString("previousGeneratedAt")
+                        .ifBlank { node.optString("since") }
+                        .ifBlank { null }
+            }
+            is JSONArray -> {
+                found = true
+                for (i in 0 until node.length()) {
+                    val entry = node.optJSONObject(i) ?: continue
+                    val id = entryId(entry) ?: continue
+                    val type = entry.optString("type")
+                        .ifBlank { entry.optString("kind") }
+                        .ifBlank { entry.optString("change") }
+                        .trim().lowercase()
+                    when (type) {
+                        "added", "new" -> added += id
+                        "removed", "deleted" -> removed += id
+                        "updated", "changed" -> updated += id
+                    }
+                }
+            }
+        }
+        if (!found) {
+            // Top-level id arrays, with or without the changelog prefix.
+            fun top(keys: List<String>): List<String> =
+                idsOf(root, keys + keys.map {
+                    "changelog" + it.replaceFirstChar { c -> c.uppercase() }
+                })
+            val a = top(ADDED_KEYS)
+            val r = top(REMOVED_KEYS)
+            val u = top(UPDATED_KEYS)
+            val anyKey = (ADDED_KEYS + REMOVED_KEYS + UPDATED_KEYS)
+                .any { key ->
+                    root.has(key) || root.has(
+                        "changelog" +
+                            key.replaceFirstChar { it.uppercase() },
+                    )
+                }
+            if (a.isEmpty() && r.isEmpty() && u.isEmpty() && !anyKey) {
+                return null
+            }
+            added += a
+            removed += r
+            updated += u
+        }
+        // One list per id: added beats removed beats updated.
+        removed -= added
+        updated -= added
+        updated -= removed
+        return CatalogChangelog(
+            addedIds = added.toList(),
+            removedIds = removed.toList(),
+            updatedIds = updated.toList(),
+            generatedAt = generatedAt
+                ?: root.optString("generatedAt").ifBlank { null },
+            previousGeneratedAt = previousGeneratedAt,
+        )
+    }
+
+    private fun entryId(entry: JSONObject): String? =
+        entry.optString("id").trim()
+            .ifBlank { entry.optString("appId").trim() }
+            .ifBlank { null }
+
+    /** Ids under the first present key of [keys]; strings or objects. */
+    private fun idsOf(obj: JSONObject, keys: List<String>): List<String> {
+        for (key in keys) {
+            val arr = obj.optJSONArray(key) ?: continue
+            val ids = LinkedHashSet<String>()
+            for (i in 0 until arr.length()) {
+                val id = when (val entry = arr.opt(i)) {
+                    is String -> entry.trim().ifBlank { null }
+                    is JSONObject -> entryId(entry)
+                    else -> null
+                }
+                if (id != null) ids += id
+            }
+            return ids.toList()
+        }
+        return emptyList()
+    }
+}
+
+/**
+ * Changelog between two catalogs, computed locally: added/updated in
+ * [current] order, removed sorted. "Updated" means the same id now
+ * carries a different release: versionCode differs (both known), or
+ * the version name compares different, or the sha256 digest differs
+ * (both known). Metadata-only edits (intro, stars, screenshots) are
+ * not updates. Blank ids are ignored; on duplicate ids the first
+ * entry in each catalog wins.
+ */
+fun catalogChangelogBetween(
+    previous: Catalog,
+    current: Catalog,
+): CatalogChangelog {
+    fun byId(catalog: Catalog): Map<String, CatalogApp> {
+        val map = LinkedHashMap<String, CatalogApp>()
+        for (app in catalog.apps) {
+            if (app.id.isNotBlank() && app.id !in map) map[app.id] = app
+        }
+        return map
+    }
+    val before = byId(previous)
+    val after = byId(current)
+    fun releaseChanged(old: CatalogApp, new: CatalogApp): Boolean {
+        val oldCode = old.versionCode
+        val newCode = new.versionCode
+        if (oldCode != null && newCode != null && oldCode != newCode) {
+            return true
+        }
+        if (compareVersions(new.version, old.version) != 0) return true
+        // Unnumbered version strings ("beta" -> "stable") compare
+        // equal numerically; a literal change still counts.
+        fun plain(v: String) =
+            v.trim().removePrefix("v").removePrefix("V").lowercase()
+        if (plain(new.version) != plain(old.version) &&
+            plain(new.version).none { it.isDigit() }
+        ) {
+            return true
+        }
+        val oldDigest = old.digest
+        val newDigest = new.digest
+        return oldDigest != null && newDigest != null &&
+            !oldDigest.equals(newDigest, ignoreCase = true)
+    }
+    return CatalogChangelog(
+        addedIds = after.keys.filter { it !in before },
+        removedIds = before.keys.filter { it !in after }.sorted(),
+        updatedIds = after.entries
+            .filter { (id, app) ->
+                before[id]?.let { releaseChanged(it, app) } == true
+            }
+            .map { it.key },
+        generatedAt = current.generatedAt.ifBlank { null },
+        previousGeneratedAt = previous.generatedAt.ifBlank { null },
+    )
+}
+
+/** This catalog's changelog since [previous]; see [catalogChangelogBetween]. */
+fun Catalog.changelogSince(previous: Catalog): CatalogChangelog =
+    catalogChangelogBetween(previous, this)
+
+/**
+ * Search-page filter model: source, license, and APK size range.
+ * Empty sets / null bounds mean "no restriction" on that facet, so
+ * the default filter matches everything. All facets must pass (AND);
+ * inside a set, any value passes (OR).
+ *
+ * Sources accept machine types ("github"/"fdroid"/"tor") or display
+ * labels ("GitHub"/"F-Droid"/"Tor 官方"), case-insensitively.
+ * Licenses match the SPDX id or full name case-insensitively, and a
+ * family id also matches its variants ("GPL-3.0" matches
+ * "GPL-3.0-only" and "GPL-3.0-or-later"); "NOASSERTION", "unknown",
+ * or "未标注" matches apps with no stated license.
+ * Size bounds are inclusive bytes; inverted bounds are swapped.
+ * Apps with unknown size (apkSize <= 0) never pass a size bound:
+ * claiming they fit a range would be a guess.
+ */
+data class CatalogSearchFilter(
+    val sources: Set<String> = emptySet(),
+    val licenses: Set<String> = emptySet(),
+    val minSizeBytes: Long? = null,
+    val maxSizeBytes: Long? = null,
+) {
+    /** True when any facet actually restricts the results. */
+    val isActive: Boolean
+        get() = sources.any { it.isNotBlank() } ||
+            licenses.any { it.isNotBlank() } ||
+            minSizeBytes != null || maxSizeBytes != null
+
+    /** How many facet groups are restricting (0..3), for a badge. */
+    val activeFacetCount: Int
+        get() = listOf(
+            sources.any { it.isNotBlank() },
+            licenses.any { it.isNotBlank() },
+            minSizeBytes != null || maxSizeBytes != null,
+        ).count { it }
+
+    fun matches(app: CatalogApp): Boolean {
+        val wantedSources = sources.mapNotNull { normalizeSource(it) }
+            .toSet()
+        if (wantedSources.isNotEmpty() &&
+            normalizeSource(app.sourceType) !in wantedSources &&
+            normalizeSource(app.sourceLabel) !in wantedSources
+        ) {
+            return false
+        }
+        val wantedLicenses = licenses.map { it.trim() }
+            .filter { it.isNotEmpty() }
+        if (wantedLicenses.isNotEmpty() &&
+            wantedLicenses.none { licenseMatches(it, app) }
+        ) {
+            return false
+        }
+        // A lone bound keeps its side (min-only: no ceiling,
+        // max-only: no floor); both bounds swap if given inverted.
+        val lo = when {
+            minSizeBytes != null && maxSizeBytes != null ->
+                minOf(minSizeBytes, maxSizeBytes)
+            else -> minSizeBytes
+        }?.coerceAtLeast(0L)
+        val hi = when {
+            minSizeBytes != null && maxSizeBytes != null ->
+                maxOf(minSizeBytes, maxSizeBytes)
+            else -> maxSizeBytes
+        }?.coerceAtLeast(0L)
+        if (lo != null || hi != null) {
+            if (app.apkSize <= 0) return false
+            if (lo != null && app.apkSize < lo) return false
+            if (hi != null && app.apkSize > hi) return false
+        }
+        return true
+    }
+
+    companion object {
+        /** Filter from whole-megabyte bounds, as a slider would give. */
+        fun sizeRangeMb(
+            minMb: Long? = null,
+            maxMb: Long? = null,
+            sources: Set<String> = emptySet(),
+            licenses: Set<String> = emptySet(),
+        ): CatalogSearchFilter = CatalogSearchFilter(
+            sources = sources,
+            licenses = licenses,
+            minSizeBytes = minMb?.let { it * 1024L * 1024L },
+            maxSizeBytes = maxMb?.let { it * 1024L * 1024L },
+        )
+
+        /** "GitHub"/"F-Droid"/"Tor 官方" and machine types, one form. */
+        fun normalizeSource(raw: String): String? =
+            when (raw.trim().lowercase()) {
+                "" -> null
+                "github" -> "github"
+                "fdroid", "f-droid" -> "fdroid"
+                "tor", "tor 官方", "tor官方" -> "tor"
+                else -> raw.trim().lowercase()
+            }
+
+        private fun licenseMatches(wanted: String, app: CatalogApp): Boolean {
+            val license = app.license.trim()
+            val unstated = license.isEmpty() ||
+                license.equals("NOASSERTION", ignoreCase = true)
+            if (wanted.equals("NOASSERTION", ignoreCase = true) ||
+                wanted.equals("unknown", ignoreCase = true) ||
+                wanted == "未标注" || wanted == "未标注许可证"
+            ) {
+                return unstated
+            }
+            if (unstated) return false
+            return license.equals(wanted, ignoreCase = true) ||
+                app.licenseName.trim()
+                    .equals(wanted, ignoreCase = true) ||
+                license.startsWith("$wanted-", ignoreCase = true)
+        }
+    }
+}
+
+/** Apps passing [filter], input order kept; inactive filter = receiver. */
+fun List<CatalogApp>.filterCatalog(
+    filter: CatalogSearchFilter,
+): List<CatalogApp> =
+    if (!filter.isActive) this else filter { filter.matches(it) }
+
+/**
+ * Facet values actually present in a list, for building filter chips:
+ * source/license counts (biggest first, then name) and the known
+ * size span. Sources are machine types; unstated licenses count
+ * under "NOASSERTION", which [CatalogSearchFilter] matches back.
+ * Size bounds are null when no app has a known size.
+ */
+data class CatalogFilterOptions(
+    val sourceCounts: Map<String, Int>,
+    val licenseCounts: Map<String, Int>,
+    val minSizeBytes: Long?,
+    val maxSizeBytes: Long?,
+)
+
+fun List<CatalogApp>.searchFilterOptions(): CatalogFilterOptions {
+    fun counts(keys: List<String>): Map<String, Int> =
+        keys.groupingBy { it }.eachCount().entries
+            .sortedWith(
+                compareByDescending<Map.Entry<String, Int>> { it.value }
+                    .thenBy(String.CASE_INSENSITIVE_ORDER) { it.key },
+            )
+            .associate { it.key to it.value }
+    val sizes = map { it.apkSize }.filter { it > 0 }
+    return CatalogFilterOptions(
+        sourceCounts = counts(
+            mapNotNull { CatalogSearchFilter.normalizeSource(it.sourceType) },
+        ),
+        licenseCounts = counts(map {
+            it.license.trim().ifBlank { "NOASSERTION" }
+        }),
+        minSizeBytes = sizes.minOrNull(),
+        maxSizeBytes = sizes.maxOrNull(),
+    )
 }

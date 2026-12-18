@@ -989,3 +989,151 @@ object IconPreloader {
         maxCount,
     )
 }
+
+/**
+ * One aggregated look at the whole download queue, for queue headers,
+ * batch progress cards, and badges. Built by [downloadQueueSnapshot]
+ * from the id -> state map the UI already keeps; id lists keep that
+ * map's iteration order.
+ *
+ * Byte math mirrors the batch card: [doneBytes] is bytes already
+ * fetched by in-flight downloads, [totalBytes] adds their full sizes
+ * plus queued apps' catalog sizes (when supplied), so
+ * [percent]/[etaSeconds] cover the whole queue, not one download.
+ * Verifying/ready/failed bytes are not counted: verifying is done
+ * transferring, and the rest will not move without the user.
+ */
+data class DownloadQueueSnapshot(
+    val totalCount: Int,
+    val idleCount: Int,
+    val queuedIds: List<String>,
+    val downloadingIds: List<String>,
+    val verifyingIds: List<String>,
+    val readyIds: List<String>,
+    val failedIds: List<String>,
+    val doneBytes: Long,
+    val totalBytes: Long,
+    val bytesPerSecond: Long,
+    // In-flight downloads past their first try (auto-retry running).
+    val retryingCount: Int,
+    val firstFailureReason: String?,
+    val pausedAll: Boolean,
+) {
+    val queuedCount: Int get() = queuedIds.size
+    val downloadingCount: Int get() = downloadingIds.size
+    val verifyingCount: Int get() = verifyingIds.size
+    val readyCount: Int get() = readyIds.size
+    val failedCount: Int get() = failedIds.size
+
+    /** Queued + downloading + verifying: work still in flight. */
+    val activeCount: Int
+        get() = queuedCount + downloadingCount + verifyingCount
+    val isEmpty: Boolean get() = totalCount == 0
+    val hasActive: Boolean get() = activeCount > 0
+    val hasFailed: Boolean get() = failedCount > 0
+    val hasReady: Boolean get() = readyCount > 0
+
+    val remainingBytes: Long
+        get() = (totalBytes - doneBytes).coerceAtLeast(0L)
+
+    /** Whole-queue percent, 0..100; 0 when no sizes are known. */
+    val percent: Int
+        get() = if (totalBytes > 0) {
+            (doneBytes * 100 / totalBytes).toInt().coerceIn(0, 100)
+        } else {
+            0
+        }
+
+    /**
+     * Seconds until the queue drains at the current combined speed.
+     * Null when nothing is active or no speed is known yet — the UI
+     * should say so instead of showing a made-up number.
+     */
+    val etaSeconds: Long?
+        get() = if (hasActive && bytesPerSecond > 0) {
+            remainingBytes / bytesPerSecond
+        } else {
+            null
+        }
+}
+
+/**
+ * Aggregate [states] (app id -> live state) into a
+ * [DownloadQueueSnapshot]. [queuedSizes] supplies catalog APK sizes
+ * for queued apps, whose states carry no bytes yet; ids missing
+ * from it simply add 0 to the total. [pausedAll] defaults to the
+ * live [Downloader] gate; pass it explicitly in tests/previews.
+ */
+fun downloadQueueSnapshot(
+    states: Map<String, DownloadState>,
+    queuedSizes: Map<String, Long> = emptyMap(),
+    pausedAll: Boolean = Downloader.isPausedAll,
+): DownloadQueueSnapshot {
+    var idle = 0
+    var retrying = 0
+    var doneBytes = 0L
+    var totalBytes = 0L
+    var speed = 0L
+    var firstFailure: String? = null
+    val queued = ArrayList<String>()
+    val downloading = ArrayList<String>()
+    val verifying = ArrayList<String>()
+    val ready = ArrayList<String>()
+    val failed = ArrayList<String>()
+    for ((id, state) in states) {
+        when (state) {
+            DownloadState.Idle -> idle++
+            DownloadState.Queued -> {
+                queued += id
+                totalBytes += (queuedSizes[id] ?: 0L).coerceAtLeast(0L)
+            }
+            is DownloadState.Downloading -> {
+                downloading += id
+                if (state.attempt > 1) retrying++
+                doneBytes += state.doneBytes.coerceAtLeast(0L)
+                totalBytes += maxOf(state.totalBytes, state.doneBytes)
+                    .coerceAtLeast(0L)
+                speed += state.bytesPerSecond.coerceAtLeast(0L)
+            }
+            DownloadState.Verifying -> verifying += id
+            is DownloadState.ReadyToInstall -> ready += id
+            is DownloadState.Failed -> {
+                failed += id
+                if (firstFailure == null) firstFailure = state.reason
+            }
+        }
+    }
+    return DownloadQueueSnapshot(
+        totalCount = states.size,
+        idleCount = idle,
+        queuedIds = queued,
+        downloadingIds = downloading,
+        verifyingIds = verifying,
+        readyIds = ready,
+        failedIds = failed,
+        doneBytes = doneBytes,
+        totalBytes = totalBytes,
+        bytesPerSecond = speed,
+        retryingCount = retrying,
+        firstFailureReason = firstFailure,
+        pausedAll = pausedAll,
+    )
+}
+
+/** Snapshot with queued sizes taken from the catalog [apps]. */
+fun downloadQueueSnapshot(
+    states: Map<String, DownloadState>,
+    apps: List<CatalogApp>,
+    pausedAll: Boolean = Downloader.isPausedAll,
+): DownloadQueueSnapshot = downloadQueueSnapshot(
+    states,
+    apps.associate { it.id to it.apkSize },
+    pausedAll,
+)
+
+/** Receiver form of [downloadQueueSnapshot] for the UI state map. */
+fun Map<String, DownloadState>.queueSnapshot(
+    queuedSizes: Map<String, Long> = emptyMap(),
+    pausedAll: Boolean = Downloader.isPausedAll,
+): DownloadQueueSnapshot =
+    downloadQueueSnapshot(this, queuedSizes, pausedAll)

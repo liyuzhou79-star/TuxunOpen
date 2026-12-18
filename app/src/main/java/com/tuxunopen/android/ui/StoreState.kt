@@ -87,6 +87,12 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     var refreshNote by mutableStateOf<String?>(null)
         private set
 
+    /** Diff banner close button. */
+    fun dismissRefreshNote() {
+        refreshNote = null
+        Haptics.tick()
+    }
+
     /** Three-step font scale level (0 标准 / 1 大 / 2 特大), UI-local
      *  pref; migrates the old large-font switch on first read. */
     var fontScaleLevel by mutableStateOf(
@@ -211,36 +217,52 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private var nextDownloadToken = 0L
 
     /**
-     * Paused-by-user downloads (v1.0.0 queue pause-all). The data
-     * layer has no true pause: cancelling deletes the partial
-     * file, so "pause" here honestly means cancel-and-remember,
-     * and resume re-downloads from scratch. The queue UI says
-     * exactly that before the user confirms.
+     * True pause-all (v1.1.0): the data layer gate
+     * (Downloader.pauseAll/resumeAll) blocks in-flight transfers
+     * in place and holds new attempts before they connect, so
+     * partial files and progress survive. No cancel, no restart
+     * from scratch. Mirrored into Compose state from the
+     * Downloader StateFlow so every surface agrees.
      */
+    var pausedAll by mutableStateOf(Downloader.isPausedAll)
+        private set
+
+    init {
+        scope.launch {
+            Downloader.pausedAll.collect { pausedAll = it }
+        }
+    }
+
+    /** Kept for source compatibility; true pause needs no
+     *  remembered set, so this now always stays empty. */
     var pausedDownloads by mutableStateOf<Set<String>>(emptySet())
         private set
 
-    /** Cancel every downloading/queued app and remember them.
-     *  Verifying is left alone (it cannot be cancelled safely).
-     *  Returns how many were paused. */
-    fun pauseAllDownloads(): Int {
-        val active = apps.filter { app ->
-            val d = downloads[app.id]
-            d is DownloadState.Downloading ||
-                d == DownloadState.Queued
-        }
-        if (active.isEmpty()) return 0
-        pausedDownloads = pausedDownloads + active.map { it.id }
-        active.forEach { cancelDownload(it) }
-        return active.size
+    private fun pausableCount(): Int = apps.count { app ->
+        val d = downloads[app.id]
+        d is DownloadState.Downloading || d == DownloadState.Queued
     }
 
-    /** Re-download everything remembered by pause-all. */
+    /** Pause every downloading/queued app in place.
+     *  Verifying is left alone (it finishes its check).
+     *  Returns how many were paused. */
+    fun pauseAllDownloads(): Int {
+        val count = pausableCount()
+        if (count == 0) return 0
+        Downloader.pauseAll()
+        pausedAll = true
+        Haptics.tick()
+        return count
+    }
+
+    /** Release the gate; paused transfers continue where they
+     *  stopped. Returns how many were waiting. */
     fun resumePausedDownloads(): Int {
-        val targets = apps.filter { it.id in pausedDownloads }
-        pausedDownloads = emptySet()
-        targets.forEach { download(it) }
-        return targets.size
+        val count = pausableCount()
+        Downloader.resumeAll()
+        pausedAll = false
+        Haptics.tick()
+        return count
     }
 
     fun dismissPaused(app: CatalogApp) {
@@ -251,6 +273,21 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     fun cancelDownload(app: CatalogApp) {
+        // Cancelling the last active download while paused must
+        // not leave the gate shut for the next download.
+        if (pausedAll) {
+            val othersActive = apps.any { other ->
+                other.id != app.id && run {
+                    val d = downloads[other.id]
+                    d is DownloadState.Downloading ||
+                        d == DownloadState.Queued
+                }
+            }
+            if (!othersActive) {
+                Downloader.resumeAll()
+                pausedAll = false
+            }
+        }
         Downloader.cancel(app.id)
         downloadTokens[app.id] = ++nextDownloadToken
         downloadJobs.remove(app.id)?.cancel()
@@ -337,18 +374,38 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         refreshing = true
         scope.launch(Dispatchers.IO) {
             try {
-                val oldIds = catalogState?.catalog?.apps
-                    ?.map { it.id }?.toSet() ?: emptySet()
+                val oldVersions = catalogState?.catalog?.apps
+                    ?.associate { it.id to it.version } ?: emptyMap()
                 val fresh = CatalogRepository.fetchRemote(context)
                 recordCatalog(fresh.catalog.apps)
                 notifyNewUpdates(fresh.catalog.apps)
-                val added = fresh.catalog.apps.count { it.id !in oldIds }
+                // Diff banner (v1.1.0): 新增 X / 更新 Y / 下架 Z,
+                // counted against the catalog on screen before
+                // this refresh, version string compared per id.
+                val added = fresh.catalog.apps.count {
+                    it.id !in oldVersions
+                }
+                val updated = fresh.catalog.apps.count { app ->
+                    val old = oldVersions[app.id]
+                    old != null && old != app.version
+                }
+                val removed = oldVersions.keys.count { id ->
+                    fresh.catalog.apps.none { it.id == id }
+                }
                 withContext(Dispatchers.Main) {
                     catalogState = fresh
                     refreshNote = when {
-                        oldIds.isEmpty() -> null
-                        added > 0 -> "目录刚更新：新增 $added 个 App"
-                        else -> "目录已是最新"
+                        oldVersions.isEmpty() -> null
+                        added == 0 && updated == 0 && removed == 0 ->
+                            "目录已是最新，没有变化"
+                        else -> buildString {
+                            append("目录刚更新：")
+                            val parts = mutableListOf<String>()
+                            if (added > 0) parts += "新增 $added 个"
+                            if (updated > 0) parts += "更新 $updated 个"
+                            if (removed > 0) parts += "下架 $removed 个"
+                            append(parts.joinToString(" · "))
+                        }
                     }
                 }
             } catch (e: Exception) {

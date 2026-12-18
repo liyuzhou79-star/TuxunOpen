@@ -41,14 +41,19 @@ names from official sources only (the repo's own AndroidManifest.xml, or
 the F-Droid index-v2 package manifest); empty when not reliably
 extractable, never guessed.
 
-Search coverage rotates per run: each run takes a window of the query
-pool below (offset by run number / epoch hour), alternates the sort
-between stars and recently-updated, and cycles search pages 1-3, so
-hourly runs sweep different corners instead of re-checking the same
-top-starred repos. F-Droid checks likewise spend most of their cap on
-the most recently updated packages and rotate the rest through the
-remaining recently-updated pool. All license/quality gates, per-run
-caps and the continuous-mode deadline are unchanged by the rotation.
+Search coverage rotates by UTC hour: the seed is the epoch hour (see
+run_seed), each hour takes a window of the query pool below,
+alternates the sort between stars and recently-updated, and cycles
+search pages 1-3, so hourly runs sweep different corners instead of
+re-checking the same top-starred repos. F-Droid checks spend their
+cap first on recently updated packages that already pass every gate
+the downloaded index can prove (license, anti-features, description,
+wording, freshness, versions — the exact fdroid_gate_reasons the
+check loop applies, so pre-screening can never drift from admission),
+newest first with a seed-rotated tail so older passing apps are not
+starved; any cap left over samples the remaining recently-updated
+pool the same way. All license/quality gates, per-run caps and the
+continuous-mode deadline are unchanged by the rotation.
 
 F-Droid anti-features (Tracking, NonFreeNet, Ads, ...) exclude an app
 from in-store listing whenever the index provides them — metadata or
@@ -227,13 +232,17 @@ QUERIES_PER_RUN = 6
 
 
 def run_seed(now=None):
-    """Rotation seed: explicit env, else the Actions run number, else
-    the epoch hour — anything that advances once per scheduled run."""
-    for env in ("DISCOVERY_RUN_SEED", "GITHUB_RUN_NUMBER"):
-        try:
-            return int(os.environ[env])
-        except (KeyError, ValueError):
-            continue
+    """Rotation seed by UTC hour: the epoch hour, so the GitHub query
+    window / sort / page and the F-Droid rotation advance once per
+    hour and every run inside the same hour (scheduled or manual
+    dispatch) sweeps the same corner instead of skipping one.
+    DISCOVERY_RUN_SEED overrides explicitly (tests, manual re-sweeps);
+    GITHUB_RUN_NUMBER is deliberately not used — it advances per run,
+    not per hour, and would desync the sweep from the hourly cadence."""
+    try:
+        return int(os.environ["DISCOVERY_RUN_SEED"])
+    except (KeyError, ValueError):
+        pass
     now = now or datetime.now(timezone.utc)
     return int(now.timestamp()) // 3600
 
@@ -890,25 +899,88 @@ def fdroid_localized(mapping):
     return None
 
 
-def fdroid_check_order(rows, known_packages, seed, cap=MAX_CHECK_PER_RUN):
-    """Which unknown F-Droid packages this run checks, most recently
-    updated first. Two thirds of the cap always goes to the newest
-    unknown packages; the remaining third rotates by seed through the
-    rest of the recently-updated pool, so hourly runs eventually
-    reach passable apps that the newest-first window alone would
-    starve behind re-checked held candidates. Cap and gates are the
-    caller's, unchanged. `rows` is [(updated_ms, pkg, info)]."""
+def fdroid_gate_reasons(pkg, info, now):
+    """(name, summary, anti_features, reasons) for one index-v2
+    package: every admission gate the downloaded index can prove,
+    in the order discover_fdroid reports them. Shared by the check
+    loop and fdroid_check_order's pre-screen, so prioritization can
+    never drift from the gates themselves — a package the pre-screen
+    calls passing faces the identical checks when its turn comes.
+    (fdroid_anti_features / anti_feature_reason are defined below;
+    resolved at call time, like quality_score's HISTORY_LIMIT in
+    crawl.py.)"""
+    meta = (info or {}).get("metadata", {}) or {}
+    license_id = meta.get("license")
+    name = fdroid_localized(meta.get("name")) or pkg
+    summary = fdroid_localized(meta.get("summary")) or ""
+    if not summary:
+        # No summary: the long description's first cleaned
+        # sentence still says what the app is.
+        summary = first_sentence(clean_text(
+            fdroid_localized(meta.get("description"))))
+    reasons = []
+    if not license_id:
+        reasons.append("no license detected")
+    elif license_id not in ALLOWED_LICENSES:
+        reasons.append(f"license not OSI-allowed: {license_id}")
+    anti = fdroid_anti_features(info)
+    if anti:
+        reasons.append(anti_feature_reason(anti))
+    if not clean_text(summary):
+        reasons.append("no description")
+    if BAD_WORDS.search(f"{name} {summary}"):
+        reasons.append("mod/crack-style wording")
+    updated_ms = meta.get("lastUpdated") or 0
+    updated = datetime.fromtimestamp(updated_ms / 1000, timezone.utc) \
+        if updated_ms else None
+    if is_stale_release(updated, now):
+        reasons.append(f"not updated within {MAX_RELEASE_AGE_DAYS} days")
+    if not (info or {}).get("versions"):
+        reasons.append("no versions in F-Droid index")
+    return name, summary, anti, reasons
+
+
+def fdroid_check_order(rows, known_packages, seed, cap=MAX_CHECK_PER_RUN,
+                       now=None):
+    """Which unknown F-Droid packages this run checks, quality-passing
+    and recently updated first. The index is already downloaded, so
+    fdroid_gate_reasons pre-screens every unknown package for free:
+    packages passing all index-provable gates get first claim on the
+    cap (newest first), instead of the cap being spent re-checking
+    held candidates while passable apps wait beyond it. Within each
+    pool two thirds of its slots go to the newest and the remaining
+    third rotates by seed through the rest, so hourly runs eventually
+    reach older passing apps the newest-first window alone would
+    starve. Cap left over after every passing package samples the
+    not-yet-passing pool the same way, so held candidates are still
+    re-checked as they change. Cap and gates are the caller's,
+    unchanged. `rows` is [(updated_ms, pkg, info)]."""
+    now = now or datetime.now(timezone.utc)
     unknown = [row for row in sorted(
         rows, key=lambda r: (-(r[0] or 0), r[1]))
         if row[1] not in known_packages]
     if len(unknown) <= cap:
         return unknown
-    head_size = cap * 2 // 3
-    head, pool = unknown[:head_size], unknown[head_size:]
-    window = cap - head_size
-    start = (seed * window) % len(pool)
-    rotated = [pool[(start + i) % len(pool)] for i in range(window)]
-    return head + rotated
+    passing, rest = [], []
+    for row in unknown:
+        if fdroid_gate_reasons(row[1], row[2], now)[3]:
+            rest.append(row)
+        else:
+            passing.append(row)
+
+    def window(pool, size):
+        if size >= len(pool):
+            return list(pool)
+        head_size = size * 2 // 3
+        head, tail = pool[:head_size], pool[head_size:]
+        rotated = size - head_size
+        start = (seed * rotated) % len(tail)
+        return head + [tail[(start + i) % len(tail)]
+                       for i in range(rotated)]
+
+    if len(passing) >= cap:
+        return window(passing, cap)
+    return passing + window(rest, cap - len(passing))
 
 
 # F-Droid anti-features that bar in-store listing. The store's stance
@@ -1049,41 +1121,19 @@ def discover_fdroid(known_packages, now, existing=None, seed=None):
         meta = info.get("metadata", {})
         updated = meta.get("lastUpdated") or 0
         rows.append((updated, pkg, info))
-    # Recently-updated first, with a seed-rotated tail window (see
-    # fdroid_check_order); known packages never consume the cap.
+    # Quality-passing + recently-updated first, with a seed-rotated
+    # tail window (see fdroid_check_order); known packages never
+    # consume the cap.
     if seed is None:
         seed = run_seed(now)
     checked = 0
     for updated_ms, pkg, info in fdroid_check_order(
-            rows, known_packages, seed):
+            rows, known_packages, seed, now=now):
         meta = info.get("metadata", {})
         license_id = meta.get("license")
-        name = fdroid_localized(meta.get("name")) or pkg
-        summary = fdroid_localized(meta.get("summary")) or ""
-        if not summary:
-            # No summary: the long description's first cleaned
-            # sentence still says what the app is.
-            summary = first_sentence(clean_text(
-                fdroid_localized(meta.get("description"))))
-        reasons = []
-        if not license_id:
-            reasons.append("no license detected")
-        elif license_id not in ALLOWED_LICENSES:
-            reasons.append(f"license not OSI-allowed: {license_id}")
-        anti = fdroid_anti_features(info)
-        if anti:
-            reasons.append(anti_feature_reason(anti))
-        if not clean_text(summary):
-            reasons.append("no description")
-        if BAD_WORDS.search(f"{name} {summary}"):
-            reasons.append("mod/crack-style wording")
-        updated = datetime.fromtimestamp(updated_ms / 1000, timezone.utc) \
-            if updated_ms else None
-        if is_stale_release(updated, now):
-            reasons.append(f"not updated within {MAX_RELEASE_AGE_DAYS} days")
-        versions = info.get("versions", {})
-        if not versions:
-            reasons.append("no versions in F-Droid index")
+        # The identical gates the check-order pre-screen applied.
+        name, summary, anti, reasons = fdroid_gate_reasons(
+            pkg, info, now)
         checked += 1
         record = {
             "repo": f"fdroid:{pkg}", "name": name,

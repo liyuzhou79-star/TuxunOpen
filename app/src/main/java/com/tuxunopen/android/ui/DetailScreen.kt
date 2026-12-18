@@ -10,6 +10,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -105,12 +107,173 @@ fun DetailScreen(
                 }
             },
         )
+        // Landscape / wide two-pane (v1.1.0): summary + install
+        // pinned left, details scroll right. Portrait keeps the
+        // single scroll column exactly as before.
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val wide = maxWidth >= 720.dp
+            Row(modifier = Modifier.fillMaxSize()) {
+                if (wide) {
+                    Column(
+                        modifier = Modifier.weight(0.38f)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState())
+                            .padding(
+                                start = 16.dp, end = 4.dp,
+                                top = 12.dp, bottom = 12.dp,
+                            ),
+                        verticalArrangement =
+                            Arrangement.spacedBy(14.dp),
+                    ) {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.extraLarge,
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme
+                                    .colorScheme.primaryContainer,
+                            ),
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(22.dp),
+                            ) {
+                                AppIcon(app, size = 88)
+                                Spacer(Modifier.height(14.dp))
+                                Text(
+                                    app.name,
+                                    style = MaterialTheme.typography
+                                        .headlineMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme
+                                        .onPrimaryContainer,
+                                )
+                                Text(
+                                    "作者：${app.author}",
+                                    style = MaterialTheme.typography
+                                        .bodyLarge,
+                                    color = MaterialTheme.colorScheme
+                                        .onPrimaryContainer,
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                SourceBadge(app)
+                                Spacer(Modifier.height(14.dp))
+                                Text(
+                                    app.description,
+                                    style = MaterialTheme.typography
+                                        .bodyLarge,
+                                    color = MaterialTheme.colorScheme
+                                        .onPrimaryContainer,
+                                )
+                                Spacer(Modifier.height(18.dp))
+                                InstallButton(
+                                    app = app,
+                                    installed = installed,
+                                    download = download,
+                                    onDownload = {
+                                        state.download(app)
+                                    },
+                                    onInstall = { state.install(app) },
+                                    onOpen = { state.open(app) },
+                                    onCancel = {
+                                        state.cancelDownload(app)
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                                if (state.pausedAll &&
+                                    (download is
+                                        DownloadState.Downloading ||
+                                        download ==
+                                        DownloadState.Queued)
+                                ) {
+                                    Spacer(Modifier.height(10.dp))
+                                    Text(
+                                        "已全部暂停，进度保留着，" +
+                                            "去下载队列点「继续全部」" +
+                                            "接着下。",
+                                        style = MaterialTheme
+                                            .typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme
+                                            .colorScheme
+                                            .onPrimaryContainer,
+                                    )
+                                }
+                                Spacer(Modifier.height(14.dp))
+                                Text(
+                                    "版本 ${app.versionName} · " +
+                                        formatSize(app.apkSize) +
+                                        " · " + app.category,
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                    color = MaterialTheme.colorScheme
+                                        .onPrimaryContainer,
+                                )
+                                Text(
+                                    app.licenseName +
+                                        (app.stars?.let {
+                                            " · ★ " + formatStars(it)
+                                        } ?: ""),
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                    color = MaterialTheme.colorScheme
+                                        .onPrimaryContainer,
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                Row(
+                                    verticalAlignment =
+                                        Alignment.CenterVertically,
+                                ) {
+                                    IconButton(
+                                        onClick = {
+                                            state.toggleFavorite(app)
+                                        },
+                                    ) {
+                                        Icon(
+                                            if (app.id in
+                                                state.favorites
+                                            ) {
+                                                Icons.Filled.Favorite
+                                            } else {
+                                                Icons.Filled
+                                                    .FavoriteBorder
+                                            },
+                                            contentDescription =
+                                                if (app.id in
+                                                    state.favorites
+                                                ) {
+                                                    "取消收藏"
+                                                } else {
+                                                    "收藏"
+                                                },
+                                            tint = MaterialTheme
+                                                .colorScheme.primary,
+                                        )
+                                    }
+                                    Text(
+                                        if (app.id in state.favorites) {
+                                            "已收藏"
+                                        } else {
+                                            "收藏这个 App"
+                                        },
+                                        style = MaterialTheme
+                                            .typography.bodyMedium,
+                                        color = MaterialTheme
+                                            .colorScheme
+                                            .onPrimaryContainer,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
         Column(
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier
+                .weight(if (wide) 0.62f else 1f)
+                .fillMaxHeight()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            if (!wide) {
             // Hero: who this app is, at a glance.
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -271,6 +434,7 @@ fun DetailScreen(
                 FactChip(Icons.Filled.Folder, app.category)
             }
 
+            }
             // Quality score (v1.0.0): catalog-record completeness,
             // said plainly so it is never read as an app rating.
             GroupCard {
@@ -900,6 +1064,8 @@ fun DetailScreen(
                 }
             }
             Spacer(Modifier.height(24.dp))
+        }
+            }
         }
     }
 }

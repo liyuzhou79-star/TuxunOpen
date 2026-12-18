@@ -5,7 +5,11 @@
 
 package com.tuxunopen.android.ui
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import android.net.Uri
@@ -798,13 +802,12 @@ private fun DownloadQueueScreen(
         it.second is DownloadState.Downloading ||
             it.second == DownloadState.Queued
     }
-    val pausedApps = state.apps.filter {
-        it.id in state.pausedDownloads
-    }
-    var showPauseConfirm by remember { mutableStateOf(false) }
+    // True pause-all (v1.1.0): gate in the data layer, entries
+    // stay in the queue with progress kept.
+    val pausedAll = state.pausedAll
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("下载队列", onBack)
-        if (entries.isEmpty() && pausedApps.isEmpty()) {
+        if (entries.isEmpty()) {
             EmptyState(
                 icon = Icons.Filled.Queue,
                 title = "队列是空的",
@@ -852,10 +855,12 @@ private fun DownloadQueueScreen(
                                 color = MaterialTheme.colorScheme
                                     .onSurfaceVariant,
                             )
-                            if (pausedApps.isNotEmpty()) {
+                            if (pausedAll && pausable > 0) {
                                 Text(
-                                    "已暂停 ${pausedApps.size} 个，" +
-                                        "点「继续全部」重新下载。",
+                                    "已全部暂停 $pausable 个，" +
+                                        "进度都保留着，" +
+                                        "点「继续全部」接着下，" +
+                                        "不用从头来。",
                                     style = MaterialTheme.typography
                                         .bodyMedium,
                                     color = MaterialTheme.colorScheme
@@ -864,8 +869,7 @@ private fun DownloadQueueScreen(
                                 )
                             }
                             if (active.isNotEmpty() ||
-                                finished.isNotEmpty() ||
-                                pausedApps.isNotEmpty()
+                                finished.isNotEmpty()
                             ) {
                                 Spacer(Modifier.height(10.dp))
                                 Row(
@@ -875,11 +879,10 @@ private fun DownloadQueueScreen(
                                         rememberScrollState(),
                                     ),
                                 ) {
-                                    if (pausable > 0) {
+                                    if (pausable > 0 && !pausedAll) {
                                         Button(
                                             onClick = {
-                                                showPauseConfirm = true
-                                                Haptics.tick()
+                                                state.pauseAllDownloads()
                                             },
                                             shapes = ButtonDefaults
                                                 .shapes(),
@@ -892,7 +895,7 @@ private fun DownloadQueueScreen(
                                             Text("全部暂停")
                                         }
                                     }
-                                    if (pausedApps.isNotEmpty()) {
+                                    if (pausedAll && pausable > 0) {
                                         Button(
                                             onClick = {
                                                 state
@@ -908,7 +911,7 @@ private fun DownloadQueueScreen(
                                             Spacer(Modifier.width(6.dp))
                                             Text(
                                                 "继续全部（" +
-                                                    pausedApps.size +
+                                                    pausable +
                                                     "）",
                                             )
                                         }
@@ -953,88 +956,6 @@ private fun DownloadQueueScreen(
                                             Text("清除已结束")
                                         }
                                     }
-                                }
-                            }
-                        }
-                    }
-                }
-                if (pausedApps.isNotEmpty()) {
-                    item(key = "paused-title") {
-                        SectionTitle("已暂停")
-                    }
-                    items(
-                        pausedApps,
-                        key = { "paused-" + it.id },
-                    ) { app ->
-                        Card(
-                            onClick = { onApp(app) },
-                            modifier = Modifier.animateItem()
-                                .fillMaxWidth(),
-                            shape = MaterialTheme.shapes.large,
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme
-                                    .colorScheme.surfaceContainerLow,
-                            ),
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(16.dp),
-                            ) {
-                                Row(
-                                    verticalAlignment =
-                                        Alignment.CenterVertically,
-                                ) {
-                                    AppIcon(app, size = 48)
-                                    Spacer(Modifier.width(12.dp))
-                                    Column(
-                                        modifier = Modifier.weight(1f),
-                                    ) {
-                                        Text(
-                                            app.name,
-                                            style = MaterialTheme
-                                                .typography.titleMedium,
-                                            fontWeight =
-                                                FontWeight.SemiBold,
-                                        )
-                                        Text(
-                                            "已暂停，继续时会从头下载",
-                                            style = MaterialTheme
-                                                .typography.bodyMedium,
-                                            color = MaterialTheme
-                                                .colorScheme
-                                                .onSurfaceVariant,
-                                        )
-                                    }
-                                    Icon(
-                                        Icons.Filled.Pause,
-                                        contentDescription = "已暂停",
-                                        tint = MaterialTheme.colorScheme
-                                            .primary,
-                                    )
-                                }
-                                Spacer(Modifier.height(12.dp))
-                                Row(
-                                    horizontalArrangement =
-                                        Arrangement.spacedBy(8.dp),
-                                ) {
-                                    Button(
-                                        onClick = {
-                                            state.download(app)
-                                        },
-                                        shapes = ButtonDefaults.shapes(),
-                                    ) {
-                                        Icon(
-                                            Icons.Filled.PlayArrow,
-                                            contentDescription = null,
-                                        )
-                                        Spacer(Modifier.width(6.dp))
-                                        Text("继续下载")
-                                    }
-                                    OutlinedButton(
-                                        onClick = {
-                                            state.dismissPaused(app)
-                                        },
-                                        shapes = ButtonDefaults.shapes(),
-                                    ) { Text("移除") }
                                 }
                             }
                         }
@@ -1086,7 +1007,17 @@ private fun DownloadQueueScreen(
                             }
                             Spacer(Modifier.height(10.dp))
                             Text(
-                                queueStatusText(download),
+                                if (pausedAll &&
+                                    (download is
+                                        DownloadState.Downloading ||
+                                        download ==
+                                        DownloadState.Queued)
+                                ) {
+                                    "已暂停 · " +
+                                        queueStatusText(download)
+                                } else {
+                                    queueStatusText(download)
+                                },
                                 style = MaterialTheme.typography
                                     .bodyMedium,
                                 color = if (download is
@@ -1211,34 +1142,6 @@ private fun DownloadQueueScreen(
                 }
             }
         }
-    }
-    if (showPauseConfirm) {
-        AlertDialog(
-            onDismissRequest = { showPauseConfirm = false },
-            title = { Text("全部暂停？") },
-            text = {
-                Text(
-                    "说实话：下载没有真暂停。暂停会取消正在下和" +
-                        "排队的 $pausable 个，半成品会删掉；" +
-                        "点「继续全部」时从头重新下载。" +
-                        "正在校验的那个不受影响。",
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showPauseConfirm = false
-                        state.pauseAllDownloads()
-                    },
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text("暂停全部") }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { showPauseConfirm = false },
-                ) { Text("先不") }
-            },
-        )
     }
 }
 
@@ -1832,6 +1735,7 @@ private fun SettingsScreen(state: StoreState, onBack: () -> Unit) {
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            SectionTitle("下载与目录")
             GroupCard {
                 SwitchRow(
                     Icons.Filled.Refresh, "目录自动刷新",
@@ -1843,16 +1747,6 @@ private fun SettingsScreen(state: StoreState, onBack: () -> Unit) {
                     "没连 Wi-Fi 时不下载，省流量",
                     s.wifiOnly,
                 ) { state.updateSettings(s.copy(wifiOnly = it)) }
-                SwitchRow(
-                    Icons.Filled.Notifications, "下载完成提醒",
-                    "下完发一条通知，点它安装",
-                    s.notifyDone,
-                ) { state.updateSettings(s.copy(notifyDone = it)) }
-                SwitchRow(
-                    Icons.Filled.SystemUpdate, "更新提醒",
-                    "目录刷新发现已装 App 有新版时发一条通知",
-                    state.updateNotify,
-                ) { state.updateUpdateNotify(it) }
                 SwitchRow(
                     Icons.Filled.SystemUpdate, "下载完成自动安装",
                     "下完校验通过就直接打开系统安装界面，不用再点待安装",
@@ -1898,6 +1792,77 @@ private fun SettingsScreen(state: StoreState, onBack: () -> Unit) {
                     }
                 }
             }
+            SectionTitle("通知")
+            GroupCard {
+                SwitchRow(
+                    Icons.Filled.Notifications, "下载完成提醒",
+                    "下完发一条通知，点它安装",
+                    s.notifyDone,
+                ) { state.updateSettings(s.copy(notifyDone = it)) }
+                SwitchRow(
+                    Icons.Filled.SystemUpdate, "更新提醒",
+                    "目录刷新发现已装 App 有新版时发一条通知",
+                    state.updateNotify,
+                ) { state.updateUpdateNotify(it) }
+                // System permission honesty: switches above do
+                // nothing if Android notifications are off.
+                val notifContext = LocalContext.current
+                val notifGranted =
+                    Build.VERSION.SDK_INT <
+                        Build.VERSION_CODES.TIRAMISU ||
+                        notifContext.checkSelfPermission(
+                            Manifest.permission.POST_NOTIFICATIONS,
+                        ) == PackageManager.PERMISSION_GRANTED
+                Row(
+                    modifier = Modifier.fillMaxWidth()
+                        .padding(horizontal = 18.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        Icons.Filled.Notifications,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                    Spacer(Modifier.width(16.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            "系统通知权限",
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            if (notifGranted) {
+                                "已开启，上面的提醒能发出来"
+                            } else {
+                                "没开启，提醒发不出来。" +
+                                    "点右边去系统设置打开。"
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                    }
+                    if (!notifGranted) {
+                        TextButton(
+                            onClick = {
+                                Haptics.tick()
+                                try {
+                                    notifContext.startActivity(
+                                        Intent(
+                                            Settings
+                                                .ACTION_APP_NOTIFICATION_SETTINGS,
+                                        ).putExtra(
+                                            Settings.EXTRA_APP_PACKAGE,
+                                            notifContext.packageName,
+                                        ),
+                                    )
+                                } catch (_: Exception) {
+                                }
+                            },
+                        ) { Text("去开启") }
+                    }
+                }
+            }
+            SectionTitle("外观与反馈")
             GroupCard {
                 SwitchRow(
                     Icons.Filled.Palette, "动态颜色",
@@ -3352,7 +3317,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
 }
 
 /** Plain family for an SPDX id: 宽松 / 弱传染性 / 传染性 / 其他. */
-private fun licenseFamily(spdx: String): String {
+internal fun licenseFamily(spdx: String): String {
     val id = spdx.uppercase()
     return when {
         id.startsWith("AGPL") || id.startsWith("GPL") -> "传染性"

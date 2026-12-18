@@ -6,6 +6,7 @@
 package com.tuxunopen.android.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -47,6 +48,9 @@ import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.NewReleases
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SearchOff
@@ -87,6 +91,8 @@ import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.formatDate
 import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatSize
+import com.tuxunopen.android.data.featuredApps
+import com.tuxunopen.android.data.featuredOrTop
 import com.tuxunopen.android.data.formatStars
 import com.tuxunopen.android.data.hasUpdate
 import kotlinx.coroutines.launch
@@ -163,6 +169,7 @@ fun CatalogFreshness(state: StoreState) {
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
         ),
     ) {
+        Column {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -179,14 +186,6 @@ fun CatalogFreshness(state: StoreState) {
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
-                if (state.refreshNote != null && cs.refreshError == null) {
-                    Text(
-                        text = state.refreshNote ?: "",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
                 Text(
                     text = cs.refreshError
                         ?: ("精选 " +
@@ -214,6 +213,40 @@ fun CatalogFreshness(state: StoreState) {
                     Icon(Icons.Filled.Refresh, contentDescription = "刷新目录")
                 }
             }
+        }
+        // Refresh diff banner (v1.1.0): 新增 X · 更新 Y, dismissible.
+        AnimatedVisibility(
+            visible = state.refreshNote != null &&
+                cs.refreshError == null,
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .padding(start = 16.dp, end = 4.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    Icons.Filled.NewReleases,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = state.refreshNote ?: "",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = { state.dismissRefreshNote() }) {
+                    Icon(
+                        Icons.Filled.Close,
+                        contentDescription = "关掉目录更新提示",
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+        }
         }
     }
 }
@@ -427,9 +460,11 @@ fun HomeScreen(
                             }
                         }
                     }
-                    val featuredCards = apps.filter {
-                        it.origin == "curated" && !it.isExternal
-                    }.sortedByDescending { it.stars ?: 0 }.take(8)
+                    // Editorial featured picks first (v1.1.0);
+                    // featuredOrTop falls back to top quality on
+                    // catalogs that predate the featured flag.
+                    val featuredCards = apps.filter { !it.isExternal }
+                        .featuredOrTop(8)
                     if (featuredCards.size >= 2) {
                         item(key = "title-featured-cards") {
                             SectionTitle("精选大卡")
@@ -494,6 +529,11 @@ fun HomeScreen(
                                             Spacer(Modifier.height(8.dp))
                                             Text(
                                                 text = listOfNotNull(
+                                                    if (app.featured) {
+                                                        "编辑精选"
+                                                    } else {
+                                                        null
+                                                    },
                                                     app.stars?.let {
                                                         "★ " +
                                                             formatStars(it)
@@ -565,6 +605,7 @@ fun HomeScreen(
                         }
                     }
                     val featuredPool = apps.filter { !it.isExternal }
+                        .featuredOrTop(8)
                     if (featuredPool.isNotEmpty()) {
                         val day = (System.currentTimeMillis() / 86_400_000L)
                             .toInt()
@@ -660,9 +701,15 @@ fun HomeScreen(
                             )
                         }
                     }
-                    val curatedTop = apps.filter {
-                        it.origin == "curated" && !it.isExternal
-                    }.sortedByDescending { it.stars ?: 0 }.take(5)
+                    val featuredPicks = apps.filter { !it.isExternal }
+                        .featuredApps()
+                    val curatedTop = if (featuredPicks.isNotEmpty()) {
+                        featuredPicks.take(5)
+                    } else {
+                        apps.filter {
+                            it.origin == "curated" && !it.isExternal
+                        }.sortedByDescending { it.stars ?: 0 }.take(5)
+                    }
                     if (curatedTop.isNotEmpty()) {
                         item(key = "title-curated") {
                             SectionTitle("精选推荐")
@@ -956,7 +1003,8 @@ fun CategoryScreen(
 /** Featured picks for one category: curated first, then stars. */
 fun categoryFeatured(apps: List<CatalogApp>): List<CatalogApp> =
     apps.sortedWith(
-        compareByDescending<CatalogApp> { it.origin == "curated" }
+        compareByDescending<CatalogApp> { it.featured }
+            .thenByDescending { it.origin == "curated" }
             .thenByDescending { it.stars ?: -1L }
             .thenByDescending { it.publishedAt ?: "" },
     ).take(8)
@@ -1219,10 +1267,17 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         SortRow(sort) { sort = it }
         var favoritesOnly by remember { mutableStateOf(false) }
         var onlyInStore by remember { mutableStateOf(false) }
-        var smallOnly by remember { mutableStateOf(false) }
+        // Combo filters (v1.1.0): source + license family + size
+        // bucket combine with category/author/favorites (AND).
+        var sizeFilter by remember { mutableStateOf<String?>(null) }
+        var licenseFilter by remember { mutableStateOf<String?>(null) }
         var sourceFilter by remember { mutableStateOf<String?>(null) }
         var categoryFilter by remember { mutableStateOf<String?>(null) }
         var authorFilter by remember { mutableStateOf<String?>(null) }
+        val anyFilter = favoritesOnly || onlyInStore ||
+            sizeFilter != null || licenseFilter != null ||
+            sourceFilter != null || categoryFilter != null ||
+            authorFilter != null
         Row(
             modifier = Modifier.fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
@@ -1246,11 +1301,17 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 onClick = { onlyInStore = !onlyInStore },
                 label = { Text("仅店内下载") },
             )
-            FilterChip(
-                selected = smallOnly,
-                onClick = { smallOnly = !smallOnly },
-                label = { Text("小体积 <10MB") },
-            )
+            for (bucket in listOf("<10MB", "10–50MB", ">50MB")) {
+                FilterChip(
+                    selected = sizeFilter == bucket,
+                    onClick = {
+                        sizeFilter =
+                            if (sizeFilter == bucket) null else bucket
+                        Haptics.tick()
+                    },
+                    label = { Text("体积 $bucket") },
+                )
+            }
             for (cat in CATEGORIES) {
                 FilterChip(
                     selected = categoryFilter == cat,
@@ -1261,11 +1322,75 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 )
             }
             for (src in listOf("GitHub", "F-Droid", "Tor 官方")) {
+                val count = state.apps.count { it.sourceLabel == src }
+                if (count == 0) continue
                 FilterChip(
                     selected = sourceFilter == src,
-                    onClick = { sourceFilter = if (sourceFilter == src) null else src },
-                    label = { Text(src) },
+                    onClick = {
+                        sourceFilter =
+                            if (sourceFilter == src) null else src
+                        Haptics.tick()
+                    },
+                    label = { Text("$src $count") },
                 )
+            }
+            if (anyFilter) {
+                FilterChip(
+                    selected = false,
+                    onClick = {
+                        favoritesOnly = false
+                        onlyInStore = false
+                        sizeFilter = null
+                        licenseFilter = null
+                        sourceFilter = null
+                        categoryFilter = null
+                        authorFilter = null
+                        Haptics.tick()
+                    },
+                    label = { Text("清除筛选") },
+                    leadingIcon = {
+                        Icon(
+                            Icons.Filled.Close,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    },
+                )
+            }
+        }
+        // License-family row: plain families, counts included,
+        // only families actually present in the catalog.
+        val licenseFamilies = listOf(
+            "宽松", "弱传染性", "传染性", "其他",
+        ).map { family ->
+            family to state.apps.count {
+                licenseFamily(it.license) == family
+            }
+        }.filter { it.second > 0 }
+        if (licenseFamilies.size > 1) {
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("许可证", style = MaterialTheme.typography.labelLarge)
+                for ((family, count) in licenseFamilies) {
+                    FilterChip(
+                        selected = licenseFilter == family,
+                        onClick = {
+                            licenseFilter =
+                                if (licenseFilter == family) {
+                                    null
+                                } else {
+                                    family
+                                }
+                            Haptics.tick()
+                        },
+                        label = { Text("$family $count") },
+                    )
+                }
             }
         }
         val q = query.trim().lowercase()
@@ -1283,7 +1408,14 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 )) &&
                 (!favoritesOnly || app.id in state.favorites) &&
                 (!onlyInStore || !app.isExternal) &&
-                (!smallOnly || (app.apkSize in 1 until 10_485_760L)) &&
+                (sizeFilter == null || when (sizeFilter) {
+                    "<10MB" -> app.apkSize in 1 until 10_485_760L
+                    "10–50MB" ->
+                        app.apkSize in 10_485_760L..52_428_800L
+                    else -> app.apkSize > 52_428_800L
+                }) &&
+                (licenseFilter == null ||
+                    licenseFamily(app.license) == licenseFilter) &&
                 (sourceFilter == null || app.sourceLabel == sourceFilter) &&
                 (categoryFilter == null || app.category == categoryFilter)
         }
@@ -1333,7 +1465,19 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             sort,
         )
         Text(
-            "找到 ${results.size} 个",
+            "找到 ${results.size} 个" + if (anyFilter) {
+                "（筛选：" + listOfNotNull(
+                    if (favoritesOnly) "仅收藏" else null,
+                    if (onlyInStore) "仅店内下载" else null,
+                    sizeFilter?.let { "体积 $it" },
+                    licenseFilter?.let { "许可证 $it" },
+                    sourceFilter,
+                    categoryFilter,
+                    authorFilter,
+                ).joinToString(" + ") + "）"
+            } else {
+                ""
+            },
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
@@ -1350,8 +1494,9 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 } else {
                     "没找到「$query」"
                 },
-                subtitle = if (favoritesOnly) {
-                    "关掉「仅收藏」就能搜全部 App；在详情页点爱心可以收藏。"
+                subtitle = if (anyFilter) {
+                    "现在开着筛选，符合的没有了。点上面「清除筛选」" +
+                        "就能看全部，或者换个关键词。"
                 } else {
                     "换个关键词试试。想推荐新 App，可以去仓库提建议，核对过来源后会收录。"
                 },
@@ -1419,6 +1564,8 @@ fun BatchProgressCard(state: StoreState) {
         0f
     }
     val etaText = when {
+        state.pausedAll && active > 0 ->
+            "已全部暂停，进度都保留着，点继续接着下"
         active == 0 -> "都下完了，点「待安装」逐个装"
         speed <= 0L -> "正在连接，速度出来后会显示还要多久"
         else -> {
@@ -1496,6 +1643,36 @@ fun BatchProgressCard(state: StoreState) {
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme
                                 .onPrimaryContainer,
+                        )
+                    }
+                }
+                if (downloading.isNotEmpty() ||
+                    queuedIds.isNotEmpty()
+                ) {
+                    androidx.compose.material3.TextButton(
+                        onClick = {
+                            if (state.pausedAll) {
+                                state.resumePausedDownloads()
+                            } else {
+                                state.pauseAllDownloads()
+                            }
+                        },
+                    ) {
+                        Icon(
+                            if (state.pausedAll) {
+                                Icons.Filled.PlayArrow
+                            } else {
+                                Icons.Filled.Pause
+                            },
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Text(
+                            if (state.pausedAll) {
+                                "继续全部"
+                            } else {
+                                "全部暂停"
+                            },
                         )
                     }
                 }
