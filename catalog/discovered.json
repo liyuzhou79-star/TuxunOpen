@@ -112,6 +112,112 @@
         "type": "github",
         "repo": "gsantner/markor"
       }
+    },
+    {
+      "id": "auto-installerx-revived",
+      "name": "InstallerX-Revived",
+      "author": "wxxsfxyzm",
+      "category": "自动发现",
+      "description": "More Expressive InstallerX !",
+      "packageName": "com.rosan.installer",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "stars": 8082,
+      "forks": 303,
+      "source": {
+        "type": "github",
+        "repo": "wxxsfxyzm/InstallerX-Revived"
+      }
+    },
+    {
+      "id": "auto-client",
+      "name": "client",
+      "author": "Droid-ify",
+      "category": "自动发现",
+      "description": "Clutterfree F-Droid client, [mirror] https://codeberg.org/droidify/client",
+      "packageName": "com.looker.droidify",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "stars": 7931,
+      "forks": 247,
+      "source": {
+        "type": "github",
+        "repo": "Droid-ify/client"
+      }
+    },
+    {
+      "id": "auto-moonlight-android",
+      "name": "moonlight-android",
+      "author": "moonlight-stream",
+      "category": "自动发现",
+      "description": "GameStream client for Android",
+      "packageName": "com.limelight",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "stars": 7846,
+      "forks": 2004,
+      "source": {
+        "type": "github",
+        "repo": "moonlight-stream/moonlight-android"
+      }
+    },
+    {
+      "id": "auto-hail",
+      "name": "Hail",
+      "author": "aistra0528",
+      "category": "自动发现",
+      "description": "Disable / Hide / Suspend / Uninstall Android apps without root.",
+      "packageName": "com.aistra.hail",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "stars": 7803,
+      "forks": 315,
+      "source": {
+        "type": "github",
+        "repo": "aistra0528/Hail"
+      }
+    },
+    {
+      "id": "auto-plain-app",
+      "name": "plain-app",
+      "author": "plainhub",
+      "category": "自动发现",
+      "description": "🔥 PlainApp is an open-source app that lets you securely manage your phone from a web browser. Access files, media, contacts, SMS, calls, and more through a simple, easy-to-use interface on your deskto",
+      "packageName": "com.ismartcoding.plain",
+      "license": "AGPL-3.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "stars": 7412,
+      "forks": 465,
+      "source": {
+        "type": "github",
+        "repo": "plainhub/plain-app"
+      }
+    },
+    {
+      "id": "ext-urlcheck",
+      "name": "URLCheck",
+      "author": "TrianguloY",
+      "category": "官方外链",
+      "description": "Android app by TrianguloY: URLCheck",
+      "packageName": "com.trianguloy.urlchecker",
+      "license": "NOASSERTION",
+      "iconUrl": null,
+      "origin": "auto",
+      "downloadPolicy": "external",
+      "stars": 2196,
+      "forks": 140,
+      "version": "3.5",
+      "publishedAt": "2026-04-07T18:11:50Z",
+      "sourceUrl": "https://github.com/TrianguloY/URLCheck",
+      "source": {
+        "type": "github",
+        "repo": "TrianguloY/URLCheck"
+      }
     }
   ]
 }

@@ -1,16 +1,15 @@
 {
-  "generatedAt": "2026-12-18T19:29:24Z",
+  "generatedAt": "2026-12-18T20:35:11Z",
   "checked": 60,
   "addedThisRun": [
-    "MorpheApp/morphe-manager",
-    "niedev/RTranslator",
-    "zhanghai/MaterialFiles",
-    "rukamori/ArchiveTune",
-    "CeuiLiSA/Pixiv-Shaft"
+    "wxxsfxyzm/InstallerX-Revived",
+    "Droid-ify/client",
+    "moonlight-stream/moonlight-android",
+    "aistra0528/Hail",
+    "plainhub/plain-app"
   ],
   "addedExternalThisRun": [
-    "xiaojieonly/Ehviewer_CN_SXJ",
-    "gsantner/markor"
+    "TrianguloY/URLCheck"
   ],
   "candidates": [
     {
@@ -19,9 +18,9 @@
       "author": "ccch1mneyyy",
       "description": "dsh-go — DeepSeek Harness 装进口袋：手机本机运行，也能遥控你的电脑。",
       "license": "AGPL-3.0",
-      "stars": 63453,
+      "stars": 63504,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "package name not extractable"
       ]
@@ -32,9 +31,9 @@
       "author": "youhunwl",
       "description": "收集全网 Android TV电视盒子应用，涵盖影视、直播、K歌、工具、游戏等类型，整理优质APK资源，支持便捷下载与自动更新。提供安全验证、分类索引与兼容性标注，助力用户打造家庭影音娱乐中心！              ✅ TVBox/影视仓等影音壳接口配置源。",
       "license": "Apache-2.0",
-      "stars": 31416,
+      "stars": 31418,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "no GitHub release"
       ]
@@ -47,7 +46,7 @@
       "license": "GPL-3.0",
       "stars": 28441,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "no arm64/universal APK asset in latest release"
       ]
@@ -60,7 +59,7 @@
       "license": "Apache-2.0",
       "stars": 27647,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "no arm64/universal APK asset in latest release"
       ]
@@ -73,7 +72,7 @@
       "license": "GPL-3.0",
       "stars": 15736,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "no arm64/universal APK asset in latest release"
       ]
@@ -84,9 +83,9 @@
       "author": "maxrave-dev",
       "description": "A cross-platform music app using YouTube Music for backend",
       "license": "GPL-3.0",
-      "stars": 14891,
+      "stars": 14892,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "package name not extractable"
       ]
@@ -97,9 +96,9 @@
       "author": "OWASP",
       "description": "The OWASP Mobile Application Security Testing Guide (MASTG) is a comprehensive manual for mobile app security testing and reverse engineering. It describes technical processes for verifying the OWASP ",
       "license": "CC-BY-SA-4.0",
-      "stars": 13415,
+      "stars": 13414,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "license not OSI-allowed: CC-BY-SA-4.0",
         "no arm64/universal APK asset in latest release"
@@ -111,9 +110,9 @@
       "author": "RoutineMiku",
       "description": "Windows 上的安卓应用运行器：双击 APK 即装，应用以独立窗口与桌面图标运行，自持 QEMU 运行时",
       "license": "MIT",
-      "stars": 13043,
+      "stars": 13045,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "no arm64/universal APK asset in latest release"
       ]
@@ -126,7 +125,7 @@
       "license": "Apache-2.0",
       "stars": 10219,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "release older than 365 days",
         "no arm64/universal APK asset in latest release"
@@ -140,7 +139,7 @@
       "license": "MIT",
       "stars": 8957,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "no arm64/universal APK asset in latest release"
       ]
@@ -153,7 +152,7 @@
       "license": "MIT",
       "stars": 8241,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "package name not extractable"
       ]
@@ -164,9 +163,9 @@
       "author": "reqable",
       "description": "Reqable issue track repo",
       "license": null,
-      "stars": 7072,
+      "stars": 7071,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "no license detected",
         "package name not extractable"
@@ -178,9 +177,9 @@
       "author": "awesome-android-root",
       "description": "Discover best root apps, Magisk, KernelSu & LSPosed(xposed) modules & rooting guides",
       "license": "MIT",
-      "stars": 6912,
+      "stars": 6911,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "no arm64/universal APK asset in latest release"
       ]
@@ -193,7 +192,7 @@
       "license": "MIT",
       "stars": 6811,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "no GitHub release"
       ]
@@ -204,9 +203,9 @@
       "author": "Archmage83",
       "description": "收集各大AndroidTV的apk应用，可免费看vip和国外电影电视。如大家有也可以贡献一下。",
       "license": "Apache-2.0",
-      "stars": 6525,
+      "stars": 6526,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "no GitHub release"
       ]
@@ -219,7 +218,7 @@
       "license": "NOASSERTION",
       "stars": 5976,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "no license detected",
         "no GitHub release"
@@ -233,7 +232,7 @@
       "license": null,
       "stars": 5361,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "no license detected",
         "no GitHub release"
@@ -247,7 +246,7 @@
       "license": "AGPL-3.0",
       "stars": 5032,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "no arm64/universal APK asset in latest release"
       ]
@@ -258,9 +257,9 @@
       "author": "abuanwar072",
       "description": "The FlutterShop template makes it easier to develop an e-commerce app using Flutter. It includes all the necessary pages to build a shopping app for both Android and iOS using flutter.",
       "license": null,
-      "stars": 4857,
+      "stars": 4856,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "no license detected",
         "no GitHub release"
@@ -274,7 +273,7 @@
       "license": "GPL-3.0",
       "stars": 4617,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "package name not extractable"
       ]
@@ -287,7 +286,7 @@
       "license": "NOASSERTION",
       "stars": 4523,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "no license detected",
         "no GitHub release"
@@ -301,7 +300,7 @@
       "license": "GPL-2.0",
       "stars": 4033,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "APK size outside 0.5-300 MB"
       ]
@@ -314,7 +313,7 @@
       "license": "GPL-3.0",
       "stars": 3597,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "no arm64/universal APK asset in latest release"
       ]
@@ -327,7 +326,7 @@
       "license": "MIT",
       "stars": 3484,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "package name not extractable"
       ]
@@ -340,7 +339,7 @@
       "license": "NOASSERTION",
       "stars": 3461,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "no license detected",
         "package name not extractable"
@@ -354,7 +353,7 @@
       "license": "CC-BY-4.0",
       "stars": 3223,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "license not OSI-allowed: CC-BY-4.0",
         "release older than 365 days",
@@ -369,7 +368,7 @@
       "license": "Apache-2.0",
       "stars": 3220,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "package name not extractable"
       ]
@@ -380,9 +379,9 @@
       "author": "Apps2Samsung",
       "description": "One-click app installer for Samsung TVs, projectors and smart monitors (Tizen) -Jellyfin, Moonlight, and the whole community catalog.",
       "license": "GPL-3.0",
-      "stars": 2985,
+      "stars": 2986,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "package name not extractable"
       ]
@@ -395,7 +394,7 @@
       "license": "GPL-3.0",
       "stars": 2983,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "release older than 365 days"
       ]
@@ -408,7 +407,7 @@
       "license": "GPL-3.0",
       "stars": 2938,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "package name not extractable"
       ]
@@ -419,9 +418,9 @@
       "author": "QuantumBadger",
       "description": "An unofficial open source Android app for Reddit.",
       "license": "GPL-3.0",
-      "stars": 2760,
+      "stars": 2761,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "package name not extractable"
       ]
@@ -434,7 +433,7 @@
       "license": null,
       "stars": 2725,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "no license detected",
         "package name not extractable"
@@ -448,74 +447,64 @@
       "license": "AGPL-3.0",
       "stars": 2665,
       "packageName": null,
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "package name not extractable"
       ]
     },
     {
-      "repo": "wxxsfxyzm/InstallerX-Revived",
-      "name": "InstallerX-Revived",
-      "author": "wxxsfxyzm",
-      "description": "More Expressive InstallerX !",
-      "license": "GPL-3.0",
-      "stars": 8082,
-      "packageName": "com.rosan.installer",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "repo": "OWASP/masvs",
+      "name": "masvs",
+      "author": "OWASP",
+      "description": "The OWASP MASVS (Mobile Application Security Verification Standard) is the industry standard for mobile app security.",
+      "license": "CC-BY-SA-4.0",
+      "stars": 2498,
+      "packageName": null,
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
-        "passed gates; held by per-run cap 5"
+        "license not OSI-allowed: CC-BY-SA-4.0",
+        "release older than 365 days",
+        "no arm64/universal APK asset in latest release"
       ]
     },
     {
-      "repo": "Droid-ify/client",
-      "name": "client",
-      "author": "Droid-ify",
-      "description": "Clutterfree F-Droid client, [mirror] https://codeberg.org/droidify/client",
-      "license": "GPL-3.0",
-      "stars": 7931,
-      "packageName": "com.looker.droidify",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "repo": "REAndroid/APKEditor",
+      "name": "APKEditor",
+      "author": "REAndroid",
+      "description": "Powerful android apk editor - aapt/aapt2 independent",
+      "license": "Apache-2.0",
+      "stars": 2490,
+      "packageName": null,
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
-        "passed gates; held by per-run cap 5"
+        "no arm64/universal APK asset in latest release"
       ]
     },
     {
-      "repo": "moonlight-stream/moonlight-android",
-      "name": "moonlight-android",
-      "author": "moonlight-stream",
-      "description": "GameStream client for Android",
-      "license": "GPL-3.0",
-      "stars": 7845,
-      "packageName": "com.limelight",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "repo": "lscambo13/ElegantFin",
+      "name": "ElegantFin",
+      "author": "lscambo13",
+      "description": "A Jellyfin theme inspired from Jellyseerr. This theme improves the overall look and experience with various little fixes to the UI/UX.",
+      "license": "GPL-2.0",
+      "stars": 2314,
+      "packageName": null,
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
-        "passed gates; held by per-run cap 5"
+        "no arm64/universal APK asset in latest release"
       ]
     },
     {
-      "repo": "aistra0528/Hail",
-      "name": "Hail",
-      "author": "aistra0528",
-      "description": "Disable / Hide / Suspend / Uninstall Android apps without root.",
+      "repo": "4xmen/anubias",
+      "name": "anubias",
+      "author": "4xmen",
+      "description": "Developed mobile apps so easy and native with GUI 📱",
       "license": "GPL-3.0",
-      "stars": 7803,
-      "packageName": "com.aistra.hail",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "stars": 2280,
+      "packageName": null,
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
-        "passed gates; held by per-run cap 5"
-      ]
-    },
-    {
-      "repo": "plainhub/plain-app",
-      "name": "plain-app",
-      "author": "plainhub",
-      "description": "🔥 PlainApp is an open-source app that lets you securely manage your phone from a web browser. Access files, media, contacts, SMS, calls, and more through a simple, easy-to-use interface on your deskto",
-      "license": "AGPL-3.0",
-      "stars": 7412,
-      "packageName": "com.ismartcoding.plain",
-      "checkedAt": "2026-12-18T19:29:24Z",
-      "reasons": [
-        "passed gates; held by per-run cap 5"
+        "release older than 365 days",
+        "no arm64/universal APK asset in latest release"
       ]
     },
     {
@@ -526,7 +515,7 @@
       "license": "MIT",
       "stars": 6356,
       "packageName": "com.czy0729.bangumi",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -537,9 +526,9 @@
       "author": "celzero",
       "description": "DNS over HTTPS / DNS over Tor / DNSCrypt client, WireGuard proxifier, firewall, and connection tracker for Android.",
       "license": "Apache-2.0",
-      "stars": 6151,
+      "stars": 6152,
       "packageName": "com.celzero.bravedns",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -552,7 +541,7 @@
       "license": "GPL-2.0",
       "stars": 5795,
       "packageName": "com.owncloud.android",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -565,7 +554,7 @@
       "license": "GPL-3.0",
       "stars": 5203,
       "packageName": "de.westnordost.streetcomplete",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -578,7 +567,7 @@
       "license": "GPL-3.0",
       "stars": 4590,
       "packageName": "com.gokadzev.musify",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -591,7 +580,7 @@
       "license": "GPL-3.0",
       "stars": 4445,
       "packageName": "top.fumiama.copymanga",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -602,9 +591,9 @@
       "author": "vivizzz007",
       "description": "Vivi-Music is an expressive Material 3–based YouTube Music client for Android.",
       "license": "GPL-3.0",
-      "stars": 4426,
+      "stars": 4427,
       "packageName": "com.music.vivi",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -617,7 +606,7 @@
       "license": "GPL-3.0",
       "stars": 4114,
       "packageName": "com.heyanle.easybangumi4",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -630,7 +619,7 @@
       "license": "AGPL-3.0",
       "stars": 3459,
       "packageName": "com.vernu.sms.dev",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -643,7 +632,7 @@
       "license": "Apache-2.0",
       "stars": 3389,
       "packageName": "deltazero.amarok",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -656,7 +645,7 @@
       "license": "MIT",
       "stars": 3384,
       "packageName": "com.legs.appsforaa",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -669,7 +658,7 @@
       "license": "GPL-3.0",
       "stars": 3218,
       "packageName": "com.pranshulgg.weather_master_app",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -682,7 +671,7 @@
       "license": "Apache-2.0",
       "stars": 3108,
       "packageName": "org.wikipedia",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -695,7 +684,7 @@
       "license": "GPL-3.0",
       "stars": 2950,
       "packageName": "io.github.sds100.keymapper",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -706,9 +695,35 @@
       "author": "Xed-Editor",
       "description": "Advanced Text Editor for Android",
       "license": "GPL-3.0",
-      "stars": 2510,
+      "stars": 2507,
       "packageName": "com.rk.application",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "dmzz-yyhyy/LightNovelReader",
+      "name": "LightNovelReader",
+      "author": "dmzz-yyhyy",
+      "description": "一款基于Compose的多数据源轻小说阅读器。支持epub导出，自定义背景样式，本地书架和更新提醒等功能。",
+      "license": "Apache-2.0",
+      "stars": 2426,
+      "packageName": "indi.dmzz_yyhyy.lightnovelreader",
+      "checkedAt": "2026-12-18T20:35:11Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "HemantKArya/BloomeeTunes",
+      "name": "BloomeeTunes",
+      "author": "HemantKArya",
+      "description": "🌸Bloomee is a cross-platform music app designed to bring you ad-free tunes from various sources. 🌼🎵",
+      "license": "GPL-2.0",
+      "stars": 2363,
+      "packageName": "ls.bloomee.musicplayer",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -721,7 +736,7 @@
       "license": "GPL-3.0-only",
       "stars": 0,
       "packageName": "ws.xsoh.etar",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -734,7 +749,7 @@
       "license": "Apache-2.0",
       "stars": 0,
       "packageName": "wiki.asaf.wikisayit",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -747,7 +762,7 @@
       "license": "AGPL-3.0-only",
       "stars": 0,
       "packageName": "us.materialio.app",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -760,7 +775,7 @@
       "license": "GPL-3.0-or-later",
       "stars": 0,
       "packageName": "universe.constellation.orion.viewer",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -773,7 +788,7 @@
       "license": "GPL-3.0-or-later",
       "stars": 0,
       "packageName": "uk.co.yahoo.p1rpp.secondsclock",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -786,7 +801,7 @@
       "license": "AGPL-3.0-or-later",
       "stars": 0,
       "packageName": "tech.mmarca.openwatch",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -799,7 +814,7 @@
       "license": "AGPL-3.0-or-later",
       "stars": 0,
       "packageName": "tech.mmarca.openvitals",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -812,7 +827,7 @@
       "license": "GPL-3.0-only",
       "stars": 0,
       "packageName": "systems.sieber.remotespotlight",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -825,7 +840,7 @@
       "license": "GPL-3.0-only",
       "stars": 0,
       "packageName": "shub39.momentum",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -838,7 +853,7 @@
       "license": "GPL-3.0-only",
       "stars": 0,
       "packageName": "sh.hnet.comfychair",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -851,7 +866,7 @@
       "license": "GPL-3.0-only",
       "stars": 0,
       "packageName": "sh.haven.app",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -864,7 +879,7 @@
       "license": "Apache-2.0",
       "stars": 0,
       "packageName": "player.efis.pfd.uni",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -877,7 +892,7 @@
       "license": "Apache-2.0",
       "stars": 0,
       "packageName": "player.efis.pfd.ink",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -890,7 +905,7 @@
       "license": "Apache-2.0",
       "stars": 0,
       "packageName": "player.efis.pfd",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -903,7 +918,7 @@
       "license": "GPL-3.0-or-later",
       "stars": 0,
       "packageName": "pl.zse.bydgoszcz.elektron",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -916,7 +931,7 @@
       "license": "AGPL-3.0-or-later",
       "stars": 0,
       "packageName": "party.leidinger.couchcookies",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -929,7 +944,7 @@
       "license": "AGPL-3.0-or-later",
       "stars": 0,
       "packageName": "org99managers.futsal_edition",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -942,7 +957,7 @@
       "license": "GPL-3.0-or-later",
       "stars": 0,
       "packageName": "org.supersane.wgcontrol",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -955,7 +970,7 @@
       "license": "GPL-3.0-only",
       "stars": 0,
       "packageName": "org.qownnotes.mobile",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -968,7 +983,7 @@
       "license": "GPL-2.0-or-later",
       "stars": 0,
       "packageName": "org.opensgolf.game",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -981,7 +996,7 @@
       "license": "MIT",
       "stars": 0,
       "packageName": "org.openbanners.overlay",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -994,7 +1009,7 @@
       "license": "MIT",
       "stars": 0,
       "packageName": "org.ojrandom.paiesque",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1007,7 +1022,7 @@
       "license": "AGPL-3.0-only",
       "stars": 0,
       "packageName": "org.ntust.app.tigerduck.fdroid",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1020,7 +1035,7 @@
       "license": "Apache-2.0",
       "stars": 0,
       "packageName": "org.mqvpn.app",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1033,7 +1048,7 @@
       "license": "MPL-2.0",
       "stars": 0,
       "packageName": "org.mozilla.fennec_fdroid",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1046,7 +1061,7 @@
       "license": "GPL-3.0-or-later",
       "stars": 0,
       "packageName": "org.maegley.megrim",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1059,7 +1074,7 @@
       "license": "MIT",
       "stars": 0,
       "packageName": "org.hyperstarit.keepitapp",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1072,7 +1087,7 @@
       "license": "GPL-3.0-only",
       "stars": 0,
       "packageName": "org.hwyl.sexytopo",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1085,7 +1100,7 @@
       "license": "MIT",
       "stars": 0,
       "packageName": "org.grakovne.lissen",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1098,7 +1113,7 @@
       "license": "GPL-3.0-or-later",
       "stars": 0,
       "packageName": "org.framasoft.peertube",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1111,7 +1126,7 @@
       "license": "GPL-3.0-or-later",
       "stars": 0,
       "packageName": "org.framasoft.app",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1124,7 +1139,7 @@
       "license": "GPL-2.0-or-later",
       "stars": 0,
       "packageName": "org.forkgram.classic",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1137,7 +1152,7 @@
       "license": "AGPL-3.0-or-later",
       "stars": 0,
       "packageName": "org.fairspeed.test",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1150,7 +1165,7 @@
       "license": "AGPL-3.0-or-later",
       "stars": 0,
       "packageName": "org.comunes.tane",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1163,7 +1178,7 @@
       "license": "Apache-2.0",
       "stars": 0,
       "packageName": "org.atalk.android",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1176,7 +1191,7 @@
       "license": "AGPL-3.0-or-later",
       "stars": 0,
       "packageName": "org.astermail.android",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1189,7 +1204,7 @@
       "license": "Apache-2.0",
       "stars": 0,
       "packageName": "org.arkikeskus.launcher",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1202,7 +1217,7 @@
       "license": "GPL-3.0-only",
       "stars": 0,
       "packageName": "org.application.shikiapp",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1215,7 +1230,7 @@
       "license": "Apache-2.0",
       "stars": 0,
       "packageName": "org.andstatus.todoagenda",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1228,7 +1243,7 @@
       "license": "MIT",
       "stars": 0,
       "packageName": "nl.baasmail.weathergrid",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1241,7 +1256,7 @@
       "license": "GPL-3.0-or-later",
       "stars": 0,
       "packageName": "neth.iecal.curbox",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1254,7 +1269,7 @@
       "license": "GPL-3.0-or-later",
       "stars": 0,
       "packageName": "net.glsk.dreeve.upload",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1267,7 +1282,7 @@
       "license": "AGPL-3.0-or-later",
       "stars": 0,
       "packageName": "net.canvoki.carburoid",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1280,7 +1295,7 @@
       "license": "MIT",
       "stars": 0,
       "packageName": "montafra.beam",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1293,7 +1308,7 @@
       "license": "GPL-3.0-or-later",
       "stars": 0,
       "packageName": "me.timeto.app",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1306,7 +1321,7 @@
       "license": "MIT",
       "stars": 0,
       "packageName": "me.kafuuneko.rpclient",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1319,7 +1334,7 @@
       "license": "GPL-3.0-only",
       "stars": 0,
       "packageName": "me.blog.korn123.easydiary",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1332,7 +1347,7 @@
       "license": "GPL-3.0-only",
       "stars": 0,
       "packageName": "luci.sixsixsix.powerampache2.fdroid",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1345,7 +1360,7 @@
       "license": "AGPL-3.0-only",
       "stars": 0,
       "packageName": "knightloader.halleluja.design",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1358,7 +1373,7 @@
       "license": "AGPL-3.0-only",
       "stars": 0,
       "packageName": "jp.nonbili.meron",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1371,7 +1386,7 @@
       "license": "GPL-3.0-only",
       "stars": 0,
       "packageName": "it.fast4x.riplay",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1384,7 +1399,7 @@
       "license": "Apache-2.0",
       "stars": 0,
       "packageName": "io.theficos.quire",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1397,7 +1412,7 @@
       "license": "GPL-3.0-or-later",
       "stars": 0,
       "packageName": "io.nekohasekai.sfa",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1410,7 +1425,7 @@
       "license": "AGPL-3.0-only",
       "stars": 0,
       "packageName": "io.github.yazanj082.momiji",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1423,7 +1438,7 @@
       "license": "GPL-3.0-or-later",
       "stars": 0,
       "packageName": "io.github.ukpratik.folio",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1436,7 +1451,7 @@
       "license": "GPL-3.0-or-later",
       "stars": 0,
       "packageName": "io.github.trevarj.motd",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1449,7 +1464,7 @@
       "license": "Apache-2.0",
       "stars": 0,
       "packageName": "io.github.stardomains3.oxproxion",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1462,7 +1477,7 @@
       "license": "Apache-2.0",
       "stars": 0,
       "packageName": "io.github.soichi11208.zinna",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1475,7 +1490,7 @@
       "license": "GPL-3.0-or-later",
       "stars": 0,
       "packageName": "io.github.sigmasd.foldercamera",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
@@ -1488,7 +1503,7 @@
       "license": "LGPL-3.0-or-later",
       "stars": 0,
       "packageName": "io.github.samolego.canta",
-      "checkedAt": "2026-12-18T19:29:24Z",
+      "checkedAt": "2026-12-18T20:35:11Z",
       "reasons": [
         "passed gates; held by per-run cap 5"
       ]
