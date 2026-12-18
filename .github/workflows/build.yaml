@@ -76,7 +76,7 @@ jobs:
           fp = hashlib.sha256(cert).hexdigest().upper()
           fp = ":".join(fp[i:i+2] for i in range(0, len(fp), 2))
           print("APK cert SHA-256:", fp)
-          expected = "B7:3A:20:80:F9:3B:84:33:F4:AD:E6:26:08:2B:09:02:F0:56:4E:26:0D:A2:8E:A0:70:BC:34:33:CA:5B:45:13"
+          expected = "51:64:D4:F3:B2:7B:BD:2C:D9:63:A8:8C:4B:AE:BD:F8:B7:F5:00:77:1A:3C:F6:44:71:DA:A5:34:83:76:EF:A5"
           if fp != expected:
               print("FINGERPRINT MISMATCH, expected", expected)
               sys.exit(1)
