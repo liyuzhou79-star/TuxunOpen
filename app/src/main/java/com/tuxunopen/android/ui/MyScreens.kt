@@ -47,6 +47,8 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -258,9 +260,22 @@ private fun SubTopBar(title: String, onBack: () -> Unit) {
 @Composable
 private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
-    val records = remember { DownloadRecords.list(context) }
+    var recordsTick by remember { mutableStateOf(0) }
+    val records = remember(recordsTick) { DownloadRecords.list(context) }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("下载记录", onBack)
+        val recordsContext = LocalContext.current
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 2.dp),
+            horizontalArrangement = Arrangement.End,
+        ) {
+            androidx.compose.material3.TextButton(onClick = {
+                com.tuxunopen.android.data.DownloadRecords
+                    .clear(recordsContext)
+                recordsTick++
+            }) { Text("清空记录") }
+        }
         if (records.isEmpty()) {
             EmptyState(
                 icon = Icons.Filled.Download,
@@ -639,6 +654,26 @@ private fun FavoritesScreen(
     val favorites = state.apps.filter { it.id in state.favorites }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("我的收藏", onBack)
+        val notInstalled = favorites.filter {
+            state.installed(it) == null && !it.isExternal
+        }
+        if (notInstalled.isNotEmpty()) {
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "${notInstalled.size} 个收藏还没装",
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                Button(
+                    onClick = { notInstalled.forEach { state.download(it) } },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text("全部下载") }
+            }
+        }
         if (favorites.isEmpty()) {
             EmptyState(
                 icon = Icons.Filled.Favorite,

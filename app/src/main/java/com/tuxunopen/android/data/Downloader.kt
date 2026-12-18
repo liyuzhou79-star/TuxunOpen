@@ -66,6 +66,11 @@ object DownloadRecords {
         }
     }
 
+    fun clear(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().remove(KEY).apply()
+    }
+
     fun add(context: Context, record: DownloadRecord) {
         val rows = (listOf(record) + list(context)).take(50)
         val raw = rows.joinToString(ROW) {
@@ -220,7 +225,7 @@ object Downloader {
                 connectTimeout = 20_000
                 readTimeout = 60_000
                 instanceFollowRedirects = false
-                setRequestProperty("User-Agent", "TuxunOpen/0.2.4 (Android)")
+                setRequestProperty("User-Agent", "TuxunOpen/0.2.5 (Android)")
             }
             try {
                 val code = conn.responseCode
