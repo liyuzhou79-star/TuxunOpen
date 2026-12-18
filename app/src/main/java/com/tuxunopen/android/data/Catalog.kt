@@ -165,7 +165,7 @@ object CatalogRepository {
         val conn = (URL(CATALOG_URL).openConnection() as HttpURLConnection).apply {
             connectTimeout = 15_000
             readTimeout = 30_000
-            setRequestProperty("User-Agent", "TuxunOpen/0.1.1 (Android)")
+            setRequestProperty("User-Agent", "TuxunOpen/0.1.2 (Android)")
             setRequestProperty("Accept", "application/json")
         }
         try {
@@ -355,3 +355,36 @@ fun formatDateTime(millis: Long): String {
 /** 12345 -> "1.2万", 999 -> "999". */
 fun formatStars(stars: Long): String =
     if (stars >= 10_000) "%.1f万".format(stars / 10_000.0) else stars.toString()
+
+/** Favorite app ids, persisted. */
+object FavoritesStore {
+    private const val PREFS = "tuxunopen-favorites"
+    fun load(context: Context): Set<String> =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getStringSet("ids", emptySet()) ?: emptySet()
+    fun save(context: Context, ids: Set<String>) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putStringSet("ids", ids).apply()
+    }
+}
+
+/** Recent search queries, newest first, capped. */
+object SearchHistoryStore {
+    private const val PREFS = "tuxunopen-search"
+    fun load(context: Context): List<String> =
+        (context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString("queries", "") ?: "")
+            .split("\n").filter { it.isNotBlank() }
+    fun add(context: Context, query: String): List<String> {
+        val q = query.trim()
+        if (q.isEmpty()) return load(context)
+        val next = (listOf(q) + load(context).filter { it != q }).take(12)
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString("queries", next.joinToString("\n")).apply()
+        return next
+    }
+    fun clear(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .remove("queries").apply()
+    }
+}

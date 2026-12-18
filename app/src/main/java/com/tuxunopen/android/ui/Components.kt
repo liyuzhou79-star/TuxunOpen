@@ -77,7 +77,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
                 val conn = (URL(url).openConnection() as HttpURLConnection).apply {
                     connectTimeout = 10_000
                     readTimeout = 15_000
-                    setRequestProperty("User-Agent", "TuxunOpen/0.1.1 (Android)")
+                    setRequestProperty("User-Agent", "TuxunOpen/0.1.2 (Android)")
                 }
                 try {
                     if (conn.responseCode in 200..299) {

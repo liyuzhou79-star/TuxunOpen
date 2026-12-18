@@ -15,6 +15,7 @@ import com.tuxunopen.android.data.CatalogRepository
 import com.tuxunopen.android.data.CatalogState
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.Downloader
+import com.tuxunopen.android.data.FavoritesStore
 import com.tuxunopen.android.data.InstalledApps
 import com.tuxunopen.android.data.InstalledInfo
 import com.tuxunopen.android.data.NetworkCheck
@@ -39,6 +40,15 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         private set
 
     val downloads = mutableStateMapOf<String, DownloadState>()
+    var favorites by mutableStateOf(FavoritesStore.load(context))
+        private set
+
+    fun toggleFavorite(app: CatalogApp) {
+        favorites = if (app.id in favorites) favorites - app.id
+        else favorites + app.id
+        FavoritesStore.save(context, favorites)
+        Haptics.tick()
+    }
     private val installedCache = mutableMapOf<String, InstalledInfo?>()
     private var installedCacheTick = -1
 

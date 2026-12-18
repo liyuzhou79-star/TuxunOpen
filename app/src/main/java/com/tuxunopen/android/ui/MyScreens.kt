@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Notifications
@@ -68,7 +69,7 @@ import com.tuxunopen.android.data.DownloadRecords
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.formatDateTime
 
-enum class MyPage { ROOT, RECORDS, INSTALLED, SETTINGS, ABOUT }
+enum class MyPage { ROOT, RECORDS, INSTALLED, FAVORITES, SETTINGS, ABOUT }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -82,6 +83,7 @@ fun MyScreen(
         MyPage.ROOT -> MyRoot(state, onPage)
         MyPage.RECORDS -> RecordsScreen(state, onApp, onBack = { onPage(MyPage.ROOT) })
         MyPage.INSTALLED -> InstalledScreen(state, onApp) { onPage(MyPage.ROOT) }
+        MyPage.FAVORITES -> FavoritesScreen(state, onApp) { onPage(MyPage.ROOT) }
         MyPage.SETTINGS -> SettingsScreen(state) { onPage(MyPage.ROOT) }
         MyPage.ABOUT -> AboutScreen(state) { onPage(MyPage.ROOT) }
     }
@@ -105,6 +107,13 @@ private fun MyRoot(state: StoreState, onPage: (MyPage) -> Unit) {
                 }
                 MenuRow(Icons.Filled.Apps, "已装清单", "目录里你装了哪些") {
                     onPage(MyPage.INSTALLED)
+                }
+                MenuRow(
+                    Icons.Filled.Favorite,
+                    "我的收藏",
+                    "收藏了 ${state.favorites.size} 个 App",
+                ) {
+                    onPage(MyPage.FAVORITES)
                 }
             }
             GroupCard {
@@ -453,5 +462,44 @@ private fun openUrl(context: android.content.Context, url: String) {
         )
     } catch (_: Exception) {
         // No browser installed: nothing sensible to do.
+    }
+}
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FavoritesScreen(
+    state: StoreState,
+    onApp: (CatalogApp) -> Unit,
+    onBack: () -> Unit,
+) {
+    val favorites = state.apps.filter { it.id in state.favorites }
+    Column(modifier = Modifier.fillMaxSize()) {
+        SubTopBar("我的收藏", onBack)
+        if (favorites.isEmpty()) {
+            EmptyState(
+                icon = Icons.Filled.Favorite,
+                title = "还没收藏",
+                subtitle = "在 App 详情页点爱心，就能把喜欢的 App 收在这里。",
+            )
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                items(favorites, key = { it.id }) { app ->
+                    AppRow(
+                        app = app,
+                        installed = state.installed(app),
+                        download = state.downloads[app.id] ?: DownloadState.Idle,
+                        onClick = { onApp(app) },
+                        onDownload = { state.download(app) },
+                        onInstall = { state.install(app) },
+                        onOpen = { state.open(app) },
+                    )
+                }
+            }
+        }
     }
 }

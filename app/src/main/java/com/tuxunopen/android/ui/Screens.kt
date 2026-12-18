@@ -59,6 +59,36 @@ import com.tuxunopen.android.data.formatDate
 import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.hasUpdate
 
+enum class SortMode(val label: String) {
+    DEFAULT("默认"), STARS("星标最高"), UPDATED("最近更新"), SIZE("体积最小"),
+}
+
+fun sortApps(apps: List<CatalogApp>, mode: SortMode): List<CatalogApp> =
+    when (mode) {
+        SortMode.DEFAULT -> apps
+        SortMode.STARS -> apps.sortedByDescending { it.stars ?: -1 }
+        SortMode.UPDATED -> apps.sortedByDescending { it.publishedAt ?: "" }
+        SortMode.SIZE -> apps.sortedBy { if (it.apkSize > 0) it.apkSize else Long.MAX_VALUE }
+    }
+
+@Composable
+fun SortRow(mode: SortMode, onMode: (SortMode) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        for (m in SortMode.entries) {
+            FilterChip(
+                selected = mode == m,
+                onClick = { onMode(m); Haptics.tick() },
+                label = { Text(m.label) },
+            )
+        }
+    }
+}
+
 val CATEGORIES = listOf("工具系统", "浏览器隐私", "影音阅读", "生活安全", "游戏", "自动发现", "官方外链")
 
 @Composable
@@ -190,6 +220,7 @@ fun HomeScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onSearch: () -> U
 @Composable
 fun CategoryScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
     var selected by remember { mutableStateOf(CATEGORIES.first()) }
+    var sort by remember { mutableStateOf(SortMode.DEFAULT) }
     Column(modifier = Modifier.fillMaxSize()) {
         LargeTopAppBar(
             title = { Text("分类", fontWeight = FontWeight.Bold) },
@@ -211,8 +242,9 @@ fun CategoryScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 )
             }
         }
+        SortRow(sort) { sort = it }
         AnimatedContent(targetState = selected, label = "category") { category ->
-            val group = state.apps.filter { it.category == category }
+            val group = sortApps(state.apps.filter { it.category == category }, sort)
             if (group.isEmpty()) {
                 EmptyState(
                     icon = Icons.Filled.SearchOff,
@@ -248,6 +280,13 @@ fun CategoryScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
 @Composable
 fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
     var query by remember { mutableStateOf("") }
+    var sort by remember { mutableStateOf(SortMode.DEFAULT) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var history by remember {
+        mutableStateOf(
+            com.tuxunopen.android.data.SearchHistoryStore.load(context),
+        )
+    }
     Column(modifier = Modifier.fillMaxSize()) {
         LargeTopAppBar(
             title = { Text("搜索", fontWeight = FontWeight.Bold) },
@@ -261,8 +300,35 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             singleLine = true,
             shape = MaterialTheme.shapes.extraLarge,
         )
+        if (query.isEmpty() && history.isNotEmpty()) {
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("最近搜过", style = MaterialTheme.typography.labelLarge)
+                for (h in history) {
+                    FilterChip(
+                        selected = false,
+                        onClick = { query = h },
+                        label = { Text(h) },
+                    )
+                }
+                FilterChip(
+                    selected = false,
+                    onClick = {
+                        com.tuxunopen.android.data.SearchHistoryStore.clear(context)
+                        history = emptyList()
+                    },
+                    label = { Text("清空") },
+                )
+            }
+        }
+        SortRow(sort) { sort = it }
         val q = query.trim().lowercase()
-        val results = if (q.isEmpty()) {
+        val results = sortApps(if (q.isEmpty()) {
             state.apps
         } else {
             state.apps.filter {
@@ -271,7 +337,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     it.packageName.lowercase().contains(q) ||
                     it.description.lowercase().contains(q)
             }
-        }
+        }, sort)
         if (results.isEmpty()) {
             EmptyState(
                 icon = Icons.Filled.SearchOff,
@@ -289,7 +355,11 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         app = app,
                         installed = state.installed(app),
                         download = state.downloads[app.id] ?: DownloadState.Idle,
-                        onClick = { onApp(app) },
+                        onClick = {
+                            history = com.tuxunopen.android.data
+                                .SearchHistoryStore.add(context, query)
+                            onApp(app)
+                        },
                         onDownload = { state.download(app) },
                         onInstall = { state.install(app) },
                         onOpen = { state.open(app) },

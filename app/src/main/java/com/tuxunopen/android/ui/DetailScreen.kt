@@ -23,6 +23,8 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Scale
@@ -121,15 +123,33 @@ fun DetailScreen(state: StoreState, app: CatalogApp, onBack: () -> Unit) {
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                     Spacer(Modifier.height(18.dp))
-                    InstallButton(
-                        app = app,
-                        installed = installed,
-                        download = download,
-                        onDownload = { state.download(app) },
-                        onInstall = { state.install(app) },
-                        onOpen = { state.open(app) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        InstallButton(
+                            app = app,
+                            installed = installed,
+                            download = download,
+                            onDownload = { state.download(app) },
+                            onInstall = { state.install(app) },
+                            onOpen = { state.open(app) },
+                            modifier = Modifier.weight(1f),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        IconButton(onClick = { state.toggleFavorite(app) }) {
+                            Icon(
+                                if (app.id in state.favorites) {
+                                    Icons.Filled.Favorite
+                                } else {
+                                    Icons.Filled.FavoriteBorder
+                                },
+                                contentDescription = if (app.id in state.favorites) {
+                                    "取消收藏"
+                                } else {
+                                    "收藏"
+                                },
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
                     if (download is DownloadState.Failed) {
                         Spacer(Modifier.height(10.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {

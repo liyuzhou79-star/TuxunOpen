@@ -184,7 +184,7 @@ object Downloader {
                 connectTimeout = 20_000
                 readTimeout = 60_000
                 instanceFollowRedirects = false
-                setRequestProperty("User-Agent", "TuxunOpen/0.1.1 (Android)")
+                setRequestProperty("User-Agent", "TuxunOpen/0.1.2 (Android)")
             }
             try {
                 val code = conn.responseCode
