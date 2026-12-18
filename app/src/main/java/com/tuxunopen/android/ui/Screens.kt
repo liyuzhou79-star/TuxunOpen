@@ -434,7 +434,10 @@ fun CategoryScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            for (category in CATEGORIES) {
+            val orderedCategories = CATEGORIES.sortedByDescending {
+                cat -> state.apps.count { it.category == cat }
+            }
+            for (category in orderedCategories) {
                 FilterChip(
                     selected = selected == category,
                     onClick = {
