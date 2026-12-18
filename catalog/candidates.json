@@ -1,0 +1,1497 @@
+{
+  "generatedAt": "2026-12-18T19:29:24Z",
+  "checked": 60,
+  "addedThisRun": [
+    "MorpheApp/morphe-manager",
+    "niedev/RTranslator",
+    "zhanghai/MaterialFiles",
+    "rukamori/ArchiveTune",
+    "CeuiLiSA/Pixiv-Shaft"
+  ],
+  "addedExternalThisRun": [
+    "xiaojieonly/Ehviewer_CN_SXJ",
+    "gsantner/markor"
+  ],
+  "candidates": [
+    {
+      "repo": "ccch1mneyyy/dsh-Go",
+      "name": "dsh-Go",
+      "author": "ccch1mneyyy",
+      "description": "dsh-go — DeepSeek Harness 装进口袋：手机本机运行，也能遥控你的电脑。",
+      "license": "AGPL-3.0",
+      "stars": 63453,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "package name not extractable"
+      ]
+    },
+    {
+      "repo": "youhunwl/TVAPP",
+      "name": "TVAPP",
+      "author": "youhunwl",
+      "description": "收集全网 Android TV电视盒子应用，涵盖影视、直播、K歌、工具、游戏等类型，整理优质APK资源，支持便捷下载与自动更新。提供安全验证、分类索引与兼容性标注，助力用户打造家庭影音娱乐中心！              ✅ TVBox/影视仓等影音壳接口配置源。",
+      "license": "Apache-2.0",
+      "stars": 31416,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "no GitHub release"
+      ]
+    },
+    {
+      "repo": "BeyondDimension/SteamTools",
+      "name": "SteamTools",
+      "author": "BeyondDimension",
+      "description": "🛠「Watt Toolkit」是一个开源跨平台的多功能 Steam 工具箱。",
+      "license": "GPL-3.0",
+      "stars": 28441,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "no arm64/universal APK asset in latest release"
+      ]
+    },
+    {
+      "repo": "iBotPeaches/Apktool",
+      "name": "Apktool",
+      "author": "iBotPeaches",
+      "description": "A tool for reverse engineering Android apk files",
+      "license": "Apache-2.0",
+      "stars": 27647,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "no arm64/universal APK asset in latest release"
+      ]
+    },
+    {
+      "repo": "Konloch/bytecode-viewer",
+      "name": "bytecode-viewer",
+      "author": "Konloch",
+      "description": "A Java 8+ Jar & Android APK Reverse Engineering Suite (Decompiler, Editor, Debugger & More)",
+      "license": "GPL-3.0",
+      "stars": 15736,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "no arm64/universal APK asset in latest release"
+      ]
+    },
+    {
+      "repo": "maxrave-dev/SimpMusic",
+      "name": "SimpMusic",
+      "author": "maxrave-dev",
+      "description": "A cross-platform music app using YouTube Music for backend",
+      "license": "GPL-3.0",
+      "stars": 14891,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "package name not extractable"
+      ]
+    },
+    {
+      "repo": "OWASP/mastg",
+      "name": "mastg",
+      "author": "OWASP",
+      "description": "The OWASP Mobile Application Security Testing Guide (MASTG) is a comprehensive manual for mobile app security testing and reverse engineering. It describes technical processes for verifying the OWASP ",
+      "license": "CC-BY-SA-4.0",
+      "stars": 13415,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "license not OSI-allowed: CC-BY-SA-4.0",
+        "no arm64/universal APK asset in latest release"
+      ]
+    },
+    {
+      "repo": "RoutineMiku/apkstart",
+      "name": "apkstart",
+      "author": "RoutineMiku",
+      "description": "Windows 上的安卓应用运行器：双击 APK 即装，应用以独立窗口与桌面图标运行，自持 QEMU 运行时",
+      "license": "MIT",
+      "stars": 13043,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "no arm64/universal APK asset in latest release"
+      ]
+    },
+    {
+      "repo": "JessYanCoding/MVPArms",
+      "name": "MVPArms",
+      "author": "JessYanCoding",
+      "description": "⚔️ A common architecture for Android applications developing based on MVP, integrates many open source projects, to make your developing quicker and easier (一个整合了大量主流开源项目高度可配置化的 Android MVP 快速集成框架).",
+      "license": "Apache-2.0",
+      "stars": 10219,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "release older than 365 days",
+        "no arm64/universal APK asset in latest release"
+      ]
+    },
+    {
+      "repo": "kivy/python-for-android",
+      "name": "python-for-android",
+      "author": "kivy",
+      "description": "Turn your Python application into an Android APK",
+      "license": "MIT",
+      "stars": 8957,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "no arm64/universal APK asset in latest release"
+      ]
+    },
+    {
+      "repo": "Acode-Foundation/Acode",
+      "name": "Acode",
+      "author": "Acode-Foundation",
+      "description": "Acode - powerful text/code editor for android/ios",
+      "license": "MIT",
+      "stars": 8241,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "package name not extractable"
+      ]
+    },
+    {
+      "repo": "reqable/reqable-app",
+      "name": "reqable-app",
+      "author": "reqable",
+      "description": "Reqable issue track repo",
+      "license": null,
+      "stars": 7072,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "no license detected",
+        "package name not extractable"
+      ]
+    },
+    {
+      "repo": "awesome-android-root/awesome-android-root",
+      "name": "awesome-android-root",
+      "author": "awesome-android-root",
+      "description": "Discover best root apps, Magisk, KernelSu & LSPosed(xposed) modules & rooting guides",
+      "license": "MIT",
+      "stars": 6912,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "no arm64/universal APK asset in latest release"
+      ]
+    },
+    {
+      "repo": "igorwojda/android-showcase",
+      "name": "android-showcase",
+      "author": "igorwojda",
+      "description": "💎 Android application following best practices:  Kotlin, Coroutines, JetPack, Clean Architecture, Feature Modules, Tests, MVVM, DI, Static Analysis...",
+      "license": "MIT",
+      "stars": 6811,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "no GitHub release"
+      ]
+    },
+    {
+      "repo": "Archmage83/tvapk",
+      "name": "tvapk",
+      "author": "Archmage83",
+      "description": "收集各大AndroidTV的apk应用，可免费看vip和国外电影电视。如大家有也可以贡献一下。",
+      "license": "Apache-2.0",
+      "stars": 6525,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "no GitHub release"
+      ]
+    },
+    {
+      "repo": "opengapps/opengapps",
+      "name": "opengapps",
+      "author": "opengapps",
+      "description": "The main repository of the Open GApps Project",
+      "license": "NOASSERTION",
+      "stars": 5976,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "no license detected",
+        "no GitHub release"
+      ]
+    },
+    {
+      "repo": "CreditTone/hooker",
+      "name": "hooker",
+      "author": "CreditTone",
+      "description": "🔥🔥 hooker is a Frida-based reverse engineering toolkit for Android. It offers a user-friendly CLI, universal scripts, auto hook generation, memory roaming to detect activities/services, one-click SOCK",
+      "license": null,
+      "stars": 5361,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "no license detected",
+        "no GitHub release"
+      ]
+    },
+    {
+      "repo": "nisrulz/app-privacy-policy-generator",
+      "name": "app-privacy-policy-generator",
+      "author": "nisrulz",
+      "description": "Generate a customized Privacy Policy and Terms of Use document for your mobile apps",
+      "license": "AGPL-3.0",
+      "stars": 5032,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "no arm64/universal APK asset in latest release"
+      ]
+    },
+    {
+      "repo": "abuanwar072/E-commerce-Complete-Flutter-UI",
+      "name": "E-commerce-Complete-Flutter-UI",
+      "author": "abuanwar072",
+      "description": "The FlutterShop template makes it easier to develop an e-commerce app using Flutter. It includes all the necessary pages to build a shopping app for both Android and iOS using flutter.",
+      "license": null,
+      "stars": 4857,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "no license detected",
+        "no GitHub release"
+      ]
+    },
+    {
+      "repo": "Swordfish90/Lemuroid",
+      "name": "Lemuroid",
+      "author": "Swordfish90",
+      "description": "All in one emulator on Android!",
+      "license": "GPL-3.0",
+      "stars": 4617,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "package name not extractable"
+      ]
+    },
+    {
+      "repo": "tortuvshin/open-apps",
+      "name": "open-apps",
+      "author": "tortuvshin",
+      "description": "A curated, self-refreshing directory of real open-source application codebases - built for developers who want to learn from production apps and find projects worth contributing to.",
+      "license": "NOASSERTION",
+      "stars": 4523,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "no license detected",
+        "no GitHub release"
+      ]
+    },
+    {
+      "repo": "ExTV/Podroid",
+      "name": "Podroid",
+      "author": "ExTV",
+      "description": "A rootless Android app that boots Alpine Linux: run containers (Podman/Docker/LXC) and GUI desktop apps.",
+      "license": "GPL-2.0",
+      "stars": 4033,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "APK size outside 0.5-300 MB"
+      ]
+    },
+    {
+      "repo": "kelvinBen/AppInfoScanner",
+      "name": "AppInfoScanner",
+      "author": "kelvinBen",
+      "description": "一款适用于以HW行动/红队/渗透测试团队为场景的移动端(Android、iOS、WEB、H5、静态网站)信息收集扫描工具，可以帮助渗透测试工程师、攻击队成员、红队成员快速收集到移动端或者静态WEB站点中关键的资产信息并提供基本的信息输出,如：Title、Domain、CDN、指纹信息、状态信息等。",
+      "license": "GPL-3.0",
+      "stars": 3597,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "no arm64/universal APK asset in latest release"
+      ]
+    },
+    {
+      "repo": "wgtunnel/android",
+      "name": "android",
+      "author": "wgtunnel",
+      "description": "An advanced, open-source client for WireGuard and AmneziaWG on Android.",
+      "license": "MIT",
+      "stars": 3484,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "package name not extractable"
+      ]
+    },
+    {
+      "repo": "jxlarrea/kiosk-satellite",
+      "name": "kiosk-satellite",
+      "author": "jxlarrea",
+      "description": "Turn any Android device into a beautiful, dedicated Home Assistant kiosk. Purpose-built for Home Assistant from the ground up.",
+      "license": "NOASSERTION",
+      "stars": 3461,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "no license detected",
+        "package name not extractable"
+      ]
+    },
+    {
+      "repo": "Psyhackological/AAA",
+      "name": "AAA",
+      "author": "Psyhackological",
+      "description": ":iphone: Curated list of THE BEST FOSS Android apps to maximize your freedom & privacy!",
+      "license": "CC-BY-4.0",
+      "stars": 3223,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "license not OSI-allowed: CC-BY-4.0",
+        "release older than 365 days",
+        "no arm64/universal APK asset in latest release"
+      ]
+    },
+    {
+      "repo": "ybblab/Jiumi",
+      "name": "Jiumi",
+      "author": "ybblab",
+      "description": "揪咪 Jiumi：开源安卓应用行为监测与管理 App，查看权限访问和网络活动。Android app activity & privacy monitor. No root required.",
+      "license": "Apache-2.0",
+      "stars": 3220,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "package name not extractable"
+      ]
+    },
+    {
+      "repo": "Apps2Samsung/Apps2Samsung",
+      "name": "Apps2Samsung",
+      "author": "Apps2Samsung",
+      "description": "One-click app installer for Samsung TVs, projectors and smart monitors (Tizen) -Jellyfin, Moonlight, and the whole community catalog.",
+      "license": "GPL-3.0",
+      "stars": 2985,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "package name not extractable"
+      ]
+    },
+    {
+      "repo": "anonfaded/FadCam",
+      "name": "FadCam",
+      "author": "anonfaded",
+      "description": "Open-source, ad-free Android multimedia recorder with background video recording, screen recording, live streaming, and remote camera control",
+      "license": "GPL-3.0",
+      "stars": 2983,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "release older than 365 days"
+      ]
+    },
+    {
+      "repo": "Gedsh/InviZible",
+      "name": "InviZible",
+      "author": "Gedsh",
+      "description": "Android application for online privacy and security",
+      "license": "GPL-3.0",
+      "stars": 2938,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "package name not extractable"
+      ]
+    },
+    {
+      "repo": "QuantumBadger/RedReader",
+      "name": "RedReader",
+      "author": "QuantumBadger",
+      "description": "An unofficial open source Android app for Reddit.",
+      "license": "GPL-3.0",
+      "stars": 2760,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "package name not extractable"
+      ]
+    },
+    {
+      "repo": "WSTxda/QP-Gallery-Releases",
+      "name": "QP-Gallery-Releases",
+      "author": "WSTxda",
+      "description": "A modern, lightweight QuickPic Gallery with a fast, offline-first experience.",
+      "license": null,
+      "stars": 2725,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "no license detected",
+        "package name not extractable"
+      ]
+    },
+    {
+      "repo": "yjeanrenaud/yj_nearbyglasses",
+      "name": "yj_nearbyglasses",
+      "author": "yjeanrenaud",
+      "description": "attempting to detect smart glasses nearby and warn you",
+      "license": "AGPL-3.0",
+      "stars": 2665,
+      "packageName": null,
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "package name not extractable"
+      ]
+    },
+    {
+      "repo": "wxxsfxyzm/InstallerX-Revived",
+      "name": "InstallerX-Revived",
+      "author": "wxxsfxyzm",
+      "description": "More Expressive InstallerX !",
+      "license": "GPL-3.0",
+      "stars": 8082,
+      "packageName": "com.rosan.installer",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "Droid-ify/client",
+      "name": "client",
+      "author": "Droid-ify",
+      "description": "Clutterfree F-Droid client, [mirror] https://codeberg.org/droidify/client",
+      "license": "GPL-3.0",
+      "stars": 7931,
+      "packageName": "com.looker.droidify",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "moonlight-stream/moonlight-android",
+      "name": "moonlight-android",
+      "author": "moonlight-stream",
+      "description": "GameStream client for Android",
+      "license": "GPL-3.0",
+      "stars": 7845,
+      "packageName": "com.limelight",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "aistra0528/Hail",
+      "name": "Hail",
+      "author": "aistra0528",
+      "description": "Disable / Hide / Suspend / Uninstall Android apps without root.",
+      "license": "GPL-3.0",
+      "stars": 7803,
+      "packageName": "com.aistra.hail",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "plainhub/plain-app",
+      "name": "plain-app",
+      "author": "plainhub",
+      "description": "🔥 PlainApp is an open-source app that lets you securely manage your phone from a web browser. Access files, media, contacts, SMS, calls, and more through a simple, easy-to-use interface on your deskto",
+      "license": "AGPL-3.0",
+      "stars": 7412,
+      "packageName": "com.ismartcoding.plain",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "czy0729/Bangumi",
+      "name": "Bangumi",
+      "author": "czy0729",
+      "description": ":electron: An unofficial https://bgm.tv ui first app client for Android and iOS, built with React Native. 一个无广告、以爱好为驱动、不以盈利为目的、专门做 ACG 的类似豆瓣的追番记录，bgm.tv 第三方客户端。为移动端重新设计，内置大量加强的网页端难以实现的功能，且提供了相当的自定义选项。",
+      "license": "MIT",
+      "stars": 6356,
+      "packageName": "com.czy0729.bangumi",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "celzero/rethink-app",
+      "name": "rethink-app",
+      "author": "celzero",
+      "description": "DNS over HTTPS / DNS over Tor / DNSCrypt client, WireGuard proxifier, firewall, and connection tracker for Android.",
+      "license": "Apache-2.0",
+      "stars": 6151,
+      "packageName": "com.celzero.bravedns",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "nextcloud/android",
+      "name": "android",
+      "author": "nextcloud",
+      "description": "📱 Nextcloud Android app",
+      "license": "GPL-2.0",
+      "stars": 5795,
+      "packageName": "com.owncloud.android",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "streetcomplete/StreetComplete",
+      "name": "StreetComplete",
+      "author": "streetcomplete",
+      "description": "Easy to use OpenStreetMap editor for Android and iOS",
+      "license": "GPL-3.0",
+      "stars": 5203,
+      "packageName": "de.westnordost.streetcomplete",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "gokadzev/Musify",
+      "name": "Musify",
+      "author": "gokadzev",
+      "description": "Unlock the full potential of music: Stream effortlessly with one app!",
+      "license": "GPL-3.0",
+      "stars": 4590,
+      "packageName": "com.gokadzev.musify",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fumiama/copymanga",
+      "name": "copymanga",
+      "author": "fumiama",
+      "description": "拷贝漫画的第三方APP，仅提供基础功能，更多丰富功能请移步官方版本",
+      "license": "GPL-3.0",
+      "stars": 4445,
+      "packageName": "top.fumiama.copymanga",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "vivizzz007/vivi-music",
+      "name": "vivi-music",
+      "author": "vivizzz007",
+      "description": "Vivi-Music is an expressive Material 3–based YouTube Music client for Android.",
+      "license": "GPL-3.0",
+      "stars": 4426,
+      "packageName": "com.music.vivi",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "easybangumiorg/EasyBangumi",
+      "name": "EasyBangumi",
+      "author": "easybangumiorg",
+      "description": "纯纯看番，使用 Compose 开发的 Android 看番软件，支持多番剧源",
+      "license": "GPL-3.0",
+      "stars": 4114,
+      "packageName": "com.heyanle.easybangumi4",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "textbee/textbee",
+      "name": "textbee",
+      "author": "textbee",
+      "description": "Open-source SMS gateway. Turn your Android phone into an SMS API: send and receive SMS from your apps over REST and webhooks. Self-hostable, with a free hosted plan.",
+      "license": "AGPL-3.0",
+      "stars": 3459,
+      "packageName": "com.vernu.sms.dev",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "deltazefiro/Amarok-Hider",
+      "name": "Amarok-Hider",
+      "author": "deltazefiro",
+      "description": "Hide your private files and apps with a single click.",
+      "license": "Apache-2.0",
+      "stars": 3389,
+      "packageName": "deltazero.amarok",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "shmykelsa/AAAD",
+      "name": "AAAD",
+      "author": "shmykelsa",
+      "description": "The original application for downloading and installing apps made specifically for Android Auto outside of Google Play Store. Active since 2021.",
+      "license": "MIT",
+      "stars": 3384,
+      "packageName": "com.legs.appsforaa",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "PranshulGG/WeatherMaster",
+      "name": "WeatherMaster",
+      "author": "PranshulGG",
+      "description": "A Weather app for android with multiple sources 🌦🌞☔",
+      "license": "GPL-3.0",
+      "stars": 3218,
+      "packageName": "com.pranshulgg.weather_master_app",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "wikimedia/apps-android-wikipedia",
+      "name": "apps-android-wikipedia",
+      "author": "wikimedia",
+      "description": "📱The official Wikipedia app for Android!",
+      "license": "Apache-2.0",
+      "stars": 3108,
+      "packageName": "org.wikipedia",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "keymapperorg/KeyMapper",
+      "name": "KeyMapper",
+      "author": "keymapperorg",
+      "description": "An Android app to remap the buttons on your devices",
+      "license": "GPL-3.0",
+      "stars": 2950,
+      "packageName": "io.github.sds100.keymapper",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "Xed-Editor/Xed-Editor",
+      "name": "Xed-Editor",
+      "author": "Xed-Editor",
+      "description": "Advanced Text Editor for Android",
+      "license": "GPL-3.0",
+      "stars": 2510,
+      "packageName": "com.rk.application",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:ws.xsoh.etar",
+      "name": "Etar - OpenSource Calendar",
+      "author": "F-Droid",
+      "description": "Etar is a material designed open source calendar, for everyone!",
+      "license": "GPL-3.0-only",
+      "stars": 0,
+      "packageName": "ws.xsoh.etar",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:wiki.asaf.wikisayit",
+      "name": "Wiki-Say-It!",
+      "author": "Asaf Bartov",
+      "description": "Record word pronunciations and contribute them to Wikimedia Commons and Wikidata",
+      "license": "Apache-2.0",
+      "stars": 0,
+      "packageName": "wiki.asaf.wikisayit",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:us.materialio.app",
+      "name": "Materialious",
+      "author": "WardPearce",
+      "description": "Modern material design for YouTube and Invidious.",
+      "license": "AGPL-3.0-only",
+      "stars": 0,
+      "packageName": "us.materialio.app",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:universe.constellation.orion.viewer",
+      "name": "Orion Viewer - Pdf & Djvu",
+      "author": "Michael Bogdanov",
+      "description": "Fast PDF, DjVu, XPS, TIFF and comic book (CBZ, CBR, CB7, CBT) viewer",
+      "license": "GPL-3.0-or-later",
+      "stars": 0,
+      "packageName": "universe.constellation.orion.viewer",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:uk.co.yahoo.p1rpp.secondsclock",
+      "name": "SecondsClock",
+      "author": "F-Droid",
+      "description": "Clock with seconds as widget or fullscreen",
+      "license": "GPL-3.0-or-later",
+      "stars": 0,
+      "packageName": "uk.co.yahoo.p1rpp.secondsclock",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:tech.mmarca.openwatch",
+      "name": "OpenWatch",
+      "author": "Hale",
+      "description": "Sync Garmin and Wear OS watches and a Xiaomi scale to Health Connect. No cloud.",
+      "license": "AGPL-3.0-or-later",
+      "stars": 0,
+      "packageName": "tech.mmarca.openwatch",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:tech.mmarca.openvitals",
+      "name": "OpenVitals",
+      "author": "Hale",
+      "description": "Private Health Connect dashboard. No account, no cloud, no ads.",
+      "license": "AGPL-3.0-or-later",
+      "stars": 0,
+      "packageName": "tech.mmarca.openvitals",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:systems.sieber.remotespotlight",
+      "name": "RemotePointer",
+      "author": "Georg Sieber",
+      "description": "Digital Laser Pointer and Mouse Control for Presentations",
+      "license": "GPL-3.0-only",
+      "stars": 0,
+      "packageName": "systems.sieber.remotespotlight",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:shub39.momentum",
+      "name": "Momentum: Daily Photo Montage",
+      "author": "Shubham Gorai",
+      "description": "Turn daily photos into a progress montage. Private, offline, automatic.",
+      "license": "GPL-3.0-only",
+      "stars": 0,
+      "packageName": "shub39.momentum",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:sh.hnet.comfychair",
+      "name": "ComfyChair",
+      "author": "Legal HKr",
+      "description": "Native Android client for ComfyUI - generate AI images and videos on mobile",
+      "license": "GPL-3.0-only",
+      "stars": 0,
+      "packageName": "sh.hnet.comfychair",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:sh.haven.app",
+      "name": "Haven SSH Client",
+      "author": "GlassOnTin",
+      "description": "SSH terminal, Wayland desktop, VNC/RDP, cloud storage & SFTP for Android",
+      "license": "GPL-3.0-only",
+      "stars": 0,
+      "packageName": "sh.haven.app",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:player.efis.pfd.uni",
+      "name": "Kwik EFIS (Universal)",
+      "author": "F-Droid",
+      "description": "Aviation Glass Cockpit / EFIS with ADS-B for Legacy devices",
+      "license": "Apache-2.0",
+      "stars": 0,
+      "packageName": "player.efis.pfd.uni",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:player.efis.pfd.ink",
+      "name": "Kwik EFIS (E-Ink)",
+      "author": "F-Droid",
+      "description": "Aviation Glass Cockpit / EFIS with ADS-B for E-Ink devices",
+      "license": "Apache-2.0",
+      "stars": 0,
+      "packageName": "player.efis.pfd.ink",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:player.efis.pfd",
+      "name": "Kwik EFIS",
+      "author": "F-Droid",
+      "description": "Aviation Glass Cockpit / EFIS with ADS-B Traffic display",
+      "license": "Apache-2.0",
+      "stars": 0,
+      "packageName": "player.efis.pfd",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:pl.zse.bydgoszcz.elektron",
+      "name": "eLektron",
+      "author": "Stanisław Olejnik",
+      "description": "Timetable, substitutions and news for ZSE Bydgoszcz - no login, works offline.",
+      "license": "GPL-3.0-or-later",
+      "stars": 0,
+      "packageName": "pl.zse.bydgoszcz.elektron",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:party.leidinger.couchcookies",
+      "name": "Couch & Cookies",
+      "author": "Hendrik Leidinger, Lea Groeber",
+      "description": "Draw strokes, grab every cookie and get Floppy onto the couch!",
+      "license": "AGPL-3.0-or-later",
+      "stars": 0,
+      "packageName": "party.leidinger.couchcookies",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:org99managers.futsal_edition",
+      "name": "99Managers Futsal Edition",
+      "author": "Simon Dalvai",
+      "description": "A futsal management game with a 2D match engine and integrated editor.",
+      "license": "AGPL-3.0-or-later",
+      "stars": 0,
+      "packageName": "org99managers.futsal_edition",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:org.supersane.wgcontrol",
+      "name": "WGControl",
+      "author": "FadeFX",
+      "description": "Automated WireGuard/AmneziaWG tunnel control via Wi-Fi and Bluetooth.",
+      "license": "GPL-3.0-or-later",
+      "stars": 0,
+      "packageName": "org.supersane.wgcontrol",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:org.qownnotes.mobile",
+      "name": "QOwnNotes",
+      "author": "Patrizio Bekerle",
+      "description": "Offline Markdown notes synchronized safely with Nextcloud",
+      "license": "GPL-3.0-only",
+      "stars": 0,
+      "packageName": "org.qownnotes.mobile",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:org.opensgolf.game",
+      "name": "OpenSGolf",
+      "author": "The OpenSGolf contributors",
+      "description": "Build and run your own golf resort: a free engine that plays like SimGolf",
+      "license": "GPL-2.0-or-later",
+      "stars": 0,
+      "packageName": "org.opensgolf.game",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:org.openbanners.overlay",
+      "name": "OpenBanners Overlay",
+      "author": "Gamer1120",
+      "description": "Route map overlay and mission tracker for Ingress mission banners.",
+      "license": "MIT",
+      "stars": 0,
+      "packageName": "org.openbanners.overlay",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:org.ojrandom.paiesque",
+      "name": "PAIesque",
+      "author": "OJ Random",
+      "description": "Privacy-first fitness tracker with end-to-end encrypted group sharing",
+      "license": "MIT",
+      "stars": 0,
+      "packageName": "org.ojrandom.paiesque",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:org.ntust.app.tigerduck.fdroid",
+      "name": "TigerDuck",
+      "author": "tigerduck-app",
+      "description": "NTUST campus assistant for courses, assignments, and more",
+      "license": "AGPL-3.0-only",
+      "stars": 0,
+      "packageName": "org.ntust.app.tigerduck.fdroid",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:org.mqvpn.app",
+      "name": "mqvpn",
+      "author": "mp0rta",
+      "description": "Multipath VPN combining Wi-Fi and cellular for bonding and failover",
+      "license": "Apache-2.0",
+      "stars": 0,
+      "packageName": "org.mqvpn.app",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:org.mozilla.fennec_fdroid",
+      "name": "Fennec F-Droid",
+      "author": "F-Droid",
+      "description": "Browse the web",
+      "license": "MPL-2.0",
+      "stars": 0,
+      "packageName": "org.mozilla.fennec_fdroid",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:org.maegley.megrim",
+      "name": "Megrim: Migraine Log",
+      "author": "Steve Maegley",
+      "description": "Private, offline migraine log with automatic on-device pattern insights.",
+      "license": "GPL-3.0-or-later",
+      "stars": 0,
+      "packageName": "org.maegley.megrim",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:org.hyperstarit.keepitapp",
+      "name": "keepIT",
+      "author": "Richard Leopold",
+      "description": "Notes, checklists and voice notes. Offline-first, synced on your own server.",
+      "license": "MIT",
+      "stars": 0,
+      "packageName": "org.hyperstarit.keepitapp",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:org.hwyl.sexytopo",
+      "name": "SexyTopo",
+      "author": "Rich Smith",
+      "description": "Assist in cave surveying",
+      "license": "GPL-3.0-only",
+      "stars": 0,
+      "packageName": "org.hwyl.sexytopo",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:org.grakovne.lissen",
+      "name": "Lissen: Audiobookshelf client",
+      "author": "Max Grakov",
+      "description": "Clean Audiobookshelf Player",
+      "license": "MIT",
+      "stars": 0,
+      "packageName": "org.grakovne.lissen",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:org.framasoft.peertube",
+      "name": "PeerTube",
+      "author": "Framasoft",
+      "description": "Federated video platform",
+      "license": "GPL-3.0-or-later",
+      "stars": 0,
+      "packageName": "org.framasoft.peertube",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:org.framasoft.app",
+      "name": "Framasoft - open-source tools",
+      "author": "Framasoft",
+      "description": "Manage meetings, documents, forms… right from your pocket, with no trackers",
+      "license": "GPL-3.0-or-later",
+      "stars": 0,
+      "packageName": "org.framasoft.app",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:org.forkgram.classic",
+      "name": "Forkgram Classic",
+      "author": "23rd",
+      "description": "A Telegram fork preserving the classic UI from before the Liquid Glass era.",
+      "license": "GPL-2.0-or-later",
+      "stars": 0,
+      "packageName": "org.forkgram.classic",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:org.fairspeed.test",
+      "name": "FairSpeed - Speed Tester",
+      "author": "Naxod",
+      "description": "A lightweight, privacy-focused network performance monitor.",
+      "license": "AGPL-3.0-or-later",
+      "stars": 0,
+      "packageName": "org.fairspeed.test",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:org.comunes.tane",
+      "name": "Tane",
+      "author": "Comunes",
+      "description": "Your seed bank in your pocket — offline, encrypted, no account.",
+      "license": "AGPL-3.0-or-later",
+      "stars": 0,
+      "packageName": "org.comunes.tane",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:org.atalk.android",
+      "name": "aTalk",
+      "author": "Eng ChongMeng",
+      "description": "XMPP/Jabber client with encrypted instant messaging and video calls",
+      "license": "Apache-2.0",
+      "stars": 0,
+      "packageName": "org.atalk.android",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:org.astermail.android",
+      "name": "Aster Mail: Encrypted Email",
+      "author": "Aster Communications Inc.",
+      "description": "Private email app with end-to-end encryption, aliases, and custom domains",
+      "license": "AGPL-3.0-or-later",
+      "stars": 0,
+      "packageName": "org.astermail.android",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:org.arkikeskus.launcher",
+      "name": "ARK-Launcher",
+      "author": "jrs8205",
+      "description": "A modern, customizable home-screen launcher built with Jetpack Compose",
+      "license": "Apache-2.0",
+      "stars": 0,
+      "packageName": "org.arkikeskus.launcher",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:org.application.shikiapp",
+      "name": "ShikiApp",
+      "author": "pewaru-333",
+      "description": "Unofficial Shikimori mobile app",
+      "license": "GPL-3.0-only",
+      "stars": 0,
+      "packageName": "org.application.shikiapp",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:org.andstatus.todoagenda",
+      "name": "Todo Agenda",
+      "author": "AndStatus",
+      "description": "Home screen widgets displaying events from selected calendars and task lists",
+      "license": "Apache-2.0",
+      "stars": 0,
+      "packageName": "org.andstatus.todoagenda",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:nl.baasmail.weathergrid",
+      "name": "WeatherGrid",
+      "author": "Sander Baas",
+      "description": "A clean, modern 3-hour forecast grid widget for your home screen.",
+      "license": "MIT",
+      "stars": 0,
+      "packageName": "nl.baasmail.weathergrid",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:neth.iecal.curbox",
+      "name": "App Blocker: Curbox Detox",
+      "author": "Nethical",
+      "description": "Block apps, websites, reels and shorts. Screen time tracker and focus mode",
+      "license": "GPL-3.0-or-later",
+      "stars": 0,
+      "packageName": "neth.iecal.curbox",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:net.glsk.dreeve.upload",
+      "name": "Dreeve Upload",
+      "author": "glsk",
+      "description": "Upload FIT & GPX fitness activities to your self-hosted Dreeve instance",
+      "license": "GPL-3.0-or-later",
+      "stars": 0,
+      "packageName": "net.glsk.dreeve.upload",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:net.canvoki.carburoid",
+      "name": "Carburoid",
+      "author": "David García Garzón",
+      "description": "Find gas stations by price and distance in Spain, France and Portugal.",
+      "license": "AGPL-3.0-or-later",
+      "stars": 0,
+      "packageName": "net.canvoki.carburoid",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:montafra.beam",
+      "name": "Beam",
+      "author": "montafra",
+      "description": "Live battery metrics pinned to your status bar",
+      "license": "MIT",
+      "stars": 0,
+      "packageName": "montafra.beam",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:me.timeto.app",
+      "name": "Productivity System - timeto.me",
+      "author": "timeto.me",
+      "description": "Goals, checklists, tasks, repetitive tasks, calendar and 24/7 time tracking.",
+      "license": "GPL-3.0-or-later",
+      "stars": 0,
+      "packageName": "me.timeto.app",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:me.kafuuneko.rpclient",
+      "name": "RPClient",
+      "author": "Kafuu Neko",
+      "description": "AI roleplay chat and story writing client",
+      "license": "MIT",
+      "stars": 0,
+      "packageName": "me.kafuuneko.rpclient",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:me.blog.korn123.easydiary",
+      "name": "Easy Diary",
+      "author": "Awesome Application Factory",
+      "description": "📘 A diary application optimized for user experience.",
+      "license": "GPL-3.0-only",
+      "stars": 0,
+      "packageName": "me.blog.korn123.easydiary",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:luci.sixsixsix.powerampache2.fdroid",
+      "name": "Power Ampache 2",
+      "author": "Icefields",
+      "description": "Music Streaming suite for Ampache, Nextcloud Music and compatible backends.",
+      "license": "GPL-3.0-only",
+      "stars": 0,
+      "packageName": "luci.sixsixsix.powerampache2.fdroid",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:knightloader.halleluja.design",
+      "name": "KnightLoader",
+      "author": "junkerderprovinz",
+      "description": "Remote control for the KnightLoader download manager you host yourself.",
+      "license": "AGPL-3.0-only",
+      "stars": 0,
+      "packageName": "knightloader.halleluja.design",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:jp.nonbili.meron",
+      "name": "Meron Mail: Email & RSS",
+      "author": "F-Droid",
+      "description": "Email with a unified inbox, kanban boards, chat views and an RSS feed reader.",
+      "license": "AGPL-3.0-only",
+      "stars": 0,
+      "packageName": "jp.nonbili.meron",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:it.fast4x.riplay",
+      "name": "RiPlay",
+      "author": "fast4x",
+      "description": "Multiplatform Music Player",
+      "license": "GPL-3.0-only",
+      "stars": 0,
+      "packageName": "it.fast4x.riplay",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:io.theficos.quire",
+      "name": "Quinio",
+      "author": "vitofico",
+      "description": "Offline EPUB reader with OPDS catalogs and optional self-hosted sync.",
+      "license": "Apache-2.0",
+      "stars": 0,
+      "packageName": "io.theficos.quire",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:io.nekohasekai.sfa",
+      "name": "sing-box",
+      "author": "Project S",
+      "description": "The universal proxy platform",
+      "license": "GPL-3.0-or-later",
+      "stars": 0,
+      "packageName": "io.nekohasekai.sfa",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:io.github.yazanj082.momiji",
+      "name": "Momiji",
+      "author": "Yazan Jarrar",
+      "description": "Unofficial Remote Play: play your PS5 or PS4 on Android, at home and away",
+      "license": "AGPL-3.0-only",
+      "stars": 0,
+      "packageName": "io.github.yazanj082.momiji",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:io.github.ukpratik.folio",
+      "name": "Folio: Doc Scanner & Photo PDF",
+      "author": "Pratik Ukey",
+      "description": "Scan or turn photos into PDFs under 100 KB, 1 MB or any limit. Fully offline.",
+      "license": "GPL-3.0-or-later",
+      "stars": 0,
+      "packageName": "io.github.ukpratik.folio",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:io.github.trevarj.motd",
+      "name": "motd",
+      "author": "Trevor Arjeski",
+      "description": "Native IRC chat with history, themes, soju and ZNC support",
+      "license": "GPL-3.0-or-later",
+      "stars": 0,
+      "packageName": "io.github.trevarj.motd",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:io.github.stardomains3.oxproxion",
+      "name": "oxproxion",
+      "author": "Dave",
+      "description": "Chat with OpenRouter, Ollama, LM Studio and llama.cpp AI models",
+      "license": "Apache-2.0",
+      "stars": 0,
+      "packageName": "io.github.stardomains3.oxproxion",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:io.github.soichi11208.zinna",
+      "name": "zinna-IME",
+      "author": "soichi11208",
+      "description": "Offline Japanese keyboard with mozc conversion, flick and qwerty",
+      "license": "Apache-2.0",
+      "stars": 0,
+      "packageName": "io.github.soichi11208.zinna",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:io.github.sigmasd.foldercamera",
+      "name": "Folder Camera",
+      "author": "sigmasd",
+      "description": "Take photos straight into folders, with optional secure transfer to your PC",
+      "license": "GPL-3.0-or-later",
+      "stars": 0,
+      "packageName": "io.github.sigmasd.foldercamera",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    },
+    {
+      "repo": "fdroid:io.github.samolego.canta",
+      "name": "Canta",
+      "author": "F-Droid",
+      "description": "Canta Debloater lets you uninstall any(*) app without root (updated version).",
+      "license": "LGPL-3.0-or-later",
+      "stars": 0,
+      "packageName": "io.github.samolego.canta",
+      "checkedAt": "2026-12-18T19:29:24Z",
+      "reasons": [
+        "passed gates; held by per-run cap 5"
+      ]
+    }
+  ]
+}

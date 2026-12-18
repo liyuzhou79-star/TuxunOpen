@@ -1,0 +1,117 @@
+{
+  "apps": [
+    {
+      "id": "auto-morphe-manager",
+      "name": "morphe-manager",
+      "author": "MorpheApp",
+      "category": "自动发现",
+      "description": "Morphe app patcher for Android",
+      "packageName": "app.morphe.manager",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "source": {
+        "type": "github",
+        "repo": "MorpheApp/morphe-manager"
+      }
+    },
+    {
+      "id": "auto-rtranslator",
+      "name": "RTranslator",
+      "author": "niedev",
+      "category": "自动发现",
+      "description": "Open source real-time translation app for Android that runs locally",
+      "packageName": "nie.translator.rtranslator",
+      "license": "Apache-2.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "source": {
+        "type": "github",
+        "repo": "niedev/RTranslator"
+      }
+    },
+    {
+      "id": "auto-materialfiles",
+      "name": "MaterialFiles",
+      "author": "zhanghai",
+      "category": "自动发现",
+      "description": "Material Design file manager for Android",
+      "packageName": "me.zhanghai.android.files",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "source": {
+        "type": "github",
+        "repo": "zhanghai/MaterialFiles"
+      }
+    },
+    {
+      "id": "auto-archivetune",
+      "name": "ArchiveTune",
+      "author": "rukamori",
+      "category": "自动发现",
+      "description": "🌸 The Cutest Music Player With Support Local File and Youtube Music for Android!",
+      "packageName": "moe.rukamori.archivetune",
+      "license": "GPL-3.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "source": {
+        "type": "github",
+        "repo": "rukamori/ArchiveTune"
+      }
+    },
+    {
+      "id": "auto-pixiv-shaft",
+      "name": "Pixiv-Shaft",
+      "author": "CeuiLiSA",
+      "category": "自动发现",
+      "description": "Pixiv第三方Android客户端",
+      "packageName": "ceui.pixiv",
+      "license": "GPL-2.0",
+      "iconUrl": null,
+      "origin": "auto",
+      "source": {
+        "type": "github",
+        "repo": "CeuiLiSA/Pixiv-Shaft"
+      }
+    },
+    {
+      "id": "ext-ehviewer-cn-sxj",
+      "name": "Ehviewer_CN_SXJ",
+      "author": "xiaojieonly",
+      "category": "官方外链",
+      "description": "ehviewer，用爱发电，快乐前行",
+      "packageName": "com.hippo.ehviewer",
+      "license": "NOASSERTION",
+      "iconUrl": null,
+      "origin": "auto",
+      "downloadPolicy": "external",
+      "version": "2.0.2.11",
+      "publishedAt": "2026-12-09T15:32:19Z",
+      "sourceUrl": "https://github.com/xiaojieonly/Ehviewer_CN_SXJ",
+      "source": {
+        "type": "github",
+        "repo": "xiaojieonly/Ehviewer_CN_SXJ"
+      }
+    },
+    {
+      "id": "ext-markor",
+      "name": "markor",
+      "author": "gsantner",
+      "category": "官方外链",
+      "description": "Text editor - Notes, ToDo & Filemanager (for Android) - Markdown, todo.txt, plaintext, math, ..",
+      "packageName": "net.gsantner.markor",
+      "license": "NOASSERTION",
+      "iconUrl": null,
+      "origin": "auto",
+      "downloadPolicy": "external",
+      "version": "2026.10.0",
+      "publishedAt": "2026-10-25T21:23:23Z",
+      "sourceUrl": "https://github.com/gsantner/markor",
+      "source": {
+        "type": "github",
+        "repo": "gsantner/markor"
+      }
+    }
+  ]
+}
