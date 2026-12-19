@@ -79,6 +79,25 @@ jobs:
             git reset --hard origin/main
             cp /tmp/keep/discovered.json catalog/discovered.json 2>/dev/null || true
             cp /tmp/keep/candidates.json catalog/candidates.json 2>/dev/null || true
-            python3 tools/crawl.py
-            sleep $((attempt * 10))
+            # Fast path (2026-12-19): regenerating the catalog
+            # here takes ~20min while version pushes land every
+            # few minutes, so every retry was invalidated and
+            # finds never committed. Commit the finds alone
+            # immediately; catalog.json is regenerated from
+            # them by the crawl workflow / next discover run.
+            git add catalog/discovered.json catalog/candidates.json
+            if git diff --cached --quiet; then
+              echo "discovery unchanged"
+              break
+            fi
+            git commit -m "discovery: refresh auto-discovered apps and candidates"
+            if git push; then
+              break
+            fi
+            if [ "$attempt" = "3" ]; then exit 1; fi
+            git fetch origin main
+            git reset --hard origin/main
+            cp /tmp/keep/discovered.json catalog/discovered.json 2>/dev/null || true
+            cp /tmp/keep/candidates.json catalog/candidates.json 2>/dev/null || true
+            sleep $((attempt * 5))
           done
