@@ -719,8 +719,18 @@ object Downloader {
     private fun downloadDir(context: Context): File =
         File(context.cacheDir, "downloads").apply { mkdirs() }
 
-    fun targetFile(context: Context, app: CatalogApp): File =
-        File(downloadDir(context), "${app.id}-${app.version}.apk")
+    fun targetFile(context: Context, app: CatalogApp): File {
+        // Sanitize id/version (v2.7.1): a tag like
+        // "release/1.0" or "../" must never escape the
+        // downloads dir or break FileProvider.
+        fun clean(s: String) = s.replace(
+            Regex("[^A-Za-z0-9._-]"), "_",
+        ).take(80).ifBlank { "app" }
+        return File(
+            downloadDir(context),
+            "${clean(app.id)}-${clean(app.version)}.apk",
+        )
+    }
 
     /**
      * Download the APK inside the store, then verify before install:
@@ -1561,12 +1571,22 @@ object IconPreloader {
     private fun downloadOne(context: Context, url: String): Boolean {
         val target = cacheFile(context, url)
         if (target.exists() && target.length() > 0) return false
-        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 10_000
-            readTimeout = 20_000
-            setRequestProperty("User-Agent", "TuxunOpen/0.5.0 (Android)")
+        // Bad iconUrl (relative/data:/ftp:) must not crash
+        // preload at startup (v2.7.1): scheme gate + conn
+        // creation inside the try.
+        val lower = url.lowercase()
+        if (!lower.startsWith("https://") &&
+            !lower.startsWith("http://")
+        ) {
+            return false
         }
+        var conn: HttpURLConnection? = null
         try {
+            conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 10_000
+                readTimeout = 20_000
+                setRequestProperty("User-Agent", "TuxunOpen/0.5.0 (Android)")
+            }
             if (conn.responseCode !in 200..299) return false
             val bytes = conn.inputStream.use { input ->
                 val out = java.io.ByteArrayOutputStream()
@@ -1592,7 +1612,7 @@ object IconPreloader {
         } catch (_: Exception) {
             return false
         } finally {
-            conn.disconnect()
+            conn?.disconnect()
         }
     }
 
