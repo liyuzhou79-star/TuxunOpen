@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T04:25:21Z",
+  "generatedAt": "2026-12-19T04:58:12Z",
   "appCount": 56,
   "featuredCount": 12,
   "staleCount": 1,
@@ -32,7 +32,7 @@
     {
       "name": "LocalSend",
       "count": 1,
-      "totalStars": 104754
+      "totalStars": 104759
     },
     {
       "name": "Team NewPipe",
@@ -42,7 +42,7 @@
     {
       "name": "RikkaApps",
       "count": 1,
-      "totalStars": 37139
+      "totalStars": 37141
     },
     {
       "name": "KOReader",
@@ -57,12 +57,12 @@
     {
       "name": "Mihon",
       "count": 1,
-      "totalStars": 26320
+      "totalStars": 26322
     },
     {
       "name": "ImranR98",
       "count": 1,
-      "totalStars": 22786
+      "totalStars": 22787
     },
     {
       "name": "Organic Maps",
@@ -82,7 +82,7 @@
     {
       "name": "deniscerri",
       "count": 1,
-      "totalStars": 11677
+      "totalStars": 11678
     },
     {
       "name": "niedev",
@@ -97,7 +97,7 @@
     {
       "name": "zhanghai",
       "count": 1,
-      "totalStars": 9812
+      "totalStars": 9813
     },
     {
       "name": "Bitwarden",
@@ -107,7 +107,7 @@
     {
       "name": "rukamori",
       "count": 1,
-      "totalStars": 9570
+      "totalStars": 9572
     },
     {
       "name": "CeuiLiSA",
@@ -122,7 +122,7 @@
     {
       "name": "wxxsfxyzm",
       "count": 1,
-      "totalStars": 8086
+      "totalStars": 8087
     },
     {
       "name": "Kunzisoft",
@@ -132,7 +132,7 @@
     {
       "name": "Droid-ify",
       "count": 1,
-      "totalStars": 7933
+      "totalStars": 7934
     },
     {
       "name": "moonlight-stream",
@@ -142,7 +142,7 @@
     {
       "name": "aistra0528",
       "count": 1,
-      "totalStars": 7807
+      "totalStars": 7808
     },
     {
       "name": "plainhub",
@@ -197,7 +197,7 @@
     {
       "name": "vivizzz007",
       "count": 1,
-      "totalStars": 4427
+      "totalStars": 4428
     },
     {
       "name": "easybangumiorg",
@@ -311,7 +311,7 @@
     }
   ],
   "changelog": {
-    "previousGeneratedAt": "2026-12-19T02:55:18Z",
+    "previousGeneratedAt": "2026-12-19T04:25:21Z",
     "added": [],
     "removed": [],
     "updated": [],
@@ -320,7 +320,7 @@
     "updatedCount": 0
   },
   "changelogSummary": {
-    "previousGeneratedAt": "2026-12-19T02:55:18Z",
+    "previousGeneratedAt": "2026-12-19T04:25:21Z",
     "previousAppCount": 56,
     "appCount": 56,
     "netChange": 0,
@@ -2099,7 +2099,7 @@
     },
     "repairClosure": {
       "hasPrevious": true,
-      "previousGeneratedAt": "2026-12-19T02:55:18Z",
+      "previousGeneratedAt": "2026-12-19T04:25:21Z",
       "previousCount": 29,
       "currentCount": 29,
       "newCount": 0,
@@ -2662,7 +2662,7 @@
     },
     "trend": {
       "current": {
-        "generatedAt": "2026-12-19T04:25:21Z",
+        "generatedAt": "2026-12-19T04:58:12Z",
         "score": 86.2,
         "grade": "good",
         "totalApps": 56,
@@ -2709,13 +2709,31 @@
           "repairSuggestionCount": 29,
           "averageHealthScore": 99.6,
           "flaggedCount": 2
+        },
+        {
+          "generatedAt": "2026-12-19T04:58:12Z",
+          "score": 86.2,
+          "grade": "good",
+          "totalApps": 56,
+          "components": {
+            "completeness": 80.7,
+            "freshness": 76.2,
+            "links": 92.2,
+            "integrity": 98.2
+          },
+          "deadCount": 6,
+          "missingCount": 23,
+          "unknownCount": 1,
+          "repairSuggestionCount": 29,
+          "averageHealthScore": 99.6,
+          "flaggedCount": 2
         }
       ],
-      "pointCount": 2,
-      "scoredPointCount": 2,
+      "pointCount": 3,
+      "scoredPointCount": 3,
       "limit": 48,
       "previousScore": 86.2,
-      "previousGeneratedAt": "2026-12-19T02:55:18Z",
+      "previousGeneratedAt": "2026-12-19T04:25:21Z",
       "deltaFromPrevious": 0.0,
       "deltaFromOldest": 0.0,
       "direction": "stable",
@@ -2732,8 +2750,8 @@
       "bestAt": "2026-12-19T02:55:18Z",
       "worstScore": 86.2,
       "worstAt": "2026-12-19T02:55:18Z",
-      "sparkline": "▄▄",
-      "text": "目录健康趋势：本轮 86.2 分，较上一轮 0.0 分（基本持平），共记录 2 轮"
+      "sparkline": "▄▄▄",
+      "text": "目录健康趋势：本轮 86.2 分，较上一轮 0.0 分（基本持平），共记录 3 轮"
     },
     "weakestComponent": "freshness",
     "text": "目录健康总分 86.2（良好）"
@@ -2872,7 +2890,7 @@
   },
   "repairClosure": {
     "hasPrevious": true,
-    "previousGeneratedAt": "2026-12-19T02:55:18Z",
+    "previousGeneratedAt": "2026-12-19T04:25:21Z",
     "previousCount": 29,
     "currentCount": 29,
     "newCount": 0,
@@ -3346,7 +3364,7 @@
   },
   "healthTrend": {
     "current": {
-      "generatedAt": "2026-12-19T04:25:21Z",
+      "generatedAt": "2026-12-19T04:58:12Z",
       "score": 86.2,
       "grade": "good",
       "totalApps": 56,
@@ -3393,13 +3411,31 @@
         "repairSuggestionCount": 29,
         "averageHealthScore": 99.6,
         "flaggedCount": 2
+      },
+      {
+        "generatedAt": "2026-12-19T04:58:12Z",
+        "score": 86.2,
+        "grade": "good",
+        "totalApps": 56,
+        "components": {
+          "completeness": 80.7,
+          "freshness": 76.2,
+          "links": 92.2,
+          "integrity": 98.2
+        },
+        "deadCount": 6,
+        "missingCount": 23,
+        "unknownCount": 1,
+        "repairSuggestionCount": 29,
+        "averageHealthScore": 99.6,
+        "flaggedCount": 2
       }
     ],
-    "pointCount": 2,
-    "scoredPointCount": 2,
+    "pointCount": 3,
+    "scoredPointCount": 3,
     "limit": 48,
     "previousScore": 86.2,
-    "previousGeneratedAt": "2026-12-19T02:55:18Z",
+    "previousGeneratedAt": "2026-12-19T04:25:21Z",
     "deltaFromPrevious": 0.0,
     "deltaFromOldest": 0.0,
     "direction": "stable",
@@ -3416,8 +3452,8 @@
     "bestAt": "2026-12-19T02:55:18Z",
     "worstScore": 86.2,
     "worstAt": "2026-12-19T02:55:18Z",
-    "sparkline": "▄▄",
-    "text": "目录健康趋势：本轮 86.2 分，较上一轮 0.0 分（基本持平），共记录 2 轮"
+    "sparkline": "▄▄▄",
+    "text": "目录健康趋势：本轮 86.2 分，较上一轮 0.0 分（基本持平），共记录 3 轮"
   },
   "apps": [
     {
@@ -3432,7 +3468,7 @@
       "origin": "curated",
       "intro": "直接从 GitHub 等来源追踪并更新 App，不用等商店上架。",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 22786,
+      "stars": 22787,
       "forks": 757,
       "permissions": [
         "android.permission.INTERNET",
@@ -4099,7 +4135,7 @@
       "origin": "curated",
       "intro": "让普通 App 直接调用系统 API，免 root 玩转高级功能。",
       "licenseName": "Apache License 2.0",
-      "stars": 37139,
+      "stars": 37141,
       "forks": 4064,
       "permissions": [],
       "downloadPolicy": "in-store",
@@ -4361,8 +4397,8 @@
       "origin": "curated",
       "intro": "局域网内跨平台传文件，不用注册、不用云端。",
       "licenseName": "Apache License 2.0",
-      "stars": 104754,
-      "forks": 6113,
+      "stars": 104759,
+      "forks": 6114,
       "permissions": [],
       "downloadPolicy": "in-store",
       "screenshots": [
@@ -5846,7 +5882,7 @@
       "intro": "支持 PDF/EPUB 的电子书阅读器，排版可调性极强。",
       "licenseName": "GNU Affero General Public License v3.0",
       "stars": 31892,
-      "forks": 2107,
+      "forks": 2108,
       "permissions": [],
       "downloadPolicy": "in-store",
       "screenshots": [
@@ -5971,7 +6007,7 @@
       "origin": "curated",
       "intro": "开源漫画阅读器，图源扩展生态丰富。",
       "licenseName": "Apache License 2.0",
-      "stars": 26320,
+      "stars": 26322,
       "forks": 1995,
       "permissions": [
         "android.permission.INTERNET",
@@ -6837,8 +6873,8 @@
       "origin": "curated",
       "intro": "基于 yt-dlp 的音视频下载器，站点支持广。",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 11677,
-      "forks": 576,
+      "stars": 11678,
+      "forks": 577,
       "permissions": [
         "android.permission.INTERNET",
         "android.permission.WRITE_EXTERNAL_STORAGE",
@@ -7718,7 +7754,7 @@
       "origin": "auto",
       "intro": "Material Design file manager for Android",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 9812,
+      "stars": 9813,
       "forks": 824,
       "permissions": [
         "android.permission.ACCESS_NETWORK_STATE",
@@ -7853,7 +7889,7 @@
       "origin": "auto",
       "intro": "The Cutest Music Player With Support Local File and Youtube Music for Android!",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 9570,
+      "stars": 9572,
       "forks": 404,
       "permissions": [
         "android.permission.INTERNET",
@@ -7979,10 +8015,10 @@
       "linkRepairStillOpenCount": 0,
       "featured": true,
       "activityBonus": 7,
-      "baseSortScore": 126.9,
+      "baseSortScore": 126.91,
       "healthSortPenalty": 0.0,
-      "sortScore": 126.9,
-      "featuredScore": 126.9
+      "sortScore": 126.91,
+      "featuredScore": 126.91
     },
     {
       "id": "auto-pixiv-shaft",
@@ -8398,7 +8434,7 @@
       "origin": "auto",
       "intro": "More Expressive InstallerX!",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 8086,
+      "stars": 8087,
       "forks": 303,
       "permissions": [
         "android.permission.POST_PROMOTED_NOTIFICATIONS",
@@ -8609,7 +8645,7 @@
       "origin": "auto",
       "intro": "Clutterfree F-Droid client, mirror",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 7933,
+      "stars": 7934,
       "forks": 248,
       "permissions": [
         "android.permission.ACCESS_NETWORK_STATE",
@@ -8875,7 +8911,7 @@
       "origin": "auto",
       "intro": "Disable / Hide / Suspend / Uninstall Android apps without root.",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 7807,
+      "stars": 7808,
       "forks": 315,
       "permissions": [
         "com.android.launcher.permission.INSTALL_SHORTCUT",
@@ -10286,7 +10322,7 @@
       "origin": "auto",
       "intro": "Vivi-Music is an expressive Material 3–based YouTube Music client for Android.",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 4427,
+      "stars": 4428,
       "forks": 178,
       "permissions": [
         "android.permission.INTERNET",
