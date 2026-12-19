@@ -174,6 +174,7 @@ private data class HomeLists(
     val external: List<CatalogApp>,
     val newAuto: List<CatalogApp>,
     val categoryGroups: List<Pair<String, List<CatalogApp>>>,
+    val byId: Map<String, CatalogApp>,
 )
 
 @Composable
@@ -402,6 +403,34 @@ fun HomeScreen(
                 // below is the same stable sort as before, so
                 // each section shows exactly the same apps.
                 val homeLists = remember(apps) {
+                    // Slim (v6.17.0): sections below only ever
+                    // show the top few by stars; a bounded
+                    // single pass picks them instead of seven
+                    // full sorts. Strict comparison keeps the
+                    // stable-sort tie order (catalog order).
+                    fun topByStars(
+                        list: List<CatalogApp>,
+                        limit: Int,
+                    ): List<CatalogApp> {
+                        val top = ArrayList<CatalogApp>(limit)
+                        for (app in list) {
+                            val stars = app.stars ?: 0L
+                            var pos = top.size
+                            while (pos > 0 &&
+                                (top[pos - 1].stars ?: 0L) < stars
+                            ) {
+                                pos--
+                            }
+                            if (pos < limit) {
+                                top.add(pos, app)
+                                if (top.size > limit) {
+                                    top.removeAt(top.lastIndex)
+                                }
+                            }
+                        }
+                        return top
+                    }
+                    val byId = HashMap<String, CatalogApp>()
                     val nonExternal = ArrayList<CatalogApp>()
                     val popular = ArrayList<CatalogApp>()
                     val shotRich = ArrayList<CatalogApp>()
@@ -418,6 +447,7 @@ fun HomeScreen(
                     val byCategory =
                         HashMap<String, ArrayList<CatalogApp>>()
                     for (app in apps) {
+                        byId[app.id] = app
                         if (app.isExternal) {
                             if (external.size < 5) external.add(app)
                         } else {
@@ -457,9 +487,8 @@ fun HomeScreen(
                         byCategory[category]?.let { category to it }
                     }
                     HomeLists(
-                        preloadUrls = nonExternal
-                            .sortedByDescending { it.stars ?: 0L }
-                            .mapNotNull { it.iconUrl }.take(12),
+                        preloadUrls = topByStars(nonExternal, 12)
+                            .mapNotNull { it.iconUrl },
                         featuredPool = if (picks.isNotEmpty()) {
                             picks.take(8)
                         } else {
@@ -472,41 +501,28 @@ fun HomeScreen(
                             .take(5),
                         gridCategories =
                             categoryGroups.map { it.first },
-                        shotRich = shotRich
-                            .sortedByDescending { it.stars ?: 0L }
-                            .take(5),
-                        descRich = descRich
-                            .sortedByDescending { it.stars ?: 0L }
-                            .take(5),
-                        profileComplete = profileComplete
-                            .sortedByDescending { it.stars ?: 0L }
-                            .take(5),
+                        shotRich = topByStars(shotRich, 5),
+                        descRich = topByStars(descRich, 5),
+                        profileComplete =
+                            topByStars(profileComplete, 5),
                         active = active
                             .sortedByDescending { it.second }
                             .map { it.first }.take(5),
                         fresh = fresh.sortedByDescending {
                             it.publishedAt ?: ""
                         }.take(5),
-                        light = light
-                            .sortedByDescending { it.stars ?: 0L }
-                            .take(5),
-                        permissive = permissive
-                            .sortedByDescending { it.stars ?: 0L }
-                            .take(5),
-                        smallApps = smallApps
-                            .sortedByDescending { it.stars ?: 0L }
-                            .take(5),
+                        light = topByStars(light, 5),
+                        permissive = topByStars(permissive, 5),
+                        smallApps = topByStars(smallApps, 5),
                         curatedTop = if (picks.isNotEmpty()) {
                             picks.take(5)
                         } else {
-                            curated
-                                .sortedByDescending {
-                                    it.stars ?: 0L
-                                }.take(5)
+                            topByStars(curated, 5)
                         },
                         external = external,
                         newAuto = newAuto,
                         categoryGroups = categoryGroups,
+                        byId = byId,
                     )
                 }
                 val preloadUrls = homeLists.preloadUrls
@@ -521,10 +537,12 @@ fun HomeScreen(
                 val homeGridCategories = homeLists.gridCategories
                 // Slim (v6.14.0): index lookup instead of a
                 // catalog scan per remembered id.
+                // Slim (v6.17.0): reuse the home pass id
+                // index instead of rebuilding it per section.
                 val homeRecentViewed = remember(
-                    apps, state.recentlyViewed,
+                    homeLists, state.recentlyViewed,
                 ) {
-                    val byId = apps.associateBy { it.id }
+                    val byId = homeLists.byId
                     state.recentlyViewed
                         .mapNotNull { id -> byId[id] }
                         .take(5)
@@ -533,9 +551,9 @@ fun HomeScreen(
                 // log used to scan the catalog per entry and
                 // dedupe on every home recomposition.
                 val homeNewlyAdded = remember(
-                    apps, state.newlyAddedLog,
+                    homeLists, state.newlyAddedLog,
                 ) {
-                    val byId = apps.associateBy { it.id }
+                    val byId = homeLists.byId
                     state.newlyAddedLog
                         .mapNotNull { entry ->
                             byId[entry.appId]?.let {
@@ -549,10 +567,31 @@ fun HomeScreen(
                 val homeDescRich = homeLists.descRich
                 val homeProfileComplete = homeLists.profileComplete
                 val homeHealthy = remember(apps, state.installedTick) {
-                    apps.filter {
-                        it.healthScore >= 90 && it.quality >= 70 &&
-                            state.installed(it) == null
-                    }.sortedByDescending { it.quality }.take(5)
+                    // Slim (v6.17.0): bounded top-5 by quality
+                    // in one pass, stable tie order as the
+                    // full sort had; same five apps.
+                    val top = ArrayList<CatalogApp>(5)
+                    for (app in apps) {
+                        if (app.healthScore < 90 ||
+                            app.quality < 70 ||
+                            state.installed(app) != null
+                        ) {
+                            continue
+                        }
+                        var pos = top.size
+                        while (pos > 0 &&
+                            top[pos - 1].quality < app.quality
+                        ) {
+                            pos--
+                        }
+                        if (pos < 5) {
+                            top.add(pos, app)
+                            if (top.size > 5) {
+                                top.removeAt(top.lastIndex)
+                            }
+                        }
+                    }
+                    top
                 }
                 val homeActive = homeLists.active
                 val homeFresh = homeLists.fresh

@@ -972,13 +972,26 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  history (embedded changelog, deduped). */
     private fun recordCatalog(
         catalog: com.tuxunopen.android.data.Catalog,
+        recordDataSnapshot: Boolean = false,
     ) {
+        // Perf (v6.17.0): the data snapshot write used to run
+        // inside fetchRemote, before the fresh catalog could
+        // publish. It now runs here, in the post-publish
+        // background bookkeeping; history/trend still update.
+        if (recordDataSnapshot) {
+            try {
+                com.tuxunopen.android.data.CatalogSnapshotStore
+                    .record(context, catalog)
+            } catch (e: Exception) {
+                AppLog.log(
+                    context, "目录变更记录失败：${e.message}",
+                )
+            }
+        }
         val (log, points) =
             CatalogSnapshotStore.record(context, catalog.apps)
         newlyAddedLog = log
         snapshotPoints = points
-        // CatalogRepository already recorded this catalog in
-        // the data snapshot store; mirror its history/trend.
         refreshChangeHistory()
     }
 
@@ -1170,7 +1183,6 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     private suspend fun startInner() {
-            com.tuxunopen.android.data.StorageCleaner.cleanOldDownloads(context)
             var localOrigin = ""
             var localCount = -1
             val local = PerfAuditStore.measure(
@@ -1193,9 +1205,21 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             // first so the home renders immediately; snapshot
             // and subscription bookkeeping run after, on IO.
             withContext(Dispatchers.Main) { catalogState = local }
-            if (local != null) {
-                recordCatalog(local.catalog)
-                checkCatalogSubscriptionAlerts(local.catalog.apps)
+            // Perf (v6.17.0): old-download cleanup and the
+            // snapshot/subscription bookkeeping used to run
+            // before the cached catalog published (cleanup)
+            // and before the refresh could start (bookkeeping).
+            // Both are background work now; neither gates the
+            // first screen or the catalog pull.
+            scope.launch(Dispatchers.IO) {
+                com.tuxunopen.android.data.StorageCleaner
+                    .cleanOldDownloads(context)
+                if (local != null) {
+                    recordCatalog(local.catalog)
+                    checkCatalogSubscriptionAlerts(
+                        local.catalog.apps,
+                    )
+                }
             }
             // Warm list images from the cached catalog right
             // away (policy-gated); refresh below re-runs it
@@ -1243,8 +1267,6 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         scope.launch(Dispatchers.IO) {
             try {
                 val oldCatalog = catalogState?.catalog
-                val oldVersions = oldCatalog?.apps
-                    ?.associate { it.id to it.version } ?: emptyMap()
                 var freshSource = ""
                 var freshCount = -1
                 val fresh = PerfAuditStore.measure(
@@ -1264,48 +1286,56 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                             freshCount = loaded.catalog.apps.size
                         }
                 }
-                // Diff banner (v1.1.0): 新增 X / 更新 Y / 下架 Z,
-                // counted against the catalog on screen before
-                // this refresh, version string compared per id.
-                // Slim (v6.5.0): added/updated were two count
-                // passes and removed scanned the whole new
-                // catalog once per old id. One pass now counts
-                // both and collects the new ids for the removed
-                // check; the banner numbers are unchanged.
-                var added = 0
-                var updated = 0
-                val freshIds = HashSet<String>()
-                for (app in fresh.catalog.apps) {
-                    freshIds.add(app.id)
-                    val old = oldVersions[app.id]
-                    if (old == null) {
-                        added++
-                    } else if (old != app.version) {
-                        updated++
-                    }
-                }
-                val removed = oldVersions.keys.count { id ->
-                    id !in freshIds
-                }
-                // Notification inbox (v1.5.0): one entry per
-                // catalog change, deduped by the store, gated
-                // by its own switch.
-                if (settings.notifyCatalogChanges &&
-                    (added > 0 || updated > 0 || removed > 0) &&
-                    oldVersions.isNotEmpty()
-                ) {
-                    NotificationInboxStore.addCatalogChange(
-                        context, added, updated, removed,
-                        fresh.catalog.apps.size,
-                        generatedAt = fresh.catalog.generatedAt,
-                    )
-                }
                 val unchanged = oldCatalog != null &&
                     oldCatalog.generatedAt.isNotBlank() &&
                     oldCatalog.generatedAt ==
                         fresh.catalog.generatedAt &&
                     oldCatalog.apps.size ==
                         fresh.catalog.apps.size
+                // Diff banner (v1.1.0): 新增 X / 更新 Y / 下架 Z,
+                // counted against the catalog on screen before
+                // this refresh, version string compared per id.
+                // Slim (v6.17.0): an unchanged catalog skips the
+                // old-version map, the diff pass and the inbox
+                // write entirely; counts stay zero, as before.
+                var added = 0
+                var updated = 0
+                var removed = 0
+                val oldEmpty = oldCatalog == null ||
+                    oldCatalog.apps.isEmpty()
+                if (!unchanged) {
+                    val oldVersions = oldCatalog?.apps
+                        ?.associate { it.id to it.version }
+                        ?: emptyMap()
+                    val freshIds = HashSet<String>()
+                    for (app in fresh.catalog.apps) {
+                        freshIds.add(app.id)
+                        val old = oldVersions[app.id]
+                        if (old == null) {
+                            added++
+                        } else if (old != app.version) {
+                            updated++
+                        }
+                    }
+                    removed = oldVersions.keys.count { id ->
+                        id !in freshIds
+                    }
+                    // Notification inbox (v1.5.0): one entry
+                    // per catalog change, deduped by the
+                    // store, gated by its own switch.
+                    if (settings.notifyCatalogChanges &&
+                        (added > 0 || updated > 0 ||
+                            removed > 0) &&
+                        oldVersions.isNotEmpty()
+                    ) {
+                        NotificationInboxStore.addCatalogChange(
+                            context, added, updated, removed,
+                            fresh.catalog.apps.size,
+                            generatedAt =
+                                fresh.catalog.generatedAt,
+                        )
+                    }
+                }
                 withContext(Dispatchers.Main) {
                     // Perf (v6.16.0): unchanged catalog keeps
                     // the on-screen instance, so home lists
@@ -1324,7 +1354,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                         else -> ""
                     }
                     refreshNote = when {
-                        oldVersions.isEmpty() ->
+                        oldEmpty ->
                             sourceNote.ifBlank { null }
                         added == 0 && updated == 0 && removed == 0 ->
                             sourceNote.ifBlank { null }
@@ -1347,7 +1377,10 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     // Perf (v6.16.0): snapshot/subscription/
                     // widget/notify bookkeeping also moved
                     // after publish; none of it gates screen.
-                    recordCatalog(fresh.catalog)
+                    recordCatalog(
+                        fresh.catalog,
+                        recordDataSnapshot = true,
+                    )
                     checkCatalogSubscriptionAlerts(
                         fresh.catalog.apps,
                     )

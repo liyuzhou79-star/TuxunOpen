@@ -684,9 +684,9 @@ object CatalogRepository {
                         .putBoolean("lastFellBack", fellBack)
                         .apply()
                     AppLog.log(context, "目录没变，沿用缓存（${source.label}）")
-                    // Baseline for change history on installs that
-                    // predate it; an unchanged catalog adds no entry.
-                    recordSnapshotQuietly(context, cached.catalog)
+                    // Perf (v6.17.0): change-history snapshot
+                    // is recorded by the caller after publish,
+                    // not on this blocking path.
                     return CatalogState(
                         cached.catalog, CatalogOrigin.NETWORK, now,
                         source = source, sourceFellBack = fellBack,
@@ -720,25 +720,16 @@ object CatalogRepository {
                 context,
                 "目录刷新成功：${catalog.apps.size} 个 App（${source.label}）",
             )
-            // Local change history: diff this catalog against the
-            // previous snapshot (added/removed/updated). A snapshot
-            // failure must never fail the refresh itself.
-            recordSnapshotQuietly(context, catalog)
+            // Perf (v6.17.0): local change history is
+            // recorded by the caller after publish; writing
+            // it here delayed the fresh catalog reaching the
+            // screen (and clearing the loading indicator).
             return CatalogState(
                 catalog, CatalogOrigin.NETWORK, now,
                 source = source, sourceFellBack = fellBack,
             )
         } finally {
             conn.disconnect()
-        }
-    }
-
-    /** Snapshot bookkeeping that can never break a catalog load. */
-    private fun recordSnapshotQuietly(context: Context, catalog: Catalog) {
-        try {
-            CatalogSnapshotStore.record(context, catalog)
-        } catch (e: Exception) {
-            AppLog.log(context, "目录变更记录失败：${e.message}")
         }
     }
 
