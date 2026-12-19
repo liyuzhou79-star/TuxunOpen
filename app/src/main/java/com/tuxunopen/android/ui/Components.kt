@@ -1334,9 +1334,10 @@ fun EmptyState(
 fun SectionTitle(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.titleLarge,
+        // 大换新 (v6.97.0, Play section headers):
+        style = MaterialTheme.typography.headlineSmall,
         fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(start = 4.dp, top = 20.dp, bottom = 10.dp)
+        modifier = Modifier.padding(start = 4.dp, top = 24.dp, bottom = 12.dp)
             .semantics { heading() },
     )
 }

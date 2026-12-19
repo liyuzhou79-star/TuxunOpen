@@ -2539,6 +2539,23 @@ fun categoryFeatured(apps: List<CatalogApp>): List<CatalogApp> {
 /** Category header stats (v0.9.0): counts, installed/update state
  *  on this device, average size, freshest app — all real numbers. */
 @Composable
+private fun CategoryStat(value: String, label: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            value,
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
+    }
+}
+
+@Composable
 private fun CategoryHeaderStats(
     state: StoreState,
     category: String,
@@ -2575,13 +2592,24 @@ private fun CategoryHeaderStats(
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    categoryIcon(category),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(28.dp),
-                )
-                Spacer(Modifier.width(10.dp))
+                Box(
+                    modifier = Modifier.size(48.dp)
+                        .clip(MaterialTheme.shapes.large)
+                        .background(
+                            MaterialTheme.colorScheme
+                                .surfaceContainerLowest,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        categoryIcon(category),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme
+                            .onPrimaryContainer,
+                        modifier = Modifier.size(28.dp),
+                    )
+                }
+                Spacer(Modifier.width(14.dp))
                 Text(
                     category + " · " + group.size + " 个 App",
                     style = MaterialTheme.typography.titleLarge,
@@ -2589,17 +2617,21 @@ private fun CategoryHeaderStats(
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = "你已装 " + installedCount + " 个" +
-                    if (updateCount > 0) {
-                        " · " + updateCount + " 个有新版"
-                    } else {
-                        ""
-                    },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
+            Spacer(Modifier.height(14.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                CategoryStat(
+                    "" + group.size, "收录",
+                )
+                CategoryStat(
+                    "" + installedCount, "你已装",
+                )
+                CategoryStat(
+                    "" + updateCount, "有新版",
+                )
+            }
             TextButton(
                 onClick = {
                     Haptics.tick()
@@ -2631,7 +2663,7 @@ private fun CategoryFeaturedRow(
                     shape = MaterialTheme.shapes.extraLarge,
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme
-                            .surfaceContainerLow,
+                            .surfaceContainer,
                     ),
                     modifier = Modifier.widthIn(min = 220.dp, max = 280.dp),
                 ) {
