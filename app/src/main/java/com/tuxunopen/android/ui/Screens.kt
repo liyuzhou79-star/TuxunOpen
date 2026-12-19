@@ -3325,26 +3325,51 @@ exit = androidx.compose.animation.fadeOut(),
  */
 @Composable
 fun BatchProgressCard(state: StoreState) {
-    val entries = state.downloads.entries.toList()
-    val downloading = entries.mapNotNull {
-        (it.value as? DownloadState.Downloading)?.let { d -> it.key to d }
+    // Slim (v6.4.0): this card recomposes on every progress
+    // tick and used to run toList/mapNotNull/filter, two
+    // counts and three sumOf passes, with queued bytes
+    // rescanning the catalog per queued app. One pass now
+    // accumulates everything; queued sizes come from a
+    // remembered id->size table (first app wins, as the
+    // old firstOrNull did).
+    val apkSizeById = remember(state.apps) {
+        val sizes = HashMap<String, Long>()
+        for (app in state.apps) {
+            if (app.id !in sizes) sizes[app.id] = app.apkSize
+        }
+        sizes
     }
-    val queuedIds = entries.filter { it.value == DownloadState.Queued }
-        .map { it.key }
-    val verifying = entries.count { it.value == DownloadState.Verifying }
-    val ready = entries.count {
-        it.value is DownloadState.ReadyToInstall
+    val downloading =
+        mutableListOf<Pair<String, DownloadState.Downloading>>()
+    val queuedIds = mutableListOf<String>()
+    var verifying = 0
+    var ready = 0
+    var doneBytes = 0L
+    var downloadingTotalBytes = 0L
+    var queuedBytes = 0L
+    var speed = 0L
+    for ((id, download) in state.downloads) {
+        when (download) {
+            is DownloadState.Downloading -> {
+                downloading.add(id to download)
+                doneBytes += download.doneBytes
+                downloadingTotalBytes += maxOf(
+                    download.totalBytes, download.doneBytes,
+                )
+                speed += download.bytesPerSecond
+            }
+            DownloadState.Queued -> {
+                queuedIds.add(id)
+                queuedBytes += apkSizeById[id] ?: 0L
+            }
+            DownloadState.Verifying -> verifying++
+            is DownloadState.ReadyToInstall -> ready++
+            else -> Unit
+        }
     }
     val active = downloading.size + queuedIds.size + verifying
     if (active == 0 && ready == 0) return
-    val doneBytes = downloading.sumOf { it.second.doneBytes }
-    val queuedBytes = queuedIds.sumOf { id ->
-        state.apps.firstOrNull { it.id == id }?.apkSize ?: 0L
-    }
-    val totalBytes = downloading.sumOf {
-        maxOf(it.second.totalBytes, it.second.doneBytes)
-    } + queuedBytes
-    val speed = downloading.sumOf { it.second.bytesPerSecond }
+    val totalBytes = downloadingTotalBytes + queuedBytes
     val fraction = if (totalBytes > 0) {
         (doneBytes.toFloat() / totalBytes).coerceIn(0f, 1f)
     } else {
@@ -3542,21 +3567,27 @@ fun UpdatesScreen(
             state.apps, state.installedTick,
             state.ignoredUpdates,
         ) {
-            val installedApps = state.apps.filter {
-                state.installed(it) != null
-            }
-            val updates = installedApps.filter { app ->
-                val info = state.installed(app)
-                info != null && hasUpdate(app, info) &&
-                    app.id !in state.ignoredUpdates
-            }
-            val ignored = installedApps.filter { app ->
-                val info = state.installed(app)
-                info != null && hasUpdate(app, info) &&
-                    app.id in state.ignoredUpdates
-            }
-            val upToDate = installedApps.filter { app ->
-                app !in updates && app !in ignored
+            // Slim (v6.4.0): four filters with installed()
+            // looked up three times per app (and up-to-date
+            // pairwise-compared against both lists) became
+            // one partition pass; order and contents of all
+            // four lists are unchanged.
+            val installedApps = mutableListOf<CatalogApp>()
+            val updates = mutableListOf<CatalogApp>()
+            val ignored = mutableListOf<CatalogApp>()
+            val upToDate = mutableListOf<CatalogApp>()
+            for (app in state.apps) {
+                val info = state.installed(app) ?: continue
+                installedApps.add(app)
+                if (hasUpdate(app, info)) {
+                    if (app.id in state.ignoredUpdates) {
+                        ignored.add(app)
+                    } else {
+                        updates.add(app)
+                    }
+                } else {
+                    upToDate.add(app)
+                }
             }
             listOf(installedApps, updates, ignored, upToDate)
         }

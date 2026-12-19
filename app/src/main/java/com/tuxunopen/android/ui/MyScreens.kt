@@ -3032,6 +3032,13 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.4.0" to "继续精简：更" +
+                            "新页分拣、批量" +
+                            "进度汇总与分类" +
+                            "深度计数合并成" +
+                            "单趟计算，刷新" +
+                            "和滚动更顺，样" +
+                            "子内容不变。",
                         "v6.3.0" to "继续精简：下" +
                             "载记录分析、收" +
                             "录构成与流量统" +

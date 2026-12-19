@@ -1326,8 +1326,20 @@ fun CategoryDepthScreen(
 ) {
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
+    // Slim (v6.4.0): present categories and the chip
+    // counts each scanned the whole catalog per category
+    // on every recomposition; one remembered count table
+    // now serves both.
+    val categoryCounts = remember(state.apps) {
+        val counts = HashMap<String, Int>()
+        for (app in state.apps) {
+            counts[app.category] =
+                (counts[app.category] ?: 0) + 1
+        }
+        counts
+    }
     val present = CATEGORIES.filter { cat ->
-        state.apps.any { it.category == cat }
+        (categoryCounts[cat] ?: 0) > 0
     }
     var selected by remember {
         mutableStateOf(
@@ -1363,7 +1375,7 @@ fun CategoryDepthScreen(
                     label = {
                         Text(
                             cat + " " +
-                                state.apps.count { it.category == cat },
+                                (categoryCounts[cat] ?: 0),
                         )
                     },
                 )
@@ -1386,11 +1398,29 @@ fun CategoryDepthScreen(
                 )
                 return@AnimatedContent
             }
-            val group = state.apps.filter { it.category == cat }
-            val installedCount = group.count {
-                state.installed(it) != null
+            // Slim (v6.4.0): the group filter plus two
+            // counts ran uncached on every recomposition;
+            // one remembered pass counts installed and
+            // favourites in this category.
+            val groupCounts = remember(
+                state.apps, cat, state.installedTick,
+                state.favorites,
+            ) {
+                var installed = 0
+                var favourites = 0
+                for (app in state.apps) {
+                    if (app.category != cat) continue
+                    if (state.installed(app) != null) {
+                        installed++
+                    }
+                    if (app.id in state.favorites) {
+                        favourites++
+                    }
+                }
+                installed to favourites
             }
-            val favCount = group.count { it.id in state.favorites }
+            val installedCount = groupCounts.first
+            val favCount = groupCounts.second
             ScrollbarLazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
