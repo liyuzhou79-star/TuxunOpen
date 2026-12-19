@@ -50,8 +50,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for attempt in 1 2 3 4 5; do
             git add catalog/discovered.json catalog/candidates.json
-            if git diff --cached --quiet; then echo "finds unchanged"; break; fi
-            git commit -m "discovery: new auto-discovered apps and candidates"
+            if ! git diff --cached --quiet; then
+              git commit -m "discovery: new auto-discovered apps and candidates"
+            fi
             if git push; then break; fi
             if [ "$attempt" = "5" ]; then exit 1; fi
             git fetch origin main
@@ -69,8 +70,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for attempt in 1 2 3 4 5; do
             git add catalog/catalog.json catalog/etags.json
-            if git diff --cached --quiet; then echo "catalog unchanged"; break; fi
-            git commit -m "catalog: refresh with discovery finds"
+            if ! git diff --cached --quiet; then
+              git commit -m "catalog: refresh with discovery finds"
+            fi
             if git push; then break; fi
             if [ "$attempt" = "5" ]; then exit 1; fi
             git fetch origin main

@@ -39,8 +39,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for attempt in 1 2 3 4 5; do
             git add catalog/catalog.json catalog/etags.json
-            if git diff --cached --quiet; then echo "catalog unchanged"; break; fi
-            git commit -m "catalog: refresh from official sources"
+            if ! git diff --cached --quiet; then
+              git commit -m "catalog: refresh from official sources"
+            fi
             if git push; then break; fi
             if [ "$attempt" = "5" ]; then exit 1; fi
             git fetch origin main
