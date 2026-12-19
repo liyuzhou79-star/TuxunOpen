@@ -1416,6 +1416,10 @@ enum class HomeSection(
         "auto-new", "自动发现新货",
         "自动发现收录的新应用。",
     ),
+    SCREENSHOT_RICH(
+        "screenshot-rich", "截图齐全精选",
+        "官方截图至少三张、先看清长什么样再装的应用。",
+    ),
     SMALL_APPS(
         "small-apps", "轻量小应用",
         "体积小的应用列表。",

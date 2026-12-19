@@ -687,6 +687,17 @@ class ScreenshotGapStrengtheningTest(unittest.TestCase):
         self.assertIn("media/screenshots",
                       common.EXPANDED_SCREENSHOT_DIRS)
         self.assertEqual(crawl.GAP_BACKFILL_CAP, 20)
+        # v2.4: F-Droid official scaled-icon tree + tablet
+        # screenshot bases + docs/website screenshot folders.
+        self.assertIn(
+            "https://f-droid.org/repo/icons-640/com.alice.png",
+            std_icons)
+        self.assertEqual(len(std_icons), len(set(std_icons)))
+        self.assertIn(
+            "https://f-droid.org/repo/com.alice/en-US/"
+            "sevenInchScreenshots", bases)
+        self.assertIn("docs/assets/screenshots",
+                      common.EXPANDED_SCREENSHOT_DIRS)
 
     def test_expanded_files_mixed_dirs_need_screenshot_name(self):
         listing = [

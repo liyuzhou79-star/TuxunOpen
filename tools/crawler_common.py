@@ -47,6 +47,9 @@ EXPANDED_SCREENSHOT_DIRS = (
     ".github/images",
     # v2.3: more official-repo layouts seen in the wild.
     "media/screenshots", "store/screenshots",
+    # v2.4: docs/website screenshot layouts.
+    "docs/assets/screenshots", "website/static/img/screenshots",
+    "assets/store/screenshots",
     "distribution/screenshots", ".github/assets/screenshots")
 # Mixed-content folders: only files actually named like screenshots
 # count there, unlike folders named screenshots (taken as-is minus
@@ -375,6 +378,10 @@ def icon_candidates(repo, package):
         for locale in IMAGE_LOCALES:
             candidates.append(
                 f"https://f-droid.org/repo/{package}/{locale}/icon.png")
+        # v2.4: F-Droid's own scaled-icon tree (official repo
+        # service) for packages whose locale icon.png is absent.
+        candidates.append(
+            f"https://f-droid.org/repo/icons-640/{package}.png")
     if repo:
         for path in (".github/icon.png", ".github/images/icon.png",
                      "icon.png",
@@ -545,6 +552,13 @@ def expanded_screenshot_numeric_bases(repo, package):
             bases.append(
                 f"https://f-droid.org/repo/{package}/{locale}"
                 "/phoneScreenshots")
+        # v2.4: F-Droid tablet trees for phone-less listings.
+        for locale in IMAGE_LOCALES:
+            for kind in ("sevenInchScreenshots",
+                         "tenInchScreenshots"):
+                bases.append(
+                    f"https://f-droid.org/repo/{package}/{locale}"
+                    f"/{kind}")
     return _dedupe(bases)
 
 

@@ -12,6 +12,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -40,6 +41,8 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.CompareArrows
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -79,6 +82,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.CatalogSubscriptionKind
 import com.tuxunopen.android.data.DownloadState
@@ -887,7 +891,7 @@ fun DetailScreen(
             }
 
             if (app.screenshots.isNotEmpty()) {
-                SectionTitle("长什么样")
+                SectionTitle("长什么样（" + app.screenshots.size + " 张）")
                 var viewerIndex by remember {
                     mutableStateOf<Int?>(null)
                 }
@@ -910,7 +914,11 @@ fun DetailScreen(
                         ) {
                             RemoteImage(
                                 url = shot,
-                                modifier = Modifier.size(width = 160.dp, height = 300.dp),
+                                // Fit, not Crop (v2.4.0): landscape
+                                // screenshots were cropped into a
+                                // portrait strip; show them whole.
+                                modifier = Modifier.size(width = 220.dp, height = 300.dp),
+                                contentScale = androidx.compose.ui.layout.ContentScale.Fit,
                                 contentDescription = app.name +
                                     " 截图 ${index + 1}，点按全屏看",
                             )
@@ -929,6 +937,54 @@ fun DetailScreen(
                         appName = app.name,
                         onDismiss = { viewerIndex = null },
                     )
+                }
+            } else {
+                // Honest no-screenshot card (v2.4.0): say so and
+                // point at the official page instead of silence.
+                SectionTitle("长什么样")
+                GroupCard {
+                    Column(modifier = Modifier.padding(18.dp)) {
+                        Text(
+                            "作者官方渠道暂时没放截图",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            "商店只用作者官方渠道的图片，不拿" +
+                                "别处的图充数。想先看长什么样，" +
+                                "可以去官方页面看。",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                        val shotContext =
+                            androidx.compose.ui.platform
+                                .LocalContext.current
+                        val officialUrl = app.sourceUrl
+                            ?: app.sourceRepo?.let {
+                                "https://github.com/$it"
+                            }
+                        if (!officialUrl.isNullOrBlank()) {
+                            Spacer(Modifier.height(12.dp))
+                            OutlinedButton(
+                                onClick = {
+                                    shotContext.safeOpenUrl(
+                                        officialUrl,
+                                    )
+                                },
+                                shapes = ButtonDefaults.shapes(),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Icon(
+                                    Icons.Filled.OpenInNew,
+                                    contentDescription = null,
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text("去官方页面看")
+                            }
+                        }
+                    }
                 }
             }
 
@@ -1506,6 +1562,7 @@ private fun ScreenshotGallery(
     androidx.compose.runtime.LaunchedEffect(pagerState.currentPage) {
         Haptics.tick()
     }
+    val galleryScope = androidx.compose.runtime.rememberCoroutineScope()
     androidx.compose.ui.window.Dialog(
         onDismissRequest = onDismiss,
         properties = androidx.compose.ui.window.DialogProperties(
@@ -1542,6 +1599,9 @@ private fun ScreenshotGallery(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style
+                        .TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = onDismiss) {
@@ -1565,7 +1625,18 @@ private fun ScreenshotGallery(
                     ) {
                         for (i in screenshots.indices) {
                             Box(
-                                modifier = Modifier.size(
+                                modifier = Modifier
+                                    .clickable {
+                                        galleryScope.launch {
+                                            pagerState
+                                                .animateScrollToPage(i)
+                                        }
+                                    }
+                                    .padding(
+                                        horizontal = 2.dp,
+                                        vertical = 8.dp,
+                                    )
+                                    .size(
                                     width = if (
                                         i == pagerState.currentPage
                                     ) {
@@ -1590,6 +1661,59 @@ private fun ScreenshotGallery(
                         }
                     }
                     Spacer(Modifier.height(8.dp))
+                }
+                if (screenshots.size > 1) {
+                    Row(
+                        horizontalArrangement =
+                            Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        IconButton(
+                            onClick = {
+                                galleryScope.launch {
+                                    pagerState.animateScrollToPage(
+                                        (pagerState.currentPage - 1)
+                                            .coerceAtLeast(0),
+                                    )
+                                }
+                            },
+                            enabled = pagerState.currentPage > 0,
+                        ) {
+                            Icon(
+                                Icons.AutoMirrored.Filled
+                                    .KeyboardArrowLeft,
+                                contentDescription = "上一张截图",
+                            )
+                        }
+                        Text(
+                            "左右滑或点圆点换图",
+                            style = MaterialTheme.typography
+                                .bodySmall,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                        IconButton(
+                            onClick = {
+                                galleryScope.launch {
+                                    pagerState.animateScrollToPage(
+                                        (pagerState.currentPage + 1)
+                                            .coerceAtMost(
+                                                screenshots.size - 1,
+                                            ),
+                                    )
+                                }
+                            },
+                            enabled = pagerState.currentPage <
+                                screenshots.size - 1,
+                        ) {
+                            Icon(
+                                Icons.AutoMirrored.Filled
+                                    .KeyboardArrowRight,
+                                contentDescription = "下一张截图",
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(4.dp))
                 }
                 Text(
                     text = "${pagerState.currentPage + 1} / " +
@@ -1657,20 +1781,20 @@ private fun PermissionGroupRow(group: PermissionGroup) {
 
 @Composable
 private fun InfoRow(label: String, value: String) {
-    Row(
+    // Stacked (v2.4.0): the fixed 110dp label column squeezed
+    // long values into a narrow strip at large font sizes.
+    Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
-        verticalAlignment = Alignment.Top,
     ) {
         Text(
             label,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(110.dp),
         )
         Text(
             value,
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }
@@ -1679,28 +1803,34 @@ private fun InfoRow(label: String, value: String) {
 @Composable
 private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: String) {
     var show by remember { mutableStateOf(false) }
-    Row(
+    // Stacked (v2.4.0): fixed 96dp label + value + help button
+    // in one row squeezed the value at large font sizes.
+    Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             label,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(96.dp),
         )
         Text(
             value,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.fillMaxWidth(),
         )
-        IconButton(onClick = { show = true }) {
+        TextButton(
+            onClick = { show = true },
+            shapes = ButtonDefaults.shapes(),
+        ) {
             Icon(
                 Icons.Filled.HelpOutline,
-                contentDescription = "这是什么？",
+                contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp),
             )
+            Spacer(Modifier.width(6.dp))
+            Text(label + "是什么？")
         }
     }
     if (show) {

@@ -2721,6 +2721,10 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v2.4.0" to "分类内筛选、搜不到救援、" +
+                            "更新分店内/外链、截图完整显示" +
+                            "与画廊箭头圆点、首页截图齐全" +
+                            "精选、详情信息行不再挤压。",
                         "v2.3.0" to "真机反馈家族审计：卡片文字不再被" +
                             "按钮和徽章挤压、顶栏空白收掉、所有" +
                             "链接分享打不开不退出；官方外链三步" +

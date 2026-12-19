@@ -635,6 +635,32 @@ private val HELP_FAQS: List<FaqItem> = listOf(
     "纯黑档。动态颜色、震动反馈也都在设置里。",
     "打开设置", V20Action.SETTINGS,
 ),
+    FaqItem(
+    "找应用",
+    "分类页里怎么只看能在店里直接下的？",
+    "分类页上方有筛选：全部、仅店内下载、仅官方外链、" +
+    "有截图，数字是这个分类里各有多少。选「仅店内下载」" +
+    "就只剩能在商店里直接下、装前核对的 App。",
+    "打开分类", V20Action.TAB_CATEGORY,
+),
+    FaqItem(
+    "找应用",
+    "详情页为什么有的 App 没有截图？",
+    "商店只用作者官方渠道放出的截图。作者没放，" +
+    "详情页会明说，并给官方页面按钮让你去看；" +
+    "不会拿别处的图充数。有截图的可以点开全屏，" +
+    "左右滑、点圆点或箭头换图。",
+    null, null,
+),
+    FaqItem(
+    "更新与下载",
+    "更新页的「全部更新」为什么不包含外链的？",
+    "官方外链的 App 许可证不允许商店代下，只能去" +
+    "官方页自己下。所以全部更新和总大小只算店内" +
+    "可直接更新的，外链的单独标出来，点进详情" +
+    "按三步引导走。",
+    "打开更新", V20Action.TAB_UPDATES,
+),
 )
 
 @Composable
@@ -1763,9 +1789,9 @@ fun FeatureListScreen(
                 }
             }
             item(key = "features-actions") {
-                Row(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     OutlinedButton(
                         onClick = {
@@ -1775,7 +1801,7 @@ fun FeatureListScreen(
                             )
                         },
                         shapes = ButtonDefaults.shapes(),
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(
                             Icons.Filled.Share,
@@ -1794,7 +1820,7 @@ fun FeatureListScreen(
                             Haptics.tick()
                         },
                         shapes = ButtonDefaults.shapes(),
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(
                             Icons.Filled.ContentCopy,

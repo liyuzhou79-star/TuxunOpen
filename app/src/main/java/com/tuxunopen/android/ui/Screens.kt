@@ -1106,6 +1106,50 @@ fun HomeScreen(
                         }
                     }
                             },
+                            HomeSection.SCREENSHOT_RICH to {
+                        val shotRich = apps.filter {
+                            it.screenshots.size >= 3
+                        }.sortedByDescending { it.stars ?: 0 }.take(5)
+                        if (shotRich.isNotEmpty()) {
+                            item(key = "title-shot-rich") {
+                                SectionTitle("截图齐全精选")
+                            }
+                            item(key = "shot-rich-note") {
+                                Text(
+                                    "这些 App 官方截图至少三张，" +
+                                        "点进去先看清长什么样再装。",
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                    modifier = Modifier.padding(
+                                        horizontal = 4.dp,
+                                    ),
+                                )
+                            }
+                            items(
+                                shotRich,
+                                key = { "shotrich-" + it.id },
+                                contentType = { "app" },
+                            ) { app ->
+                                AppRow(
+                                    modifier = Modifier.animateItem(),
+                                    app = app,
+                                    favorite = app.id in state.favorites,
+                                    compareSelected = app.id in state.compareIds,
+                                    onToggleCompare = { state.toggleCompare(app) },
+                                    installed = state.installed(app),
+                                    download = state.downloads[app.id]
+                                        ?: DownloadState.Idle,
+                                    onClick = { onApp(app) },
+                                    onDownload = { state.download(app) },
+                                    onInstall = { state.install(app) },
+                                    onOpen = { state.open(app) },
+                                    onCancel = { state.cancelDownload(app) },
+                                )
+                            }
+                        }
+                            },
                             HomeSection.SMALL_APPS to {
                         val smallApps = apps.filter {
                             !it.isExternal &&
@@ -1270,6 +1314,7 @@ fun CategoryScreen(
         }
     }
     var sort by remember { mutableStateOf(SortMode.DEFAULT) }
+    var catFilter by remember { mutableStateOf("all") }
     Column(modifier = Modifier.fillMaxSize()) {
         MediumTopAppBar(
             title = { Text("分类", fontWeight = FontWeight.Bold) },
@@ -1302,6 +1347,38 @@ fun CategoryScreen(
             }
         }
         SortRow(sort) { sort = it }
+        // Category sub-filter (v2.4.0): in-store / external /
+        // has-screenshots with real counts, wrapping FlowRow so
+        // long labels never squeeze each other.
+        val inCategory = remember(state.apps, selected) {
+            state.apps.filter { it.category == selected }
+        }
+        FlowRow(
+            modifier = Modifier.fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            val options = listOf(
+                "all" to ("全部 " + inCategory.size),
+                "instore" to ("仅店内下载 " +
+                    inCategory.count { !it.isExternal }),
+                "external" to ("仅官方外链 " +
+                    inCategory.count { it.isExternal }),
+                "shots" to ("有截图 " +
+                    inCategory.count { it.screenshots.isNotEmpty() }),
+            )
+            for ((value, label) in options) {
+                FilterChip(
+                    selected = catFilter == value,
+                    onClick = {
+                        catFilter = value
+                        Haptics.tick()
+                    },
+                    label = { Text(label) },
+                )
+            }
+        }
         val pinnedCount = state.apps.count {
             it.category == selected && it.origin == "curated"
         }
@@ -1318,15 +1395,43 @@ fun CategoryScreen(
         )
         AnimatedContent(targetState = selected, label = "category", transitionSpec = { fadeIn() togetherWith fadeOut() }) { category ->
             val group = pinCuratedFirst(
-                sortApps(state.apps.filter { it.category == category }, sort),
+                sortApps(
+                    state.apps.filter { app ->
+                        app.category == category && when (catFilter) {
+                            "instore" -> !app.isExternal
+                            "external" -> app.isExternal
+                            "shots" -> app.screenshots.isNotEmpty()
+                            else -> true
+                        }
+                    },
+                    sort,
+                ),
             )
             if (group.isEmpty()) {
                 EmptyState(
                     icon = Icons.Filled.SearchOff,
-                    title = "这个分类暂时是空的",
-                    subtitle = "目录刷新后如果有新 App，会出现在这里。",
-                    actionLabel = "刷新目录",
-                    onAction = { state.refresh() },
+                    title = if (catFilter == "all") {
+                        "这个分类暂时是空的"
+                    } else {
+                        "这个筛选下没有 App"
+                    },
+                    subtitle = if (catFilter == "all") {
+                        "目录刷新后如果有新 App，会出现在这里。"
+                    } else {
+                        "换个筛选，或者点下面看这个分类的全部 App。"
+                    },
+                    actionLabel = if (catFilter == "all") {
+                        "刷新目录"
+                    } else {
+                        "看全部"
+                    },
+                    onAction = {
+                        if (catFilter == "all") {
+                            state.refresh()
+                        } else {
+                            catFilter = "all"
+                        }
+                    },
                 )
             } else {
                 LazyColumn(
@@ -1604,12 +1709,12 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                     history = com.tuxunopen.android.data
                                         .SearchHistoryStore.remove(context, h)
                                 },
-                                modifier = Modifier.size(18.dp),
+                                modifier = Modifier.size(24.dp),
                             ) {
                                 Icon(
                                     Icons.Filled.Close,
                                     contentDescription = "删掉搜索记录 " + h,
-                                    modifier = Modifier.size(14.dp),
+                                    modifier = Modifier.size(16.dp),
                                 )
                             }
                         },
@@ -2353,21 +2458,106 @@ exit = androidx.compose.animation.fadeOut(),
         transitionSpec = { fadeIn() togetherWith fadeOut() },
         ) { empty ->
         if (empty) {
-            EmptyState(
-                icon = Icons.Filled.SearchOff,
-                title = if (favoritesOnly && state.favorites.isEmpty()) {
-                    "你还没收藏任何 App"
-                } else {
-                    "没找到「$query」"
-                },
-                subtitle = if (anyFilter) {
-                    "现在开着筛选，符合的没有了。点上面「清除筛选」" +
-                        "就能看全部，或者换个关键词。"
-                } else {
-                    "换个关键词试试，拼音首字母和打错一两个字也能找。" +
-                        "想推荐新 App，可以去仓库提建议，核对过来源后会收录。"
-                },
-            )
+            // No-result rescue (v2.4.0): never a dead end — clear
+            // filters in one tap, hot words, and the most-starred
+            // apps to keep browsing. Whole column scrolls.
+            Column(
+                modifier = Modifier.fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                EmptyState(
+                    icon = Icons.Filled.SearchOff,
+                    title = if (favoritesOnly &&
+                        state.favorites.isEmpty()
+                    ) {
+                        "你还没收藏任何 App"
+                    } else {
+                        "没找到「$query」"
+                    },
+                    subtitle = if (anyFilter) {
+                        "现在开着筛选，符合的没有了。点下面" +
+                            "「清除筛选看全部」，或者换个关键词。"
+                    } else {
+                        "换个关键词试试，拼音首字母和打错" +
+                            "一两个字也能找。也可以先逛逛下面这些。"
+                    },
+                    actionLabel = if (anyFilter) {
+                        "清除筛选看全部"
+                    } else {
+                        null
+                    },
+                    onAction = if (anyFilter) {
+                        {
+                            favoritesOnly = false
+                            onlyInStore = false
+                            onlyExternal = false
+                            sizeFilter = null
+                            licenseFilter = null
+                            sourceFilter = null
+                            categoryFilter = null
+                            authorFilter = null
+                            exactLicenses = emptySet()
+                            customSizeMin = null
+                            customSizeMax = null
+                            Haptics.tick()
+                        }
+                    } else {
+                        null
+                    },
+                )
+                Text(
+                    "热门搜索",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    for (kw in listOf(
+                        "浏览器", "播放器", "下载", "密码",
+                        "聊天", "文件", "键盘",
+                    )) {
+                        FilterChip(
+                            selected = false,
+                            onClick = {
+                                query = kw
+                                Haptics.tick()
+                            },
+                            label = { Text(kw) },
+                        )
+                    }
+                }
+                Text(
+                    "大家都在用",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                val popular = remember(state.apps) {
+                    state.apps.filter { it.stars != null }
+                        .sortedByDescending { it.stars ?: 0 }
+                        .take(5)
+                }
+                for (app in popular) {
+                    AppRow(
+                        app = app,
+                        favorite = app.id in state.favorites,
+                        compareSelected = app.id in state.compareIds,
+                        onToggleCompare = { state.toggleCompare(app) },
+                        installed = state.installed(app),
+                        download = state.downloads[app.id]
+                            ?: DownloadState.Idle,
+                        onClick = { onApp(app) },
+                        onDownload = { state.download(app) },
+                        onInstall = { state.install(app) },
+                        onOpen = { state.open(app) },
+                        onCancel = { state.cancelDownload(app) },
+                    )
+                }
+                Spacer(Modifier.height(24.dp))
+            }
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -2636,6 +2826,7 @@ fun UpdatesScreen(
         }
         var updateSort by remember { mutableStateOf(UpdateSort.DEFAULT) }
         var onlyUpdatable by remember { mutableStateOf(true) }
+        var updateFilter by remember { mutableStateOf("all") }
         val sortedUpdates = sortUpdates(updates, updateSort)
         val sortedIgnored = sortUpdates(ignored, updateSort)
         val sortedUpToDate = sortUpdates(upToDate, updateSort)
@@ -2684,6 +2875,41 @@ fun UpdatesScreen(
                 }
             }
         }
+        if (updates.isNotEmpty()) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                val options = listOf(
+                    "all" to ("全部更新 " + updates.size),
+                    "instore" to ("店内可直接更新 " +
+                        updates.count { !it.isExternal }),
+                    "external" to ("官方外链更新 " +
+                        updates.count { it.isExternal }),
+                )
+                for ((value, label) in options) {
+                    FilterChip(
+                        selected = updateFilter == value,
+                        onClick = {
+                            updateFilter = value
+                            Haptics.tick()
+                        },
+                        label = { Text(label) },
+                    )
+                }
+            }
+        }
+        val shownUpdates = sortedUpdates.filter { app ->
+            when (updateFilter) {
+                "instore" -> !app.isExternal
+                "external" -> app.isExternal
+                else -> true
+            }
+        }
+        val inStoreUpdates = updates.filter { !it.isExternal }
+        val externalUpdates = updates.filter { it.isExternal }
         when {
             updates.isEmpty() && onlyUpdatable -> {
                 EmptyState(
@@ -2720,29 +2946,50 @@ fun UpdatesScreen(
                                 text = if (updates.isEmpty()) {
                                     "没有可更新的，下面是你装的全部 App"
                                 } else {
-                                    "${updates.size} 个 App 有新版，共 " +
-                                        com.tuxunopen.android.data
-                                            .formatSize(
-                                                updates.sumOf {
-                                                    it.apkSize
-                                                },
-                                            )
+                                    "${updates.size} 个 App 有新版" +
+                                        if (inStoreUpdates.isNotEmpty()) {
+                                            "，店内可直接更新 " +
+                                                inStoreUpdates.size +
+                                                " 个共 " +
+                                                com.tuxunopen.android
+                                                    .data.formatSize(
+                                                        inStoreUpdates
+                                                            .sumOf {
+                                                                it.apkSize
+                                                            },
+                                                    )
+                                        } else {
+                                            ""
+                                        } +
+                                        if (externalUpdates
+                                                .isNotEmpty()
+                                        ) {
+                                            "；官方外链 " +
+                                                externalUpdates.size +
+                                                " 个要去官方页下"
+                                        } else {
+                                            ""
+                                        }
                                 },
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                             )
-                            if (updates.isNotEmpty()) {
+                            if (inStoreUpdates.isNotEmpty()) {
                                 Spacer(Modifier.height(10.dp))
                                 Button(
                                     onClick = {
-                                        updates.forEach {
+                                        inStoreUpdates.forEach {
                                             state.download(it)
                                         }
                                     },
                                     shapes = ButtonDefaults.shapes(),
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
-                                    Text("全部更新")
+                                    Text(
+                                        "全部更新（店内 " +
+                                            inStoreUpdates.size +
+                                            " 个）",
+                                    )
                                 }
                             }
                         }
@@ -2758,7 +3005,24 @@ fun UpdatesScreen(
                             ) { Text("这些都先不更新") }
                         }
                     }
-                    items(sortedUpdates, key = { it.id }, contentType = { "app" }) { app ->
+                    if (updates.isNotEmpty() &&
+                        shownUpdates.isEmpty()
+                    ) {
+                        item(key = "updates-filter-empty") {
+                            Text(
+                                "这个筛选下没有更新，换上面" +
+                                    "的筛选看看。",
+                                style = MaterialTheme.typography
+                                    .bodyMedium,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                                modifier = Modifier.padding(
+                                    horizontal = 4.dp, vertical = 8.dp,
+                                ),
+                            )
+                        }
+                    }
+                    items(shownUpdates, key = { it.id }, contentType = { "app" }) { app ->
                         val info = state.installed(app)
                         Column(modifier = Modifier.animateItem()) {
                             AppRow(
