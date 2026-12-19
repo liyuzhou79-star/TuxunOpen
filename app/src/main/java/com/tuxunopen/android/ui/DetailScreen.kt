@@ -126,7 +126,8 @@ import com.tuxunopen.android.data.containsDirect
 import com.tuxunopen.android.data.linesDirect
 import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.applyDirect
-import com.tuxunopen.android.data.sortWithDirect
+import com.tuxunopen.android.data.getOrPutDirect
+import com.tuxunopen.android.data.removeAtDirect
 import com.tuxunopen.android.data.mutableListOfDirect
 import com.tuxunopen.android.data.buildStringDirect
 
@@ -1010,8 +1011,17 @@ exit = androidx.compose.animation.fadeOut(),
                 val authorBlank = app.author.isBlankDirect()
                 val appFamily = licenseFamily(app.license)
                 val sameAuthor = mutableListOfDirect<CatalogApp>()
-                val scored =
-                    mutableListOfDirect<Pair<CatalogApp, Int>>()
+                // Slim (v6.89.0): only the top 4 related
+                // rows ever show; bounded insertion keeps
+                // just those instead of collecting every
+                // hit and full-sorting. Strict comparison
+                // keeps the stable-sort tie order (catalog
+                // order), as on the home sections.
+                val scored = ArrayList<Pair<CatalogApp, Int>>(4)
+                // Perf (v6.89.0): license family cached per
+                // license string within this pass; the
+                // catalog has few distinct licenses.
+                val familyCache = HashMap<String, String>(64)
                 for (rel in state.apps) {
                     if (rel.id == app.id) continue
                     if (!authorBlank &&
@@ -1033,8 +1043,9 @@ exit = androidx.compose.animation.fadeOut(),
                     ) {
                         score += 2
                     } else if (
-                        licenseFamily(rel.license) ==
-                        appFamily &&
+                        familyCache.getOrPutDirect(rel.license) {
+                            licenseFamily(rel.license)
+                        } == appFamily &&
                         app.license.isNotBlankDirect()
                     ) {
                         score += 1
@@ -1052,15 +1063,33 @@ exit = androidx.compose.animation.fadeOut(),
                             }
                         }
                     }
-                    if (score > 0) scored.add(rel to score)
+                    if (score > 0) {
+                        var pos = scored.size
+                        while (pos > 0) {
+                            val prev = scored[pos - 1]
+                            val better = score > prev.second ||
+                                (score == prev.second &&
+                                    (rel.quality >
+                                        prev.first.quality ||
+                                        (rel.quality ==
+                                            prev.first.quality &&
+                                            (rel.stars ?: 0L) >
+                                            (prev.first.stars
+                                                ?: 0L))))
+                            if (!better) break
+                            pos--
+                        }
+                        if (pos < 4) {
+                            scored.add(pos, rel to score)
+                            if (scored.size > 4) {
+                                scored.removeAtDirect(
+                                    scored.lastIndex,
+                                )
+                            }
+                        }
+                    }
                 }
-                scored.sortWithDirect(
-                    compareByDescending<Pair<CatalogApp, Int>> {
-                        it.second
-                    }.thenByDescending { it.first.quality }
-                        .thenByDescending { it.first.stars ?: 0L },
-                )
-                sameAuthor to scored.takeDirect(4)
+                sameAuthor to scored
             }
             val sameAuthor = detailRelated.first
             if (sameAuthor.isNotEmptyDirect()) {

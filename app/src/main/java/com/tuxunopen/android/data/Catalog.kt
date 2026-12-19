@@ -6388,7 +6388,9 @@ object SearchMatch {
         // sortedWith/map/take chain copied the whole
         // catalog several times per keystroke. Same
         // scores, same order, same limit.
-        val scored = ArrayList<Pair<CatalogApp, Int>>()
+        // Perf (v6.89.0): presized for a 1760-app
+        // catalog; scores/order/limit unchanged.
+        val scored = ArrayList<Pair<CatalogApp, Int>>(512)
         for (app in apps) {
             val s = scoreWords(words, app)
             if (s > 0) scored.add(app to s)
@@ -6436,7 +6438,7 @@ object SearchMatch {
         val budget = fuzzyBudget(q.length).coerceAtLeastDirect(1)
         // Perf (v6.38.0): collect only in-range names
         // in one pass and sort in place, as in search().
-        val near = ArrayList<Pair<CatalogApp, Int>>()
+        val near = ArrayList<Pair<CatalogApp, Int>>(64)
         for (app in apps) {
             val d = editDistance(
                 q, compactedText(app.name), budget + 1,
