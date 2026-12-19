@@ -2211,7 +2211,7 @@ object NotificationInboxStore {
                     ?.letDirect { entryFromJson(it) }
                 if (entry != null) list.add(entry)
             }
-            list.sortByDescendingDirect { it.timeMillis }
+            list.sortByLongDescendingDirect { it.timeMillis }
             if (list.size > MAX_ENTRIES) {
                 list.clearRangeDirect(MAX_ENTRIES, list.size)
             }
@@ -2227,7 +2227,7 @@ object NotificationInboxStore {
         // Perf (v6.61.0): one copy, sorted in place,
         // trimmed; the caller's list is untouched.
         val capped = ArrayList(entries)
-        capped.sortByDescendingDirect { it.timeMillis }
+        capped.sortByLongDescendingDirect { it.timeMillis }
         if (capped.size > MAX_ENTRIES) {
             capped.clearRangeDirect(MAX_ENTRIES, capped.size)
         }

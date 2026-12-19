@@ -1640,7 +1640,7 @@ object OfflinePackages {
                 ),
             )
         }
-        out.sortByDescendingDirect { it.modifiedMillis }
+        out.sortByLongDescendingDirect { it.modifiedMillis }
         return out
     }
 

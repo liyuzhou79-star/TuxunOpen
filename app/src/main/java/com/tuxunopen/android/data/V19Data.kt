@@ -943,7 +943,7 @@ val sample = arr.optJSONObject(i)
 ?.letDirect { sampleFromJson(it)}
 if (sample != null) list.add(sample)
 }
-list.sortByDescendingDirect { it.timeMillis}
+list.sortByLongDescendingDirect { it.timeMillis}
 if (list.size > MAX_SAMPLES) {
 list.clearRangeDirect(MAX_SAMPLES, list.size)
 }
@@ -957,7 +957,7 @@ private fun persist(context: Context, samples: List<PerfSample>) {
 // Perf (v6.61.0): one copy, sorted in place,
 // trimmed; caller's list untouched.
 val capped = ArrayList(samples)
-capped.sortByDescendingDirect { it.timeMillis}
+capped.sortByLongDescendingDirect { it.timeMillis}
 if (capped.size > MAX_SAMPLES) {
 capped.clearRangeDirect(MAX_SAMPLES, capped.size)
 }
@@ -1085,7 +1085,7 @@ val mine = ArrayList<PerfSample>()
 for (sample in samples) {
 if (sample.kind == kind) mine.add(sample)
 }
-mine.sortByDescendingDirect { it.timeMillis}
+mine.sortByLongDescendingDirect { it.timeMillis}
 val okSamples = ArrayList<PerfSample>()
 val durations = ArrayList<Long>()
 for (sample in mine) {

@@ -689,7 +689,7 @@ fun storageSlices(usage: StorageUsage): List<StorageSlice> {
             usage.recordsBytes, usage.downloadRecordCount,
         ),
     )
-    slices.sortByDescendingDirect { it.bytes }
+    slices.sortByLongDescendingDirect { it.bytes }
     return slices
 }
 
@@ -991,7 +991,7 @@ object MonthlyUsageReports {
                         )
                     }
                 }
-                buckets.sortByDescendingDirect { it.bytes }
+                buckets.sortByLongDescendingDirect { it.bytes }
                 buckets
             },
             // Perf (v6.61.0): collect, sort in place,

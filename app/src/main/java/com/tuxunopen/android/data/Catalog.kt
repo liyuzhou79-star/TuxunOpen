@@ -273,14 +273,18 @@ internal fun String.firstDirectOrNull(): Char? =
 // an IntArray instead: keys still computed once,
 // ties still keep the original order, result
 // identical in both directions.
-internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByKeyDirect(
+// Perf (v8.0.0): the stable index merge sort is
+// shared; numeric keys now ride in LongArray/
+// IntArray instead of an ArrayList<R> that boxed
+// every Long/Int key once per element. Keys are
+// still computed once, ties still keep the
+// original order, results identical.
+internal inline fun <T> MutableList<T>.mergeSortByIndexDirect(
     descending: Boolean,
-    selector: (T) -> R,
+    compareKeys: (Int, Int) -> Int,
 ) {
     val n = size
     if (n < 2) return
-    val keys = ArrayList<R>(n)
-    for (item in this) keys.add(selector(item))
     var src = IntArray(n) { it }
     var dst = IntArray(n)
     var width = 1
@@ -293,7 +297,7 @@ internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByKeyDirect(
             var j = mid
             var k = start
             while (i < mid && j < end) {
-                val cmp = keys[src[i]].compareTo(keys[src[j]])
+                val cmp = compareKeys(src[i], src[j])
                 if (if (descending) cmp >= 0 else cmp <= 0) {
                     dst[k] = src[i]
                     i += 1
@@ -322,6 +326,40 @@ internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByKeyDirect(
     }
     val copy = ArrayList(this)
     for (index in indices) this[index] = copy[src[index]]
+}
+
+internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByKeyDirect(
+    descending: Boolean,
+    selector: (T) -> R,
+) {
+    if (size < 2) return
+    val keys = ArrayList<R>(size)
+    for (item in this) keys.add(selector(item))
+    mergeSortByIndexDirect(descending) { a, b ->
+        keys[a].compareTo(keys[b])
+    }
+}
+
+internal inline fun <T> MutableList<T>.sortByLongDescendingDirect(
+    selector: (T) -> Long,
+) {
+    if (size < 2) return
+    val keys = LongArray(size)
+    for (index in indices) keys[index] = selector(this[index])
+    mergeSortByIndexDirect(true) { a, b ->
+        keys[a].compareTo(keys[b])
+    }
+}
+
+internal inline fun <T> MutableList<T>.sortByIntDescendingDirect(
+    selector: (T) -> Int,
+) {
+    if (size < 2) return
+    val keys = IntArray(size)
+    for (index in indices) keys[index] = selector(this[index])
+    mergeSortByIndexDirect(true) { a, b ->
+        keys[a].compareTo(keys[b])
+    }
 }
 
 internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByDirect(
@@ -1008,7 +1046,9 @@ internal inline fun <T> List<T>.getOrElseDirect(
 internal inline fun <K, V> Map<K, V>.filterKeysDirect(
     predicate: (K) -> Boolean,
 ): Map<K, V> {
-    val out = LinkedHashMap<K, V>()
+    // Perf (v8.0.0): presize past the 0.75 load
+    // factor, like mapValuesDirect in v7.4.0.
+    val out = LinkedHashMap<K, V>(size * 2)
     for (entry in entries) {
         if (predicate(entry.key)) out[entry.key] = entry.value
     }
@@ -1018,7 +1058,8 @@ internal inline fun <K, V> Map<K, V>.filterKeysDirect(
 internal inline fun <K, V> Map<K, V>.filterValuesDirect(
     predicate: (V) -> Boolean,
 ): Map<K, V> {
-    val out = LinkedHashMap<K, V>()
+    // Perf (v8.0.0): same presize as above.
+    val out = LinkedHashMap<K, V>(size * 2)
     for (entry in entries) {
         if (predicate(entry.value)) out[entry.key] = entry.value
     }
@@ -1084,7 +1125,11 @@ internal inline fun <T> Iterable<T>.firstOrNullDirect(
 // Same lines as lineSequence: split on \r\n, \n or \r,
 // keeping a trailing empty line.
 internal fun String.linesDirect(): List<String> {
-    val out = ArrayList<String>()
+    // Perf (v8.0.0): presize from length (capped);
+    // long multi-line text no longer doubles.
+    val out = ArrayList<String>(
+        minDirect(length / 8 + 2, 8192),
+    )
     var start = 0
     var index = 0
     while (index < length) {
@@ -1331,7 +1376,10 @@ internal inline fun repeatDirect(
 // Same parts as split(sep), empty and trailing parts
 // kept, scanned once.
 internal fun String.splitDirect(sep: String): List<String> {
-    val out = ArrayList<String>()
+    // Perf (v8.0.0): presize from length (capped).
+    val out = ArrayList<String>(
+        minDirect(length / 8 + 2, 8192),
+    )
     var start = 0
     while (true) {
         val hit = indexOf(sep, start)
@@ -1344,7 +1392,10 @@ internal fun String.splitDirect(sep: String): List<String> {
 }
 
 internal fun String.splitDirect(sep: Char): List<String> {
-    val out = ArrayList<String>()
+    // Perf (v8.0.0): presize from length (capped).
+    val out = ArrayList<String>(
+        minDirect(length / 8 + 2, 8192),
+    )
     var start = 0
     for (index in indices) {
         if (this[index] == sep) {
@@ -4623,7 +4674,7 @@ object CatalogSnapshotStore {
                     ?.letDirect { entryFromJson(it) }
                 if (entry != null) list.add(entry)
             }
-            list.sortByDescendingDirect { it.timeMillis }
+            list.sortByLongDescendingDirect { it.timeMillis }
             if (list.size > limit) {
                 list.clearRangeDirect(limit, list.size)
             }
@@ -4706,7 +4757,7 @@ object CatalogSnapshotStore {
         )
         merged.addAll(fresh)
         merged.addAll(current)
-        merged.sortByDescendingDirect { it.timeMillis }
+        merged.sortByLongDescendingDirect { it.timeMillis }
         if (merged.size > MAX_HISTORY) {
             merged.clearRangeDirect(MAX_HISTORY, merged.size)
         }
