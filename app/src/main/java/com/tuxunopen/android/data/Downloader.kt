@@ -268,6 +268,11 @@ object StorageManager {
         "tuxunopen-catalog-snapshots",
         "tuxunopen-onboarding",
         "tuxunopen-ui",
+        "tuxunopen-personal-notes",
+        "tuxunopen-home-sections",
+        "tuxunopen-inbox",
+        "tuxunopen-batch",
+        "tuxunopen-download-traffic",
     )
 
     private fun dirBytes(dir: File): Long =
@@ -775,6 +780,11 @@ object Downloader {
         }
         val target = targetFile(context, app)
         val part = File(target.parentFile, target.name + ".part")
+        // Real payload bytes fetched over the network across all
+        // tries of this session, for traffic statistics. Resumed
+        // bytes kept from an earlier session are not counted again:
+        // each try only adds its own sessionBytes delta.
+        var transferredBytes = 0L
         activeDownloads.incrementAndGet()
         try {
             cancelledIds.remove(app.id)
@@ -845,6 +855,7 @@ object Downloader {
                 )
                 val startedAt = System.currentTimeMillis()
                 var pausedMillis = 0L
+                var attemptSeenBytes = 0L
                 try {
                     downloadTo(
                         app.downloadUrl, target, app.apkSize,
@@ -856,6 +867,11 @@ object Downloader {
                         },
                         isCancelled = { isCancelled(app.id) },
                     ) { done, total, sessionBytes ->
+                        if (sessionBytes > attemptSeenBytes) {
+                            transferredBytes +=
+                                sessionBytes - attemptSeenBytes
+                            attemptSeenBytes = sessionBytes
+                        }
                         if (isCancelled(app.id)) {
                             throw java.util.concurrent.CancellationException(
                                 "cancelled",
@@ -934,7 +950,10 @@ object Downloader {
             val problem = verify(context, app, target)
             if (problem != null) {
                 target.delete()
-                return fail(context, app, problem, onState)
+                return fail(
+                    context, app, problem, onState,
+                    transferredBytes = transferredBytes,
+                )
             }
             AppLog.log(context, "下载并校验通过：${app.name} ${app.version}")
             // Auto-clean switch: older packages of this app and
@@ -949,6 +968,9 @@ object Downloader {
                     app.id, app.name, app.version,
                     System.currentTimeMillis(), true, "已校验，待安装",
                 ),
+            )
+            DownloadTrafficStore.record(
+                context, app, transferredBytes, ok = true,
             )
             if (settings.notifyDone) notifyDone(context, app, target)
             val ready = DownloadState.ReadyToInstall(target)
@@ -966,6 +988,9 @@ object Downloader {
                     System.currentTimeMillis(), false, "你取消了下载",
                 ),
             )
+            DownloadTrafficStore.record(
+                context, app, transferredBytes, ok = false,
+            )
             onState(DownloadState.Idle)
             return DownloadState.Idle
         } catch (e: Exception) {
@@ -979,7 +1004,10 @@ object Downloader {
             } else {
                 "下载失败：${e.message ?: "网络出错"}。检查网络后点重试。"
             }
-            return fail(context, app, reason, onState)
+            return fail(
+                context, app, reason, onState,
+                transferredBytes = transferredBytes,
+            )
         } finally {
             activeDownloads.decrementAndGet()
         }
@@ -990,7 +1018,13 @@ object Downloader {
         app: CatalogApp,
         reason: String,
         onState: (DownloadState) -> Unit,
+        transferredBytes: Long = 0L,
     ): DownloadState {
+        // Bytes that really crossed the network before failing;
+        // zero for blocks that never connected (offline, Wi-Fi only).
+        DownloadTrafficStore.record(
+            context, app, transferredBytes, ok = false,
+        )
         DownloadRecords.add(
             context,
             DownloadRecord(

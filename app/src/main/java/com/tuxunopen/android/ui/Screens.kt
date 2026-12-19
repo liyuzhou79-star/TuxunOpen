@@ -296,6 +296,7 @@ fun HomeScreen(
     onCategory: (String) -> Unit = {},
     onQuick: (QuickEntry) -> Unit = {},
     onCustomizeHome: () -> Unit = {},
+    onOpenRecommend: () -> Unit = {},
     onSearch: () -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -1200,6 +1201,15 @@ fun HomeScreen(
                             )
                         }
                     }
+                    // Smart recommendations (v1.6.0): local
+                    // signals only, reasons on every card.
+                    item(key = "smart-recommend") {
+                        SmartRecommendSection(
+                            state = state,
+                            onApp = onApp,
+                            onOpenAll = onOpenRecommend,
+                        )
+                    }
                     item(key = "footer") {
                         Text(
                             text = "全部 App 来自 GitHub / F-Droid / Tor 官方来源，下载在商店内完成，" +
@@ -1220,6 +1230,7 @@ fun HomeScreen(
 fun CategoryScreen(
     state: StoreState,
     initialCategory: String? = null,
+    onOpenDepth: (String) -> Unit = {},
     onApp: (CatalogApp) -> Unit,
 ) {
     var selected by remember {
@@ -1299,7 +1310,9 @@ fun CategoryScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     item(key = "category-header-" + category) {
-                        CategoryHeaderStats(state, category, group)
+                        CategoryHeaderStats(
+                            state, category, group, onOpenDepth,
+                        )
                     }
                     val featured = categoryFeatured(group)
                     if (featured.isNotEmpty()) {
@@ -1350,6 +1363,7 @@ private fun CategoryHeaderStats(
     state: StoreState,
     category: String,
     group: List<CatalogApp>,
+    onOpenDepth: (String) -> Unit = {},
 ) {
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
@@ -1413,6 +1427,14 @@ private fun CategoryHeaderStats(
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
+            Spacer(Modifier.height(10.dp))
+            Button(
+                onClick = {
+                    Haptics.tick()
+                    onOpenDepth(category)
+                },
+                shapes = ButtonDefaults.shapes(),
+            ) { Text("看分类深度：趋势 / 活跃榜 / 质量榜") }
         }
     }
 }

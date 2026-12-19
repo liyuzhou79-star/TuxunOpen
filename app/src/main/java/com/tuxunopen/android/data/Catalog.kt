@@ -2164,13 +2164,16 @@ data class BackupImportResult(
     val inboxAdded: Int = 0,
     val batchSelectionAdded: Int = 0,
     val batchOperationApplied: Boolean = false,
+    // v1.6.0 sections, also appended with defaults.
+    val downloadTrafficAdded: Int = 0,
 )
 
 /**
  * Whole-store backup as one JSON text: settings + favorites +
  * favorite groups + saved searches + personal ratings/notes +
  * home section layout + catalog change history + notification
- * inbox + batch selection/operation state + ignored updates
+ * inbox + batch selection/operation state + download traffic log
+ * + ignored updates
  * + history (search, recently viewed, downloads). Personal notes
  * only ever leave the phone inside a backup the user exports
  * themselves; nothing here uploads anything.
@@ -2275,6 +2278,10 @@ object SettingsBackup {
                 BatchOperationStore.exportJsonObject(context)
                     ?: JSONObject.NULL,
             )
+            .put(
+                "downloadTraffic",
+                DownloadTrafficStore.exportJsonArray(context),
+            )
             .put("history", history)
             .toString(2)
     }
@@ -2353,6 +2360,9 @@ object SettingsBackup {
         val batchOperation = BatchOperationStore.parseJsonObject(
             root.optJSONObject("batchOperation"),
         )
+        val downloadTraffic = DownloadTrafficStore.parseJsonArray(
+            root.optJSONArray("downloadTraffic"),
+        )
         val history = root.optJSONObject("history")
         val search = stringList(history?.optJSONArray("search"))
         val recent = history?.optJSONArray("recentlyViewed")
@@ -2380,7 +2390,7 @@ object SettingsBackup {
             savedSearches.isEmpty() && personalNotes.isEmpty() &&
             homeSections.isEmpty() && catalogChanges.isEmpty() &&
             inboxEntries.isEmpty() && batchSelection.isEmpty() &&
-            batchOperation == null &&
+            batchOperation == null && downloadTraffic.isEmpty() &&
             search == null && recent == null && downloads == null
         ) {
             throw IllegalArgumentException("备份里没有可导入的内容。")
@@ -2566,6 +2576,9 @@ object SettingsBackup {
         val batchApplied = batchOperation?.let {
             BatchOperationStore.mergeImported(context, it)
         } ?: false
+        val trafficAdded = DownloadTrafficStore.mergeImported(
+            context, downloadTraffic,
+        )
         return BackupImportResult(
             settingsApplied = settingsApplied,
             favoritesAdded =
@@ -2591,6 +2604,7 @@ object SettingsBackup {
                 BatchSelectionStore.load(context).size -
                     selectionBefore.size,
             batchOperationApplied = batchApplied,
+            downloadTrafficAdded = trafficAdded,
         )
     }
 }

@@ -1,0 +1,1655 @@
+package com.tuxunopen.android.data
+
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import org.json.JSONArray
+import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+
+/**
+ * v1.6.0 data layer: installed-app health check, local-only
+ * recommendation engine, download traffic statistics/export and
+ * per-category ranking boards.
+ *
+ * Everything here is computed on-device from the catalog plus the
+ * user's own local signals (favorites, personal ratings, what is
+ * installed). Nothing is uploaded and no signal leaves the phone;
+ * the only new persisted state is the download traffic log, which
+ * rides along in the whole-store backup (see SettingsBackup).
+ * Health / recommendation / ranking results are derived data, so
+ * they need no storage and no backup section of their own.
+ */
+
+/** Whole days since an ISO date ("2026-12-18T..."), null if unknown. */
+fun publishedAgeDays(
+    iso: String?,
+    nowMillis: Long = System.currentTimeMillis(),
+): Long? {
+    if (iso.isNullOrBlank()) return null
+    val date = try {
+        SimpleDateFormat("yyyy-MM-dd", Locale.US)
+            .parse(iso.substringBefore('T'))
+    } catch (_: Exception) {
+        null
+    } ?: return null
+    return ((nowMillis - date.time) / 86_400_000L).coerceAtLeast(0L)
+}
+
+/** Median of positive values, 0 when there is nothing to measure. */
+private fun medianPositive(values: List<Long>): Long {
+    val sorted = values.filter { it > 0 }.sorted()
+    if (sorted.isEmpty()) return 0L
+    val mid = sorted.size / 2
+    return if (sorted.size % 2 == 1) {
+        sorted[mid]
+    } else {
+        (sorted[mid - 1] + sorted[mid]) / 2
+    }
+}
+
+// ---------------------------------------------------------------------
+// 应用健康体检 (installed-app health check)
+// ---------------------------------------------------------------------
+
+/** How much an issue wants the user's attention, worst first. */
+enum class AppHealthSeverity(val id: String, val label: String) {
+    URGENT("urgent", "要处理"),
+    ATTENTION("attention", "留意一下"),
+    NOTICE("notice", "知道就行"),
+}
+
+/** The kinds of problem the health check can find. */
+enum class AppHealthIssueKind(val id: String, val label: String) {
+    UPDATE_OVERDUE("update-overdue", "有新版很久没更新"),
+    UPDATE_AVAILABLE("update-available", "有新版可更新"),
+    SOURCE_STALE("source-stale", "作者可能停更"),
+    LONG_UNUPDATED("long-unupdated", "很久没发新版"),
+    HIGH_RISK_PERMISSIONS("high-risk-permissions", "高风险权限"),
+    MANY_PERMISSIONS("many-permissions", "权限偏多"),
+    OVERSIZED("oversized", "体积异常大"),
+    SIZE_MISMATCH("size-mismatch", "体积和目录对不上"),
+    LOW_QUALITY("low-quality", "目录质量分偏低"),
+}
+
+/** One concrete finding, in plain language, with its next step. */
+data class AppHealthIssue(
+    val kind: AppHealthIssueKind,
+    val severity: AppHealthSeverity,
+    val title: String,
+    val detail: String,
+    val actionLabel: String,
+)
+
+/**
+ * Health of one installed catalog app. [score] is 0..100 (100 =
+ * nothing found); it only ever drops for findings listed in
+ * [issues], never for unknown facts — an app whose permissions or
+ * size could not be read is not punished for our blindness.
+ */
+data class AppHealthEntry(
+    val app: CatalogApp,
+    val installed: InstalledInfo,
+    val score: Int,
+    val issues: List<AppHealthIssue>,
+    val highRiskPermissions: List<String>,
+    val catalogAgeDays: Long?,
+) {
+    val isHealthy: Boolean get() = issues.isEmpty()
+    val worstSeverity: AppHealthSeverity?
+        get() = issues.minByOrNull { it.severity.ordinal }?.severity
+    val gradeLabel: String
+        get() = when {
+            score >= 90 -> "很健康"
+            score >= 75 -> "基本健康"
+            score >= 55 -> "有点问题"
+            else -> "问题较多"
+        }
+}
+
+/**
+ * One-page report over every installed catalog app, worst first so
+ * the UI can show problems before the healthy tail.
+ */
+data class AppHealthReport(
+    val entries: List<AppHealthEntry>,
+    val checkedAtMillis: Long,
+) {
+    val checkedCount: Int get() = entries.size
+    val healthyCount: Int get() = entries.count { it.isHealthy }
+    val problemCount: Int get() = checkedCount - healthyCount
+    val issueCount: Int get() = entries.sumOf { it.issues.size }
+    val urgentCount: Int
+        get() = entries.count {
+            it.worstSeverity == AppHealthSeverity.URGENT
+        }
+    val updateCount: Int
+        get() = entries.count { entry ->
+            entry.issues.any {
+                it.kind == AppHealthIssueKind.UPDATE_AVAILABLE ||
+                    it.kind == AppHealthIssueKind.UPDATE_OVERDUE
+            }
+        }
+    val staleCount: Int
+        get() = entries.count { entry ->
+            entry.issues.any {
+                it.kind == AppHealthIssueKind.SOURCE_STALE ||
+                    it.kind == AppHealthIssueKind.LONG_UNUPDATED
+            }
+        }
+    val permissionRiskCount: Int
+        get() = entries.count { it.highRiskPermissions.isNotEmpty() }
+    val oversizedCount: Int
+        get() = entries.count { entry ->
+            entry.issues.any { it.kind == AppHealthIssueKind.OVERSIZED }
+        }
+    val averageScore: Int
+        get() = if (entries.isEmpty()) {
+            100
+        } else {
+            entries.sumOf { it.score } / entries.size
+        }
+    val totalInstalledBytes: Long
+        get() = entries.sumOf { it.installed.apkBytes }
+
+    /** One plain-language verdict line for the report header. */
+    val verdict: String
+        get() = when {
+            checkedCount == 0 ->
+                "还没有装目录里的应用，没什么可体检的。"
+            problemCount == 0 ->
+                "装的 $checkedCount 个应用都挺健康，没发现问题。"
+            urgentCount > 0 ->
+                "$checkedCount 个应用里有 $urgentCount 个要处理，" +
+                    "先看最上面几条。"
+            else ->
+                "$checkedCount 个应用里 $healthyCount 个很健康，" +
+                    "$problemCount 个有点小问题，不急。"
+        }
+
+    /** Shareable plain-text report; derived data, safe to export. */
+    fun toShareText(): String {
+        val sb = StringBuilder()
+        sb.appendLine("TuxunOpen 应用健康体检")
+        sb.appendLine("体检时间：${formatDateTime(checkedAtMillis)}")
+        sb.appendLine(verdict)
+        sb.appendLine(
+            "平均健康分 $averageScore，已装安装包合计 " +
+                formatSize(totalInstalledBytes) + "。",
+        )
+        for (entry in entries) {
+            sb.appendLine()
+            sb.appendLine(
+                "${entry.app.name} ${entry.installed.versionName ?: ""}" +
+                    "（${entry.score} 分，${entry.gradeLabel}）",
+            )
+            if (entry.isHealthy) {
+                sb.appendLine("  没发现问题。")
+            } else {
+                for (issue in entry.issues) {
+                    sb.appendLine(
+                        "  [${issue.severity.label}] ${issue.title}：" +
+                            issue.detail,
+                    )
+                }
+            }
+        }
+        sb.appendLine()
+        sb.appendLine("说明：体检只看目录信息和本机已装状态，不上传任何数据。")
+        return sb.toString().trimEnd()
+    }
+}
+
+/**
+ * Permissions that can reach private data or control the phone.
+ * Kept in the data layer (the detail page has its own richer
+ * wording); short names without the android.permission. prefix,
+ * same shape as [InstalledInfo.permissions].
+ */
+val healthHighRiskPermissions: Set<String> = setOf(
+    "ACCESS_BACKGROUND_LOCATION",
+    "ACCESS_FINE_LOCATION",
+    "RECORD_AUDIO",
+    "CAMERA",
+    "READ_SMS",
+    "SEND_SMS",
+    "RECEIVE_SMS",
+    "READ_CONTACTS",
+    "WRITE_CONTACTS",
+    "MANAGE_EXTERNAL_STORAGE",
+    "REQUEST_INSTALL_PACKAGES",
+    "SYSTEM_ALERT_WINDOW",
+    "READ_CALL_LOG",
+    "WRITE_CALL_LOG",
+    "PROCESS_OUTGOING_CALLS",
+    "BIND_ACCESSIBILITY_SERVICE",
+    "BIND_DEVICE_ADMIN",
+    "QUERY_ALL_PACKAGES",
+)
+
+/** Days after which a pending update counts as long overdue. */
+const val HEALTH_UPDATE_OVERDUE_DAYS: Long = 90L
+
+/** Days without a release before "很久没发新版" is raised. */
+const val HEALTH_LONG_UNUPDATED_DAYS: Long = 365L
+
+/** Permission count at/above which an app is "权限偏多". */
+const val HEALTH_MANY_PERMISSIONS: Int = 25
+
+object AppHealthCheck {
+    /**
+     * Check every app in [apps] that is installed. [installed] is
+     * keyed by catalog app id (see [installedById]); apps missing
+     * from the map are simply not installed and are skipped, never
+     * reported as problems. Pure given [nowMillis].
+     */
+    fun check(
+        apps: List<CatalogApp>,
+        installed: Map<String, InstalledInfo>,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): AppHealthReport {
+        val overallMedian = medianPositive(apps.map { it.apkSize })
+        val categoryMedian = apps.groupBy { it.category }
+            .mapValues { (_, group) ->
+                medianPositive(group.map { it.apkSize })
+            }
+        val entries = apps.mapNotNull { app ->
+            val info = installed[app.id] ?: return@mapNotNull null
+            checkOne(
+                app = app,
+                info = info,
+                medianBytes = categoryMedian[app.category]
+                    ?.takeIf { it > 0 } ?: overallMedian,
+                nowMillis = nowMillis,
+            )
+        }.sortedWith(
+            compareBy<AppHealthEntry> { it.score }
+                .thenBy(String.CASE_INSENSITIVE_ORDER) { it.app.name }
+                .thenBy { it.app.id },
+        )
+        return AppHealthReport(entries, nowMillis)
+    }
+
+    /** Installed state for [apps], keyed by catalog app id. */
+    fun installedById(
+        context: Context,
+        apps: List<CatalogApp>,
+    ): Map<String, InstalledInfo> {
+        val result = LinkedHashMap<String, InstalledInfo>()
+        for (app in apps) {
+            val info = InstalledApps.info(context, app.packageName)
+            if (info != null) result[app.id] = info
+        }
+        return result
+    }
+
+    /** Convenience: read installed state and check in one call. */
+    fun checkInstalled(
+        context: Context,
+        apps: List<CatalogApp>,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): AppHealthReport =
+        check(apps, installedById(context, apps), nowMillis)
+
+    private fun checkOne(
+        app: CatalogApp,
+        info: InstalledInfo,
+        medianBytes: Long,
+        nowMillis: Long,
+    ): AppHealthEntry {
+        val issues = ArrayList<AppHealthIssue>()
+        var score = 100
+        val ageDays = publishedAgeDays(app.publishedAt, nowMillis)
+
+        // 过期: a newer catalog version exists.
+        if (hasUpdate(app, info)) {
+            val overdue = ageDays != null &&
+                ageDays >= HEALTH_UPDATE_OVERDUE_DAYS
+            if (overdue) {
+                score -= 25
+                issues.add(
+                    AppHealthIssue(
+                        kind = AppHealthIssueKind.UPDATE_OVERDUE,
+                        severity = AppHealthSeverity.URGENT,
+                        title = "有新版很久没更新",
+                        detail = "目录里已经是 ${app.version}，" +
+                            "发布于 ${formatDate(app.publishedAt)}，" +
+                            "你装的还是 ${info.versionName ?: "旧版"}。" +
+                            "拖太久可能错过安全修复。",
+                        actionLabel = "去更新",
+                    ),
+                )
+            } else {
+                score -= 12
+                issues.add(
+                    AppHealthIssue(
+                        kind = AppHealthIssueKind.UPDATE_AVAILABLE,
+                        severity = AppHealthSeverity.ATTENTION,
+                        title = "有新版可更新",
+                        detail = "目录里是 ${app.version}，" +
+                            "你装的是 ${info.versionName ?: "旧版"}。",
+                        actionLabel = "去更新",
+                    ),
+                )
+            }
+        }
+
+        // 停更: crawler stale flag, or no release for a long time.
+        if (app.stale) {
+            score -= 18
+            issues.add(
+                AppHealthIssue(
+                    kind = AppHealthIssueKind.SOURCE_STALE,
+                    severity = AppHealthSeverity.ATTENTION,
+                    title = "作者可能已经停更",
+                    detail = "目录标记这个应用长期没有维护。" +
+                        "还能用，但别指望它修问题或适配新系统。",
+                    actionLabel = "看看替代品",
+                ),
+            )
+        } else if (ageDays != null &&
+            ageDays >= HEALTH_LONG_UNUPDATED_DAYS
+        ) {
+            score -= 10
+            issues.add(
+                AppHealthIssue(
+                    kind = AppHealthIssueKind.LONG_UNUPDATED,
+                    severity = AppHealthSeverity.NOTICE,
+                    title = "很久没发新版",
+                    detail = "上次发布是 ${formatDate(app.publishedAt)}" +
+                        "（${formatAge(app.publishedAt)}）。" +
+                        "不一定是停更，也可能只是很稳定。",
+                    actionLabel = "看看详情",
+                ),
+            )
+        }
+
+        // 权限风险: real declared permissions of the installed app.
+        val highRisk = info.permissions
+            .filter { it in healthHighRiskPermissions }
+            .distinct()
+            .sorted()
+        if (highRisk.isNotEmpty()) {
+            score -= minOf(24, 6 + highRisk.size * 4)
+            issues.add(
+                AppHealthIssue(
+                    kind = AppHealthIssueKind.HIGH_RISK_PERMISSIONS,
+                    severity = if (highRisk.size >= 3) {
+                        AppHealthSeverity.URGENT
+                    } else {
+                        AppHealthSeverity.ATTENTION
+                    },
+                    title = "有 ${highRisk.size} 项高风险权限",
+                    detail = "包括 ${highRisk.joinToString("、")}。" +
+                        "想想这个应用的功能到底需不需要这些权限，" +
+                        "不需要的可以在系统设置里关掉。",
+                    actionLabel = "看权限解读",
+                ),
+            )
+        }
+        if (info.permissions.size >= HEALTH_MANY_PERMISSIONS) {
+            score -= 6
+            issues.add(
+                AppHealthIssue(
+                    kind = AppHealthIssueKind.MANY_PERMISSIONS,
+                    severity = AppHealthSeverity.NOTICE,
+                    title = "权限偏多（${info.permissions.size} 项）",
+                    detail = "声明的权限比一般应用多，" +
+                        "可以在详情页逐项看都是干什么的。",
+                    actionLabel = "看权限解读",
+                ),
+            )
+        }
+
+        // 体积异常: against the category median and the catalog size.
+        val installedBytes = info.apkBytes
+        if (installedBytes > 0 && medianBytes > 0) {
+            val ratio = installedBytes.toDouble() / medianBytes
+            if (ratio >= 6.0 && installedBytes >= 50L * 1024 * 1024) {
+                score -= 12
+                issues.add(
+                    AppHealthIssue(
+                        kind = AppHealthIssueKind.OVERSIZED,
+                        severity = AppHealthSeverity.ATTENTION,
+                        title = "体积异常大",
+                        detail = "安装包 ${formatSize(installedBytes)}，" +
+                            "是「${app.category}」分类中位体积的" +
+                            "约 ${"%.1f".format(ratio)} 倍。" +
+                            "空间紧张时可以考虑同类小体积替代。",
+                        actionLabel = "看看替代品",
+                    ),
+                )
+            } else if (ratio >= 3.0 &&
+                installedBytes >= 50L * 1024 * 1024
+            ) {
+                score -= 6
+                issues.add(
+                    AppHealthIssue(
+                        kind = AppHealthIssueKind.OVERSIZED,
+                        severity = AppHealthSeverity.NOTICE,
+                        title = "体积偏大",
+                        detail = "安装包 ${formatSize(installedBytes)}，" +
+                            "是「${app.category}」分类中位体积的" +
+                            "约 ${"%.1f".format(ratio)} 倍。",
+                        actionLabel = "看看详情",
+                    ),
+                )
+            }
+        }
+        if (installedBytes > 0 && app.apkSize > 0) {
+            val sizeRatio = installedBytes.toDouble() / app.apkSize
+            if (sizeRatio >= 2.0 || sizeRatio <= 0.4) {
+                score -= 4
+                issues.add(
+                    AppHealthIssue(
+                        kind = AppHealthIssueKind.SIZE_MISMATCH,
+                        severity = AppHealthSeverity.NOTICE,
+                        title = "体积和目录对不上",
+                        detail = "本机安装包 ${formatSize(installedBytes)}，" +
+                            "目录里最新版是 ${formatSize(app.apkSize)}。" +
+                            "可能是版本不同或分包不同，更新后一般就对上了。",
+                        actionLabel = "去更新",
+                    ),
+                )
+            }
+        }
+
+        // 目录质量分: only when the crawler actually scored it.
+        if (app.quality in 0..39) {
+            score -= 8
+            issues.add(
+                AppHealthIssue(
+                    kind = AppHealthIssueKind.LOW_QUALITY,
+                    severity = AppHealthSeverity.NOTICE,
+                    title = "目录质量分偏低（${app.quality} 分）",
+                    detail = "介绍、截图、维护状态等方面有缺口，" +
+                        "用之前多留意一点。",
+                    actionLabel = "看看详情",
+                ),
+            )
+        }
+
+        val sortedIssues = issues.sortedWith(
+            compareBy<AppHealthIssue> { it.severity.ordinal }
+                .thenBy { it.kind.ordinal },
+        )
+        return AppHealthEntry(
+            app = app,
+            installed = info,
+            score = score.coerceIn(0, 100),
+            issues = sortedIssues,
+            highRiskPermissions = highRisk,
+            catalogAgeDays = ageDays,
+        )
+    }
+}
+
+// ---------------------------------------------------------------------
+// 本地智能推荐 (local recommendation engine)
+// ---------------------------------------------------------------------
+
+/**
+ * The user's own on-device taste signals. All ids are catalog app
+ * ids; [ratings] is the personal 1..5 score (0/absent = unrated).
+ * Nothing here is ever sent anywhere — the engine is pure math
+ * over these sets plus catalog facts.
+ */
+data class RecommendationSignals(
+    val favoriteIds: Set<String> = emptySet(),
+    val ratings: Map<String, Int> = emptyMap(),
+    val installedIds: Set<String> = emptySet(),
+    val recentlyViewedIds: List<String> = emptyList(),
+) {
+    val isColdStart: Boolean
+        get() = favoriteIds.isEmpty() &&
+            ratings.values.none { it in 1..5 } &&
+            installedIds.isEmpty()
+}
+
+/** Why an app was recommended; [text] is ready to show as-is. */
+enum class RecommendationReasonKind(val id: String) {
+    FAVORITE_CATEGORY("favorite-category"),
+    INSTALLED_CATEGORY("installed-category"),
+    HIGH_RATED_CATEGORY("high-rated-category"),
+    SAME_AUTHOR("same-author"),
+    SAME_LICENSE("same-license"),
+    RECENTLY_VIEWED_CATEGORY("recently-viewed-category"),
+    FEATURED("featured"),
+    HIGH_QUALITY("high-quality"),
+    ACTIVE("active"),
+    POPULAR("popular"),
+    COLD_START("cold-start"),
+}
+
+data class RecommendationReason(
+    val kind: RecommendationReasonKind,
+    val text: String,
+    val weight: Int,
+)
+
+/** One recommended app with its score and human-readable reasons. */
+data class AppRecommendation(
+    val app: CatalogApp,
+    val score: Int,
+    val reasons: List<RecommendationReason>,
+) {
+    val primaryReason: String
+        get() = reasons.firstOrNull()?.text ?: "目录里口碑不错的应用"
+}
+
+/** What the engine learned about the user's taste, for display. */
+data class TasteProfile(
+    val topCategories: List<Pair<String, Int>>,
+    val topAuthors: List<Pair<String, Int>>,
+    val favoriteCount: Int,
+    val ratedCount: Int,
+    val highRatedCount: Int,
+    val installedCount: Int,
+    val isColdStart: Boolean,
+) {
+    val summary: String
+        get() = if (isColdStart) {
+            "还不了解你的口味，先按质量和活跃度推荐。" +
+                "收藏或给应用打分后，推荐会越来越对味。"
+        } else {
+            val cats = topCategories.take(3)
+                .joinToString("、") { it.first }
+            "根据你的 $favoriteCount 个收藏、$ratedCount 个评分" +
+                "和 $installedCount 个已装应用推算，" +
+                "你偏爱：$cats。全程在本机计算，不上传。"
+        }
+}
+
+data class RecommendationResult(
+    val items: List<AppRecommendation>,
+    val profile: TasteProfile,
+)
+
+object LocalRecommendationEngine {
+    /**
+     * Rank catalog apps the user does not have yet. Installed and
+     * favorited apps are excluded (they are the signal, not the
+     * answer), apps the user rated 1-2 stars are excluded outright,
+     * and stale apps are demoted but never hidden. Category
+     * affinity comes from favorites (strongest), 4-5 star ratings
+     * and installed apps; author/license affinity breaks ties.
+     * A per-category cap keeps one category from flooding the list,
+     * then a fill pass uses any leftovers. Deterministic: equal
+     * scores fall back to quality, stars, name, id. Pure given
+     * [nowMillis].
+     */
+    fun recommend(
+        apps: List<CatalogApp>,
+        signals: RecommendationSignals,
+        limit: Int = 10,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): RecommendationResult {
+        val profile = tasteProfile(apps, signals)
+        if (limit <= 0 || apps.isEmpty()) {
+            return RecommendationResult(emptyList(), profile)
+        }
+        val byId = apps.associateBy { it.id }
+
+        // Affinity tallies, with the raw counts kept for reasons.
+        val categoryWeight = HashMap<String, Int>()
+        val categoryFavorites = HashMap<String, Int>()
+        val categoryInstalled = HashMap<String, Int>()
+        val categoryHighRated = HashMap<String, Int>()
+        val authorWeight = HashMap<String, Int>()
+        val authorLiked = HashMap<String, Int>()
+        val licenseWeight = HashMap<String, Int>()
+
+        fun bump(map: HashMap<String, Int>, key: String, by: Int) {
+            if (key.isNotBlank()) map[key] = (map[key] ?: 0) + by
+        }
+
+        for (id in signals.favoriteIds) {
+            val app = byId[id] ?: continue
+            bump(categoryWeight, app.category, 30)
+            bump(categoryFavorites, app.category, 1)
+            bump(authorWeight, app.author, 18)
+            bump(authorLiked, app.author, 1)
+            bump(licenseWeight, app.license, 4)
+        }
+        for ((id, rating) in signals.ratings) {
+            if (rating !in 1..5) continue
+            val app = byId[id] ?: continue
+            when {
+                rating >= 4 -> {
+                    bump(categoryWeight, app.category, (rating - 3) * 16)
+                    bump(categoryHighRated, app.category, 1)
+                    bump(authorWeight, app.author, (rating - 3) * 10)
+                    bump(authorLiked, app.author, 1)
+                    bump(licenseWeight, app.license, 3)
+                }
+                rating == 3 -> bump(categoryWeight, app.category, 4)
+                else -> {
+                    // Disliked: push its category/author down.
+                    bump(categoryWeight, app.category, -18)
+                    bump(authorWeight, app.author, -14)
+                }
+            }
+        }
+        for (id in signals.installedIds) {
+            val app = byId[id] ?: continue
+            bump(categoryWeight, app.category, 14)
+            bump(categoryInstalled, app.category, 1)
+            bump(authorWeight, app.author, 6)
+        }
+        val recentCategories = signals.recentlyViewedIds
+            .mapNotNull { byId[it]?.category }
+            .toSet()
+
+        val scored = ArrayList<AppRecommendation>()
+        for (app in apps) {
+            if (app.id in signals.installedIds) continue
+            if (app.id in signals.favoriteIds) continue
+            val ownRating = signals.ratings[app.id] ?: 0
+            if (ownRating in 1..2) continue
+
+            var score = 0
+            val reasons = ArrayList<RecommendationReason>()
+
+            val catWeight = categoryWeight[app.category] ?: 0
+            if (catWeight > 0) {
+                score += catWeight
+                val favs = categoryFavorites[app.category] ?: 0
+                val inst = categoryInstalled[app.category] ?: 0
+                val high = categoryHighRated[app.category] ?: 0
+                val parts = ArrayList<String>()
+                if (favs > 0) parts.add("收藏了 $favs 个")
+                if (high > 0) parts.add("给 $high 个打了高分")
+                if (inst > 0) parts.add("装了 $inst 个")
+                reasons.add(
+                    RecommendationReason(
+                        kind = when {
+                            favs > 0 ->
+                                RecommendationReasonKind.FAVORITE_CATEGORY
+                            high > 0 ->
+                                RecommendationReasonKind.HIGH_RATED_CATEGORY
+                            else ->
+                                RecommendationReasonKind.INSTALLED_CATEGORY
+                        },
+                        text = "你${parts.joinToString("、")}" +
+                            "「${app.category}」应用",
+                        weight = catWeight,
+                    ),
+                )
+            } else if (catWeight < 0) {
+                score += catWeight
+            }
+
+            val authWeight = authorWeight[app.author] ?: 0
+            if (authWeight > 0) {
+                score += authWeight
+                reasons.add(
+                    RecommendationReason(
+                        kind = RecommendationReasonKind.SAME_AUTHOR,
+                        text = "和你喜欢的应用是同一个作者" +
+                            "（${app.author}）",
+                        weight = authWeight,
+                    ),
+                )
+            } else if (authWeight < 0) {
+                score += authWeight
+            }
+
+            val licWeight = licenseWeight[app.license] ?: 0
+            if (licWeight > 0 && app.license.isNotBlank()) {
+                score += licWeight
+                reasons.add(
+                    RecommendationReason(
+                        kind = RecommendationReasonKind.SAME_LICENSE,
+                        text = "和你收藏的应用同为 ${app.license} 许可证",
+                        weight = licWeight,
+                    ),
+                )
+            }
+
+            if (app.category in recentCategories && catWeight == 0) {
+                score += 5
+                reasons.add(
+                    RecommendationReason(
+                        kind = RecommendationReasonKind
+                            .RECENTLY_VIEWED_CATEGORY,
+                        text = "你最近在看「${app.category}」应用",
+                        weight = 5,
+                    ),
+                )
+            }
+
+            // Catalog-quality signals, so cold start still ranks well
+            // and taste ties break toward better-maintained apps.
+            if (app.featured) {
+                score += 12
+                reasons.add(
+                    RecommendationReason(
+                        RecommendationReasonKind.FEATURED,
+                        "商店精选推荐",
+                        12,
+                    ),
+                )
+            }
+            if (app.quality >= 80) {
+                score += 10
+                reasons.add(
+                    RecommendationReason(
+                        RecommendationReasonKind.HIGH_QUALITY,
+                        "目录质量分 ${app.quality}，资料和维护都靠谱",
+                        10,
+                    ),
+                )
+            } else if (app.quality in 60..79) {
+                score += 5
+            } else if (app.quality in 0..39) {
+                score -= 8
+            }
+            val activity = catalogActivityScore(app, nowMillis)
+            score += activity / 5
+            if (activity >= 70) {
+                reasons.add(
+                    RecommendationReason(
+                        RecommendationReasonKind.ACTIVE,
+                        "更新活跃，最近还在发新版",
+                        activity / 5,
+                    ),
+                )
+            }
+            val stars = app.stars ?: 0L
+            if (stars >= 10_000) {
+                score += 6
+                reasons.add(
+                    RecommendationReason(
+                        RecommendationReasonKind.POPULAR,
+                        "在 GitHub 有 ${formatStars(stars)} 星，很多人用",
+                        6,
+                    ),
+                )
+            } else if (stars >= 1_000) {
+                score += 3
+            }
+            if (app.stale) score -= 20
+            if (app.isExternal) score -= 4
+
+            if (reasons.isEmpty()) {
+                reasons.add(
+                    RecommendationReason(
+                        RecommendationReasonKind.COLD_START,
+                        if (profile.isColdStart) {
+                            "先按质量和活跃度给你推的"
+                        } else {
+                            "目录里质量和活跃度都不错"
+                        },
+                        0,
+                    ),
+                )
+            }
+            reasons.sortByDescending { it.weight }
+            scored.add(AppRecommendation(app, score, reasons))
+        }
+
+        val ranked = scored.sortedWith(
+            compareByDescending<AppRecommendation> { it.score }
+                .thenByDescending { it.app.quality }
+                .thenByDescending { it.app.stars ?: -1L }
+                .thenBy(String.CASE_INSENSITIVE_ORDER) { it.app.name }
+                .thenBy { it.app.id },
+        )
+
+        // Diversity cap, then fill from the leftovers in rank order.
+        val perCategoryCap = maxOf(2, (limit + 2) / 3)
+        val picked = ArrayList<AppRecommendation>()
+        val perCategory = HashMap<String, Int>()
+        for (item in ranked) {
+            if (picked.size >= limit) break
+            val used = perCategory[item.app.category] ?: 0
+            if (used >= perCategoryCap) continue
+            perCategory[item.app.category] = used + 1
+            picked.add(item)
+        }
+        if (picked.size < limit) {
+            val pickedIds = picked.map { it.app.id }.toSet()
+            for (item in ranked) {
+                if (picked.size >= limit) break
+                if (item.app.id !in pickedIds) picked.add(item)
+            }
+        }
+        return RecommendationResult(picked, profile)
+    }
+
+    /** Taste summary from the same signals the engine ranks with. */
+    fun tasteProfile(
+        apps: List<CatalogApp>,
+        signals: RecommendationSignals,
+    ): TasteProfile {
+        val byId = apps.associateBy { it.id }
+        val categoryScore = HashMap<String, Int>()
+        val authorScore = HashMap<String, Int>()
+        fun bump(map: HashMap<String, Int>, key: String, by: Int) {
+            if (key.isNotBlank()) map[key] = (map[key] ?: 0) + by
+        }
+        for (id in signals.favoriteIds) {
+            val app = byId[id] ?: continue
+            bump(categoryScore, app.category, 3)
+            bump(authorScore, app.author, 2)
+        }
+        for ((id, rating) in signals.ratings) {
+            if (rating !in 4..5) continue
+            val app = byId[id] ?: continue
+            bump(categoryScore, app.category, rating - 2)
+            bump(authorScore, app.author, rating - 3)
+        }
+        for (id in signals.installedIds) {
+            val app = byId[id] ?: continue
+            bump(categoryScore, app.category, 1)
+        }
+        val tail = compareByDescending<Pair<String, Int>> { it.second }
+            .thenBy { it.first }
+        return TasteProfile(
+            topCategories = categoryScore.entries
+                .map { it.key to it.value }.sortedWith(tail),
+            topAuthors = authorScore.entries
+                .map { it.key to it.value }.sortedWith(tail),
+            favoriteCount = signals.favoriteIds
+                .count { it in byId },
+            ratedCount = signals.ratings.values.count { it in 1..5 },
+            highRatedCount = signals.ratings.values.count { it >= 4 },
+            installedCount = signals.installedIds.count { it in byId },
+            isColdStart = signals.isColdStart,
+        )
+    }
+
+    /** Signals straight from the local stores; nothing uploaded. */
+    fun signalsFromContext(
+        context: Context,
+        apps: List<CatalogApp>,
+    ): RecommendationSignals = RecommendationSignals(
+        favoriteIds = FavoritesStore.load(context),
+        ratings = PersonalNotesStore.list(context)
+            .filter { it.hasRating }
+            .associate { it.appId to it.rating },
+        installedIds = AppHealthCheck.installedById(context, apps).keys,
+        recentlyViewedIds = RecentlyViewedStore.list(context),
+    )
+
+    /** Convenience: local signals + ranking in one call. */
+    fun recommendFromContext(
+        context: Context,
+        apps: List<CatalogApp>,
+        limit: Int = 10,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): RecommendationResult = recommend(
+        apps = apps,
+        signals = signalsFromContext(context, apps),
+        limit = limit,
+        nowMillis = nowMillis,
+    )
+}
+
+// ---------------------------------------------------------------------
+// 下载流量统计与导出 (download traffic statistics & export)
+// ---------------------------------------------------------------------
+
+/**
+ * Network the download ran on, sampled when the transfer ended.
+ * A download that switched networks mid-way is attributed to the
+ * network it finished on, and protocol overhead is not counted,
+ * so per-network totals are an estimate — say so in the UI
+ * ([DownloadTrafficStore.ESTIMATE_NOTICE]).
+ */
+enum class TrafficNetworkKind(val id: String, val label: String) {
+    WIFI("wifi", "Wi-Fi"),
+    MOBILE("mobile", "移动数据"),
+    ETHERNET("ethernet", "有线网络"),
+    VPN("vpn", "VPN"),
+    UNKNOWN("unknown", "未知网络"),
+    ;
+
+    companion object {
+        fun fromId(id: String?): TrafficNetworkKind =
+            entries.firstOrNull { it.id == id?.trim()?.lowercase() }
+                ?: UNKNOWN
+    }
+}
+
+/**
+ * One finished (or failed/cancelled) transfer's real payload
+ * bytes: bytes actually fetched over the network in that session,
+ * resumed bytes from an earlier session not double-counted.
+ */
+data class DownloadTrafficEntry(
+    val appId: String,
+    val appName: String,
+    val version: String,
+    val timeMillis: Long,
+    val bytes: Long,
+    val networkKind: TrafficNetworkKind,
+    val ok: Boolean,
+)
+
+/** One labelled slice of a traffic breakdown (app / day / network). */
+data class TrafficBucket(
+    val label: String,
+    val bytes: Long,
+    val count: Int,
+)
+
+data class DownloadTrafficStats(
+    val totalBytes: Long,
+    val totalCount: Int,
+    val successCount: Int,
+    val successBytes: Long,
+    val failedBytes: Long,
+    val wifiBytes: Long,
+    val mobileBytes: Long,
+    val ethernetBytes: Long,
+    val vpnBytes: Long,
+    val unknownBytes: Long,
+    val todayBytes: Long,
+    val last7DaysBytes: Long,
+    val last30DaysBytes: Long,
+    val averageBytes: Long,
+    val largest: DownloadTrafficEntry?,
+    val byNetwork: List<TrafficBucket>,
+    val byApp: List<TrafficBucket>,
+    val byDay: List<TrafficBucket>,
+) {
+    val isEmpty: Boolean get() = totalCount == 0
+
+    /** One plain-language summary line, estimate caveat included. */
+    val summary: String
+        get() = if (isEmpty) {
+            "还没有下载流量记录，下载一次应用后这里就会有统计。"
+        } else {
+            "一共下载了 $totalCount 次、${formatTrafficSize(totalBytes)}" +
+                "（Wi-Fi ${formatTrafficSize(wifiBytes)}，" +
+                "移动数据 ${formatTrafficSize(mobileBytes)}）。" +
+                DownloadTrafficStore.ESTIMATE_NOTICE
+        }
+}
+
+/** Traffic sizes: 0 is a real measured zero, not "大小未知". */
+fun formatTrafficSize(bytes: Long): String =
+    if (bytes <= 0) "0 B" else formatSize(bytes)
+
+/** Pure aggregation over traffic entries; [nowMillis] for windows. */
+fun downloadTrafficStats(
+    entries: List<DownloadTrafficEntry>,
+    nowMillis: Long = System.currentTimeMillis(),
+    topApps: Int = 10,
+    dayBuckets: Int = 14,
+): DownloadTrafficStats {
+    fun bytesOf(kind: TrafficNetworkKind): Long =
+        entries.filter { it.networkKind == kind }.sumOf { it.bytes }
+    val dayFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+    val today = dayFormat.format(Date(nowMillis))
+    val byDayMap = LinkedHashMap<String, TrafficBucket>()
+    // Oldest first so a bar chart reads left-to-right in time.
+    for (offset in dayBuckets - 1 downTo 0) {
+        val cal = Calendar.getInstance()
+        cal.timeInMillis = nowMillis
+        cal.add(Calendar.DAY_OF_YEAR, -offset)
+        val label = dayFormat.format(cal.time)
+        byDayMap[label] = TrafficBucket(label, 0L, 0)
+    }
+    for (entry in entries) {
+        val label = dayFormat.format(Date(entry.timeMillis))
+        val bucket = byDayMap[label] ?: continue
+        byDayMap[label] = bucket.copy(
+            bytes = bucket.bytes + entry.bytes,
+            count = bucket.count + 1,
+        )
+    }
+    val byApp = entries.groupBy { it.appName.ifBlank { it.appId } }
+        .map { (name, group) ->
+            TrafficBucket(name, group.sumOf { it.bytes }, group.size)
+        }
+        .sortedWith(
+            compareByDescending<TrafficBucket> { it.bytes }
+                .thenBy { it.label },
+        )
+        .take(topApps.coerceAtLeast(0))
+    val byNetwork = TrafficNetworkKind.entries.map { kind ->
+        TrafficBucket(
+            label = kind.label,
+            bytes = bytesOf(kind),
+            count = entries.count { it.networkKind == kind },
+        )
+    }.filter { it.count > 0 }
+        .sortedByDescending { it.bytes }
+    return DownloadTrafficStats(
+        totalBytes = entries.sumOf { it.bytes },
+        totalCount = entries.size,
+        successCount = entries.count { it.ok },
+        successBytes = entries.filter { it.ok }.sumOf { it.bytes },
+        failedBytes = entries.filter { !it.ok }.sumOf { it.bytes },
+        wifiBytes = bytesOf(TrafficNetworkKind.WIFI),
+        mobileBytes = bytesOf(TrafficNetworkKind.MOBILE),
+        ethernetBytes = bytesOf(TrafficNetworkKind.ETHERNET),
+        vpnBytes = bytesOf(TrafficNetworkKind.VPN),
+        unknownBytes = bytesOf(TrafficNetworkKind.UNKNOWN),
+        todayBytes = entries
+            .filter { dayFormat.format(Date(it.timeMillis)) == today }
+            .sumOf { it.bytes },
+        last7DaysBytes = entries
+            .filter { it.timeMillis >= nowMillis - 7L * 86_400_000L }
+            .sumOf { it.bytes },
+        last30DaysBytes = entries
+            .filter { it.timeMillis >= nowMillis - 30L * 86_400_000L }
+            .sumOf { it.bytes },
+        averageBytes = if (entries.isEmpty()) {
+            0L
+        } else {
+            entries.sumOf { it.bytes } / entries.size
+        },
+        largest = entries.maxByOrNull { it.bytes },
+        byNetwork = byNetwork,
+        byApp = byApp,
+        byDay = byDayMap.values.toList(),
+    )
+}
+
+/**
+ * Persisted traffic log (newest first, capped). Written by the
+ * downloader with the real bytes each session fetched; read by
+ * the statistics page and the history export. Included in the
+ * whole-store backup as the "downloadTraffic" section.
+ */
+object DownloadTrafficStore {
+    private const val PREFS = "tuxunopen-download-traffic"
+    private const val KEY = "entries"
+    private const val MAX_ENTRIES = 500
+    private const val MAX_IMPORT = 1000
+
+    /** Honest caveat the UI must show next to per-network totals. */
+    const val ESTIMATE_NOTICE: String =
+        "按网络类型分的是估算：中途切换网络的下载记在结束时的网络上，" +
+            "协议开销也不算在内，和运营商账单可能对不上。"
+
+    private fun prefs(context: Context) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    fun list(context: Context): List<DownloadTrafficEntry> {
+        val raw = prefs(context).getString(KEY, "") ?: ""
+        if (raw.isBlank()) return emptyList()
+        return try {
+            parseJsonArray(JSONArray(raw))
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    fun add(context: Context, entry: DownloadTrafficEntry) {
+        if (entry.bytes <= 0) return
+        persist(context, (listOf(entry) + list(context)).take(MAX_ENTRIES))
+    }
+
+    /**
+     * Record one transfer, sampling the current network kind.
+     * Zero-byte sessions (blocked before connecting) record nothing.
+     */
+    fun record(
+        context: Context,
+        app: CatalogApp,
+        bytes: Long,
+        ok: Boolean,
+        nowMillis: Long = System.currentTimeMillis(),
+    ) {
+        if (bytes <= 0) return
+        add(
+            context,
+            DownloadTrafficEntry(
+                appId = app.id,
+                appName = app.name,
+                version = app.version,
+                timeMillis = nowMillis,
+                bytes = bytes,
+                networkKind = currentNetworkKind(context),
+                ok = ok,
+            ),
+        )
+    }
+
+    fun clear(context: Context) {
+        prefs(context).edit().remove(KEY).apply()
+    }
+
+    fun stats(
+        context: Context,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): DownloadTrafficStats = downloadTrafficStats(list(context), nowMillis)
+
+    /** Network kind right now; UNKNOWN when offline/unreadable. */
+    fun currentNetworkKind(context: Context): TrafficNetworkKind {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE)
+            as? ConnectivityManager ?: return TrafficNetworkKind.UNKNOWN
+        val network = cm.activeNetwork ?: return TrafficNetworkKind.UNKNOWN
+        val caps = cm.getNetworkCapabilities(network)
+            ?: return TrafficNetworkKind.UNKNOWN
+        return when {
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ->
+                TrafficNetworkKind.WIFI
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) ->
+                TrafficNetworkKind.ETHERNET
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ->
+                TrafficNetworkKind.MOBILE
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) ->
+                TrafficNetworkKind.VPN
+            else -> TrafficNetworkKind.UNKNOWN
+        }
+    }
+
+    private fun entryToJson(entry: DownloadTrafficEntry): JSONObject =
+        JSONObject()
+            .put("appId", entry.appId)
+            .put("appName", entry.appName)
+            .put("version", entry.version)
+            .put("timeMillis", entry.timeMillis)
+            .put("bytes", entry.bytes)
+            .put("network", entry.networkKind.id)
+            .put("ok", entry.ok)
+
+    private fun persist(
+        context: Context,
+        entries: List<DownloadTrafficEntry>,
+    ) {
+        if (entries.isEmpty()) {
+            clear(context)
+            return
+        }
+        val arr = JSONArray()
+        for (entry in entries) arr.put(entryToJson(entry))
+        prefs(context).edit().putString(KEY, arr.toString()).apply()
+    }
+
+    fun exportJsonArray(context: Context): JSONArray {
+        val arr = JSONArray()
+        for (entry in list(context)) arr.put(entryToJson(entry))
+        return arr
+    }
+
+    /** Tolerant parse: junk rows dropped, sizes/times sanity-capped. */
+    fun parseJsonArray(arr: JSONArray?): List<DownloadTrafficEntry> {
+        if (arr == null) return emptyList()
+        val result = ArrayList<DownloadTrafficEntry>()
+        for (i in 0 until minOf(arr.length(), MAX_IMPORT)) {
+            val obj = arr.optJSONObject(i) ?: continue
+            val appId = obj.optString("appId").trim()
+            val bytes = obj.optLong("bytes")
+            val time = obj.optLong("timeMillis")
+            if (appId.isBlank() || bytes <= 0 || time <= 0) continue
+            result.add(
+                DownloadTrafficEntry(
+                    appId = appId.take(128),
+                    appName = obj.optString("appName").take(200),
+                    version = obj.optString("version").take(64),
+                    timeMillis = time,
+                    bytes = bytes.coerceAtMost(64L * 1024 * 1024 * 1024),
+                    networkKind = TrafficNetworkKind
+                        .fromId(obj.optString("network")),
+                    ok = obj.optBoolean("ok"),
+                ),
+            )
+        }
+        return result.sortedByDescending { it.timeMillis }
+    }
+
+    /**
+     * Merge imported entries (backup restore), de-duplicated on
+     * app+time+bytes+outcome so re-importing a backup is a no-op.
+     * Returns how many entries were actually added.
+     */
+    fun mergeImported(
+        context: Context,
+        imported: List<DownloadTrafficEntry>,
+    ): Int {
+        if (imported.isEmpty()) return 0
+        fun key(e: DownloadTrafficEntry): String =
+            "${e.appId}|${e.timeMillis}|${e.bytes}|${e.ok}"
+        val current = list(context)
+        val seen = current.map { key(it) }.toMutableSet()
+        val fresh = imported.filter { seen.add(key(it)) }
+        if (fresh.isEmpty()) return 0
+        val merged = (fresh + current)
+            .sortedByDescending { it.timeMillis }
+            .take(MAX_ENTRIES)
+        persist(context, merged)
+        return fresh.size
+    }
+}
+
+/**
+ * Download-history export: the human record list plus the traffic
+ * log, as JSON (re-importable shape), CSV (spreadsheet) or plain
+ * text (share sheet). Local data only; exporting is user-initiated.
+ */
+object DownloadHistoryExport {
+    fun exportJson(
+        context: Context,
+        exportedAtMillis: Long = System.currentTimeMillis(),
+    ): String {
+        val records = JSONArray()
+        for (r in DownloadRecords.list(context)) {
+            records.put(
+                JSONObject()
+                    .put("appId", r.appId)
+                    .put("appName", r.appName)
+                    .put("version", r.version)
+                    .put("timeMillis", r.timeMillis)
+                    .put("ok", r.ok)
+                    .put("note", r.note),
+            )
+        }
+        val stats = DownloadTrafficStore.stats(context, exportedAtMillis)
+        return JSONObject()
+            .put("app", "TuxunOpen")
+            .put("type", "download-history")
+            .put("version", 1)
+            .put("exportedAt", exportedAtMillis)
+            .put("estimateNotice", DownloadTrafficStore.ESTIMATE_NOTICE)
+            .put("records", records)
+            .put("traffic", DownloadTrafficStore.exportJsonArray(context))
+            .put(
+                "trafficSummary",
+                JSONObject()
+                    .put("totalBytes", stats.totalBytes)
+                    .put("totalCount", stats.totalCount)
+                    .put("wifiBytes", stats.wifiBytes)
+                    .put("mobileBytes", stats.mobileBytes)
+                    .put("last30DaysBytes", stats.last30DaysBytes),
+            )
+            .toString(2)
+    }
+
+    /** CSV of traffic entries, newest first, RFC-4180 quoting. */
+    fun exportCsv(context: Context): String {
+        fun cell(value: String): String =
+            "\"" + value.replace("\"", "\"\"") + "\""
+        val sb = StringBuilder()
+        sb.appendLine(
+            "time,appId,appName,version,bytes,size,network,ok",
+        )
+        for (e in DownloadTrafficStore.list(context)) {
+            sb.appendLine(
+                listOf(
+                    cell(formatDateTime(e.timeMillis)),
+                    cell(e.appId),
+                    cell(e.appName),
+                    cell(e.version),
+                    e.bytes.toString(),
+                    cell(formatTrafficSize(e.bytes)),
+                    cell(e.networkKind.label),
+                    if (e.ok) "1" else "0",
+                ).joinToString(","),
+            )
+        }
+        return sb.toString().trimEnd()
+    }
+
+    /** Plain-text history + traffic summary for the share sheet. */
+    fun exportText(
+        context: Context,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): String {
+        val records = DownloadRecords.list(context)
+        val stats = DownloadTrafficStore.stats(context, nowMillis)
+        val sb = StringBuilder()
+        sb.appendLine("TuxunOpen 下载历史")
+        sb.appendLine("导出时间：${formatDateTime(nowMillis)}")
+        sb.appendLine(stats.summary)
+        sb.appendLine()
+        sb.appendLine("流量统计（估算，见上）")
+        sb.appendLine("  今天：${formatTrafficSize(stats.todayBytes)}")
+        sb.appendLine("  最近 7 天：${formatTrafficSize(stats.last7DaysBytes)}")
+        sb.appendLine("  最近 30 天：${formatTrafficSize(stats.last30DaysBytes)}")
+        for (bucket in stats.byNetwork) {
+            sb.appendLine(
+                "  ${bucket.label}：${formatTrafficSize(bucket.bytes)}" +
+                    "（${bucket.count} 次）",
+            )
+        }
+        if (stats.byApp.isNotEmpty()) {
+            sb.appendLine()
+            sb.appendLine("下载最多的应用")
+            for (bucket in stats.byApp) {
+                sb.appendLine(
+                    "  ${bucket.label}：${formatTrafficSize(bucket.bytes)}" +
+                        "（${bucket.count} 次）",
+                )
+            }
+        }
+        sb.appendLine()
+        sb.appendLine("下载记录（${records.size} 条）")
+        if (records.isEmpty()) {
+            sb.appendLine("  还没有下载记录。")
+        }
+        for (r in records) {
+            sb.appendLine(
+                "  ${formatDateTime(r.timeMillis)} ${r.appName} " +
+                    "${r.version} ${if (r.ok) "成功" else "失败"}：" +
+                    r.note,
+            )
+        }
+        return sb.toString().trimEnd()
+    }
+}
+
+// ---------------------------------------------------------------------
+// 分类深度页数据 (category boards: trend / activity / quality)
+// ---------------------------------------------------------------------
+
+/** One ranked row; [metricLabel] is the number behind the rank. */
+data class CategoryRankingEntry(
+    val rank: Int,
+    val app: CatalogApp,
+    val score: Int,
+    val metricLabel: String,
+)
+
+/**
+ * Release-recency shape of a category, from catalog publish dates
+ * plus per-app version history. This is what the catalog knows,
+ * not download popularity — the store has no server-side counts
+ * and must not invent them.
+ */
+data class CategoryTrend(
+    val releasedLast30Days: Int,
+    val releasedLast90Days: Int,
+    val releasedLast180Days: Int,
+    val releasedLast365Days: Int,
+    val olderThanYear: Int,
+    val unknownDate: Int,
+    /** Releases per calendar month, oldest first, "yyyy-MM" labels. */
+    val releasesPerMonth: List<TrafficBucket>,
+) {
+    val summary: String
+        get() = when {
+            releasedLast90Days > 0 ->
+                "最近 90 天有 $releasedLast90Days 个应用发了新版，" +
+                    "这个分类还挺活跃。"
+            releasedLast365Days > 0 ->
+                "最近一年有 $releasedLast365Days 个应用发过新版。"
+            olderThanYear > 0 ->
+                "这个分类的应用大多一年多没发新版了，" +
+                    "装之前多看一眼维护状态。"
+            else -> "目录里还没有这个分类的发布时间数据。"
+        }
+}
+
+/** Everything a category depth page needs, computed in one pass. */
+data class CategoryBoard(
+    val category: String,
+    val appCount: Int,
+    val totalBytes: Long,
+    val medianBytes: Long,
+    val averageQuality: Int?,
+    val scoredCount: Int,
+    val staleCount: Int,
+    val featuredCount: Int,
+    val externalCount: Int,
+    val newestPublishedAt: String?,
+    val trend: CategoryTrend,
+    val activityBoard: List<CategoryRankingEntry>,
+    val qualityBoard: List<CategoryRankingEntry>,
+    val starsBoard: List<CategoryRankingEntry>,
+    val smallestBoard: List<CategoryRankingEntry>,
+) {
+    val summary: String
+        get() {
+            val qualityPart = averageQuality?.let {
+                "，平均质量分 $it"
+            } ?: ""
+            val stalePart = if (staleCount > 0) {
+                "，$staleCount 个可能停更"
+            } else {
+                ""
+            }
+            return "「$category」共 $appCount 个应用" +
+                qualityPart + stalePart + "。" + trend.summary
+        }
+}
+
+/** Catalog-wide boards for a rankings page. */
+data class CatalogRankings(
+    val activity: List<CategoryRankingEntry>,
+    val quality: List<CategoryRankingEntry>,
+    val stars: List<CategoryRankingEntry>,
+    val newest: List<CategoryRankingEntry>,
+    val smallest: List<CategoryRankingEntry>,
+)
+
+private fun rankingEntries(
+    apps: List<CatalogApp>,
+    scoreOf: (CatalogApp) -> Int,
+    labelOf: (CatalogApp) -> String,
+): List<CategoryRankingEntry> =
+    apps.mapIndexed { index, app ->
+        CategoryRankingEntry(
+            rank = index + 1,
+            app = app,
+            score = scoreOf(app),
+            metricLabel = labelOf(app),
+        )
+    }
+
+private fun categoryTrend(
+    apps: List<CatalogApp>,
+    nowMillis: Long,
+    months: Int,
+): CategoryTrend {
+    var last30 = 0
+    var last90 = 0
+    var last180 = 0
+    var last365 = 0
+    var older = 0
+    var unknown = 0
+    for (app in apps) {
+        val age = publishedAgeDays(app.publishedAt, nowMillis)
+        when {
+            age == null -> unknown++
+            age <= 30 -> {
+                last30++; last90++; last180++; last365++
+            }
+            age <= 90 -> {
+                last90++; last180++; last365++
+            }
+            age <= 180 -> {
+                last180++; last365++
+            }
+            age <= 365 -> last365++
+            else -> older++
+        }
+    }
+    // Monthly release counts from version history (latest release
+    // included via publishedAt when history is absent), oldest first.
+    val monthFormat = SimpleDateFormat("yyyy-MM", Locale.US)
+    val buckets = LinkedHashMap<String, Int>()
+    for (offset in months - 1 downTo 0) {
+        val cal = Calendar.getInstance()
+        cal.timeInMillis = nowMillis
+        cal.add(Calendar.MONTH, -offset)
+        buckets[monthFormat.format(cal.time)] = 0
+    }
+    for (app in apps) {
+        val dates = app.history.mapNotNull { it.publishedAt }
+            .ifEmpty { listOfNotNull(app.publishedAt) }
+        for (iso in dates) {
+            val month = iso.substringBefore('T').take(7)
+            val count = buckets[month] ?: continue
+            buckets[month] = count + 1
+        }
+    }
+    return CategoryTrend(
+        releasedLast30Days = last30,
+        releasedLast90Days = last90,
+        releasedLast180Days = last180,
+        releasedLast365Days = last365,
+        olderThanYear = older,
+        unknownDate = unknown,
+        releasesPerMonth = buckets.entries.map { (month, count) ->
+            TrafficBucket(month, count.toLong(), count)
+        },
+    )
+}
+
+/**
+ * Board for one [category]; null when the catalog has no such
+ * category. Boards hold at most [limitPerBoard] rows each; the
+ * quality board only ranks apps the crawler actually scored, so
+ * an unscored catalog yields an honest empty board, not fake ranks.
+ */
+fun categoryBoard(
+    apps: List<CatalogApp>,
+    category: String,
+    limitPerBoard: Int = 5,
+    nowMillis: Long = System.currentTimeMillis(),
+    trendMonths: Int = 6,
+): CategoryBoard? {
+    val group = apps.filter { it.category == category }
+    if (group.isEmpty()) return null
+    val limit = limitPerBoard.coerceAtLeast(0)
+    val scored = group.filter { it.quality >= 0 }
+    val tail = compareBy<CatalogApp, String>(
+        String.CASE_INSENSITIVE_ORDER,
+    ) { it.name }.thenBy { it.id }
+    return CategoryBoard(
+        category = category,
+        appCount = group.size,
+        totalBytes = group.sumOf { it.apkSize.coerceAtLeast(0L) },
+        medianBytes = medianPositive(group.map { it.apkSize }),
+        averageQuality = if (scored.isEmpty()) {
+            null
+        } else {
+            scored.sumOf { it.quality } / scored.size
+        },
+        scoredCount = scored.size,
+        staleCount = group.count { it.stale },
+        featuredCount = group.count { it.featured },
+        externalCount = group.count { it.isExternal },
+        newestPublishedAt = group.mapNotNull { it.publishedAt }
+            .maxOrNull(),
+        trend = categoryTrend(group, nowMillis, trendMonths),
+        activityBoard = rankingEntries(
+            group.sortedWith(
+                compareByDescending<CatalogApp> {
+                    catalogActivityScore(it, nowMillis)
+                }.thenByDescending { it.quality }
+                    .thenByDescending { it.stars ?: -1L }
+                    .then(tail),
+            ).take(limit),
+            scoreOf = { catalogActivityScore(it, nowMillis) },
+            labelOf = {
+                "活跃度 ${catalogActivityScore(it, nowMillis)} · " +
+                    formatAge(it.publishedAt)
+            },
+        ),
+        qualityBoard = rankingEntries(
+            scored.sortedByQuality().take(limit),
+            scoreOf = { it.quality },
+            labelOf = { "质量分 ${it.quality}" },
+        ),
+        starsBoard = rankingEntries(
+            group.filter { (it.stars ?: 0L) > 0 }
+                .sortedWith(
+                    compareByDescending<CatalogApp> { it.stars ?: -1L }
+                        .thenByDescending { it.quality }
+                        .then(tail),
+                ).take(limit),
+            scoreOf = { (it.stars ?: 0L).coerceAtMost(Int.MAX_VALUE.toLong()).toInt() },
+            labelOf = { "${formatStars(it.stars ?: 0L)} 星" },
+        ),
+        smallestBoard = rankingEntries(
+            group.filter { it.apkSize > 0 }
+                .sortedWith(
+                    compareBy<CatalogApp> { it.apkSize }.then(tail),
+                ).take(limit),
+            scoreOf = {
+                (it.apkSize / 1024L).coerceAtMost(Int.MAX_VALUE.toLong())
+                    .toInt()
+            },
+            labelOf = { formatSize(it.apkSize) },
+        ),
+    )
+}
+
+/** Boards for every category, biggest category first. */
+fun categoryBoards(
+    apps: List<CatalogApp>,
+    limitPerBoard: Int = 5,
+    nowMillis: Long = System.currentTimeMillis(),
+    trendMonths: Int = 6,
+): List<CategoryBoard> =
+    apps.map { it.category }.distinct()
+        .mapNotNull {
+            categoryBoard(apps, it, limitPerBoard, nowMillis, trendMonths)
+        }
+        .sortedWith(
+            compareByDescending<CategoryBoard> { it.appCount }
+                .thenBy { it.category },
+        )
+
+/** Catalog-wide 活跃榜 / 质量榜 / 星标榜 / 最新 / 最小体积. */
+fun catalogRankings(
+    apps: List<CatalogApp>,
+    limit: Int = 10,
+    nowMillis: Long = System.currentTimeMillis(),
+): CatalogRankings {
+    val capped = limit.coerceAtLeast(0)
+    val tail = compareBy<CatalogApp, String>(
+        String.CASE_INSENSITIVE_ORDER,
+    ) { it.name }.thenBy { it.id }
+    return CatalogRankings(
+        activity = rankingEntries(
+            apps.sortedCatalog(
+                CatalogSortMode.ACTIVITY,
+                nowMillis = nowMillis,
+            ).take(capped),
+            scoreOf = { catalogActivityScore(it, nowMillis) },
+            labelOf = {
+                "活跃度 ${catalogActivityScore(it, nowMillis)} · " +
+                    formatAge(it.publishedAt)
+            },
+        ),
+        quality = rankingEntries(
+            apps.filter { it.quality >= 0 }
+                .sortedByQuality().take(capped),
+            scoreOf = { it.quality },
+            labelOf = { "质量分 ${it.quality}" },
+        ),
+        stars = rankingEntries(
+            apps.sortedCatalog(CatalogSortMode.STARS)
+                .filter { (it.stars ?: 0L) > 0 }.take(capped),
+            scoreOf = {
+                (it.stars ?: 0L).coerceAtMost(Int.MAX_VALUE.toLong())
+                    .toInt()
+            },
+            labelOf = { "${formatStars(it.stars ?: 0L)} 星" },
+        ),
+        newest = rankingEntries(
+            apps.filter { !it.publishedAt.isNullOrBlank() }
+                .sortedCatalog(CatalogSortMode.RECENT).take(capped),
+            scoreOf = {
+                (publishedAgeDays(it.publishedAt, nowMillis) ?: Long.MAX_VALUE)
+                    .let { age ->
+                        (Int.MAX_VALUE - age.coerceAtMost(Int.MAX_VALUE.toLong()))
+                            .toInt()
+                    }
+            },
+            labelOf = { formatAge(it.publishedAt) },
+        ),
+        smallest = rankingEntries(
+            apps.filter { it.apkSize > 0 }
+                .sortedWith(
+                    compareBy<CatalogApp> { it.apkSize }.then(tail),
+                ).take(capped),
+            scoreOf = {
+                (it.apkSize / 1024L).coerceAtMost(Int.MAX_VALUE.toLong())
+                    .toInt()
+            },
+            labelOf = { formatSize(it.apkSize) },
+        ),
+    )
+}

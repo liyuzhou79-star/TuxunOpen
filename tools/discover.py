@@ -105,9 +105,16 @@ and every discovered entry is stamped activityBonus/sortScore.
 candidates.json carries a top-level `screenshotQuality` dimension
 report over the discovered list (report only, unknown never counted
 bad) and `duplicateReport.confirmationChecklist` listing every
-duplicate group as a pending human-confirmation item. License
-gates, the no-mirror rule and the continuous-mode deadline are
-unchanged by all of this.
+duplicate group as a pending human-confirmation item.
+candidates.json also carries a top-level `linkHealth` dead-link
+patrol over the discovered list (icon / screenshot / external
+source links; download links are patrolled by crawl.py once it
+resolves the APK -- HEAD only, dead only on proof, unknown never
+counted dead, report only) and a top-level `catalogHealth` 0-100
+total over completeness / freshness / links / integrity with the
+weak component named (unprovable components score null and their
+weight is redistributed). License gates, the no-mirror rule and
+the continuous-mode deadline are unchanged by all of this.
 """
 
 import base64
@@ -1057,23 +1064,29 @@ def fdroid_entry_permissions(info):
 IMAGE_MAGIC = (b"\x89PNG", b"\xff\xd8\xff", b"GIF8")
 
 
-def verify_image(url):
-    """True only when the URL really serves an image (HEAD, with a tiny
-    ranged-GET magic-byte fallback for servers that refuse HEAD)."""
+def image_url_status(url):
+    """"ok" / "dead" / "unknown" for an image URL, mirroring
+    crawl.py: "dead" only on proof (HTTP 404/410, or a 200 whose
+    content type / magic bytes are definitively not an image);
+    network errors and inconclusive answers are "unknown"."""
+    if not isinstance(url, str) or not url.strip():
+        return "dead"
     try:
         req = urllib.request.Request(url, method="HEAD")
         req.add_header("User-Agent", USER_AGENT)
         with urllib.request.urlopen(req, timeout=10) as resp:
             if resp.status != 200:
-                return False
+                return "unknown"
             ctype = (resp.headers.get("Content-Type") or "").lower()
             if ctype.startswith("image/"):
-                return True
+                return "ok"
             if ctype and "octet-stream" not in ctype:
-                return False
+                return "dead"  # e.g. a 200 HTML error page
     except urllib.error.HTTPError as e:
+        if e.code in (404, 410):
+            return "dead"
         if e.code not in (403, 405, 501):
-            return False  # 404 etc.: definitively not there, no GET retry
+            return "unknown"
     except Exception:
         pass
     try:
@@ -1082,12 +1095,22 @@ def verify_image(url):
         req.add_header("Range", "bytes=0-15")
         with urllib.request.urlopen(req, timeout=15) as resp:
             if resp.status not in (200, 206):
-                return False
+                return "unknown"
             head = resp.read(16)
-            return head.startswith(IMAGE_MAGIC) or (
-                head[:4] == b"RIFF" and head[8:12] == b"WEBP")
+            if head.startswith(IMAGE_MAGIC) or (
+                    head[:4] == b"RIFF" and head[8:12] == b"WEBP"):
+                return "ok"
+            return "dead"
+    except urllib.error.HTTPError as e:
+        return "dead" if e.code in (404, 410) else "unknown"
     except Exception:
-        return False
+        return "unknown"
+
+
+def verify_image(url):
+    """True only when the URL really serves an image (see
+    image_url_status; unknown is not verified)."""
+    return image_url_status(url) == "ok"
 
 
 # Screenshot quality gate. A phone/tablet screenshot is at least
@@ -1388,6 +1411,333 @@ def screenshot_quality_report(entries, checker=None):
         "appsNeedingReview": needing_review,
         "unknownScreenshots": unknown,
         "unknownTruncated": status_counts["unknown"] > len(unknown),
+    }
+
+
+def _health_completeness(entry):
+    """Per-entry completeness for catalogHealth over the fields
+    discovery itself owns (icon 25, screenshots 25 graded to 4,
+    permissions 20, intro/description 15 by length, license 15).
+    History/digest/APK belong to crawl.py's final catalog and are
+    not counted missing here."""
+    score = 0.0
+    icon = entry.get("iconUrl")
+    if isinstance(icon, str) and icon.strip():
+        score += 25
+    score += 25 * min(len(_valid_screenshots(entry)), 4) / 4
+    if normalize_permissions(entry.get("permissions")):
+        score += 20
+    text = entry.get("intro") or entry.get("description") or ""
+    text_len = len(text.strip()) if isinstance(text, str) else 0
+    score += 15 if text_len >= 40 else 10 if text_len >= 10 \
+        else 5 if text_len else 0
+    license_id = entry.get("license")
+    if isinstance(license_id, str) and license_id.strip() \
+            and license_id != "NOASSERTION":
+        score += 15
+    return score
+
+
+# Dead-link patrol + catalog health total (v1.6). Report only, like
+# every health flag above: a provably dead link is listed for a human
+# (or the next gap-backfill), never silently dropped here, and an
+# inconclusive answer is "unknown", never counted dead. External-only
+# listings carry no APK by design, so their (empty) download URL is
+# never probed and never counted missing -- nothing is mirrored.
+LINK_KINDS = ("icon", "screenshot", "download", "source")
+LINK_UNKNOWN_LIMIT = 20
+
+
+def _entry_links(entry):
+    """(links, missing_kinds) for one entry: [(kind, url)] references
+    worth patrolling, plus the kinds that should be there but are
+    absent (missing is its own bucket, not a dead link). The download
+    kind only applies when the entry actually carries an apk record
+    (crawl.py's final catalog); discovery entries have no APK until
+    crawl resolves one, so they are not "missing" a download link."""
+    links, missing = [], []
+    icon = entry.get("iconUrl")
+    if isinstance(icon, str) and icon.strip():
+        links.append(("icon", icon.strip()))
+    else:
+        missing.append("icon")
+    shots = _valid_screenshots(entry)
+    if shots:
+        links.extend(("screenshot", url.strip()) for url in shots)
+    else:
+        missing.append("screenshot")
+    external = entry.get("downloadPolicy") == "external"
+    source_url = entry.get("sourceUrl")
+    if isinstance(source_url, str) and source_url.strip():
+        links.append(("source", source_url.strip()))
+    elif external:
+        missing.append("source")
+    if not external and ("apk" in entry
+            or entry.get("downloadPolicy") == "in-store"):
+        apk = entry.get("apk")
+        url = apk.get("downloadUrl") if isinstance(apk, dict) else None
+        if isinstance(url, str) and url.strip():
+            links.append(("download", url.strip()))
+        else:
+            missing.append("download")
+    return links, missing
+
+
+def link_url_status(url, kind):
+    """(status, reason) for one patrolled link: "ok" / "dead" /
+    "unknown". "dead" only on proof -- a malformed URL, HTTP 404/410,
+    or (images) a 200 that is definitively not an image, via
+    image_url_status. Download/source links get a HEAD only: the APK
+    body is never fetched (no mirroring, no bandwidth burn), so a
+    server that refuses HEAD is "unknown", never "dead"."""
+    if not isinstance(url, str) \
+            or not url.startswith(("https://", "http://")):
+        return ("dead", "invalid-url")
+    if kind in ("icon", "screenshot"):
+        status = image_url_status(url)
+        return (status, "dead-image" if status == "dead" else None)
+    try:
+        req = urllib.request.Request(url, method="HEAD")
+        req.add_header("User-Agent", USER_AGENT)
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            if 200 <= resp.status < 400:
+                return ("ok", None)
+            return ("unknown", f"http-{resp.status}")
+    except urllib.error.HTTPError as e:
+        if e.code in (404, 410):
+            return ("dead", f"http-{e.code}")
+        return ("unknown", f"http-{e.code}")
+    except Exception:
+        return ("unknown", "network-error")
+
+
+def link_health_report(entries, checker=None):
+    """Top-level `linkHealth` dead-link patrol over the final
+    entries: icon / screenshot / in-store download / external source
+    links, each unique (kind, url) probed once, concurrently, HEAD
+    only for non-images. Report only -- nothing is dropped or
+    rewritten here. Missing links (no icon, no screenshots, in-store
+    with no download URL, external with no source URL) are counted
+    separately from dead ones; unknown answers are never dead.
+    `checker` is injectable for tests: (kind, url) -> status string
+    or (status, reason)."""
+    per_entry, pairs = [], []
+    for entry in entries or []:
+        entry = entry if isinstance(entry, dict) else {}
+        links, missing = _entry_links(entry)
+        per_entry.append((entry, links, missing))
+        pairs.extend(links)
+    unique = list(dict.fromkeys(pairs))
+    if checker is None:
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            probed = dict(zip(unique, pool.map(
+                lambda pair: link_url_status(pair[1], pair[0]),
+                unique)))
+    else:
+        probed = {}
+        for kind, url in unique:
+            result = checker(kind, url)
+            if isinstance(result, (list, tuple)):
+                status = result[0] if result else "unknown"
+                reason = result[1] if len(result) > 1 else None
+            else:
+                status, reason = result, None
+            if status not in ("ok", "dead", "unknown"):
+                status, reason = "unknown", None
+            probed[(kind, url)] = (status, reason)
+    by_kind = {kind: {"total": 0, "ok": 0, "dead": 0, "unknown": 0,
+                      "missing": 0} for kind in LINK_KINDS}
+    status_counts = {"ok": 0, "dead": 0, "unknown": 0}
+    dead, unknown, missing_links, apps_with_dead = [], [], [], []
+    for entry, links, missing in per_entry:
+        for kind in missing:
+            by_kind[kind]["missing"] += 1
+            missing_links.append({"id": entry.get("id"),
+                                  "name": entry.get("name"),
+                                  "kind": kind})
+        for kind, url in links:
+            status, reason = probed[(kind, url)]
+            by_kind[kind]["total"] += 1
+            by_kind[kind][status] += 1
+            status_counts[status] += 1
+            if status == "dead":
+                dead.append({"id": entry.get("id"),
+                             "name": entry.get("name"), "kind": kind,
+                             "url": url, "reason": reason})
+                if entry.get("id") not in apps_with_dead:
+                    apps_with_dead.append(entry.get("id"))
+            elif status == "unknown" \
+                    and len(unknown) < LINK_UNKNOWN_LIMIT:
+                unknown.append({"id": entry.get("id"),
+                                "name": entry.get("name"),
+                                "kind": kind, "url": url,
+                                "reason": reason})
+    total = len(pairs)
+    known = status_counts["ok"] + status_counts["dead"]
+    return {
+        "totalApps": len(per_entry),
+        "totalLinks": total,
+        "uniqueLinks": len(unique),
+        "statusCounts": status_counts,
+        "deadCount": status_counts["dead"],
+        "unknownCount": status_counts["unknown"],
+        "missingCount": len(missing_links),
+        "knownCount": known,
+        "okPercentOfKnown": round(
+            100.0 * status_counts["ok"] / known, 1) if known else None,
+        "deadPercentOfKnown": round(
+            100.0 * status_counts["dead"] / known, 1)
+        if known else None,
+        "byKind": by_kind,
+        "deadLinks": dead,
+        "appsWithDeadLinks": apps_with_dead,
+        "unknownLinks": unknown,
+        "unknownTruncated": status_counts["unknown"] > len(unknown),
+        "missingLinks": missing_links,
+    }
+
+
+# Catalog health total: one 0-100 score the app can show as-is, built
+# from four components so the weak spot is named, not hidden inside
+# the total. A component with nothing provable to rate (no dated
+# releases, no patrolled links, empty catalog) scores None and its
+# weight is redistributed over the rest -- unknown is never a guessed
+# 0 or 100, the same rule as every report above.
+HEALTH_WEIGHTS = {"completeness": 35, "freshness": 20,
+                  "links": 25, "integrity": 20}
+_HEALTH_FRESHNESS_SCORE = {"very-active": 100, "active": 85,
+                           "quiet": 60, "dormant": 30, "stale": 0}
+_HEALTH_DOWNLOAD_BAD = {"apk-size-zero", "apk-size-huge",
+                        "missing-download-url"}
+_HEALTH_EXTERNAL_BAD = {"external-stale",
+                        "external-missing-source-url",
+                        "external-missing-version",
+                        "external-missing-published-at",
+                        "external-missing-history"}
+
+
+def _health_grade(score):
+    """(grade, plain label) for a health total; None is unknown."""
+    if score is None:
+        return ("unknown", "未知")
+    if score >= 90:
+        return ("excellent", "优秀")
+    if score >= 75:
+        return ("good", "良好")
+    if score >= 60:
+        return ("fair", "一般")
+    if score >= 40:
+        return ("poor", "较差")
+    return ("critical", "很差")
+
+
+def catalog_health_report(entries, link_health=None,
+                          duplicate_pending=None,
+                          screenshot_quality=None, now=None):
+    """Top-level `catalogHealth` total score (0-100) over the final
+    entries. Components: completeness (mean per-entry record score,
+    see _health_completeness), freshness (activity levels, dateless
+    entries excluded, never guessed), links (ok share of provable
+    link outcomes plus missing links, from link_health; unknown
+    answers excluded), integrity (share of apps untouched by
+    duplicate-confirmation backlog, provably bad screenshots,
+    provably bad download flags and external problem flags;
+    apk-size-unknown and license-now-allowed are not faults and
+    never counted). Report only: the score gates nothing."""
+    rows = [e if isinstance(e, dict) else {} for e in entries or []]
+    total_apps = len(rows)
+    scores = [max(0.0, min(100.0, _health_completeness(e)))
+              for e in rows]
+    buckets = {"0-39": 0, "40-59": 0, "60-79": 0, "80-100": 0}
+    for score in scores:
+        buckets["0-39" if score < 40 else "40-59" if score < 60
+                else "60-79" if score < 80 else "80-100"] += 1
+    completeness = {
+        "score": round(float(statistics.mean(scores)), 1)
+        if scores else None,
+        "weight": HEALTH_WEIGHTS["completeness"],
+        "averageQuality": round(statistics.mean(scores), 1)
+        if scores else None,
+        "minQuality": round(min(scores), 1) if scores else None,
+        "qualityBuckets": buckets,
+    }
+    level_counts = {level: 0 for level in ACTIVITY_LEVELS}
+    fresh_points = []
+    for entry in rows:
+        activity = entry.get("activity")
+        level = activity.get("level") \
+            if isinstance(activity, dict) else None
+        if level not in level_counts:
+            level = activity_signal(entry, now)["level"]
+        level_counts[level] += 1
+        if level in _HEALTH_FRESHNESS_SCORE:
+            fresh_points.append(_HEALTH_FRESHNESS_SCORE[level])
+    freshness = {
+        "score": round(float(statistics.mean(fresh_points)), 1)
+        if fresh_points else None,
+        "weight": HEALTH_WEIGHTS["freshness"],
+        "levelCounts": level_counts,
+        "knownCount": len(fresh_points),
+        "unknownCount": level_counts["unknown"],
+        "staleCount": level_counts["stale"],
+    }
+    link_health = link_health if isinstance(link_health, dict) else {}
+    link_counts = link_health.get("statusCounts") or {}
+    ok = link_counts.get("ok") or 0
+    dead = link_counts.get("dead") or 0
+    missing = link_health.get("missingCount") or 0
+    link_denom = ok + dead + missing
+    links = {
+        "score": round(100.0 * ok / link_denom, 1)
+        if link_denom else None,
+        "weight": HEALTH_WEIGHTS["links"],
+        "okCount": ok, "deadCount": dead, "missingCount": missing,
+        "unknownCount": link_counts.get("unknown") or 0,
+    }
+    download_flagged = sum(
+        1 for e in rows if _HEALTH_DOWNLOAD_BAD
+        & set(e.get("downloadFlags") or []))
+    external_flagged = sum(
+        1 for e in rows if _HEALTH_EXTERNAL_BAD
+        & set(e.get("externalFlags") or []))
+    screenshot_bad_apps = len(
+        (screenshot_quality or {}).get("appsNeedingReview") or [])
+    pending = duplicate_pending if isinstance(
+        duplicate_pending, int) and duplicate_pending > 0 else 0
+    affected = (pending + screenshot_bad_apps + download_flagged
+                + external_flagged)
+    integrity = {
+        "score": round(float(
+            100.0 * (1 - min(1.0, affected / total_apps))), 1)
+        if total_apps else None,
+        "weight": HEALTH_WEIGHTS["integrity"],
+        "duplicatePendingCount": pending,
+        "screenshotBadAppCount": screenshot_bad_apps,
+        "downloadFlaggedCount": download_flagged,
+        "externalFlaggedCount": external_flagged,
+        "affectedCount": affected,
+    }
+    components = {"completeness": completeness,
+                  "freshness": freshness, "links": links,
+                  "integrity": integrity}
+    scored = {name: c for name, c in components.items()
+              if c["score"] is not None}
+    weight_sum = sum(c["weight"] for c in scored.values())
+    total = round(float(
+        sum(c["score"] * c["weight"] for c in scored.values())
+        / weight_sum), 1) if weight_sum else None
+    grade, label = _health_grade(total)
+    weakest = min(scored, key=lambda n: scored[n]["score"]) \
+        if scored else None
+    return {
+        "score": total,
+        "grade": grade,
+        "gradeLabel": label,
+        "totalApps": total_apps,
+        "components": components,
+        "weakestComponent": weakest,
+        "text": (f"目录健康总分 {total}（{label}）"
+                 if total is not None else "目录健康总分未知"),
     }
 
 
@@ -2529,6 +2879,17 @@ def main():
     screenshot_quality = screenshot_quality_report(discovered)
     duplicate_checklist = duplicate_confirmation_checklist(
         candidates, same_name)
+    # Dead-link patrol + health total over the discovered list as it
+    # ships to discovered.json. Report only, into candidates.json:
+    # gates, caps and the deadline above are untouched.
+    link_health = link_health_report(discovered)
+    catalog_health = catalog_health_report(
+        discovered, link_health,
+        duplicate_pending=len(duplicate_checklist),
+        screenshot_quality=screenshot_quality, now=now)
+    for row in link_health["deadLinks"]:
+        print(f"WARN dead link {row['id']}: {row['kind']} "
+              f"{row['url']} ({row['reason']})", file=sys.stderr)
     DISCOVERED_FILE.write_text(json.dumps(
         {"apps": discovered}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8")
@@ -2546,6 +2907,8 @@ def main():
         "activitySort": {"bonusByLevel": dict(ACTIVITY_BONUS),
                          "maxBonus": ACTIVITY_BONUS_MAX},
         "screenshotQuality": screenshot_quality,
+        "linkHealth": link_health,
+        "catalogHealth": catalog_health,
         "duplicateReport": {
             "samePackageDroppedCount": sum(
                 1 for c in candidates
@@ -2569,6 +2932,12 @@ def main():
           f"{sq['statusCounts']['unknown']}, dimension coverage "
           f"{sq['dimensionCoveragePercent']}%; duplicate confirmation "
           f"pending {len(duplicate_checklist)}")
+    print(f"link health: {link_health['totalLinks']} links, ok "
+          f"{link_health['statusCounts']['ok']}, dead "
+          f"{link_health['deadCount']}, unknown "
+          f"{link_health['unknownCount']}, missing "
+          f"{link_health['missingCount']}; {catalog_health['text']}, "
+          f"weakest {catalog_health['weakestComponent']}")
     for a in added:
         print(f"ADDED {a['source']['repo']} ({a['license']}, {a['packageName']})")
     return 0

@@ -78,6 +78,10 @@ import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.DataUsage
+import androidx.compose.material.icons.filled.HealthAndSafety
+import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -132,6 +136,7 @@ enum class MyPage {
     ROOT, QUEUE, RECORDS, INSTALLED, FAVORITES, OFFLINE, NEWLY,
     STATS, HEALTH, LICENSES, SETTINGS, ABOUT, STORAGE, CHANGELOG,
     RATINGS, CHANGES, HOME_LAYOUT, BATCH, INBOX,
+    APP_HEALTH, TRAFFIC, RECOMMEND,
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -142,9 +147,10 @@ fun MyScreen(
     onPage: (MyPage) -> Unit,
     onApp: (CatalogApp) -> Unit,
     onCompare: () -> Unit = {},
+    onCategoryDepth: () -> Unit = {},
 ) {
     when (page) {
-        MyPage.ROOT -> MyRoot(state, onPage, onCompare)
+        MyPage.ROOT -> MyRoot(state, onPage, onCompare, onCategoryDepth)
         MyPage.QUEUE -> DownloadQueueScreen(state, onApp) { onPage(MyPage.ROOT) }
         MyPage.RECORDS -> RecordsScreen(state, onApp, onBack = { onPage(MyPage.ROOT) })
         MyPage.INSTALLED -> InstalledScreen(state, onApp) { onPage(MyPage.ROOT) }
@@ -182,6 +188,15 @@ fun MyScreen(
         MyPage.HOME_LAYOUT -> HomeLayoutScreen(state) {
             onPage(MyPage.ROOT)
         }
+        MyPage.APP_HEALTH -> AppHealthScreen(state, onApp) {
+            onPage(MyPage.ROOT)
+        }
+        MyPage.TRAFFIC -> TrafficStatsScreen(state, onApp) {
+            onPage(MyPage.ROOT)
+        }
+        MyPage.RECOMMEND -> SmartRecommendScreen(state, onApp) {
+            onPage(MyPage.ROOT)
+        }
     }
 }
 
@@ -191,6 +206,7 @@ private fun MyRoot(
     state: StoreState,
     onPage: (MyPage) -> Unit,
     onCompare: () -> Unit = {},
+    onCategoryDepth: () -> Unit = {},
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         LargeTopAppBar(title = { Text("我的", fontWeight = FontWeight.Bold) })
@@ -414,6 +430,34 @@ private fun MyRoot(
                     "图标、截图、权限齐不齐，缺口在哪",
                 ) {
                     onPage(MyPage.HEALTH)
+                }
+                MenuRow(
+                    Icons.Filled.HealthAndSafety,
+                    "应用健康体检",
+                    "已装 App 过期、停更、权限、体积一页查清",
+                ) {
+                    onPage(MyPage.APP_HEALTH)
+                }
+                MenuRow(
+                    Icons.Filled.AutoAwesome,
+                    "为你推荐",
+                    "按收藏、评分、已装在本机算，不联网",
+                ) {
+                    onPage(MyPage.RECOMMEND)
+                }
+                MenuRow(
+                    Icons.Filled.DataUsage,
+                    "流量统计",
+                    "下载用了多少流量，历史可导出",
+                ) {
+                    onPage(MyPage.TRAFFIC)
+                }
+                MenuRow(
+                    Icons.Filled.Insights,
+                    "分类深度",
+                    "每个分类的趋势、活跃榜、质量榜",
+                ) {
+                    onCategoryDepth()
                 }
                 MenuRow(Icons.Filled.Settings, "设置", "刷新、下载、提醒") {
                     onPage(MyPage.SETTINGS)

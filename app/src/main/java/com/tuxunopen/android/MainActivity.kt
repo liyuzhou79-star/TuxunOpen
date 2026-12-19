@@ -45,6 +45,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.hasUpdate
+import com.tuxunopen.android.ui.CategoryDepthScreen
 import com.tuxunopen.android.ui.CategoryScreen
 import com.tuxunopen.android.ui.CompareScreen
 import com.tuxunopen.android.ui.CompareTray
@@ -57,6 +58,7 @@ import com.tuxunopen.android.ui.MyScreen
 import com.tuxunopen.android.ui.OnboardingScreen
 import com.tuxunopen.android.ui.QuickEntry
 import com.tuxunopen.android.ui.SearchScreen
+import com.tuxunopen.android.ui.SmartRecommendScreen
 import com.tuxunopen.android.ui.StoreState
 import com.tuxunopen.android.ui.TuxunOpenTheme
 import com.tuxunopen.android.ui.UpdatesScreen
@@ -98,6 +100,10 @@ private fun StoreRoot() {
     var myPage by remember { mutableStateOf(MyPage.ROOT) }
     var comparing by remember { mutableStateOf(false) }
     var categoryJump by remember { mutableStateOf<String?>(null) }
+    // v1.6.0 overlays: category depth + smart recommendations.
+    var depthOpen by remember { mutableStateOf(false) }
+    var depthInitial by remember { mutableStateOf<String?>(null) }
+    var recommendOpen by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         Haptics.enabled = state.settings.haptics
@@ -118,9 +124,11 @@ private fun StoreRoot() {
 
     BackHandler(
         enabled = comparing || detailApp != null || searching ||
-            myPage != MyPage.ROOT,
+            depthOpen || recommendOpen || myPage != MyPage.ROOT,
     ) {
         when {
+            depthOpen -> depthOpen = false
+            recommendOpen -> recommendOpen = false
             comparing -> comparing = false
             detailApp != null -> detailApp = null
             searching -> searching = false
@@ -154,7 +162,9 @@ private fun StoreRoot() {
         } else {
         Scaffold(
             bottomBar = {
-                if (detailApp == null && !searching && !comparing) {
+                if (detailApp == null && !searching && !comparing &&
+                    !depthOpen && !recommendOpen
+                ) {
                     NavigationBar {
                         NavigationBarItem(
                             selected = tab == Tab.HOME,
@@ -235,13 +245,33 @@ private fun StoreRoot() {
                 AnimatedContent(
                     targetState = Triple(
                         tab,
-                        if (comparing) "compare" else detailApp?.id,
+                        when {
+                            depthOpen -> "category-depth"
+                            recommendOpen -> "smart-recommend"
+                            comparing -> "compare"
+                            else -> detailApp?.id
+                        },
                         searching,
                     ),
                     label = "store-nav",
                 ) { (currentTab, _, isSearching) ->
                     val app = detailApp
                     when {
+                        depthOpen -> CategoryDepthScreen(
+                            state,
+                            initialCategory = depthInitial,
+                            onApp = {
+                                detailApp = it
+                                depthOpen = false
+                            },
+                        ) { depthOpen = false }
+                        recommendOpen -> SmartRecommendScreen(
+                            state,
+                            onApp = {
+                                detailApp = it
+                                recommendOpen = false
+                            },
+                        ) { recommendOpen = false }
                         comparing -> CompareScreen(
                             state,
                             onApp = {
@@ -298,11 +328,18 @@ private fun StoreRoot() {
                                 myPage = MyPage.HOME_LAYOUT
                                 tab = Tab.MY
                             },
+                            onOpenRecommend = {
+                                recommendOpen = true
+                            },
                             onSearch = { searching = true },
                         )
                         currentTab == Tab.CATEGORY -> CategoryScreen(
                             state,
                             initialCategory = categoryJump,
+                            onOpenDepth = { category ->
+                                depthInitial = category
+                                depthOpen = true
+                            },
                         ) {
                             detailApp = it
                         }
@@ -320,10 +357,14 @@ private fun StoreRoot() {
                             onPage = { myPage = it },
                             onApp = { detailApp = it },
                             onCompare = { comparing = true },
+                            onCategoryDepth = {
+                                depthInitial = null
+                                depthOpen = true
+                            },
                         )
                     }
                 }
-                if (!comparing) {
+                if (!comparing && !depthOpen && !recommendOpen) {
                     Column(
                         modifier = Modifier.fillMaxWidth()
                             .align(Alignment.BottomCenter),
