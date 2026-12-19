@@ -96,6 +96,14 @@ fun catalogMonthKey(raw: String?): String? {
     return formatCatalogMonth(millis)
 }
 
+// Perf (v6.82.0): Calendar.getInstance() per label also
+// re-reads the default time zone and allocates a full
+// GregorianCalendar; stats loops build day/month labels
+// per entry. One calendar per thread, re-stamped per call
+// (same precedent as the ThreadLocal date formats).
+private val LABEL_CALENDAR =
+    ThreadLocal.withInitial { Calendar.getInstance() }
+
 // Perf (v6.37.0): String.format re-parses its pattern on
 // every call and these labels are built per entry/bar in
 // stats loops. Manual zero-padding produces the identical
@@ -107,7 +115,7 @@ private fun pad2(value: Int): String =
 
 /** Local `yyyy-MM-dd` label for [millis] (a day-bucket key). */
 fun formatCatalogDay(millis: Long): String {
-    val cal = Calendar.getInstance()
+    val cal = LABEL_CALENDAR.get()
     cal.timeInMillis = millis
     val year = cal.get(Calendar.YEAR)
     val month = cal.get(Calendar.MONTH) + 1
@@ -123,7 +131,7 @@ fun formatCatalogDay(millis: Long): String {
 
 /** Local `yyyy-MM` label for [millis] (a month-bucket key). */
 fun formatCatalogMonth(millis: Long): String {
-    val cal = Calendar.getInstance()
+    val cal = LABEL_CALENDAR.get()
     cal.timeInMillis = millis
     val year = cal.get(Calendar.YEAR)
     val month = cal.get(Calendar.MONTH) + 1

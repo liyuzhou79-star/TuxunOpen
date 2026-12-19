@@ -1,6 +1,7 @@
 package com.tuxunopen.android.data
 
 import android.content.Context
+import com.tuxunopen.android.BuildConfig
 import android.content.SharedPreferences
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -35,6 +36,15 @@ internal fun Context.cachedPrefs(name: String): SharedPreferences {
         .getSharedPreferences(name, Context.MODE_PRIVATE)
     return prefsCache.putIfAbsent(name, prefs) ?: prefs
 }
+
+/**
+ * Network User-Agent (v6.82.0): one definition carrying the
+ * real version, replacing stale hard-coded 0.5.0/0.1.9
+ * literals at every request site. Servers see the same
+ * shape, just the true version.
+ */
+internal val USER_AGENT: String =
+    "TuxunOpen/" + BuildConfig.VERSION_NAME + " (Android)"
 
 private const val HEX_LOWER = "0123456789abcdef"
 private const val HEX_UPPER = "0123456789ABCDEF"
@@ -2342,7 +2352,7 @@ object CatalogRepository {
             as HttpURLConnection).applyDirect {
             connectTimeout = 15_000
             readTimeout = 30_000
-            setRequestProperty("User-Agent", "TuxunOpen/0.5.0 (Android)")
+            setRequestProperty("User-Agent", USER_AGENT)
             setRequestProperty("Accept", "application/json")
             if (!etag.isNullOrBlankDirect() && cacheIsFromSource &&
                 hasCatalogCache(context)
@@ -5375,9 +5385,11 @@ object CatalogChangelogParser {
         }
         if (!found) {
             // Top-level id arrays, with or without the changelog prefix.
-            fun top(keys: List<String>): List<String> {
-                // Perf (v6.65.0): concat + map built two
-                // lists; build the key list once. Same keys.
+            // Perf (v6.82.0): the capitalized "changelogXxx"
+            // forms were rebuilt in top() and again in the
+            // anyKey scan below; build each list once and
+            // share it. Same keys, same order.
+            fun changelogKeys(keys: List<String>): List<String> {
                 val all = ArrayList<String>(keys.size * 2)
                 all.addAll(keys)
                 for (key in keys) {
@@ -5387,25 +5399,25 @@ object CatalogChangelogParser {
                         },
                     )
                 }
-                return idsOf(root, all)
+                return all
             }
-            val a = top(ADDED_KEYS)
-            val r = top(REMOVED_KEYS)
-            val u = top(UPDATED_KEYS)
+            val addedKeys = changelogKeys(ADDED_KEYS)
+            val removedKeys = changelogKeys(REMOVED_KEYS)
+            val updatedKeys = changelogKeys(UPDATED_KEYS)
+            fun top(keys: List<String>): List<String> =
+                idsOf(root, keys)
+            val a = top(addedKeys)
+            val r = top(removedKeys)
+            val u = top(updatedKeys)
             // Perf (v6.65.0): concat + any{} built a list
             // to scan it; scan the three key lists and
             // stop at the first hit. Same answer.
             var anyKey = false
             for (keys in arrayOfDirect(
-                ADDED_KEYS, REMOVED_KEYS, UPDATED_KEYS,
+                addedKeys, removedKeys, updatedKeys,
             )) {
                 for (key in keys) {
-                    if (root.has(key) || root.has(
-                            "changelog" + key.replaceFirstChar {
-                                it.uppercase()
-                            },
-                        )
-                    ) {
+                    if (root.has(key)) {
                         anyKey = true
                         break
                     }

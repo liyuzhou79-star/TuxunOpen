@@ -1316,7 +1316,7 @@ object Downloader {
                 connectTimeout = 20_000
                 readTimeout = 60_000
                 instanceFollowRedirects = false
-                setRequestProperty("User-Agent", "TuxunOpen/0.5.0 (Android)")
+                setRequestProperty("User-Agent", USER_AGENT)
                 if (existing > 0) {
                     setRequestProperty("Range", "bytes=$existing-")
                 }
@@ -1854,7 +1854,7 @@ object IconPreloader {
             conn = (URL(url).openConnection() as HttpURLConnection).applyDirect {
                 connectTimeout = 10_000
                 readTimeout = 20_000
-                setRequestProperty("User-Agent", "TuxunOpen/0.5.0 (Android)")
+                setRequestProperty("User-Agent", USER_AGENT)
             }
             if (conn.responseCode !in 200..299) return false
             val bytes = conn.inputStream.use { input ->

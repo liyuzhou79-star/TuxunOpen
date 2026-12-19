@@ -134,6 +134,7 @@ import org.json.JSONObject
 import com.tuxunopen.android.BuildConfig
 import com.tuxunopen.android.R
 import com.tuxunopen.android.data.AppLog
+import com.tuxunopen.android.data.USER_AGENT
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.joinDirect
@@ -3225,12 +3226,41 @@ private fun AboutScreen(
                                 connectTimeout = 10_000
                                 readTimeout = 15_000
                                 setRequestProperty(
-                                    "User-Agent", "TuxunOpen/0.1.9 (Android)",
+                                    "User-Agent", USER_AGENT,
                                 )
                             }
-                            val body = conn.inputStream.bufferedReader()
-                                .readText()
-                            conn.disconnect()
+                            // Hardening (v6.82.0): bounded read
+                            // (a hostile/huge response must not
+                            // OOM the about page) and disconnect
+                            // even when the read throws. The
+                            // release JSON is a few KB; 512KB
+                            // is generous headroom.
+                            val body = try {
+                                conn.inputStream.use { input ->
+                                    val out =
+                                        java.io.ByteArrayOutputStream(
+                                            32 * 1024,
+                                        )
+                                    val buf = ByteArray(16 * 1024)
+                                    while (true) {
+                                        val n = input.read(buf)
+                                        if (n < 0) break
+                                        out.write(buf, 0, n)
+                                        if (out.size() >
+                                            512 * 1024
+                                        ) {
+                                            throw java.io.IOException(
+                                                "response too large",
+                                            )
+                                        }
+                                    }
+                                    out.toString(
+                                        Charsets.UTF_8.name(),
+                                    )
+                                }
+                            } finally {
+                                conn.disconnect()
+                            }
                             val tag = org.json.JSONObject(body)
                                 .optString("tag_name").removePrefixDirect("v")
                             if (tag.isNotBlankDirect() &&
@@ -3262,6 +3292,9 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v6.82.0" to "目录：" +
+                            "离线 1360，" +
+                            "更新加固。",
                         "v6.81.0" to "目录：" +
                             "离线 1360，" +
                             "索引直查。",

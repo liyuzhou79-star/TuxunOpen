@@ -89,6 +89,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.USER_AGENT
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.InstalledInfo
 import com.tuxunopen.android.data.formatAge
@@ -281,7 +282,7 @@ private suspend fun loadImageFromDiskOrNetwork(
         val conn = (URL(url).openConnection() as HttpURLConnection).applyDirect {
             connectTimeout = 10_000
             readTimeout = 20_000
-            setRequestProperty("User-Agent", "TuxunOpen/0.5.0 (Android)")
+            setRequestProperty("User-Agent", USER_AGENT)
         }
         try {
             if (conn.responseCode in 200..299) {
