@@ -1347,18 +1347,24 @@ private fun licenseFamilyKey(app: CatalogApp): String {
     } else {
         raw
     }
-    val upper = key.uppercase()
+    // Perf (v6.40.0): case-insensitive checks on the raw
+    // license instead of an uppercase copy per app.
     return when {
         key == "unknown" -> "unknown"
-        upper.startsWith("AGPL") -> "agpl"
-        upper.startsWith("LGPL") -> "lgpl"
-        upper.startsWith("GPL") -> "gpl"
-        upper.startsWith("APACHE") -> "apache"
-        upper.startsWith("MPL") || upper.startsWith("EPL") ||
-            upper.startsWith("EUPL") -> "weak-copyleft"
-        upper == "MIT" || upper.startsWith("BSD") ||
-            upper == "ISC" || upper == "ZLIB" ||
-            upper == "UNLICENSE" || upper.startsWith("CC0") ->
+        key.startsWith("AGPL", ignoreCase = true) -> "agpl"
+        key.startsWith("LGPL", ignoreCase = true) -> "lgpl"
+        key.startsWith("GPL", ignoreCase = true) -> "gpl"
+        key.startsWith("APACHE", ignoreCase = true) -> "apache"
+        key.startsWith("MPL", ignoreCase = true) ||
+            key.startsWith("EPL", ignoreCase = true) ||
+            key.startsWith("EUPL", ignoreCase = true) ->
+            "weak-copyleft"
+        key.equals("MIT", ignoreCase = true) ||
+            key.startsWith("BSD", ignoreCase = true) ||
+            key.equals("ISC", ignoreCase = true) ||
+            key.equals("ZLIB", ignoreCase = true) ||
+            key.equals("UNLICENSE", ignoreCase = true) ||
+            key.startsWith("CC0", ignoreCase = true) ->
             "permissive"
         else -> "other"
     }

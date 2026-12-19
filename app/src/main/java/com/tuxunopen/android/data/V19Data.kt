@@ -67,8 +67,15 @@ data class CatalogSubscription(
     val notifyUpdates: Boolean = false,
     val lastAlertAtMillis: Long = 0L,
 ) {
+    // Perf (v6.40.0): the normalized value used to be
+    // rebuilt on every key read and every matches() call
+    // (one per app scanned). Fields are vals; cache it.
+    private val normalizedValue: String by lazy {
+        normalizeSubscriptionValue(value)
+    }
+
     /** Stable identity, e.g. "category:工具系统". */
-    val key: String get() = "${kind.id}:${normalizeSubscriptionValue(value)}"
+    val key: String get() = "${kind.id}:$normalizedValue"
 
     /** "分类「工具系统」" / "作者「someone」", for rows and alerts. */
     val displayLabel: String get() = "${kind.label}「$value」"
@@ -86,7 +93,7 @@ data class CatalogSubscription(
             CatalogSubscriptionKind.AUTHOR -> app.author
         }
         return normalizeSubscriptionValue(target) ==
-            normalizeSubscriptionValue(value)
+            normalizedValue
     }
 }
 

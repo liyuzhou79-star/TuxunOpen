@@ -3448,34 +3448,49 @@ data class CatalogSearchFilter(
             licenses.any { it.isNotBlank() } ||
             minSizeBytes != null || maxSizeBytes != null
 
+    // Perf (v6.40.0): the wanted sets and size bounds used
+    // to be rebuilt for every app checked (a saved search
+    // scanning the catalog rebuilt them 342 times). The
+    // filter fields are all vals and treated as immutable,
+    // so cache them on the instance; copy() makes a fresh
+    // instance and recomputes. Match results are unchanged.
+    private val wantedSources: Set<String> by lazy {
+        sources.mapNotNull { normalizeSource(it) }.toSet()
+    }
+    private val wantedLicenses: List<String> by lazy {
+        licenses.map { it.trim() }.filter { it.isNotEmpty() }
+    }
+    // A lone bound keeps its side (min-only: no ceiling,
+    // max-only: no floor); both bounds swap if given inverted.
+    private val sizeLo: Long? by lazy {
+        when {
+            minSizeBytes != null && maxSizeBytes != null ->
+                minOf(minSizeBytes, maxSizeBytes)
+            else -> minSizeBytes
+        }?.coerceAtLeast(0L)
+    }
+    private val sizeHi: Long? by lazy {
+        when {
+            minSizeBytes != null && maxSizeBytes != null ->
+                maxOf(minSizeBytes, maxSizeBytes)
+            else -> maxSizeBytes
+        }?.coerceAtLeast(0L)
+    }
+
     fun matches(app: CatalogApp): Boolean {
-        val wantedSources = sources.mapNotNull { normalizeSource(it) }
-            .toSet()
         if (wantedSources.isNotEmpty() &&
             normalizeSource(app.sourceType) !in wantedSources &&
             normalizeSource(app.sourceLabel) !in wantedSources
         ) {
             return false
         }
-        val wantedLicenses = licenses.map { it.trim() }
-            .filter { it.isNotEmpty() }
         if (wantedLicenses.isNotEmpty() &&
             wantedLicenses.none { licenseMatches(it, app) }
         ) {
             return false
         }
-        // A lone bound keeps its side (min-only: no ceiling,
-        // max-only: no floor); both bounds swap if given inverted.
-        val lo = when {
-            minSizeBytes != null && maxSizeBytes != null ->
-                minOf(minSizeBytes, maxSizeBytes)
-            else -> minSizeBytes
-        }?.coerceAtLeast(0L)
-        val hi = when {
-            minSizeBytes != null && maxSizeBytes != null ->
-                maxOf(minSizeBytes, maxSizeBytes)
-            else -> maxSizeBytes
-        }?.coerceAtLeast(0L)
+        val lo = sizeLo
+        val hi = sizeHi
         if (lo != null || hi != null) {
             if (app.apkSize <= 0) return false
             if (lo != null && app.apkSize < lo) return false
@@ -3486,14 +3501,18 @@ data class CatalogSearchFilter(
 
     companion object {
         /** "GitHub"/"F-Droid"/"Tor 官方" and machine types, one form. */
-        fun normalizeSource(raw: String): String? =
-            when (raw.trim().lowercase()) {
+        fun normalizeSource(raw: String): String? {
+            // Perf (v6.40.0): the else branch used to trim +
+            // lowercase the same string a second time.
+            val key = raw.trim().lowercase()
+            return when (key) {
                 "" -> null
                 "github" -> "github"
                 "fdroid", "f-droid" -> "fdroid"
                 "tor", "tor 官方", "tor官方" -> "tor"
-                else -> raw.trim().lowercase()
+                else -> key
             }
+        }
 
         private fun licenseMatches(wanted: String, app: CatalogApp): Boolean {
             val license = app.license.trim()

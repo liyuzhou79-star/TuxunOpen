@@ -571,12 +571,21 @@ data class SavedSearch(
      * the UI search (pinyin etc.); [matchesQuery] is only the
      * plain name/author/package fallback.
      */
+    // Perf (v6.40.0): the trimmed category and the trimmed,
+    // lowercased keyword used to be rebuilt for every app
+    // checked. Fields are vals; cache on the instance.
+    private val wantedCategory: String by lazy {
+        category?.trim().orEmpty()
+    }
+    private val queryKey: String by lazy {
+        query.trim().lowercase()
+    }
+
     fun matches(
         app: CatalogApp,
         favoriteIds: Set<String> = emptySet(),
     ): Boolean {
         if (favoritesOnly && app.id !in favoriteIds) return false
-        val wantedCategory = category?.trim().orEmpty()
         if (wantedCategory.isNotEmpty() &&
             !app.category.equals(wantedCategory, ignoreCase = true)
         ) {
@@ -587,7 +596,7 @@ data class SavedSearch(
 
     /** Plain substring keyword match on name/author/package/id. */
     fun matchesQuery(app: CatalogApp): Boolean {
-        val q = query.trim().lowercase()
+        val q = queryKey
         if (q.isEmpty()) return true
         // Perf (v6.38.0): case-insensitive contains on
         // the raw fields; lowercase() copied all four

@@ -1351,19 +1351,28 @@ private fun licenseKey(app: CatalogApp): String {
 /** License family key+label for the grouped chart. */
 private fun licenseFamily(app: CatalogApp): Pair<String, String> {
     val key = licenseKey(app)
-    val upper = key.uppercase()
+    // Perf (v6.40.0): case-insensitive checks on the raw
+    // license instead of an uppercase copy per app.
     return when {
         key == "unknown" -> "unknown" to "未标注许可证"
-        upper.startsWith("AGPL") -> "agpl" to "AGPL（网络也须开源）"
-        upper.startsWith("LGPL") -> "lgpl" to "LGPL（弱传染）"
-        upper.startsWith("GPL") -> "gpl" to "GPL（强传染）"
-        upper.startsWith("APACHE") -> "apache" to "Apache"
-        upper.startsWith("MPL") || upper.startsWith("EPL") ||
-            upper.startsWith("EUPL") ->
+        key.startsWith("AGPL", ignoreCase = true) ->
+            "agpl" to "AGPL（网络也须开源）"
+        key.startsWith("LGPL", ignoreCase = true) ->
+            "lgpl" to "LGPL（弱传染）"
+        key.startsWith("GPL", ignoreCase = true) ->
+            "gpl" to "GPL（强传染）"
+        key.startsWith("APACHE", ignoreCase = true) ->
+            "apache" to "Apache"
+        key.startsWith("MPL", ignoreCase = true) ||
+            key.startsWith("EPL", ignoreCase = true) ||
+            key.startsWith("EUPL", ignoreCase = true) ->
             "weak-copyleft" to "MPL/EPL 等（弱传染）"
-        upper == "MIT" || upper.startsWith("BSD") ||
-            upper == "ISC" || upper == "ZLIB" ||
-            upper == "UNLICENSE" || upper.startsWith("CC0") ->
+        key.equals("MIT", ignoreCase = true) ||
+            key.startsWith("BSD", ignoreCase = true) ||
+            key.equals("ISC", ignoreCase = true) ||
+            key.equals("ZLIB", ignoreCase = true) ||
+            key.equals("UNLICENSE", ignoreCase = true) ||
+            key.startsWith("CC0", ignoreCase = true) ->
             "permissive" to "MIT/BSD 等（宽松）"
         else -> "other" to "其他许可证"
     }
