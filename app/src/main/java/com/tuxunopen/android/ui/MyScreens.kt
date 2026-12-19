@@ -426,7 +426,21 @@ private fun MyRoot(
                 ) {
                     onPage(MyPage.QUEUE)
                 }
-                MenuRow(Icons.Filled.History, "下载记录", "下过哪些 App、成没成") {
+                // History count (v7.2.0): real record
+                // count on the row, cheap count() scan.
+                val recordsContext = LocalContext.current
+                val recordsCount = remember {
+                    DownloadRecords.count(recordsContext)
+                }
+                MenuRow(
+                    Icons.Filled.History,
+                    "下载记录",
+                    if (recordsCount == 0) {
+                        "还没下载过，下过的 App 记在这里"
+                    } else {
+                        "一共下载过 $recordsCount 次，点开看成没成"
+                    },
+                ) {
                     onPage(MyPage.RECORDS)
                 }
                 MenuRow(Icons.Filled.Apps, "已装清单", "目录里你装了哪些") {
@@ -3443,6 +3457,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v7.2.0 · 2690" to "滚动全保留+记录计数。",
                         "v7.1.0 · 2690" to "更新/" +
                             "队列大换新，状态恢复。",
                         "v7.0.0 · 2690" to "爬虫" +

@@ -40,7 +40,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
@@ -70,6 +69,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -644,7 +644,13 @@ fun Modifier.verticalScrollWithScrollbar(
     reverseScrolling: Boolean = false,
     flingBehavior: FlingBehavior? = null,
 ): Modifier {
-    val state = rememberScrollState()
+    // Scroll restore (v7.2.0): saveable, so My root /
+    // settings / about / detail columns keep their
+    // place on back, tab switch and process restore
+    // (lazy lists already did since v6.94.0).
+    val state = rememberSaveable(
+        saver = ScrollState.Saver,
+    ) { ScrollState(0) }
     return this
         .verticalScrollbar(state, reverseScrolling)
         .verticalScroll(
@@ -662,7 +668,11 @@ fun Modifier.horizontalScrollWithScrollbar(
     reverseScrolling: Boolean = false,
     flingBehavior: FlingBehavior? = null,
 ): Modifier {
-    val state = rememberScrollState()
+    // Scroll restore (v7.2.0): same saveable state
+    // as the vertical variant.
+    val state = rememberSaveable(
+        saver = ScrollState.Saver,
+    ) { ScrollState(0) }
     return this
         .horizontalScrollbar(state, reverseScrolling)
         .horizontalScroll(
