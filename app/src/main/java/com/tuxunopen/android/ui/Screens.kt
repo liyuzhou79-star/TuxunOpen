@@ -130,8 +130,23 @@ import kotlinx.coroutines.launch
 
 /** Curated （精选） apps pinned first; input order kept inside each
  *  group, so the chosen sort mode still applies within both groups. */
-fun pinCuratedFirst(apps: List<CatalogApp>): List<CatalogApp> =
-    apps.sortedBy { if (it.origin == "curated") 0 else 1 }
+fun pinCuratedFirst(apps: List<CatalogApp>): List<CatalogApp> {
+    // Perf (v6.32.0): one partition pass instead of a
+    // stable sort of the whole category just to move
+    // curated apps first. Same order inside each group
+    // as the stable sort gave.
+    val curated = ArrayList<CatalogApp>()
+    val rest = ArrayList<CatalogApp>(apps.size)
+    for (app in apps) {
+        if (app.origin == "curated") {
+            curated.add(app)
+        } else {
+            rest.add(app)
+        }
+    }
+    curated.addAll(rest)
+    return curated
+}
 
 /** Home section lists (v6.5.0): every apps-only section in one
  *  holder, filled by a single bucketing pass over the catalog
@@ -2065,13 +2080,33 @@ fun CategoryScreen(
 }
 
 /** Featured picks for one category: curated first, then stars. */
-fun categoryFeatured(apps: List<CatalogApp>): List<CatalogApp> =
-    apps.sortedWith(
-        compareByDescending<CatalogApp> { it.featured }
-            .thenByDescending { it.origin == "curated" }
-            .thenByDescending { it.stars ?: -1L }
-            .thenByDescending { it.publishedAt ?: "" },
-    ).take(8)
+fun categoryFeatured(apps: List<CatalogApp>): List<CatalogApp> {
+    // Perf (v6.32.0): bounded top-8 insertion instead of
+    // sorting the whole category then taking 8. Same
+    // comparator; strict-better insertion keeps ties in
+    // catalog order, exactly like the stable sort did.
+    val comparator = compareByDescending<CatalogApp> {
+        it.featured
+    }.thenByDescending { it.origin == "curated" }
+        .thenByDescending { it.stars ?: -1L }
+        .thenByDescending { it.publishedAt ?: "" }
+    val top = ArrayList<CatalogApp>(8)
+    for (app in apps) {
+        var pos = top.size
+        while (pos > 0 &&
+            comparator.compare(app, top[pos - 1]) < 0
+        ) {
+            pos--
+        }
+        if (pos < 8) {
+            top.add(pos, app)
+            if (top.size > 8) {
+                top.removeAt(top.lastIndex)
+            }
+        }
+    }
+    return top
+}
 
 /** Category header stats (v0.9.0): counts, installed/update state
  *  on this device, average size, freshest app — all real numbers. */
@@ -2814,10 +2849,28 @@ exit = androidx.compose.animation.fadeOut(),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
+                // Perf (v6.32.0): bounded top-5 in one pass
+                // instead of filter + full sort + take(5).
+                // No-star apps stay out; ties keep catalog
+                // order like the stable sort did.
                 val popular = remember(state.apps) {
-                    state.apps.filter { it.stars != null }
-                        .sortedByDescending { it.stars ?: 0L }
-                        .take(5)
+                    val top = ArrayList<CatalogApp>(5)
+                    for (app in state.apps) {
+                        val stars = app.stars ?: continue
+                        var pos = top.size
+                        while (pos > 0 &&
+                            (top[pos - 1].stars ?: 0L) < stars
+                        ) {
+                            pos--
+                        }
+                        if (pos < 5) {
+                            top.add(pos, app)
+                            if (top.size > 5) {
+                                top.removeAt(top.lastIndex)
+                            }
+                        }
+                    }
+                    top
                 }
                 for (app in popular) {
                     AppRow(

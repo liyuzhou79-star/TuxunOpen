@@ -3085,6 +3085,12 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.32.0" to "更顺：" +
+                            "分类榜单" +
+                            "只挑前几" +
+                            "名，详情" +
+                            "文本只算" +
+                            "一次。",
                         "v6.31.0" to "更顺：" +
                             "搜索去重复" +
                             "计算，打字" +

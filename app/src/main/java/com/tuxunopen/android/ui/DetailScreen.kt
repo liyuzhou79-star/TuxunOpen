@@ -414,6 +414,16 @@ fun DetailScreen(
                 }
             }
 
+            // Perf (v6.32.0): date chip text is a pure
+            // function of the catalog entry; remember it
+            // instead of re-formatting on every
+            // recomposition (download progress recomposes
+            // this page often). Text unchanged.
+            val dateChip = remember(app) {
+                formatDate(app.publishedAt) + " · " +
+                    com.tuxunopen.android.data
+                        .formatAge(app.publishedAt)
+            }
             // Plain facts as info chips: version / size / updated /
             // category. FlowRow wraps long version names instead of
             // squeezing them off-screen (v1.8.0 audit).
@@ -430,9 +440,7 @@ fun DetailScreen(
                     InfoChip(formatSize(app.apkSize), Icons.Filled.Scale)
                 }
                 InfoChip(
-                    formatDate(app.publishedAt) + " · " +
-                        com.tuxunopen.android.data
-                            .formatAge(app.publishedAt),
+                    dateChip,
                     Icons.Filled.CalendarMonth,
                 )
                 InfoChip(app.category, Icons.Filled.Folder)
@@ -441,9 +449,15 @@ fun DetailScreen(
             }
             // Intro already shown at the top; the 介绍 section
             // only carries what the intro does not repeat.
-            val restDescription = app.description.trim()
-                .removePrefix(app.intro.trim())
-                .trim()
+            // Perf (v6.32.0): long descriptions were
+            // re-trimmed and re-compared on every
+            // recomposition; pure function of the entry,
+            // compute once. Text unchanged.
+            val restDescription = remember(app) {
+                app.description.trim()
+                    .removePrefix(app.intro.trim())
+                    .trim()
+            }
             if (restDescription.isNotBlank()) {
                 SectionTitle("介绍")
                 Text(
