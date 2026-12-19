@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.EditNote
@@ -1114,10 +1115,16 @@ fun CatalogChangesScreen(
             } else {
                 state.changeHistory.take(15)
             }
-            items(
+            // v6.27.0: two records can share timeMillis +
+            // totalCount (restore/import); duplicate LazyColumn
+            // keys crash, so the index joins the key.
+            itemsIndexed(
                 shownHistory,
-                key = { "hist-" + it.timeMillis + "-" + it.totalCount },
-            ) { record ->
+                key = { index, record ->
+                    "hist-" + record.timeMillis + "-" +
+                        record.totalCount + "-" + index
+                },
+            ) { _, record ->
                 val recordKey = record.timeMillis.toString() +
                     "-" + record.addedIds.joinToString(",") +
                     "-" + record.updatedIds.joinToString(",") +

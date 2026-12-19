@@ -3115,9 +3115,6 @@ fun UpdatesScreen(
         // filter or sort changes. Batch update and ignore-all
         // still cover everything.
         var showAllUpdates by remember { mutableStateOf(false) }
-        val sortedUpdates = updates
-        val sortedIgnored = ignored
-        val sortedUpToDate = upToDate
         BatchProgressCard(state)
         // v6.19.0: all update sorts (size/newest/oldest) and
         // eleven filters deleted (user: nobody sorts updates
@@ -3162,14 +3159,14 @@ fun UpdatesScreen(
         // full card; default to ten each with an expand
         // toggle, same pattern as the other slim lists.
         val shownIgnored = if (ignoredExpanded) {
-            sortedIgnored
+            ignored
         } else {
-            sortedIgnored.take(10)
+            ignored.take(10)
         }
         val shownUpToDate = if (upToDateExpanded) {
-            sortedUpToDate
+            upToDate
         } else {
-            sortedUpToDate.take(10)
+            upToDate.take(10)
         }
         // Slim (v5.8.0): counts cached; download ticks
         // recomposing the page no longer re-filter the list.

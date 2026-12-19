@@ -1254,9 +1254,6 @@ data class CoverageMetric(
     val isComplete: Boolean
         get() = applicableCount > 0 && missingApps.isEmpty()
 
-    /** Applicable apps missing this field (= gap list size). */
-    val missingCount: Int get() = missingApps.size
-
     /** 0f..1f for a progress bar; 0 when not applicable. */
     val fraction: Float
         get() = if (applicableCount <= 0) {
@@ -1373,14 +1370,6 @@ data class CatalogCoverageReport(
             return applicable.map { it.percent }.average()
                 .toInt().coerceIn(0, 100)
         }
-
-    /** Metrics that have a gap list worth picking, page order. */
-    val gapMetrics: List<CoverageMetric>
-        get() = metrics.filter { it.applicableCount > 0 }
-
-    /** Core display-field metrics, page order. */
-    val coreMetrics: List<CoverageMetric>
-        get() = metrics.filter { it.isCore }
 
     /**
      * Mean coverage of the core display fields, 0..100, or -1

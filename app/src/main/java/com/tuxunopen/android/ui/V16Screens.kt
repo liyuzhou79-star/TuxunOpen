@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BarChart
@@ -1027,7 +1028,10 @@ fun TrafficStatsScreen(
                 item(key = "traffic-top-title") {
                     SectionTitle("最费流量的 App")
                 }
-                items(shownByApp, key = { "traffic-top-" + it.label }, contentType = { "app" }) { bucket ->
+                // v6.27.0: label is an app name; two catalog
+                // apps sharing a name would collide on this key
+                // and crash. Index joins the key.
+                itemsIndexed(shownByApp, key = { index, bucket -> "traffic-top-" + bucket.label + "-" + index }, contentType = { _, _ -> "app" }) { _, bucket ->
                     val app = byName[bucket.label]
                     Card(
                         onClick = { app?.let(onApp) },

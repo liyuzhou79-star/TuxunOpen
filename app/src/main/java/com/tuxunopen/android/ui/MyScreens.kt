@@ -1099,10 +1099,16 @@ private fun NewlyScreen(
                     .PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(
+                // v6.27.0: same app logged twice at the same
+                // millisecond (restore/re-add) would collide;
+                // index joins the key.
+                itemsIndexed(
                     shownNewly,
-                    key = { it.timeMillis.toString() + "-" + it.appId },
-                ) { entry ->
+                    key = { index, entry ->
+                        entry.timeMillis.toString() + "-" +
+                            entry.appId + "-" + index
+                    },
+                ) { _, entry ->
                     val app = appById[entry.appId]
                     if (app != null) {
                         Column(modifier = Modifier.animateItem()) {
@@ -3079,6 +3085,10 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.27.0" to "更稳：" +
+                            "列表编号防" +
+                            "撞号，旧函" +
+                            "数清掉。",
                         "v6.26.0" to "更小：" +
                             "数据层不再" +
                             "整包保留，" +

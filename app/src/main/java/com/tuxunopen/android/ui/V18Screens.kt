@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ContentCopy
@@ -603,9 +604,12 @@ fun MonthlyReportScreen(
                 item(key = "storage-largest-title") {
                     SectionTitle("占地方的离线包")
                 }
+                // v6.27.0: file.name alone can repeat across
+                // folders; absolutePath is the unique key (same
+                // as the offline-packages page).
                 items(
                     packages.take(5),
-                    key = { "pkg-" + it.file.name },
+                    key = { "pkg-" + it.file.absolutePath },
                 ) { pkg ->
                     val app = pkg.appId?.let { appById[it] }
                     ReportCard {
@@ -665,13 +669,17 @@ fun MonthlyReportScreen(
                 } else {
                     entries.take(15)
                 }
-                items(
+                // v6.27.0: identical time+app+bytes rows (same
+                // package re-downloaded / restored log) would
+                // collide; index joins the key.
+                itemsIndexed(
                     shownEntries,
-                    key = {
-                        "entry-" + it.timeMillis + "-" + it.appId +
-                            "-" + it.bytes
+                    key = { index, entry ->
+                        "entry-" + entry.timeMillis + "-" +
+                            entry.appId + "-" + entry.bytes +
+                            "-" + index
                     },
-                ) { entry ->
+                ) { _, entry ->
                     val app = appById[entry.appId]
                     ReportCard {
                         Row(
