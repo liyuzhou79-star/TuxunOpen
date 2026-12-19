@@ -55,7 +55,7 @@ object FavoriteGroups {
     private const val MAX_MEMBERS = 1000
 
     private fun prefs(context: Context) =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
 
     private fun groupToJson(group: FavoriteGroup): JSONObject =
         JSONObject()
@@ -850,7 +850,7 @@ object SavedSearches {
     private const val MAX_QUERY = 100
 
     private fun prefs(context: Context) =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
 
     private fun normalizeFilter(
         filter: CatalogSearchFilter,
@@ -1397,7 +1397,7 @@ object PersonalNotesStore {
         "评分和笔记只存在这台手机上，不会上传，也不会发给作者。"
 
     private fun prefs(context: Context) =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
 
     private fun checkAppId(appId: String): String {
         val clean = appId.trimDirect()
@@ -1879,7 +1879,7 @@ object HomeSectionsStore {
     private const val KEY_SLIM_V34 = "slim-v34-migrated"
 
     private fun prefs(context: Context) =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
 
     private fun settingToJson(setting: HomeSectionSetting): JSONObject =
         JSONObject()
@@ -2165,7 +2165,7 @@ object NotificationInboxStore {
     private const val MAX_BODY = 500
 
     private fun prefs(context: Context) =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
 
     private fun entryToJson(entry: InboxEntry): JSONObject =
         JSONObject()
@@ -2927,7 +2927,7 @@ object BatchSelectionStore {
     private const val KEY = "selectedIds"
 
     private fun prefs(context: Context) =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
 
     private fun clean(ids: Collection<String>): Set<String> {
         // Perf (v6.55.0): map + filter + toSet was three
@@ -3021,7 +3021,7 @@ object BatchOperationStore {
     private const val KEY = "operation"
 
     private fun prefs(context: Context) =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
 
     private fun stateToJson(state: BatchOperationState): JSONObject {
         val statuses = JSONObject()

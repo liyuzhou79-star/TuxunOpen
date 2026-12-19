@@ -2,6 +2,7 @@ package com.tuxunopen.android.ui
 
 import android.content.Context
 import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.cachedPrefs
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -66,13 +67,13 @@ object FontScaleStore {
 
     /** First run migrates the old large-font switch to level 1. */
     fun load(context: Context, legacyLargeFont: Boolean): Int {
-        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val p = context.cachedPrefs(PREFS)
         if (!p.contains(KEY)) return if (legacyLargeFont) 1 else 0
         return p.getInt(KEY, 0).coerceInDirect(0, 4)
     }
 
     fun save(context: Context, level: Int) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        context.cachedPrefs(PREFS).edit()
             .putInt(KEY, level.coerceInDirect(0, 4))
             .apply()
     }
@@ -117,7 +118,7 @@ object CatalogSnapshotStore {
         apps: List<CatalogApp>,
     ): Pair<List<NewlyAddedEntry>, List<SnapshotPoint>> {
         if (apps.isEmptyDirect()) return log(context) to points(context)
-        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val p = context.cachedPrefs(PREFS)
         val knownRaw = p.getString(KEY_IDS, null)
         // Perf (v6.55.0): split + filter + toSet was
         // three passes; fill the set directly.
@@ -212,7 +213,7 @@ object CatalogSnapshotStore {
     }
 
     fun log(context: Context): List<NewlyAddedEntry> {
-        val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val raw = context.cachedPrefs(PREFS)
             .getString(KEY_LOG, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
         // Perf (v6.56.0): split + mapNotNull was two
@@ -229,7 +230,7 @@ object CatalogSnapshotStore {
     }
 
     fun points(context: Context): List<SnapshotPoint> {
-        val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val raw = context.cachedPrefs(PREFS)
             .getString(KEY_POINTS, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
         // Perf (v6.56.0): one pass, numbers straight
@@ -475,21 +476,21 @@ object UiPrefsStore {
     private const val KEY_ONBOARDING_DONE = "onboardingDone"
 
     fun autoInstall(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
             .getBoolean(KEY_AUTO_INSTALL, false)
 
     fun saveAutoInstall(context: Context, value: Boolean) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        context.cachedPrefs(PREFS).edit()
             .putBoolean(KEY_AUTO_INSTALL, value)
             .apply()
     }
 
     fun amoledDark(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
             .getBoolean(KEY_AMOLED, false)
 
     fun saveAmoledDark(context: Context, value: Boolean) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        context.cachedPrefs(PREFS).edit()
             .putBoolean(KEY_AMOLED, value)
             .apply()
     }
@@ -498,11 +499,11 @@ object UiPrefsStore {
      *  Default on, like the download-finished reminder; the
      *  last-notified set below keeps it from repeating. */
     fun updateNotify(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
             .getBoolean(KEY_UPDATE_NOTIFY, true)
 
     fun saveUpdateNotify(context: Context, value: Boolean) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        context.cachedPrefs(PREFS).edit()
             .putBoolean(KEY_UPDATE_NOTIFY, value)
             .apply()
     }
@@ -512,7 +513,7 @@ object UiPrefsStore {
     fun notifiedUpdates(context: Context): Set<String> {
         // Perf (v6.55.0): one pass, as above.
         val raw = context
-            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .cachedPrefs(PREFS)
             .getString(KEY_NOTIFIED_UPDATES, "") ?: return emptySetDirect()
         val out = LinkedHashSet<String>()
         for (key in raw.splitDirect("\n")) {
@@ -525,15 +526,13 @@ object UiPrefsStore {
      *  already dismissed the old welcome card count as done, so
      *  an upgrade never replays the intro at them. */
     fun onboardingDone(context: Context): Boolean {
-        val prefs = context.getSharedPreferences(
-            PREFS, Context.MODE_PRIVATE,
-        )
+        val prefs = context.cachedPrefs(PREFS)
         return prefs.getBoolean(KEY_ONBOARDING_DONE, false) ||
             prefs.getBoolean("welcomeSeen", false)
     }
 
     fun saveOnboardingDone(context: Context, value: Boolean) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
             .edit().putBoolean(KEY_ONBOARDING_DONE, value).apply()
     }
 
@@ -551,7 +550,7 @@ object UiPrefsStore {
                 append(key)
             }
         }
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        context.cachedPrefs(PREFS).edit()
             .putString(KEY_NOTIFIED_UPDATES, text)
             .apply()
     }
@@ -752,7 +751,7 @@ object FavoriteTagsStore {
     }
 
     fun load(context: Context): Map<String, List<String>> {
-        val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val raw = context.cachedPrefs(PREFS)
             .getString(KEY, null) ?: return emptyMapDirect()
         return try {
             val root = JSONObject(raw)
@@ -785,7 +784,7 @@ object FavoriteTagsStore {
             cleaned.forEachDirect { arr.put(it) }
             root.put(id, arr)
         }
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        context.cachedPrefs(PREFS).edit()
             .putString(KEY, root.toString())
             .apply()
     }
@@ -808,7 +807,7 @@ object V12Prefs {
         // take was four passes; collect once, stop at
         // two. Same ids in the same order.
         val raw = context
-            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .cachedPrefs(PREFS)
             .getString(KEY_COMPARE_IDS, "") ?: return emptyListDirect()
         val out = ArrayList<String>(2)
         for (id in raw.splitDirect("\n")) {
@@ -829,7 +828,7 @@ object V12Prefs {
             out.add(id)
             if (out.size >= 2) break
         }
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        context.cachedPrefs(PREFS).edit()
             .putString(KEY_COMPARE_IDS, out.joinDirect("\n"))
             .apply()
     }
@@ -915,7 +914,7 @@ object DownloadPlanStore {
     val thresholdPresetsMb = listOfDirect(0, 10, 50, 100, 200)
 
     fun load(context: Context): DownloadPlan {
-        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val p = context.cachedPrefs(PREFS)
         return DownloadPlan(
             enabled = p.getBoolean(KEY_ENABLED, false),
             thresholdMb = p.getInt(KEY_THRESHOLD, 50).coerceAtLeastDirect(0),
@@ -926,7 +925,7 @@ object DownloadPlanStore {
     }
 
     fun save(context: Context, plan: DownloadPlan) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        context.cachedPrefs(PREFS).edit()
             .putBoolean(KEY_ENABLED, plan.enabled)
             .putInt(KEY_THRESHOLD, plan.thresholdMb.coerceAtLeastDirect(0))
             .putBoolean(KEY_WINDOW, plan.windowEnabled)

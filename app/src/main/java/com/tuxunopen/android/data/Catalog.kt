@@ -1,6 +1,7 @@
 package com.tuxunopen.android.data
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -16,6 +17,24 @@ import java.util.Date
 import java.util.Locale
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
+
+/**
+ * SharedPreferences instance cache (v6.80.0): every store
+ * load/save used to re-ask Context for the same named
+ * preferences (a synchronized map lookup plus a fresh
+ * wrapper check per call, 74 call sites). The underlying
+ * file and values are identical; only the lookup is
+ * memoized per name for the process.
+ */
+private val prefsCache =
+    java.util.concurrent.ConcurrentHashMap<String, SharedPreferences>()
+
+internal fun Context.cachedPrefs(name: String): SharedPreferences {
+    prefsCache[name]?.letDirect { return it }
+    val prefs = applicationContext
+        .getSharedPreferences(name, Context.MODE_PRIVATE)
+    return prefsCache.putIfAbsent(name, prefs) ?: prefs
+}
 
 private const val HEX_LOWER = "0123456789abcdef"
 private const val HEX_UPPER = "0123456789ABCDEF"
@@ -2160,7 +2179,7 @@ object CatalogRepository {
     }
 
     private fun catalogPrefs(context: Context) =
-        context.getSharedPreferences("tuxunopen-catalog", Context.MODE_PRIVATE)
+        context.cachedPrefs("tuxunopen-catalog")
 
     /** The source the user picked in settings (official by default). */
     fun selectedSource(context: Context): CatalogSource =
@@ -2613,7 +2632,7 @@ object SettingsStore {
     private const val PREFS = "tuxunopen-settings"
 
     fun load(context: Context): StoreSettings {
-        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val p = context.cachedPrefs(PREFS)
         // Backward compatible: installs from before the three-step
         // font size only have the largeFont switch; true means step 1.
         val fontScale = if (p.contains("fontScale")) {
@@ -2641,7 +2660,7 @@ object SettingsStore {
             autoInstall = if (p.contains("autoInstall")) {
                 p.getBoolean("autoInstall", false)
             } else {
-                context.getSharedPreferences("tuxunopen-ui", Context.MODE_PRIVATE)
+                context.cachedPrefs("tuxunopen-ui")
                     .getBoolean("autoInstall", false)
             },
             notifyUpdates = p.getBoolean("notifyUpdates", true),
@@ -2684,91 +2703,91 @@ object SettingsStore {
 
     /** Live speed cap (KB/s, 0 = unlimited) without loading all settings. */
     fun downloadSpeedLimitKbps(context: Context): Int =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
             .getInt("downloadSpeedLimitKbps", 0).coerceAtLeastDirect(0)
 
     /** Live save-log switch without loading all settings. */
     fun saveLogEnabled(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
             .getBoolean("saveLog", true)
 
     /** Live update-notify switch without loading all settings. */
     fun notifyUpdatesEnabled(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
             .getBoolean("notifyUpdates", true)
 
     /** Live offline-mode flag without loading all settings. */
     fun offlineModeEnabled(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
             .getBoolean("offlineMode", false)
 
     /** Live catalog source without loading all settings. */
     fun catalogSource(context: Context): CatalogSource =
         CatalogSource.fromId(
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            context.cachedPrefs(PREFS)
                 .getString("catalogSource", null),
         )
 
     /** Live auto-clean switch without loading all settings. */
     fun autoCleanAfterDownload(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
             .getBoolean("autoCleanAfterDownload", false)
 
     /** Live Wi-Fi-only flag without loading all settings. */
     fun wifiOnlyEnabled(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
             .getBoolean("wifiOnly", false)
 
     /** Live auto-retry count (0 = manual only) without loading all. */
     fun downloadRetryCount(context: Context): Int =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
             .getInt("downloadRetryCount", 2).coerceInDirect(0, 5)
 
     /** Live first-retry wait in seconds without loading all. */
     fun downloadRetryBackoffSeconds(context: Context): Int =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
             .getInt("downloadRetryBackoffSeconds", 1).coerceInDirect(1, 30)
 
     /** Live retention days (0 = keep forever) without loading all. */
     fun offlineRetentionDays(context: Context): Int =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
             .getInt("offlineRetentionDays", 7).coerceAtLeastDirect(0)
 
     /** Live image-preload policy without loading all settings. */
     fun imagePreloadPolicy(context: Context): ImagePreloadPolicy =
         ImagePreloadPolicy.fromId(
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            context.cachedPrefs(PREFS)
                 .getString("imagePreloadPolicy", null),
         )
 
     /** Live images-per-pass cap (0 = none) without loading all. */
     fun imagePreloadCount(context: Context): Int =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
             .getInt("imagePreloadCount", 60).coerceInDirect(0, 1000)
 
     /** Live screenshot-preload switch without loading all settings. */
     fun preloadScreenshots(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
             .getBoolean("preloadScreenshots", false)
 
     /** Live catalog-change inbox switch without loading all. */
     fun notifyCatalogChanges(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
             .getBoolean("notifyCatalogChanges", true)
 
     /** Live auto-update switch without loading all settings. */
     fun autoUpdateEnabled(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
             .getBoolean("autoUpdateEnabled", false)
 
     /** Live auto-update charging-only flag without loading all. */
     fun autoUpdateChargingOnly(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
             .getBoolean("autoUpdateChargingOnly", false)
 
     /** Live auto-update Wi-Fi-only flag without loading all. */
     fun autoUpdateWifiOnly(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
             .getBoolean("autoUpdateWifiOnly", true)
 
     fun save(context: Context, s: StoreSettings) {
@@ -2780,7 +2799,7 @@ object SettingsStore {
             s.largeFont -> 1
             else -> 0
         }
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        context.cachedPrefs(PREFS).edit()
             .putBoolean("autoRefresh", s.autoRefresh)
             .putBoolean("wifiOnly", s.wifiOnly)
             .putBoolean("notifyDone", s.notifyDone)
@@ -2838,7 +2857,7 @@ object SettingsStore {
             .apply()
         // Mirror autoInstall to the v0.8 UI prefs file so any reader
         // still on UiPrefsStore sees the same value.
-        context.getSharedPreferences("tuxunopen-ui", Context.MODE_PRIVATE)
+        context.cachedPrefs("tuxunopen-ui")
             .edit().putBoolean("autoInstall", s.autoInstall).apply()
     }
 }
@@ -3302,11 +3321,11 @@ object FavoritesStore {
     private const val MAX_IMPORT = 1000
 
     fun load(context: Context): Set<String> =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
             .getStringSet("ids", emptySetDirect()) ?: emptySetDirect()
 
     fun save(context: Context, ids: Set<String>) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        context.cachedPrefs(PREFS).edit()
             .putStringSet("ids", ids).apply()
     }
 
@@ -3538,8 +3557,9 @@ object SearchHistoryStore {
         // collect once. Same queries in the same order.
         val out = ArrayList<String>()
         val raw = context
-            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .cachedPrefs(PREFS)
             .getString("queries", "") ?: ""
+        if (raw.isEmptyDirect()) return out
         for (q in raw.splitDirect("\n")) {
             if (q.isNotBlankDirect()) out.add(q)
         }
@@ -3559,12 +3579,12 @@ object SearchHistoryStore {
                 if (next.size >= 12) break
             }
         }
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        context.cachedPrefs(PREFS).edit()
             .putString("queries", next.joinDirect("\n")).apply()
         return next
     }
     fun clear(context: Context) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        context.cachedPrefs(PREFS).edit()
             .remove("queries").apply()
     }
     /** Replace the whole history (backup import); newest first, capped. */
@@ -3581,7 +3601,7 @@ object SearchHistoryStore {
                 if (next.size >= 12) break
             }
         }
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        context.cachedPrefs(PREFS).edit()
             .putString("queries", next.joinDirect("\n")).apply()
         return next
     }
@@ -3592,7 +3612,7 @@ object SearchHistoryStore {
         for (item in load(context)) {
             if (item != query) next.add(item)
         }
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        context.cachedPrefs(PREFS).edit()
             .putString("queries", next.joinDirect("\n")).apply()
         return next
     }
@@ -3604,8 +3624,9 @@ object RecentlyViewedStore {
         // Perf (v6.55.0): one pass, as above.
         val out = ArrayList<String>()
         val raw = context
-            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .cachedPrefs(PREFS)
             .getString("ids", "") ?: ""
+        if (raw.isEmptyDirect()) return out
         for (id in raw.splitDirect(",")) {
             if (id.isNotBlankDirect()) out.add(id)
         }
@@ -3622,12 +3643,12 @@ object RecentlyViewedStore {
                 if (next.size >= 10) break
             }
         }
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
             .edit().putString("ids", next.joinDirect(",")).apply()
         return next
     }
     fun clear(context: Context) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
             .edit().remove("ids").apply()
     }
     /** Replace the whole list (backup import); newest first, capped. */
@@ -3643,7 +3664,7 @@ object RecentlyViewedStore {
                 if (next.size >= 10) break
             }
         }
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
             .edit().putString("ids", next.joinDirect(",")).apply()
         return next
     }
@@ -3657,8 +3678,9 @@ object IgnoredUpdatesStore {
         // insertion order as toSet produced).
         val out = LinkedHashSet<String>()
         val raw = context
-            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .cachedPrefs(PREFS)
             .getString("ids", "") ?: ""
+        if (raw.isEmptyDirect()) return out
         for (id in raw.splitDirect(",")) {
             if (id.isNotBlankDirect()) out.add(id)
         }
@@ -3666,13 +3688,13 @@ object IgnoredUpdatesStore {
     }
 
     fun save(context: Context, ids: Set<String>) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
             .edit().putString("ids", ids.joinDirect(",")).apply()
     }
     fun toggle(context: Context, id: String): Set<String> {
         val cur = LinkedHashSet(list(context))
         if (!cur.add(id)) cur.remove(id)
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
             .edit().putString("ids", cur.joinDirect(",")).apply()
         return cur
     }
@@ -3688,7 +3710,7 @@ object UpdateSubscriptionStore {
     private const val PREFS = "tuxunopen-update-subscriptions"
 
     private fun prefs(context: Context) =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
 
     /** Subscribed id -> subscribe time millis (0 = unknown, old data). */
     fun entries(context: Context): Map<String, Long> {
@@ -4151,7 +4173,7 @@ object CatalogSnapshotStore {
     private const val MAX_HISTORY = 50
 
     private fun prefs(context: Context) =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
 
     /** App ids from the last recorded catalog; empty before the first. */
     fun lastSeenIds(context: Context): Set<String> {

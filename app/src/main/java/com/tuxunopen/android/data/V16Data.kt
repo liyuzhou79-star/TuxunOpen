@@ -1399,7 +1399,7 @@ object DownloadTrafficStore {
             "协议开销也不算在内，和运营商账单可能对不上。"
 
     private fun prefs(context: Context) =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
 
     fun list(context: Context): List<DownloadTrafficEntry> {
         val raw = prefs(context).getString(KEY, "") ?: ""

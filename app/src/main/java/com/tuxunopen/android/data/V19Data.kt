@@ -296,7 +296,7 @@ object CatalogSubscriptionStore {
     private const val MAX_IMPORT = 400
 
     private fun prefs(context: Context) =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
 
     private fun cleanValue(value: String): String =
         value.trimDirect().takeDirect(MAX_VALUE)
@@ -900,7 +900,7 @@ private const val MAX_DETAIL = 60
 private const val MAX_DURATION_MILLIS = 3_600_000L
 
 private fun prefs(context: Context) =
-context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+context.cachedPrefs(PREFS)
 
 private fun sampleToJson(sample: PerfSample): JSONObject =
 JSONObject()

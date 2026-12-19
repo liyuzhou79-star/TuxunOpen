@@ -63,7 +63,7 @@ object DownloadRecords {
     private const val ROW = "\u0002"
 
     fun list(context: Context): List<DownloadRecord> {
-        val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val raw = context.cachedPrefs(PREFS)
             .getString(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
         // Perf (v6.55.0): split + filter + mapNotNull was
@@ -88,7 +88,7 @@ object DownloadRecords {
     }
 
     fun clear(context: Context) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
             .edit().remove(KEY).apply()
     }
 
@@ -139,7 +139,7 @@ object DownloadRecords {
                 clean(it.note),
             ).joinDirect(SEP)
         }
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
             .edit().putString(KEY, raw).apply()
     }
 }

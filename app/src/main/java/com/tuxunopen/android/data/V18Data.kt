@@ -442,7 +442,7 @@ object MonthlyStorageSnapshotStore {
     private const val MAX_IMPORT = 60
 
     private fun prefs(context: Context) =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
 
     /** All snapshots, newest month first. */
     fun list(context: Context): List<MonthlyStorageSnapshot> {
@@ -1415,7 +1415,7 @@ object WidgetSnapshotStore {
     private const val KEY = "snapshot"
 
     private fun prefs(context: Context) =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.cachedPrefs(PREFS)
 
     /** The stored snapshot, or null when never built/corrupt. */
     fun load(context: Context): WidgetSnapshot? {
