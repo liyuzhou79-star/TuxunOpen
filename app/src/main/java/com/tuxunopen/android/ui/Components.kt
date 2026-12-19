@@ -854,6 +854,52 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
             ) {
                 dirty = true
             }
+            // Hardening (v8.7.0): the authority must
+            // be a plain DNS host plus an optional
+            // numeric port. %-encoded hosts,
+            // underscores, bracket tricks and junk
+            // ports disguise the real destination;
+            // catalog links never need them.
+            if (!dirty) {
+                var seenColon = false
+                var portDigits = 0
+                var hostEnd = authorityEnd
+                for (i in 0 until authorityEnd) {
+                    val ch = afterScheme[i]
+                    if (ch == ':') {
+                        if (seenColon) {
+                            dirty = true
+                            break
+                        }
+                        seenColon = true
+                        hostEnd = i
+                    } else if (seenColon) {
+                        if (ch !in '0'..'9') {
+                            dirty = true
+                            break
+                        }
+                        portDigits++
+                    } else if (ch !in 'a'..'z' &&
+                        ch !in 'A'..'Z' &&
+                        ch !in '0'..'9' &&
+                        ch != '.' && ch != '-'
+                    ) {
+                        dirty = true
+                        break
+                    }
+                }
+                if (!dirty && seenColon &&
+                    portDigits == 0
+                ) {
+                    dirty = true
+                }
+                if (!dirty && hostEnd > 0 &&
+                    (afterScheme[hostEnd - 1] == '.' ||
+                        afterScheme[hostEnd - 1] == '-')
+                ) {
+                    dirty = true
+                }
+            }
         }
     }
     if (dirty || (schemeLike &&

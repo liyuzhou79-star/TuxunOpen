@@ -2004,21 +2004,22 @@ object CatalogParser {
                     name = a.optString("name").trimDirect()
                         .ifBlankDirect { entryId },
                     author = intern(a.optString("author").trimDirect()),
-                    // Classification (v7.9.0): trim,
-                    // and a real category literally
-                    // named 全部 would collide with
-                    // the whole-catalog entry in
-                    // counts/chips; park it with the
-                    // blank-category fallback instead.
+                    // Classification (v7.9.0 + v8.7.0):
+                    // trim; 全部 would collide with the
+                    // whole-catalog entry, and any label
+                    // outside the six known groups (a
+                    // crawler typo, a new upstream tag)
+                    // would sprout a one-app chip and
+                    // break the grouped layout. Unknown
+                    // parks in 自动发现, never dropped.
                     category = intern(
                         a.optString("category")
                             .trimDirect().letDirect { raw ->
-                                if (raw.isBlankDirect() ||
-                                    raw == "全部"
-                                ) {
-                                    "自动发现"
-                                } else {
-                                    raw
+                                when (raw) {
+                                    "工具系统", "浏览器隐私",
+                                    "生活安全", "影音阅读",
+                                    "游戏", "官方外链" -> raw
+                                    else -> "自动发现"
                                 }
                             },
                     ),
@@ -2074,9 +2075,24 @@ object CatalogParser {
                     } else {
                         introRaw
                     },
+                    // License fail-safe (v8.7.0): only
+                    // an explicit in-store (any case)
+                    // downloads in-store; blank keeps
+                    // the curated default, and every
+                    // other spelling/value is external
+                    // instead of silently direct.
                     downloadPolicy = intern(
-                        a.optString("downloadPolicy").trimDirect()
-                            .ifBlankDirect { "in-store" },
+                        a.optString("downloadPolicy")
+                            .trimDirect().lowercaseDirect()
+                            .letDirect { raw ->
+                                if (raw.isBlankDirect() ||
+                                    raw == "in-store"
+                                ) {
+                                    "in-store"
+                                } else {
+                                    "external"
+                                }
+                            },
                     ),
                     stars = optLongOrNull(a, "stars"),
                     forks = optLongOrNull(a, "forks"),

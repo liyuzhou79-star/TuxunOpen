@@ -101,6 +101,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -2244,6 +2245,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "列表滑起来为什么比以前省一点？",
     "这一版把每个 App 的列表钥匙改成只算一次存好，以前每次刷新界面都要现拼一遍；星标对名单和批量进度查大小时用的表也按目录大小预先开好，不再一边装一边扩。样子和名单顺序都没变。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "目录",
+    "目录里分类或下载方式写错了会怎么样？",
+    "v8.7.0：分类只认六个固定分组，写错或没见过的分类会归到「自动发现」，不会冒出只有一个 App 的怪分组；下载方式只要不是明确写店内下载，就按官方外链处理，许可证不允许的不会被误当成能店内直装。目录 2919 个。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2256,13 +2262,13 @@ fun HelpCenterScreen(
     onCategoryDepth: () -> Unit,
     onBack: () -> Unit,
 ) {
-    var query by remember { mutableStateOf("") }
-    var group by remember { mutableStateOf<String?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var group by rememberSaveable { mutableStateOf<String?>(null) }
     var expanded by remember { mutableStateOf<Set<String>>(emptySetDirect()) }
     // Slim (v4.5.0): all FAQ titles listed by default made
     // this page very long; browsing shows 3 per group until
     // expanded, searching/filtering always shows every match.
-    var showAllFaq by remember { mutableStateOf(false) }
+    var showAllFaq by rememberSaveable { mutableStateOf(false) }
     // Perf (v6.59.0): groups were map + distinct;
     // collect first-appearance groups directly.
     // Same groups, same order.
@@ -2669,8 +2675,8 @@ fun CatalogCoverageScreen(
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
-    var gapMetricId by remember { mutableStateOf<String?>(null) }
-    var showAllGaps by remember { mutableStateOf(false) }
+    var gapMetricId by rememberSaveable { mutableStateOf<String?>(null) }
+    var showAllGaps by rememberSaveable { mutableStateOf(false) }
     var feedback by remember { mutableStateOf<String?>(null) }
     val apps = state.apps
     val cs = state.catalogState
@@ -3404,12 +3410,12 @@ fun FeatureListScreen(
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
-    var query by remember { mutableStateOf("") }
-    var group by remember { mutableStateOf<String?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var group by rememberSaveable { mutableStateOf<String?>(null) }
     var feedback by remember { mutableStateOf<String?>(null) }
     // Slim (v4.5.0): same as help centre — browsing shows
     // 4 per group until expanded; search/filter shows all.
-    var showAllFeatures by remember { mutableStateOf(false) }
+    var showAllFeatures by rememberSaveable { mutableStateOf(false) }
     val groups = remember {
         // Perf (v6.65.0): map copied the labels;
         // collect directly. Same labels, same order.
