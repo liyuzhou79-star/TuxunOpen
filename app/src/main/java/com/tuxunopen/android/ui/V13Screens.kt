@@ -271,7 +271,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
     val usage = remember(tick) { StorageManager.usage(context) }
 
     fun report(result: StorageCleanResult, what: String) {
-        feedback = if (result.isEmptyDirect()) {
+        feedback = if (result.isEmpty) {
             "$what 没有可清理的，已经是干净的。"
         } else {
             buildString {

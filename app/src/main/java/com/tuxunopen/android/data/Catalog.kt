@@ -3998,7 +3998,7 @@ object CatalogSnapshotStore {
             previousGeneratedAt = obj.optString("previousGeneratedAt")
                 .ifBlankDirect { null },
         )
-        return if (entry.isEmptyDirect()) null else entry
+        return if (entry.isEmpty) null else entry
     }
 
     /**
@@ -4092,7 +4092,7 @@ object CatalogSnapshotStore {
         for (entry in current) known.add(key(entry))
         val fresh = ArrayList<CatalogChangeEntry>()
         for (entry in imported) {
-            if (!entry.isEmptyDirect() && known.add(key(entry))) {
+            if (!entry.isEmpty && known.add(key(entry))) {
                 fresh.add(entry)
             }
         }

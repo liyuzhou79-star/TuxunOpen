@@ -553,7 +553,7 @@ object StorageManager {
             cleanLog(context)
         if (includeCatalogCache) result += cleanCatalogCache(context)
         if (includeRecords) result += clearRecords(context)
-        if (!result.isEmptyDirect()) {
+        if (!result.isEmpty) {
             AppLog.log(
                 context,
                 "存储清理：释放 ${formatSize(result.freedBytes)}",
@@ -673,7 +673,7 @@ object StorageManager {
         result += applyRetentionPolicy(
             context, keep, nowMillis, listed,
         )
-        if (!result.isEmptyDirect()) {
+        if (!result.isEmpty) {
             AppLog.log(
                 context,
                 "下载后自动清理：释放 ${formatSize(result.freedBytes)}",

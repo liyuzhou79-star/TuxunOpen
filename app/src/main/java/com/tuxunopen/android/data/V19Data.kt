@@ -218,7 +218,7 @@ object CatalogSubscriptionAlerts {
                 newApps = newApps,
                 updatedApps = updatedApps,
             )
-            if (!alert.isEmptyDirect()) alerts.add(alert)
+            if (!alert.isEmpty) alerts.add(alert)
         }
         return alerts
     }
@@ -566,7 +566,7 @@ object CatalogSubscriptionStore {
         val real = ArrayList<CatalogSubscriptionAlert>()
         val alertedKeys = HashSet<String>()
         for (alert in alerts) {
-            if (!alert.isEmptyDirect()) {
+            if (!alert.isEmpty) {
                 real.add(alert)
                 alertedKeys.add(alert.subscription.key)
             }
@@ -1436,7 +1436,7 @@ app: CatalogApp,
 ): String? {
 val note = PersonalNotesStore.get(context, app.id)
 ?: return null
-if (note.isEmptyDirect()) return null
+if (note.isEmpty) return null
 val parts = ArrayList<String>()
 if (note.hasRating) {
 parts.add(

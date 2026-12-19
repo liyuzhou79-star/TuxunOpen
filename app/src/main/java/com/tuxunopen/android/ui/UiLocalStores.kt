@@ -643,7 +643,7 @@ object SubscriptionNotifier {
             ArrayList<com.tuxunopen.android.data
                 .CatalogSubscriptionAlert>()
         for (alert in alerts) {
-            if (!alert.isEmptyDirect()) real.add(alert)
+            if (!alert.isEmpty) real.add(alert)
         }
         if (real.isEmptyDirect()) return
         try {

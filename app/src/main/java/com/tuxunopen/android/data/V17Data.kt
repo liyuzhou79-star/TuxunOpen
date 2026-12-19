@@ -1210,7 +1210,7 @@ selectedIds: Set<String>? = null,
 ): FavoriteImportApplyResult {
 val parsed = parseRaw(text)
 val preview = preview(context, text, catalog)
-if (preview.isEmptyDirect()) {
+if (preview.isEmpty) {
 throw IllegalArgumentException(
 "这份收藏是空的，没有可导入的。",
 )

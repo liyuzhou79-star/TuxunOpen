@@ -1436,7 +1436,7 @@ object PersonalNotesStore {
             updatedAtMillis = obj.optLong("updatedAtMillis")
                 .coerceAtLeastDirect(0L),
         )
-        return if (entry.isEmptyDirect()) null else entry
+        return if (entry.isEmpty) null else entry
     }
 
     private fun loadRaw(context: Context): List<PersonalAppNote> {
@@ -1464,7 +1464,7 @@ object PersonalNotesStore {
     private fun persist(context: Context, entries: List<PersonalAppNote>) {
         val arr = JSONArray()
         for (entry in entries.takeDirect(MAX_ENTRIES)) {
-            if (!entry.isEmptyDirect()) arr.put(noteToJson(entry))
+            if (!entry.isEmpty) arr.put(noteToJson(entry))
         }
         prefs(context).edit().putString(KEY, arr.toString()).apply()
     }
@@ -1525,7 +1525,7 @@ object PersonalNotesStore {
                 ?.takeIfDirect { it > 0 } ?: nowMillis,
             updatedAtMillis = nowMillis,
         )
-        if (next.isEmptyDirect()) {
+        if (next.isEmpty) {
             if (index >= 0) {
                 entries.removeAt(index)
                 persist(context, entries)
@@ -1589,7 +1589,7 @@ object PersonalNotesStore {
                 rating = entry.rating.coerceInDirect(0, 5),
                 note = cleanNote(entry.note),
             )
-            if (!clean.isEmptyDirect() &&
+            if (!clean.isEmpty &&
                 clean.appId.length in 1..128 &&
                 isValidIdDirect(clean.appId) &&
                 seen.add(clean.appId)
@@ -1621,7 +1621,7 @@ object PersonalNotesStore {
                 rating = raw.rating.coerceInDirect(0, 5),
                 note = cleanNote(raw.note),
             )
-            if (incoming.isEmptyDirect() ||
+            if (incoming.isEmpty ||
                 incoming.appId.length !in 1..128 ||
                 !isValidIdDirect(incoming.appId) ||
                 (validIds != null && incoming.appId !in validIds) ||
@@ -2404,7 +2404,7 @@ object NotificationInboxStore {
         entry: CatalogChangeEntry,
         nowMillis: Long = entry.timeMillis,
     ): InboxEntry? {
-        if (entry.isEmptyDirect()) return null
+        if (entry.isEmpty) return null
         return add(
             context = context,
             kind = InboxKind.CATALOG_CHANGE,

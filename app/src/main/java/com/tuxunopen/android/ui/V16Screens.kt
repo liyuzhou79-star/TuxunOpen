@@ -974,7 +974,7 @@ fun TrafficStatsScreen(
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
-                        if (stats.isEmptyDirect()) {
+                        if (stats.isEmpty) {
                             Text(
                                 "还没有流量记录。在商店里下完一个 App，" +
                                     "这里就会按 Wi-Fi、移动数据分开统计，" +
@@ -1036,7 +1036,7 @@ fun TrafficStatsScreen(
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
-                        if (stats.isEmptyDirect()) {
+                        if (stats.isEmpty) {
                             Text(
                                 "下过 App 之后这里按天出图。",
                                 style = MaterialTheme.typography.bodyMedium,

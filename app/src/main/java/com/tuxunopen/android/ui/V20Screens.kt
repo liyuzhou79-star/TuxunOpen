@@ -2391,7 +2391,7 @@ fun CatalogCoverageScreen(
     }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("目录覆盖报告", onBack)
-        if (report.isEmptyDirect()) {
+        if (report.isEmpty) {
             ScrollbarLazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
