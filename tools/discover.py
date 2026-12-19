@@ -296,15 +296,15 @@ ALLOWED_LICENSES = {
 MIN_STARS = 200
 MAX_PUSH_AGE_DAYS = 180
 MAX_RELEASE_AGE_DAYS = 365
-MAX_ADD_PER_RUN = 5
-MAX_EXTERNAL_PER_RUN = 5
+MAX_ADD_PER_RUN = 40
+MAX_EXTERNAL_PER_RUN = 20
 # Continuous mode deadline (user order 2026-12-19): keep crawling hourly
 # until 2026-12-20 09:00 Asia/Taipei (= 01:00 UTC), then scheduled runs
 # skip. To re-enable continuous mode, move this deadline forward (or set
 # DISCOVERY_DEADLINE_UTC env). Manual dispatch always runs.
 DEADLINE_UTC = os.environ.get(
     "DISCOVERY_DEADLINE_UTC", "2026-12-20T01:00:00Z")
-MAX_CHECK_PER_RUN = 120
+MAX_CHECK_PER_RUN = 300
 OWNER_EXCLUDE = {"liyuzhou79-star"}
 BAD_WORDS = re.compile(
     r"\b(modded|mod apk|cracked|crack|premium unlocked|unlocked premium|"
