@@ -60,6 +60,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -208,7 +209,7 @@ fun AppHealthScreen(
     val context = LocalContext.current
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
-    var filter by remember { mutableStateOf(0) } // 0 全部 1 要处理 2 没问题
+    var filter by rememberSaveable { mutableStateOf(0) } // 0 全部 1 要处理 2 没问题
     // Slim (v5.7.0): every installed catalog app listed in
     // full; default to first 15, reset on filter change.
     var showAllHealth by remember(filter) {
@@ -733,7 +734,7 @@ fun SmartRecommendScreen(
     state.installedTick
     // Slim (v6.21.0): sort chips deleted, fixed overall
     // order; default to first 15 of up to 30 cards.
-    var showAllRec by remember { mutableStateOf(false) }
+    var showAllRec by rememberSaveable { mutableStateOf(false) }
     val result = remember(
         state.apps, state.favorites, state.ratingNotes,
         state.installedTick, state.recentlyViewed,

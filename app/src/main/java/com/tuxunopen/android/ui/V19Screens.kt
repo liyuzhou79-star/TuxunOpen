@@ -83,6 +83,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -199,8 +200,8 @@ fun SubscriptionManageScreen(
     // Slim (v5.4.0): my subscriptions default to first 15
     // and recent hits to first 10, so the category/author
     // sections below are not buried; clear still clears all.
-    var showAllSubs by remember { mutableStateOf(false) }
-    var showAllHits by remember { mutableStateOf(false) }
+    var showAllSubs by rememberSaveable { mutableStateOf(false) }
+    var showAllHits by rememberSaveable { mutableStateOf(false) }
     // Slim (v6.5.0): two uncached filters re-ran on every
     // recompose; one remembered partition pass now, same
     // lists in the same order.
@@ -311,9 +312,9 @@ fun SubscriptionManageScreen(
         Triple(counts, categoryList, authorList)
     }
     val categoryCounts = subIndex.first
-    var authorsExpanded by remember { mutableStateOf(false) }
-    var authorQuery by remember { mutableStateOf("") }
-    var expandedKey by remember { mutableStateOf<String?>(null) }
+    var authorsExpanded by rememberSaveable { mutableStateOf(false) }
+    var authorQuery by rememberSaveable { mutableStateOf("") }
+    var expandedKey by rememberSaveable { mutableStateOf<String?>(null) }
     var confirmClear by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf<String?>(null) }
 
@@ -548,7 +549,7 @@ fun SubscriptionManageScreen(
                 } else {
                     recentHits.takeDirect(10)
                 }
-                items(shownHits, key = { "hit-" + it.first.id }, contentType = { "app" }) { hit ->
+                items(shownHits, key = { "hit-" + it.first.listKey }, contentType = { "app" }) { hit ->
                     val app = hit.first
                     Card(
                         onClick = { onApp(app) },

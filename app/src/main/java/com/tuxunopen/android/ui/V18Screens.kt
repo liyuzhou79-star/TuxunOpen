@@ -1266,10 +1266,12 @@ fun WidgetScreen(
                 item(key = "widget-updates-title") {
                     SectionTitle("小部件里的待更新")
                 }
-                items(
+                itemsIndexed(
                     snapshot.updates,
-                    key = { "wu-" + it.appId },
-                ) { item ->
+                    key = { index, item ->
+                        "wu-" + item.appId + "-" + index
+                    },
+                ) { _, item ->
                     val app = appById[item.appId]
                     ReportCard {
                         Row(
@@ -1330,10 +1332,12 @@ fun WidgetScreen(
                 item(key = "widget-rec-title") {
                     SectionTitle("小部件里的推荐")
                 }
-                items(
+                itemsIndexed(
                     snapshot.recommendations,
-                    key = { "wr-" + it.appId },
-                ) { item ->
+                    key = { index, item ->
+                        "wr-" + item.appId + "-" + index
+                    },
+                ) { _, item ->
                     val app = appById[item.appId]
                     ReportCard {
                         Row(

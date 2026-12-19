@@ -1658,7 +1658,7 @@ fun HomeScreen(
                         }
                         items(
                             newlyAdded,
-                            key = { "new-" + it.second.id },
+                            key = { "new-" + it.second.listKey },
                         ) { (entry, app) ->
                             Column(modifier = Modifier.animateItem()) {
                                 AppRow(

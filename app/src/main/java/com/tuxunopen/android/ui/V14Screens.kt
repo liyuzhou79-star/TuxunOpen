@@ -447,7 +447,7 @@ fun RatingsScreen(
                     )
                 }
             }
-            items(shownRatings, key = { "rating-" + it.appId }, contentType = { "app" }) { entry ->
+            itemsIndexed(shownRatings, key = { index, entry -> "rating-" + entry.appId + "-" + index }, contentType = { _, _ -> "app" }) { _, entry ->
                 val app = appById[entry.appId]
                 Card(
                     onClick = { app?.letDirect(onApp) },
@@ -862,15 +862,15 @@ fun CatalogChangesScreen(
 ) {
     val catalog = state.catalogState?.catalog
     val changelog = catalog?.changelog
-    var expandedHistory by remember { mutableStateOf<String?>(null) }
+    var expandedHistory by rememberSaveable { mutableStateOf<String?>(null) }
     var confirmClearHistory by remember { mutableStateOf(false) }
     // Slim (v5.6.0): added/updated/removed and the up-to-50
     // history all listed in full; defaults 15/15/10/15.
     // Clear-history still clears everything.
-    var showAllAdded by remember { mutableStateOf(false) }
-    var showAllUpdated by remember { mutableStateOf(false) }
-    var showAllRemoved by remember { mutableStateOf(false) }
-    var showAllHistory by remember { mutableStateOf(false) }
+    var showAllAdded by rememberSaveable { mutableStateOf(false) }
+    var showAllUpdated by rememberSaveable { mutableStateOf(false) }
+    var showAllRemoved by rememberSaveable { mutableStateOf(false) }
+    var showAllHistory by rememberSaveable { mutableStateOf(false) }
     // Slim (v6.14.0): every row scanned the whole catalog
     // by id; one remembered index serves them all.
     val appsById = remember(state.apps) {

@@ -2295,7 +2295,7 @@ private fun InstalledScreen(
                 }
                 itemsIndexed(
                     shownInstalled,
-                    key = { _, app -> app.id },
+                    key = { _, app -> app.listKey },
                 ) { index, app ->
                     val info = state.installed(app)
                     val bytes = info?.apkBytes ?: 0L
@@ -3443,6 +3443,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v8.4.0 · 2919" to "解析空格清理+外链空主机拦截+状态恢复。",
                         "v8.3.0 · 2919" to "界面数字排序不装箱+预分配。",
                         "v8.2.0 · 2829" to "截图画廊双指/双击放大+拖动。",
                         "v8.1.0 · 2829" to "重复 id 不闪退+状态保留打包。",

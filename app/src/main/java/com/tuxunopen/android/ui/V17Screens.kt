@@ -61,6 +61,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -240,12 +241,12 @@ fun FavoritesShareScreen(
     var confirmReplace by remember { mutableStateOf(false) }
     // Slim (v5.3.0): favorites list defaults to first 20;
     // share/import still cover every favorite.
-    var showAllFavShare by remember { mutableStateOf(false) }
+    var showAllFavShare by rememberSaveable { mutableStateOf(false) }
     // Slim (v5.5.0): import preview listed every item;
     // new defaults to 15, duplicates to 10. Select-all
     // still covers every new item.
-    var showAllImportNew by remember { mutableStateOf(false) }
-    var showAllImportOther by remember {
+    var showAllImportNew by rememberSaveable { mutableStateOf(false) }
+    var showAllImportOther by rememberSaveable {
         mutableStateOf(false)
     }
     // Slim (v6.8.0): the import preview's new/other
@@ -755,7 +756,7 @@ fun FavoritesShareScreen(
                     } else {
                         newItems.takeDirect(15)
                     }
-                    items(shownNewItems, key = { "import-new-" + it.appId }, contentType = { "app" }) {
+                    itemsIndexed(shownNewItems, key = { index, item -> "import-new-" + item.appId + "-" + index }, contentType = { _, _ -> "app" }) { _,
                         item ->
                         val app = appById[item.appId]
                         V17Card {
@@ -1003,7 +1004,7 @@ fun UpdatePolicyScreen(
     }
     // Slim (v5.4.0): pending list defaults to first 15;
     // count and total size still cover every pending app.
-    var showAllPending by remember { mutableStateOf(false) }
+    var showAllPending by rememberSaveable { mutableStateOf(false) }
     val matchingPreset = remember(settings) {
         AutoUpdatePolicy.matchingPreset(settings)
     }
@@ -1658,8 +1659,8 @@ fun CatalogVizScreen(
 ) {
     val context = LocalContext.current
     val apps = state.apps
-    var dimension by remember { mutableStateOf(0) }
-    var expandedKey by remember { mutableStateOf<String?>(null) }
+    var dimension by rememberSaveable { mutableStateOf(0) }
+    var expandedKey by rememberSaveable { mutableStateOf<String?>(null) }
     // Slim (v6.12.0): constant list, remembered.
     val dimensions = remember {
         listOfDirect(

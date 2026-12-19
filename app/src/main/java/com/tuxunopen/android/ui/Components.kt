@@ -112,6 +112,7 @@ import com.tuxunopen.android.data.lowercaseDirect
 import com.tuxunopen.android.data.isNotBlankDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.startsWithDirect
+import com.tuxunopen.android.data.containsDirect
 import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.coerceAtLeastDirect
 import com.tuxunopen.android.data.minDirect
@@ -841,6 +842,18 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
                     break
                 }
             }
+            // Hardening (v8.4.0): an empty authority
+            // (https:///path, https://?x) or one
+            // starting with '.'/'-' or containing
+            // '..' is not a real host; catalog links
+            // never need it, block before ACTION_VIEW.
+            if (!dirty && (authorityEnd == 0 ||
+                    afterScheme[0] == '.' ||
+                    afterScheme[0] == '-' ||
+                    afterScheme.containsDirect(".."))
+            ) {
+                dirty = true
+            }
         }
     }
     if (dirty || (schemeLike &&
@@ -1401,7 +1414,10 @@ fun SectionTitle(text: String) {
 fun RemoteImage(
     url: String,
     modifier: Modifier = Modifier,
-    contentScale: ContentScale = ContentScale.Crop,
+    // Fit by default (v8.4.0): Crop silently cut
+    // non-square images; callers that truly want
+    // a filled frame pass Crop explicitly.
+    contentScale: ContentScale = ContentScale.Fit,
     contentDescription: String? = null,
 ) {
     // Perf (v6.30.0): memory-cache hit shows at once, no

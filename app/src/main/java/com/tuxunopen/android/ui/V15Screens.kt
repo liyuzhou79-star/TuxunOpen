@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.CheckCircle
@@ -63,6 +64,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -135,7 +137,7 @@ fun BatchManageScreen(
     val context = LocalContext.current
     val clipboard = androidx.compose.ui.platform
         .LocalClipboardManager.current
-    var filter by remember { mutableStateOf("全部") }
+    var filter by rememberSaveable { mutableStateOf("全部") }
     var feedback by remember { mutableStateOf<String?>(null) }
     var showUpdateConfirm by remember { mutableStateOf(false) }
     var showUninstallConfirm by remember { mutableStateOf(false) }
@@ -1157,7 +1159,7 @@ fun NotificationCenterScreen(
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
 ) {
-    var unreadOnly by remember { mutableStateOf(false) }
+    var unreadOnly by rememberSaveable { mutableStateOf(false) }
     var feedback by remember { mutableStateOf<String?>(null) }
     var showClearConfirm by remember { mutableStateOf(false) }
 
@@ -1179,7 +1181,7 @@ fun NotificationCenterScreen(
     // Slim (v5.5.0): inbox keeps up to 100 entries and all
     // were listed; default to first 15, mark-all-read and
     // clear still cover everything.
-    var showAllInbox by remember(unreadOnly) {
+    var showAllInbox by rememberSaveable(unreadOnly) {
         mutableStateOf(false)
     }
     // Slim (v6.21.0): per-kind filter chips deleted; only
@@ -1360,7 +1362,7 @@ exit = androidx.compose.animation.fadeOut(),
             } else {
                 visible.takeDirect(15)
             }
-            items(shownInbox, key = { it.id }, contentType = { "app" }) { entry ->
+            itemsIndexed(shownInbox, key = { index, entry -> "inbox-" + entry.id + "-" + index }, contentType = { _, _ -> "app" }) { _, entry ->
                 val app = entry.appId?.letDirect { id ->
                     appsById[id]
                 }

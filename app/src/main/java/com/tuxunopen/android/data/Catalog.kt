@@ -1975,15 +1975,15 @@ object CatalogParser {
             }
             val apk = a.optJSONObject("apk")
             val description = a.optString("description")
-            val license = intern(a.optString("license"))
-            val version = a.optString("version")
+            val license = intern(a.optString("license").trimDirect())
+            val version = a.optString("version").trimDirect()
             // Perf (v6.45.0): intro repeats description for
             // 244 of 342 apps and versionName repeats
             // version for 206; share one String object
             // instead of keeping two equal copies per app
             // from startup on. Values unchanged; search
             // also skips the duplicate scan by identity.
-            val versionNameRaw = a.optString("versionName")
+            val versionNameRaw = a.optString("versionName").trimDirect()
             val introRaw = a.optString("intro")
             // Perf (v6.48.0): the first history entry
             // repeats the top-level version (338/340),
@@ -1992,7 +1992,7 @@ object CatalogParser {
             // values so historyList can share the same
             // String objects instead of keeping a second
             // copy of each per app from startup on.
-            val publishedAtRaw = a.optString("publishedAt")
+            val publishedAtRaw = a.optString("publishedAt").trimDirect()
             val releaseNotes = a.optString("releaseNotes")
             apps.add(
                 CatalogApp(
@@ -2021,11 +2021,17 @@ object CatalogParser {
                     description = description,
                     packageName = a.optString("packageName").trimDirect(),
                     license = license,
-                    iconUrl = a.optString("iconUrl").ifBlankOrNullDirect(),
-                    sourceType = intern(source?.optString("type") ?: ""),
+                    iconUrl = a.optString("iconUrl").trimDirect()
+                        .ifBlankOrNullDirect(),
+                    sourceType = intern(
+                        (source?.optString("type") ?: "")
+                            .trimDirect(),
+                    ),
                     sourceRepo = source?.optString("repo")
+                        ?.trimDirect()
                         ?.ifBlankOrNullDirect(),
-                    sourceUrl = a.optString("sourceUrl").ifBlankOrNullDirect(),
+                    sourceUrl = a.optString("sourceUrl").trimDirect()
+                        .ifBlankOrNullDirect(),
                     version = version,
                     versionName = if (versionNameRaw.isBlankDirect() ||
                         versionNameRaw == version
@@ -2038,20 +2044,23 @@ object CatalogParser {
                     publishedAt = publishedAtRaw
                         .ifBlankOrNullDirect(),
                     releaseNotes = releaseNotes,
-                    apkName = apk?.optString("name") ?: "",
+                    apkName = (apk?.optString("name") ?: "").trimDirect(),
                     apkSize = (apk?.optLong("size") ?: 0L)
                         .coerceAtLeastDirect(0L),
-                    downloadUrl = apk?.optString("downloadUrl") ?: "",
-                    digest = apk?.optString("digest")?.ifBlankOrNullDirect(),
+                    downloadUrl = (apk?.optString("downloadUrl") ?: "")
+                        .trimDirect(),
+                    digest = apk?.optString("digest")?.trimDirect()
+                        ?.ifBlankOrNullDirect(),
                     origin = intern(
-                        a.optString("origin").ifBlankDirect { "curated" },
+                        a.optString("origin").trimDirect()
+                            .ifBlankDirect { "curated" },
                     ),
                     // Perf (v6.41.0): licenseName repeats
                     // across apps like license/category;
                     // intern it too instead of one String
                     // object per app. Value unchanged.
                     licenseName = intern(
-                        a.optString("licenseName")
+                        a.optString("licenseName").trimDirect()
                             .ifBlankDirect { license },
                     ),
                     intro = if (introRaw.isBlankDirect() ||
@@ -2062,7 +2071,7 @@ object CatalogParser {
                         introRaw
                     },
                     downloadPolicy = intern(
-                        a.optString("downloadPolicy")
+                        a.optString("downloadPolicy").trimDirect()
                             .ifBlankDirect { "in-store" },
                     ),
                     stars = optLongOrNull(a, "stars"),
@@ -2168,9 +2177,9 @@ object CatalogParser {
         val out = ArrayList<HistoryEntry>(minDirect(arr.length(), 50))
         for (i in 0 until minDirect(arr.length(), 50)) {
             val h = arr.optJSONObject(i) ?: continue
-            val versionRaw = h.optString("version")
+            val versionRaw = h.optString("version").trimDirect()
             if (versionRaw.isBlankDirect()) continue
-            val publishedRaw = h.optString("publishedAt")
+            val publishedRaw = h.optString("publishedAt").trimDirect()
             val notesRaw = h.optString("notes")
             out.add(
                 HistoryEntry(
