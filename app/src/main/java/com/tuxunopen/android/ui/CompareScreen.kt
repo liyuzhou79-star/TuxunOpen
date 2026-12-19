@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -743,7 +744,8 @@ private fun CompareRowView(row: CompareRow) {
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(72.dp).padding(horizontal = 4.dp),
+            modifier = Modifier.widthIn(min = 64.dp, max = 96.dp)
+                .padding(horizontal = 4.dp),
         )
         CompareCell(
             text = row.right,

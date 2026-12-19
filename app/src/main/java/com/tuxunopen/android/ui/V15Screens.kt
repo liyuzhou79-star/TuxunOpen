@@ -1084,12 +1084,9 @@ fun BatchManageScreen(
                 next.id, BatchItemStatus.RUNNING,
             )
             try {
-                uninstallLauncher?.launch(
-                    Intent(
-                        Intent.ACTION_DELETE,
-                        Uri.parse("package:" + next.packageName),
-                    ),
-                )
+                val intent = uninstallIntentOrNull(next.packageName)
+                    ?: throw IllegalStateException("bad package")
+                uninstallLauncher?.launch(intent)
             } catch (_: Exception) {
                 state.markBatchStatus(
                     next.id, BatchItemStatus.FAILED,
@@ -1700,15 +1697,12 @@ exit = androidx.compose.animation.fadeOut(),
                                 BatchItemStatus.RUNNING,
                             )
                             try {
-                                uninstallLauncher?.launch(
-                                    Intent(
-                                        Intent.ACTION_DELETE,
-                                        Uri.parse(
-                                            "package:" +
-                                                first.packageName,
-                                        ),
-                                    ),
+                                val intent = uninstallIntentOrNull(
+                                    first.packageName,
+                                ) ?: throw IllegalStateException(
+                                    "bad package",
                                 )
+                                uninstallLauncher?.launch(intent)
                             } catch (_: Exception) {
                                 state.markBatchStatus(
                                     first.id,

@@ -1436,6 +1436,10 @@ enum class HomeSection(
         "permission-light", "权限克制精选",
         "权限少且没有高风险权限的应用。",
     ),
+    PERMISSIVE_PICKS(
+        "permissive-picks", "许可证宽松精选",
+        "MIT、Apache 等宽松许可证的应用。",
+    ),
     SMALL_APPS(
         "small-apps", "轻量小应用",
         "体积小的应用列表。",

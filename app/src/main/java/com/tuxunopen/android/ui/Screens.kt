@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -120,6 +121,7 @@ import com.tuxunopen.android.data.SearchMatch
 import com.tuxunopen.android.data.catalogActivityScore
 import com.tuxunopen.android.data.isFreshThisWeek
 import com.tuxunopen.android.data.isPermissionLight
+import com.tuxunopen.android.data.isPermissiveLicense
 import com.tuxunopen.android.data.sortedCatalog
 import kotlinx.coroutines.launch
 
@@ -596,7 +598,7 @@ fun HomeScreen(
                                             .colorScheme
                                             .surfaceContainerLow,
                                     ),
-                                    modifier = Modifier.width(112.dp),
+                                    modifier = Modifier.widthIn(min = 104.dp, max = 160.dp),
                                 ) {
                                     Column(
                                         modifier = Modifier
@@ -642,7 +644,7 @@ fun HomeScreen(
                                         .colorScheme
                                         .surfaceContainerLow,
                                 ),
-                                modifier = Modifier.width(112.dp),
+                                modifier = Modifier.widthIn(min = 104.dp, max = 160.dp),
                             ) {
                                 Column(
                                     modifier = Modifier.padding(14.dp),
@@ -1352,6 +1354,56 @@ fun HomeScreen(
                             }
                         }
                             },
+                            HomeSection.PERMISSIVE_PICKS to {
+                        // Permissive-license picks (v2.9.0):
+                        // MIT/Apache/BSD family only; unknown
+                        // licenses never qualify.
+                        val permissive = apps.filter {
+                            isPermissiveLicense(it)
+                        }.sortedByDescending {
+                            it.stars ?: 0
+                        }.take(5)
+                        if (permissive.isNotEmpty()) {
+                            item(key = "title-permissive-picks") {
+                                SectionTitle("许可证宽松精选")
+                            }
+                            item(key = "permissive-picks-note") {
+                                Text(
+                                    "MIT、Apache、BSD 这类宽松" +
+                                        "许可证的 App：能用、能改、" +
+                                        "能分享，保留版权声明就行。",
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                    modifier = Modifier.padding(
+                                        horizontal = 4.dp,
+                                    ),
+                                )
+                            }
+                            items(
+                                permissive,
+                                key = { "permissive-" + it.id },
+                                contentType = { "app" },
+                            ) { app ->
+                                AppRow(
+                                    modifier = Modifier.animateItem(),
+                                    app = app,
+                                    favorite = app.id in state.favorites,
+                                    compareSelected = app.id in state.compareIds,
+                                    onToggleCompare = { state.toggleCompare(app) },
+                                    installed = state.installed(app),
+                                    download = state.downloads[app.id]
+                                        ?: DownloadState.Idle,
+                                    onClick = { onApp(app) },
+                                    onDownload = { state.download(app) },
+                                    onInstall = { state.install(app) },
+                                    onOpen = { state.open(app) },
+                                    onCancel = { state.cancelDownload(app) },
+                                )
+                            }
+                        }
+                            },
                             HomeSection.SMALL_APPS to {
                         val smallApps = apps.filter {
                             !it.isExternal &&
@@ -1585,6 +1637,10 @@ fun CategoryScreen(
                     inCategory.count {
                         isPermissionLight(it)
                     }),
+                "permissive" to ("许可证宽松 " +
+                    inCategory.count {
+                        isPermissiveLicense(it)
+                    }),
             )
             for ((value, label) in options) {
                 FilterChip(
@@ -1627,6 +1683,8 @@ fun CategoryScreen(
                                 isFreshThisWeek(app.publishedAt)
                             "permlight" ->
                                 isPermissionLight(app)
+                            "permissive" ->
+                                isPermissiveLicense(app)
                             else -> true
                         }
                     },
@@ -2445,6 +2503,26 @@ exit = androidx.compose.animation.fadeOut(),
                     )
                 },
             )
+            // Permissive shortcut (v2.9.0): reuses the existing
+            // license-family filter state, so this chip and the
+            // 许可证 row below always agree and 清除筛选
+            // turns both off together.
+            FilterChip(
+                selected = licenseFilter == "宽松",
+                onClick = {
+                    licenseFilter =
+                        if (licenseFilter == "宽松") null else "宽松"
+                    exactLicenses = emptySet()
+                    Haptics.tick()
+                },
+                label = {
+                    Text(
+                        "只看许可证宽松 " + state.apps.count {
+                            isPermissiveLicense(it)
+                        },
+                    )
+                },
+            )
             for (bucket in listOf("<10MB", "10–50MB", ">50MB")) {
                 FilterChip(
                     selected = sizeFilter == bucket,
@@ -3135,6 +3213,7 @@ fun UpdatesScreen(
         var favUpdatesOnly by remember { mutableStateOf(false) }
         var freshUpdatesOnly by remember { mutableStateOf(false) }
         var permLightUpdatesOnly by remember { mutableStateOf(false) }
+        var permissiveUpdatesOnly by remember { mutableStateOf(false) }
         val sortedUpdates = sortUpdates(updates, updateSort)
         val sortedIgnored = sortUpdates(ignored, updateSort)
         val sortedUpToDate = sortUpdates(upToDate, updateSort)
@@ -3241,6 +3320,22 @@ fun UpdatesScreen(
                         )
                     },
                 )
+                FilterChip(
+                    selected = permissiveUpdatesOnly,
+                    onClick = {
+                        permissiveUpdatesOnly =
+                            !permissiveUpdatesOnly
+                        Haptics.tick()
+                    },
+                    label = {
+                        Text(
+                            "只看许可证宽松的更新 " +
+                                updates.count {
+                                    isPermissiveLicense(it)
+                                },
+                        )
+                    },
+                )
                 for ((value, label) in options) {
                     FilterChip(
                         selected = updateFilter == value,
@@ -3259,6 +3354,8 @@ fun UpdatesScreen(
                 isFreshThisWeek(app.publishedAt)) &&
             (!permLightUpdatesOnly ||
                 isPermissionLight(app)) &&
+            (!permissiveUpdatesOnly ||
+                isPermissiveLicense(app)) &&
             when (updateFilter) {
                 "instore" -> !app.isExternal
                 "external" -> app.isExternal
@@ -3340,7 +3437,9 @@ fun UpdatesScreen(
                                                 it.publishedAt,
                                             )) &&
                                         (!permLightUpdatesOnly ||
-                                            isPermissionLight(it))
+                                            isPermissionLight(it)) &&
+                                        (!permissiveUpdatesOnly ||
+                                            isPermissiveLicense(it))
                                 }
                             if (batchUpdates.isNotEmpty()) {
                                 Spacer(Modifier.height(10.dp))
@@ -3355,6 +3454,8 @@ fun UpdatesScreen(
                                 ) {
                                     Text(
                                         (when {
+                                            permissiveUpdatesOnly ->
+                                                "更新许可证宽松的（店内 "
                                             permLightUpdatesOnly ->
                                                 "更新权限克制的（店内 "
                                             freshUpdatesOnly ->
@@ -3738,7 +3839,8 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                 }
             },
             shapes = ButtonDefaults.shapes(),
-            modifier = Modifier.fillMaxWidth().height(56.dp),
+            modifier = Modifier.fillMaxWidth()
+                .heightIn(min = 56.dp),
         ) {
             Text(
                 if (page >= pages.lastIndex) "开始逛商店" else "下一页",

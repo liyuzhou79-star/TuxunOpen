@@ -1589,15 +1589,15 @@ private fun InstalledScreen(
         state.refreshInstalled()
         val next = rest.firstOrNull()
         if (next != null) {
-            try {
-                uninstallLauncher?.launch(
-                    Intent(
-                        Intent.ACTION_DELETE,
-                        Uri.parse("package:" + next.packageName),
-                    ),
-                )
-            } catch (_: Exception) {
+            val intent = uninstallIntentOrNull(next.packageName)
+            if (intent == null) {
                 uninstallQueue = emptyList()
+            } else {
+                try {
+                    uninstallLauncher?.launch(intent)
+                } catch (_: Exception) {
+                    uninstallQueue = emptyList()
+                }
             }
         }
     }
@@ -1934,18 +1934,17 @@ private fun InstalledScreen(
                         uninstallQueue = targets
                         val first = targets.firstOrNull()
                         if (first != null) {
-                            try {
-                                uninstallLauncher?.launch(
-                                    Intent(
-                                        Intent.ACTION_DELETE,
-                                        Uri.parse(
-                                            "package:" +
-                                                first.packageName,
-                                        ),
-                                    ),
-                                )
-                            } catch (_: Exception) {
+                            val intent = uninstallIntentOrNull(
+                                first.packageName,
+                            )
+                            if (intent == null) {
                                 uninstallQueue = emptyList()
+                            } else {
+                                try {
+                                    uninstallLauncher?.launch(intent)
+                                } catch (_: Exception) {
+                                    uninstallQueue = emptyList()
+                                }
                             }
                         }
                     },
@@ -1975,18 +1974,23 @@ private fun InstalledScreen(
                 Button(
                     onClick = {
                         uninstallTarget = null
-                        try {
+                        val intent = uninstallIntentOrNull(
+                            app.packageName,
+                        )
+                        if (intent == null) {
+                            android.widget.Toast.makeText(
+                                context,
+                                "这个 App 记录的包名不对，" +
+                                    "调不起卸载，可以去系统" +
+                                    "设置里手动卸。",
+                                android.widget.Toast.LENGTH_SHORT,
+                            ).show()
+                        } else {
                             context.safeStartActivity(
-                                Intent(
-                                    Intent.ACTION_DELETE,
-                                    Uri.parse(
-                                        "package:" + app.packageName,
-                                    ),
-                                ),
+                                intent,
+                                "调不起系统卸载界面，" +
+                                    "可以去系统设置里手动卸。",
                             )
-                        } catch (_: Exception) {
-                            // No uninstaller activity: nothing honest
-                            // to fall back to here.
                         }
                     },
                     shapes = ButtonDefaults.shapes(),
@@ -2726,6 +2730,11 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v2.9.0" to "首页许可证宽松精选、分类与" +
+                            "搜索许可证宽松筛选、更新只看" +
+                            "许可证宽松、详情许可证宽松吗、" +
+                            "卸载包名校验、目录收集查询" +
+                            "分片并行与共享限流预算落地。",
                         "v2.8.1" to "点卡片闪退家族审计：页面" +
                             "切换不再双开详情、截图列表限量" +
                             "去重、异常图片链接拦下、日志有界" +

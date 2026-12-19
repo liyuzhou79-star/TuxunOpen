@@ -297,6 +297,42 @@ fun isPermissionLight(app: CatalogApp): Boolean =
         app.permissions.size <= 12 &&
         app.permissions.none { it in healthHighRiskPermissions }
 
+/**
+ * Permissive license (v2.9.0 许可证宽松): MIT / Apache / BSD /
+ * ISC / Zlib / Unlicense / CC0 family. An unrecorded or
+ * NOASSERTION license never counts as permissive, and copyleft
+ * (GPL/AGPL/MPL...) simply is not in this bucket — that says
+ * nothing bad about it, it only means changes stay open.
+ */
+fun isPermissiveLicense(app: CatalogApp): Boolean {
+    val id = app.license.trim().uppercase()
+    return id.startsWith("MIT") || id.startsWith("APACHE") ||
+        id.startsWith("BSD") || id.startsWith("ISC") ||
+        id.startsWith("ZLIB") || id.startsWith("UNLICENSE") ||
+        id.startsWith("CC0")
+}
+
+/** True when the catalog recorded no usable license id. */
+fun licenseUnknown(app: CatalogApp): Boolean {
+    val id = app.license.trim()
+    return id.isEmpty() ||
+        id.equals("NOASSERTION", ignoreCase = true)
+}
+
+/**
+ * Package-name shape check (v2.9.0 external-jump audit):
+ * catalog data must never reach an uninstall/settings intent
+ * raw. Real package names are dot-separated identifiers.
+ */
+fun isValidPackageName(name: String): Boolean =
+    name.length in 3..255 &&
+        name.split('.').size >= 2 &&
+        name.split('.').all { part ->
+            part.isNotEmpty() &&
+                (part[0].isLetter() || part[0] == '_') &&
+                part.all { it.isLetterOrDigit() || it == '_' }
+        }
+
 /** High-risk permissions the catalog recorded for [app]. */
 fun highRiskPermissionCount(app: CatalogApp): Int =
     app.permissions.count { it in healthHighRiskPermissions }

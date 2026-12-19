@@ -186,6 +186,7 @@ import os
 import re
 import statistics
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -303,7 +304,7 @@ MAX_EXTERNAL_PER_RUN = 5
 # DISCOVERY_DEADLINE_UTC env). Manual dispatch always runs.
 DEADLINE_UTC = os.environ.get(
     "DISCOVERY_DEADLINE_UTC", "2026-12-20T01:00:00Z")
-MAX_CHECK_PER_RUN = 60
+MAX_CHECK_PER_RUN = 120
 OWNER_EXCLUDE = {"liyuzhou79-star"}
 BAD_WORDS = re.compile(
     r"\b(modded|mod apk|cracked|crack|premium unlocked|unlocked premium|"
@@ -434,12 +435,12 @@ QUERIES = [
     "android topic:clipboard",
     "android topic:automation",
 ]
-QUERIES_PER_RUN = 6
+QUERIES_PER_RUN = 12
 # Of each run's QUERIES_PER_RUN slots, this many are seeded by
 # category gaps (underrepresented store categories first, one query
 # each); the remaining slots keep the rotating general window, so
 # proven generic queries never stop sweeping entirely.
-GAP_QUERIES_PER_RUN = 4
+GAP_QUERIES_PER_RUN = 6
 # Store content categories in canonical order (mirrors
 # FDROID_CATEGORY_PRIORITY below). 自动发现/官方外链 are deliberately
 # absent: they say where an app came from / how it downloads, not
@@ -930,7 +931,56 @@ def search_page(seed):
     return 1 + (seed // 2) % 3
 
 
+class TokenBucket:
+    """Thread-safe token bucket (v2.9.0, wiring the v2.8.1
+    parallel design): every parallel worker draws from ONE
+    shared budget, so parallelism saves waiting time without
+    ever asking GitHub for more than the official caps."""
+
+    def __init__(self, capacity, refill_per_second):
+        self.capacity = float(capacity)
+        self.refill = float(refill_per_second)
+        self._tokens = float(capacity)
+        self._updated = time.monotonic()
+        self._lock = threading.Lock()
+
+    def acquire(self):
+        while True:
+            with self._lock:
+                now = time.monotonic()
+                self._tokens = min(
+                    self.capacity,
+                    self._tokens + (now - self._updated) * self.refill)
+                self._updated = now
+                if self._tokens >= 1.0:
+                    self._tokens -= 1.0
+                    return
+                wait = (1.0 - self._tokens) / self.refill
+            time.sleep(min(wait, 5.0))
+
+
+# Shared budgets under the official caps (search 30/min,
+# core 5000/hr): 24/min and 4500/hr leave headroom for the
+# crawl step that runs right after discovery.
+SEARCH_LIMITER = TokenBucket(24, 24 / 60)
+CORE_LIMITER = TokenBucket(4500, 4500 / 3600)
+SEARCH_WORKERS = 6
+
+
+def shard_queries(queries, workers=SEARCH_WORKERS):
+    """Round-robin shards: each worker gets a distinct slice,
+    no query is asked twice in one run."""
+    shards = [[] for _ in range(max(1, workers))]
+    for index, query in enumerate(queries):
+        shards[index % len(shards)].append(query)
+    return shards
+
+
 def api(url):
+    if "/search/" in url:
+        SEARCH_LIMITER.acquire()
+    else:
+        CORE_LIMITER.acquire()
     req = urllib.request.Request(url)
     req.add_header("User-Agent", USER_AGENT)
     req.add_header("Accept", "application/vnd.github+json")
@@ -3465,20 +3515,32 @@ def main():
           f"category counts={counts}, "
           f"gap order={gap_order}, "
           f"queries={queries}")
+    # Parallel search (v2.9.0): queries shard across workers,
+    # all drawing from the one SEARCH_LIMITER budget above.
+    def run_shard(shard):
+        items = []
+        for q in shard:
+            query = (f"{q} stars:>={MIN_STARS} "
+                     f"pushed:>{pushed_after} "
+                     "archived:false fork:false")
+            url = ("https://api.github.com/search/repositories?q="
+                   + urllib.parse.quote(query)
+                   + f"&sort={sort}&order=desc"
+                     f"&per_page=50&page={page}")
+            try:
+                data = api(url)
+            except Exception as e:
+                print(f"WARN search failed {q}: {e}",
+                      file=sys.stderr)
+                continue
+            items.extend(data.get("items", []))
+        return items
+
     found = {}
-    for q in queries:
-        query = f"{q} stars:>={MIN_STARS} pushed:>{pushed_after} archived:false fork:false"
-        url = ("https://api.github.com/search/repositories?q="
-               + urllib.parse.quote(query)
-               + f"&sort={sort}&order=desc&per_page=50&page={page}")
-        try:
-            data = api(url)
-        except Exception as e:
-            print(f"WARN search failed {q}: {e}", file=sys.stderr)
-            continue
-        for item in data.get("items", []):
-            found[item["full_name"].lower()] = item
-        time.sleep(1)  # search API is rate-sensitive; be polite
+    with ThreadPoolExecutor(max_workers=SEARCH_WORKERS) as pool:
+        for items in pool.map(run_shard, shard_queries(queries)):
+            for item in items:
+                found[item["full_name"].lower()] = item
 
     print(f"discovery: {len(found)} repos from search")
     candidates = list(dropped_external) + duplicate_records

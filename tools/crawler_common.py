@@ -66,7 +66,11 @@ EXPANDED_SCREENSHOT_DIRS = (
     # v2.8: press/landing/storefront screenshot layouts.
     "press/screenshots", "landing/screenshots",
     "storefront/screenshots", "docs/press/screenshots",
-    "site/screenshots", "homepage/screenshots")
+    "site/screenshots", "homepage/screenshots",
+    # v2.9: store-listing / play / fdroid screenshot layouts.
+    "play/screenshots", "google-play/screenshots",
+    "fdroid/screenshots", "store-listing/screenshots",
+    "app-store/screenshots", "screenshots/phone")
 # Mixed-content folders: only files actually named like screenshots
 # count there, unlike folders named screenshots (taken as-is minus
 # icon/logo/banner files).

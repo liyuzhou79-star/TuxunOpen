@@ -93,6 +93,8 @@ import com.tuxunopen.android.data.formatStars
 import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.highRiskPermissionCount
 import com.tuxunopen.android.data.isPermissionLight
+import com.tuxunopen.android.data.isPermissiveLicense
+import com.tuxunopen.android.data.licenseUnknown
 
 /**
  * Detail page, written for people who have never heard of GitHub:
@@ -1057,6 +1059,52 @@ fun DetailScreen(
                         "口径：记录不超过 12 项且无高风险" +
                             "才算克制；首页「权限克制精选」" +
                             "和各页筛选用的都是这个口径。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                }
+            }
+
+            // Permissive-license verdict (v2.9.0): MIT/Apache/
+            // BSD family counts as permissive; copyleft is said
+            // plainly without calling it bad, and an unrecorded
+            // license never counts as permissive.
+            SectionTitle("许可证宽松吗")
+            GroupCard {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    val line = when {
+                        licenseUnknown(app) ->
+                            "目录里还没记录这个 App 的" +
+                                "许可证，所以判断不了宽不" +
+                                "宽松——未标注不等于随便用，" +
+                                "想改想分享先去官方仓库确认。"
+                        isPermissiveLicense(app) ->
+                            "宽松：这个 App 用的是 " +
+                                app.license +
+                                " 许可证，能用、能改、能" +
+                                "分享，保留原作者的版权" +
+                                "声明就行。"
+                        else ->
+                            "不算宽松：这个 App 用的是 " +
+                                app.license +
+                                " 许可证，属于改了也要" +
+                                "开源的那类。这不是不好，" +
+                                "只是规矩不同；自己装来用" +
+                                "完全没问题。"
+                    }
+                    Text(
+                        line,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "口径：MIT、Apache、BSD、ISC、" +
+                            "Zlib、Unlicense、CC0 算宽松；" +
+                            "首页「许可证宽松精选」和各页" +
+                            "筛选用的都是这个口径。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,

@@ -508,6 +508,25 @@ fun android.content.Context.safeStartActivity(
     }
 }
 
+/**
+ * Uninstall intent with a validated package name (v2.9.0
+ * external-jump audit): catalog data must never reach
+ * Uri.parse("package:" + ...) raw. Null means the recorded
+ * package name is malformed; callers say so plainly instead
+ * of silently doing nothing.
+ */
+fun uninstallIntentOrNull(
+    packageName: String,
+): android.content.Intent? =
+    if (com.tuxunopen.android.data.isValidPackageName(packageName)) {
+        android.content.Intent(
+            android.content.Intent.ACTION_DELETE,
+            android.net.Uri.parse("package:" + packageName),
+        )
+    } else {
+        null
+    }
+
 /** Guarded plain-text share chooser (v2.3.0). */
 fun android.content.Context.safeShareText(
     title: String,
