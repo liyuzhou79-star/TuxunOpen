@@ -132,6 +132,7 @@ import com.tuxunopen.android.data.isNullOrBlankDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.isNotEmptyDirect
 import com.tuxunopen.android.data.ifBlankDirect
+import com.tuxunopen.android.data.ifBlankOrNullDirect
 import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.containsDirect
 import com.tuxunopen.android.data.orEmptyDirect
@@ -2799,7 +2800,7 @@ fun CatalogCoverageScreen(
                                 V20Bar(
                                     slice.label.ifBlankDirect { "未标注" },
                                     slice.count, total,
-                                    note = slice.subLabel.ifBlankDirect { null },
+                                    note = slice.subLabel.ifBlankOrNullDirect(),
                                     valueLabel = slice.countLabel,
                                 )
                             }

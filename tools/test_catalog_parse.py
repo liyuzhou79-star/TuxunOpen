@@ -54,8 +54,8 @@ def main():
         return 1
 
     src = CATALOG_KT.read_text()
-    if "<C : CharSequence, R> C.ifBlankDirect" not in src or "): R where C : R {" not in src:
-        print("FAIL: ifBlankDirect lost its C : R constraint")
+    if "fun String.ifBlankOrNullDirect(): String?" not in src or "fun String.ifBlankDirect(" not in src:
+        print("FAIL: ifBlankDirect/ifBlankOrNullDirect split lost")
         return 1
     if "return this as R" in src:
         print("FAIL: ifBlankDirect unchecked `as R` cast is back")

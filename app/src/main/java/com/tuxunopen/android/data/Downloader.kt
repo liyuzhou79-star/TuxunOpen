@@ -1508,7 +1508,7 @@ object OfflinePackages {
         if (known != null) {
             return known to baseName
                 .substringDirect(known.length + 1)
-                .ifBlankDirect { null }
+                .ifBlankOrNullDirect()
         }
         val cut = baseName.lastIndexOfDirect('-')
         if (cut > 0) {
@@ -1521,7 +1521,7 @@ object OfflinePackages {
                 return baseName.substringDirect(0, cut) to tail
             }
         }
-        return baseName.ifBlankDirect { null } to null
+        return baseName.ifBlankOrNullDirect() to null
     }
 
     /**

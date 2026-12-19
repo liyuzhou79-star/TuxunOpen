@@ -1437,11 +1437,20 @@ internal fun String.replaceDirect(
 // "String cannot be cast to Void" and the catalog parsed
 // to 0 apps on device. Same constraint as stdlib ifBlank:
 // R must be a supertype of the receiver.
-internal inline fun <C : CharSequence, R> C.ifBlankDirect(
-    defaultValue: () -> R,
-): R where C : R {
+internal inline fun String.ifBlankDirect(
+    defaultValue: () -> String,
+): String {
     if (!isBlankDirect()) return this
     return defaultValue()
+}
+
+// Blank -> null, non-blank -> itself. Split from
+// ifBlankDirect: Kotlin forbids the stdlib C : R bound
+// combined with a CharSequence bound in user code, and
+// the unbounded generic inferred R = Void for { null }.
+internal fun String.ifBlankOrNullDirect(): String? {
+    if (!isBlankDirect()) return this
+    return null
 }
 
 internal fun String.trimCharsDirect(
@@ -1729,11 +1738,11 @@ object CatalogParser {
                     description = description,
                     packageName = a.optString("packageName"),
                     license = license,
-                    iconUrl = a.optString("iconUrl").ifBlankDirect { null },
+                    iconUrl = a.optString("iconUrl").ifBlankOrNullDirect(),
                     sourceType = intern(source?.optString("type") ?: ""),
                     sourceRepo = source?.optString("repo")
-                        ?.ifBlankDirect { null },
-                    sourceUrl = a.optString("sourceUrl").ifBlankDirect { null },
+                        ?.ifBlankOrNullDirect(),
+                    sourceUrl = a.optString("sourceUrl").ifBlankOrNullDirect(),
                     version = version,
                     versionName = if (versionNameRaw.isBlankDirect() ||
                         versionNameRaw == version
@@ -1744,13 +1753,13 @@ object CatalogParser {
                     },
                     versionCode = optLongOrNull(a, "versionCode"),
                     publishedAt = publishedAtRaw
-                        .ifBlankDirect { null },
+                        .ifBlankOrNullDirect(),
                     releaseNotes = releaseNotes,
                     apkName = apk?.optString("name") ?: "",
                     apkSize = (apk?.optLong("size") ?: 0L)
                         .coerceAtLeastDirect(0L),
                     downloadUrl = apk?.optString("downloadUrl") ?: "",
-                    digest = apk?.optString("digest")?.ifBlankDirect { null },
+                    digest = apk?.optString("digest")?.ifBlankOrNullDirect(),
                     origin = intern(
                         a.optString("origin").ifBlankDirect { "curated" },
                     ),
@@ -1892,9 +1901,9 @@ object CatalogParser {
                     publishedAt = if (publishedRaw ==
                         topPublishedAt
                     ) {
-                        topPublishedAt.ifBlankDirect { null }
+                        topPublishedAt.ifBlankOrNullDirect()
                     } else {
-                        publishedRaw.ifBlankDirect { null }
+                        publishedRaw.ifBlankOrNullDirect()
                     },
                     notes = if (notesRaw == topNotes) {
                         topNotes
@@ -4141,7 +4150,7 @@ object CatalogSnapshotStore {
     /** Catalog timestamp of the last recorded snapshot, if stated. */
     fun lastSeenGeneratedAt(context: Context): String? =
         prefs(context).getString("lastSeenGeneratedAt", null)
-            ?.ifBlankDirect { null }
+            ?.ifBlankOrNullDirect()
 
     private fun entryToJson(entry: CatalogChangeEntry): JSONObject =
         JSONObject()
@@ -4183,9 +4192,9 @@ object CatalogSnapshotStore {
             updatedIds = ids("updatedIds"),
             previousCount = obj.optInt("previousCount").coerceAtLeastDirect(0),
             currentCount = obj.optInt("currentCount").coerceAtLeastDirect(0),
-            generatedAt = obj.optString("generatedAt").ifBlankDirect { null },
+            generatedAt = obj.optString("generatedAt").ifBlankOrNullDirect(),
             previousGeneratedAt = obj.optString("previousGeneratedAt")
-                .ifBlankDirect { null },
+                .ifBlankOrNullDirect(),
         )
         return if (entry.isEmpty) null else entry
     }
@@ -4434,7 +4443,7 @@ object CatalogSnapshotStore {
                 updatedIds = updated,
                 previousCount = previous.size,
                 currentCount = catalog.apps.size,
-                generatedAt = catalog.generatedAt.ifBlankDirect { null },
+                generatedAt = catalog.generatedAt.ifBlankOrNullDirect(),
                 previousGeneratedAt = lastSeenGeneratedAt(context),
             )
             val latest = latestChange(context)
@@ -4451,7 +4460,7 @@ object CatalogSnapshotStore {
             .putString("lastSeenReleases", releasesJson.toString())
             .putString(
                 "lastSeenGeneratedAt",
-                catalog.generatedAt.ifBlankDirect { null },
+                catalog.generatedAt.ifBlankOrNullDirect(),
             )
             .putString(
                 "countSnapshots",
@@ -5247,11 +5256,11 @@ object CatalogChangelogParser {
                 removed += idsOf(node, REMOVED_KEYS)
                 updated += idsOf(node, UPDATED_KEYS)
                 generatedAt = node.optString("generatedAt")
-                    .ifBlankDirect { null }
+                    .ifBlankOrNullDirect()
                 previousGeneratedAt =
                     node.optString("previousGeneratedAt")
                         .ifBlankDirect { node.optString("since") }
-                        .ifBlankDirect { null }
+                        .ifBlankOrNullDirect()
             }
             is JSONArray -> {
                 found = true
@@ -5325,7 +5334,7 @@ object CatalogChangelogParser {
             removedIds = ArrayList(removed),
             updatedIds = ArrayList(updated),
             generatedAt = generatedAt
-                ?: root.optString("generatedAt").ifBlankDirect { null },
+                ?: root.optString("generatedAt").ifBlankOrNullDirect(),
             previousGeneratedAt = previousGeneratedAt,
         )
     }
@@ -5333,7 +5342,7 @@ object CatalogChangelogParser {
     private fun entryId(entry: JSONObject): String? =
         entry.optString("id").trimDirect()
             .ifBlankDirect { entry.optString("appId").trimDirect() }
-            .ifBlankDirect { null }
+            .ifBlankOrNullDirect()
 
     /** Ids under the first present key of [keys]; strings or objects. */
     private fun idsOf(obj: JSONObject, keys: List<String>): List<String> {
@@ -5342,7 +5351,7 @@ object CatalogChangelogParser {
             val ids = LinkedHashSet<String>()
             for (i in 0 until arr.length()) {
                 val id = when (val entry = arr.opt(i)) {
-                    is String -> entry.trimDirect().ifBlankDirect { null }
+                    is String -> entry.trimDirect().ifBlankOrNullDirect()
                     is JSONObject -> entryId(entry)
                     else -> null
                 }
@@ -5431,8 +5440,8 @@ fun catalogChangelogBetween(
         addedIds = addedIds,
         removedIds = removedIds,
         updatedIds = updatedIds,
-        generatedAt = current.generatedAt.ifBlankDirect { null },
-        previousGeneratedAt = previous.generatedAt.ifBlankDirect { null },
+        generatedAt = current.generatedAt.ifBlankOrNullDirect(),
+        previousGeneratedAt = previous.generatedAt.ifBlankOrNullDirect(),
     )
 }
 

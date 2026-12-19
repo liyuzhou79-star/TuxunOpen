@@ -66,6 +66,7 @@ import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.isNotEmptyDirect
 import com.tuxunopen.android.data.equalsIgnoreCaseDirect
 import com.tuxunopen.android.data.ifBlankDirect
+import com.tuxunopen.android.data.ifBlankOrNullDirect
 import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.coerceAtLeastDirect
 import com.tuxunopen.android.data.takeIfDirect
@@ -1582,9 +1583,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     }
                     refreshNote = when {
                         oldEmpty ->
-                            sourceNote.ifBlankDirect { null }
+                            sourceNote.ifBlankOrNullDirect()
                         added == 0 && updated == 0 && removed == 0 ->
-                            sourceNote.ifBlankDirect { null }
+                            sourceNote.ifBlankOrNullDirect()
                         else -> buildStringDirect {
                             append("目录刚更新：")
                             val parts = mutableListOfDirect<String>()

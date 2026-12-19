@@ -1447,7 +1447,7 @@ parts.add(
 if (note.hasNote) {
 parts.add("我的笔记：${note.note.trimDirect().takeDirect(120)}")
 }
-return parts.joinDirect(" · ").ifBlankDirect { null}
+return parts.joinDirect(" · ").ifBlankOrNullDirect()
 }
 
 /**

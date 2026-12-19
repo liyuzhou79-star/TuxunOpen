@@ -2787,7 +2787,7 @@ object InstalledListExport {
                 name = name,
                 packageName = obj.optString("packageName").trimDirect(),
                 installedVersion = obj.optString("installedVersion")
-                    .trimDirect().ifBlankDirect { null },
+                    .trimDirect().ifBlankOrNullDirect(),
                 installedVersionCode = obj.optLong("installedVersionCode"),
                 catalogVersion = obj.optString("catalogVersion").trimDirect(),
                 hasUpdate = obj.optBoolean("hasUpdate"),
