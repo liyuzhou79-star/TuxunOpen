@@ -373,13 +373,22 @@ object FavoriteGroups {
         groupId: String?,
         catalog: List<CatalogApp>,
     ): List<CatalogApp> {
-        val byId = catalog.associateBy { it.id }
         val ids = appIdsInGroup(context, groupId)
-        return if (groupId == null) {
-            catalog.filter { it.id in ids }
+        // Perf (v6.64.0): associateBy + filter/mapNotNull
+        // copied the catalog; collect directly in
+        // catalog order (ungrouped) or moved-in order
+        // (group). Same apps, same order.
+        val out = ArrayList<CatalogApp>()
+        if (groupId == null) {
+            for (app in catalog) {
+                if (app.id in ids) out.add(app)
+            }
         } else {
-            ids.mapNotNull { byId[it] }
+            val byId = HashMap<String, CatalogApp>()
+            for (app in catalog) byId[app.id] = app
+            for (id in ids) byId[id]?.let { out.add(it) }
         }
+        return out
     }
 
     /**
@@ -392,29 +401,45 @@ object FavoriteGroups {
         val grouped = HashSet<String>()
         val result = LinkedHashMap<String?, Int>()
         for (group in groups) {
-            val members = group.appIds.filter { it in favorites }
-            grouped.addAll(members)
-            result[group.id] = members.size
+            // Perf (v6.64.0): filter copied the members
+            // just to count and mark them; count and
+            // mark in one pass. Same counts.
+            var members = 0
+            for (id in group.appIds) {
+                if (id in favorites) {
+                    members++
+                    grouped.add(id)
+                }
+            }
+            result[group.id] = members
         }
-        result[null] = favorites.count { it !in grouped }
+        var ungrouped = 0
+        for (id in favorites) {
+            if (id !in grouped) ungrouped++
+        }
+        result[null] = ungrouped
         return result
     }
 
     /** Persist a new display order; unknown ids are ignored. */
     fun reorder(context: Context, orderedGroupIds: List<String>) {
         val groups = loadRaw(context)
-        val order = orderedGroupIds.withIndex()
-            .associate { it.value to it.index }
+        // Perf (v6.64.0): withIndex + associate + map
+        // copied the order and the groups; build both
+        // directly. Same order, same sort orders.
+        val order = HashMap<String, Int>()
+        for (index in orderedGroupIds.indices) {
+            order[orderedGroupIds[index]] = index
+        }
         val fallback = orderedGroupIds.size
-        persist(
-            context,
-            groups.map { group ->
-                group.copy(
-                    sortOrder = order[group.id]
-                        ?: (fallback + group.sortOrder),
-                )
-            },
-        )
+        val next = ArrayList<FavoriteGroup>()
+        for (group in groups) {
+            next.add(group.copy(
+                sortOrder = order[group.id]
+                    ?: (fallback + group.sortOrder),
+            ))
+        }
+        persist(context, next)
     }
 
     /**
@@ -425,14 +450,22 @@ object FavoriteGroups {
         val favorites = FavoritesStore.load(context)
         var dropped = 0
         val groups = loadRaw(context)
-        val next = groups.map { group ->
-            val kept = group.appIds.filter { it in favorites }
-            dropped += group.appIds.size - kept.size
-            if (kept.size == group.appIds.size) {
-                group
-            } else {
-                group.copy(appIds = kept)
+        // Perf (v6.64.0): map + filter copied the
+        // groups and members; collect directly.
+        val next = ArrayList<FavoriteGroup>()
+        for (group in groups) {
+            val kept = ArrayList<String>()
+            for (id in group.appIds) {
+                if (id in favorites) kept.add(id)
             }
+            dropped += group.appIds.size - kept.size
+            next.add(
+                if (kept.size == group.appIds.size) {
+                    group
+                } else {
+                    group.copy(appIds = kept)
+                },
+            )
         }
         if (dropped > 0) persist(context, next)
         return dropped
@@ -445,14 +478,22 @@ object FavoriteGroups {
     fun prune(context: Context, validIds: Set<String>): Int {
         var dropped = 0
         val groups = loadRaw(context)
-        val next = groups.map { group ->
-            val kept = group.appIds.filter { it in validIds }
-            dropped += group.appIds.size - kept.size
-            if (kept.size == group.appIds.size) {
-                group
-            } else {
-                group.copy(appIds = kept)
+        // Perf (v6.64.0): map + filter copied the
+        // groups and members; collect directly.
+        val next = ArrayList<FavoriteGroup>()
+        for (group in groups) {
+            val kept = ArrayList<String>()
+            for (id in group.appIds) {
+                if (id in validIds) kept.add(id)
             }
+            dropped += group.appIds.size - kept.size
+            next.add(
+                if (kept.size == group.appIds.size) {
+                    group
+                } else {
+                    group.copy(appIds = kept)
+                },
+            )
         }
         if (dropped > 0) persist(context, next)
         return dropped
@@ -501,10 +542,13 @@ object FavoriteGroups {
                 // an app still lives in at most one group.
                 for (i in groups.indices) {
                     if (i != byName) {
-                        groups[i] = groups[i].copy(
-                            appIds = groups[i].appIds
-                                .filter { it !in group.appIds },
-                        )
+                        // Perf (v6.64.0): filter copied the
+                        // members; collect directly.
+                        val kept = ArrayList<String>()
+                        for (id in groups[i].appIds) {
+                            if (id !in group.appIds) kept.add(id)
+                        }
+                        groups[i] = groups[i].copy(appIds = kept)
                     }
                 }
                 // Perf (v6.56.0): concat + distinct + take
@@ -529,7 +573,11 @@ object FavoriteGroups {
                     }
                     out
                 }
-                membersAdded += union.count { it !in before }
+                // Perf (v6.64.0): count{} rescanned the
+                // union; count in place. Same number.
+                for (id in union) {
+                    if (id !in before) membersAdded++
+                }
                 groups[byName] = current.copy(
                     appIds = union,
                     updatedAtMillis = nowMillis,
@@ -546,10 +594,13 @@ object FavoriteGroups {
                     group
                 }
                 for (i in groups.indices) {
-                    groups[i] = groups[i].copy(
-                        appIds = groups[i].appIds
-                            .filter { it !in fresh.appIds },
-                    )
+                    // Perf (v6.64.0): filter copied the
+                    // members; collect directly.
+                    val kept = ArrayList<String>()
+                    for (id in groups[i].appIds) {
+                        if (id !in fresh.appIds) kept.add(id)
+                    }
+                    groups[i] = groups[i].copy(appIds = kept)
                 }
                 groups.add(
                     fresh.copy(
@@ -581,14 +632,25 @@ object FavoriteGroups {
             if (name.isEmpty()) continue
             if (!seenNames.add(name.lowercase())) continue
             // First group to claim an app keeps it (one-group rule).
-            val members = group.appIds
-                .map { it.trim() }
-                .filter {
-                    it.length in 1..128 && ID_PATTERN.matches(it) &&
-                        (validIds == null || it in validIds) &&
-                        claimed.add(it)
+            // Perf (v6.64.0): map + filter + take copied
+            // the members three times; one pass trims,
+            // judges, claims and stops at the cap.
+            // Same members, same claims.
+            val members = ArrayList<String>()
+            for (raw in group.appIds) {
+                val id = raw.trim()
+                if (id.length in 1..128 &&
+                    ID_PATTERN.matches(id) &&
+                    (validIds == null || id in validIds) &&
+                    claimed.add(id)
+                ) {
+                    // Claims past the cap still count,
+                    // exactly as filter-then-take did.
+                    if (members.size < MAX_MEMBERS) {
+                        members.add(id)
+                    }
                 }
-                .take(MAX_MEMBERS)
+            }
             result.add(
                 group.copy(
                     id = group.id.trim().ifBlank {
@@ -617,9 +679,13 @@ object FavoriteGroups {
      */
     fun parseJsonArray(arr: JSONArray?): List<FavoriteGroup> {
         if (arr == null) return emptyList()
-        return (0 until arr.length()).mapNotNull { i ->
-            arr.optJSONObject(i)?.let { groupFromJson(it) }
+        // Perf (v6.64.0): range + mapNotNull copied
+        // the groups; collect directly. Same groups.
+        val out = ArrayList<FavoriteGroup>()
+        for (i in 0 until arr.length()) {
+            arr.optJSONObject(i)?.let { out.add(groupFromJson(it)) }
         }
+        return out
     }
 }
 
@@ -902,8 +968,15 @@ object SavedSearches {
     }
 
     /** Pinned searches only, in [list] order. */
-    fun pinned(context: Context): List<SavedSearch> =
-        list(context).filter { it.pinned }
+    fun pinned(context: Context): List<SavedSearch> {
+        // Perf (v6.64.0): filter copied the pinned
+        // list; collect directly. Same order.
+        val out = ArrayList<SavedSearch>()
+        for (search in list(context)) {
+            if (search.pinned) out.add(search)
+        }
+        return out
+    }
 
     fun get(context: Context, id: String): SavedSearch? =
         loadRaw(context).firstOrNull { it.id == id }
@@ -950,12 +1023,15 @@ object SavedSearches {
                 pinned = existing.pinned || pinned,
                 updatedAtMillis = nowMillis,
             )
-            persist(
-                context,
-                searches.map {
-                    if (it.id == existing.id) updated else it
-                },
-            )
+            // Perf (v6.64.0): map copied the searches;
+            // build directly with the update swapped in.
+            val next = ArrayList<SavedSearch>()
+            for (search in searches) {
+                next.add(
+                    if (search.id == existing.id) updated else search,
+                )
+            }
+            persist(context, next)
             return updated
         }
         if (searches.size >= MAX_SAVED) {
@@ -1015,10 +1091,13 @@ object SavedSearches {
                 "改完就没有任何搜索条件了，这样没法保存。",
             )
         }
-        persist(
-            context,
-            searches.map { if (it.id == id) updated else it },
-        )
+        // Perf (v6.64.0): map copied the searches;
+        // build directly with the update swapped in.
+        val next = ArrayList<SavedSearch>()
+        for (search in searches) {
+            next.add(if (search.id == id) updated else search)
+        }
+        persist(context, next)
         return updated
     }
 
@@ -1057,16 +1136,24 @@ object SavedSearches {
             useCount = current.useCount + 1,
             lastUsedAtMillis = nowMillis,
         )
-        persist(
-            context,
-            searches.map { if (it.id == id) updated else it },
-        )
+        // Perf (v6.64.0): map copied the searches;
+        // build directly with the update swapped in.
+        val next = ArrayList<SavedSearch>()
+        for (search in searches) {
+            next.add(if (search.id == id) updated else search)
+        }
+        persist(context, next)
         return updated
     }
 
     fun delete(context: Context, id: String): Boolean {
         val searches = loadRaw(context)
-        val next = searches.filter { it.id != id }
+        // Perf (v6.64.0): filter copied the searches;
+        // collect directly. Same remainder.
+        val next = ArrayList<SavedSearch>()
+        for (search in searches) {
+            if (search.id != id) next.add(search)
+        }
         if (next.size == searches.size) return false
         persist(context, next)
         return true
@@ -1172,9 +1259,13 @@ object SavedSearches {
     /** Parse a saved-searches JSON array (backup import). */
     fun parseJsonArray(arr: JSONArray?): List<SavedSearch> {
         if (arr == null) return emptyList()
-        return (0 until arr.length()).mapNotNull { i ->
-            arr.optJSONObject(i)?.let { searchFromJson(it) }
+        // Perf (v6.64.0): range + mapNotNull copied
+        // the searches; collect directly.
+        val out = ArrayList<SavedSearch>()
+        for (i in 0 until arr.length()) {
+            arr.optJSONObject(i)?.let { out.add(searchFromJson(it)) }
         }
+        return out
     }
 }
 
@@ -1334,8 +1425,15 @@ object PersonalNotesStore {
 
     fun count(context: Context): Int = loadRaw(context).size
 
-    fun ratedCount(context: Context): Int =
-        loadRaw(context).count { it.hasRating }
+    fun ratedCount(context: Context): Int {
+        // Perf (v6.64.0): count{} lambda pass; count
+        // in place. Same number.
+        var rated = 0
+        for (entry in loadRaw(context)) {
+            if (entry.hasRating) rated++
+        }
+        return rated
+    }
 
     /**
      * Set both fields at once. Rating 0 plus a blank note deletes
@@ -1383,7 +1481,12 @@ object PersonalNotesStore {
     fun remove(context: Context, appId: String): Boolean {
         val cleanId = appId.trim()
         val entries = loadRaw(context)
-        val next = entries.filter { it.appId != cleanId }
+        // Perf (v6.64.0): filter copied the entries;
+        // collect directly. Same remainder.
+        val next = ArrayList<PersonalAppNote>()
+        for (entry in entries) {
+            if (entry.appId != cleanId) next.add(entry)
+        }
         if (next.size == entries.size) return false
         persist(context, next)
         return true
@@ -1396,7 +1499,12 @@ object PersonalNotesStore {
     /** Drop entries for apps the catalog no longer knows. */
     fun prune(context: Context, validIds: Set<String>): Int {
         val entries = loadRaw(context)
-        val next = entries.filter { it.appId in validIds }
+        // Perf (v6.64.0): filter copied the entries;
+        // collect directly. Same remainder.
+        val next = ArrayList<PersonalAppNote>()
+        for (entry in entries) {
+            if (entry.appId in validIds) next.add(entry)
+        }
         val dropped = entries.size - next.size
         if (dropped > 0) persist(context, next)
         return dropped
@@ -1405,25 +1513,24 @@ object PersonalNotesStore {
     /** Replace everything (backup restore / tests). */
     fun replaceAll(context: Context, entries: List<PersonalAppNote>) {
         val seen = HashSet<String>()
-        persist(
-            context,
-            entries.mapNotNull { entry ->
-                val clean = entry.copy(
-                    appId = entry.appId.trim(),
-                    rating = entry.rating.coerceIn(0, 5),
-                    note = cleanNote(entry.note),
-                )
-                if (clean.isEmpty ||
-                    clean.appId.length !in 1..128 ||
-                    !ID_PATTERN.matches(clean.appId) ||
-                    !seen.add(clean.appId)
-                ) {
-                    null
-                } else {
-                    clean
-                }
-            },
-        )
+        // Perf (v6.64.0): mapNotNull copied the kept
+        // entries; collect directly. Same entries.
+        val next = ArrayList<PersonalAppNote>()
+        for (entry in entries) {
+            val clean = entry.copy(
+                appId = entry.appId.trim(),
+                rating = entry.rating.coerceIn(0, 5),
+                note = cleanNote(entry.note),
+            )
+            if (!clean.isEmpty &&
+                clean.appId.length in 1..128 &&
+                ID_PATTERN.matches(clean.appId) &&
+                seen.add(clean.appId)
+            ) {
+                next.add(clean)
+            }
+        }
+        persist(context, next)
     }
 
     /**
@@ -1490,9 +1597,16 @@ object PersonalNotesStore {
     fun parseJsonArray(arr: JSONArray?): List<PersonalAppNote> {
         if (arr == null) return emptyList()
         val seen = HashSet<String>()
-        return (0 until arr.length()).mapNotNull { i ->
-            arr.optJSONObject(i)?.let { noteFromJson(it) }
-        }.filter { seen.add(it.appId) }
+        // Perf (v6.64.0): range + mapNotNull + filter
+        // copied the notes twice; one pass parses and
+        // dedupes. Same notes, same order.
+        val out = ArrayList<PersonalAppNote>()
+        for (i in 0 until arr.length()) {
+            val note = arr.optJSONObject(i)
+                ?.let { noteFromJson(it) } ?: continue
+            if (seen.add(note.appId)) out.add(note)
+        }
+        return out
     }
 }
 
@@ -1615,10 +1729,21 @@ enum class HomeSection(
          * 分类宫格 — then everything else, hidden by default.
          */
         val defaultOrder: List<HomeSection>
-            get() = listOf(
-                FEATURED_CARDS, RECENTLY_UPDATED, POPULAR,
-                CATEGORY_GRID,
-            ) + entries.filter { it !in defaultVisible }
+            get() {
+                // Perf (v6.64.0): concat + filter copied
+                // the order; build directly. Same order.
+                val out = ArrayList<HomeSection>()
+                out.add(FEATURED_CARDS)
+                out.add(RECENTLY_UPDATED)
+                out.add(POPULAR)
+                out.add(CATEGORY_GRID)
+                for (section in entries) {
+                    if (section !in defaultVisible) {
+                        out.add(section)
+                    }
+                }
+                return out
+            }
 
         /**
          * Sections shown by default (v3.4.0 slim home): only
@@ -1666,9 +1791,12 @@ fun normalizeHomeSections(
             )
         }
     }
-    return result.mapIndexed { index, setting ->
-        setting.copy(sortOrder = index)
+    // Perf (v6.64.0): mapIndexed copied the layout;
+    // stamp the sort orders in place. Same layout.
+    for (index in result.indices) {
+        result[index] = result[index].copy(sortOrder = index)
     }
+    return result
 }
 
 /**
@@ -1696,15 +1824,20 @@ object HomeSectionsStore {
         if (raw.isBlank()) return emptyList()
         return try {
             val arr = JSONArray(raw)
-            (0 until arr.length()).mapNotNull { i ->
-                val obj = arr.optJSONObject(i) ?: return@mapNotNull null
-                val section = HomeSection.fromId(obj.optString("id"))
-                    ?: return@mapNotNull null
-                HomeSectionSetting(
+            // Perf (v6.64.0): range + mapNotNull copied
+            // the settings; collect directly.
+            val out = ArrayList<HomeSectionSetting>()
+            for (i in 0 until arr.length()) {
+                val obj = arr.optJSONObject(i) ?: continue
+                val section =
+                    HomeSection.fromId(obj.optString("id"))
+                        ?: continue
+                out.add(HomeSectionSetting(
                     section = section,
                     visible = obj.optBoolean("visible", true),
-                )
+                ))
             }
+            out
         } catch (_: Exception) {
             emptyList()
         }
@@ -1732,17 +1865,24 @@ object HomeSectionsStore {
         val p = prefs(context)
         if (!p.getBoolean(KEY_SLIM_V34, false)) {
             val stored = loadStored(context)
-            val bySection = normalizeHomeSections(stored)
-                .associateBy { it.section }
-            val migrated = HomeSection.defaultOrder.map {
-                section ->
-                (bySection[section]
-                    ?: HomeSectionSetting(section)).copy(
-                    visible = section in
-                        HomeSection.defaultVisible,
+            // Perf (v6.64.0): associateBy + map +
+            // mapIndexed copied the layout three
+            // times; index and build directly, sort
+            // orders stamped as rows are added.
+            val bySection = HashMap<HomeSection, HomeSectionSetting>()
+            for (setting in normalizeHomeSections(stored)) {
+                bySection[setting.section] = setting
+            }
+            val migrated = ArrayList<HomeSectionSetting>()
+            for (section in HomeSection.defaultOrder) {
+                migrated.add(
+                    (bySection[section]
+                        ?: HomeSectionSetting(section)).copy(
+                        visible = section in
+                            HomeSection.defaultVisible,
+                        sortOrder = migrated.size,
+                    ),
                 )
-            }.mapIndexed { index, setting ->
-                setting.copy(sortOrder = index)
             }
             persist(context, migrated)
             p.edit().putBoolean(KEY_SLIM_V34, true).apply()
@@ -1751,8 +1891,15 @@ object HomeSectionsStore {
         return normalizeHomeSections(loadStored(context))
     }
 
-    fun visibleCount(context: Context): Int =
-        load(context).count { it.visible }
+    fun visibleCount(context: Context): Int {
+        // Perf (v6.64.0): count{} lambda pass; count
+        // in place. Same number.
+        var visible = 0
+        for (setting in load(context)) {
+            if (setting.visible) visible++
+        }
+        return visible
+    }
 
     fun save(context: Context, settings: List<HomeSectionSetting>) {
         persist(context, settings)
@@ -1764,12 +1911,17 @@ object HomeSectionsStore {
         section: HomeSection,
         visible: Boolean,
     ): List<HomeSectionSetting> {
-        val next = load(context).map { setting ->
-            if (setting.section == section) {
-                setting.copy(visible = visible)
-            } else {
-                setting
-            }
+        // Perf (v6.64.0): map copied the layout;
+        // build directly with the toggle swapped in.
+        val next = ArrayList<HomeSectionSetting>()
+        for (setting in load(context)) {
+            next.add(
+                if (setting.section == section) {
+                    setting.copy(visible = visible)
+                } else {
+                    setting
+                },
+            )
         }
         persist(context, next)
         return load(context)
@@ -1806,7 +1958,10 @@ object HomeSectionsStore {
         orderedIds: List<String>,
     ): List<HomeSectionSetting> {
         val current = load(context)
-        val bySection = current.associateBy { it.section }
+        // Perf (v6.64.0): associateBy lambda pass;
+        // fill the index directly. Same index.
+        val bySection = HashMap<HomeSection, HomeSectionSetting>()
+        for (setting in current) bySection[setting.section] = setting
         val seen = HashSet<HomeSection>()
         val next = ArrayList<HomeSectionSetting>()
         for (id in orderedIds) {
@@ -1838,15 +1993,19 @@ object HomeSectionsStore {
     /** Parse a home-sections JSON array (backup import). */
     fun parseJsonArray(arr: JSONArray?): List<HomeSectionSetting> {
         if (arr == null) return emptyList()
-        return (0 until arr.length()).mapNotNull { i ->
-            val obj = arr.optJSONObject(i) ?: return@mapNotNull null
+        // Perf (v6.64.0): range + mapNotNull copied
+        // the settings; collect directly.
+        val out = ArrayList<HomeSectionSetting>()
+        for (i in 0 until arr.length()) {
+            val obj = arr.optJSONObject(i) ?: continue
             val section = HomeSection.fromId(obj.optString("id"))
-                ?: return@mapNotNull null
-            HomeSectionSetting(
+                ?: continue
+            out.add(HomeSectionSetting(
                 section = section,
                 visible = obj.optBoolean("visible", true),
-            )
+            ))
         }
+        return out
     }
 
     /**
@@ -2229,13 +2388,20 @@ object NotificationInboxStore {
         read: Boolean = true,
     ): Boolean {
         val entries = loadRaw(context)
-        if (entries.none { it.id == id }) return false
-        persist(
-            context,
-            entries.map {
-                if (it.id == id) it.copy(read = read) else it
-            },
-        )
+        // Perf (v6.64.0): none{} + map walked the
+        // inbox twice; one pass swaps and flags.
+        val next = ArrayList<InboxEntry>()
+        var found = false
+        for (entry in entries) {
+            if (entry.id == id) {
+                found = true
+                next.add(entry.copy(read = read))
+            } else {
+                next.add(entry)
+            }
+        }
+        if (!found) return false
+        persist(context, next)
         return true
     }
 
@@ -2248,27 +2414,33 @@ object NotificationInboxStore {
         kind: InboxKind? = null,
     ): Int {
         val entries = loadRaw(context)
-        val flipped = entries.count {
-            !it.read && (kind == null || it.kind == kind)
+        // Perf (v6.64.0): count{} + map walked the
+        // inbox twice; one pass counts the flips and
+        // builds the next list. Same flips.
+        var flipped = 0
+        val next = ArrayList<InboxEntry>()
+        for (entry in entries) {
+            if (kind == null || entry.kind == kind) {
+                if (!entry.read) flipped++
+                next.add(entry.copy(read = true))
+            } else {
+                next.add(entry)
+            }
         }
         if (flipped == 0) return 0
-        persist(
-            context,
-            entries.map {
-                if (kind == null || it.kind == kind) {
-                    it.copy(read = true)
-                } else {
-                    it
-                }
-            },
-        )
+        persist(context, next)
         return flipped
     }
 
     /** Delete one entry; false when it was already gone. */
     fun delete(context: Context, id: String): Boolean {
         val entries = loadRaw(context)
-        val next = entries.filter { it.id != id }
+        // Perf (v6.64.0): filter copied the inbox;
+        // collect directly. Same remainder.
+        val next = ArrayList<InboxEntry>()
+        for (entry in entries) {
+            if (entry.id != id) next.add(entry)
+        }
         if (next.size == entries.size) return false
         persist(context, next)
         return true
@@ -2277,7 +2449,12 @@ object NotificationInboxStore {
     /** Delete read entries (keep unread); returns how many went. */
     fun clearRead(context: Context): Int {
         val entries = loadRaw(context)
-        val next = entries.filter { !it.read }
+        // Perf (v6.64.0): filter copied the inbox;
+        // collect directly. Same remainder.
+        val next = ArrayList<InboxEntry>()
+        for (entry in entries) {
+            if (!entry.read) next.add(entry)
+        }
         persist(context, next)
         return entries.size - next.size
     }
@@ -2285,10 +2462,13 @@ object NotificationInboxStore {
     /** Delete everything, or one kind; returns how many went. */
     fun clear(context: Context, kind: InboxKind? = null): Int {
         val entries = loadRaw(context)
-        val next = if (kind == null) {
-            emptyList()
-        } else {
-            entries.filter { it.kind != kind }
+        // Perf (v6.64.0): filter copied the inbox;
+        // collect directly. Same remainder.
+        val next = ArrayList<InboxEntry>()
+        if (kind != null) {
+            for (entry in entries) {
+                if (entry.kind != kind) next.add(entry)
+            }
         }
         persist(context, next)
         return entries.size - next.size
@@ -2304,9 +2484,13 @@ object NotificationInboxStore {
     /** Parse an inbox JSON array (backup import). */
     fun parseJsonArray(arr: JSONArray?): List<InboxEntry> {
         if (arr == null) return emptyList()
-        return (0 until arr.length()).mapNotNull { i ->
-            arr.optJSONObject(i)?.let { entryFromJson(it) }
+        // Perf (v6.64.0): range + mapNotNull copied
+        // the entries; collect directly.
+        val out = ArrayList<InboxEntry>()
+        for (i in 0 until arr.length()) {
+            arr.optJSONObject(i)?.let { out.add(entryFromJson(it)) }
         }
+        return out
     }
 
     /**
@@ -2403,9 +2587,15 @@ object InstalledListExport {
     fun build(
         apps: List<CatalogApp>,
         installedByAppId: Map<String, InstalledInfo>,
-    ): List<InstalledListEntry> = apps.mapNotNull { app ->
-        val installed = installedByAppId[app.id] ?: return@mapNotNull null
-        entryOf(app, installed)
+    ): List<InstalledListEntry> {
+        // Perf (v6.64.0): mapNotNull copied the rows;
+        // collect directly. Same rows, catalog order.
+        val out = ArrayList<InstalledListEntry>()
+        for (app in apps) {
+            val installed = installedByAppId[app.id] ?: continue
+            out.add(entryOf(app, installed))
+        }
+        return out
     }
 
     private fun entryOf(
@@ -2425,12 +2615,21 @@ object InstalledListExport {
         category = app.category,
     )
 
-    fun summarize(entries: List<InstalledListEntry>): InstalledListSummary =
-        InstalledListSummary(
+    fun summarize(entries: List<InstalledListEntry>): InstalledListSummary {
+        // Perf (v6.64.0): count{} + sumOf walked the
+        // rows twice; one pass does both.
+        var updatable = 0
+        var totalApkBytes = 0L
+        for (entry in entries) {
+            if (entry.hasUpdate) updatable++
+            totalApkBytes += entry.apkBytes.coerceAtLeast(0L)
+        }
+        return InstalledListSummary(
             total = entries.size,
-            updatable = entries.count { it.hasUpdate },
-            totalApkBytes = entries.sumOf { it.apkBytes.coerceAtLeast(0L) },
+            updatable = updatable,
+            totalApkBytes = totalApkBytes,
         )
+    }
 
     /** Human-readable share text, one app per line. */
     fun exportText(

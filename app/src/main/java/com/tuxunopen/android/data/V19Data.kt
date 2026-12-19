@@ -137,12 +137,24 @@ data class CatalogSubscriptionAlert(
 
     /** App names for the inbox body, capped so it stays readable. */
     fun appNamesLine(limit: Int = 5): String {
-        val names = (newApps + updatedApps).map { it.name }
-        if (names.isEmpty()) return ""
-        val shown = names.take(limit.coerceAtLeast(1))
-        val rest = names.size - shown.size
+        // Perf (v6.64.0): concat + map + take copied
+        // the names three times; collect only the
+        // shown names and count the rest. Same line.
+        val cap = limit.coerceAtLeast(1)
+        val shown = ArrayList<String>()
+        var total = 0
+        for (app in newApps) {
+            total++
+            if (shown.size < cap) shown.add(app.name)
+        }
+        for (app in updatedApps) {
+            total++
+            if (shown.size < cap) shown.add(app.name)
+        }
+        if (total == 0) return ""
+        val rest = total - shown.size
         return shown.joinToString("、") +
-            if (rest > 0) " 等 ${names.size} 个" else ""
+            if (rest > 0) " 等 $total 个" else ""
     }
 }
 
@@ -175,22 +187,42 @@ object CatalogSubscriptionAlerts {
         if (diff.isFirstSnapshot || subscriptions.isEmpty()) {
             return emptyList()
         }
-        val byId = apps.associateBy { it.id }
-        val added = diff.newlyAddedIds.mapNotNull { byId[it] }
-        val updated = diff.updatedIds.mapNotNull { byId[it] }
+        // Perf (v6.64.0): associateBy + two mapNotNull
+        // + per-subscription filter/mapNotNull copied
+        // every list; build the index, the added and
+        // updated lists and each alert directly.
+        // Same alerts, same order.
+        val byId = HashMap<String, CatalogApp>()
+        for (app in apps) byId[app.id] = app
+        val added = ArrayList<CatalogApp>()
+        for (id in diff.newlyAddedIds) {
+            byId[id]?.let { added.add(it) }
+        }
+        val updated = ArrayList<CatalogApp>()
+        for (id in diff.updatedIds) {
+            byId[id]?.let { updated.add(it) }
+        }
         if (added.isEmpty() && updated.isEmpty()) return emptyList()
-        return subscriptions.mapNotNull { sub ->
+        val alerts = ArrayList<CatalogSubscriptionAlert>()
+        for (sub in subscriptions) {
+            val newApps = ArrayList<CatalogApp>()
+            for (app in added) {
+                if (sub.matches(app)) newApps.add(app)
+            }
+            val updatedApps = ArrayList<CatalogApp>()
+            if (sub.notifyUpdates) {
+                for (app in updated) {
+                    if (sub.matches(app)) updatedApps.add(app)
+                }
+            }
             val alert = CatalogSubscriptionAlert(
                 subscription = sub,
-                newApps = added.filter { sub.matches(it) },
-                updatedApps = if (sub.notifyUpdates) {
-                    updated.filter { sub.matches(it) }
-                } else {
-                    emptyList()
-                },
+                newApps = newApps,
+                updatedApps = updatedApps,
             )
-            if (alert.isEmpty) null else alert
+            if (!alert.isEmpty) alerts.add(alert)
         }
+        return alerts
     }
 
     /** Same detection from a stored history entry (post-refresh). */
@@ -219,7 +251,13 @@ object CatalogSubscriptionAlerts {
         val seen = HashSet<String>()
         val result = ArrayList<CatalogApp>()
         for (alert in alerts) {
-            for (app in alert.newApps + alert.updatedApps) {
+            // Perf (v6.64.0): newApps + updatedApps
+            // copied both lists per alert; walk them
+            // in place. Same apps, same order.
+            for (app in alert.newApps) {
+                if (seen.add(app.id)) result.add(app)
+            }
+            for (app in alert.updatedApps) {
                 if (seen.add(app.id)) result.add(app)
             }
         }
@@ -229,8 +267,14 @@ object CatalogSubscriptionAlerts {
     /** One headline for a batch, e.g. "你订阅的分类有 3 个新应用". */
     fun batchSummary(alerts: List<CatalogSubscriptionAlert>): String {
         if (alerts.isEmpty()) return "订阅的分类和作者没有新应用"
-        val newCount = alerts.sumOf { it.newApps.size }
-        val updatedCount = alerts.sumOf { it.updatedApps.size }
+        // Perf (v6.64.0): two sumOf passes; one pass
+        // counts both. Same numbers.
+        var newCount = 0
+        var updatedCount = 0
+        for (alert in alerts) {
+            newCount += alert.newApps.size
+            updatedCount += alert.updatedApps.size
+        }
         val parts = ArrayList<String>()
         if (newCount > 0) parts.add("$newCount 个新应用")
         if (updatedCount > 0) parts.add("$updatedCount 个更新")
@@ -422,10 +466,14 @@ object CatalogSubscriptionStore {
             createdAtMillis = nowMillis,
             notifyUpdates = notifyUpdates,
         )
-        persist(
-            context,
-            cur.filter { it.key != stored.key } + stored,
-        )
+        // Perf (v6.64.0): filter + concat copied the
+        // store twice; collect directly, stored last.
+        val next = ArrayList<CatalogSubscription>()
+        for (entry in cur) {
+            if (entry.key != stored.key) next.add(entry)
+        }
+        next.add(stored)
+        persist(context, next)
         return get(context, kind, clean)
     }
 
@@ -436,8 +484,15 @@ object CatalogSubscriptionStore {
     ): Boolean {
         val key = "${kind.id}:${normalizeSubscriptionValue(value)}"
         val cur = loadRaw(context)
-        if (cur.none { it.key == key }) return false
-        persist(context, cur.filter { it.key != key })
+        // Perf (v6.64.0): none{} + filter walked the
+        // store twice; one pass collects and flags.
+        val next = ArrayList<CatalogSubscription>()
+        var found = false
+        for (entry in cur) {
+            if (entry.key == key) found = true else next.add(entry)
+        }
+        if (!found) return false
+        persist(context, next)
         return true
     }
 
@@ -576,9 +631,23 @@ object CatalogSubscriptionStore {
         imported: List<CatalogSubscription>,
     ): Int {
         if (imported.isEmpty()) return 0
-        val before = loadRaw(context).map { it.key }.toSet()
-        persist(context, loadRaw(context) + imported)
-        return loadRaw(context).count { it.key !in before }
+        // Perf (v6.64.0): map + toSet + concat + count
+        // copied the store four times; collect the
+        // keys, the merged list and the new count
+        // directly. Same merge, same return.
+        val before = HashSet<String>()
+        val merged = ArrayList<CatalogSubscription>()
+        for (entry in loadRaw(context)) {
+            before.add(entry.key)
+            merged.add(entry)
+        }
+        merged.addAll(imported)
+        persist(context, merged)
+        var fresh = 0
+        for (entry in loadRaw(context)) {
+            if (entry.key !in before) fresh++
+        }
+        return fresh
     }
 }
 

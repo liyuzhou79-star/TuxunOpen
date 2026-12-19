@@ -518,9 +518,17 @@ val isEmpty: Boolean get() = items.isEmpty()
 
 /** Ids the import would newly favorite, in preview order. */
 val newIds: List<String>
-get() = items
-.filter { it.status == FavoriteImportItemStatus.NEW}
-.map { it.appId}
+get() {
+// Perf (v6.64.0): filter + map copied twice;
+// collect directly. Same ids, same order.
+val out = ArrayList<String>()
+for (item in items) {
+if (item.status == FavoriteImportItemStatus.NEW) {
+out.add(item.appId)
+}
+}
+return out
+}
 
 /** One plain line for the preview header. */
 val summary: String
@@ -677,7 +685,13 @@ favorites.put(entry)
 }
 val groupsArray = JSONArray()
 for (group in groups) {
-val members = group.appIds.filter { it in idSet}
+// Perf (v6.64.0): filter copied the members;
+// collect directly. Same members.
+val members = run {
+val out = ArrayList<String>()
+for (id in group.appIds) if (id in idSet) out.add(id)
+out
+}
 groupsArray.put(
 groupToJson(group.copy(appIds = members)),
 )
@@ -755,16 +769,29 @@ return if (app == null) {
 }
 }
 for (group in groups) {
-val members = group.appIds.filter { it in idSet}
+// Perf (v6.64.0): filter copied the members;
+// collect directly. Same members.
+val members = run {
+val out = ArrayList<String>()
+for (id in group.appIds) if (id in idSet) out.add(id)
+out
+}
 if (members.isEmpty()) continue
 grouped.addAll(members)
 sb.appendLine()
 sb.appendLine("「${group.name}」${members.size} 个")
 for (id in members) sb.appendLine(line(id))
 }
-val ungrouped = cleanIds.filter { it!in grouped}
+// Perf (v6.64.0): filter copied the ungrouped
+// list and any{} rescanned every group; grouped
+// already holds exactly the grouped members.
+val ungrouped = run {
+val out = ArrayList<String>()
+for (id in cleanIds) if (id !in grouped) out.add(id)
+out
+}
 if (ungrouped.isNotEmpty()) {
-if (groups.any { g -> g.appIds.any { it in idSet}}) {
+if (grouped.isNotEmpty()) {
 sb.appendLine()
 sb.appendLine("「未分组」${ungrouped.size} 个")
 }
@@ -821,8 +848,12 @@ note = note,
 val group = FavoriteGroups.get(context, groupId)
 ?: throw IllegalArgumentException("这个分组已经不存在了。")
 val memberIds = FavoriteGroups.appIdsInGroup(context, groupId)
+// Perf (v6.64.0): filter copied the member ids;
+// collect directly. Same ids, same order.
+val memberList = ArrayList<String>()
+for (id in group.appIds) if (id in memberIds) memberList.add(id)
 return shareText(
-ids = group.appIds.filter { it in memberIds},
+ids = memberList,
 groups = listOf(group),
 catalog = catalog,
 title = title.ifBlank { group.name},
@@ -892,7 +923,13 @@ title = "收藏短码",
 note = "",
 exportedAtMillis = null,
 sourceType = "favorites",
-entries = ids.map { it to null },
+entries = run {
+// Perf (v6.64.0): map copied the entries;
+// build directly. Same entries.
+val out = ArrayList<Pair<String, String?>>()
+for (id in ids) out.add(id to null)
+out
+},
 groups = emptyList(),
 )
 }
@@ -1007,7 +1044,11 @@ throw IllegalArgumentException(
 }
 if (id!in seen) seen[id] = name
 }
-return seen.entries.map { it.key to it.value}
+// Perf (v6.64.0): map copied the entries;
+// build directly. Same entries, same order.
+val out = ArrayList<Pair<String, String?>>()
+for (entry in seen.entries) out.add(entry.key to entry.value)
+return out
 }
 
 /**
@@ -1026,7 +1067,10 @@ currentFavoriteIds: Set<String> = emptySet(),
 currentGroupNames: Set<String> = emptySet(),
 ): FavoriteImportPreview {
 val parsed = parseRaw(text)
-val byId = catalog.associateBy { it.id}
+// Perf (v6.64.0): associateBy built the index
+// through a lambda pass; fill it directly.
+val byId = HashMap<String, CatalogApp>()
+for (app in catalog) byId[app.id] = app
 // First group to claim an app owns it in the preview,
 // matching the one-group rule the import enforces.
 val groupOf = HashMap<String, String>()
@@ -1047,7 +1091,13 @@ throw IllegalArgumentException(
 "导入的收藏太多了，最多 $MAX_IMPORT 个。",
 )
 }
-val items = entries.map { (id, exportedName) ->
+// Perf (v6.64.0): map copied the preview items
+// and associateBy/map/filter/mapNotNull copied
+// the index, names and members; build all of
+// them directly in the same passes.
+val items = ArrayList<FavoriteImportPreviewItem>()
+val itemById = HashMap<String, FavoriteImportPreviewItem>()
+for ((id, exportedName) in entries) {
 val inCatalog = if (catalog.isEmpty()) {
 null
 } else {
@@ -1060,7 +1110,7 @@ inCatalog == false ->
 FavoriteImportItemStatus.UNKNOWN_IN_CATALOG
 else -> FavoriteImportItemStatus.NEW
 }
-FavoriteImportPreviewItem(
+val item = FavoriteImportPreviewItem(
 appId = id,
 exportedName = exportedName,
 catalogName = byId[id]?.name,
@@ -1068,14 +1118,19 @@ inCatalog = inCatalog,
 status = status,
 groupName = groupOf[id],
 )
+items.add(item)
+itemById[id] = item
 }
-val itemById = items.associateBy { it.appId}
-val localNames = currentGroupNames
-.map { it.lowercase()}.toSet()
-val groupPreviews = parsed.groups.map { group ->
-val members = group.appIds
-.filter { groupOf[it] == group.name}
-.mapNotNull { itemById[it]}
+val localNames = HashSet<String>()
+for (name in currentGroupNames) localNames.add(name.lowercase())
+val groupPreviews = ArrayList<FavoriteImportGroupPreview>()
+for (group in parsed.groups) {
+val members = ArrayList<FavoriteImportPreviewItem>()
+for (id in group.appIds) {
+if (groupOf[id] == group.name) {
+itemById[id]?.let { members.add(it) }
+}
+}
 // Slim (v6.9.0): three count passes over the members;
 // one pass now, numbers unchanged.
 var newMembers = 0
@@ -1088,6 +1143,7 @@ FavoriteImportItemStatus.ALREADY_FAVORITE -> alreadyMembers++
 FavoriteImportItemStatus.UNKNOWN_IN_CATALOG -> unknownMembers++
 }
 }
+groupPreviews.add(
 FavoriteImportGroupPreview(
 name = group.name,
 memberCount = members.size,
@@ -1096,6 +1152,7 @@ alreadyCount = alreadyMembers,
 unknownCount = unknownMembers,
 existsLocally =
 group.name.lowercase() in localNames,
+),
 )
 }
 return FavoriteImportPreview(
@@ -1117,8 +1174,15 @@ catalog: List<CatalogApp> = emptyList(),
 text = text,
 catalog = catalog,
 currentFavoriteIds = FavoritesStore.load(context),
-currentGroupNames = FavoriteGroups.list(context)
-.map { it.name}.toSet(),
+currentGroupNames = run {
+// Perf (v6.64.0): map + toSet copied twice;
+// collect directly. Same names.
+val out = HashSet<String>()
+for (group in FavoriteGroups.list(context)) {
+out.add(group.name)
+}
+out
+},
 )
 
 /**
@@ -1146,36 +1210,51 @@ throw IllegalArgumentException(
 "这份收藏是空的，没有可导入的。",
 )
 }
-val selected = preview.items.filter {
-selectedIds == null || it.appId in selectedIds
+// Perf (v6.64.0): filter + filter + map + toSet
+// copied the selection four times; one pass
+// counts the selection and collects the
+// importable ids. Same checks, same ids.
+var selectedCount = 0
+val importableIds = HashSet<String>()
+for (item in preview.items) {
+if (selectedIds == null || item.appId in selectedIds) {
+selectedCount++
+if (item.inCatalog != false) {
+importableIds.add(item.appId)
 }
-if (selected.isEmpty()) {
+}
+}
+if (selectedCount == 0) {
 throw IllegalArgumentException(
 "一个都没选，先勾上要导入的再点导入。",
 )
 }
-val importable = selected.filter { it.inCatalog!= false}
-if (importable.isEmpty()) {
+if (importableIds.isEmpty()) {
 throw IllegalArgumentException(
 "这些 App 在当前目录里一个都对不上，没法导入。",
 )
 }
-val importableIds = importable.map { it.appId}.toSet()
 val validIds = if (catalog.isEmpty()) {
 null
 } else {
-catalog.map { it.id}.toSet()
+val out = HashSet<String>()
+for (app in catalog) out.add(app.id)
+out
 }
 // Groups follow the selection: members filtered to what
 // is actually imported; a group emptied by unchecking
 // is dropped, one exported empty is kept only when the
 // user imported everything.
-val groups = parsed.groups.mapNotNull { group ->
-val members = group.appIds.filter { it in importableIds}
-if (members.isEmpty() && selectedIds!= null) {
-null
-} else {
-group.copy(appIds = members)
+// Perf (v6.64.0): mapNotNull + filter copied
+// the groups and members; collect directly.
+val groups = ArrayList<FavoriteGroup>()
+for (group in parsed.groups) {
+val members = ArrayList<String>()
+for (id in group.appIds) {
+if (id in importableIds) members.add(id)
+}
+if (members.isNotEmpty() || selectedIds == null) {
+groups.add(group.copy(appIds = members))
 }
 }
 val before = FavoritesStore.load(context)
@@ -1186,9 +1265,16 @@ if (replace) {
 FavoritesStore.save(context, importableIds)
 val kept = FavoriteGroups.replaceAll(context, groups)
 groupsAdded = kept.size
-groupMembersAdded =
-kept.sumOf { it.appIds.size}
-val members = kept.flatMap { it.appIds}.toSet()
+// Perf (v6.64.0): sumOf + flatMap + toSet
+// walked the kept groups three times; one
+// pass counts and collects. Same numbers.
+val members = HashSet<String>()
+var keptMembers = 0
+for (group in kept) {
+keptMembers += group.appIds.size
+members.addAll(group.appIds)
+}
+groupMembersAdded = keptMembers
 if (members.isNotEmpty()) {
 FavoritesStore.save(
 context,
@@ -1267,23 +1353,39 @@ fun List<DistributionSlice>.foldOtherSlices(
 ): List<DistributionSlice> {
     val cap = limit.coerceAtLeast(1)
     if (size <= cap) return this
-    val head = take(cap - 1)
-    val tail = drop(cap - 1)
-    val tailCount = tail.sumOf { it.count }
-    val tailBytes = tail.sumOf { it.totalBytes }
-    return head + DistributionSlice(
+    // Perf (v6.64.0): take/drop copied both halves
+    // and three sumOf passes walked the tail; one
+    // pass collects the head and sums the tail.
+    val head = ArrayList<DistributionSlice>()
+    var tailCount = 0
+    var tailBytes = 0L
+    var tailPercent = 0.0
+    var tailSize = 0
+    for (index in indices) {
+        val slice = this[index]
+        if (index < cap - 1) {
+            head.add(slice)
+        } else {
+            tailSize++
+            tailCount += slice.count
+            tailBytes += slice.totalBytes
+            tailPercent += slice.percent
+        }
+    }
+    head.add(DistributionSlice(
         key = "other",
         label = otherLabel,
-        subLabel = "${tail.size} 类合并",
+        subLabel = "$tailSize 类合并",
         count = tailCount,
-        percent = tail.sumOf { it.percent },
+        percent = tailPercent,
         totalBytes = tailBytes,
         averageBytes = if (tailCount > 0) {
             tailBytes / tailCount
         } else {
             0L
         },
-    )
+    ))
+    return head
 }
 
 /** One APK-size bucket; [maxBytesExclusive] null = no ceiling. */
@@ -1589,33 +1691,52 @@ fun catalogDistributionStats(
         keyOf = { it.category.trim().ifBlank { "未分类" } },
         labelOf = { key, _ -> key to "" },
     )
-    val bySizeBucket = catalogSizeBuckets.map { bucket ->
-        val group = apps.filter { app ->
-            if (bucket.key == "unknown") {
+    // Perf (v6.64.0): every bucket filtered the
+    // whole catalog and summed its group again;
+    // the buckets are disjoint, so one pass over
+    // the apps fills every count and byte total.
+    // Same slices, same order, empty buckets kept.
+    val bucketCounts = IntArray(catalogSizeBuckets.size)
+    val bucketBytes = LongArray(catalogSizeBuckets.size)
+    for (app in apps) {
+        for (index in catalogSizeBuckets.indices) {
+            val bucket = catalogSizeBuckets[index]
+            val hit = if (bucket.key == "unknown") {
                 app.apkSize <= 0
             } else {
                 app.apkSize >= bucket.minBytes &&
                     (bucket.maxBytesExclusive == null ||
                         app.apkSize < bucket.maxBytesExclusive)
             }
+            if (hit) {
+                bucketCounts[index]++
+                bucketBytes[index] +=
+                    app.apkSize.coerceAtLeast(0L)
+                break
+            }
         }
-        val bytes = group.sumOf { it.apkSize.coerceAtLeast(0L) }
-        DistributionSlice(
+    }
+    val bySizeBucket = ArrayList<DistributionSlice>()
+    for (index in catalogSizeBuckets.indices) {
+        val bucket = catalogSizeBuckets[index]
+        val count = bucketCounts[index]
+        val bytes = bucketBytes[index]
+        bySizeBucket.add(DistributionSlice(
             key = bucket.key,
             label = bucket.label,
-            count = group.size,
+            count = count,
             percent = if (apps.isEmpty()) {
                 0.0
             } else {
-                group.size * 100.0 / apps.size
+                count * 100.0 / apps.size
             },
             totalBytes = bytes,
-            averageBytes = if (group.isEmpty()) {
+            averageBytes = if (count == 0) {
                 0L
             } else {
-                bytes / group.size
+                bytes / count
             },
-        )
+        ))
     }
     return CatalogDistributionStats(
         totalCount = apps.size,
