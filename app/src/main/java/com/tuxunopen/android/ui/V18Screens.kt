@@ -193,6 +193,11 @@ fun MonthlyReportScreen(
     val packages = remember(state.apps) {
         OfflinePackages.list(context, state.apps)
     }
+    // Slim (v6.13.0): id index remembered; each list row
+    // used to scan the whole catalog to find its app.
+    val appById = remember(state.apps) {
+        state.apps.associateBy { it.id }
+    }
     // Slim (v6.8.0): the export text was rebuilt whole
     // on every recomposition, and the busiest-days
     // filter+sort plus its max re-ran inside the list
@@ -590,9 +595,7 @@ fun MonthlyReportScreen(
                     packages.take(5),
                     key = { "pkg-" + it.file.name },
                 ) { pkg ->
-                    val app = state.apps.firstOrNull {
-                        it.id == pkg.appId
-                    }
+                    val app = pkg.appId?.let { appById[it] }
                     ReportCard {
                         Row(
                             modifier = Modifier.fillMaxWidth()
@@ -657,9 +660,7 @@ fun MonthlyReportScreen(
                             "-" + it.bytes
                     },
                 ) { entry ->
-                    val app = state.apps.firstOrNull {
-                        it.id == entry.appId
-                    }
+                    val app = appById[entry.appId]
                     ReportCard {
                         Row(
                             modifier = Modifier.fillMaxWidth()
@@ -903,6 +904,11 @@ fun WidgetScreen(
     val snapshot = remember(state.apps, tick) {
         WidgetSnapshotStore.load(context)
             ?: WidgetSnapshot.empty()
+    }
+    // Slim (v6.13.0): id index remembered; each list row
+    // used to scan the whole catalog to find its app.
+    val appById = remember(state.apps) {
+        state.apps.associateBy { it.id }
     }
     val placedCount = remember(tick) {
         try {
@@ -1172,9 +1178,7 @@ fun WidgetScreen(
                     snapshot.updates,
                     key = { "wu-" + it.appId },
                 ) { item ->
-                    val app = state.apps.firstOrNull {
-                        it.id == item.appId
-                    }
+                    val app = appById[item.appId]
                     ReportCard {
                         Row(
                             modifier = Modifier.fillMaxWidth()
@@ -1238,9 +1242,7 @@ fun WidgetScreen(
                     snapshot.recommendations,
                     key = { "wr-" + it.appId },
                 ) { item ->
-                    val app = state.apps.firstOrNull {
-                        it.id == item.appId
-                    }
+                    val app = appById[item.appId]
                     ReportCard {
                         Row(
                             modifier = Modifier.fillMaxWidth()

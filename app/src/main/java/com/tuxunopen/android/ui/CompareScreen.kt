@@ -87,8 +87,13 @@ fun CompareScreen(
 ) {
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
-    val picked = state.compareIds
-        .mapNotNull { id -> state.apps.firstOrNull { it.id == id } }
+    // Slim (v6.13.0): remembered; the picked ids used to
+    // scan the whole catalog on every recomposition.
+    val picked = remember(state.apps, state.compareIds) {
+        state.compareIds.mapNotNull { id ->
+            state.apps.firstOrNull { it.id == id }
+        }
+    }
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
             title = { Text("应用对比", fontWeight = FontWeight.Bold) },
@@ -854,8 +859,13 @@ private fun CompareCell(
  */
 @Composable
 fun CompareTray(state: StoreState, onOpen: () -> Unit) {
-    val picked = state.compareIds
-        .mapNotNull { id -> state.apps.firstOrNull { it.id == id } }
+    // Slim (v6.13.0): remembered; the tray overlays every
+    // tab and used to rescan the catalog per recomposition.
+    val picked = remember(state.apps, state.compareIds) {
+        state.compareIds.mapNotNull { id ->
+            state.apps.firstOrNull { it.id == id }
+        }
+    }
     if (picked.isEmpty()) return
     Card(
         modifier = Modifier.fillMaxWidth()

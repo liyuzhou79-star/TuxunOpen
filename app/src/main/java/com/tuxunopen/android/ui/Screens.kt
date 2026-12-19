@@ -527,6 +527,21 @@ fun HomeScreen(
                             apps.firstOrNull { it.id == id }
                         }.take(5)
                 }
+                // Slim (v6.13.0): remembered; the newly-added
+                // log used to scan the catalog per entry and
+                // dedupe on every home recomposition.
+                val homeNewlyAdded = remember(
+                    apps, state.newlyAddedLog,
+                ) {
+                    state.newlyAddedLog
+                        .mapNotNull { entry ->
+                            apps.firstOrNull {
+                                it.id == entry.appId
+                            }?.let { entry to it }
+                        }
+                        .distinctBy { it.second.id }
+                        .take(5)
+                }
                 val homeShotRich = homeLists.shotRich
                 val homeDescRich = homeLists.descRich
                 val homeProfileComplete = homeLists.profileComplete
@@ -984,13 +999,7 @@ fun HomeScreen(
                     }
                             },
                             HomeSection.NEWLY_ADDED to {
-                    val newlyAdded = state.newlyAddedLog
-                        .mapNotNull { entry ->
-                            apps.firstOrNull { it.id == entry.appId }
-                                ?.let { entry to it }
-                        }
-                        .distinctBy { it.second.id }
-                        .take(5)
+                    val newlyAdded = homeNewlyAdded
                     if (newlyAdded.isNotEmpty()) {
                         item(key = "title-newly") {
                             SectionTitle("新收录")

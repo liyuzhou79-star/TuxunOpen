@@ -1675,6 +1675,11 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
     // recent downloads hard to reach; show the newest 15 first.
     var recordsExpanded by remember { mutableStateOf(false) }
     val okCount = remember(records) { records.count { it.ok } }
+    // Slim (v6.13.0): id index remembered; each record row
+    // used to scan the whole catalog to find its app.
+    val appById = remember(state.apps) {
+        state.apps.associateBy { it.id }
+    }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("下载记录", onBack)
         val recordsContext = LocalContext.current
@@ -1720,7 +1725,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                     if (recordsExpanded) records else records.take(15),
                     key = { index, record -> record.appId + record.timeMillis + index },
                 ) { _, record ->
-                    val recordApp = state.apps.firstOrNull { it.id == record.appId }
+                    val recordApp = appById[record.appId]
                     Card(
                         onClick = { recordApp?.let(onApp) },
                         modifier = Modifier.animateItem().fillMaxWidth(),
@@ -3087,6 +3092,13 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.13.0" to "继续精简：" +
+                            "应用对比、首" +
+                            "页新收录、月" +
+                            "报、小部件与" +
+                            "下载记录合并" +
+                            "重复查找，样" +
+                            "子不变。",
                         "v6.12.0" to "继续精简：" +
                             "下载队列、目" +
                             "录分布、按名" +
