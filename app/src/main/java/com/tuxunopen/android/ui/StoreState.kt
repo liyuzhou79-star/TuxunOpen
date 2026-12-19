@@ -1450,7 +1450,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private var lastRefreshMillis = 0L
 
     /** On resume: pull the newest catalog if auto-refresh is on and the
-     *  last pull is over 5 minutes old, so newly crawled apps/versions
+     *  last pull is over 30 minutes old, so newly crawled apps/versions
      *  appear without updating the store app itself. */
     fun refreshIfStale() {
         if (!settings.autoRefresh || offlineMode) return
@@ -1466,7 +1466,15 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 "关掉离线模式（设置里）就能拉最新目录。"
             return
         }
-        if (!refreshInFlight.compareAndSet(false, true)) return
+        if (!refreshInFlight.compareAndSet(false, true)) {
+            // Refresh race (v7.9.0): a manual tap
+            // during a silent background refresh used
+            // to do nothing visible; show the spinner
+            // for the refresh already running instead
+            // of starting a second one.
+            if (!silent) refreshing = true
+            return
+        }
         lastRefreshMillis = System.currentTimeMillis()
         // v6.11.0: auto refresh is silent background work;
         // only a manual pull/button shows the spinner, so

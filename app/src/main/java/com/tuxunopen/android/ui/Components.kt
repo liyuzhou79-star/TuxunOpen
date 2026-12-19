@@ -346,11 +346,18 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
     val shape = MaterialTheme.shapes.large
     val bmp = bitmap
     if (bmp != null) {
+        // No squeeze/stretch (v7.9.0): Crop cut the
+        // edges off non-square icons; Fit shows the
+        // whole real icon on a tonal tile instead.
         Image(
             bitmap = bmp,
             contentDescription = null,
-            modifier = Modifier.size(size.dp).clip(shape),
-            contentScale = ContentScale.Crop,
+            modifier = Modifier.size(size.dp).clip(shape)
+                .background(
+                    MaterialTheme.colorScheme
+                        .surfaceContainerHigh,
+                ),
+            contentScale = ContentScale.Fit,
         )
     } else {
         // Perf (v6.37.0): pick the placeholder colors
@@ -797,9 +804,42 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
     var dirty = url.length > 8192
     if (!dirty) {
         for (ch in url) {
-            if (ch.isWhitespace() || ch.isISOControl()) {
+            if (ch.isWhitespace() || ch.isISOControl() ||
+                ch == '\\'
+            ) {
                 dirty = true
                 break
+            }
+        }
+    }
+    // Hardening (v7.9.0): protocol-relative //host
+    // and userinfo (https://github.com@evil.example)
+    // disguise the real destination; catalog links
+    // never need either, so both are blocked.
+    if (!dirty) {
+        val afterScheme = when {
+            lower.startsWithDirect("https://") ->
+                url.substring(8)
+            lower.startsWithDirect("http://") ->
+                url.substring(7)
+            else -> url
+        }
+        if (afterScheme.startsWithDirect("//")) {
+            dirty = true
+        } else {
+            var authorityEnd = afterScheme.length
+            for (i in afterScheme.indices) {
+                val ch = afterScheme[i]
+                if (ch == '/' || ch == '?' || ch == '#') {
+                    authorityEnd = i
+                    break
+                }
+            }
+            for (i in 0 until authorityEnd) {
+                if (afterScheme[i] == '@') {
+                    dirty = true
+                    break
+                }
             }
         }
     }
@@ -1227,6 +1267,8 @@ fun AppRow(
                     text = metaLine,
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 if (download is DownloadState.Failed) {
                     Spacer(Modifier.height(4.dp))
@@ -1242,6 +1284,7 @@ fun AppRow(
                             text = download.reason,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.weight(1f),
                         )
                     }
                 }

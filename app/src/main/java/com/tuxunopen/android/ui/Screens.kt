@@ -2923,7 +2923,10 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         // source/author filters deleted in v6.19.0 left
         // dead state and dead logic behind; keyword +
         // category is the whole search now.
-        var categoryFilter by remember {
+        // State restore (v7.9.0): query already
+        // saveable; the picked category now survives
+        // tab switches and process restore too.
+        var categoryFilter by rememberSaveable {
             mutableStateOf<String?>(null)
         }
         var showSaveSearch by remember { mutableStateOf(false) }
@@ -3229,11 +3232,16 @@ exit = androidx.compose.animation.fadeOut(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            val searchCategories = remember(state.apps) {
-                orderedCategories(
-                    countCategories(state.apps), true,
-                )
+            // Classification (v7.9.0): every chip
+            // shows its real count, not only 全部,
+            // from the same one-pass count.
+            val searchCatCounts = remember(state.apps) {
+                countCategories(state.apps)
             }
+            val searchCategories =
+                remember(searchCatCounts) {
+                    orderedCategories(searchCatCounts, true)
+                }
             for (cat in searchCategories) {
                 FilterChip(
                     selected = categoryFilter == cat,
@@ -3244,11 +3252,8 @@ exit = androidx.compose.animation.fadeOut(),
                     },
                     label = {
                         Text(
-                            if (cat == "全部") {
-                                "全部 " + state.apps.size
-                            } else {
-                                cat
-                            },
+                            cat + " " +
+                                (searchCatCounts[cat] ?: 0),
                         )
                     },
                 )
@@ -3305,7 +3310,12 @@ exit = androidx.compose.animation.fadeOut(),
         // Slim (v5.3.0): results default to the first 30 with
         // an expand toggle; any query/filter/sort change makes
         // a new results list and resets to collapsed.
-        var showAllResults by remember(results) {
+        // State restore (v7.9.0): expanded results
+        // survive returning to the tab for the same
+        // query+category; a new query still resets.
+        var showAllResults by rememberSaveable(
+            query, categoryFilter,
+        ) {
             mutableStateOf(false)
         }
         // Perf (v6.37.0): take(30) copied on every

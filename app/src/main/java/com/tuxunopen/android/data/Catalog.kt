@@ -1901,7 +1901,24 @@ object CatalogParser {
                     id = entryId,
                     name = a.optString("name").ifBlankDirect { entryId },
                     author = intern(a.optString("author")),
-                    category = intern(a.optString("category").ifBlankDirect { "自动发现" }),
+                    // Classification (v7.9.0): trim,
+                    // and a real category literally
+                    // named 全部 would collide with
+                    // the whole-catalog entry in
+                    // counts/chips; park it with the
+                    // blank-category fallback instead.
+                    category = intern(
+                        a.optString("category")
+                            .trimDirect().letDirect { raw ->
+                                if (raw.isBlankDirect() ||
+                                    raw == "全部"
+                                ) {
+                                    "自动发现"
+                                } else {
+                                    raw
+                                }
+                            },
+                    ),
                     description = description,
                     packageName = a.optString("packageName"),
                     license = license,
@@ -6650,7 +6667,9 @@ object SearchMatch {
         // scores, same order, same limit.
         // Perf (v6.89.0): presized for a 1760-app
         // catalog; scores/order/limit unchanged.
-        val scored = ArrayList<Pair<CatalogApp, Int>>(512)
+        // Perf (v7.9.0): presize for the grown
+        // 2690-app catalog; scores/order unchanged.
+        val scored = ArrayList<Pair<CatalogApp, Int>>(1024)
         for (app in apps) {
             val s = scoreWords(words, app)
             if (s > 0) scored.add(app to s)
@@ -6704,13 +6723,6 @@ object SearchMatch {
         val q = compact(query)
         if (q.length < 3 || limit <= 0) return emptyListDirect()
         val words = prepareWords(queryWords(query))
-        // Perf (v6.65.0): any{} lambda pass; stop at
-        // the first strong match directly.
-        for (app in apps) {
-            if (scoreWords(words, app) >= 60) {
-                return emptyListDirect()
-            }
-        }
         val budget = fuzzyBudget(q.length).coerceAtLeastDirect(1)
         // Perf (v6.93.0): only the top [limit] (3)
         // suggestions ever show; bounded insertion keeps
@@ -6719,7 +6731,14 @@ object SearchMatch {
         // the same keys (distance, quality, name) keeps
         // the stable-sort tie order (catalog order).
         val near = ArrayList<Pair<CatalogApp, Int>>(limit)
+        // Perf (v7.9.0): strong-match check and the
+        // bounded near list share one catalog pass
+        // (was two full 2690-app scans); a strong
+        // match still discards every suggestion.
         for (app in apps) {
+            if (scoreWords(words, app) >= 60) {
+                return emptyListDirect()
+            }
             val d = editDistance(
                 q, compactedText(app.name), budget + 1,
             )
