@@ -1451,8 +1451,8 @@ object Downloader {
         // instead of being silently skipped like the
         // old exact-lowercase-prefix test did.
         val expected = app.digest?.trimDirect()
-            ?.lowercaseDirect()
-        if (!expected.isNullOrBlankDirect()) {
+            ?.lowercaseDirect().orEmptyDirect()
+        if (expected.isNotBlankDirect()) {
             var hex = expected
             for (prefix in arrayOfDirect(
                 "sha256:", "sha-256:", "sha_256:",
