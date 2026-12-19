@@ -824,42 +824,6 @@ fun android.content.Context.safeCopyText(
     }
 }
 
-/** Guarded plain-text share chooser (v2.3.0). */
-fun android.content.Context.safeShareText(
-    title: String,
-    text: String,
-    subject: String? = null,
-) {
-    // Cap huge payloads (v2.8.0 audit): an oversized
-    // EXTRA_TEXT can kill the chooser transaction and exit
-    // the store instead of sharing.
-    val safeText = if (text.length > 100_000) {
-        text.take(100_000) + "\n（内容太长，后面省略了）"
-    } else {
-        text
-    }
-    safeStartActivity(
-        android.content.Intent.createChooser(
-            android.content.Intent(
-                android.content.Intent.ACTION_SEND,
-            ).apply {
-                type = "text/plain"
-                if (subject != null) {
-                    putExtra(
-                        android.content.Intent.EXTRA_SUBJECT,
-                        subject,
-                    )
-                }
-                putExtra(
-                    android.content.Intent.EXTRA_TEXT, safeText,
-                )
-            },
-            title,
-        ),
-        "没有可用的分享应用",
-    )
-}
-
 /**
  * The one real action button used in lists and detail.
  * States: 安装 / 更新 / 打开 / 下载中% / 校验中 / 待安装 / 重试.
