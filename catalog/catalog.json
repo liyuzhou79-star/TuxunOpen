@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T04:58:12Z",
+  "generatedAt": "2026-12-19T05:36:26Z",
   "appCount": 56,
   "featuredCount": 12,
   "staleCount": 1,
@@ -32,7 +32,7 @@
     {
       "name": "LocalSend",
       "count": 1,
-      "totalStars": 104759
+      "totalStars": 104768
     },
     {
       "name": "Team NewPipe",
@@ -42,7 +42,7 @@
     {
       "name": "RikkaApps",
       "count": 1,
-      "totalStars": 37141
+      "totalStars": 37144
     },
     {
       "name": "KOReader",
@@ -52,7 +52,7 @@
     {
       "name": "xiaojieonly",
       "count": 1,
-      "totalStars": 30674
+      "totalStars": 30676
     },
     {
       "name": "Mihon",
@@ -62,7 +62,7 @@
     {
       "name": "ImranR98",
       "count": 1,
-      "totalStars": 22787
+      "totalStars": 22788
     },
     {
       "name": "Organic Maps",
@@ -77,7 +77,7 @@
     {
       "name": "MorpheApp",
       "count": 1,
-      "totalStars": 11743
+      "totalStars": 11745
     },
     {
       "name": "deniscerri",
@@ -107,7 +107,7 @@
     {
       "name": "rukamori",
       "count": 1,
-      "totalStars": 9572
+      "totalStars": 9573
     },
     {
       "name": "CeuiLiSA",
@@ -142,22 +142,22 @@
     {
       "name": "aistra0528",
       "count": 1,
-      "totalStars": 7808
+      "totalStars": 7810
     },
     {
       "name": "plainhub",
       "count": 1,
-      "totalStars": 7414
+      "totalStars": 7416
     },
     {
       "name": "00-Evan",
       "count": 1,
-      "totalStars": 6983
+      "totalStars": 6984
     },
     {
       "name": "HeliBorg",
       "count": 1,
-      "totalStars": 6848
+      "totalStars": 6849
     },
     {
       "name": "gsantner",
@@ -212,12 +212,12 @@
     {
       "name": "Guardian Project",
       "count": 1,
-      "totalStars": 3795
+      "totalStars": 3796
     },
     {
       "name": "mpv-android",
       "count": 1,
-      "totalStars": 3784
+      "totalStars": 3785
     },
     {
       "name": "researchxxl",
@@ -311,7 +311,7 @@
     }
   ],
   "changelog": {
-    "previousGeneratedAt": "2026-12-19T04:25:21Z",
+    "previousGeneratedAt": "2026-12-19T04:58:12Z",
     "added": [],
     "removed": [],
     "updated": [],
@@ -320,7 +320,7 @@
     "updatedCount": 0
   },
   "changelogSummary": {
-    "previousGeneratedAt": "2026-12-19T04:25:21Z",
+    "previousGeneratedAt": "2026-12-19T04:58:12Z",
     "previousAppCount": 56,
     "appCount": 56,
     "netChange": 0,
@@ -2099,7 +2099,7 @@
     },
     "repairClosure": {
       "hasPrevious": true,
-      "previousGeneratedAt": "2026-12-19T04:25:21Z",
+      "previousGeneratedAt": "2026-12-19T04:58:12Z",
       "previousCount": 29,
       "currentCount": 29,
       "newCount": 0,
@@ -2662,7 +2662,7 @@
     },
     "trend": {
       "current": {
-        "generatedAt": "2026-12-19T04:58:12Z",
+        "generatedAt": "2026-12-19T05:36:26Z",
         "score": 86.2,
         "grade": "good",
         "totalApps": 56,
@@ -2727,13 +2727,31 @@
           "repairSuggestionCount": 29,
           "averageHealthScore": 99.6,
           "flaggedCount": 2
+        },
+        {
+          "generatedAt": "2026-12-19T05:36:26Z",
+          "score": 86.2,
+          "grade": "good",
+          "totalApps": 56,
+          "components": {
+            "completeness": 80.7,
+            "freshness": 76.2,
+            "links": 92.2,
+            "integrity": 98.2
+          },
+          "deadCount": 6,
+          "missingCount": 23,
+          "unknownCount": 1,
+          "repairSuggestionCount": 29,
+          "averageHealthScore": 99.6,
+          "flaggedCount": 2
         }
       ],
-      "pointCount": 3,
-      "scoredPointCount": 3,
+      "pointCount": 4,
+      "scoredPointCount": 4,
       "limit": 48,
       "previousScore": 86.2,
-      "previousGeneratedAt": "2026-12-19T04:25:21Z",
+      "previousGeneratedAt": "2026-12-19T04:58:12Z",
       "deltaFromPrevious": 0.0,
       "deltaFromOldest": 0.0,
       "direction": "stable",
@@ -2750,8 +2768,8 @@
       "bestAt": "2026-12-19T02:55:18Z",
       "worstScore": 86.2,
       "worstAt": "2026-12-19T02:55:18Z",
-      "sparkline": "▄▄▄",
-      "text": "目录健康趋势：本轮 86.2 分，较上一轮 0.0 分（基本持平），共记录 3 轮"
+      "sparkline": "▄▄▄▄",
+      "text": "目录健康趋势：本轮 86.2 分，较上一轮 0.0 分（基本持平），共记录 4 轮"
     },
     "weakestComponent": "freshness",
     "text": "目录健康总分 86.2（良好）"
@@ -2890,7 +2908,7 @@
   },
   "repairClosure": {
     "hasPrevious": true,
-    "previousGeneratedAt": "2026-12-19T04:25:21Z",
+    "previousGeneratedAt": "2026-12-19T04:58:12Z",
     "previousCount": 29,
     "currentCount": 29,
     "newCount": 0,
@@ -3364,7 +3382,7 @@
   },
   "healthTrend": {
     "current": {
-      "generatedAt": "2026-12-19T04:58:12Z",
+      "generatedAt": "2026-12-19T05:36:26Z",
       "score": 86.2,
       "grade": "good",
       "totalApps": 56,
@@ -3429,13 +3447,31 @@
         "repairSuggestionCount": 29,
         "averageHealthScore": 99.6,
         "flaggedCount": 2
+      },
+      {
+        "generatedAt": "2026-12-19T05:36:26Z",
+        "score": 86.2,
+        "grade": "good",
+        "totalApps": 56,
+        "components": {
+          "completeness": 80.7,
+          "freshness": 76.2,
+          "links": 92.2,
+          "integrity": 98.2
+        },
+        "deadCount": 6,
+        "missingCount": 23,
+        "unknownCount": 1,
+        "repairSuggestionCount": 29,
+        "averageHealthScore": 99.6,
+        "flaggedCount": 2
       }
     ],
-    "pointCount": 3,
-    "scoredPointCount": 3,
+    "pointCount": 4,
+    "scoredPointCount": 4,
     "limit": 48,
     "previousScore": 86.2,
-    "previousGeneratedAt": "2026-12-19T04:25:21Z",
+    "previousGeneratedAt": "2026-12-19T04:58:12Z",
     "deltaFromPrevious": 0.0,
     "deltaFromOldest": 0.0,
     "direction": "stable",
@@ -3452,8 +3488,8 @@
     "bestAt": "2026-12-19T02:55:18Z",
     "worstScore": 86.2,
     "worstAt": "2026-12-19T02:55:18Z",
-    "sparkline": "▄▄▄",
-    "text": "目录健康趋势：本轮 86.2 分，较上一轮 0.0 分（基本持平），共记录 3 轮"
+    "sparkline": "▄▄▄▄",
+    "text": "目录健康趋势：本轮 86.2 分，较上一轮 0.0 分（基本持平），共记录 4 轮"
   },
   "apps": [
     {
@@ -3468,8 +3504,8 @@
       "origin": "curated",
       "intro": "直接从 GitHub 等来源追踪并更新 App，不用等商店上架。",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 22787,
-      "forks": 757,
+      "stars": 22788,
+      "forks": 756,
       "permissions": [
         "android.permission.INTERNET",
         "android.permission.REQUEST_INSTALL_PACKAGES",
@@ -3570,7 +3606,7 @@
       "activity": {
         "releases90d": 5,
         "releases90dIsMinimum": true,
-        "daysSinceRelease": 0,
+        "daysSinceRelease": 1,
         "level": "very-active",
         "levelLabel": "非常活跃",
         "windowDays": 90,
@@ -4135,7 +4171,7 @@
       "origin": "curated",
       "intro": "让普通 App 直接调用系统 API，免 root 玩转高级功能。",
       "licenseName": "Apache License 2.0",
-      "stars": 37141,
+      "stars": 37144,
       "forks": 4064,
       "permissions": [],
       "downloadPolicy": "in-store",
@@ -4397,8 +4433,8 @@
       "origin": "curated",
       "intro": "局域网内跨平台传文件，不用注册、不用云端。",
       "licenseName": "Apache License 2.0",
-      "stars": 104759,
-      "forks": 6114,
+      "stars": 104768,
+      "forks": 6115,
       "permissions": [],
       "downloadPolicy": "in-store",
       "screenshots": [
@@ -5093,7 +5129,7 @@
       "origin": "curated",
       "intro": "把手机流量接入 Tor 网络的代理工具。",
       "licenseName": "BSD 3-Clause License",
-      "stars": 3795,
+      "stars": 3796,
       "forks": 502,
       "permissions": [
         "android.permission.INTERNET",
@@ -5464,7 +5500,7 @@
       "origin": "curated",
       "intro": "mpv 播放器的安卓版，格式通吃、硬解流畅。",
       "licenseName": "MIT License",
-      "stars": 3784,
+      "stars": 3785,
       "forks": 587,
       "permissions": [
         "android.permission.INTERNET",
@@ -6741,7 +6777,7 @@
       "origin": "curated",
       "intro": "注重隐私的开源键盘，不联网、不收集输入。",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 6848,
+      "stars": 6849,
       "forks": 794,
       "permissions": [
         "android.permission.READ_USER_DICTIONARY",
@@ -7118,8 +7154,8 @@
       "origin": "curated",
       "intro": "经典地牢 Roguelike，每局都是新地图。",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 6983,
-      "forks": 1825,
+      "stars": 6984,
+      "forks": 1826,
       "permissions": [],
       "downloadPolicy": "in-store",
       "screenshots": [
@@ -7210,7 +7246,7 @@
       "activity": {
         "releases90d": 2,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 1,
+        "daysSinceRelease": 2,
         "level": "active",
         "levelLabel": "活跃",
         "windowDays": 90,
@@ -7373,7 +7409,7 @@
       "origin": "auto",
       "intro": "Morphe app patcher for Android",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 11743,
+      "stars": 11745,
       "forks": 341,
       "permissions": [
         "android.permission.QUERY_ALL_PACKAGES",
@@ -7889,8 +7925,8 @@
       "origin": "auto",
       "intro": "The Cutest Music Player With Support Local File and Youtube Music for Android!",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 9572,
-      "forks": 404,
+      "stars": 9573,
+      "forks": 405,
       "permissions": [
         "android.permission.INTERNET",
         "android.permission.POST_NOTIFICATIONS",
@@ -8201,7 +8237,7 @@
       "origin": "auto",
       "intro": "ehviewer，用爱发电，快乐前行",
       "licenseName": "许可证未标注",
-      "stars": 30674,
+      "stars": 30676,
       "forks": 820,
       "permissions": [
         "android.permission.INTERNET",
@@ -8545,7 +8581,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 79,
+        "daysSinceRelease": 80,
         "level": "quiet",
         "levelLabel": "较少更新",
         "windowDays": 90,
@@ -8911,7 +8947,7 @@
       "origin": "auto",
       "intro": "Disable / Hide / Suspend / Uninstall Android apps without root.",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 7808,
+      "stars": 7810,
       "forks": 315,
       "permissions": [
         "com.android.launcher.permission.INSTALL_SHORTCUT",
@@ -9045,7 +9081,7 @@
       "origin": "auto",
       "intro": "PlainApp is an open-source app that lets you securely manage your phone from…",
       "licenseName": "GNU Affero General Public License v3.0",
-      "stars": 7414,
+      "stars": 7416,
       "forks": 466,
       "permissions": [
         "android.permission.SCHEDULE_EXACT_ALARM",
@@ -10910,7 +10946,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 296,
+        "daysSinceRelease": 297,
         "level": "dormant",
         "levelLabel": "久未更新",
         "windowDays": 90,
