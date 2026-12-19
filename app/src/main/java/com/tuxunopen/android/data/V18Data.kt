@@ -198,7 +198,7 @@ exportedAtMillis: Long = System.currentTimeMillis(),
 ): String {
 val comparison = compareApps(left, right)
 fun cell(value: String): String =
-value.replaceDirect("|", "\|").replaceDirect("\n", " ")
+value.replaceDirect("|", "\\|").replaceDirect("\n", " ")
 val sb = StringBuilder()
 sb.appendLine("# 应用对比：${left.name} vs ${right.name}")
 sb.appendLine()
