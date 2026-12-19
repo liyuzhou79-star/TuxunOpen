@@ -1137,12 +1137,14 @@ fun AppRow(
                 } ?: "")
         }
     }
+    // 大换新第二波 (v6.90.0): extraLarge shape and a
+    // step-up container for every catalog list.
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
         ),
     ) {
         // Button sits BELOW the text (device screenshot
@@ -1150,14 +1152,14 @@ fun AppRow(
         // same Row squeezed the text column into a narrow
         // vertical strip, one character per line.
         Column(
-            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
         ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            AppIcon(app)
-            Spacer(Modifier.width(14.dp))
+            AppIcon(app, size = 56)
+            Spacer(Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 // Name owns its line; badges wrap below in a
                 // FlowRow (v2.3.0 family audit). Badges sharing
@@ -1166,7 +1168,7 @@ fun AppRow(
                 Text(
                     text = app.name,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Bold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )

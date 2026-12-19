@@ -489,17 +489,6 @@ private fun MyRoot(
                 MenuRow(Icons.Filled.Info, "关于", "版本、源码、日志") {
                     onPage(MyPage.ABOUT)
                 }
-                val helpContext = LocalContext.current
-                MenuRow(
-                    Icons.Filled.Info,
-                    "获取帮助",
-                    "遇到问题去 GitHub 提 Issue，作者能直接看到",
-                ) {
-                    helpContext.safeOpenUrl(
-                        "https://github.com/liyuzhou79-star/" +
-                            "TuxunOpen/issues",
-                    )
-                }
             }
             var moreTools by rememberSaveable { mutableStateOf(false) }
             GroupCard {
@@ -3422,6 +3411,8 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v6.90.0" to "目录：离线 2168，" +
+                            "列表卡大换新第二波。",
                         "v6.89.0" to "目录：" +
                             "离线 1760，" +
                             "推荐有界选取。",

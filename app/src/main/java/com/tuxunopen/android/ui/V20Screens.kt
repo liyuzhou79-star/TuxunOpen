@@ -2077,6 +2077,13 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "排序，搜索命中表一次到位。" +
     "推荐和结果不变。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "界面",
+    "列表卡片怎么变样了？",
+    "v6.90.0 大换新第二波：全 App 列表卡" +
+    "和目录状态卡换现代版式，离线目录" +
+    " 2168 个。功能和顺序不变。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 

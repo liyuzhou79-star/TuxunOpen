@@ -343,29 +343,48 @@ fun categoryIcon(category: String) = when (category) {
 @Composable
 fun CatalogFreshness(state: StoreState) {
     val cs = state.catalogState ?: return
+    // 大换新第二波 (v6.90.0): extraLarge status card
+    // with a tonal icon container, M3E tokens only.
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
         ),
     ) {
         Column {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                if (cs.refreshError != null) Icons.Filled.CloudOff else Icons.Filled.Storefront,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.padding(horizontal = 6.dp))
+            Box(
+                modifier = Modifier.size(44.dp)
+                    .clip(MaterialTheme.shapes.large)
+                    .background(
+                        if (cs.refreshError != null) {
+                            MaterialTheme.colorScheme.errorContainer
+                        } else {
+                            MaterialTheme.colorScheme.primaryContainer
+                        },
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    if (cs.refreshError != null) Icons.Filled.CloudOff else Icons.Filled.Storefront,
+                    contentDescription = null,
+                    tint = if (cs.refreshError != null) {
+                        MaterialTheme.colorScheme.onErrorContainer
+                    } else {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    },
+                )
+            }
+            Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "共 ${cs.catalog.apps.size} 个开源 App",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
                 )
                 Text(
                     text = cs.refreshError
