@@ -369,13 +369,25 @@ object StorageManager {
     fun cleanOfflinePackages(
         context: Context,
         keep: File? = null,
+    ): StorageCleanResult = cleanOfflinePackages(
+        context, keep, OfflinePackages.list(context),
+    )
+
+    // Perf (v6.46.0): cleanAll lists the download dir
+    // once and shares the snapshot between the offline
+    // and partial sweeps instead of scanning + parsing
+    // every file name twice. Same deletion set/numbers.
+    private fun cleanOfflinePackages(
+        context: Context,
+        keep: File?,
+        listed: List<CachedApk>,
     ): StorageCleanResult {
         val keepPath = keep?.canonicalPath
         var freed = 0L
         var deleted = 0
         // Perf (v6.45.0): two filter passes built two
         // intermediate lists; collect-and-delete in one.
-        for (target in OfflinePackages.list(context)) {
+        for (target in listed) {
             if (target.isPartial) continue
             if (target.file.canonicalPath == keepPath) continue
             if (OfflinePackages.delete(context, target)) {
@@ -393,11 +405,17 @@ object StorageManager {
      * Delete unfinished ".part" downloads. They can no longer be
      * resumed after this; the next download starts from zero.
      */
-    fun cleanPartials(context: Context): StorageCleanResult {
+    fun cleanPartials(context: Context): StorageCleanResult =
+        cleanPartials(context, OfflinePackages.list(context))
+
+    private fun cleanPartials(
+        context: Context,
+        listed: List<CachedApk>,
+    ): StorageCleanResult {
         var freed = 0L
         var deleted = 0
         // Perf (v6.45.0): one pass, no filter copy.
-        for (target in OfflinePackages.list(context)) {
+        for (target in listed) {
             if (!target.isPartial) continue
             if (OfflinePackages.delete(context, target)) {
                 freed += target.sizeBytes
@@ -495,9 +513,13 @@ object StorageManager {
         keepPackage: File? = null,
     ): StorageCleanResult {
         var result = cleanIcons(context) +
-            cleanOtherCache(context) +
-            cleanOfflinePackages(context, keep = keepPackage) +
-            cleanPartials(context) +
+            cleanOtherCache(context)
+        // Perf (v6.46.0): one listing, shared by both
+        // package sweeps (see the private overloads).
+        val listed = OfflinePackages.list(context)
+        result += cleanOfflinePackages(
+            context, keepPackage, listed,
+        ) + cleanPartials(context, listed) +
             cleanLog(context)
         if (includeCatalogCache) result += cleanCatalogCache(context)
         if (includeRecords) result += clearRecords(context)

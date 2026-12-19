@@ -3638,7 +3638,7 @@ object SearchMatch {
     // Bounded caches, same policy as initials/pinyin
     // above (clear past 512); results identical.
     private val nameNormCache = HashMap<String, String>()
-    private val nameCompactCache = HashMap<String, String>()
+    private val compactTextCache = HashMap<String, String>()
 
     private fun normalizedName(name: String): String {
         nameNormCache[name]?.let { return it }
@@ -3648,13 +3648,15 @@ object SearchMatch {
         return result
     }
 
-    private fun compactedName(name: String): String {
-        nameCompactCache[name]?.let { return it }
-        val result = compact(name)
-        if (nameCompactCache.size > 512) {
-            nameCompactCache.clear()
+    // Perf (v6.46.0): also serves author names and the
+    // suggestions pass, which compacted every name again.
+    private fun compactedText(text: String): String {
+        compactTextCache[text]?.let { return it }
+        val result = compact(text)
+        if (compactTextCache.size > 512) {
+            compactTextCache.clear()
         }
-        nameCompactCache[name] = result
+        compactTextCache[text] = result
         return result
     }
 
@@ -3952,9 +3954,16 @@ object SearchMatch {
      * same-length window of it, so "obtaniun" hits "obtainium"
      * inside a longer name). Both sides compacted first.
      */
-    fun fuzzyMatches(query: String, text: String): Boolean {
-        val q = compact(query)
-        val t = compact(text)
+    fun fuzzyMatches(query: String, text: String): Boolean =
+        fuzzyCompact(compact(query), compact(text))
+
+    /**
+     * [fuzzyMatches] on already-compacted sides.
+     * Perf (v6.46.0): wordScore had both compact forms in
+     * hand and the fuzzy fallback compacted query and
+     * name all over again per app per keystroke.
+     */
+    private fun fuzzyCompact(q: String, t: String): Boolean {
         if (q.length < 3 || t.isEmpty()) return false
         if (t.contains(q)) return true
         // Subsequence: every query char in order ("txopn").
@@ -4005,7 +4014,7 @@ object SearchMatch {
         if (name.startsWith(q)) return 90
         if (name.contains(q)) return 80
         val qc = compact(q)
-        val compactName = compactedName(app.name)
+        val compactName = compactedText(app.name)
         if (qc.isNotEmpty() && compactName.startsWith(qc)) {
             return 78
         }
@@ -4070,8 +4079,10 @@ object SearchMatch {
             return 20
         }
         // Fuzzy last: typo'd name/author, weakest real hit.
-        if (fuzzyMatches(q, app.name)) return 38
-        if (fuzzyMatches(q, app.author)) return 24
+        if (fuzzyCompact(qc, compactName)) return 38
+        if (fuzzyCompact(qc, compactedText(app.author))) {
+            return 24
+        }
         return 0
     }
 
@@ -4162,7 +4173,9 @@ object SearchMatch {
         // in one pass and sort in place, as in search().
         val near = ArrayList<Pair<CatalogApp, Int>>()
         for (app in apps) {
-            val d = editDistance(q, compact(app.name), budget + 1)
+            val d = editDistance(
+                q, compactedText(app.name), budget + 1,
+            )
             if (d in 1..budget + 1) near.add(app to d)
         }
         near.sortWith(

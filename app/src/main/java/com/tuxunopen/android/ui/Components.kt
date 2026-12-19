@@ -125,6 +125,30 @@ private val imageMemoryCache =
 private val imageLoadMutexes =
     java.util.concurrent.ConcurrentHashMap<String, Mutex>()
 
+/**
+ * URL -> on-disk cache file name (SHA-256 hex).
+ * Perf (v6.46.0): every memory-cache miss used to build a
+ * MessageDigest, hash the whole URL and hex-encode it,
+ * even for icons loaded a hundred times this session.
+ * Bounded like the other caches (clear past 1024; a
+ * racing clear only costs a re-hash). Key values are
+ * identical, so existing disk entries still hit.
+ */
+private val imageDiskKeyCache =
+    java.util.concurrent.ConcurrentHashMap<String, String>()
+
+private fun imageDiskKey(url: String): String {
+    imageDiskKeyCache[url]?.let { return it }
+    val key = java.security.MessageDigest
+        .getInstance("SHA-256")
+        .digest(url.toByteArray()).hexString()
+    if (imageDiskKeyCache.size > 1024) {
+        imageDiskKeyCache.clear()
+    }
+    imageDiskKeyCache[url] = key
+    return key
+}
+
 private fun decodeSampled(
     bytes: ByteArray?,
     file: java.io.File?,
@@ -213,13 +237,12 @@ private suspend fun loadImageFromDiskOrNetwork(
     url: String,
     maxDimensionPx: Int,
 ): ImageBitmap? = withContext(Dispatchers.IO) {
-    val dir = java.io.File(context.cacheDir, "icons").apply { mkdirs() }
-    // Perf (v6.36.0): hex via the data layer helper,
-    // not String.format per byte. Same key, old disk
-    // cache entries still hit.
-    val key = java.security.MessageDigest.getInstance("SHA-256")
-        .digest(url.toByteArray()).hexString()
-    val file = java.io.File(dir, key)
+    // Perf (v6.46.0): no mkdirs syscall and no SHA-256
+    // re-hash per load; the directory is created only
+    // when bytes are actually written below, and the
+    // disk key comes from the bounded cache above.
+    val dir = java.io.File(context.cacheDir, "icons")
+    val file = java.io.File(dir, imageDiskKey(url))
     if (file.exists() && file.length() > 0) {
         decodeSampled(null, file, maxDimensionPx)
             ?.let { return@withContext it }
@@ -257,6 +280,7 @@ private suspend fun loadImageFromDiskOrNetwork(
                     }
                     out.toByteArray()
                 } ?: return@withContext null
+                dir.mkdirs()
                 file.writeBytes(bytes)
                 decodeSampled(bytes, null, maxDimensionPx)
             } else {

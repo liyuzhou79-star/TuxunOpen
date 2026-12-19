@@ -1987,15 +1987,25 @@ fun CategoryScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            // Perf (v6.46.0): one HashMap pass (same as
+            // the search page) instead of groupingBy +
+            // eachCount + a copied map; the sort key is
+            // computed once per category, not per
+            // comparison. Chip order and counts unchanged.
             val categoryCounts = remember(state.apps) {
-                state.apps.groupingBy { it.category }
-                    .eachCount() + ("全部" to state.apps.size)
+                val counts = HashMap<String, Int>()
+                for (app in state.apps) {
+                    counts[app.category] =
+                        (counts[app.category] ?: 0) + 1
+                }
+                counts["全部"] = state.apps.size
+                counts
             }
             val orderedCategories = remember(categoryCounts) {
                 orderedCategories(categoryCounts, true)
-                    .sortedByDescending { cat ->
-                        categoryCounts[cat] ?: 0
-                    }
+                    .map { it to (categoryCounts[it] ?: 0) }
+                    .sortedByDescending { it.second }
+                    .map { it.first }
             }
             for (category in orderedCategories) {
                 FilterChip(
