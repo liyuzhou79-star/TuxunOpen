@@ -95,6 +95,7 @@ import com.tuxunopen.android.data.formatAge
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.formatStars
 import com.tuxunopen.android.data.hasUpdate
+import com.tuxunopen.android.data.hexString
 import com.tuxunopen.android.data.publishedAgeDays
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -213,8 +214,11 @@ private suspend fun loadImageFromDiskOrNetwork(
     maxDimensionPx: Int,
 ): ImageBitmap? = withContext(Dispatchers.IO) {
     val dir = java.io.File(context.cacheDir, "icons").apply { mkdirs() }
+    // Perf (v6.36.0): hex via the data layer helper,
+    // not String.format per byte. Same key, old disk
+    // cache entries still hit.
     val key = java.security.MessageDigest.getInstance("SHA-256")
-        .digest(url.toByteArray()).joinToString("") { "%02x".format(it) }
+        .digest(url.toByteArray()).hexString()
     val file = java.io.File(dir, key)
     if (file.exists() && file.length() > 0) {
         decodeSampled(null, file, maxDimensionPx)

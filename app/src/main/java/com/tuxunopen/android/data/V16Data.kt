@@ -273,11 +273,16 @@ fun isPermissionLight(app: CatalogApp): Boolean =
  * nothing bad about it, it only means changes stay open.
  */
 fun isPermissiveLicense(app: CatalogApp): Boolean {
-    val id = app.license.trim().uppercase()
-    return id.startsWith("MIT") || id.startsWith("APACHE") ||
-        id.startsWith("BSD") || id.startsWith("ISC") ||
-        id.startsWith("ZLIB") || id.startsWith("UNLICENSE") ||
-        id.startsWith("CC0")
+    // Perf (v6.36.0): no uppercase copy per app;
+    // case-insensitive prefix checks, same verdict.
+    val id = app.license.trim()
+    return id.startsWith("MIT", true) ||
+        id.startsWith("APACHE", true) ||
+        id.startsWith("BSD", true) ||
+        id.startsWith("ISC", true) ||
+        id.startsWith("ZLIB", true) ||
+        id.startsWith("UNLICENSE", true) ||
+        id.startsWith("CC0", true)
 }
 
 /** Small-app ceiling (v3.0.0 小体积): under 10 MiB. */
@@ -326,8 +331,21 @@ const val DESCRIPTION_RICH_MIN_CHARS: Int = 60
  * intro never counts as rich — the store does not dress up a
  * thin record, and a short intro says nothing about quality.
  */
-fun isDescriptionRich(app: CatalogApp): Boolean =
-    app.description.trim().length >= DESCRIPTION_RICH_MIN_CHARS
+fun isDescriptionRich(app: CatalogApp): Boolean {
+    // Perf (v6.36.0): trim() copied the whole long
+    // description just to measure it, per app on the
+    // home pass. Scan the ends instead; same length.
+    val text = app.description
+    var start = 0
+    var end = text.length
+    while (start < end && text[start].isWhitespace()) {
+        start++
+    }
+    while (end > start && text[end - 1].isWhitespace()) {
+        end--
+    }
+    return end - start >= DESCRIPTION_RICH_MIN_CHARS
+}
 
 /**
  * Profile-complete app (v3.3.0 资料齐全): official icon, at

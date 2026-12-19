@@ -457,6 +457,54 @@ fun HomeScreen(
                         com.tuxunopen.android.data.HomeSection
                             .CATEGORY_LISTS,
                     )
+                    // Perf (v6.36.0): section visibility is
+                    // fixed for the whole pass; checking the
+                    // set 11x per app (220 apps) was waste.
+                    // Hoist to booleans, same sections.
+                    val showCurated = shown(
+                        com.tuxunopen.android.data.HomeSection
+                            .CURATED,
+                    )
+                    val showAutoNew = shown(
+                        com.tuxunopen.android.data.HomeSection
+                            .AUTO_NEW,
+                    )
+                    val showPopular = shown(
+                        com.tuxunopen.android.data.HomeSection
+                            .POPULAR,
+                    )
+                    val showShotRich = shown(
+                        com.tuxunopen.android.data.HomeSection
+                            .SCREENSHOT_RICH,
+                    )
+                    val showDescRich = shown(
+                        com.tuxunopen.android.data.HomeSection
+                            .DESCRIPTION_RICH,
+                    )
+                    val showProfileComplete = shown(
+                        com.tuxunopen.android.data.HomeSection
+                            .PROFILE_COMPLETE,
+                    )
+                    val showActive = shown(
+                        com.tuxunopen.android.data.HomeSection
+                            .ACTIVE_PICKS,
+                    )
+                    val showFresh = shown(
+                        com.tuxunopen.android.data.HomeSection
+                            .FRESH_WEEK,
+                    )
+                    val showLight = shown(
+                        com.tuxunopen.android.data.HomeSection
+                            .PERMISSION_LIGHT,
+                    )
+                    val showPermissive = shown(
+                        com.tuxunopen.android.data.HomeSection
+                            .PERMISSIVE_PICKS,
+                    )
+                    val showSmallApps = shown(
+                        com.tuxunopen.android.data.HomeSection
+                            .SMALL_APPS,
+                    )
                     // Slim (v6.17.0): sections below only ever
                     // show the top few by stars; a bounded
                     // single pass picks them instead of seven
@@ -523,6 +571,7 @@ fun HomeScreen(
                     val permissive = ArrayList<CatalogApp>()
                     val smallApps = ArrayList<CatalogApp>()
                     val curated = ArrayList<CatalogApp>()
+                    val featuredApps = ArrayList<CatalogApp>()
                     val external = ArrayList<CatalogApp>()
                     val newAuto = ArrayList<CatalogApp>()
                     val byCategory =
@@ -533,50 +582,32 @@ fun HomeScreen(
                             if (external.size < 5) external.add(app)
                         } else {
                             nonExternal.add(app)
+                            if (needPicks && app.featured) {
+                                featuredApps.add(app)
+                            }
                             if (app.origin == "curated" &&
-                                shown(
-                                    com.tuxunopen.android.data
-                                        .HomeSection.CURATED,
-                                )
+                                showCurated
                             ) {
                                 curated.add(app)
                             }
                             if (app.origin == "auto" &&
                                 newAuto.size < 5 &&
-                                shown(
-                                    com.tuxunopen.android.data
-                                        .HomeSection.AUTO_NEW,
-                                )
+                                showAutoNew
                             ) {
                                 newAuto.add(app)
                             }
                         }
-                        if (shown(
-                                com.tuxunopen.android.data
-                                    .HomeSection.POPULAR,
-                            ) && isPopularApp(app)
+                        if (showPopular && isPopularApp(app)
                         ) popular.add(app)
-                        if (shown(
-                                com.tuxunopen.android.data
-                                    .HomeSection.SCREENSHOT_RICH,
-                            ) && isScreenshotRich(app)
+                        if (showShotRich && isScreenshotRich(app)
                         ) shotRich.add(app)
-                        if (shown(
-                                com.tuxunopen.android.data
-                                    .HomeSection.DESCRIPTION_RICH,
-                            ) && isDescriptionRich(app)
+                        if (showDescRich && isDescriptionRich(app)
                         ) descRich.add(app)
-                        if (shown(
-                                com.tuxunopen.android.data
-                                    .HomeSection.PROFILE_COMPLETE,
-                            ) && isProfileComplete(app)
+                        if (showProfileComplete && isProfileComplete(app)
                         ) {
                             profileComplete.add(app)
                         }
-                        if (shown(
-                                com.tuxunopen.android.data
-                                    .HomeSection.ACTIVE_PICKS,
-                            )
+                        if (showActive
                         ) {
                             val score =
                                 catalogActivityScore(app)
@@ -584,31 +615,19 @@ fun HomeScreen(
                                 active.add(app to score)
                             }
                         }
-                        if (shown(
-                                com.tuxunopen.android.data
-                                    .HomeSection.FRESH_WEEK,
-                            ) && isFreshThisWeek(app.publishedAt)
+                        if (showFresh && isFreshThisWeek(app.publishedAt)
                         ) {
                             fresh.add(app)
                         }
-                        if (shown(
-                                com.tuxunopen.android.data
-                                    .HomeSection.PERMISSION_LIGHT,
-                            ) && isPermissionLight(app)
+                        if (showLight && isPermissionLight(app)
                         ) {
                             light.add(app)
                         }
-                        if (shown(
-                                com.tuxunopen.android.data
-                                    .HomeSection.PERMISSIVE_PICKS,
-                            ) && isPermissiveLicense(app)
+                        if (showPermissive && isPermissiveLicense(app)
                         ) {
                             permissive.add(app)
                         }
-                        if (shown(
-                                com.tuxunopen.android.data
-                                    .HomeSection.SMALL_APPS,
-                            ) && isSmallApp(app)
+                        if (showSmallApps && isSmallApp(app)
                         ) {
                             smallApps.add(app)
                         }
@@ -622,17 +641,22 @@ fun HomeScreen(
                     // full quality sort of every featured app
                     // for a top-8 row (top-5 reused below).
                     val picks = if (needPicks) {
-                        topBounded(
-                            nonExternal.filter { it.featured },
-                            8,
-                        ) { a, b ->
+                        // Perf (v6.36.0): featured apps were
+                        // bucketed in the main pass; no
+                        // filter copy of nonExternal here.
+                        topBounded(featuredApps, 8) { a, b ->
                             catalogQualityComparator
                                 .compare(a, b) < 0
                         }
                     } else {
                         emptyList()
                     }
-                    val categoryGroups = CATEGORIES.mapNotNull {
+                    // Perf (v6.36.0): both category sections
+                    // hidden -> groups are never rendered.
+                    val categoryGroups = if (!needCategories) {
+                        emptyList()
+                    } else {
+                        CATEGORIES.mapNotNull {
                         category ->
                         if (category == "全部") {
                             category to apps
@@ -641,10 +665,11 @@ fun HomeScreen(
                                 category to it
                             }
                         }
-                    } + byCategory.entries
-                        .filter { it.key !in CATEGORIES }
-                        .sortedByDescending { it.value.size }
-                        .map { it.key to it.value }
+                        } + byCategory.entries
+                            .filter { it.key !in CATEGORIES }
+                            .sortedByDescending { it.value.size }
+                            .map { it.key to it.value }
+                    }
                     HomeLists(
                         preloadUrls = topByStars(nonExternal, 12)
                             .mapNotNull { it.iconUrl },
