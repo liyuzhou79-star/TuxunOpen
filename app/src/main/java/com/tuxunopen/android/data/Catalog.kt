@@ -6487,21 +6487,24 @@ object SearchMatch {
      * back to the original normalize-then-contains.
      */
     private fun containsWord(text: String, q: String): Boolean {
-        var exotic = exoticTextCache[text]
-        if (exotic == null) {
-            exotic = false
+        val cachedExotic = exoticTextCache[text]
+        val exotic: Boolean = if (cachedExotic != null) {
+            cachedExotic
+        } else {
+            var found = false
             for (ch in text) {
                 if (ch == '\u0130' || ch == '\u03A3' ||
                     ch == '\u03C2' || ch == '\u017F'
                 ) {
-                    exotic = true
+                    found = true
                     break
                 }
             }
             if (exoticTextCache.size > 16384) {
                 exoticTextCache.clear()
             }
-            exoticTextCache[text] = exotic
+            exoticTextCache[text] = found
+            found
         }
         if (exotic) {
             return normalize(text).containsDirect(q)
@@ -6800,22 +6803,25 @@ object SearchMatch {
             // this branch is dead; skip the ICU
             // reflection call and the cache entry.
             // Non-ASCII names keep the exact path.
-            var nameHasNonAscii =
+            val cachedNonAscii =
                 nonAsciiNameCache[app.name]
-            if (nameHasNonAscii == null) {
-                nameHasNonAscii = false
-                for (ch in app.name) {
-                    if (ch.code > 127) {
-                        nameHasNonAscii = true
-                        break
+            val nameHasNonAscii: Boolean =
+                if (cachedNonAscii != null) {
+                    cachedNonAscii
+                } else {
+                    var found = false
+                    for (ch in app.name) {
+                        if (ch.code > 127) {
+                            found = true
+                            break
+                        }
                     }
+                    if (nonAsciiNameCache.size > 16384) {
+                        nonAsciiNameCache.clear()
+                    }
+                    nonAsciiNameCache[app.name] = found
+                    found
                 }
-                if (nonAsciiNameCache.size > 16384) {
-                    nonAsciiNameCache.clear()
-                }
-                nonAsciiNameCache[app.name] =
-                    nameHasNonAscii
-            }
             val namePinyin = if (nameHasNonAscii) {
                 pinyin(app.name)
             } else {
