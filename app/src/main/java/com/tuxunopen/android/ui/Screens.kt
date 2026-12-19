@@ -1526,8 +1526,10 @@ fun CategoryScreen(
                 state.apps.groupingBy { it.category }
                     .eachCount()
             }
-            val orderedCategories = CATEGORIES.sortedByDescending {
-                cat -> categoryCounts[cat] ?: 0
+            val orderedCategories = remember(categoryCounts) {
+                CATEGORIES.sortedByDescending { cat ->
+                    categoryCounts[cat] ?: 0
+                }
             }
             for (category in orderedCategories) {
                 FilterChip(

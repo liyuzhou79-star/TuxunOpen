@@ -1126,20 +1126,23 @@ fun AppRow(
                         }
                     }
                 }
-                Text(
-                    text = app.intro,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(Modifier.height(4.dp))
+                if (app.intro.isNotBlank()) {
+                    Text(
+                        text = app.intro,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                }
                 Text(
                     text = if (app.isExternal) {
                         // External-only: no in-store package, so
                         // no size to show (was a meaningless
                         // 0 B). Say where the download lives.
-                        "${app.versionName} · 官方外链 · " +
+                        "${app.versionName} · " +
                             formatAge(app.publishedAt) +
                             (app.stars?.let {
                                 " · ★ ${formatStars(it)}"

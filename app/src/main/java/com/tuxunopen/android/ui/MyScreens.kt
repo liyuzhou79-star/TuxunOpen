@@ -2825,6 +2825,12 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v4.3.0" to "继续精简：详情" +
+                            "信息卡问号收成小图标，" +
+                            "权限区删重复计数，版本" +
+                            "历史发布页收成小按钮；" +
+                            "列表外链字样去重，评分" +
+                            "笔记卡变矮。",
                         "v4.2.0" to "继续精简：详情" +
                             "英雄区删质量分、来源名" +
                             "和外链重复徽章，版本历" +

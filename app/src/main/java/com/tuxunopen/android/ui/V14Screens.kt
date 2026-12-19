@@ -199,13 +199,23 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                     draft = it.take(MAX_NOTE_LENGTH)
                     justSaved = false
                 },
-                label = { Text("笔记（比如：好用在哪、有什么坑）") },
-                supportingText = {
-                    Text(
-                        "${draft.length} / $MAX_NOTE_LENGTH 字",
-                    )
+                label = { Text("笔记") },
+                supportingText = if (draft.isNotEmpty()) {
+                    {
+                        Text(
+                            "${draft.length} / $MAX_NOTE_LENGTH 字",
+                        )
+                    }
+                } else {
+                    null
                 },
-                minLines = 2,
+                minLines = if (draft.isEmpty() &&
+                    saved?.note.isNullOrEmpty()
+                ) {
+                    1
+                } else {
+                    2
+                },
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(10.dp))
@@ -222,7 +232,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                     },
                     enabled = dirty,
                     shapes = ButtonDefaults.shapes(),
-                ) { Text("保存评分和笔记") }
+                ) { Text("保存") }
                 if (saved != null) {
                     OutlinedButton(
                         onClick = { confirmClear = true },

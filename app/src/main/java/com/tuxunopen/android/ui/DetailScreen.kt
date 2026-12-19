@@ -709,13 +709,6 @@ exit = androidx.compose.animation.fadeOut(),
                     if (installed != null &&
                         installed.permissions.isNotEmpty()
                     ) {
-                        Text(
-                            "已装版本声明 ${installed.permissions.size} 项",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
-                        )
-                        Spacer(Modifier.height(8.dp))
                         val installedGroups = remember(
                             installed.permissions,
                         ) { groupPermissions(installed.permissions) }
@@ -728,13 +721,6 @@ exit = androidx.compose.animation.fadeOut(),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     } else {
-                        Text(
-                            "目录记录 ${app.permissions.size} 项",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
-                        )
-                        Spacer(Modifier.height(8.dp))
                         val catalogGroups = remember(
                             app.permissions,
                         ) { groupPermissions(app.permissions) }
@@ -819,6 +805,27 @@ exit = androidx.compose.animation.fadeOut(),
                 }
             }
             if (olderHistory.isNotEmpty()) {
+                val historyNotes = remember(
+                    olderHistory, app.releaseNotes,
+                ) {
+                    olderHistory.map { entry ->
+                        if (entry.notes.isBlank() ||
+                            app.releaseNotes.contains(
+                                entry.notes.take(80),
+                            )
+                        ) {
+                            ""
+                        } else {
+                            val full =
+                                cleanReleaseNotes(entry.notes)
+                            if (full.length > 300) {
+                                full.take(300).trimEnd() + "…"
+                            } else {
+                                full
+                            }
+                        }
+                    }
+                }
                 SectionTitle("版本历史")
                 val historyContext =
                     androidx.compose.ui.platform.LocalContext.current
@@ -841,14 +848,9 @@ exit = androidx.compose.animation.fadeOut(),
                                     .bodyMedium,
                                 fontWeight = FontWeight.Medium,
                             )
-                            if (entry.notes.isNotBlank() &&
-                                !app.releaseNotes.contains(
-                                    entry.notes.take(80),
-                                )
-                            ) {
+                            if (historyNotes[index].isNotBlank()) {
                                 Text(
-                                    cleanReleaseNotes(entry.notes)
-                                        .take(300),
+                                    historyNotes[index],
                                     style = MaterialTheme.typography
                                         .bodySmall,
                                     color = MaterialTheme.colorScheme
@@ -860,8 +862,8 @@ exit = androidx.compose.animation.fadeOut(),
                             ?.let { "https://github.com/$it/releases" }
                             ?: app.sourceUrl
                         if (releasesUrl != null) {
-                            Spacer(Modifier.height(12.dp))
-                            Button(
+                            Spacer(Modifier.height(6.dp))
+                            TextButton(
                                 onClick = {
                                     historyContext
                                         .safeOpenUrl(releasesUrl)
@@ -871,8 +873,9 @@ exit = androidx.compose.animation.fadeOut(),
                                 Icon(
                                     Icons.Filled.OpenInNew,
                                     contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
                                 )
-                                Spacer(Modifier.width(8.dp))
+                                Spacer(Modifier.width(6.dp))
                                 Text(
                                     if (app.sourceRepo != null) {
                                         "查看官方发布页"
@@ -1268,33 +1271,34 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
     var show by remember { mutableStateOf(false) }
     // Stacked (v2.4.0): fixed 96dp label + value + help button
     // in one row squeezed the value at large font sizes.
+    // Slim (v4.3.0): the ? sits beside the label instead of a
+    // full-width "X 是什么？" button under every row; the
+    // explanation dialog is unchanged.
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
     ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                label,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            IconButton(onClick = { show = true }) {
+                Icon(
+                    Icons.Filled.HelpOutline,
+                    contentDescription = label + "是什么？",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
         Text(
             value,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.fillMaxWidth(),
         )
-        TextButton(
-            onClick = { show = true },
-            shapes = ButtonDefaults.shapes(),
-        ) {
-            Icon(
-                Icons.Filled.HelpOutline,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(18.dp),
-            )
-            Spacer(Modifier.width(6.dp))
-            Text(label + "是什么？")
-        }
     }
     if (show) {
         AlertDialog(
