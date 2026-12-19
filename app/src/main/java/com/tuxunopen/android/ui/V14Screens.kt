@@ -70,6 +70,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.NetworkCheck
@@ -319,23 +320,41 @@ fun RatingsScreen(
     var sort by remember { mutableStateOf(RatingSort.STARS_DESC) }
     var notesOnly by remember { mutableStateOf(false) }
     var deleteTarget by remember { mutableStateOf<PersonalAppNote?>(null) }
-    val entries = state.ratingNotes
-        .filter { !notesOnly || it.note.isNotBlank() }
-    val sorted = when (sort) {
-        RatingSort.STARS_DESC -> entries.sortedWith(
+    // Slim (v5.0.0): default to the first fifteen entries
+    // with an expand toggle; switching sort/filter folds
+    // back. Sorting and per-row app lookup are cached
+    // (id index instead of a linear catalog scan per row).
+    var ratingsExpanded by remember(sort, notesOnly) {
+        mutableStateOf(false)
+    }
+    val appById = remember(state.apps) {
+        state.apps.associateBy { it.id }
+    }
+    val entries = remember(state.ratingNotes, notesOnly) {
+        state.ratingNotes
+            .filter { !notesOnly || it.note.isNotBlank() }
+    }
+    val sorted = remember(entries, sort, appById) {
+        when (sort) {
+            RatingSort.STARS_DESC -> entries.sortedWith(
             compareByDescending<PersonalAppNote> { it.rating }
                 .thenByDescending { it.updatedAtMillis },
         )
-        RatingSort.STARS_ASC -> entries.sortedWith(
+            RatingSort.STARS_ASC -> entries.sortedWith(
             compareBy<PersonalAppNote> { it.rating }
                 .thenByDescending { it.updatedAtMillis },
         )
-        RatingSort.RECENT ->
+            RatingSort.RECENT ->
             entries.sortedByDescending { it.updatedAtMillis }
-        RatingSort.NAME -> entries.sortedBy { entry ->
-            state.apps.firstOrNull { it.id == entry.appId }?.name
-                ?: entry.appId
+            RatingSort.NAME -> entries.sortedBy { entry ->
+                appById[entry.appId]?.name ?: entry.appId
+            }
         }
+    }
+    val shownRatings = if (ratingsExpanded) {
+        sorted
+    } else {
+        sorted.take(15)
     }
     val rated = state.ratingNotes.filter { it.hasRating }
     val noted = state.ratingNotes.count { it.hasNote }
@@ -437,8 +456,8 @@ fun RatingsScreen(
                     )
                 }
             }
-            items(sorted, key = { "rating-" + it.appId }, contentType = { "app" }) { entry ->
-                val app = state.apps.firstOrNull { it.id == entry.appId }
+            items(shownRatings, key = { "rating-" + it.appId }, contentType = { "app" }) { entry ->
+                val app = appById[entry.appId]
                 Card(
                     onClick = { app?.let(onApp) },
                     enabled = app != null,
@@ -464,6 +483,8 @@ fun RatingsScreen(
                                     ?: (entry.appId + "（已不在目录里）"),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                             Text(
                                 if (entry.hasRating) {
@@ -493,6 +514,8 @@ fun RatingsScreen(
                                         .bodyMedium,
                                     color = MaterialTheme.colorScheme
                                         .onSurfaceVariant,
+                                    maxLines = 3,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
                             if (app == null) {
@@ -522,13 +545,41 @@ fun RatingsScreen(
                     }
                 }
             }
+            if (sorted.size > 15) {
+                item(key = "ratings-toggle") {
+                    TextButton(
+                        onClick = {
+                            ratingsExpanded = !ratingsExpanded
+                            Haptics.tick()
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Icon(
+                            if (ratingsExpanded) {
+                                Icons.Filled.ExpandLess
+                            } else {
+                                Icons.Filled.ExpandMore
+                            },
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            if (ratingsExpanded) {
+                                "收起，只看前十五条"
+                            } else {
+                                "展开全部 ${sorted.size} 条"
+                            },
+                        )
+                    }
+                }
+            }
             item(key = "footer") { Spacer(Modifier.height(24.dp)) }
         }
     }
     val target = deleteTarget
     if (target != null) {
-        val targetName = state.apps
-            .firstOrNull { it.id == target.appId }?.name ?: target.appId
+        val targetName = appById[target.appId]?.name ?: target.appId
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
             title = { Text("删掉评分和笔记？") },

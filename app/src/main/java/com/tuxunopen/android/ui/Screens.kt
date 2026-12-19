@@ -3451,6 +3451,8 @@ fun UpdatesScreen(
         var moreUpdateFilters by remember {
             mutableStateOf(false)
         }
+        var ignoredExpanded by remember { mutableStateOf(false) }
+        var upToDateExpanded by remember { mutableStateOf(false) }
         val sortedUpdates = remember(updates, updateSort) {
             sortUpdates(updates, updateSort)
         }
@@ -3683,7 +3685,17 @@ fun UpdatesScreen(
                 )
             }
         }
-        val shownUpdates = sortedUpdates.filter { app ->
+        // Slim (v5.0.0): filter result cached on its inputs;
+        // download ticks recomposing the page no longer
+        // re-run the whole filter chain.
+        val shownUpdates = remember(
+            sortedUpdates, favUpdatesOnly, freshUpdatesOnly,
+            permLightUpdatesOnly, permissiveUpdatesOnly,
+            smallUpdatesOnly, popularUpdatesOnly,
+            shotRichUpdatesOnly, profileUpdatesOnly,
+            descRichUpdatesOnly, updateFilter, state.favorites,
+        ) {
+            sortedUpdates.filter { app ->
             (!favUpdatesOnly || app.id in state.favorites) &&
             (!freshUpdatesOnly ||
                 isFreshThisWeek(app.publishedAt)) &&
@@ -3701,6 +3713,21 @@ fun UpdatesScreen(
                 "external" -> app.isExternal
                 else -> true
             }
+            }
+        }
+        // Slim (v5.0.0): the ignored / up-to-date tails below
+        // the real updates listed every installed app as a
+        // full card; default to ten each with an expand
+        // toggle, same pattern as the other slim lists.
+        val shownIgnored = if (ignoredExpanded) {
+            sortedIgnored
+        } else {
+            sortedIgnored.take(10)
+        }
+        val shownUpToDate = if (upToDateExpanded) {
+            sortedUpToDate
+        } else {
+            sortedUpToDate.take(10)
         }
         val inStoreUpdates = updates.filter { !it.isExternal }
         val externalUpdates = updates.filter { it.isExternal }
@@ -3899,7 +3926,7 @@ fun UpdatesScreen(
                                 ) { Text("全部恢复提醒") }
                             }
                         }
-                        items(sortedIgnored, key = { "ig-" + it.id }, contentType = { "app" }) { app ->
+                        items(shownIgnored, key = { "ig-" + it.id }, contentType = { "app" }) { app ->
                             Column(modifier = Modifier.animateItem()) {
                                 AppRow(
                                     app = app,
@@ -3921,13 +3948,35 @@ fun UpdatesScreen(
                                 ) { Text("恢复提醒") }
                             }
                         }
+                        if (sortedIgnored.size > 10) {
+                            item(key = "ignored-toggle") {
+                                androidx.compose.material3.TextButton(
+                                    onClick = {
+                                        ignoredExpanded =
+                                            !ignoredExpanded
+                                        Haptics.tick()
+                                    },
+                                    shapes = ButtonDefaults.shapes(),
+                                ) {
+                                    Text(
+                                        if (ignoredExpanded) {
+                                            "收起，只看前十个"
+                                        } else {
+                                            "展开全部 " +
+                                                sortedIgnored.size +
+                                                " 个已忽略"
+                                        },
+                                    )
+                                }
+                            }
+                        }
                     }
                     if (!onlyUpdatable && sortedUpToDate.isNotEmpty()) {
                         item(key = "uptodate-title") {
                             SectionTitle("已是最新版")
                         }
                         items(
-                            sortedUpToDate,
+                            shownUpToDate,
                             key = { "ok-" + it.id },
                         ) { app ->
                             Column(modifier = Modifier.animateItem()) {
@@ -3960,6 +4009,28 @@ fun UpdatesScreen(
                                         start = 8.dp, top = 4.dp,
                                     ),
                                 )
+                            }
+                        }
+                        if (sortedUpToDate.size > 10) {
+                            item(key = "uptodate-toggle") {
+                                androidx.compose.material3.TextButton(
+                                    onClick = {
+                                        upToDateExpanded =
+                                            !upToDateExpanded
+                                        Haptics.tick()
+                                    },
+                                    shapes = ButtonDefaults.shapes(),
+                                ) {
+                                    Text(
+                                        if (upToDateExpanded) {
+                                            "收起，只看前十个"
+                                        } else {
+                                            "展开全部 " +
+                                                sortedUpToDate.size +
+                                                " 个已是最新版"
+                                        },
+                                    )
+                                }
                             }
                         }
                     }
