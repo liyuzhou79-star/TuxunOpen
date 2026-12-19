@@ -1344,7 +1344,7 @@ fun CategoryDepthScreen(
                 )
             }
         }
-        AnimatedContent(targetState = selected, label = "category-depth", transitionSpec = { fadeIn() togetherWith fadeOut() }) { cat ->
+        AnimatedContent(targetState = selected, label = "category-depth", transitionSpec = { fadeIn() togetherWith fadeOut() using null }) { cat ->
             val board = remember(state.apps, cat) {
                 categoryBoard(
                     state.apps, cat,

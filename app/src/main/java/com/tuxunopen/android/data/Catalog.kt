@@ -1720,14 +1720,17 @@ object CatalogParser {
         val arr = root.optJSONArray("apps")
             ?: throw org.json.JSONException("catalog has no apps array")
         val apps = ArrayList<CatalogApp>(arr.length())
-        val interned = HashMap<String, String>()
+        // Perf (v6.84.0): presized for a 1000+ catalog;
+        // default tables rehashed repeatedly on the
+        // startup parse path. Values unchanged.
+        val interned = HashMap<String, String>(256)
         fun intern(value: String): String =
             if (value.isEmptyDirect()) {
                 value
             } else {
                 interned.getOrPutDirect(value) { value }
             }
-        val seenIds = HashSet<String>()
+        val seenIds = HashSet<String>(arr.length() * 2)
         for (i in 0 until arr.length()) {
             // One bad/duplicate entry must never poison the
             // whole catalog or crash Lazy lists with duplicate
@@ -5712,19 +5715,23 @@ object SearchMatch {
     // Perf (v6.31.0): normalize runs per field per app per
     // keystroke; compiling this regex on every call was the
     // search hot path's biggest waste. Same pattern, once.
-    private val initialsCache = HashMap<String, String>()
-    private val pinyinCache = HashMap<String, String>()
+    private val initialsCache =
+        HashMap<String, String>(1024)
+    private val pinyinCache =
+        HashMap<String, String>(1024)
     // Perf (v6.45.0): wordScore recomputed the normalized
     // and compact name for every app on every keystroke.
     // Bounded caches, same policy as initials/pinyin
     // above (clear past 512); results identical.
-    private val nameNormCache = HashMap<String, String>()
-    private val compactTextCache = HashMap<String, String>()
+    private val nameNormCache =
+        HashMap<String, String>(1024)
+    private val compactTextCache =
+        HashMap<String, String>(1024)
 
     private fun normalizedName(name: String): String {
         nameNormCache[name]?.letDirect { return it }
         val result = normalize(name)
-        if (nameNormCache.size > 512) nameNormCache.clear()
+        if (nameNormCache.size > 4096) nameNormCache.clear()
         nameNormCache[name] = result
         return result
     }
@@ -5734,7 +5741,7 @@ object SearchMatch {
     private fun compactedText(text: String): String {
         compactTextCache[text]?.letDirect { return it }
         val result = compact(text)
-        if (compactTextCache.size > 512) {
+        if (compactTextCache.size > 4096) {
             compactTextCache.clear()
         }
         compactTextCache[text] = result
@@ -5946,7 +5953,7 @@ object SearchMatch {
             }
         }
         val result = out.toString()
-        if (initialsCache.size > 512) initialsCache.clear()
+        if (initialsCache.size > 4096) initialsCache.clear()
         initialsCache[text] = result
         return result
     }
@@ -5977,7 +5984,7 @@ object SearchMatch {
                 },
             )
         }
-        if (pinyinCache.size > 512) pinyinCache.clear()
+        if (pinyinCache.size > 4096) pinyinCache.clear()
         pinyinCache[text] = result
         return result
     }

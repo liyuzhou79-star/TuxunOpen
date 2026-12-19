@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Apps
@@ -2029,6 +2030,14 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "个；统计分桶和索引少建重复" +
     "对象。名单和样子不变。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "目录",
+    "切换页面怎么不拉伸了？",
+    "v6.84.0 离线目录同步到 1760" +
+    "个；页面切换只淡入淡出、" +
+    "不再拉伸挤压，搜索缓存也" +
+    "装得下整个目录。名单不变。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2271,7 +2280,7 @@ fun HelpCenterScreen(
                 item(key = "help-group-$groupName") {
                     SectionTitle("$groupName（${inGroupAll.size}）")
                 }
-                items(inGroup, key = { "faq-" + it.question }, contentType = { "app" }) { faq ->
+                itemsIndexed(inGroup, key = { index, faq -> "faq-" + groupName + "-" + index + "-" + faq.question }, contentType = { _, _ -> "app" }) { _, faq ->
                     val open = faq.question in expanded
                     Card(
                         modifier = Modifier.fillMaxWidth(),

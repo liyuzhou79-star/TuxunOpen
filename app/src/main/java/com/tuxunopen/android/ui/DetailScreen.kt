@@ -391,7 +391,7 @@ fun DetailScreen(
                             AnimatedContent(
                                 targetState = app.id in state.favorites,
                                 label = "favorite",
-                            transitionSpec = { fadeIn() togetherWith fadeOut() },
+                            transitionSpec = { fadeIn() togetherWith fadeOut() using null },
                             ) { fav ->
                                 Icon(
                                     if (fav) {

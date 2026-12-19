@@ -465,7 +465,7 @@ private fun StoreRoot(shortcut: String? = null) {
                         depthOpen, recommendOpen, depthInitial,
                     ),
                     label = "store-nav",
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                transitionSpec = { fadeIn() togetherWith fadeOut() using null },
                 ) { nav ->
                     val currentTab = nav[0] as Tab
                     val app = nav[1] as CatalogApp?

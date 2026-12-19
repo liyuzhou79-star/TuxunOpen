@@ -151,7 +151,7 @@ private val imageLoadMutexes =
  * identical, so existing disk entries still hit.
  */
 private val imageDiskKeyCache =
-    java.util.concurrent.ConcurrentHashMap<String, String>()
+    java.util.concurrent.ConcurrentHashMap<String, String>(4096)
 
 private val SHA256 = ThreadLocal.withInitial {
     java.security.MessageDigest.getInstance("SHA-256")
@@ -163,7 +163,7 @@ private fun imageDiskKey(url: String): String {
     // UTF-8 (Android's default) keeps cache keys identical.
     val key = SHA256.get()
         .digest(url.toByteArray(Charsets.UTF_8)).hexString()
-    if (imageDiskKeyCache.size > 1024) {
+    if (imageDiskKeyCache.size > 8192) {
         imageDiskKeyCache.clear()
     }
     imageDiskKeyCache[url] = key
@@ -971,7 +971,7 @@ fun InstallButton(
         is DownloadState.Failed -> "failed"
         DownloadState.Idle -> "idle"
     }
-    AnimatedContent(targetState = kind, label = "install-button", transitionSpec = { fadeIn() togetherWith fadeOut() }) {
+    AnimatedContent(targetState = kind, label = "install-button", transitionSpec = { fadeIn() togetherWith fadeOut() using null }) {
         when (val state = download) {
             is DownloadState.Downloading -> {
                 Column(modifier = modifier) {

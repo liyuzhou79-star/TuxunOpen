@@ -2216,7 +2216,7 @@ fun CategoryScreen(
         }
         // v6.19.0: sort row + 13 sub-filters deleted (user
         // feedback); category chips are the only filter.
-        AnimatedContent(targetState = selected, label = "category", transitionSpec = { fadeIn() togetherWith fadeOut() }) { category ->
+        AnimatedContent(targetState = selected, label = "category", transitionSpec = { fadeIn() togetherWith fadeOut() using null }) { category ->
             // Slim (v5.3.0): filter+sort+pin used to re-run over
             // the whole catalog on every recomposition; cache it.
             // Slim (v6.22.0): dead sort/sub-filter state
@@ -3039,7 +3039,7 @@ exit = androidx.compose.animation.fadeOut(),
         AnimatedContent(
             targetState = results.isEmptyDirect(),
             label = "search-results",
-        transitionSpec = { fadeIn() togetherWith fadeOut() },
+        transitionSpec = { fadeIn() togetherWith fadeOut() using null },
         ) { empty ->
         if (empty) {
             // No-result rescue (v2.4.0): never a dead end — clear

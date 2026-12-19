@@ -1829,7 +1829,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
         AnimatedContent(
             targetState = records.isEmptyDirect(),
             label = "records",
-        transitionSpec = { fadeIn() togetherWith fadeOut() },
+        transitionSpec = { fadeIn() togetherWith fadeOut() using null },
         ) { empty ->
         if (empty) {
             EmptyState(
@@ -3296,6 +3296,9 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v6.84.0" to "目录：" +
+                            "离线 1760，" +
+                            "切换不拉伸。",
                         "v6.83.0" to "目录：" +
                             "离线 1360，" +
                             "统计提速。",
@@ -5071,7 +5074,7 @@ exit = androidx.compose.animation.fadeOut(),
         AnimatedContent(
             targetState = favorites.isEmptyDirect(),
             label = "favorites",
-        transitionSpec = { fadeIn() togetherWith fadeOut() },
+        transitionSpec = { fadeIn() togetherWith fadeOut() using null },
         ) { empty ->
         if (empty) {
             EmptyState(

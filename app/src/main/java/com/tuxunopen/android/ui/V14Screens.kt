@@ -271,7 +271,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                         else -> ""
                     },
                     label = "rating-note-status",
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                transitionSpec = { fadeIn() togetherWith fadeOut() using null },
                 ) { status ->
                     if (status.isNotEmptyDirect()) {
                         Text(
