@@ -1189,11 +1189,14 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     localCount = loaded?.catalog?.apps?.size ?: -1
                 }
             }
+            // Perf (v6.15.0): publish the cached catalog
+            // first so the home renders immediately; snapshot
+            // and subscription bookkeeping run after, on IO.
+            withContext(Dispatchers.Main) { catalogState = local }
             if (local != null) {
                 recordCatalog(local.catalog)
                 checkCatalogSubscriptionAlerts(local.catalog.apps)
             }
-            withContext(Dispatchers.Main) { catalogState = local }
             // Warm list images from the cached catalog right
             // away (policy-gated); refresh below re-runs it
             // for anything the new catalog added.
@@ -1301,9 +1304,6 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                         generatedAt = fresh.catalog.generatedAt,
                     )
                 }
-                IconPreloader.preloadCatalogImages(
-                    context, fresh.catalog.apps,
-                )
                 withContext(Dispatchers.Main) {
                     catalogState = fresh
                     refreshInbox()
@@ -1333,6 +1333,15 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                             append(sourceNote)
                         }
                     }
+                }
+                // Perf (v6.15.0): icon preload used to block
+                // publishing the fresh catalog and clearing
+                // the loading indicator. It now runs after
+                // the catalog is on screen, in background.
+                scope.launch(Dispatchers.IO) {
+                    IconPreloader.preloadCatalogImages(
+                        context, fresh.catalog.apps,
+                    )
                 }
             } catch (e: Exception) {
                 AppLog.log(context, "目录刷新失败：${e.message}")
