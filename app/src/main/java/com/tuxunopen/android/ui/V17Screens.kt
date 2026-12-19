@@ -63,6 +63,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -145,12 +146,22 @@ private fun CompactAppRow(
         AppIcon(app, size = 36)
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(app.name, style = MaterialTheme.typography.titleSmall)
             Text(
-                app.intro,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                app.name,
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
+            if (app.intro.isNotBlank()) {
+                Text(
+                    app.intro,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme
+                        .onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
         Spacer(Modifier.width(8.dp))
         Text(
@@ -1286,6 +1297,8 @@ private fun VizSliceCard(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     slice.countLabel,
@@ -1344,12 +1357,47 @@ private fun VizSliceCard(
                     modifier = Modifier.padding(vertical = 6.dp),
                 )
             } else {
-                apps.forEach { app ->
+                // Slim (v4.9.0): a big group used to list
+                // every app inside the card; default 12
+                // with one expand/collapse toggle.
+                var showAllApps by remember(slice.key) {
+                    mutableStateOf(false)
+                }
+                val shownApps = if (showAllApps) {
+                    apps
+                } else {
+                    apps.take(12)
+                }
+                shownApps.forEach { app ->
                     CompactAppRow(
                         app,
                         trailing = formatSize(app.apkSize),
                         onApp = onApp,
                     )
+                }
+                if (apps.size > 12) {
+                    TextButton(
+                        onClick = { showAllApps = !showAllApps },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Icon(
+                            if (showAllApps) {
+                                Icons.Filled.ExpandLess
+                            } else {
+                                Icons.Filled.ExpandMore
+                            },
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            if (showAllApps) {
+                                "收起，只看前十二个"
+                            } else {
+                                "展开全部 ${apps.size} 个"
+                            },
+                        )
+                    }
                 }
             }
         }

@@ -122,6 +122,7 @@ fun DetailScreen(
     val installed = state.installed(app)
     val download = state.downloads[app.id] ?: DownloadState.Idle
     var techExpanded by remember(app.id) { mutableStateOf(false) }
+    var historyExpanded by remember(app.id) { mutableStateOf(false) }
     var showShareCard by remember(app.id) { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -831,8 +832,17 @@ exit = androidx.compose.animation.fadeOut(),
                     androidx.compose.ui.platform.LocalContext.current
                 GroupCard {
                     Column(modifier = Modifier.padding(18.dp)) {
+                        // Slim (v4.9.0): default the three
+                        // newest older entries; the rest sit
+                        // behind one expand toggle instead of
+                        // burying the detail body.
+                        val shownHistory = if (historyExpanded) {
+                            olderHistory
+                        } else {
+                            olderHistory.take(3)
+                        }
                         for ((index, entry) in
-                            olderHistory.withIndex()) {
+                            shownHistory.withIndex()) {
                             if (index > 0) {
                                 Spacer(Modifier.height(10.dp))
                             }
@@ -855,6 +865,34 @@ exit = androidx.compose.animation.fadeOut(),
                                         .bodySmall,
                                     color = MaterialTheme.colorScheme
                                         .onSurfaceVariant,
+                                )
+                            }
+                        }
+                        if (olderHistory.size > 3) {
+                            TextButton(
+                                onClick = {
+                                    historyExpanded =
+                                        !historyExpanded
+                                },
+                                shapes = ButtonDefaults.shapes(),
+                            ) {
+                                Icon(
+                                    if (historyExpanded) {
+                                        Icons.Filled.ExpandLess
+                                    } else {
+                                        Icons.Filled.ExpandMore
+                                    },
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    if (historyExpanded) {
+                                        "收起，只看最近三条"
+                                    } else {
+                                        "展开全部 " +
+                                            olderHistory.size + " 条"
+                                    },
                                 )
                             }
                         }

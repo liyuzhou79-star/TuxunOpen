@@ -397,6 +397,98 @@ fun HomeScreen(
                         apps.any { it.category == cat }
                     }
                 }
+                // Slim (v4.9.0): the optional sections below
+                // re-filtered/re-sorted the whole catalog on
+                // every recompose (v4.4.0 cached only the
+                // default ones); cache them the same way.
+                val homeRecentViewed = remember(
+                    apps, state.recentlyViewed,
+                ) {
+                    state.recentlyViewed
+                        .mapNotNull { id ->
+                            apps.firstOrNull { it.id == id }
+                        }.take(5)
+                }
+                val homeShotRich = remember(apps) {
+                    apps.filter {
+                        isScreenshotRich(it)
+                    }.sortedByDescending { it.stars ?: 0L }.take(5)
+                }
+                val homeDescRich = remember(apps) {
+                    apps.filter {
+                        isDescriptionRich(it)
+                    }.sortedByDescending { it.stars ?: 0L }.take(5)
+                }
+                val homeProfileComplete = remember(apps) {
+                    apps.filter {
+                        isProfileComplete(it)
+                    }.sortedByDescending { it.stars ?: 0L }.take(5)
+                }
+                val homeHealthy = remember(apps, state.installedTick) {
+                    apps.filter {
+                        it.healthScore >= 90 && it.quality >= 70 &&
+                            state.installed(it) == null
+                    }.sortedByDescending { it.quality }.take(5)
+                }
+                val homeActive = remember(apps) {
+                    apps.filter {
+                        catalogActivityScore(it) >= 70
+                    }.sortedByDescending {
+                        catalogActivityScore(it)
+                    }.take(5)
+                }
+                val homeFresh = remember(apps) {
+                    apps.filter {
+                        isFreshThisWeek(it.publishedAt)
+                    }.sortedByDescending {
+                        it.publishedAt ?: ""
+                    }.take(5)
+                }
+                val homeLight = remember(apps) {
+                    apps.filter {
+                        isPermissionLight(it)
+                    }.sortedByDescending {
+                        it.stars ?: 0L
+                    }.take(5)
+                }
+                val homePermissive = remember(apps) {
+                    apps.filter {
+                        isPermissiveLicense(it)
+                    }.sortedByDescending {
+                        it.stars ?: 0L
+                    }.take(5)
+                }
+                val homeSmallApps = remember(apps) {
+                    apps.filter {
+                        isSmallApp(it)
+                    }.sortedByDescending { it.stars ?: 0L }.take(5)
+                }
+                val homeCuratedTop = remember(apps) {
+                    run {
+                            val featuredPicks = apps.filter { !it.isExternal }
+                                .featuredApps()
+                            if (featuredPicks.isNotEmpty()) {
+                                featuredPicks.take(5)
+                            } else {
+                                apps.filter {
+                                    it.origin == "curated" && !it.isExternal
+                                }.sortedByDescending { it.stars ?: 0L }.take(5)
+                            }
+                        }
+                }
+                val homeExternal = remember(apps) {
+                    apps.filter { it.isExternal }.take(5)
+                }
+                val homeNewAuto = remember(apps) {
+                    apps.filter {
+                            it.origin == "auto" && !it.isExternal
+                        }.take(5)
+                }
+                val homeCategoryGroups = remember(apps) {
+                    CATEGORIES.map { category ->
+                            category to apps.filter { it.category == category }
+                        }.filter { it.second.isNotEmpty() }
+                }
                 ScrollbarLazyColumn(
                     modifier = Modifier.fillMaxSize()
                         .nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -960,9 +1052,7 @@ fun HomeScreen(
                     }
                             },
                             HomeSection.RECENTLY_VIEWED to {
-                    val recentViewed = state.recentlyViewed
-                        .mapNotNull { id -> apps.firstOrNull { it.id == id } }
-                        .take(5)
+                    val recentViewed = homeRecentViewed
                     if (recentViewed.isNotEmpty()) {
                         item(key = "title-viewed") {
                             Row(
@@ -998,15 +1088,7 @@ fun HomeScreen(
                     }
                             },
                             HomeSection.CURATED to {
-                    val featuredPicks = apps.filter { !it.isExternal }
-                        .featuredApps()
-                    val curatedTop = if (featuredPicks.isNotEmpty()) {
-                        featuredPicks.take(5)
-                    } else {
-                        apps.filter {
-                            it.origin == "curated" && !it.isExternal
-                        }.sortedByDescending { it.stars ?: 0L }.take(5)
-                    }
+                    val curatedTop = homeCuratedTop
                     if (curatedTop.isNotEmpty()) {
                         item(key = "title-curated") {
                             SectionTitle("精选推荐")
@@ -1031,7 +1113,7 @@ fun HomeScreen(
                     }
                             },
                             HomeSection.EXTERNAL to {
-                    val externalApps = apps.filter { it.isExternal }.take(5)
+                    val externalApps = homeExternal
                     if (externalApps.isNotEmpty()) {
                         item(key = "title-external") {
                             SectionTitle("官方外链专区")
@@ -1066,9 +1148,7 @@ fun HomeScreen(
                     }
                             },
                             HomeSection.AUTO_NEW to {
-                    val newAuto = apps.filter {
-                        it.origin == "auto" && !it.isExternal
-                    }.take(5)
+                    val newAuto = homeNewAuto
                     if (newAuto.isNotEmpty()) {
                         item(key = "title-auto") {
                             SectionTitle("自动发现新货")
@@ -1097,9 +1177,7 @@ fun HomeScreen(
                         // isScreenshotRich rule (>=3 official
                         // shots) for home/category/search/
                         // updates/detail.
-                        val shotRich = apps.filter {
-                            isScreenshotRich(it)
-                        }.sortedByDescending { it.stars ?: 0L }.take(5)
+                        val shotRich = homeShotRich
                         if (shotRich.isNotEmpty()) {
                             item(key = "title-shot-rich") {
                                 SectionTitle("截图齐全精选")
@@ -1132,9 +1210,7 @@ fun HomeScreen(
                         // isDescriptionRich rule (intro >=60
                         // chars) for home/category/search/
                         // updates/detail.
-                        val descRich = apps.filter {
-                            isDescriptionRich(it)
-                        }.sortedByDescending { it.stars ?: 0L }.take(5)
+                        val descRich = homeDescRich
                         if (descRich.isNotEmpty()) {
                             item(key = "title-desc-rich") {
                                 SectionTitle("介绍清楚精选")
@@ -1167,9 +1243,7 @@ fun HomeScreen(
                         // isProfileComplete rule (icon + shot +
                         // known license + intro) for home/
                         // category/search/updates/detail.
-                        val profileComplete = apps.filter {
-                            isProfileComplete(it)
-                        }.sortedByDescending { it.stars ?: 0L }.take(5)
+                        val profileComplete = homeProfileComplete
                         if (profileComplete.isNotEmpty()) {
                             item(key = "title-profile-complete") {
                                 SectionTitle("资料齐全精选")
@@ -1201,10 +1275,7 @@ fun HomeScreen(
                         // Healthy picks (v2.5.0): high catalog
                         // health + quality, not installed yet, so
                         // the row is always something new to try.
-                        val healthy = apps.filter {
-                            it.healthScore >= 90 && it.quality >= 70 &&
-                                state.installed(it) == null
-                        }.sortedByDescending { it.quality }.take(5)
+                        val healthy = homeHealthy
                         if (healthy.isNotEmpty()) {
                             item(key = "title-healthy") {
                                 SectionTitle("状态健康精选")
@@ -1237,11 +1308,7 @@ fun HomeScreen(
                         // score (recent release + stars + quality,
                         // stale penalized) top five, wrapping rows
                         // like every other home section.
-                        val active = apps.filter {
-                            catalogActivityScore(it) >= 70
-                        }.sortedByDescending {
-                            catalogActivityScore(it)
-                        }.take(5)
+                        val active = homeActive
                         if (active.isNotEmpty()) {
                             item(key = "title-active") {
                                 SectionTitle("维护活跃精选")
@@ -1273,11 +1340,7 @@ fun HomeScreen(
                         // Fresh this week (v2.7.0): releases
                         // from the last 7 days, newest first;
                         // hidden entirely when none qualify.
-                        val fresh = apps.filter {
-                            isFreshThisWeek(it.publishedAt)
-                        }.sortedByDescending {
-                            it.publishedAt ?: ""
-                        }.take(5)
+                        val fresh = homeFresh
                         if (fresh.isNotEmpty()) {
                             item(key = "title-fresh-week") {
                                 SectionTitle("本周新版")
@@ -1309,11 +1372,7 @@ fun HomeScreen(
                         // Permission-light picks (v2.8.0):
                         // recorded permissions <=12 and none
                         // high-risk; unknown never qualifies.
-                        val light = apps.filter {
-                            isPermissionLight(it)
-                        }.sortedByDescending {
-                            it.stars ?: 0L
-                        }.take(5)
+                        val light = homeLight
                         if (light.isNotEmpty()) {
                             item(key = "title-permission-light") {
                                 SectionTitle("权限克制精选")
@@ -1345,11 +1404,7 @@ fun HomeScreen(
                         // Permissive-license picks (v2.9.0):
                         // MIT/Apache/BSD family only; unknown
                         // licenses never qualify.
-                        val permissive = apps.filter {
-                            isPermissiveLicense(it)
-                        }.sortedByDescending {
-                            it.stars ?: 0L
-                        }.take(5)
+                        val permissive = homePermissive
                         if (permissive.isNotEmpty()) {
                             item(key = "title-permissive-picks") {
                                 SectionTitle("许可证宽松精选")
@@ -1381,9 +1436,7 @@ fun HomeScreen(
                         // Small apps (v3.0.0): one shared
                         // isSmallApp rule everywhere; unknown
                         // size / external never qualifies.
-                        val smallApps = apps.filter {
-                            isSmallApp(it)
-                        }.sortedByDescending { it.stars ?: 0L }.take(5)
+                        val smallApps = homeSmallApps
                         if (smallApps.isNotEmpty()) {
                             item(key = "title-small") {
                                 SectionTitle("轻量小应用")
@@ -1461,9 +1514,7 @@ fun HomeScreen(
                     }
                             },
                             HomeSection.CATEGORY_LISTS to {
-                    for (category in CATEGORIES) {
-                        val group = apps.filter { it.category == category }
-                        if (group.isEmpty()) continue
+                    for ((category, group) in homeCategoryGroups) {
                         item(key = "title-$category") { SectionTitle(category) }
                         items(group, key = { it.id }, contentType = { "app" }) { app ->
                             AppRow(
