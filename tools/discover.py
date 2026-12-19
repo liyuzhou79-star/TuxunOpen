@@ -113,8 +113,17 @@ resolves the APK -- HEAD only, dead only on proof, unknown never
 counted dead, report only) and a top-level `catalogHealth` 0-100
 total over completeness / freshness / links / integrity with the
 weak component named (unprovable components score null and their
-weight is redistributed). License gates, the no-mirror rule and
-the continuous-mode deadline are unchanged by all of this.
+weight is redistributed). Every dead/missing link carries a
+`repairSuggestion` (action / priority / plain text / autoFixable /
+targetField, flattened into linkHealth.repairSuggestions and stamped
+per entry as `linkRepairSuggestions` alongside healthScore /
+healthPenalty / healthFlags from mark_entry_health -- provable
+faults only, unknown never penalized; crawl.py feeds that health
+signal into its featured row, discovery ranking and gates here are
+untouched). Suggestions only ever point back at the official
+source: no guessed replacement URL, no mirror. License gates, the
+no-mirror rule and the continuous-mode deadline are unchanged by
+all of this.
 """
 
 import base64
@@ -1511,6 +1520,97 @@ def link_url_status(url, kind):
         return ("unknown", "network-error")
 
 
+# Repair suggestions for provably dead / missing links (v1.7). A
+# suggestion is advice for the next crawl or a human, never an
+# automatic rewrite: it names the official source to re-resolve from
+# and the catalog field to refresh, and never invents a replacement
+# URL or a mirror. Unknown answers get no suggestion -- inconclusive
+# is not broken, the same rule as the patrol itself.
+LINK_REPAIR_PRIORITY_ORDER = {"high": 0, "medium": 1, "low": 2}
+_LINK_TARGET_FIELDS = {"icon": "iconUrl", "screenshot": "screenshots",
+                       "download": "apk.downloadUrl",
+                       "source": "sourceUrl"}
+
+
+def _official_source_label(entry):
+    """Plain label for an entry's official source, for repair text."""
+    source = entry.get("source") if isinstance(entry, dict) else None
+    source = source if isinstance(source, dict) else {}
+    if source.get("type") == "github" and source.get("repo"):
+        return f"官方 GitHub 仓库 {source['repo']}"
+    if source.get("type") == "fdroid" and source.get("package"):
+        return f"F-Droid 官方索引（{source['package']}）"
+    if source.get("type") == "tor":
+        return "Tor 官方源"
+    return "官方源"
+
+
+def link_repair_suggestion(entry, kind, status, reason=None):
+    """Repair suggestion for one dead/missing link, or None.
+
+    Only "dead" (provably gone / not an image / malformed) and
+    "missing" links get one; "ok" and "unknown" return None.
+    Returns {action, priority, text, autoFixable, targetField}:
+    autoFixable means the next crawl can attempt it alone by
+    re-probing / re-resolving the official source (icon, screenshot,
+    download); a dead source link or a malformed registered URL
+    needs a human to confirm the project moved rather than vanished
+    or was replaced by an impostor, so those are manual. No
+    replacement URL is ever guessed and nothing is mirrored."""
+    if status not in ("dead", "missing") or kind not in LINK_KINDS:
+        return None
+    entry = entry if isinstance(entry, dict) else {}
+    official = _official_source_label(entry)
+    external = entry.get("downloadPolicy") == "external"
+    if kind == "download":
+        action = ("re-resolve-official-release" if status == "dead"
+                  else "resolve-official-download")
+        priority = "high"
+        text = (f"从{official}重新解析最新版安装包，核对包名与签名后"
+                "更新下载地址；不要用镜像或第三方下载站顶替")
+    elif kind == "source":
+        action = ("verify-source-moved-or-removed"
+                  if status == "dead" else "restore-official-source-url")
+        priority = "high" if external else "medium"
+        if status == "missing":
+            text = (f"补回{official}的官方地址；补不回就下架这个"
+                    "外链条目" if external else
+                    f"补回{official}的官方地址，方便用户核对来源")
+        elif external:
+            text = (f"人工核对{official}是否改名、转移或已删除，确认"
+                    "新地址仍是官方源后再更新登记；确认不了就下架"
+                    "这个外链条目")
+        else:
+            text = (f"人工核对{official}是否改名或转移，确认后更新"
+                    "来源登记；站内下载不受影响")
+    elif kind == "icon":
+        action = ("reprobe-official-icon" if status == "dead"
+                  else "backfill-official-icon")
+        priority = "medium"
+        text = (f"丢弃失效的图标地址，从{official}的官方图片目录"
+                "重新探图标" if status == "dead" else
+                f"从{official}的官方图片目录补抓图标")
+    else:  # screenshot
+        action = ("drop-dead-screenshot-and-reprobe"
+                  if status == "dead"
+                  else "backfill-official-screenshots")
+        priority = "low" if status == "dead" else "medium"
+        text = (f"删掉这张失效截图，从{official}的官方图片目录"
+                "重新补抓" if status == "dead" else
+                f"从{official}的官方图片目录补抓截图")
+    if reason == "invalid-url":
+        text = f"登记的地址本身不合法，先修正来源登记；{text}"
+    elif reason == "dead-image":
+        text = f"地址还在但返回的不是图片；{text}"
+    return {
+        "action": action,
+        "priority": priority,
+        "text": text,
+        "autoFixable": reason != "invalid-url" and kind != "source",
+        "targetField": _LINK_TARGET_FIELDS[kind],
+    }
+
+
 def link_health_report(entries, checker=None):
     """Top-level `linkHealth` dead-link patrol over the final
     entries: icon / screenshot / in-store download / external source
@@ -1519,6 +1619,10 @@ def link_health_report(entries, checker=None):
     rewritten here. Missing links (no icon, no screenshots, in-store
     with no download URL, external with no source URL) are counted
     separately from dead ones; unknown answers are never dead.
+    Every dead/missing row carries a `repairSuggestion` (see
+    link_repair_suggestion) and the report flattens them into
+    `repairSuggestions`, highest priority first, with by-action /
+    by-priority counts and the auto-fixable vs manual split.
     `checker` is injectable for tests: (kind, url) -> status string
     or (status, reason)."""
     per_entry, pairs = [], []
@@ -1549,21 +1653,36 @@ def link_health_report(entries, checker=None):
                       "missing": 0} for kind in LINK_KINDS}
     status_counts = {"ok": 0, "dead": 0, "unknown": 0}
     dead, unknown, missing_links, apps_with_dead = [], [], [], []
+    repairs = []
     for entry, links, missing in per_entry:
         for kind in missing:
             by_kind[kind]["missing"] += 1
+            suggestion = link_repair_suggestion(entry, kind, "missing")
             missing_links.append({"id": entry.get("id"),
                                   "name": entry.get("name"),
-                                  "kind": kind})
+                                  "kind": kind,
+                                  "repairSuggestion": suggestion})
+            repairs.append({"id": entry.get("id"),
+                            "name": entry.get("name"), "kind": kind,
+                            "status": "missing", "reason": None,
+                            **suggestion})
         for kind, url in links:
             status, reason = probed[(kind, url)]
             by_kind[kind]["total"] += 1
             by_kind[kind][status] += 1
             status_counts[status] += 1
             if status == "dead":
+                suggestion = link_repair_suggestion(
+                    entry, kind, "dead", reason)
                 dead.append({"id": entry.get("id"),
                              "name": entry.get("name"), "kind": kind,
-                             "url": url, "reason": reason})
+                             "url": url, "reason": reason,
+                             "repairSuggestion": suggestion})
+                repairs.append({"id": entry.get("id"),
+                                "name": entry.get("name"),
+                                "kind": kind, "status": "dead",
+                                "url": url, "reason": reason,
+                                **suggestion})
                 if entry.get("id") not in apps_with_dead:
                     apps_with_dead.append(entry.get("id"))
             elif status == "unknown" \
@@ -1574,6 +1693,15 @@ def link_health_report(entries, checker=None):
                                 "reason": reason})
     total = len(pairs)
     known = status_counts["ok"] + status_counts["dead"]
+    repairs.sort(key=lambda r: LINK_REPAIR_PRIORITY_ORDER.get(
+        r.get("priority"), len(LINK_REPAIR_PRIORITY_ORDER)))
+    repair_by_action, repair_by_priority = {}, {
+        p: 0 for p in LINK_REPAIR_PRIORITY_ORDER}
+    for row in repairs:
+        repair_by_action[row["action"]] = \
+            repair_by_action.get(row["action"], 0) + 1
+        repair_by_priority[row["priority"]] += 1
+    auto_fixable = sum(1 for r in repairs if r["autoFixable"])
     return {
         "totalApps": len(per_entry),
         "totalLinks": total,
@@ -1594,6 +1722,174 @@ def link_health_report(entries, checker=None):
         "unknownLinks": unknown,
         "unknownTruncated": status_counts["unknown"] > len(unknown),
         "missingLinks": missing_links,
+        "repairSuggestions": repairs,
+        "repairSuggestionCount": len(repairs),
+        "repairByAction": dict(sorted(repair_by_action.items())),
+        "repairByPriority": repair_by_priority,
+        "autoFixableCount": auto_fixable,
+        "manualCount": len(repairs) - auto_fixable,
+    }
+
+
+# Per-entry health signal (v1.7): catalog health fed back into the
+# featured row. healthScore (100 - healthPenalty) rates only provable
+# faults -- dead/missing download or source links, dead icon /
+# screenshots, provably bad APK size flags, provably bad screenshots.
+# Completeness stays quality_score's job (a missing icon is a gap,
+# not a fault, and is never double-counted here), unknown link
+# answers are never penalized, and external-only listings are never
+# penalized for having no in-store APK. A dead or missing download
+# link also blocks featured outright: the featured row must not
+# showcase an app whose install would fail. Everything else is a
+# ranking penalty only -- listing, gates and caps are untouched.
+HEALTH_PENALTIES = {
+    "dead-download-link": 40, "missing-download-link": 40,
+    "dead-icon-link": 15, "dead-screenshot-link": 5,
+    "dead-source-link": 10, "dead-source-link-external": 25,
+    "missing-source-link": 25,
+    "apk-size-zero": 25, "apk-size-huge": 15, "bad-screenshot": 5,
+}
+HEALTH_DEAD_SCREENSHOT_CAP = 15
+FEATURED_HEALTH_BLOCKERS = ("dead-download-link",
+                            "missing-download-link")
+
+
+def mark_entry_health(entries, link_health=None,
+                      screenshot_quality=None):
+    """Stamp healthScore / healthPenalty / healthFlags /
+    linkRepairSuggestions on every entry; return a summary.
+
+    Link faults are attributed from link_health's dead/missing rows
+    by entry id (rows without an id cannot be attributed and are
+    skipped, never smeared over every entry). downloadFlags are read
+    from the entry when present (crawl.py stamps them first);
+    missing-download-url is the same fault as a missing download
+    link and is counted once. linkRepairSuggestions carries this
+    entry's slice of link_health.repairSuggestions, highest priority
+    first. Report/ranking only: nothing is dropped or rewritten."""
+    link_health = link_health if isinstance(link_health, dict) else {}
+    dead_by_id, missing_by_id, repairs_by_id = {}, {}, {}
+    for row in link_health.get("deadLinks") or []:
+        if isinstance(row, dict) and row.get("id") is not None:
+            dead_by_id.setdefault(row["id"], []).append(row.get("kind"))
+    for row in link_health.get("missingLinks") or []:
+        if isinstance(row, dict) and row.get("id") is not None:
+            missing_by_id.setdefault(row["id"], []).append(
+                row.get("kind"))
+    for row in link_health.get("repairSuggestions") or []:
+        if isinstance(row, dict) and row.get("id") is not None:
+            repairs_by_id.setdefault(row["id"], []).append(
+                {k: v for k, v in row.items()
+                 if k not in ("id", "name")})
+    bad_shot_ids = {i for i in (screenshot_quality or {}).get(
+        "appsNeedingReview") or [] if i is not None}
+    rows = [e for e in entries or [] if isinstance(e, dict)]
+    flag_counts, blocked, scores = {}, [], []
+    for entry in rows:
+        entry_id = entry.get("id")
+        dead = dead_by_id.get(entry_id, []) if entry_id is not None \
+            else []
+        missing = missing_by_id.get(entry_id, []) \
+            if entry_id is not None else []
+        external = entry.get("downloadPolicy") == "external"
+        flags, penalty = [], 0
+
+        def fault(flag, points):
+            nonlocal penalty
+            flags.append(flag)
+            penalty += points
+            flag_counts[flag] = flag_counts.get(flag, 0) + 1
+
+        if "download" in dead:
+            fault("dead-download-link",
+                  HEALTH_PENALTIES["dead-download-link"])
+        if "download" in missing:
+            fault("missing-download-link",
+                  HEALTH_PENALTIES["missing-download-link"])
+        if "icon" in dead:
+            fault("dead-icon-link", HEALTH_PENALTIES["dead-icon-link"])
+        dead_shots = dead.count("screenshot")
+        if dead_shots:
+            fault("dead-screenshot-link", min(
+                HEALTH_DEAD_SCREENSHOT_CAP,
+                HEALTH_PENALTIES["dead-screenshot-link"] * dead_shots))
+        if "source" in dead:
+            fault("dead-source-link", HEALTH_PENALTIES[
+                "dead-source-link-external" if external
+                else "dead-source-link"])
+        if "source" in missing:
+            fault("missing-source-link",
+                  HEALTH_PENALTIES["missing-source-link"])
+        download_flags = entry.get("downloadFlags")
+        download_flags = download_flags if isinstance(
+            download_flags, (list, tuple)) else []
+        if "missing-download-url" in download_flags \
+                and "missing-download-link" not in flags \
+                and "dead-download-link" not in flags:
+            fault("missing-download-link",
+                  HEALTH_PENALTIES["missing-download-link"])
+        for flag in ("apk-size-zero", "apk-size-huge"):
+            if flag in download_flags:
+                fault(flag, HEALTH_PENALTIES[flag])
+        if entry_id is not None and entry_id in bad_shot_ids:
+            fault("bad-screenshot", HEALTH_PENALTIES["bad-screenshot"])
+        penalty = min(100, penalty)
+        entry["healthPenalty"] = penalty
+        entry["healthScore"] = 100 - penalty
+        entry["healthFlags"] = flags
+        entry["linkRepairSuggestions"] = (
+            repairs_by_id.get(entry_id, [])
+            if entry_id is not None else [])
+        scores.append(entry["healthScore"])
+        if set(flags) & set(FEATURED_HEALTH_BLOCKERS):
+            blocked.append(entry_id)
+    return {
+        "totalApps": len(rows),
+        "healthyCount": sum(1 for s in scores if s == 100),
+        "flaggedCount": sum(1 for s in scores if s < 100),
+        "averageHealthScore": round(float(statistics.mean(scores)), 1)
+        if scores else None,
+        "minHealthScore": min(scores) if scores else None,
+        "flagCounts": dict(sorted(flag_counts.items())),
+        "featuredBlockedIds": blocked,
+        "featuredBlockedCount": len(blocked),
+    }
+
+
+def _featured_health_summary(rows):
+    """Featured-row health for catalogHealth: how healthy the apps
+    actually showcased are, plus who health kept out of the row.
+    Descriptive only -- the catalogHealth total and its weights are
+    unchanged, and a list with no featured stamps (discovery) reports
+    featuredCount 0 with null averages, never a guessed score."""
+    featured = [e for e in rows if e.get("featured") is True]
+    scores = [e["healthScore"] for e in featured
+              if isinstance(e.get("healthScore"), (int, float))
+              and not isinstance(e.get("healthScore"), bool)]
+    blocked = []
+    for entry in rows:
+        flags = entry.get("healthFlags")
+        flags = set(flags) if isinstance(flags, (list, tuple)) else set()
+        download_flags = entry.get("downloadFlags")
+        download_flags = set(download_flags) if isinstance(
+            download_flags, (list, tuple)) else set()
+        if flags & set(FEATURED_HEALTH_BLOCKERS) \
+                or "missing-download-url" in download_flags:
+            blocked.append(entry.get("id"))
+    return {
+        "featuredCount": len(featured),
+        "averageHealthScore": round(float(statistics.mean(scores)), 1)
+        if scores else None,
+        "minHealthScore": min(scores) if scores else None,
+        "featuredWithHealthFlags": [
+            e.get("id") for e in featured if e.get("healthFlags")],
+        "featuredWithDeadLinks": [
+            e.get("id") for e in featured
+            if any(isinstance(f, str) and f.startswith("dead-")
+                   and f.endswith("-link")
+                   for f in (e.get("healthFlags") or []))],
+        "healthBlockedIds": blocked,
+        "healthBlockedCount": len(blocked),
     }
 
 
@@ -1643,7 +1939,10 @@ def catalog_health_report(entries, link_health=None,
     duplicate-confirmation backlog, provably bad screenshots,
     provably bad download flags and external problem flags;
     apk-size-unknown and license-now-allowed are not faults and
-    never counted). Report only: the score gates nothing."""
+    never counted). A `featured` sub-report describes the health of
+    the showcased row and who a dead/missing download link kept out
+    of it; it does not move the total. Report only: the score gates
+    nothing."""
     rows = [e if isinstance(e, dict) else {} for e in entries or []]
     total_apps = len(rows)
     scores = [max(0.0, min(100.0, _health_completeness(e)))
@@ -1735,6 +2034,7 @@ def catalog_health_report(entries, link_health=None,
         "gradeLabel": label,
         "totalApps": total_apps,
         "components": components,
+        "featured": _featured_health_summary(rows),
         "weakestComponent": weakest,
         "text": (f"目录健康总分 {total}（{label}）"
                  if total is not None else "目录健康总分未知"),
@@ -2881,8 +3181,11 @@ def main():
         candidates, same_name)
     # Dead-link patrol + health total over the discovered list as it
     # ships to discovered.json. Report only, into candidates.json:
-    # gates, caps and the deadline above are untouched.
+    # gates, caps and the deadline above are untouched. The per-entry
+    # health stamp rides along so crawl.py (and candidates.json
+    # readers) see the same signal its featured row will use.
     link_health = link_health_report(discovered)
+    mark_entry_health(discovered, link_health, screenshot_quality)
     catalog_health = catalog_health_report(
         discovered, link_health,
         duplicate_pending=len(duplicate_checklist),
@@ -2936,7 +3239,11 @@ def main():
           f"{link_health['statusCounts']['ok']}, dead "
           f"{link_health['deadCount']}, unknown "
           f"{link_health['unknownCount']}, missing "
-          f"{link_health['missingCount']}; {catalog_health['text']}, "
+          f"{link_health['missingCount']}; repair suggestions "
+          f"{link_health['repairSuggestionCount']} (auto "
+          f"{link_health['autoFixableCount']}, manual "
+          f"{link_health['manualCount']}); "
+          f"{catalog_health['text']}, "
           f"weakest {catalog_health['weakestComponent']}")
     for a in added:
         print(f"ADDED {a['source']['repo']} ({a['license']}, {a['packageName']})")

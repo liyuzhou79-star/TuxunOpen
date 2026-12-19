@@ -82,6 +82,7 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.DataUsage
 import androidx.compose.material.icons.filled.HealthAndSafety
 import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -137,6 +138,7 @@ enum class MyPage {
     STATS, HEALTH, LICENSES, SETTINGS, ABOUT, STORAGE, CHANGELOG,
     RATINGS, CHANGES, HOME_LAYOUT, BATCH, INBOX,
     APP_HEALTH, TRAFFIC, RECOMMEND,
+    FAV_SHARE, UPDATE_POLICY, CATALOG_VIZ,
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -167,6 +169,7 @@ fun MyScreen(
             onBack = { onPage(MyPage.ROOT) },
             onOpenStorage = { onPage(MyPage.STORAGE) },
             onOpenInbox = { onPage(MyPage.INBOX) },
+            onOpenUpdatePolicy = { onPage(MyPage.UPDATE_POLICY) },
         )
         MyPage.BATCH -> BatchManageScreen(state, onApp) {
             onPage(MyPage.ROOT)
@@ -195,6 +198,15 @@ fun MyScreen(
             onPage(MyPage.ROOT)
         }
         MyPage.RECOMMEND -> SmartRecommendScreen(state, onApp) {
+            onPage(MyPage.ROOT)
+        }
+        MyPage.FAV_SHARE -> FavoritesShareScreen(state, onApp) {
+            onPage(MyPage.ROOT)
+        }
+        MyPage.UPDATE_POLICY -> UpdatePolicyScreen(state, onApp) {
+            onPage(MyPage.ROOT)
+        }
+        MyPage.CATALOG_VIZ -> CatalogVizScreen(state, onApp) {
             onPage(MyPage.ROOT)
         }
     }
@@ -278,6 +290,18 @@ private fun MyRoot(
                     "收藏了 ${state.favorites.size} 个 App",
                 ) {
                     onPage(MyPage.FAVORITES)
+                }
+                MenuRow(
+                    Icons.Filled.Share,
+                    "收藏夹分享",
+                    if (state.favorites.isEmpty()) {
+                        "把收藏夹分享给朋友，或粘贴导入别人的"
+                    } else {
+                        "分享 ${state.favorites.size} 个收藏，" +
+                            "导入前先预览勾选"
+                    },
+                ) {
+                    onPage(MyPage.FAV_SHARE)
                 }
                 MenuRow(
                     Icons.Filled.Star,
@@ -458,6 +482,21 @@ private fun MyRoot(
                     "每个分类的趋势、活跃榜、质量榜",
                 ) {
                     onCategoryDepth()
+                }
+                MenuRow(
+                    Icons.Filled.PieChart,
+                    "目录分布",
+                    "许可证、来源、分类、体积、质量、活跃度分布图",
+                ) {
+                    onPage(MyPage.CATALOG_VIZ)
+                }
+                MenuRow(
+                    Icons.Filled.SystemUpdate,
+                    "更新策略",
+                    com.tuxunopen.android.data.AutoUpdatePolicy
+                        .summary(state.settings),
+                ) {
+                    onPage(MyPage.UPDATE_POLICY)
                 }
                 MenuRow(Icons.Filled.Settings, "设置", "刷新、下载、提醒") {
                     onPage(MyPage.SETTINGS)
@@ -1899,6 +1938,7 @@ private fun SettingsScreen(
     onBack: () -> Unit,
     onOpenStorage: () -> Unit = {},
     onOpenInbox: () -> Unit = {},
+    onOpenUpdatePolicy: () -> Unit = {},
 ) {
     val s = state.settings
     Column(modifier = Modifier.fillMaxSize()) {
@@ -1923,6 +1963,13 @@ private fun SettingsScreen(
                     s.wifiOnly,
                 ) { state.updateSettings(s.copy(wifiOnly = it)) }
                 DownloadPlanCard(state)
+                MenuRow(
+                    Icons.Filled.SystemUpdate,
+                    "更新策略",
+                    com.tuxunopen.android.data.AutoUpdatePolicy.summary(state.settings),
+                ) {
+                    onOpenUpdatePolicy()
+                }
                 DownloadRetryCard(state)
                 PreloadSettingsCard(state)
                 SwitchRow(

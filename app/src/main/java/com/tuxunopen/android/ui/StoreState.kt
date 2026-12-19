@@ -490,6 +490,83 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         Haptics.tick()
     }
 
+    /** Update policy (v1.7.0, data layer): automatic-update
+     *  combination in StoreSettings, judged by AutoUpdatePolicy.
+     *  Manual update taps are never gated by it; only the
+     *  auto pass after a catalog refresh consults it. */
+    fun setAutoUpdateEnabled(value: Boolean) {
+        updateSettings(settings.copy(autoUpdateEnabled = value))
+    }
+
+    fun setAutoUpdateWifiOnly(value: Boolean) {
+        updateSettings(settings.copy(autoUpdateWifiOnly = value))
+    }
+
+    fun setAutoUpdateChargingOnly(value: Boolean) {
+        updateSettings(settings.copy(autoUpdateChargingOnly = value))
+    }
+
+    fun setAutoUpdateWindow(startHour: Int, endHour: Int) {
+        updateSettings(
+            settings.copy(
+                autoUpdateWindowStartHour = startHour.coerceIn(0, 23),
+                autoUpdateWindowEndHour = endHour.coerceIn(0, 23),
+            ),
+        )
+    }
+
+    /** Installed apps with a catalog update waiting, ignored
+     *  and external entries excluded (those never download
+     *  in-store). Same rule as the updates tab badge. */
+    fun pendingUpdateApps(): List<CatalogApp> = apps.filter { app ->
+        !app.isExternal && app.id !in ignoredUpdates &&
+            installed(app)?.let { hasUpdate(app, it) } == true
+    }
+
+    var lastPolicyNote by mutableStateOf<String?>(null)
+        private set
+
+    /**
+     * Manually queue every pending update now. This is a user
+     * tap, so the auto-update policy does not gate it.
+     * Returns how many were queued.
+     */
+    fun queuePendingUpdates(): Int {
+        val pending = pendingUpdateApps()
+        pending.forEach { download(it) }
+        lastPolicyNote = if (pending.isEmpty()) {
+            "现在没有等着更新的 App。"
+        } else {
+            "已把 ${pending.size} 个更新排进下载队列，" +
+                "下完在「更新」页或下载队列里点安装。"
+        }
+        Haptics.doubleClick()
+        return pending.size
+    }
+
+    /**
+     * Auto-update pass after a successful catalog refresh
+     * (main thread): queues pending updates only when
+     * AutoUpdatePolicy says every condition holds right now
+     * (enabled + window + charging/Wi-Fi as set + online).
+     */
+    fun maybeAutoDownloadUpdates() {
+        if (offlineMode) return
+        val decision = com.tuxunopen.android.data.AutoUpdatePolicy
+            .evaluateNow(context, settings)
+        if (!decision.allowed) return
+        pendingUpdateApps().forEach { app ->
+            val current = downloads[app.id]
+            if (current !is DownloadState.Downloading &&
+                current !is DownloadState.Verifying &&
+                current != DownloadState.Queued &&
+                current !is DownloadState.ReadyToInstall
+            ) {
+                download(app)
+            }
+        }
+    }
+
     /** Download retry policy (v1.4.0, data settings enforced
      *  by Downloader; applies to the next retry decision). */
     fun updateDownloadRetry(count: Int, backoffSeconds: Int) {
@@ -973,6 +1050,14 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         refreshFavoriteGroups()
         return added.size
     }
+
+    /** Re-read favorites + groups after a data-layer import
+     *  (replace mode writes the stores directly). */
+    fun refreshFavorites() {
+        favorites = FavoritesStore.load(context)
+        refreshFavoriteGroups()
+    }
+
     private val installedCache = mutableMapOf<String, InstalledInfo?>()
     private var installedCacheTick = -1
 
@@ -1057,6 +1142,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 withContext(Dispatchers.Main) {
                     catalogState = fresh
                     refreshInbox()
+                    // Update policy auto-download (v1.7.0):
+                    // no-op unless enabled + conditions hold.
+                    maybeAutoDownloadUpdates()
                     val sourceNote = when {
                         fresh.sourceFellBack ->
                             "（${catalogSource.label}没拉到，" +

@@ -71,9 +71,17 @@ class TuxunOpenApp : Application() {
 }
 
 class MainActivity : ComponentActivity() {
+
+    companion object {
+        /** Dynamic-shortcut target extra (v1.7.0). Values:
+         *  updates / favorites / recommend / fav-share. */
+        const val EXTRA_SHORTCUT = "tuxunopen.shortcut"
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        installDynamicShortcuts()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(
                 this, Manifest.permission.POST_NOTIFICATIONS,
@@ -82,7 +90,72 @@ class MainActivity : ComponentActivity() {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
         setContent {
-            StoreRoot()
+            StoreRoot(intent?.getStringExtra(EXTRA_SHORTCUT))
+        }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        // Re-run StoreRoot with the new shortcut target.
+        recreate()
+    }
+
+    /**
+     * Long-press launcher shortcuts (v1.7.0), dynamic so no
+     * manifest/res change is needed: 查看更新 / 我的收藏 /
+     * 为你推荐 / 收藏夹分享. Each opens the real page via
+     * [EXTRA_SHORTCUT]. A desktop widget would need a
+     * manifest receiver + res layout, so it is not faked.
+     */
+    private fun installDynamicShortcuts() {
+        try {
+            val manager = getSystemService(
+                android.content.pm.ShortcutManager::class.java,
+            ) ?: return
+            fun shortcut(
+                id: String,
+                label: String,
+                iconRes: Int,
+            ): android.content.pm.ShortcutInfo {
+                val target = android.content.Intent(
+                    this, MainActivity::class.java,
+                ).apply {
+                    action = android.content.Intent.ACTION_VIEW
+                    putExtra(EXTRA_SHORTCUT, id)
+                }
+                return android.content.pm.ShortcutInfo.Builder(this, id)
+                    .setShortLabel(label)
+                    .setLongLabel(label)
+                    .setIcon(
+                        android.graphics.drawable.Icon
+                            .createWithResource(this, iconRes),
+                    )
+                    .setIntent(target)
+                    .build()
+            }
+            manager.dynamicShortcuts = listOf(
+                shortcut(
+                    "updates", "查看更新",
+                    android.R.drawable.stat_notify_sync,
+                ),
+                shortcut(
+                    "favorites", "我的收藏",
+                    android.R.drawable.btn_star_big_on,
+                ),
+                shortcut(
+                    "recommend", "为你推荐",
+                    android.R.drawable.ic_menu_compass,
+                ),
+                shortcut(
+                    "fav-share", "收藏夹分享",
+                    android.R.drawable.ic_menu_share,
+                ),
+            ).take(manager.maxShortcutCountPerActivity)
+        } catch (e: Exception) {
+            com.tuxunopen.android.data.AppLog.log(
+                this, "快捷方式设置失败：${e.message}",
+            )
         }
     }
 }
@@ -90,20 +163,40 @@ class MainActivity : ComponentActivity() {
 private enum class Tab { HOME, CATEGORY, UPDATES, MY }
 
 @Composable
-private fun StoreRoot() {
+private fun StoreRoot(shortcut: String? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val state = remember { StoreState(context.applicationContext, scope) }
-    var tab by remember { mutableStateOf(Tab.HOME) }
+    // v1.7.0 dynamic-shortcut landing: open the real page the
+    // long-press entry named, everything else starts at home.
+    var tab by remember {
+        mutableStateOf(
+            when (shortcut) {
+                "updates" -> Tab.UPDATES
+                "favorites", "fav-share" -> Tab.MY
+                else -> Tab.HOME
+            },
+        )
+    }
     var detailApp by remember { mutableStateOf<CatalogApp?>(null) }
     var searching by remember { mutableStateOf(false) }
-    var myPage by remember { mutableStateOf(MyPage.ROOT) }
+    var myPage by remember {
+        mutableStateOf(
+            when (shortcut) {
+                "favorites" -> MyPage.FAVORITES
+                "fav-share" -> MyPage.FAV_SHARE
+                else -> MyPage.ROOT
+            },
+        )
+    }
     var comparing by remember { mutableStateOf(false) }
     var categoryJump by remember { mutableStateOf<String?>(null) }
     // v1.6.0 overlays: category depth + smart recommendations.
     var depthOpen by remember { mutableStateOf(false) }
     var depthInitial by remember { mutableStateOf<String?>(null) }
-    var recommendOpen by remember { mutableStateOf(false) }
+    var recommendOpen by remember {
+        mutableStateOf(shortcut == "recommend")
+    }
 
     LaunchedEffect(Unit) {
         Haptics.enabled = state.settings.haptics

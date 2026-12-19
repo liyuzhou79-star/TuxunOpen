@@ -594,6 +594,28 @@ data class StoreSettings(
     // notifyUpdates / notifyDone. Inbox storage itself always
     // records what callers hand it; these switches gate callers.
     val notifyCatalogChanges: Boolean = true,
+    // Automatic-update policy (v1.7.0): when enabled, updates may
+    // download on their own only while every enabled condition
+    // holds — inside the daily window, charging, on Wi-Fi. The
+    // combination is judged by AutoUpdatePolicy (V17Data.kt);
+    // manual updates are never gated by it. Default off: nothing
+    // downloads by itself until the user turns it on.
+    // Appended fields keep existing positional construction compiling.
+    val autoUpdateEnabled: Boolean = false,
+    // Daily window start/end hour, 0..23 local time. Equal hours
+    // mean all day; start after end wraps past midnight
+    // (23 -> 2 is 23:00-02:00). Default 02:00-06:00, the quiet
+    // hours, ready for when the switch is turned on.
+    val autoUpdateWindowStartHour: Int = 2,
+    val autoUpdateWindowEndHour: Int = 6,
+    // Only auto-update while charging (or fully charged plugged in).
+    val autoUpdateChargingOnly: Boolean = false,
+    // Only auto-update on Wi-Fi (ethernet counts, like wifiOnly).
+    // Separate from the global wifiOnly download switch: that one
+    // also gates manual downloads, this one only the automatic
+    // ones. Default on so enabling auto-update never silently
+    // spends mobile data.
+    val autoUpdateWifiOnly: Boolean = true,
 ) {
     /** [imagePreloadPolicy] resolved; unknown ids read as always. */
     val imagePreloadPolicyOption: ImagePreloadPolicy
@@ -614,6 +636,14 @@ data class StoreSettings(
             2 -> 1.36f
             else -> 1f
         }
+    /** Auto-update window hours normalized to 0..23. */
+    val autoUpdateWindowStart: Int
+        get() = ((autoUpdateWindowStartHour % 24) + 24) % 24
+    val autoUpdateWindowEnd: Int
+        get() = ((autoUpdateWindowEndHour % 24) + 24) % 24
+    /** True when the auto-update window covers the whole day. */
+    val autoUpdateAllDay: Boolean
+        get() = autoUpdateWindowStart == autoUpdateWindowEnd
 }
 
 /** Retry-count choices for the settings picker (0 = manual only). */
@@ -707,6 +737,16 @@ object SettingsStore {
                 p.getBoolean("preloadScreenshots", false),
             notifyCatalogChanges =
                 p.getBoolean("notifyCatalogChanges", true),
+            autoUpdateEnabled =
+                p.getBoolean("autoUpdateEnabled", false),
+            autoUpdateWindowStartHour =
+                p.getInt("autoUpdateWindowStartHour", 2).coerceIn(0, 23),
+            autoUpdateWindowEndHour =
+                p.getInt("autoUpdateWindowEndHour", 6).coerceIn(0, 23),
+            autoUpdateChargingOnly =
+                p.getBoolean("autoUpdateChargingOnly", false),
+            autoUpdateWifiOnly =
+                p.getBoolean("autoUpdateWifiOnly", true),
         )
     }
 
@@ -774,6 +814,28 @@ object SettingsStore {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getBoolean("notifyCatalogChanges", true)
 
+    /** Live auto-update switch without loading all settings. */
+    fun autoUpdateEnabled(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean("autoUpdateEnabled", false)
+
+    /** Live auto-update window (start, end) hours, 0..23. */
+    fun autoUpdateWindow(context: Context): Pair<Int, Int> {
+        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        return p.getInt("autoUpdateWindowStartHour", 2).coerceIn(0, 23) to
+            p.getInt("autoUpdateWindowEndHour", 6).coerceIn(0, 23)
+    }
+
+    /** Live auto-update charging-only flag without loading all. */
+    fun autoUpdateChargingOnly(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean("autoUpdateChargingOnly", false)
+
+    /** Live auto-update Wi-Fi-only flag without loading all. */
+    fun autoUpdateWifiOnly(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean("autoUpdateWifiOnly", true)
+
     fun save(context: Context, s: StoreSettings) {
         // Reconcile the two font fields: an old-style toggle that only
         // flipped largeFont still counts as step 1, and largeFont is
@@ -830,6 +892,14 @@ object SettingsStore {
             .putBoolean(
                 "notifyCatalogChanges", s.notifyCatalogChanges,
             )
+            .putBoolean("autoUpdateEnabled", s.autoUpdateEnabled)
+            // Normalized on write: hours always persist as 0..23.
+            .putInt("autoUpdateWindowStartHour", s.autoUpdateWindowStart)
+            .putInt("autoUpdateWindowEndHour", s.autoUpdateWindowEnd)
+            .putBoolean(
+                "autoUpdateChargingOnly", s.autoUpdateChargingOnly,
+            )
+            .putBoolean("autoUpdateWifiOnly", s.autoUpdateWifiOnly)
             .apply()
         // Mirror autoInstall to the v0.8 UI prefs file so any reader
         // still on UiPrefsStore sees the same value.
@@ -2173,6 +2243,7 @@ data class BackupImportResult(
  * favorite groups + saved searches + personal ratings/notes +
  * home section layout + catalog change history + notification
  * inbox + batch selection/operation state + download traffic log
+ * (settings include the v1.7.0 auto-update policy fields)
  * + ignored updates
  * + history (search, recently viewed, downloads). Personal notes
  * only ever leave the phone inside a backup the user exports
@@ -2225,6 +2296,11 @@ object SettingsBackup {
             .put("imagePreloadCount", s.imagePreloadCount)
             .put("preloadScreenshots", s.preloadScreenshots)
             .put("notifyCatalogChanges", s.notifyCatalogChanges)
+            .put("autoUpdateEnabled", s.autoUpdateEnabled)
+            .put("autoUpdateWindowStartHour", s.autoUpdateWindowStart)
+            .put("autoUpdateWindowEndHour", s.autoUpdateWindowEnd)
+            .put("autoUpdateChargingOnly", s.autoUpdateChargingOnly)
+            .put("autoUpdateWifiOnly", s.autoUpdateWifiOnly)
         val downloads = JSONArray()
         for (r in DownloadRecords.list(context)) {
             downloads.put(
@@ -2534,6 +2610,37 @@ object SettingsBackup {
                     notifyCatalogChanges = bool(
                         "notifyCatalogChanges",
                         cur.notifyCatalogChanges,
+                    ),
+                    autoUpdateEnabled = bool(
+                        "autoUpdateEnabled", cur.autoUpdateEnabled,
+                    ),
+                    autoUpdateWindowStartHour =
+                        if (settingsObj.has(
+                                "autoUpdateWindowStartHour",
+                            )
+                        ) {
+                            settingsObj.optInt(
+                                "autoUpdateWindowStartHour",
+                                cur.autoUpdateWindowStartHour,
+                            ).coerceIn(0, 23)
+                        } else {
+                            cur.autoUpdateWindowStartHour
+                        },
+                    autoUpdateWindowEndHour =
+                        if (settingsObj.has("autoUpdateWindowEndHour")) {
+                            settingsObj.optInt(
+                                "autoUpdateWindowEndHour",
+                                cur.autoUpdateWindowEndHour,
+                            ).coerceIn(0, 23)
+                        } else {
+                            cur.autoUpdateWindowEndHour
+                        },
+                    autoUpdateChargingOnly = bool(
+                        "autoUpdateChargingOnly",
+                        cur.autoUpdateChargingOnly,
+                    ),
+                    autoUpdateWifiOnly = bool(
+                        "autoUpdateWifiOnly", cur.autoUpdateWifiOnly,
                     ),
                 ),
             )

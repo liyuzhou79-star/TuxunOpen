@@ -1,0 +1,1528 @@
+package com.tuxunopen.android.data
+
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.Calendar
+import java.util.Locale
+
+/**
+ * v1.7.0 data layer: automatic-update policy (daily window /
+ * charging / Wi-Fi combination), favorite-collection sharing
+ * with an import preview, and catalog distribution statistics
+ * (license / source / size).
+ *
+ * Persisted state added here is only the auto-update policy,
+ * which lives in [StoreSettings] and rides along in the
+ * whole-store backup (see SettingsBackup). Sharing reuses the
+ * favorites/groups export shape and the preview is derived from
+ * the pasted text plus the live catalog, so neither needs
+ * storage or a backup section of its own. Distribution stats
+ * are computed from the catalog on the spot.
+ */
+
+// ---------------------------------------------------------------------
+// 更新策略 (automatic-update policy: window / charging / Wi-Fi)
+// ---------------------------------------------------------------------
+
+/** One reason automatic updates may not run right now. */
+enum class AutoUpdateBlockReason(
+    val id: String,
+    val label: String,
+    val description: String,
+) {
+    DISABLED(
+        "disabled", "自动更新没开",
+        "打开自动更新后才会自己下载新版。",
+    ),
+    OFFLINE_MODE(
+        "offline", "离线模式开着",
+        "离线模式下商店不联网，自动更新也停着。",
+    ),
+    NO_NETWORK(
+        "no-network", "现在没网",
+        "连上网以后再自动更新。",
+    ),
+    NOT_WIFI(
+        "not-wifi", "不在 Wi-Fi 上",
+        "你设了仅 Wi-Fi 自动更新，连上 Wi-Fi 再下。",
+    ),
+    NOT_CHARGING(
+        "not-charging", "没在充电",
+        "你设了仅充电时自动更新，插上电再下。",
+    ),
+    OUTSIDE_WINDOW(
+        "outside-window", "不在设定时段",
+        "到了你设的自动更新时段再下。",
+    ),
+    ;
+
+    companion object {
+        /** Unknown/blank ids (old data, future reasons) = null. */
+        fun fromId(id: String?): AutoUpdateBlockReason? =
+            entries.firstOrNull { it.id == id?.trim()?.lowercase() }
+    }
+}
+
+/**
+ * The live conditions the policy is judged against, sampled in
+ * one go so the decision and what the UI shows cannot disagree.
+ * [minuteOfDay] is local time 0..1439; [batteryPercent] is
+ * -1 when the system did not report a level.
+ */
+data class AutoUpdateConditions(
+    val minuteOfDay: Int,
+    val isCharging: Boolean,
+    val batteryPercent: Int = -1,
+    val pluggedLabel: String = "",
+    val isWifi: Boolean,
+    val isOnline: Boolean,
+    val offlineMode: Boolean,
+) {
+    /** "02:30" local clock label for the sampled moment. */
+    val clockLabel: String
+        get() {
+            val m = ((minuteOfDay % 1440) + 1440) % 1440
+            return String.format(Locale.US, "%02d:%02d", m / 60, m % 60)
+        }
+
+    /** One plain line: 现在 02:30 · 充电中 80% · Wi-Fi. */
+    val summary: String
+        get() {
+            val power = when {
+                isCharging && batteryPercent in 0..100 ->
+                    "充电中 $batteryPercent%"
+                isCharging -> "充电中"
+                batteryPercent in 0..100 -> "没充电 $batteryPercent%"
+                else -> "没充电"
+            }
+            val network = when {
+                offlineMode -> "离线模式"
+                !isOnline -> "没网"
+                isWifi -> "Wi-Fi"
+                else -> "移动数据"
+            }
+            return "现在 $clockLabel · $power · $network"
+        }
+}
+
+/**
+ * Verdict of [AutoUpdatePolicy.evaluate]. [blockReasons] lists
+ * every condition that currently fails, not just the first, so
+ * the UI can show the whole combination at once; [allowed] is
+ * exactly "no reasons". [nextWindowStartMillis] is when the
+ * daily window next opens, null when already inside it (or the
+ * window is all day) — other reasons may still block then.
+ */
+data class AutoUpdateDecision(
+    val allowed: Boolean,
+    val blockReasons: List<AutoUpdateBlockReason>,
+    val conditions: AutoUpdateConditions,
+    val windowLabel: String,
+    val nextWindowStartMillis: Long?,
+) {
+    /** First blocking reason, for a one-line status; null = allowed. */
+    val primaryReason: AutoUpdateBlockReason?
+        get() = blockReasons.firstOrNull()
+
+    /** One plain-language line describing the verdict. */
+    val summary: String
+        get() = if (allowed) {
+            "现在符合自动更新条件（$windowLabel），有新版会自动下载。"
+        } else {
+            "现在不会自动更新：" +
+                blockReasons.joinToString("、") { it.label } + "。"
+        }
+}
+
+/** A ready-made daily window for the settings picker. */
+data class AutoUpdateWindowPreset(
+    val id: String,
+    val label: String,
+    val startHour: Int,
+    val endHour: Int,
+    val description: String,
+)
+
+/**
+ * Window choices for the picker. Equal start/end is all day;
+ * start after end wraps past midnight. The custom hours in
+ * settings may match none of these — that is fine, the picker
+ * then simply shows no preset selected.
+ */
+val autoUpdateWindowPresets: List<AutoUpdateWindowPreset> = listOf(
+    AutoUpdateWindowPreset(
+        "all-day", "全天", 0, 0, "任何时间都行，只看充电和 Wi-Fi 条件",
+    ),
+    AutoUpdateWindowPreset(
+        "night", "凌晨 2–6 点", 2, 6, "夜里没人用手机时悄悄更新",
+    ),
+    AutoUpdateWindowPreset(
+        "early", "清晨 5–8 点", 5, 8, "起床前更新好",
+    ),
+    AutoUpdateWindowPreset(
+        "lunch", "午间 12–14 点", 12, 14, "午休时更新",
+    ),
+    AutoUpdateWindowPreset(
+        "evening", "晚间 20–23 点", 20, 23, "晚上在家时更新",
+    ),
+    AutoUpdateWindowPreset(
+        "late", "深夜 23–2 点", 23, 2, "跨过半夜的一段",
+    ),
+)
+
+/**
+ * Judges the automatic-update combination from [StoreSettings]:
+ * enabled AND inside the daily window AND (charging, if set)
+ * AND (Wi-Fi, if set), on top of the store-wide offline mode
+ * and actually having a network. Pure apart from
+ * [conditionsNow]/[evaluateNow], which sample the device.
+ * Manual updates never consult this — the policy only gates
+ * downloads nobody tapped for.
+ */
+object AutoUpdatePolicy {
+
+    /** Any hour value folded into 0..23. */
+    fun normalizeHour(hour: Int): Int = ((hour % 24) + 24) % 24
+
+    /**
+     * Is [minuteOfDay] inside the window? Equal hours = all
+     * day; start after end wraps past midnight (23 -> 2 covers
+     * 23:00-23:59 and 00:00-01:59). The end hour itself is
+     * outside: 2 -> 6 covers up to 05:59.
+     */
+    fun isWithinWindow(
+        startHour: Int,
+        endHour: Int,
+        minuteOfDay: Int,
+    ): Boolean {
+        val start = normalizeHour(startHour) * 60
+        val end = normalizeHour(endHour) * 60
+        if (start == end) return true
+        val minute = ((minuteOfDay % 1440) + 1440) % 1440
+        return if (start < end) {
+            minute in start until end
+        } else {
+            minute >= start || minute < end
+        }
+    }
+
+    /** Minutes until the window next opens; 0 when inside/all day. */
+    fun minutesUntilWindowStart(
+        startHour: Int,
+        endHour: Int,
+        minuteOfDay: Int,
+    ): Int {
+        if (isWithinWindow(startHour, endHour, minuteOfDay)) return 0
+        val start = normalizeHour(startHour) * 60
+        val minute = ((minuteOfDay % 1440) + 1440) % 1440
+        return if (start > minute) {
+            start - minute
+        } else {
+            start + 1440 - minute
+        }
+    }
+
+    /** "全天" / "每天 02:00–06:00" / "每天 23:00–次日 02:00". */
+    fun windowLabel(startHour: Int, endHour: Int): String {
+        val start = normalizeHour(startHour)
+        val end = normalizeHour(endHour)
+        if (start == end) return "全天"
+        val from = String.format(Locale.US, "%02d:00", start)
+        val to = String.format(Locale.US, "%02d:00", end)
+        return if (start < end) {
+            "每天 $from–$to"
+        } else {
+            "每天 $from–次日 $to"
+        }
+    }
+
+    fun windowLabel(settings: StoreSettings): String =
+        windowLabel(
+            settings.autoUpdateWindowStart,
+            settings.autoUpdateWindowEnd,
+        )
+
+    /** The preset matching the settings window, if any. */
+    fun matchingPreset(
+        settings: StoreSettings,
+    ): AutoUpdateWindowPreset? = autoUpdateWindowPresets.firstOrNull {
+        it.startHour == settings.autoUpdateWindowStart &&
+            it.endHour == settings.autoUpdateWindowEnd
+    }
+
+    /**
+     * One plain line for the settings row, e.g. "每天
+     * 02:00–06:00 · 仅充电 · 仅 Wi-Fi"; "没开" when disabled.
+     */
+    fun summary(settings: StoreSettings): String {
+        if (!settings.autoUpdateEnabled) {
+            return "没开，有新版时你自己点更新。"
+        }
+        val parts = ArrayList<String>()
+        parts.add(windowLabel(settings))
+        if (settings.autoUpdateChargingOnly) parts.add("仅充电")
+        if (settings.autoUpdateWifiOnly) parts.add("仅 Wi-Fi")
+        if (parts.size == 1) parts.add("不挑充电和网络")
+        return parts.joinToString(" · ")
+    }
+
+    /**
+     * When the window next opens after [nowMillis], aligned to
+     * the exact start hour; null when inside it or all day.
+     */
+    fun nextWindowStartMillis(
+        settings: StoreSettings,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): Long? {
+        val cal = Calendar.getInstance()
+        cal.timeInMillis = nowMillis
+        val minuteOfDay =
+            cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
+        val wait = minutesUntilWindowStart(
+            settings.autoUpdateWindowStart,
+            settings.autoUpdateWindowEnd,
+            minuteOfDay,
+        )
+        if (wait == 0) return null
+        cal.set(Calendar.SECOND, 0)
+        cal.set(Calendar.MILLISECOND, 0)
+        cal.add(Calendar.MINUTE, wait)
+        return cal.timeInMillis
+    }
+
+    /**
+     * Judge the combination. Every failing condition is
+     * reported, in a stable order, even when the master switch
+     * is off — the settings page can then preview "打开后还差
+     * 什么" without a second code path.
+     */
+    fun evaluate(
+        settings: StoreSettings,
+        conditions: AutoUpdateConditions,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): AutoUpdateDecision {
+        val reasons = ArrayList<AutoUpdateBlockReason>()
+        if (!settings.autoUpdateEnabled) {
+            reasons.add(AutoUpdateBlockReason.DISABLED)
+        }
+        if (conditions.offlineMode) {
+            reasons.add(AutoUpdateBlockReason.OFFLINE_MODE)
+        } else if (!conditions.isOnline) {
+            reasons.add(AutoUpdateBlockReason.NO_NETWORK)
+        } else if (settings.autoUpdateWifiOnly && !conditions.isWifi) {
+            reasons.add(AutoUpdateBlockReason.NOT_WIFI)
+        }
+        if (settings.autoUpdateChargingOnly && !conditions.isCharging) {
+            reasons.add(AutoUpdateBlockReason.NOT_CHARGING)
+        }
+        if (!isWithinWindow(
+                settings.autoUpdateWindowStart,
+                settings.autoUpdateWindowEnd,
+                conditions.minuteOfDay,
+            )
+        ) {
+            reasons.add(AutoUpdateBlockReason.OUTSIDE_WINDOW)
+        }
+        return AutoUpdateDecision(
+            allowed = reasons.isEmpty(),
+            blockReasons = reasons,
+            conditions = conditions,
+            windowLabel = windowLabel(settings),
+            nextWindowStartMillis =
+                nextWindowStartMillis(settings, nowMillis),
+        )
+    }
+
+    /**
+     * Sample the device once: local clock, charging state from
+     * the sticky battery intent (plugged in and full counts as
+     * charging — the point is not draining the battery), and
+     * the network via [NetworkCheck] (ethernet counts as Wi-Fi,
+     * same as the wifiOnly download switch).
+     */
+    fun conditionsNow(
+        context: Context,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): AutoUpdateConditions {
+        val cal = Calendar.getInstance()
+        cal.timeInMillis = nowMillis
+        val battery = try {
+            context.registerReceiver(
+                null,
+                IntentFilter(Intent.ACTION_BATTERY_CHANGED),
+            )
+        } catch (_: Exception) {
+            null
+        }
+        val status = battery?.getIntExtra(
+            BatteryManager.EXTRA_STATUS, -1,
+        ) ?: -1
+        val plugged = battery?.getIntExtra(
+            BatteryManager.EXTRA_PLUGGED, 0,
+        ) ?: 0
+        val level = battery?.getIntExtra(
+            BatteryManager.EXTRA_LEVEL, -1,
+        ) ?: -1
+        val scale = battery?.getIntExtra(
+            BatteryManager.EXTRA_SCALE, -1,
+        ) ?: -1
+        val percent = if (level >= 0 && scale > 0) {
+            (level * 100 / scale).coerceIn(0, 100)
+        } else {
+            -1
+        }
+        val pluggedLabel = when (plugged) {
+            BatteryManager.BATTERY_PLUGGED_AC -> "交流电"
+            BatteryManager.BATTERY_PLUGGED_USB -> "USB"
+            BatteryManager.BATTERY_PLUGGED_WIRELESS -> "无线充电"
+            else -> ""
+        }
+        return AutoUpdateConditions(
+            minuteOfDay = cal.get(Calendar.HOUR_OF_DAY) * 60 +
+                cal.get(Calendar.MINUTE),
+            isCharging = plugged != 0 ||
+                status == BatteryManager.BATTERY_STATUS_CHARGING ||
+                status == BatteryManager.BATTERY_STATUS_FULL,
+            batteryPercent = percent,
+            pluggedLabel = pluggedLabel,
+            isWifi = NetworkCheck.isWifi(context),
+            isOnline = NetworkCheck.isOnline(context),
+            offlineMode = SettingsStore.offlineModeEnabled(context),
+        )
+    }
+
+    /** Sample the device and judge in one call. */
+    fun evaluateNow(
+        context: Context,
+        settings: StoreSettings = SettingsStore.load(context),
+        nowMillis: Long = System.currentTimeMillis(),
+    ): AutoUpdateDecision = evaluate(
+        settings = settings,
+        conditions = conditionsNow(context, nowMillis),
+        nowMillis = nowMillis,
+    )
+}
+
+// ---------------------------------------------------------------------
+// 收藏夹分享与导入预览 (favorite-collection share + import preview)
+// ---------------------------------------------------------------------
+
+/** What importing one previewed app would do. */
+enum class FavoriteImportItemStatus(
+val id: String,
+val label: String,
+) {
+NEW("new", "将新增"),
+ALREADY_FAVORITE("already", "已经收藏了"),
+UNKNOWN_IN_CATALOG("unknown", "目录里没有"),
+;
+
+companion object {
+/** Unknown/blank ids (old data, future statuses) = null. */
+fun fromId(id: String?): FavoriteImportItemStatus? =
+entries.firstOrNull { it.id == id?.trim()?.lowercase()}
+}
+}
+
+/**
+* One app in an import preview. [exportedName] is the name the
+* export carried (may be stale); [catalogName] is what the
+* current catalog calls it. [inCatalog] is null when no catalog
+* was supplied to judge against — unknown is not "missing".
+*/
+data class FavoriteImportPreviewItem(
+val appId: String,
+val exportedName: String?,
+val catalogName: String?,
+val inCatalog: Boolean?,
+val status: FavoriteImportItemStatus,
+val groupName: String?,
+) {
+/** Best display name: catalog first, then the export's. */
+val displayName: String
+get() = catalogName?.takeIf { it.isNotBlank()}
+?: exportedName?.takeIf { it.isNotBlank()}
+?: appId
+}
+
+/** One group (folder) in an import preview. */
+data class FavoriteImportGroupPreview(
+val name: String,
+val memberCount: Int,
+val newCount: Int,
+val alreadyCount: Int,
+val unknownCount: Int,
+val existsLocally: Boolean,
+) {
+/** "工具箱 · 5 个 · 将新增 3 个" style line. */
+val summary: String
+get() {
+val base = "$name · $memberCount 个"
+return when {
+newCount > 0 && existsLocally ->
+"$base · 合并进同名分组，新增 $newCount 个"
+newCount > 0 -> "$base · 新增 $newCount 个"
+else -> "$base · 都已经收藏了"
+}
+}
+}
+
+/**
+* A parsed share/backup text, judged against the live catalog
+* and favorites but not yet applied — the import preview page
+* shows this, lets the user uncheck items, then hands the same
+* text to [FavoritesShare.applyImport]. Counts are derived
+* from [items] so they can never disagree with the list.
+*/
+data class FavoriteImportPreview(
+val title: String,
+val note: String,
+val exportedAtMillis: Long?,
+val sourceType: String,
+val items: List<FavoriteImportPreviewItem>,
+val groups: List<FavoriteImportGroupPreview>,
+) {
+val totalCount: Int get() = items.size
+val newCount: Int
+get() = items.count {
+it.status == FavoriteImportItemStatus.NEW
+}
+val alreadyCount: Int
+get() = items.count {
+it.status == FavoriteImportItemStatus.ALREADY_FAVORITE
+}
+val unknownCount: Int
+get() = items.count {
+it.status == FavoriteImportItemStatus.UNKNOWN_IN_CATALOG
+}
+val ungroupedCount: Int
+get() = items.count { it.groupName == null}
+val isEmpty: Boolean get() = items.isEmpty()
+
+/** Ids the import would newly favorite, in preview order. */
+val newIds: List<String>
+get() = items
+.filter { it.status == FavoriteImportItemStatus.NEW}
+.map { it.appId}
+
+/** One plain line for the preview header. */
+val summary: String
+get() {
+if (isEmpty) return "这份收藏是空的。"
+val parts = ArrayList<String>()
+parts.add("共 $totalCount 个")
+if (newCount > 0) parts.add("将新增 $newCount 个")
+if (alreadyCount > 0) {
+parts.add("$alreadyCount 个已经收藏了")
+}
+if (unknownCount > 0) {
+parts.add("$unknownCount 个目录里没有、会跳过")
+}
+if (groups.isNotEmpty()) {
+parts.add("${groups.size} 个分组")
+}
+return parts.joinToString("，") + "。"
+}
+}
+
+/** What one [FavoritesShare.applyImport] actually did. */
+data class FavoriteImportApplyResult(
+val addedCount: Int,
+val alreadyCount: Int,
+val skippedUnknownCount: Int,
+val skippedUnselectedCount: Int,
+val groupsAdded: Int,
+val groupsMerged: Int,
+val groupMembersAdded: Int,
+val totalFavoritesAfter: Int,
+val replace: Boolean,
+) {
+/** One plain line for the done toast/dialog. */
+val summary: String
+get() {
+val parts = ArrayList<String>()
+parts.add(
+if (replace) {
+"已用这份收藏替换，新增 $addedCount 个"
+} else {
+"已导入，新增 $addedCount 个收藏"
+},
+)
+if (alreadyCount > 0) {
+parts.add("$alreadyCount 个本来就有")
+}
+if (skippedUnknownCount > 0) {
+parts.add("$skippedUnknownCount 个目录里没有已跳过")
+}
+if (groupsAdded > 0) parts.add("新建 $groupsAdded 个分组")
+if (groupsMerged > 0) {
+parts.add("$groupsMerged 个分组合并进同名分组")
+}
+return parts.joinToString("，") +
+"。现在一共 $totalFavoritesAfter 个收藏。"
+}
+}
+
+/**
+* Sharing one favorite collection (all favorites, one group,
+* or the ungrouped ones) as text another TuxunOpen can import,
+* plus the preview/apply pair for the receiving side.
+*
+* The wire shape is the existing favorites export
+* (type "favorites", version 1) with an additive "collection"
+* object (title/note) — older builds import the favorites and
+* groups and simply ignore the title. [shareText] wraps the
+* JSON in a human-readable list; [parsePreview] accepts that
+* whole text, bare JSON, a markdown code fence, a bare id
+* array, and even a whole-store settings backup (its
+* favorites/groups sections). Nothing here uploads anything:
+* the text leaves the phone only where the user shares it.
+*/
+object FavoritesShare {
+private const val EXPORT_VERSION = 1
+private const val MAX_IMPORT = 1000
+private val ID_PATTERN = Regex("^[A-Za-z0-9][A-Za-z0-9._-]*$")
+
+/** Marker line between the human list and the import JSON. */
+const val SHARE_DATA_MARKER: String =
+"—— 导入数据（在 TuxunOpen 收藏页粘贴下面全部）——"
+
+private fun groupToJson(group: FavoriteGroup): JSONObject =
+JSONObject()
+.put("id", group.id)
+.put("name", group.name)
+.put("appIds", JSONArray(group.appIds))
+.put("createdAt", group.createdAtMillis)
+.put("updatedAt", group.updatedAtMillis)
+.put("sortOrder", group.sortOrder)
+
+/**
+* Export a collection as importable JSON. Group members are
+* intersected with [ids] so a share never smuggles in apps
+* outside the collection; catalog names/package names ride
+* along for humans, ids are the real key.
+*/
+fun exportCollectionJson(
+ids: Collection<String>,
+groups: List<FavoriteGroup> = emptyList(),
+catalog: List<CatalogApp> = emptyList(),
+title: String = "",
+note: String = "",
+exportedAtMillis: Long = System.currentTimeMillis(),
+): String {
+val cleanIds = ids.map { it.trim()}
+.filter { it.length in 1..128 && ID_PATTERN.matches(it)}
+.distinct()
+val idSet = cleanIds.toSet()
+val byId = catalog.associateBy { it.id}
+val favorites = JSONArray()
+for (id in cleanIds) {
+val entry = JSONObject().put("id", id)
+byId[id]?.let { app ->
+entry.put("name", app.name)
+entry.put("packageName", app.packageName)
+entry.put("version", app.versionName)
+}
+favorites.put(entry)
+}
+val groupsArray = JSONArray()
+for (group in groups) {
+val members = group.appIds.filter { it in idSet}
+groupsArray.put(
+groupToJson(group.copy(appIds = members)),
+)
+}
+val collection = JSONObject()
+.put("title", title.trim().take(60))
+.put("note", note.trim().take(300))
+.put("count", cleanIds.size)
+return JSONObject()
+.put("app", "TuxunOpen")
+.put("type", "favorites")
+.put("version", EXPORT_VERSION)
+.put("exportedAt", exportedAtMillis)
+.put("collection", collection)
+.put("favorites", favorites)
+.put("groups", groupsArray)
+.toString(2)
+}
+
+/** Export every favorite with its groups. */
+fun exportAllJson(
+context: Context,
+catalog: List<CatalogApp> = emptyList(),
+title: String = "我的收藏",
+note: String = "",
+exportedAtMillis: Long = System.currentTimeMillis(),
+): String = exportCollectionJson(
+ids = FavoritesStore.load(context).sorted(),
+groups = FavoriteGroups.list(context),
+catalog = catalog,
+title = title,
+note = note,
+exportedAtMillis = exportedAtMillis,
+)
+
+/**
+* Export one group as its own collection; a null [groupId]
+* means the ungrouped favorites. Default title is the group
+* name. Throws IllegalArgumentException when the group is
+* gone, so the UI never shares an empty collection by
+* accident.
+*/
+fun exportGroupJson(
+context: Context,
+groupId: String?,
+catalog: List<CatalogApp> = emptyList(),
+title: String = "",
+note: String = "",
+exportedAtMillis: Long = System.currentTimeMillis(),
+): String {
+if (groupId == null) {
+return exportCollectionJson(
+ids = FavoriteGroups.ungroupedIds(context).sorted(),
+groups = emptyList(),
+catalog = catalog,
+title = title.ifBlank { "未分组收藏"},
+note = note,
+exportedAtMillis = exportedAtMillis,
+)
+}
+val group = FavoriteGroups.get(context, groupId)
+?: throw IllegalArgumentException("这个分组已经不存在了。")
+val memberIds = FavoriteGroups.appIdsInGroup(context, groupId)
+return exportCollectionJson(
+ids = group.appIds.filter { it in memberIds},
+groups = listOf(group),
+catalog = catalog,
+title = title.ifBlank { group.name},
+note = note,
+exportedAtMillis = exportedAtMillis,
+)
+}
+
+/**
+* Human-readable share text: title, note, the app list with
+* group headings, then the import JSON under
+* [SHARE_DATA_MARKER]. [parsePreview] reads the whole text
+* back, so the receiver can paste everything they got.
+*/
+fun shareText(
+ids: Collection<String>,
+groups: List<FavoriteGroup> = emptyList(),
+catalog: List<CatalogApp> = emptyList(),
+title: String = "我的收藏",
+note: String = "",
+exportedAtMillis: Long = System.currentTimeMillis(),
+): String {
+val byId = catalog.associateBy { it.id}
+val cleanIds = ids.map { it.trim()}
+.filter { it.length in 1..128 && ID_PATTERN.matches(it)}
+.distinct()
+val idSet = cleanIds.toSet()
+val grouped = HashSet<String>()
+val sb = StringBuilder()
+sb.appendLine("${title.trim().ifBlank { "我的收藏"}}")
+if (note.isNotBlank()) sb.appendLine(note.trim())
+sb.appendLine("共 ${cleanIds.size} 个开源 App：")
+fun line(id: String): String {
+val app = byId[id]
+return if (app == null) {
+"· $id"
+} else {
+"· ${app.name}（${app.versionName}，" +
+"${formatSize(app.apkSize)}）"
+}
+}
+for (group in groups) {
+val members = group.appIds.filter { it in idSet}
+if (members.isEmpty()) continue
+grouped.addAll(members)
+sb.appendLine()
+sb.appendLine("「${group.name}」${members.size} 个")
+for (id in members) sb.appendLine(line(id))
+}
+val ungrouped = cleanIds.filter { it!in grouped}
+if (ungrouped.isNotEmpty()) {
+if (groups.any { g -> g.appIds.any { it in idSet}}) {
+sb.appendLine()
+sb.appendLine("「未分组」${ungrouped.size} 个")
+}
+for (id in ungrouped) sb.appendLine(line(id))
+}
+sb.appendLine()
+sb.appendLine(SHARE_DATA_MARKER)
+sb.append(
+exportCollectionJson(
+ids = cleanIds,
+groups = groups,
+catalog = catalog,
+title = title,
+note = note,
+exportedAtMillis = exportedAtMillis,
+),
+)
+return sb.toString()
+}
+
+/** Share text for every favorite. */
+fun shareTextForAll(
+context: Context,
+catalog: List<CatalogApp> = emptyList(),
+title: String = "我的收藏",
+note: String = "",
+): String = shareText(
+ids = FavoritesStore.load(context).sorted(),
+groups = FavoriteGroups.list(context),
+catalog = catalog,
+title = title,
+note = note,
+)
+
+/** Share text for one group (null = ungrouped). */
+fun shareTextForGroup(
+context: Context,
+groupId: String?,
+catalog: List<CatalogApp> = emptyList(),
+title: String = "",
+note: String = "",
+): String {
+if (groupId == null) {
+return shareText(
+ids = FavoriteGroups.ungroupedIds(context).sorted(),
+catalog = catalog,
+title = title.ifBlank { "未分组收藏"},
+note = note,
+)
+}
+val group = FavoriteGroups.get(context, groupId)
+?: throw IllegalArgumentException("这个分组已经不存在了。")
+val memberIds = FavoriteGroups.appIdsInGroup(context, groupId)
+return shareText(
+ids = group.appIds.filter { it in memberIds},
+groups = listOf(group),
+catalog = catalog,
+title = title.ifBlank { group.name},
+note = note,
+)
+}
+
+/** Raw parsed share, before judging against catalog/favorites. */
+private data class ParsedShare(
+val title: String,
+val note: String,
+val exportedAtMillis: Long?,
+val sourceType: String,
+val entries: List<Pair<String, String?>>,
+val groups: List<FavoriteGroup>,
+)
+
+private fun extractJsonText(text: String): String {
+var raw = text.trim()
+val markerAt = raw.indexOf(SHARE_DATA_MARKER)
+if (markerAt >= 0) {
+raw = raw.substring(markerAt + SHARE_DATA_MARKER.length)
+.trim()
+}
+if (raw.startsWith("```")) {
+raw = raw.removePrefix("```json").removePrefix("```")
+.removeSuffix("```").trim()
+}
+if (raw.startsWith("{") || raw.startsWith("[")) return raw
+// Surrounding prose (chat apps love adding some): take
+// the outermost object, like the backup importer does.
+val start = raw.indexOf('{')
+val end = raw.lastIndexOf('}')
+if (start >= 0 && end > start) {
+return raw.substring(start, end + 1)
+}
+throw IllegalArgumentException(
+"没读到收藏数据，请粘贴分享的完整文本。",
+)
+}
+
+private fun parseRaw(text: String): ParsedShare {
+val raw = extractJsonText(text)
+if (raw.isBlank()) {
+throw IllegalArgumentException("导入内容是空的。")
+}
+if (raw.startsWith("[")) {
+val array = try {
+JSONArray(raw)
+} catch (_: Exception) {
+throw IllegalArgumentException(
+"导入内容读不懂，请粘贴分享的完整文本。",
+)
+}
+return ParsedShare(
+title = "收藏夹分享",
+note = "",
+exportedAtMillis = null,
+sourceType = "favorites",
+entries = parseEntries(array),
+groups = emptyList(),
+)
+}
+val root = try {
+JSONObject(raw)
+} catch (_: Exception) {
+throw IllegalArgumentException(
+"导入内容读不懂，请粘贴分享的完整文本。",
+)
+}
+val type = root.optString("type").trim()
+if (type.isNotBlank() && type!= "favorites" &&
+type!= "favorite-collection" &&
+type!= "settings-backup"
+) {
+throw IllegalArgumentException(
+"这不是 TuxunOpen 的收藏分享内容。",
+)
+}
+val maxVersion = if (type == "settings-backup") 2 else 1
+if (root.optInt("version", 1) > maxVersion) {
+throw IllegalArgumentException(
+"这份收藏是更新版本导出的，当前版本读不了。",
+)
+}
+val array = root.optJSONArray("favorites")
+?: root.optJSONArray("ids")
+?: throw IllegalArgumentException(
+"导入内容里找不到收藏列表。",
+)
+val groups = FavoriteGroups.parseJsonArray(
+root.optJSONArray("groups")
+?: root.optJSONArray("favoriteGroups"),
+)
+val collection = root.optJSONObject("collection")
+val title = collection?.optString("title")?.trim()
+?.takeIf { it.isNotEmpty()}
+?: root.optString("title").trim()
+.takeIf { it.isNotEmpty()}
+?: if (type == "settings-backup") {
+"设置备份里的收藏"
+} else {
+"收藏夹分享"
+}
+val note = collection?.optString("note")?.trim()
+?: root.optString("note").trim()
+val exportedAt = root.optLong("exportedAt")
+.takeIf { it > 0}
+return ParsedShare(
+title = title.take(60),
+note = note.take(300),
+exportedAtMillis = exportedAt,
+sourceType = type.ifBlank { "favorites"},
+entries = parseEntries(array),
+groups = groups,
+)
+}
+
+private fun parseEntries(
+array: JSONArray,
+): List<Pair<String, String?>> {
+if (array.length() > MAX_IMPORT) {
+throw IllegalArgumentException(
+"导入的收藏太多了，最多 $MAX_IMPORT 个。",
+)
+}
+val seen = LinkedHashMap<String, String?>()
+for (i in 0 until array.length()) {
+val entry = array.opt(i)
+val id: String
+val name: String?
+when (entry) {
+is String -> {
+id = entry.trim()
+name = null
+}
+is JSONObject -> {
+id = entry.optString("id").trim()
+name = entry.optString("name").trim()
+.takeIf { it.isNotEmpty()}
+}
+else -> throw IllegalArgumentException(
+"第 ${i + 1} 条收藏格式不对。",
+)
+}
+if (id.isBlank()) continue
+if (id.length > 128 ||!ID_PATTERN.matches(id)) {
+throw IllegalArgumentException(
+"第 ${i + 1} 条收藏的 id 不合法：$id",
+)
+}
+if (id!in seen) seen[id] = name
+}
+return seen.entries.map { it.key to it.value}
+}
+
+/**
+* Parse share text into a preview judged against [catalog]
+* and the current favorites/groups. Pure: pass the live
+* values, or use [preview] to read them from the device.
+* Group members the favorites list did not repeat still
+* appear as items, because importing would favorite them.
+* Throws IllegalArgumentException in plain words on
+* malformed text; nothing is applied here.
+*/
+fun parsePreview(
+text: String,
+catalog: List<CatalogApp> = emptyList(),
+currentFavoriteIds: Set<String> = emptySet(),
+currentGroupNames: Set<String> = emptySet(),
+): FavoriteImportPreview {
+val parsed = parseRaw(text)
+val byId = catalog.associateBy { it.id}
+// First group to claim an app owns it in the preview,
+// matching the one-group rule the import enforces.
+val groupOf = HashMap<String, String>()
+for (group in parsed.groups) {
+for (id in group.appIds) {
+if (id!in groupOf) groupOf[id] = group.name
+}
+}
+val entries = LinkedHashMap<String, String?>()
+for ((id, name) in parsed.entries) entries[id] = name
+for (group in parsed.groups) {
+for (id in group.appIds) {
+if (id!in entries) entries[id] = null
+}
+}
+if (entries.size > MAX_IMPORT) {
+throw IllegalArgumentException(
+"导入的收藏太多了，最多 $MAX_IMPORT 个。",
+)
+}
+val items = entries.map { (id, exportedName) ->
+val inCatalog = if (catalog.isEmpty()) {
+null
+} else {
+id in byId
+}
+val status = when {
+id in currentFavoriteIds ->
+FavoriteImportItemStatus.ALREADY_FAVORITE
+inCatalog == false ->
+FavoriteImportItemStatus.UNKNOWN_IN_CATALOG
+else -> FavoriteImportItemStatus.NEW
+}
+FavoriteImportPreviewItem(
+appId = id,
+exportedName = exportedName,
+catalogName = byId[id]?.name,
+inCatalog = inCatalog,
+status = status,
+groupName = groupOf[id],
+)
+}
+val itemById = items.associateBy { it.appId}
+val localNames = currentGroupNames
+.map { it.lowercase()}.toSet()
+val groupPreviews = parsed.groups.map { group ->
+val members = group.appIds
+.filter { groupOf[it] == group.name}
+.mapNotNull { itemById[it]}
+FavoriteImportGroupPreview(
+name = group.name,
+memberCount = members.size,
+newCount = members.count {
+it.status == FavoriteImportItemStatus.NEW
+},
+alreadyCount = members.count {
+it.status ==
+FavoriteImportItemStatus.ALREADY_FAVORITE
+},
+unknownCount = members.count {
+it.status ==
+FavoriteImportItemStatus.UNKNOWN_IN_CATALOG
+},
+existsLocally =
+group.name.lowercase() in localNames,
+)
+}
+return FavoriteImportPreview(
+title = parsed.title,
+note = parsed.note,
+exportedAtMillis = parsed.exportedAtMillis,
+sourceType = parsed.sourceType,
+items = items,
+groups = groupPreviews,
+)
+}
+
+/** Preview against the live favorites/groups on this device. */
+fun preview(
+context: Context,
+text: String,
+catalog: List<CatalogApp> = emptyList(),
+): FavoriteImportPreview = parsePreview(
+text = text,
+catalog = catalog,
+currentFavoriteIds = FavoritesStore.load(context),
+currentGroupNames = FavoriteGroups.list(context)
+.map { it.name}.toSet(),
+)
+
+/**
+* Apply a previewed share. Merge by default; [replace]
+* swaps favorites and groups for the imported ones.
+* [selectedIds] limits the import to the items the user
+* left checked in the preview (null = all). Apps the
+* catalog does not know are skipped when a catalog is
+* given, never stored as dead favorites. An empty share,
+* an empty selection, or a share where nothing matches the
+* catalog throws instead of wiping anything — replace
+* included.
+*/
+fun applyImport(
+context: Context,
+text: String,
+catalog: List<CatalogApp> = emptyList(),
+replace: Boolean = false,
+selectedIds: Set<String>? = null,
+): FavoriteImportApplyResult {
+val parsed = parseRaw(text)
+val preview = preview(context, text, catalog)
+if (preview.isEmpty) {
+throw IllegalArgumentException(
+"这份收藏是空的，没有可导入的。",
+)
+}
+val selected = preview.items.filter {
+selectedIds == null || it.appId in selectedIds
+}
+if (selected.isEmpty()) {
+throw IllegalArgumentException(
+"一个都没选，先勾上要导入的再点导入。",
+)
+}
+val importable = selected.filter { it.inCatalog!= false}
+if (importable.isEmpty()) {
+throw IllegalArgumentException(
+"这些 App 在当前目录里一个都对不上，没法导入。",
+)
+}
+val importableIds = importable.map { it.appId}.toSet()
+val validIds = if (catalog.isEmpty()) {
+null
+} else {
+catalog.map { it.id}.toSet()
+}
+// Groups follow the selection: members filtered to what
+// is actually imported; a group emptied by unchecking
+// is dropped, one exported empty is kept only when the
+// user imported everything.
+val groups = parsed.groups.mapNotNull { group ->
+val members = group.appIds.filter { it in importableIds}
+if (members.isEmpty() && selectedIds!= null) {
+null
+} else {
+group.copy(appIds = members)
+}
+}
+val before = FavoritesStore.load(context)
+var groupsAdded = 0
+var groupsMerged = 0
+var groupMembersAdded = 0
+if (replace) {
+FavoritesStore.save(context, importableIds)
+val kept = FavoriteGroups.replaceAll(context, groups)
+groupsAdded = kept.size
+groupMembersAdded =
+kept.sumOf { it.appIds.size}
+val members = kept.flatMap { it.appIds}.toSet()
+if (members.isNotEmpty()) {
+FavoritesStore.save(
+context,
+FavoritesStore.load(context) + members,
+)
+}
+} else {
+FavoritesStore.save(context, before + importableIds)
+val result = FavoriteGroups.mergeImported(
+context, groups, validIds,
+)
+groupsAdded = result.groupsAdded
+groupsMerged = result.groupsMerged
+groupMembersAdded = result.membersAdded
+}
+val after = FavoritesStore.load(context)
+return FavoriteImportApplyResult(
+addedCount = importableIds.count { it!in before},
+alreadyCount = importableIds.count { it in before},
+skippedUnknownCount = selected.size - importable.size,
+skippedUnselectedCount =
+preview.totalCount - selected.size,
+groupsAdded = groupsAdded,
+groupsMerged = groupsMerged,
+groupMembersAdded = groupMembersAdded,
+totalFavoritesAfter = after.size,
+replace = replace,
+)
+}
+}
+
+// ---------------------------------------------------------------------
+// 目录分布统计 (catalog distribution: license / source / size)
+// ---------------------------------------------------------------------
+
+/**
+ * One slice of a distribution chart. [percent] is 0..100 of
+ * the whole catalog (unknown-size apps included in the
+ * denominator, so size buckets honestly add up).
+ * [totalBytes]/[averageBytes] sum the known APK sizes in the
+ * slice; 0 means no known sizes, never "free".
+ */
+data class DistributionSlice(
+    val key: String,
+    val label: String,
+    val subLabel: String = "",
+    val count: Int,
+    val percent: Double,
+    val totalBytes: Long,
+    val averageBytes: Long,
+) {
+    /** "43.1%" — one decimal, chart-ready. */
+    val percentLabel: String
+        get() = String.format(Locale.US, "%.1f%%", percent)
+
+    /** "22 个 · 43.1%" line for a legend row. */
+    val countLabel: String
+        get() = "$count 个 · $percentLabel"
+}
+
+/**
+ * Fold a sorted slice list to at most [limit] rows by merging
+ * the tail into one "其他" slice (counts/percents/bytes
+ * summed). Lists already short enough pass through untouched.
+ */
+fun List<DistributionSlice>.foldOtherSlices(
+    limit: Int,
+    otherLabel: String = "其他",
+): List<DistributionSlice> {
+    val cap = limit.coerceAtLeast(1)
+    if (size <= cap) return this
+    val head = take(cap - 1)
+    val tail = drop(cap - 1)
+    val tailCount = tail.sumOf { it.count }
+    val tailBytes = tail.sumOf { it.totalBytes }
+    return head + DistributionSlice(
+        key = "other",
+        label = otherLabel,
+        subLabel = "${tail.size} 类合并",
+        count = tailCount,
+        percent = tail.sumOf { it.percent },
+        totalBytes = tailBytes,
+        averageBytes = if (tailCount > 0) {
+            tailBytes / tailCount
+        } else {
+            0L
+        },
+    )
+}
+
+/** One APK-size bucket; [maxBytesExclusive] null = no ceiling. */
+data class SizeBucketDefinition(
+    val key: String,
+    val label: String,
+    val minBytes: Long,
+    val maxBytesExclusive: Long?,
+)
+
+private const val MIB: Long = 1024L * 1024L
+
+/**
+ * Size buckets for the depth chart, sized to this catalog
+ * (most apps land in 5-60 MB). Unknown size (apkSize <= 0,
+ * mostly official-external entries) is its own bucket, first,
+ * so the chart never pretends those apps are tiny.
+ */
+val catalogSizeBuckets: List<SizeBucketDefinition> = listOf(
+    SizeBucketDefinition("unknown", "大小未知", 0L, 0L),
+    SizeBucketDefinition("lt5", "5 MB 以内", 1L, 5 * MIB),
+    SizeBucketDefinition("5to15", "5–15 MB", 5 * MIB, 15 * MIB),
+    SizeBucketDefinition("15to30", "15–30 MB", 15 * MIB, 30 * MIB),
+    SizeBucketDefinition("30to60", "30–60 MB", 30 * MIB, 60 * MIB),
+    SizeBucketDefinition("60to120", "60–120 MB", 60 * MIB, 120 * MIB),
+    SizeBucketDefinition("gte120", "120 MB 以上", 120 * MIB, null),
+)
+
+/**
+ * Whole-catalog distribution snapshot for the statistics
+ * depth charts. Every slice list is sorted count-descending
+ * (size buckets keep bucket order instead, unknown first, and
+ * include empty buckets so the axis is stable). Size figures
+ * cover known sizes only; [unknownSizeCount] says how many
+ * apps had none. Percentiles are nearest-rank over known
+ * sizes, 0 when nothing is known.
+ */
+data class CatalogDistributionStats(
+    val totalCount: Int,
+    val totalKnownBytes: Long,
+    val knownSizeCount: Int,
+    val unknownSizeCount: Int,
+    val averageSizeBytes: Long,
+    val medianSizeBytes: Long,
+    val p25SizeBytes: Long,
+    val p75SizeBytes: Long,
+    val p90SizeBytes: Long,
+    val smallestApp: CatalogApp?,
+    val largestApp: CatalogApp?,
+    val byLicense: List<DistributionSlice>,
+    val byLicenseFamily: List<DistributionSlice>,
+    val bySource: List<DistributionSlice>,
+    val byOrigin: List<DistributionSlice>,
+    val byDownloadPolicy: List<DistributionSlice>,
+    val byCategory: List<DistributionSlice>,
+    val bySizeBucket: List<DistributionSlice>,
+) {
+    val isEmpty: Boolean get() = totalCount == 0
+
+    /** Most common license slice, for a headline stat. */
+    val topLicense: DistributionSlice?
+        get() = byLicense.firstOrNull()
+
+    /** Most common source slice, for a headline stat. */
+    val topSource: DistributionSlice?
+        get() = bySource.firstOrNull()
+
+    /** One plain summary paragraph for the stats header. */
+    val summary: String
+        get() {
+            if (isEmpty) return "目录是空的，还没有可统计的 App。"
+            val sb = StringBuilder()
+            sb.append("目录共 $totalCount 个 App")
+            topLicense?.let {
+                sb.append("，许可证以 ${it.label} 最多")
+                sb.append("（${it.count} 个，${it.percentLabel}）")
+            }
+            topSource?.let {
+                sb.append("，来源以 ${it.label} 为主")
+                sb.append("（${it.count} 个）")
+            }
+            sb.append("。")
+            if (knownSizeCount > 0) {
+                sb.append(
+                    "已知体积的 $knownSizeCount 个合计 " +
+                        "${formatSize(totalKnownBytes)}，" +
+                        "中位数 ${formatSize(medianSizeBytes)}，" +
+                        "平均 ${formatSize(averageSizeBytes)}",
+                )
+                largestApp?.let {
+                    sb.append(
+                        "，最大的是 ${it.name}" +
+                            "（${formatSize(it.apkSize)}）",
+                    )
+                }
+                sb.append("。")
+            }
+            if (unknownSizeCount > 0) {
+                sb.append(
+                    "另有 $unknownSizeCount 个没标注体积" +
+                        "（多为官方外链），不计入体积统计。",
+                )
+            }
+            return sb.toString()
+        }
+}
+
+/** Normalized license key; blank/NOASSERTION = unknown. */
+private fun licenseKey(app: CatalogApp): String {
+    val raw = app.license.trim()
+    return if (raw.isEmpty() ||
+        raw.equals("NOASSERTION", ignoreCase = true)
+    ) {
+        "unknown"
+    } else {
+        raw
+    }
+}
+
+/** License family key+label for the grouped chart. */
+private fun licenseFamily(app: CatalogApp): Pair<String, String> {
+    val key = licenseKey(app)
+    val upper = key.uppercase()
+    return when {
+        key == "unknown" -> "unknown" to "未标注许可证"
+        upper.startsWith("AGPL") -> "agpl" to "AGPL（网络也须开源）"
+        upper.startsWith("LGPL") -> "lgpl" to "LGPL（弱传染）"
+        upper.startsWith("GPL") -> "gpl" to "GPL（强传染）"
+        upper.startsWith("APACHE") -> "apache" to "Apache"
+        upper.startsWith("MPL") || upper.startsWith("EPL") ||
+            upper.startsWith("EUPL") ->
+            "weak-copyleft" to "MPL/EPL 等（弱传染）"
+        upper == "MIT" || upper.startsWith("BSD") ||
+            upper == "ISC" || upper == "ZLIB" ||
+            upper == "UNLICENSE" || upper.startsWith("CC0") ->
+            "permissive" to "MIT/BSD 等（宽松）"
+        else -> "other" to "其他许可证"
+    }
+}
+
+private fun distributionSlices(
+    apps: List<CatalogApp>,
+    keyOf: (CatalogApp) -> String,
+    labelOf: (String, List<CatalogApp>) -> Pair<String, String>,
+): List<DistributionSlice> {
+    if (apps.isEmpty()) return emptyList()
+    return apps.groupBy(keyOf).map { (key, group) ->
+        val (label, subLabel) = labelOf(key, group)
+        val bytes = group.sumOf { it.apkSize.coerceAtLeast(0L) }
+        DistributionSlice(
+            key = key,
+            label = label,
+            subLabel = subLabel,
+            count = group.size,
+            percent = group.size * 100.0 / apps.size,
+            totalBytes = bytes,
+            averageBytes = if (group.isEmpty()) {
+                0L
+            } else {
+                bytes / group.size
+            },
+        )
+    }.sortedWith(
+        compareByDescending<DistributionSlice> { it.count }
+            .thenByDescending { it.totalBytes }
+            .thenBy { it.label },
+    )
+}
+
+/** Nearest-rank percentile of sorted values; 0 when empty. */
+private fun percentileOf(sorted: List<Long>, percent: Int): Long {
+    if (sorted.isEmpty()) return 0L
+    val rank = ((percent * sorted.size + 99) / 100)
+        .coerceIn(1, sorted.size)
+    return sorted[rank - 1]
+}
+
+/**
+ * Compute the distribution snapshot. Pure; call with the
+ * current catalog apps whenever the stats page opens (51 apps
+ * is nothing, no caching needed).
+ */
+fun catalogDistributionStats(
+    apps: List<CatalogApp>,
+): CatalogDistributionStats {
+    val known = apps.filter { it.apkSize > 0 }
+    val knownSizes = known.map { it.apkSize }.sorted()
+    val totalKnownBytes = knownSizes.sum()
+    val byLicense = distributionSlices(
+        apps,
+        keyOf = { licenseKey(it) },
+        labelOf = { key, _ ->
+            if (key == "unknown") {
+                "未标注许可证" to "目录里没写清，装之前可去官方页看"
+            } else {
+                key to licenseFullName(key)
+            }
+        },
+    )
+    val byLicenseFamily = distributionSlices(
+        apps,
+        keyOf = { licenseFamily(it).first },
+        labelOf = { _, group -> licenseFamily(group.first()).second to "" },
+    )
+    val bySource = distributionSlices(
+        apps,
+        keyOf = { it.sourceType.trim().lowercase().ifBlank { "unknown" } },
+        labelOf = { key, group ->
+            val label = group.first().sourceLabel
+                .ifBlank { "未知来源" }
+            val sub = when (key) {
+                "github" -> "从作者的 GitHub 发布页下载"
+                "fdroid" -> "从 F-Droid 官方仓库下载"
+                "tor" -> "从 Tor 官方渠道下载"
+                "unknown" -> "目录里没标注来源"
+                else -> ""
+            }
+            label to sub
+        },
+    )
+    val byOrigin = distributionSlices(
+        apps,
+        keyOf = { it.origin.trim().lowercase().ifBlank { "curated" } },
+        labelOf = { key, _ ->
+            when (key) {
+                "curated" -> "精选收录" to "人工核过来源再上架"
+                "auto" -> "自动发现" to "爬虫按开源门槛自动收录"
+                else -> key to ""
+            }
+        },
+    )
+    val byDownloadPolicy = distributionSlices(
+        apps,
+        keyOf = {
+            it.downloadPolicy.trim().lowercase()
+                .ifBlank { "in-store" }
+        },
+        labelOf = { key, _ ->
+            when (key) {
+                "in-store" -> "商店内下载" to "在 TuxunOpen 里直接装"
+                "external" -> "官方外链" to "跳到官方页自己下载"
+                else -> key to ""
+            }
+        },
+    )
+    val byCategory = distributionSlices(
+        apps,
+        keyOf = { it.category.trim().ifBlank { "未分类" } },
+        labelOf = { key, _ -> key to "" },
+    )
+    val bySizeBucket = catalogSizeBuckets.map { bucket ->
+        val group = apps.filter { app ->
+            if (bucket.key == "unknown") {
+                app.apkSize <= 0
+            } else {
+                app.apkSize >= bucket.minBytes &&
+                    (bucket.maxBytesExclusive == null ||
+                        app.apkSize < bucket.maxBytesExclusive)
+            }
+        }
+        val bytes = group.sumOf { it.apkSize.coerceAtLeast(0L) }
+        DistributionSlice(
+            key = bucket.key,
+            label = bucket.label,
+            count = group.size,
+            percent = if (apps.isEmpty()) {
+                0.0
+            } else {
+                group.size * 100.0 / apps.size
+            },
+            totalBytes = bytes,
+            averageBytes = if (group.isEmpty()) {
+                0L
+            } else {
+                bytes / group.size
+            },
+        )
+    }
+    return CatalogDistributionStats(
+        totalCount = apps.size,
+        totalKnownBytes = totalKnownBytes,
+        knownSizeCount = known.size,
+        unknownSizeCount = apps.size - known.size,
+        averageSizeBytes = if (known.isEmpty()) {
+            0L
+        } else {
+            totalKnownBytes / known.size
+        },
+        medianSizeBytes = percentileOf(knownSizes, 50),
+        p25SizeBytes = percentileOf(knownSizes, 25),
+        p75SizeBytes = percentileOf(knownSizes, 75),
+        p90SizeBytes = percentileOf(knownSizes, 90),
+        smallestApp = known.minByOrNull { it.apkSize },
+        largestApp = known.maxByOrNull { it.apkSize },
+        byLicense = byLicense,
+        byLicenseFamily = byLicenseFamily,
+        bySource = bySource,
+        byOrigin = byOrigin,
+        byDownloadPolicy = byDownloadPolicy,
+        byCategory = byCategory,
+        bySizeBucket = bySizeBucket,
+    )
+}
