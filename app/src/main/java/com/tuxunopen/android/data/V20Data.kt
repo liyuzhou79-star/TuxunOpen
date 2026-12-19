@@ -104,7 +104,7 @@ enum class FeatureAction(val id: String) {
         fun fromId(id: String?): FeatureAction? {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
-            val wanted = id?.trim()?.lowercase(Locale.ROOT)
+            val wanted = id?.trimDirect()?.lowercase(Locale.ROOT)
             return entries.firstDirect {
                 it.id == wanted
             }
@@ -153,7 +153,7 @@ data class FeatureChecklistItem(
 
     /** True when [query] hits title/description/entry/note. */
     fun matches(query: String): Boolean {
-        val q = query.trim().lowercase(Locale.ROOT)
+        val q = query.trimDirect().lowercase(Locale.ROOT)
         if (q.isEmpty()) return true
         return searchHaystack.contains(q)
     }
@@ -1179,7 +1179,7 @@ object FeatureChecklist {
                 }
             }
         }
-        return sb.toString().trimEnd()
+        return sb.toString().trimEndDirect()
     }
 
     /** Markdown export with the same content as [toShareText]. */
@@ -1215,7 +1215,7 @@ object FeatureChecklist {
                 )
             }
         }
-        return sb.toString().trimEnd()
+        return sb.toString().trimEndDirect()
     }
 
     /** JSON export: groups with their items, ids included. */
@@ -1612,7 +1612,7 @@ data class CatalogCoverageReport(
                 )
             }
         }
-        return sb.toString().trimEnd()
+        return sb.toString().trimEndDirect()
     }
 
     /** Markdown export with the same content as [toShareText]. */
@@ -1717,7 +1717,7 @@ data class CatalogCoverageReport(
                 )
             }
         }
-        return sb.toString().trimEnd()
+        return sb.toString().trimEndDirect()
     }
 
     /** JSON export: scale counts, metrics with gap ids, duplicates. */
@@ -1816,7 +1816,7 @@ object CatalogCoverageReports {
         val github = ArrayList<CatalogApp>()
         for (app in apps) {
             if (!app.isExternal) inStore.add(app)
-            if (app.sourceType.trim()
+            if (app.sourceType.trimDirect()
                     .equals("github", ignoreCase = true)
             ) {
                 github.add(app)
@@ -1910,7 +1910,7 @@ object CatalogCoverageReports {
                 applicable = apps, isCore = true,
                 note = "没标清许可证的装之前可去官方页确认",
             ) {
-                val raw = it.license.trim()
+                val raw = it.license.trimDirect()
                 raw.isNotEmpty() &&
                 !raw.equals("NOASSERTION", ignoreCase = true)
             },
@@ -1976,7 +1976,7 @@ object CatalogCoverageReports {
             val dupes =
                 LinkedHashMap<String, MutableList<CatalogApp>>()
             for (app in apps) {
-                val key = keyOf(app).trim()
+                val key = keyOf(app).trimDirect()
                 if (key.isEmpty()) continue
                 val group = dupes[key]
                 if (group != null) {
@@ -2030,11 +2030,11 @@ object CatalogCoverageReports {
         var screenshotTotal = 0
         var historyEntryTotal = 0
         for (app in apps) {
-            val category = app.category.trim()
+            val category = app.category.trimDirect()
             if (category.isNotEmpty()) categories.add(category)
-            val author = app.author.trim().lowercase(Locale.ROOT)
+            val author = app.author.trimDirect().lowercase(Locale.ROOT)
             if (author.isNotEmpty()) authors.add(author)
-            val license = app.license.trim()
+            val license = app.license.trimDirect()
             if (license.isNotEmpty() &&
                 !license.equals("NOASSERTION", ignoreCase = true)
             ) {
@@ -2042,7 +2042,7 @@ object CatalogCoverageReports {
             }
             // Blank origin = curated (the parser's default);
             // an unknown origin counts as neither, honestly.
-            when (app.origin.trim().lowercase(Locale.ROOT)) {
+            when (app.origin.trimDirect().lowercase(Locale.ROOT)) {
                 "", "curated" -> curatedCount++
                 "auto" -> autoCount++
             }

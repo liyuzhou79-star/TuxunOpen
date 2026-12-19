@@ -93,6 +93,8 @@ import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.joinDirect
 import com.tuxunopen.android.data.maxOfDirectOrNull
 import com.tuxunopen.android.data.sortByDirect
+import com.tuxunopen.android.data.trimDirect
+import com.tuxunopen.android.data.lowercaseDirect
 
 /**
  * v1.7.0 UI: favorites share page with import preview,
@@ -200,7 +202,7 @@ fun FavoritesShareScreen(
         val rows = ArrayList<Pair<String, CatalogApp>>()
         for (app in state.apps) {
             if (app.id in state.favorites) {
-                rows.add(app.name.lowercase() to app)
+                rows.add(app.name.lowercaseDirect() to app)
             }
         }
         rows.sortByDirect { it.first }
@@ -1356,7 +1358,7 @@ private fun appsForSlice(
     for (app in apps) {
         val ok = when (dimension) {
             0 -> {
-                val raw = app.license.trim()
+                val raw = app.license.trimDirect()
                 val key = if (raw.isEmpty() ||
                     raw.equals(
                         "NOASSERTION", ignoreCase = true,
@@ -1369,13 +1371,13 @@ private fun appsForSlice(
                 key == slice.key
             }
             1 -> licenseFamilyKey(app) == slice.key
-            2 -> app.sourceType.trim().lowercase()
+            2 -> app.sourceType.trimDirect().lowercaseDirect()
                 .ifBlank { "unknown" } == slice.key
-            3 -> app.origin.trim().lowercase()
+            3 -> app.origin.trimDirect().lowercaseDirect()
                 .ifBlank { "curated" } == slice.key
-            4 -> app.downloadPolicy.trim().lowercase()
+            4 -> app.downloadPolicy.trimDirect().lowercaseDirect()
                 .ifBlank { "in-store" } == slice.key
-            5 -> app.category.trim()
+            5 -> app.category.trimDirect()
                 .ifBlank { "未分类" } == slice.key
             6 -> bucket != null &&
                 if (bucket.key == "unknown") {
@@ -1390,7 +1392,7 @@ private fun appsForSlice(
                 slice.key
             else -> ageBucketLabel(app) == slice.key
         }
-        if (ok) rows.add(app.name.lowercase() to app)
+        if (ok) rows.add(app.name.lowercaseDirect() to app)
     }
     rows.sortByDirect { it.first }
     val sorted = ArrayList<CatalogApp>(rows.size)
@@ -1399,7 +1401,7 @@ private fun appsForSlice(
 }
 
 private fun licenseFamilyKey(app: CatalogApp): String {
-    val raw = app.license.trim()
+    val raw = app.license.trimDirect()
     val key = if (raw.isEmpty() ||
         raw.equals("NOASSERTION", ignoreCase = true)
     ) {

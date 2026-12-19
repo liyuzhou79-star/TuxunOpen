@@ -184,7 +184,7 @@ sb.appendLine("来源：")
 sb.appendLine("· ${left.name}：${sourceLine(left)}")
 sb.appendLine("· ${right.name}：${sourceLine(right)}")
 sb.appendLine("（✓ 表示这一项占优；来自 TuxunOpen 应用对比）")
-return sb.toString().trimEnd()
+return sb.toString().trimEndDirect()
 }
 
 /** Markdown table export; pipes in values are escaped. */
@@ -198,7 +198,7 @@ exportedAtMillis: Long = System.currentTimeMillis(),
 ): String {
 val comparison = compareApps(left, right)
 fun cell(value: String): String =
-value.replace("|", "\\|").replace("\n", " ")
+value.replaceDirect("|", "\|").replaceDirect("\n", " ")
 val sb = StringBuilder()
 sb.appendLine("# 应用对比：${left.name} vs ${right.name}")
 sb.appendLine()
@@ -262,7 +262,7 @@ sb.appendLine("- ${left.name}：${sourceLine(left)}")
 sb.appendLine("- ${right.name}：${sourceLine(right)}")
 sb.appendLine()
 sb.appendLine("✓ 表示这一项占优。$CAVEAT")
-return sb.toString().trimEnd()
+return sb.toString().trimEndDirect()
 }
 
 private fun appJson(app: CatalogApp): JSONObject =
@@ -369,7 +369,7 @@ fun monthKeyOf(millis: Long): String = formatCatalogMonth(millis)
 
 /** "2026-12" -> "2026 年 12 月"; odd keys pass through. */
 fun monthLabel(monthKey: String): String {
-    val parts = monthKey.split("-")
+    val parts = monthKey.splitDirect("-")
     val year = parts.getOrNull(0)?.toIntOrNull()
     val month = parts.getOrNull(1)?.toIntOrNull()
     return if (year != null && month in 1..12) {
@@ -440,7 +440,6 @@ object MonthlyStorageSnapshotStore {
     private const val KEY = "storageSnapshots"
     private const val MAX_MONTHS = 24
     private const val MAX_IMPORT = 60
-    private val MONTH_KEY = Regex("^\\d{4}-(0[1-9]|1[0-2])$")
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -545,7 +544,7 @@ object MonthlyStorageSnapshotStore {
         val byMonth = LinkedHashMap<String, MonthlyStorageSnapshot>()
         for (i in 0 until minOf(arr.length(), MAX_IMPORT)) {
             val obj = arr.optJSONObject(i) ?: continue
-            val monthKey = obj.optString("monthKey").trim()
+            val monthKey = obj.optString("monthKey").trimDirect()
             val recordedAt = obj.optLong("recordedAtMillis")
             if (!isMonthKeyDirect(monthKey) || recordedAt <= 0) {
                 continue
@@ -821,7 +820,7 @@ object MonthlyUsageReports {
         // Same strict parser as every other catalog date
         // (CatalogDate.kt): "2026-12" -> local midnight on
         // the 1st, anything malformed -> null.
-        parseCatalogDateMillis(monthKey.trim() + "-01")
+        parseCatalogDateMillis(monthKey.trimDirect() + "-01")
 
     /** Month key [monthsAgo] months before [nowMillis]'s month. */
     fun monthKeyMonthsAgo(
@@ -1176,7 +1175,7 @@ object MonthlyUsageReports {
                 "  这个月没留存储快照，占多少没法回看。",
             )
         }
-        return sb.toString().trimEnd()
+        return sb.toString().trimEndDirect()
     }
 
     /** Machine-readable monthly report; same facts as text. */
@@ -1500,7 +1499,7 @@ object WidgetSnapshotStore {
         if (updatesArr != null) {
             for (i in 0 until minOf(updatesArr.length(), 50)) {
                 val obj = updatesArr.optJSONObject(i) ?: continue
-                val appId = obj.optString("appId").trim()
+                val appId = obj.optString("appId").trimDirect()
                 if (appId.isBlank()) continue
                 updates.add(
                     WidgetUpdateItem(
@@ -1528,7 +1527,7 @@ object WidgetSnapshotStore {
         if (recArr != null) {
             for (i in 0 until minOf(recArr.length(), 50)) {
                 val obj = recArr.optJSONObject(i) ?: continue
-                val appId = obj.optString("appId").trim()
+                val appId = obj.optString("appId").trimDirect()
                 if (appId.isBlank()) continue
                 recommendations.add(
                     WidgetRecommendedItem(

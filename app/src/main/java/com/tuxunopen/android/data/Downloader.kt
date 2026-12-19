@@ -69,9 +69,9 @@ object DownloadRecords {
         // Perf (v6.55.0): split + filter + mapNotNull was
         // three passes; collect once. Same records.
         val out = ArrayList<DownloadRecord>()
-        for (row in raw.split(ROW)) {
+        for (row in raw.splitDirect(ROW)) {
             if (row.isBlank()) continue
-            val p = row.split(SEP)
+            val p = row.splitDirect(SEP)
             if (p.size < 6) continue
             out.add(
                 DownloadRecord(
@@ -131,7 +131,7 @@ object DownloadRecords {
             return
         }
         // Imported text must not smuggle in the row/field separators.
-        fun clean(v: String) = v.replace(SEP, " ").replace(ROW, " ")
+        fun clean(v: String) = v.replaceDirect(SEP, " ").replaceDirect(ROW, " ")
         val raw = rows.joinDirect(ROW) {
             listOf(
                 clean(it.appId), clean(it.appName), clean(it.version),
@@ -732,8 +732,6 @@ object StorageCleaner {
 }
 
 object Downloader {
-    // Perf (v6.34.0): compiled once, not per download.
-    private val FILE_NAME_UNSAFE = Regex("[^A-Za-z0-9._-]")
 
     // Retry policy comes from settings (StoreSettings
     // .downloadRetryCount / .downloadRetryBackoffSeconds), read
@@ -1195,15 +1193,15 @@ object Downloader {
     /** Start byte of a Content-Range header, or null when absent/odd. */
     private fun contentRangeStart(header: String?): Long? {
         if (header.isNullOrBlank()) return null
-        val range = header.trim().removePrefix("bytes").trim()
+        val range = header.trimDirect().removePrefix("bytes").trimDirect()
             .substringBefore('/')
-        return range.substringBefore('-').trim().toLongOrNull()
+        return range.substringBefore('-').trimDirect().toLongOrNull()
     }
 
     /** Total size of a Content-Range header; null for a star total. */
     private fun contentRangeTotal(header: String?): Long? {
         if (header.isNullOrBlank()) return null
-        return header.substringAfter('/', "").trim().toLongOrNull()
+        return header.substringAfter('/', "").trimDirect().toLongOrNull()
     }
 
     /**
@@ -1278,7 +1276,7 @@ object Downloader {
                 // official links rot into an HTML notice page.
                 // Say so plainly and do not retry (not transient).
                 val contentType = conn.contentType
-                    ?.lowercase().orEmpty()
+                    ?.lowercaseDirect().orEmpty()
                 if (contentType.startsWith("text/html")) {
                     throw IllegalStateException(
                         "官方下载地址返回的是网页而不是安装包，" +
@@ -1726,7 +1724,7 @@ object IconPreloader {
         // order, then screenshots), so the result is identical.
         fun offer(url: String?): Boolean {
             if (urls.size >= limit) return false
-            val clean = url?.trim().orEmpty()
+            val clean = url?.trimDirect().orEmpty()
             if (clean.isEmpty() || !seen.add(clean)) return true
             if (!isCached(context, clean)) urls.add(clean)
             return urls.size < limit
@@ -1763,7 +1761,7 @@ object IconPreloader {
         // Bad iconUrl (relative/data:/ftp:) must not crash
         // preload at startup (v2.7.1): scheme gate + conn
         // creation inside the try.
-        val lower = url.lowercase()
+        val lower = url.lowercaseDirect()
         if (!lower.startsWith("https://") &&
             !lower.startsWith("http://")
         ) {
@@ -1833,7 +1831,7 @@ object IconPreloader {
             val seen = HashSet<String>()
             for (url in urls) {
                 if (downloaded >= maxCount) break
-                val clean = url.trim()
+                val clean = url.trimDirect()
                 if (clean.isEmpty() || !seen.add(clean)) continue
                 if (isCached(context, clean)) continue
                 if (!force && clean in failedUrls) continue

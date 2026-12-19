@@ -6,8 +6,6 @@ import org.json.JSONObject
 import java.util.Locale
 import kotlin.math.ceil
 
-// Perf (v6.34.0): compiled once, not per share card.
-private val SHARE_FILE_UNSAFE = Regex("[^A-Za-z0-9._-]")
 
 /**
  * v1.9.0 data layer: catalog subscriptions (category / author
@@ -47,7 +45,7 @@ enum class CatalogSubscriptionKind(val id: String, val label: String) {
         fun fromId(id: String?): CatalogSubscriptionKind? {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
-            val wanted = id?.trim()?.lowercase()
+            val wanted = id?.trimDirect()?.lowercaseDirect()
             return entries.firstDirect {
                 it.id == wanted
             }
@@ -105,7 +103,7 @@ data class CatalogSubscription(
 
 /** Trim + lowercase; the one normalization matching/backup share. */
 fun normalizeSubscriptionValue(value: String): String =
-    value.trim().lowercase(Locale.ROOT)
+    value.trimDirect().lowercase(Locale.ROOT)
 
 /**
  * One subscription hit from one catalog refresh: the subscription,
@@ -301,7 +299,7 @@ object CatalogSubscriptionStore {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     private fun cleanValue(value: String): String =
-        value.trim().takeDirect(MAX_VALUE)
+        value.trimDirect().takeDirect(MAX_VALUE)
 
     private fun subscriptionToJson(
         sub: CatalogSubscription,
@@ -708,7 +706,7 @@ companion object {
 fun fromId(id: String?): PerfEventKind? {
     // Perf (v6.43.0): normalize once,
     // not once per enum entry.
-    val wanted = id?.trim()?.lowercase()
+    val wanted = id?.trimDirect()?.lowercaseDirect()
     return entries.firstDirect {
         it.id == wanted
     }
@@ -845,7 +843,7 @@ val sb = StringBuilder()
 sb.appendLine("TuxunOpen 性能审计（${formatDateTime(generatedAtMillis)}）")
 if (isEmpty) {
 sb.appendLine("还没有耗时记录。用几次商店、刷新几次目录后再看。")
-return sb.toString().trimEnd()
+return sb.toString().trimEndDirect()
 }
 sb.appendLine(
 "共 $totalSamples 条成功记录" +
@@ -879,7 +877,7 @@ sample.summaryLine(),
 )
 }
 }
-return sb.toString().trimEnd()
+return sb.toString().trimEndDirect()
 }
 }
 
@@ -925,7 +923,7 @@ return PerfSample(
 kind = kind,
 durationMillis = duration,
 timeMillis = time,
-detail = obj.optString("detail").trim().takeDirect(MAX_DETAIL),
+detail = obj.optString("detail").trimDirect().takeDirect(MAX_DETAIL),
 appCount = obj.optInt("appCount", -1)
 .coerceIn(-1, 1_000_000),
 ok = obj.optBoolean("ok", true),
@@ -990,7 +988,7 @@ val sample = PerfSample(
 kind = kind,
 durationMillis = durationMillis,
 timeMillis = nowMillis,
-detail = detail.trim().takeDirect(MAX_DETAIL),
+detail = detail.trimDirect().takeDirect(MAX_DETAIL),
 appCount = appCount.coerceIn(-1, 1_000_000),
 ok = ok,
 )
@@ -1447,7 +1445,7 @@ parts.add(
 )
 }
 if (note.hasNote) {
-parts.add("我的笔记：${note.note.trim().takeDirect(120)}")
+parts.add("我的笔记：${note.note.trimDirect().takeDirect(120)}")
 }
 return parts.joinDirect(" · ").ifBlank { null}
 }
@@ -1467,7 +1465,7 @@ includePersonal: Boolean = false,
 appId = app.id,
 title = app.name,
 intro = app.intro.ifBlank { app.description}
-.trim().takeDirect(200),
+.trimDirect().takeDirect(200),
 author = app.author,
 category = app.category,
 iconUrl = app.iconUrl?.takeIf { it.isNotBlank()},

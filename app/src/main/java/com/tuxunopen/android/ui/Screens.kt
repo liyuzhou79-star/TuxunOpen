@@ -132,6 +132,8 @@ import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.joinDirect
 import com.tuxunopen.android.data.sortByDescendingDirect
 import com.tuxunopen.android.data.firstDirect
+import com.tuxunopen.android.data.trimDirect
+import com.tuxunopen.android.data.lowercaseDirect
 
 /** Curated （精选） apps pinned first; input order kept inside each
  *  group, so the chosen sort mode still applies within both groups. */
@@ -2909,7 +2911,7 @@ exit = androidx.compose.animation.fadeOut(),
             }
         }
         }
-        val q = query.trim().lowercase()
+        val q = query.trimDirect().lowercaseDirect()
         // Base results before the author filter, so author chips can
         // aggregate counts over everything the query matched.
         // v1.5.0 search matching lives in the data layer:

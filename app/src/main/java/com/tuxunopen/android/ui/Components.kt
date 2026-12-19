@@ -106,6 +106,8 @@ import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URL
 import com.tuxunopen.android.data.hasSchemePrefixDirect
+import com.tuxunopen.android.data.trimDirect
+import com.tuxunopen.android.data.lowercaseDirect
 
 /**
  * In-memory image cache (v2.1.0 performance pass). Before this,
@@ -731,11 +733,9 @@ fun SourceBadge(app: CatalogApp) {
  * Missing scheme gets https://; anything unopenable is swallowed
  * with a plain toast instead of an ActivityNotFound crash.
  */
-// Perf (v6.34.0): compiled once, not per link tap.
-private val SCHEME_LIKE_REGEX = Regex("^[a-z][a-z0-9+.-]*:")
 
 fun android.content.Context.safeOpenUrl(rawUrl: String?) {
-    val url = rawUrl?.trim().orEmpty()
+    val url = rawUrl?.trimDirect().orEmpty()
     if (url.isEmpty()) {
         // External-jump audit (v3.3.0): an empty link used to
         // fail silently; say so plainly instead.
@@ -751,7 +751,7 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
     // Only http/https ever leaves the store (v2.7.0 audit):
     // intent:/file:/javascript: style links from catalog data
     // must not reach startActivity.
-    val lower = url.lowercase()
+    val lower = url.lowercaseDirect()
     // v2.8.0 audit: also block scheme-without-slashes links
     // (intent:..., file:..., javascript:...), whitespace or
     // control characters inside, and absurdly long URLs —

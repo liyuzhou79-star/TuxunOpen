@@ -149,11 +149,12 @@ import com.tuxunopen.android.data.firstDirectOrNull
 import com.tuxunopen.android.data.sortByDirect
 import com.tuxunopen.android.data.sortByDescendingDirect
 import com.tuxunopen.android.data.lastDirect
+import com.tuxunopen.android.data.trimDirect
+import com.tuxunopen.android.data.uppercaseDirect
+import com.tuxunopen.android.data.splitTagDirect
+import com.tuxunopen.android.data.splitImportDirect
+import com.tuxunopen.android.data.importIdsDirect
 
-// Perf (v6.34.0): compiled once, not per recomposition.
-private val TAG_SPLIT_REGEX = Regex("[,，、\\s]+")
-private val IMPORT_ID_REGEX = Regex("\"id\"\\s*:\\s*\"([^\"]+)\"")
-private val IMPORT_SPLIT_REGEX = Regex("[\\s,;，；]+")
 
 /**
  * One-pass group summary for the stats rankings
@@ -3233,6 +3234,9 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.70.0" to "更顺：" +
+                            "正则复制一" +
+                            "趟。",
                         "v6.69.0" to "更顺：" +
                             "排序校验一" +
                             "趟。",
@@ -4341,7 +4345,7 @@ exit = androidx.compose.animation.fadeOut(),
                                     "没读到可导入的内容。确认粘贴的是导出的那段文本。"
                             } else {
                                 try {
-                                    val trimmed = importText.trim()
+                                    val trimmed = importText.trimDirect()
                                     val groupCount = try {
                                         com.tuxunopen.android.data
                                             .FavoritesStore
@@ -4621,7 +4625,7 @@ exit = androidx.compose.animation.fadeOut(),
                                         renaming.id, groupNameText,
                                     )
                                     favFeedback =
-                                        "分组已改名为「${groupNameText.trim()}」。"
+                                        "分组已改名为「${groupNameText.trimDirect()}」。"
                                 } else {
                                     val created =
                                         state.createFavoriteGroup(
@@ -4886,7 +4890,7 @@ exit = androidx.compose.animation.fadeOut(),
                             // text change, not per preset
                             // chip per recomposition.
                             val tagParts = remember(tagEditText) {
-                                tagEditText.split(TAG_SPLIT_REGEX)
+                                tagEditText.splitTagDirect()
                             }
                             for (preset in listOf(
                                 "常用", "待试", "工具", "影音", "游戏",
@@ -4949,7 +4953,7 @@ exit = androidx.compose.animation.fadeOut(),
                         onClick = {
                             state.setFavoriteTags(
                                 editApp,
-                                tagEditText.split(TAG_SPLIT_REGEX),
+                                tagEditText.splitTagDirect(),
                             )
                             tagEditApp = null
                         },
@@ -5168,16 +5172,16 @@ private fun parseFavoritesImport(
         byPackage[app.packageName] = app
     }
     val jsonIds = ArrayList<String>()
-    for (match in IMPORT_ID_REGEX.findAll(raw)) {
-        val id = match.groupValues[1].trim()
+    for (captured in raw.importIdsDirect()) {
+        val id = captured.trimDirect()
         if (id.isNotEmpty()) jsonIds.add(id)
     }
     val entries: List<String> = if (jsonIds.isNotEmpty()) {
         jsonIds
     } else {
         val out = ArrayList<String>()
-        for (part in raw.split(IMPORT_SPLIT_REGEX)) {
-            val entry = part.trim()
+        for (part in raw.splitImportDirect()) {
+            val entry = part.trimDirect()
                 .trim('-', '·', '•', '"', '\'')
             if (entry.isNotEmpty()) out.add(entry)
         }
@@ -6236,7 +6240,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
 
 /** Plain family for an SPDX id: 宽松 / 弱传染性 / 传染性 / 其他. */
 internal fun licenseFamily(spdx: String): String {
-    val id = spdx.uppercase()
+    val id = spdx.uppercaseDirect()
     return when {
         id.startsWith("AGPL") || id.startsWith("GPL") -> "传染性"
         id.startsWith("LGPL") || id.startsWith("MPL") ||

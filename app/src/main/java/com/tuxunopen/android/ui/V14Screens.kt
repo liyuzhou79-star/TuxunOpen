@@ -92,6 +92,7 @@ import com.tuxunopen.android.data.maxOfDirect
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.lastDirect
 import com.tuxunopen.android.data.indexOfDirect
+import com.tuxunopen.android.data.trimDirect
 
 /**
  * v1.4.0 screens: personal rating notes (detail card + list),
@@ -127,7 +128,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
     var justSaved by remember(app.id) { mutableStateOf(false) }
     var saveError by remember(app.id) { mutableStateOf<String?>(null) }
     val dirty = stars != (saved?.rating ?: 0) ||
-        draft.trim() != (saved?.note ?: "")
+        draft.trimDirect() != (saved?.note ?: "")
 
     GroupCard {
         Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {

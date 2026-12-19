@@ -125,6 +125,7 @@ import com.tuxunopen.android.data.formatDate
 import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.takeDirect
+import com.tuxunopen.android.data.trimDirect
 
 /**
 * v2.0.0 milestone pages: expanded help centre, catalog scale /
@@ -1889,6 +1890,16 @@ private val HELP_FAQS: List<FaqItem> = listOf(
     "顺序和样子不变。",
     "打开我的", V20Action.TAB_MY,
 ),
+    FaqItem(
+    "顺滑",
+    "正则和复制怎么更顺了？",
+    "v6.70.0 继续删重复活：剩下" +
+    "的正则全删，标签导入和说明" +
+    "清洗逐字直扫，修剪和大小写" +
+    "没变化就不复制。内容、顺序" +
+    "和样子不变。",
+    "打开我的", V20Action.TAB_MY,
+),
 )
 
 @Composable
@@ -1920,7 +1931,7 @@ fun HelpCenterScreen(
     // Query still trimmed once (v6.16.0). Same hits,
     // same group order.
     val shownPair = remember(query, group) {
-        val q = query.trim()
+        val q = query.trimDirect()
         val shownList = ArrayList<FaqItem>()
         val grouped =
             LinkedHashMap<String, ArrayList<FaqItem>>()

@@ -53,7 +53,6 @@ object FavoriteGroups {
     private const val MAX_GROUPS = 50
     private const val MAX_NAME = 30
     private const val MAX_MEMBERS = 1000
-    private val ID_PATTERN = Regex("^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -68,8 +67,8 @@ object FavoriteGroups {
             .put("sortOrder", group.sortOrder)
 
     private fun groupFromJson(obj: JSONObject): FavoriteGroup? {
-        val id = obj.optString("id").trim()
-        val name = obj.optString("name").trim()
+        val id = obj.optString("id").trimDirect()
+        val name = obj.optString("name").trimDirect()
         if (id.isBlank() || name.isBlank()) return null
         val rawIds = obj.optJSONArray("appIds")
         // Perf (v6.58.0): map + filter + distinct + take
@@ -82,7 +81,7 @@ object FavoriteGroups {
             val seen = HashSet<String>()
             val out = ArrayList<String>()
             for (i in 0 until rawIds.length()) {
-                val id = rawIds.optString(i).trim()
+                val id = rawIds.optString(i).trimDirect()
                 if (id.length !in 1..128 ||
                     !isValidIdDirect(id)
                 ) continue
@@ -143,7 +142,7 @@ object FavoriteGroups {
     }
 
     private fun cleanName(name: String): String {
-        val clean = name.trim()
+        val clean = name.trimDirect()
         if (clean.isEmpty()) {
             throw IllegalArgumentException("分组名字不能为空。")
         }
@@ -177,7 +176,7 @@ object FavoriteGroups {
     }
 
     private fun checkAppId(appId: String): String {
-        val clean = appId.trim()
+        val clean = appId.trimDirect()
         if (clean.length !in 1..128 || !isValidIdDirect(clean)) {
             throw IllegalArgumentException("这个 App 的 id 不合法：$appId")
         }
@@ -212,7 +211,7 @@ object FavoriteGroups {
         }
         checkNameFree(groups, clean, exceptId = null)
         val group = FavoriteGroup(
-            id = "g" + UUID.randomUUID().toString().replace("-", ""),
+            id = "g" + UUID.randomUUID().toString().replaceDirect("-", ""),
             name = clean,
             createdAtMillis = nowMillis,
             updatedAtMillis = nowMillis,
@@ -640,7 +639,7 @@ object FavoriteGroups {
                 val fresh = if (idTaken) {
                     group.copy(
                         id = "g" + UUID.randomUUID().toString()
-                            .replace("-", ""),
+                            .replaceDirect("-", ""),
                     )
                 } else {
                     group
@@ -680,9 +679,9 @@ object FavoriteGroups {
         val claimed = HashSet<String>()
         val result = ArrayList<FavoriteGroup>()
         for (group in groups) {
-            val name = group.name.trim().takeDirect(MAX_NAME)
+            val name = group.name.trimDirect().takeDirect(MAX_NAME)
             if (name.isEmpty()) continue
-            if (!seenNames.add(name.lowercase())) continue
+            if (!seenNames.add(name.lowercaseDirect())) continue
             // First group to claim an app keeps it (one-group rule).
             // Perf (v6.64.0): map + filter + take copied
             // the members three times; one pass trims,
@@ -690,7 +689,7 @@ object FavoriteGroups {
             // Same members, same claims.
             val members = ArrayList<String>()
             for (raw in group.appIds) {
-                val id = raw.trim()
+                val id = raw.trimDirect()
                 if (id.length in 1..128 &&
                     isValidIdDirect(id) &&
                     (validIds == null || id in validIds) &&
@@ -705,9 +704,9 @@ object FavoriteGroups {
             }
             result.add(
                 group.copy(
-                    id = group.id.trim().ifBlank {
+                    id = group.id.trimDirect().ifBlank {
                         "g" + UUID.randomUUID().toString()
-                            .replace("-", "")
+                            .replaceDirect("-", "")
                     },
                     name = name,
                     appIds = members,
@@ -776,10 +775,10 @@ data class SavedSearch(
     // lowercased keyword used to be rebuilt for every app
     // checked. Fields are vals; cache on the instance.
     private val wantedCategory: String by lazy {
-        category?.trim().orEmpty()
+        category?.trimDirect().orEmpty()
     }
     private val queryKey: String by lazy {
-        query.trim().lowercase()
+        query.trimDirect().lowercaseDirect()
     }
 
     fun matches(
@@ -811,8 +810,8 @@ data class SavedSearch(
     /** "关键词 · GitHub · MIT · ≤50MB · 只看收藏" style summary. */
     fun summary(): String {
         val parts = ArrayList<String>()
-        if (query.isNotBlank()) parts.add(query.trim())
-        category?.trim()?.takeIf { it.isNotEmpty() }?.let { parts.add(it) }
+        if (query.isNotBlank()) parts.add(query.trimDirect())
+        category?.trimDirect()?.takeIf { it.isNotEmpty() }?.let { parts.add(it) }
         for (source in filter.sources.sortedDirect()) {
             parts.add(
                 when (CatalogSearchFilter.normalizeSource(source)) {
@@ -867,7 +866,7 @@ object SavedSearches {
         }
         val licenses = LinkedHashSet<String>()
         for (license in filter.licenses) {
-            val trimmed = license.trim()
+            val trimmed = license.trimDirect()
             if (trimmed.isNotEmpty()) licenses.add(trimmed)
         }
         return CatalogSearchFilter(
@@ -887,11 +886,11 @@ object SavedSearches {
     }
 
     private fun sameCondition(a: SavedSearch, b: SavedSearch): Boolean =
-        a.query.trim().equals(b.query.trim(), ignoreCase = true) &&
+        a.query.trimDirect().equals(b.query.trimDirect(), ignoreCase = true) &&
             a.favoritesOnly == b.favoritesOnly &&
-            a.category?.trim().orEmpty()
-                .equals(b.category?.trim().orEmpty(), ignoreCase = true) &&
-            a.sort?.trim().orEmpty() == b.sort?.trim().orEmpty() &&
+            a.category?.trimDirect().orEmpty()
+                .equals(b.category?.trimDirect().orEmpty(), ignoreCase = true) &&
+            a.sort?.trimDirect().orEmpty() == b.sort?.trimDirect().orEmpty() &&
             normalizeFilter(a.filter) == normalizeFilter(b.filter)
 
     private fun searchToJson(search: SavedSearch): JSONObject {
@@ -921,14 +920,14 @@ object SavedSearches {
         if (arr == null) return emptySet()
         val out = LinkedHashSet<String>()
         for (i in 0 until arr.length()) {
-            val value = arr.optString(i).trim()
+            val value = arr.optString(i).trimDirect()
             if (value.isNotEmpty()) out.add(value)
         }
         return out
     }
 
     private fun searchFromJson(obj: JSONObject): SavedSearch? {
-        val id = obj.optString("id").trim()
+        val id = obj.optString("id").trimDirect()
         if (id.isBlank()) return null
         val filterObj = obj.optJSONObject("filter")
         val filter = normalizeFilter(
@@ -955,13 +954,13 @@ object SavedSearches {
         )
         val search = SavedSearch(
             id = id,
-            name = obj.optString("name").trim().takeDirect(MAX_NAME),
-            query = obj.optString("query").trim().takeDirect(MAX_QUERY),
+            name = obj.optString("name").trimDirect().takeDirect(MAX_NAME),
+            query = obj.optString("query").trimDirect().takeDirect(MAX_QUERY),
             filter = filter,
             favoritesOnly = obj.optBoolean("favoritesOnly"),
-            category = obj.optString("category").trim()
+            category = obj.optString("category").trimDirect()
                 .takeIf { it.isNotEmpty() && it != "null" },
-            sort = obj.optString("sort").trim()
+            sort = obj.optString("sort").trimDirect()
                 .takeIf { it.isNotEmpty() && it != "null" },
             pinned = obj.optBoolean("pinned"),
             createdAtMillis = obj.optLong("createdAt"),
@@ -1053,12 +1052,12 @@ object SavedSearches {
     ): SavedSearch {
         val draft = SavedSearch(
             id = "",
-            name = name.trim().takeDirect(MAX_NAME),
-            query = query.trim().takeDirect(MAX_QUERY),
+            name = name.trimDirect().takeDirect(MAX_NAME),
+            query = query.trimDirect().takeDirect(MAX_QUERY),
             filter = normalizeFilter(filter),
             favoritesOnly = favoritesOnly,
-            category = category?.trim()?.takeIf { it.isNotEmpty() },
-            sort = sort?.trim()?.takeIf { it.isNotEmpty() },
+            category = category?.trimDirect()?.takeIf { it.isNotEmpty() },
+            sort = sort?.trimDirect()?.takeIf { it.isNotEmpty() },
             pinned = pinned,
         )
         if (!draft.isMeaningful) {
@@ -1092,7 +1091,7 @@ object SavedSearches {
             )
         }
         val created = draft.copy(
-            id = "s" + UUID.randomUUID().toString().replace("-", ""),
+            id = "s" + UUID.randomUUID().toString().replaceDirect("-", ""),
             name = draft.name.ifBlank { draft.summary() }.takeDirect(MAX_NAME),
             createdAtMillis = nowMillis,
             updatedAtMillis = nowMillis,
@@ -1119,20 +1118,20 @@ object SavedSearches {
         val searches = loadRaw(context)
         val current = searches.firstDirect { it.id == id } ?: return null
         val updated = current.copy(
-            name = name?.trim()?.takeDirect(MAX_NAME)
+            name = name?.trimDirect()?.takeDirect(MAX_NAME)
                 ?.takeIf { it.isNotEmpty() } ?: current.name,
-            query = query?.trim()?.takeDirect(MAX_QUERY) ?: current.query,
+            query = query?.trimDirect()?.takeDirect(MAX_QUERY) ?: current.query,
             filter = filter?.let { normalizeFilter(it) } ?: current.filter,
             favoritesOnly = favoritesOnly ?: current.favoritesOnly,
             category = when {
                 clearCategory -> null
-                category != null -> category.trim()
+                category != null -> category.trimDirect()
                     .takeIf { it.isNotEmpty() }
                 else -> current.category
             },
             sort = when {
                 clearSort -> null
-                sort != null -> sort.trim().takeIf { it.isNotEmpty() }
+                sort != null -> sort.trimDirect().takeIf { it.isNotEmpty() }
                 else -> current.sort
             },
             pinned = pinned ?: current.pinned,
@@ -1266,7 +1265,7 @@ object SavedSearches {
                     if (idTaken) {
                         search.copy(
                             id = "s" + UUID.randomUUID().toString()
-                                .replace("-", ""),
+                                .replaceDirect("-", ""),
                         )
                     } else {
                         search
@@ -1285,15 +1284,15 @@ object SavedSearches {
         val result = ArrayList<SavedSearch>()
         for (search in searches) {
             val clean = search.copy(
-                id = search.id.trim().ifBlank {
-                    "s" + UUID.randomUUID().toString().replace("-", "")
+                id = search.id.trimDirect().ifBlank {
+                    "s" + UUID.randomUUID().toString().replaceDirect("-", "")
                 },
-                name = search.name.trim().takeDirect(MAX_NAME),
-                query = search.query.trim().takeDirect(MAX_QUERY),
+                name = search.name.trimDirect().takeDirect(MAX_NAME),
+                query = search.query.trimDirect().takeDirect(MAX_QUERY),
                 filter = normalizeFilter(search.filter),
-                category = search.category?.trim()
+                category = search.category?.trimDirect()
                     ?.takeIf { it.isNotEmpty() },
-                sort = search.sort?.trim()?.takeIf { it.isNotEmpty() },
+                sort = search.sort?.trimDirect()?.takeIf { it.isNotEmpty() },
                 useCount = search.useCount.coerceAtLeast(0),
             )
             if (!clean.isMeaningful) continue
@@ -1392,7 +1391,6 @@ object PersonalNotesStore {
     private const val KEY = "notes"
     private const val MAX_ENTRIES = 2000
     private const val MAX_NOTE = 2000
-    private val ID_PATTERN = Regex("^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
     /** Show this wherever the stars/note box appear. It is true. */
     const val LOCAL_ONLY_NOTICE: String =
@@ -1402,7 +1400,7 @@ object PersonalNotesStore {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     private fun checkAppId(appId: String): String {
-        val clean = appId.trim()
+        val clean = appId.trimDirect()
         require(clean.length in 1..128 && isValidIdDirect(clean)) {
             "这个应用的编号不对，没法存评分。"
         }
@@ -1414,7 +1412,7 @@ object PersonalNotesStore {
         return rating
     }
 
-    private fun cleanNote(note: String): String = note.trim().takeDirect(MAX_NOTE)
+    private fun cleanNote(note: String): String = note.trimDirect().takeDirect(MAX_NOTE)
 
     private fun noteToJson(entry: PersonalAppNote): JSONObject =
         JSONObject()
@@ -1425,7 +1423,7 @@ object PersonalNotesStore {
             .put("updatedAtMillis", entry.updatedAtMillis)
 
     private fun noteFromJson(obj: JSONObject): PersonalAppNote? {
-        val appId = obj.optString("appId").trim()
+        val appId = obj.optString("appId").trimDirect()
         if (appId.length !in 1..128 || !isValidIdDirect(appId)) {
             return null
         }
@@ -1490,7 +1488,7 @@ object PersonalNotesStore {
 
     /** The entry for [appId], or null when never rated/noted. */
     fun get(context: Context, appId: String): PersonalAppNote? =
-        loadRaw(context).firstDirect { it.appId == appId.trim() }
+        loadRaw(context).firstDirect { it.appId == appId.trimDirect() }
 
     fun count(context: Context): Int = loadRaw(context).size
 
@@ -1548,7 +1546,7 @@ object PersonalNotesStore {
 
     /** Delete one entry outright; true when something was removed. */
     fun remove(context: Context, appId: String): Boolean {
-        val cleanId = appId.trim()
+        val cleanId = appId.trimDirect()
         val entries = loadRaw(context)
         // Perf (v6.64.0): filter copied the entries;
         // collect directly. Same remainder.
@@ -1587,7 +1585,7 @@ object PersonalNotesStore {
         val next = ArrayList<PersonalAppNote>()
         for (entry in entries) {
             val clean = entry.copy(
-                appId = entry.appId.trim(),
+                appId = entry.appId.trimDirect(),
                 rating = entry.rating.coerceIn(0, 5),
                 note = cleanNote(entry.note),
             )
@@ -1619,7 +1617,7 @@ object PersonalNotesStore {
         val seen = HashSet<String>()
         for (raw in imported) {
             val incoming = raw.copy(
-                appId = raw.appId.trim(),
+                appId = raw.appId.trimDirect(),
                 rating = raw.rating.coerceIn(0, 5),
                 note = cleanNote(raw.note),
             )
@@ -1786,7 +1784,7 @@ enum class HomeSection(
         fun fromId(id: String?): HomeSection? {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
-            val wanted = id?.trim()?.lowercase()
+            val wanted = id?.trimDirect()?.lowercaseDirect()
             return entries.firstDirect {
                 it.id == wanted
             }
@@ -2103,7 +2101,7 @@ enum class InboxKind(val id: String, val label: String) {
         fun fromId(id: String?): InboxKind? {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
-            val wanted = id?.trim()?.lowercase()
+            val wanted = id?.trimDirect()?.lowercaseDirect()
             return entries.firstDirect {
                 it.id == wanted
             }
@@ -2165,7 +2163,6 @@ object NotificationInboxStore {
     private const val MAX_ENTRIES = 100
     private const val MAX_TITLE = 120
     private const val MAX_BODY = 500
-    private val ID_PATTERN = Regex("^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -2184,20 +2181,20 @@ object NotificationInboxStore {
     private fun entryFromJson(obj: JSONObject): InboxEntry? {
         val kind = InboxKind.fromId(obj.optString("kind"))
             ?: return null
-        val title = obj.optString("title").trim()
+        val title = obj.optString("title").trimDirect()
         if (title.isBlank()) return null
-        val appId = obj.optString("appId").trim()
+        val appId = obj.optString("appId").trimDirect()
             .takeIf { it.length in 1..128 && isValidIdDirect(it) }
         return InboxEntry(
-            id = obj.optString("id").trim()
+            id = obj.optString("id").trimDirect()
                 .ifBlank { UUID.randomUUID().toString() },
             kind = kind,
             title = title.takeDirect(MAX_TITLE),
-            body = obj.optString("body").trim().takeDirect(MAX_BODY),
+            body = obj.optString("body").trimDirect().takeDirect(MAX_BODY),
             appId = appId,
             timeMillis = obj.optLong("timeMillis").coerceAtLeast(0L),
             read = obj.optBoolean("read"),
-            dedupeKey = obj.optString("dedupeKey").trim().takeDirect(200),
+            dedupeKey = obj.optString("dedupeKey").trimDirect().takeDirect(200),
         )
     }
 
@@ -2306,12 +2303,12 @@ object NotificationInboxStore {
         dedupeKey: String = "",
         nowMillis: Long = System.currentTimeMillis(),
     ): InboxEntry? {
-        val cleanTitle = title.trim().takeDirect(MAX_TITLE)
+        val cleanTitle = title.trimDirect().takeDirect(MAX_TITLE)
         if (cleanTitle.isBlank()) return null
-        val cleanBody = body.trim().takeDirect(MAX_BODY)
-        val cleanAppId = appId?.trim()
+        val cleanBody = body.trimDirect().takeDirect(MAX_BODY)
+        val cleanAppId = appId?.trimDirect()
             ?.takeIf { it.length in 1..128 && isValidIdDirect(it) }
-        val key = dedupeKey.trim().takeDirect(200)
+        val key = dedupeKey.trimDirect().takeDirect(200)
         val entries = ArrayList(loadRaw(context))
         val existing = if (key.isBlank()) {
             null
@@ -2720,7 +2717,7 @@ object InstalledListExport {
                 "  ${entry.packageName} · ${formatSize(entry.apkBytes)}",
             )
         }
-        return out.toString().trimEnd()
+        return out.toString().trimEndDirect()
     }
 
     /** Machine-readable export; [parseJson] reads it back. */
@@ -2780,24 +2777,24 @@ object InstalledListExport {
         val out = ArrayList<InstalledListEntry>()
         for (i in 0 until arr.length()) {
             val obj = arr.optJSONObject(i) ?: continue
-            val appId = obj.optString("appId").trim()
-            val name = obj.optString("name").trim()
+            val appId = obj.optString("appId").trimDirect()
+            val name = obj.optString("name").trimDirect()
             if (appId.isBlank() && name.isBlank()) {
                 continue
             }
             out.add(InstalledListEntry(
                 appId = appId,
                 name = name,
-                packageName = obj.optString("packageName").trim(),
+                packageName = obj.optString("packageName").trimDirect(),
                 installedVersion = obj.optString("installedVersion")
-                    .trim().ifBlank { null },
+                    .trimDirect().ifBlank { null },
                 installedVersionCode = obj.optLong("installedVersionCode"),
-                catalogVersion = obj.optString("catalogVersion").trim(),
+                catalogVersion = obj.optString("catalogVersion").trimDirect(),
                 hasUpdate = obj.optBoolean("hasUpdate"),
                 apkBytes = obj.optLong("apkBytes").coerceAtLeast(0L),
-                sourceType = obj.optString("sourceType").trim(),
-                license = obj.optString("license").trim(),
-                category = obj.optString("category").trim(),
+                sourceType = obj.optString("sourceType").trimDirect(),
+                license = obj.optString("license").trimDirect(),
+                category = obj.optString("category").trimDirect(),
             ))
         }
         return out
@@ -2815,7 +2812,7 @@ enum class BatchOperation(val id: String, val label: String) {
         fun fromId(id: String?): BatchOperation? {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
-            val wanted = id?.trim()?.lowercase()
+            val wanted = id?.trimDirect()?.lowercaseDirect()
             return entries.firstDirect {
                 it.id == wanted
             }
@@ -2838,7 +2835,7 @@ enum class BatchItemStatus(val id: String, val label: String) {
         fun fromId(id: String?): BatchItemStatus? {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
-            val wanted = id?.trim()?.lowercase()
+            val wanted = id?.trimDirect()?.lowercaseDirect()
             return entries.firstDirect {
                 it.id == wanted
             }
@@ -2928,7 +2925,6 @@ data class BatchOperationState(
 object BatchSelectionStore {
     private const val PREFS = "tuxunopen-batch"
     private const val KEY = "selectedIds"
-    private val ID_PATTERN = Regex("^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -2938,7 +2934,7 @@ object BatchSelectionStore {
         // passes; fill the set directly, same ids.
         val out = LinkedHashSet<String>()
         for (raw in ids) {
-            val id = raw.trim()
+            val id = raw.trimDirect()
             if (id.length in 1..128 && isValidIdDirect(id)) {
                 out.add(id)
             }
@@ -2949,7 +2945,7 @@ object BatchSelectionStore {
     fun load(context: Context): Set<String> {
         val out = LinkedHashSet<String>()
         val raw = prefs(context).getString(KEY, "") ?: ""
-        for (id in raw.split("\n")) {
+        for (id in raw.splitDirect("\n")) {
             if (id.isNotBlank()) out.add(id)
         }
         return out
@@ -2969,7 +2965,7 @@ object BatchSelectionStore {
     /** Toggle one id; returns the new selection. */
     fun toggle(context: Context, appId: String): Set<String> {
         val current = LinkedHashSet(load(context))
-        val id = appId.trim()
+        val id = appId.trimDirect()
         if (id in current) current.remove(id) else current.add(id)
         val next = clean(current)
         save(context, next)
@@ -3023,7 +3019,6 @@ object BatchSelectionStore {
 object BatchOperationStore {
     private const val PREFS = "tuxunopen-batch"
     private const val KEY = "operation"
-    private val ID_PATTERN = Regex("^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -3053,7 +3048,7 @@ object BatchOperationStore {
         val appIds = ArrayList<String>()
         val seenIds = HashSet<String>()
         for (i in 0 until rawIds.length()) {
-            val id = rawIds.optString(i).trim()
+            val id = rawIds.optString(i).trimDirect()
             if (id.length in 1..128 &&
                 isValidIdDirect(id) && seenIds.add(id)
             ) {
@@ -3077,7 +3072,7 @@ object BatchOperationStore {
                 .coerceAtLeast(0L),
             updatedAtMillis = obj.optLong("updatedAt")
                 .coerceAtLeast(0L),
-            note = obj.optString("note").trim().takeDirect(200),
+            note = obj.optString("note").trimDirect().takeDirect(200),
         )
     }
 
@@ -3109,7 +3104,7 @@ object BatchOperationStore {
         val ids = ArrayList<String>()
         val seenStartIds = HashSet<String>()
         for (raw in appIds) {
-            val id = raw.trim()
+            val id = raw.trimDirect()
             if (id.length in 1..128 &&
                 isValidIdDirect(id) && seenStartIds.add(id)
             ) {
@@ -3121,7 +3116,7 @@ object BatchOperationStore {
             appIds = ids,
             startedAtMillis = nowMillis,
             updatedAtMillis = nowMillis,
-            note = note.trim().takeDirect(200),
+            note = note.trimDirect().takeDirect(200),
         )
         save(context, state)
         return state

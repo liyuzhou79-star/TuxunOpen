@@ -230,7 +230,7 @@ data class AppHealthReport(
         }
         sb.appendLine()
         sb.appendLine("说明：体检只看目录信息和本机已装状态，不上传任何数据。")
-        return sb.toString().trimEnd()
+        return sb.toString().trimEndDirect()
     }
 }
 
@@ -292,7 +292,7 @@ fun isPermissionLight(app: CatalogApp): Boolean {
 fun isPermissiveLicense(app: CatalogApp): Boolean {
     // Perf (v6.36.0): no uppercase copy per app;
     // case-insensitive prefix checks, same verdict.
-    val id = app.license.trim()
+    val id = app.license.trimDirect()
     return id.startsWith("MIT", true) ||
         id.startsWith("APACHE", true) ||
         id.startsWith("BSD", true) ||
@@ -388,7 +388,7 @@ fun profileMissingParts(app: CatalogApp): List<String> =
 
 /** True when the catalog recorded no usable license id. */
 fun licenseUnknown(app: CatalogApp): Boolean {
-    val id = app.license.trim()
+    val id = app.license.trimDirect()
     return id.isEmpty() ||
         id.equals("NOASSERTION", ignoreCase = true)
 }
@@ -1174,7 +1174,7 @@ enum class TrafficNetworkKind(val id: String, val label: String) {
         fun fromId(id: String?): TrafficNetworkKind {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
-            val wanted = id?.trim()?.lowercase()
+            val wanted = id?.trimDirect()?.lowercaseDirect()
             return entries.firstDirect {
                 it.id == wanted
             } ?: UNKNOWN
@@ -1514,7 +1514,7 @@ object DownloadTrafficStore {
         val result = ArrayList<DownloadTrafficEntry>()
         for (i in 0 until minOf(arr.length(), MAX_IMPORT)) {
             val obj = arr.optJSONObject(i) ?: continue
-            val appId = obj.optString("appId").trim()
+            val appId = obj.optString("appId").trimDirect()
             val bytes = obj.optLong("bytes")
             val time = obj.optLong("timeMillis")
             if (appId.isBlank() || bytes <= 0 || time <= 0) continue
@@ -1622,7 +1622,7 @@ object DownloadHistoryExport {
     /** CSV of traffic entries, newest first, RFC-4180 quoting. */
     fun exportCsv(context: Context): String {
         fun cell(value: String): String =
-            "\"" + value.replace("\"", "\"\"") + "\""
+            "\"" + value.replaceDirect("\"", "\"\"") + "\""
         val sb = StringBuilder()
         sb.appendLine(
             "time,appId,appName,version,bytes,size,network,ok",
@@ -1641,7 +1641,7 @@ object DownloadHistoryExport {
                 ).joinDirect(","),
             )
         }
-        return sb.toString().trimEnd()
+        return sb.toString().trimEndDirect()
     }
 
     /** Plain-text history + traffic summary for the share sheet. */
@@ -1688,7 +1688,7 @@ object DownloadHistoryExport {
                     r.note,
             )
         }
-        return sb.toString().trimEnd()
+        return sb.toString().trimEndDirect()
     }
 }
 

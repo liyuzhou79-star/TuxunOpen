@@ -124,6 +124,8 @@ import kotlinx.coroutines.withContext
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.minOfDirectOrNull
 import com.tuxunopen.android.data.firstDirectOrNull
+import com.tuxunopen.android.data.trimDirect
+import com.tuxunopen.android.data.lowercaseDirect
 
 /**
  * v1.9.0 screens: catalog subscription management (category /
@@ -211,14 +213,14 @@ fun SubscriptionManageScreen(
         // the checked set directly. Same values.
         val out = HashSet<String>()
         for (sub in categorySubs) {
-            out.add(sub.value.lowercase())
+            out.add(sub.value.lowercaseDirect())
         }
         out
     }
     val checkedAuthors = remember(authorSubs) {
         val out = HashSet<String>()
         for (sub in authorSubs) {
-            out.add(sub.value.lowercase())
+            out.add(sub.value.lowercaseDirect())
         }
         out
     }
@@ -276,7 +278,7 @@ fun SubscriptionManageScreen(
         for ((author, apps) in byAuthor) {
             if (author.isBlank()) continue
             authorList.add(
-                Triple(author, apps, author.lowercase()),
+                Triple(author, apps, author.lowercaseDirect()),
             )
         }
         authorList.sortWith(
@@ -302,7 +304,7 @@ fun SubscriptionManageScreen(
             authors
         } else {
             // Perf (v6.37.0): trim once, not per author.
-            val needle = authorQuery.trim()
+            val needle = authorQuery.trimDirect()
             // Perf (v6.63.0): filter copied; collect directly.
             val out = ArrayList<
                 Triple<String, List<CatalogApp>, String>>()
@@ -619,7 +621,7 @@ fun SubscriptionManageScreen(
                     for (category in categories) {
                         val count = categoryCounts[category] ?: 0
                         val checked =
-                            category.lowercase() in checkedCategories
+                            category.lowercaseDirect() in checkedCategories
                         SwitchRow(
                             categoryIcon(category),
                             category,
@@ -2177,7 +2179,7 @@ private fun renderShareCardBitmap(
             color = colors.primary
         }
         canvas.drawRoundRect(iconRect, 44f, 44f, tilePaint)
-        val letter = card.title.trim().firstDirectOrNull()
+        val letter = card.title.trimDirect().firstDirectOrNull()
             ?.toString() ?: "?"
         val letterPaint = textPaint(96f, colors.surface, bold = true)
         letterPaint.textAlign = Paint.Align.CENTER

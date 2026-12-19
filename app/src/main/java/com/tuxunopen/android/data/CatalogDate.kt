@@ -60,7 +60,7 @@ fun catalogEpochDay(raw: String?): Long? {
     catalogEpochDayCache[raw]?.let { hit ->
         return hit.takeIf { it != Long.MIN_VALUE }
     }
-    val key = raw.trim()
+    val key = raw.trimDirect()
     if (key != raw) {
         catalogEpochDayCache[key]?.let { hit ->
             return hit.takeIf { it != Long.MIN_VALUE }
@@ -143,7 +143,7 @@ fun formatCatalogMonth(millis: Long): String {
  */
 private fun parseCatalogEpochDay(raw: String): Long? {
     val head = raw.substringBefore('T')
-        .substringBefore(' ').trim()
+        .substringBefore(' ').trimDirect()
     val firstDash = head.indexOf('-')
     val secondDash = if (firstDash < 0) {
         -1

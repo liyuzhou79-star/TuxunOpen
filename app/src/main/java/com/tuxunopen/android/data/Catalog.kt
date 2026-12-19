@@ -377,6 +377,277 @@ internal fun String.replaceCompareUnsafeDirect(): String {
     return out?.toString() ?: this
 }
 
+// Perf (v6.70.0): the last Regex constants are gone;
+// markdown/tag/import scans, literal split/replace and
+// trim/case folding scan directly and return the same
+// values. Trim/case return this string untouched when
+// nothing would change, instead of copying every time.
+internal fun String.trimDirect(): String {
+    var start = 0
+    var end = length
+    while (start < end && this[start].isWhitespace()) start++
+    while (end > start && this[end - 1].isWhitespace()) end--
+    if (start == 0 && end == length) return this
+    return substring(start, end)
+}
+
+internal fun String.trimEndDirect(): String {
+    var end = length
+    while (end > 0 && this[end - 1].isWhitespace()) end--
+    if (end == length) return this
+    return substring(0, end)
+}
+
+internal fun String.lowercaseDirect(): String {
+    for (index in indices) {
+        val ch = this[index]
+        if (ch.isUpperCase() || ch.isTitleCase() ||
+            ch == 'İ'
+        ) {
+            return lowercase()
+        }
+    }
+    return this
+}
+
+internal fun String.uppercaseDirect(): String {
+    for (index in indices) {
+        val ch = this[index]
+        if (ch.isLowerCase() || ch.isTitleCase() ||
+            ch == 'ß'
+        ) {
+            return uppercase()
+        }
+    }
+    return this
+}
+
+// Same parts as split(sep), empty and trailing parts
+// kept, scanned once.
+internal fun String.splitDirect(sep: String): List<String> {
+    val out = ArrayList<String>()
+    var start = 0
+    while (true) {
+        val hit = indexOf(sep, start)
+        if (hit < 0) break
+        out.add(substring(start, hit))
+        start = hit + sep.length
+    }
+    out.add(substring(start))
+    return out
+}
+
+internal fun String.splitDirect(sep: Char): List<String> {
+    val out = ArrayList<String>()
+    var start = 0
+    for (index in indices) {
+        if (this[index] == sep) {
+            out.add(substring(start, index))
+            start = index + 1
+        }
+    }
+    out.add(substring(start))
+    return out
+}
+
+internal fun String.splitCharsDirect(
+    vararg seps: Char,
+): List<String> {
+    val out = ArrayList<String>()
+    var start = 0
+    for (index in indices) {
+        var hit = false
+        for (sep in seps) {
+            if (this[index] == sep) {
+                hit = true
+                break
+            }
+        }
+        if (hit) {
+            out.add(substring(start, index))
+            start = index + 1
+        }
+    }
+    out.add(substring(start))
+    return out
+}
+
+// Same parts as split on runs of tag separators
+// (comma variants, enumeration comma, Java whitespace);
+// leading/trailing runs keep their empty part.
+internal fun String.splitTagDirect(): List<String> {
+    val out = ArrayList<String>()
+    var start = 0
+    var index = 0
+    while (index < length) {
+        val ch = this[index]
+        val sep = ch == ',' || ch == '，' || ch == '、' ||
+            ch == ' ' || ch == '\t' || ch == '\n' ||
+            ch == '\u000B' || ch == '\u000C' || ch == '\r'
+        if (sep) {
+            out.add(substring(start, index))
+            while (index < length) {
+                val c = this[index]
+                val s = c == ',' || c == '，' || c == '、' ||
+                    c == ' ' || c == '\t' || c == '\n' ||
+                    c == '\u000B' || c == '\u000C' ||
+                    c == '\r'
+                if (!s) break
+                index++
+            }
+            start = index
+        } else {
+            index++
+        }
+    }
+    out.add(substring(start))
+    return out
+}
+
+// Same parts as split on runs of import separators
+// (Java whitespace, comma/semicolon variants).
+internal fun String.splitImportDirect(): List<String> {
+    val out = ArrayList<String>()
+    var start = 0
+    var index = 0
+    while (index < length) {
+        val ch = this[index]
+        val sep = ch == ',' || ch == ';' || ch == '，' ||
+            ch == '；' || ch == ' ' || ch == '\t' ||
+            ch == '\n' || ch == '\u000B' ||
+            ch == '\u000C' || ch == '\r'
+        if (sep) {
+            out.add(substring(start, index))
+            while (index < length) {
+                val c = this[index]
+                val s = c == ',' || c == ';' || c == '，' ||
+                    c == '；' || c == ' ' || c == '\t' ||
+                    c == '\n' || c == '\u000B' ||
+                    c == '\u000C' || c == '\r'
+                if (!s) break
+                index++
+            }
+            start = index
+        } else {
+            index++
+        }
+    }
+    out.add(substring(start))
+    return out
+}
+
+// Same captures, in order, as finding every
+// "id" <ws>* : <ws>* "<capture>" in the text; a failed
+// candidate advances one character, like the regex.
+internal fun String.importIdsDirect(): List<String> {
+    val out = ArrayList<String>()
+    var from = 0
+    while (true) {
+        val at = indexOf("\"id\"", from)
+        if (at < 0) break
+        var index = at + 4
+        while (index < length &&
+            (this[index] == ' ' || this[index] == '\t' ||
+                this[index] == '\n' ||
+                this[index] == '\u000B' ||
+                this[index] == '\u000C' ||
+                this[index] == '\r')
+        ) {
+            index++
+        }
+        var captured: String? = null
+        var end = -1
+        if (index < length && this[index] == ':') {
+            index++
+            while (index < length &&
+                (this[index] == ' ' || this[index] == '\t' ||
+                    this[index] == '\n' ||
+                    this[index] == '\u000B' ||
+                    this[index] == '\u000C' ||
+                    this[index] == '\r')
+            ) {
+                index++
+            }
+            if (index < length && this[index] == '"') {
+                val close = indexOf('"', index + 1)
+                if (close > index + 1) {
+                    captured = substring(index + 1, close)
+                    end = close + 1
+                }
+            }
+        }
+        if (captured != null) {
+            out.add(captured)
+            from = end
+        } else {
+            from = at + 1
+        }
+    }
+    return out
+}
+
+// Same result as replacing every [text](url) markdown
+// link with its text, non-greedy like the regex.
+internal fun String.stripMdLinksDirect(): String {
+    var out: StringBuilder? = null
+    var from = 0
+    while (true) {
+        val open = indexOf('[', from)
+        if (open < 0) break
+        val mid = indexOf("](", open + 1)
+        if (mid < 0) break
+        val close = indexOf(')', mid + 2)
+        if (close < 0) break
+        if (out == null) out = StringBuilder(length)
+        out.append(this, from, open)
+        out.append(this, open + 1, mid)
+        from = close + 1
+    }
+    if (out == null) return this
+    out.append(this, from, length)
+    return out.toString()
+}
+
+// Same result as replacing a leading "- " / "* "
+// bullet (dash or star plus a whitespace run) with
+// the middle dot.
+internal fun String.stripMdBulletDirect(): String {
+    if (length < 2 || (this[0] != '-' && this[0] != '*')) {
+        return this
+    }
+    var index = 1
+    while (index < length &&
+        (this[index] == ' ' || this[index] == '\t' ||
+            this[index] == '\n' || this[index] == '\u000B' ||
+            this[index] == '\u000C' || this[index] == '\r')
+    ) {
+        index++
+    }
+    if (index == 1) return this
+    return "· " + substring(index)
+}
+
+// Same result as literal replace(old, new), scanned
+// once; untouched text returns as-is.
+internal fun String.replaceDirect(
+    old: String,
+    new: String,
+): String {
+    var out: StringBuilder? = null
+    var from = 0
+    while (true) {
+        val hit = indexOf(old, from)
+        if (hit < 0) break
+        if (out == null) out = StringBuilder(length)
+        out.append(this, from, hit)
+        out.append(new)
+        from = hit + old.length
+    }
+    if (out == null) return this
+    out.append(this, from, length)
+    return out.toString()
+}
+
 data class HistoryEntry(
     val version: String,
     val publishedAt: String?,
@@ -474,7 +745,7 @@ object CatalogParser {
                 return when (val v = a.opt(k)) {
                     is Boolean -> v
                     is Number -> v.toInt() != 0
-                    is String -> when (v.trim().lowercase(Locale.ROOT)) {
+                    is String -> when (v.trimDirect().lowercase(Locale.ROOT)) {
                         "true", "yes", "1" -> true
                         "false", "no", "0", "" -> false
                         else -> fallback
@@ -522,7 +793,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObject(i) ?: continue
-            val entryId = a.optString("id").trim()
+            val entryId = a.optString("id").trimDirect()
             if (entryId.isEmpty() || !seenIds.add(entryId)) continue
             val source = a.optJSONObject("source")
             val apk = a.optJSONObject("apk")
@@ -658,7 +929,7 @@ object CatalogParser {
         val out = ArrayList<String>(minOf(arr.length(), cap))
         for (i in 0 until minOf(arr.length(), cap)) {
             val raw = arr.optString(i)
-            val value = if (trim) raw.trim() else raw
+            val value = if (trim) raw.trimDirect() else raw
             if (value.isNotBlank()) out.add(value)
         }
         return out
@@ -677,7 +948,7 @@ object CatalogParser {
         if (arr == null || arr.length() == 0) return emptyList()
         val out = ArrayList<String>(minOf(arr.length(), 12))
         for (i in 0 until minOf(arr.length(), 12)) {
-            val value = arr.optString(i).trim()
+            val value = arr.optString(i).trimDirect()
             if (value.isEmpty()) continue
             if (!value.startsWith("https://", true) &&
                 !value.startsWith("http://", true)
@@ -748,7 +1019,7 @@ object CatalogParser {
                 is JSONObject -> entry.optString("name")
                 else -> ""
             }
-            val name = raw.trim().removePrefix("android.permission.")
+            val name = raw.trimDirect().removePrefix("android.permission.")
             // Perf (v6.45.0): 3808 permission entries hold
             // only ~484 distinct names; intern like
             // category/author/license so apps share one
@@ -817,7 +1088,7 @@ enum class CatalogSource(
         fun fromId(id: String?): CatalogSource {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
-            val wanted = id?.trim()?.lowercase()
+            val wanted = id?.trimDirect()?.lowercaseDirect()
             // Perf (v6.66.0): firstOrNull lambda
             // pass; scan directly to the hit.
             for (entry in entries) {
@@ -1049,7 +1320,7 @@ object CatalogRepository {
                 parsed
             }
             val fetchedAt = cacheMetaFile(context)
-                .takeIf { it.exists() }?.readText()?.trim()?.toLongOrNull() ?: 0L
+                .takeIf { it.exists() }?.readText()?.trimDirect()?.toLongOrNull() ?: 0L
             CatalogState(
                 catalog, CatalogOrigin.CACHE,
                 fetchedAt,
@@ -1242,7 +1513,7 @@ enum class ImagePreloadPolicy(
         fun fromId(id: String?): ImagePreloadPolicy {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
-            val wanted = id?.trim()?.lowercase()
+            val wanted = id?.trimDirect()?.lowercaseDirect()
             // Perf (v6.66.0): firstOrNull lambda
             // pass; scan directly to the hit.
             for (entry in entries) {
@@ -1889,7 +2160,7 @@ fun compareVersions(a: String, b: String): Int {
     // Semantics identical: numeric runs in order, anything
     // else is a separator, overflowing runs are dropped.
     fun parts(v: String): List<Int> {
-        val s = v.trim().removePrefix("v").removePrefix("V")
+        val s = v.trimDirect().removePrefix("v").removePrefix("V")
         val out = ArrayList<Int>(4)
         var i = 0
         while (i < s.length) {
@@ -2045,7 +2316,6 @@ object FavoritesStore {
     private const val PREFS = "tuxunopen-favorites"
     private const val EXPORT_VERSION = 1
     private const val MAX_IMPORT = 1000
-    private val ID_PATTERN = Regex("^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
     fun load(context: Context): Set<String> =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -2109,10 +2379,10 @@ object FavoritesStore {
      * on malformed JSON, like [parseImportIds].
      */
     fun parseImportGroups(text: String): List<FavoriteGroup> {
-        var raw = text.trim()
+        var raw = text.trimDirect()
         if (raw.startsWith("```")) {
             raw = raw.removePrefix("```json").removePrefix("```")
-                .removeSuffix("```").trim()
+                .removeSuffix("```").trimDirect()
         }
         if (!raw.startsWith("{")) return emptyList()
         val root = try {
@@ -2133,10 +2403,10 @@ object FavoritesStore {
      * with a plain-language reason on anything malformed.
      */
     fun parseImportIds(text: String): List<String> {
-        var raw = text.trim()
+        var raw = text.trimDirect()
         if (raw.startsWith("```")) {
             raw = raw.removePrefix("```json").removePrefix("```")
-                .removeSuffix("```").trim()
+                .removeSuffix("```").trimDirect()
         }
         if (raw.isBlank()) {
             throw IllegalArgumentException("导入内容是空的。")
@@ -2183,8 +2453,8 @@ object FavoritesStore {
         for (i in 0 until array.length()) {
             val entry = array.opt(i)
             val id = when (entry) {
-                is String -> entry.trim()
-                is JSONObject -> entry.optString("id").trim()
+                is String -> entry.trimDirect()
+                is JSONObject -> entry.optString("id").trimDirect()
                 else -> throw IllegalArgumentException(
                     "第 ${i + 1} 条收藏格式不对。",
                 )
@@ -2286,13 +2556,13 @@ object SearchHistoryStore {
         val raw = context
             .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString("queries", "") ?: ""
-        for (q in raw.split("\n")) {
+        for (q in raw.splitDirect("\n")) {
             if (q.isNotBlank()) out.add(q)
         }
         return out
     }
     fun add(context: Context, query: String): List<String> {
-        val q = query.trim()
+        val q = query.trimDirect()
         if (q.isEmpty()) return load(context)
         // Perf (v6.51.0): listOf + filter + take built
         // three lists; collect once, stop at the cap.
@@ -2321,7 +2591,7 @@ object SearchHistoryStore {
         val next = ArrayList<String>(12)
         val seen = HashSet<String>()
         for (query in queries) {
-            val clean = query.trim()
+            val clean = query.trimDirect()
             if (clean.isNotEmpty() && seen.add(clean)) {
                 next.add(clean)
                 if (next.size >= 12) break
@@ -2352,7 +2622,7 @@ object RecentlyViewedStore {
         val raw = context
             .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString("ids", "") ?: ""
-        for (id in raw.split(",")) {
+        for (id in raw.splitDirect(",")) {
             if (id.isNotBlank()) out.add(id)
         }
         return out
@@ -2383,7 +2653,7 @@ object RecentlyViewedStore {
         val next = ArrayList<String>(10)
         val seen = HashSet<String>()
         for (id in ids) {
-            val clean = id.trim()
+            val clean = id.trimDirect()
             if (clean.isNotEmpty() && seen.add(clean)) {
                 next.add(clean)
                 if (next.size >= 10) break
@@ -2405,7 +2675,7 @@ object IgnoredUpdatesStore {
         val raw = context
             .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString("ids", "") ?: ""
-        for (id in raw.split(",")) {
+        for (id in raw.splitDirect(",")) {
             if (id.isNotBlank()) out.add(id)
         }
         return out
@@ -2443,10 +2713,10 @@ object UpdateSubscriptionStore {
         // (duplicate id still last-wins, order kept).
         val out = LinkedHashMap<String, Long>()
         val raw = prefs(context).getString("entries", "") ?: ""
-        for (row in raw.split("\n")) {
+        for (row in raw.splitDirect("\n")) {
             if (row.isBlank()) continue
-            val parts = row.split("\t")
-            val id = parts[0].trim()
+            val parts = row.splitDirect("\t")
+            val id = parts[0].trimDirect()
             if (id.isNotEmpty()) {
                 out[id] = parts.getOrNull(1)?.toLongOrNull() ?: 0L
             }
@@ -2487,7 +2757,7 @@ object UpdateSubscriptionStore {
         id: String,
         nowMillis: Long = System.currentTimeMillis(),
     ): Set<String> {
-        val clean = id.trim()
+        val clean = id.trimDirect()
         if (clean.isEmpty()) return list(context)
         val cur = entries(context)
         if (clean !in cur) persist(context, cur + (clean to nowMillis))
@@ -2495,7 +2765,7 @@ object UpdateSubscriptionStore {
     }
 
     fun unsubscribe(context: Context, id: String): Set<String> {
-        persist(context, entries(context) - id.trim())
+        persist(context, entries(context) - id.trimDirect())
         return list(context)
     }
 
@@ -2506,12 +2776,12 @@ object UpdateSubscriptionStore {
         subscribed: Boolean,
     ): Boolean {
         if (subscribed) subscribe(context, id) else unsubscribe(context, id)
-        return isSubscribed(context, id.trim())
+        return isSubscribed(context, id.trimDirect())
     }
 
     /** Flip one app's subscription; returns the new subscribed state. */
     fun toggle(context: Context, id: String): Boolean =
-        setSubscribed(context, id, !isSubscribed(context, id.trim()))
+        setSubscribed(context, id, !isSubscribed(context, id.trimDirect()))
 
     /** Merge ids in (backup import); returns how many were new. */
     fun merge(context: Context, ids: Collection<String>): Int {
@@ -2519,7 +2789,7 @@ object UpdateSubscriptionStore {
         val before = cur.size
         val now = System.currentTimeMillis()
         for (id in ids) {
-            val clean = id.trim()
+            val clean = id.trimDirect()
             if (clean.isNotEmpty() && clean !in cur) cur[clean] = now
         }
         persist(context, cur)
@@ -2535,7 +2805,7 @@ object UpdateSubscriptionStore {
         // first occurrence and order unchanged.
         val next = LinkedHashMap<String, Long>()
         for (id in ids) {
-            val clean = id.trim()
+            val clean = id.trimDirect()
             if (clean.isNotEmpty() && clean !in next) {
                 next[clean] = cur[clean] ?: now
             }
@@ -2873,9 +3143,9 @@ data class CatalogChangeEntry(
  * an update. Pure.
  */
 fun catalogReleaseSignature(app: CatalogApp): String {
-    val version = app.version.trim().lowercase()
+    val version = app.version.trimDirect().lowercaseDirect()
         .removePrefix("v")
-    val digest = app.digest?.trim()?.lowercase().orEmpty()
+    val digest = app.digest?.trimDirect()?.lowercaseDirect().orEmpty()
     return "${app.versionCode ?: ""}|$version|$digest"
 }
 
@@ -2895,7 +3165,6 @@ object CatalogSnapshotStore {
     private const val PREFS = "tuxunopen-catalog-snapshots"
     private const val MAX_SNAPSHOTS = 60
     private const val MAX_HISTORY = 50
-    private val ID_PATTERN = Regex("^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -2906,7 +3175,7 @@ object CatalogSnapshotStore {
         // three passes; fill the set directly.
         val out = LinkedHashSet<String>()
         val raw = prefs(context).getString("lastSeenIds", "") ?: ""
-        for (id in raw.split("\n")) {
+        for (id in raw.splitDirect("\n")) {
             if (id.isNotBlank()) out.add(id)
         }
         return out
@@ -2924,7 +3193,7 @@ object CatalogSnapshotStore {
             val out = ArrayList<String>()
             val raw = prefs(context)
                 .getString("lastNewlyAddedIds", "") ?: ""
-            for (id in raw.split("\n")) {
+            for (id in raw.splitDirect("\n")) {
                 if (id.isNotBlank() && seen.add(id)) out.add(id)
             }
             out
@@ -2937,9 +3206,9 @@ object CatalogSnapshotStore {
         val out = ArrayList<CatalogCountSnapshot>()
         val raw = prefs(context)
             .getString("countSnapshots", "") ?: ""
-        for (row in raw.split("\n")) {
+        for (row in raw.splitDirect("\n")) {
             if (row.isBlank()) continue
-            val parts = row.split(":")
+            val parts = row.splitDirect(":")
             if (parts.size != 2) continue
             val date = parts[0].toLongOrNull() ?: continue
             val count = parts[1].toIntOrNull() ?: continue
@@ -2993,7 +3262,7 @@ object CatalogSnapshotStore {
             val out = ArrayList<String>()
             val seen = HashSet<String>()
             for (i in 0 until arr.length()) {
-                val id = arr.optString(i).trim()
+                val id = arr.optString(i).trimDirect()
                 if (id.length in 1..128 &&
                     isValidIdDirect(id) && seen.add(id)
                 ) {
@@ -3397,7 +3666,6 @@ data class BackupImportResult(
  */
 object SettingsBackup {
     private const val BACKUP_VERSION = 2
-    private val ID_PATTERN = Regex("^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
     fun exportJson(
         context: Context,
@@ -3535,7 +3803,7 @@ object SettingsBackup {
         val out = ArrayList<String>()
         val seen = HashSet<String>()
         for (i in 0 until arr.length()) {
-            val id = arr.optString(i).trim()
+            val id = arr.optString(i).trimDirect()
             if (id.length in 1..128 &&
                 isValidIdDirect(id) &&
                 (validIds == null || id in validIds) &&
@@ -3637,7 +3905,7 @@ object SettingsBackup {
             val out = ArrayList<DownloadRecord>()
             for (i in 0 until arr.length()) {
                 val o = arr.optJSONObject(i) ?: continue
-                val appId = o.optString("appId").trim()
+                val appId = o.optString("appId").trimDirect()
                 if (appId.isBlank()) continue
                 out.add(
                     DownloadRecord(
@@ -3731,7 +3999,7 @@ object SettingsBackup {
                         // directly. Same verdict.
                         if (run {
                                 val normalized =
-                                    wanted.trim().lowercase()
+                                    wanted.trimDirect().lowercaseDirect()
                                 var found = false
                                 for (entry in
                                     CatalogSource.entries) {
@@ -3792,7 +4060,7 @@ object SettingsBackup {
                                 .optString("imagePreloadPolicy")
                             if (run {
                                     val normalized = wanted
-                                        .trim().lowercase()
+                                        .trimDirect().lowercaseDirect()
                                     var found = false
                                     for (entry in
                                         ImagePreloadPolicy
@@ -4090,7 +4358,7 @@ object CatalogChangelogParser {
                     val type = entry.optString("type")
                         .ifBlank { entry.optString("kind") }
                         .ifBlank { entry.optString("change") }
-                        .trim().lowercase()
+                        .trimDirect().lowercaseDirect()
                     when (type) {
                         "added", "new" -> added += id
                         "removed", "deleted" -> removed += id
@@ -4160,8 +4428,8 @@ object CatalogChangelogParser {
     }
 
     private fun entryId(entry: JSONObject): String? =
-        entry.optString("id").trim()
-            .ifBlank { entry.optString("appId").trim() }
+        entry.optString("id").trimDirect()
+            .ifBlank { entry.optString("appId").trimDirect() }
             .ifBlank { null }
 
     /** Ids under the first present key of [keys]; strings or objects. */
@@ -4171,7 +4439,7 @@ object CatalogChangelogParser {
             val ids = LinkedHashSet<String>()
             for (i in 0 until arr.length()) {
                 val id = when (val entry = arr.opt(i)) {
-                    is String -> entry.trim().ifBlank { null }
+                    is String -> entry.trimDirect().ifBlank { null }
                     is JSONObject -> entryId(entry)
                     else -> null
                 }
@@ -4215,7 +4483,7 @@ fun catalogChangelogBetween(
         // Unnumbered version strings ("beta" -> "stable") compare
         // equal numerically; a literal change still counts.
         fun plain(v: String) =
-            v.trim().removePrefix("v").removePrefix("V").lowercase()
+            v.trimDirect().removePrefix("v").removePrefix("V").lowercaseDirect()
         // Perf (v6.44.0): plain(new.version) was
         // normalized twice; each side once now.
         val plainNew = plain(new.version)
@@ -4320,7 +4588,7 @@ data class CatalogSearchFilter(
     private val wantedLicenses: List<String> by lazy {
         val out = ArrayList<String>()
         for (license in licenses) {
-            val trimmed = license.trim()
+            val trimmed = license.trimDirect()
             if (trimmed.isNotEmpty()) out.add(trimmed)
         }
         out
@@ -4376,7 +4644,7 @@ data class CatalogSearchFilter(
         fun normalizeSource(raw: String): String? {
             // Perf (v6.40.0): the else branch used to trim +
             // lowercase the same string a second time.
-            val key = raw.trim().lowercase()
+            val key = raw.trimDirect().lowercaseDirect()
             return when (key) {
                 "" -> null
                 "github" -> "github"
@@ -4387,7 +4655,7 @@ data class CatalogSearchFilter(
         }
 
         private fun licenseMatches(wanted: String, app: CatalogApp): Boolean {
-            val license = app.license.trim()
+            val license = app.license.trimDirect()
             val unstated = license.isEmpty() ||
                 license.equals("NOASSERTION", ignoreCase = true)
             if (wanted.equals("NOASSERTION", ignoreCase = true) ||
@@ -4398,7 +4666,7 @@ data class CatalogSearchFilter(
             }
             if (unstated) return false
             return license.equals(wanted, ignoreCase = true) ||
-                app.licenseName.trim()
+                app.licenseName.trimDirect()
                     .equals(wanted, ignoreCase = true) ||
                 license.startsWith("$wanted-", ignoreCase = true)
         }
@@ -4426,7 +4694,6 @@ object SearchMatch {
     // Perf (v6.31.0): normalize runs per field per app per
     // keystroke; compiling this regex on every call was the
     // search hot path's biggest waste. Same pattern, once.
-    private val WHITESPACE = Regex("\\s+")
     private val initialsCache = HashMap<String, String>()
     private val pinyinCache = HashMap<String, String>()
     // Perf (v6.45.0): wordScore recomputed the normalized
@@ -4557,7 +4824,7 @@ object SearchMatch {
         for (ch in text) {
             if (ch == ' ') {
                 if (prevSpace) {
-                    return text.trim().lowercase()
+                    return text.trimDirect().lowercaseDirect()
                         .collapseWhitespaceDirect()
                 }
                 prevSpace = true
@@ -4565,14 +4832,14 @@ object SearchMatch {
                 ch == '\u0130' ||
                 ch.lowercaseChar() != ch
             ) {
-                return text.trim().lowercase()
+                return text.trimDirect().lowercaseDirect()
                     .collapseWhitespaceDirect()
             } else {
                 prevSpace = false
             }
         }
         if (prevSpace && text.isNotEmpty()) {
-            return text.trim().lowercase()
+            return text.trimDirect().lowercaseDirect()
                 .collapseWhitespaceDirect()
         }
         return text
@@ -4590,7 +4857,7 @@ object SearchMatch {
             ) {
                 // Perf (v6.65.0): filter copied the lowered
                 // text; build the compact form directly.
-                val lowered = text.lowercase()
+                val lowered = text.lowercaseDirect()
                 val sb = StringBuilder(lowered.length)
                 for (ch in lowered) {
                     if (ch.isLetterOrDigit()) sb.append(ch)
@@ -4623,7 +4890,7 @@ object SearchMatch {
     private fun pinyinInitial(ch: Char): Char? {
         fallbackInitials[ch]?.let { return it }
         val latin = transliterate(ch.toString())
-            ?.trim()?.lowercase() ?: return null
+            ?.trimDirect()?.lowercaseDirect() ?: return null
         // Perf (v6.66.0): firstOrNull lambda pass;
         // scan directly to the hit.
         for (ch in latin) {
@@ -4956,7 +5223,7 @@ object SearchMatch {
         // Perf (v6.65.0): split + filter copied; keep
         // the non-blank words directly. Same words.
         val out = ArrayList<String>()
-        for (part in normalize(query).split(' ')) {
+        for (part in normalize(query).splitDirect(' ')) {
             if (part.isNotBlank()) out.add(part)
         }
         return out

@@ -104,6 +104,11 @@ import com.tuxunopen.android.data.isProfileComplete
 import com.tuxunopen.android.data.profileMissingParts
 import com.tuxunopen.android.data.isDescriptionRich
 import com.tuxunopen.android.data.licenseUnknown
+import com.tuxunopen.android.data.trimDirect
+import com.tuxunopen.android.data.trimEndDirect
+import com.tuxunopen.android.data.stripMdLinksDirect
+import com.tuxunopen.android.data.stripMdBulletDirect
+import com.tuxunopen.android.data.replaceDirect
 
 /**
  * Detail page, written for people who have never heard of GitHub:
@@ -456,9 +461,9 @@ fun DetailScreen(
             // recomposition; pure function of the entry,
             // compute once. Text unchanged.
             val restDescription = remember(app) {
-                app.description.trim()
-                    .removePrefix(app.intro.trim())
-                    .trim()
+                app.description.trimDirect()
+                    .removePrefix(app.intro.trimDirect())
+                    .trimDirect()
             }
             if (restDescription.isNotBlank()) {
                 SectionTitle("介绍")
@@ -781,7 +786,7 @@ exit = androidx.compose.animation.fadeOut(),
                             ) {
                                 notes
                             } else {
-                                notes.takeDirect(600).trimEnd() + "…"
+                                notes.takeDirect(600).trimEndDirect() + "…"
                             },
                             style = MaterialTheme.typography.bodyMedium,
                         )
@@ -828,14 +833,14 @@ exit = androidx.compose.animation.fadeOut(),
             val historyPair = remember(
                 app.history, app.versionName, app.releaseNotes,
             ) {
-                val current = app.versionName.trim()
+                val current = app.versionName.trimDirect()
                     .removePrefix("v").removePrefix("V")
                 val older =
                     ArrayList<com.tuxunopen.android.data
                         .HistoryEntry>()
                 val notes = ArrayList<String>()
                 for (entry in app.history) {
-                    if (entry.version.trim().removePrefix("v")
+                    if (entry.version.trimDirect().removePrefix("v")
                             .removePrefix("V") == current
                     ) continue
                     older.add(entry)
@@ -850,7 +855,7 @@ exit = androidx.compose.animation.fadeOut(),
                             val full =
                                 cleanReleaseNotes(entry.notes)
                             if (full.length > 300) {
-                                full.takeDirect(300).trimEnd() + "…"
+                                full.takeDirect(300).trimEndDirect() + "…"
                             } else {
                                 full
                             }
@@ -1451,9 +1456,9 @@ fun shareText(app: CatalogApp): String {
     return buildString {
         appendLine("【" + app.name + "】" + app.intro)
         if (app.description.isNotBlank() &&
-            app.description.trim() != app.intro.trim()
+            app.description.trimDirect() != app.intro.trimDirect()
         ) {
-            appendLine(app.description.trim().takeDirect(300))
+            appendLine(app.description.trimDirect().takeDirect(300))
         }
         appendLine()
         appendLine("作者：" + app.author)
@@ -1554,9 +1559,6 @@ fun licenseExplanation(spdx: String): String {
     }
 }
 
-// Perf (v6.34.0): compiled once, not per line.
-private val MD_LINK_REGEX = Regex("\\[(.*?)\\]\\(.*?\\)")
-private val MD_BULLET_REGEX = Regex("^[-*]\\s+")
 
 /** Strip markdown noise so release notes read like plain text. */
 fun cleanReleaseNotes(raw: String): String {
@@ -1566,11 +1568,11 @@ fun cleanReleaseNotes(raw: String): String {
     val out = StringBuilder()
     var kept = 0
     for (line in raw.lineSequence()) {
-        val cleaned = line.trim()
-            .removePrefix("##").removePrefix("#").trim()
-            .replace(MD_LINK_REGEX, "$1")
-            .replace("**", "").replace("`", "")
-            .replace(MD_BULLET_REGEX, "· ")
+        val cleaned = line.trimDirect()
+            .removePrefix("##").removePrefix("#").trimDirect()
+            .stripMdLinksDirect()
+            .replaceDirect("**", "").replaceDirect("`", "")
+            .stripMdBulletDirect()
         if (cleaned.isBlank()) continue
         if (kept > 0) out.append('\n')
         out.append(cleaned)

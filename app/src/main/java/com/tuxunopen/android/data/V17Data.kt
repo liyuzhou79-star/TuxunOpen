@@ -64,7 +64,7 @@ enum class AutoUpdateBlockReason(
         fun fromId(id: String?): AutoUpdateBlockReason? {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
-            val wanted = id?.trim()?.lowercase()
+            val wanted = id?.trimDirect()?.lowercaseDirect()
             return entries.firstDirect {
                 it.id == wanted
             }
@@ -431,7 +431,7 @@ companion object {
 fun fromId(id: String?): FavoriteImportItemStatus? {
     // Perf (v6.43.0): normalize once,
     // not once per enum entry.
-    val wanted = id?.trim()?.lowercase()
+    val wanted = id?.trimDirect()?.lowercaseDirect()
     return entries.firstDirect {
         it.id == wanted
     }
@@ -606,7 +606,6 @@ return parts.joinDirect("，") +
 object FavoritesShare {
 private const val EXPORT_VERSION = 1
 private const val MAX_IMPORT = 1000
-private val ID_PATTERN = Regex("^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
 /** Marker line between the human list and the import JSON. */
 const val SHARE_DATA_MARKER: String =
@@ -624,7 +623,7 @@ fun compactCode(ids: Collection<String>): String {
     val out = StringBuilder(COMPACT_PREFIX)
     val seen = HashSet<String>()
     for (raw in ids) {
-        val id = raw.trim()
+        val id = raw.trimDirect()
         if (id.length in 1..128 &&
             isValidIdDirect(id) && seen.add(id)
         ) {
@@ -666,7 +665,7 @@ exportedAtMillis: Long = System.currentTimeMillis(),
 val cleanIds = ArrayList<String>()
 val idSet = LinkedHashSet<String>()
 for (raw in ids) {
-val id = raw.trim()
+val id = raw.trimDirect()
 if (id.length in 1..128 && isValidIdDirect(id) &&
 idSet.add(id)) {
 cleanIds.add(id)
@@ -700,8 +699,8 @@ groupToJson(group.copy(appIds = members)),
 )
 }
 val collection = JSONObject()
-.put("title", title.trim().takeDirect(60))
-.put("note", note.trim().takeDirect(300))
+.put("title", title.trimDirect().takeDirect(60))
+.put("note", note.trimDirect().takeDirect(300))
 .put("count", cleanIds.size)
 return JSONObject()
 .put("app", "TuxunOpen")
@@ -754,7 +753,7 @@ for (app in catalog) byId[app.id] = app
 val cleanIds = ArrayList<String>()
 val idSet = LinkedHashSet<String>()
 for (raw in ids) {
-val id = raw.trim()
+val id = raw.trimDirect()
 if (id.length in 1..128 && isValidIdDirect(id) &&
 idSet.add(id)) {
 cleanIds.add(id)
@@ -762,8 +761,8 @@ cleanIds.add(id)
 }
 val grouped = HashSet<String>()
 val sb = StringBuilder()
-sb.appendLine("${title.trim().ifBlank { "我的收藏"}}")
-if (note.isNotBlank()) sb.appendLine(note.trim())
+sb.appendLine("${title.trimDirect().ifBlank { "我的收藏"}}")
+if (note.isNotBlank()) sb.appendLine(note.trimDirect())
 sb.appendLine("共 ${cleanIds.size} 个开源 App：")
 fun line(id: String): String {
 val app = byId[id]
@@ -878,15 +877,15 @@ val groups: List<FavoriteGroup>,
 )
 
 private fun extractJsonText(text: String): String {
-var raw = text.trim()
+var raw = text.trimDirect()
 val markerAt = raw.indexOf(SHARE_DATA_MARKER)
 if (markerAt >= 0) {
 raw = raw.substring(markerAt + SHARE_DATA_MARKER.length)
-.trim()
+.trimDirect()
 }
 if (raw.startsWith("```")) {
 raw = raw.removePrefix("```json").removePrefix("```")
-.removeSuffix("```").trim()
+.removeSuffix("```").trimDirect()
 }
 if (raw.startsWith("{") || raw.startsWith("[")) return raw
 // Surrounding prose (chat apps love adding some): take
@@ -911,8 +910,8 @@ val tail = text.substring(compactAt + COMPACT_PREFIX.length)
 val ids = run {
 val seen = HashSet<String>()
 val out = ArrayList<String>()
-for (part in tail.split(',', ' ', '\n', '\t', ';')) {
-val id = part.trim()
+for (part in tail.splitCharsDirect(',', ' ', '\n', '\t', ';')) {
+val id = part.trimDirect()
 if (id.length in 1..128 && isValidIdDirect(id) &&
 seen.add(id)) {
 out.add(id)
@@ -967,7 +966,7 @@ throw IllegalArgumentException(
 "导入内容读不懂，请粘贴分享的完整文本。",
 )
 }
-val type = root.optString("type").trim()
+val type = root.optString("type").trimDirect()
 if (type.isNotBlank() && type!= "favorites" &&
 type!= "favorite-collection" &&
 type!= "settings-backup"
@@ -992,17 +991,17 @@ root.optJSONArray("groups")
 ?: root.optJSONArray("favoriteGroups"),
 )
 val collection = root.optJSONObject("collection")
-val title = collection?.optString("title")?.trim()
+val title = collection?.optString("title")?.trimDirect()
 ?.takeIf { it.isNotEmpty()}
-?: root.optString("title").trim()
+?: root.optString("title").trimDirect()
 .takeIf { it.isNotEmpty()}
 ?: if (type == "settings-backup") {
 "设置备份里的收藏"
 } else {
 "收藏夹分享"
 }
-val note = collection?.optString("note")?.trim()
-?: root.optString("note").trim()
+val note = collection?.optString("note")?.trimDirect()
+?: root.optString("note").trimDirect()
 val exportedAt = root.optLong("exportedAt")
 .takeIf { it > 0}
 return ParsedShare(
@@ -1030,12 +1029,12 @@ val id: String
 val name: String?
 when (entry) {
 is String -> {
-id = entry.trim()
+id = entry.trimDirect()
 name = null
 }
 is JSONObject -> {
-id = entry.optString("id").trim()
-name = entry.optString("name").trim()
+id = entry.optString("id").trimDirect()
+name = entry.optString("name").trimDirect()
 .takeIf { it.isNotEmpty()}
 }
 else -> throw IllegalArgumentException(
@@ -1128,7 +1127,7 @@ items.add(item)
 itemById[id] = item
 }
 val localNames = HashSet<String>()
-for (name in currentGroupNames) localNames.add(name.lowercase())
+for (name in currentGroupNames) localNames.add(name.lowercaseDirect())
 val groupPreviews = ArrayList<FavoriteImportGroupPreview>()
 for (group in parsed.groups) {
 val members = ArrayList<FavoriteImportPreviewItem>()
@@ -1157,7 +1156,7 @@ newCount = newMembers,
 alreadyCount = alreadyMembers,
 unknownCount = unknownMembers,
 existsLocally =
-group.name.lowercase() in localNames,
+group.name.lowercaseDirect() in localNames,
 ),
 )
 }
@@ -1501,7 +1500,7 @@ data class CatalogDistributionStats(
 
 /** Normalized license key; blank/NOASSERTION = unknown. */
 private fun licenseKey(app: CatalogApp): String {
-    val raw = app.license.trim()
+    val raw = app.license.trimDirect()
     return if (raw.isEmpty() ||
         raw.equals("NOASSERTION", ignoreCase = true)
     ) {
@@ -1653,7 +1652,7 @@ fun catalogDistributionStats(
     )
     val bySource = distributionSlices(
         apps,
-        keyOf = { it.sourceType.trim().lowercase().ifBlank { "unknown" } },
+        keyOf = { it.sourceType.trimDirect().lowercaseDirect().ifBlank { "unknown" } },
         labelOf = { key, first ->
             val label = first.sourceLabel
                 .ifBlank { "未知来源" }
@@ -1669,7 +1668,7 @@ fun catalogDistributionStats(
     )
     val byOrigin = distributionSlices(
         apps,
-        keyOf = { it.origin.trim().lowercase().ifBlank { "curated" } },
+        keyOf = { it.origin.trimDirect().lowercaseDirect().ifBlank { "curated" } },
         labelOf = { key, _ ->
             when (key) {
                 "curated" -> "精选收录" to "人工核过来源再上架"
@@ -1681,7 +1680,7 @@ fun catalogDistributionStats(
     val byDownloadPolicy = distributionSlices(
         apps,
         keyOf = {
-            it.downloadPolicy.trim().lowercase()
+            it.downloadPolicy.trimDirect().lowercaseDirect()
                 .ifBlank { "in-store" }
         },
         labelOf = { key, _ ->
@@ -1694,7 +1693,7 @@ fun catalogDistributionStats(
     )
     val byCategory = distributionSlices(
         apps,
-        keyOf = { it.category.trim().ifBlank { "未分类" } },
+        keyOf = { it.category.trimDirect().ifBlank { "未分类" } },
         labelOf = { key, _ -> key to "" },
     )
     // Perf (v6.64.0): every bucket filtered the

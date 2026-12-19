@@ -70,9 +70,8 @@ import com.tuxunopen.android.data.formatStars
 import com.tuxunopen.android.data.compareApps
 import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.replaceCompareUnsafeDirect
+import com.tuxunopen.android.data.trimDirect
 
-// Perf (v6.34.0): compiled once, not per export.
-private val COMPARE_FILE_UNSAFE = Regex("[\\/:*?\"<>|\\s]+")
 
 /**
  * Two-app compare (v1.2.0). Selection comes from the compare
@@ -141,7 +140,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
     var pickerExpanded by remember(query) {
         mutableStateOf(false)
     }
-    val q = query.trim()
+    val q = query.trimDirect()
     val candidates = remember(state.apps, q) {
         // Perf (v6.62.0): filter copied the candidate
         // list; collect directly. Same candidates.

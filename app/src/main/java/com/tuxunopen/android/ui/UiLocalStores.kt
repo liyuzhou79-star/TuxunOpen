@@ -11,6 +11,8 @@ import com.tuxunopen.android.data.dropLastDirect
 import com.tuxunopen.android.data.joinDirect
 import com.tuxunopen.android.data.lastDirectOrNull
 import com.tuxunopen.android.data.sortByDescendingDirect
+import com.tuxunopen.android.data.trimDirect
+import com.tuxunopen.android.data.splitDirect
 
 /**
  * UI-local persistence for v0.7.0 features that the data layer does not
@@ -100,7 +102,7 @@ object CatalogSnapshotStore {
             emptySet()
         } else {
             val out = LinkedHashSet<String>()
-            for (id in knownRaw.split("\n")) {
+            for (id in knownRaw.splitDirect("\n")) {
                 if (id.isNotBlank()) out.add(id)
             }
             out
@@ -194,8 +196,8 @@ object CatalogSnapshotStore {
         // passes; collect once. Same entries, bad rows
         // still skipped.
         val out = ArrayList<NewlyAddedEntry>()
-        for (row in raw.split(ROW)) {
-            val parts = row.split(SEP)
+        for (row in raw.splitDirect(ROW)) {
+            val parts = row.splitDirect(SEP)
             if (parts.size < 3) continue
             val time = parts[0].toLongOrNull() ?: continue
             out.add(NewlyAddedEntry(time, parts[1], parts[2]))
@@ -211,10 +213,10 @@ object CatalogSnapshotStore {
         // into slots (unparseable fields still dropped,
         // rows under five numbers still skipped).
         val out = ArrayList<SnapshotPoint>()
-        for (row in raw.split(ROW)) {
+        for (row in raw.splitDirect(ROW)) {
             val n = LongArray(5)
             var count = 0
-            for (field in row.split(",")) {
+            for (field in row.splitDirect(",")) {
                 val v = field.toLongOrNull() ?: continue
                 if (count < 5) n[count] = v
                 count++
@@ -489,7 +491,7 @@ object UiPrefsStore {
             .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY_NOTIFIED_UPDATES, "") ?: return emptySet()
         val out = LinkedHashSet<String>()
-        for (key in raw.split("\n")) {
+        for (key in raw.splitDirect("\n")) {
             if (key.isNotBlank()) out.add(key)
         }
         return out
@@ -717,7 +719,7 @@ object FavoriteTagsStore {
         val out = ArrayList<String>(MAX_TAGS_PER_APP)
         val seen = HashSet<String>()
         for (raw in tags) {
-            val tag = raw.trim().takeDirect(MAX_TAG_LENGTH)
+            val tag = raw.trimDirect().takeDirect(MAX_TAG_LENGTH)
             if (tag.isEmpty() || !seen.add(tag)) continue
             out.add(tag)
             if (out.size >= MAX_TAGS_PER_APP) break
@@ -785,7 +787,7 @@ object V12Prefs {
             .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY_COMPARE_IDS, "") ?: return emptyList()
         val out = ArrayList<String>(2)
-        for (id in raw.split("\n")) {
+        for (id in raw.splitDirect("\n")) {
             if (id.isBlank() || id in out) continue
             out.add(id)
             if (out.size >= 2) break
