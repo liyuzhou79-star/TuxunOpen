@@ -3104,6 +3104,10 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.47.0" to "更顺：" +
+                            "清理共用" +
+                            "名单，恢" +
+                            "复一趟好。",
                         "v6.46.0" to "更顺：" +
                             "图标键记" +
                             "住，清理" +
@@ -6700,10 +6704,18 @@ private fun applySettingsBackup(
         }
         applied++
     }
+    // Perf (v6.47.0): favorites, favorite groups and
+    // personal notes each rebuilt the catalog id set
+    // (342 ids) during one import; one lazy set now
+    // serves all three, built only if a section needs
+    // it. Hits and import counts unchanged.
+    val knownIds by lazy {
+        state.apps.mapTo(HashSet()) { it.id }
+    }
     var addedFavorites = 0
     val favorites = root.optJSONArray("favorites")
     if (favorites != null) {
-        val known = state.apps.map { it.id }.toSet()
+        val known = knownIds
         val ids = (0 until favorites.length())
             .map { favorites.optString(it) }
             .filter { it in known }
@@ -6756,8 +6768,7 @@ private fun applySettingsBackup(
     if (groups.isNotEmpty()) {
         val result = com.tuxunopen.android.data.FavoriteGroups
             .mergeImported(
-                context, groups,
-                state.apps.map { it.id }.toSet(),
+                context, groups, knownIds,
             )
         addedGroups = result.groupsAdded + result.groupsMerged
         state.refreshFavoriteGroups()
@@ -6792,8 +6803,7 @@ private fun applySettingsBackup(
                 context, personalNotes,
                 // Catalog not loaded yet: keep everything
                 // rather than dropping notes as "unknown".
-                state.apps.map { it.id }.toSet()
-                    .takeIf { it.isNotEmpty() },
+                knownIds.takeIf { it.isNotEmpty() },
             )
         addedNotes = result.added + result.updated
         state.refreshRatingNotes()

@@ -389,7 +389,13 @@ object StorageManager {
         // intermediate lists; collect-and-delete in one.
         for (target in listed) {
             if (target.isPartial) continue
-            if (target.file.canonicalPath == keepPath) continue
+            // Perf (v6.47.0): no canonicalPath resolve
+            // per package when nothing is being kept.
+            if (keepPath != null &&
+                target.file.canonicalPath == keepPath
+            ) {
+                continue
+            }
             if (OfflinePackages.delete(context, target)) {
                 freed += target.sizeBytes
                 deleted++
@@ -542,6 +548,22 @@ object StorageManager {
         context: Context,
         keep: File? = null,
         nowMillis: Long = System.currentTimeMillis(),
+    ): StorageCleanResult = applyRetentionPolicy(
+        context, keep, nowMillis, null,
+    )
+
+    // Perf (v6.47.0): autoCleanAfterDownload lists the
+    // download dir once and shares the snapshot with the
+    // retention sweep instead of scanning + parsing every
+    // file name twice. Packages the first sweep deleted
+    // fail delete() here, so nothing double-counts.
+    // A null [listed] lists here, after the days check,
+    // exactly as the public entry always did.
+    private fun applyRetentionPolicy(
+        context: Context,
+        keep: File?,
+        nowMillis: Long,
+        listed: List<CachedApk>?,
     ): StorageCleanResult {
         val days = SettingsStore.offlineRetentionDays(context)
         if (days <= 0) return StorageCleanResult()
@@ -551,9 +573,13 @@ object StorageManager {
         var offlineDeleted = 0
         var partialFreed = 0L
         var partialsDeleted = 0
-        for (cached in OfflinePackages.list(context)) {
+        for (cached in listed ?: OfflinePackages.list(context)) {
             if (cached.modifiedMillis >= cutoff) continue
-            if (cached.file.canonicalPath == keepPath) continue
+            if (keepPath != null &&
+                cached.file.canonicalPath == keepPath
+            ) {
+                continue
+            }
             if (!OfflinePackages.delete(context, cached)) continue
             if (cached.isPartial) {
                 partialFreed += cached.sizeBytes
@@ -591,14 +617,25 @@ object StorageManager {
             return StorageCleanResult()
         }
         var result = StorageCleanResult()
+        // Perf (v6.47.0): one listing, shared with the
+        // retention sweep below (see the private
+        // overload); null when this sweep does not run,
+        // so retention lists after its own days check.
+        var listed: List<CachedApk>? = null
         if (!appId.isNullOrBlank()) {
             val keepPath = keep?.canonicalPath
             var freed = 0L
             var deleted = 0
-            for (cached in OfflinePackages.list(context)) {
+            val packages = OfflinePackages.list(context)
+            listed = packages
+            for (cached in packages) {
                 if (cached.isPartial) continue
                 if (cached.appId != appId) continue
-                if (cached.file.canonicalPath == keepPath) continue
+                if (keepPath != null &&
+                    cached.file.canonicalPath == keepPath
+                ) {
+                    continue
+                }
                 if (OfflinePackages.delete(context, cached)) {
                     freed += cached.sizeBytes
                     deleted++
@@ -610,7 +647,7 @@ object StorageManager {
             )
         }
         result += applyRetentionPolicy(
-            context, keep = keep, nowMillis = nowMillis,
+            context, keep, nowMillis, listed,
         )
         if (!result.isEmpty) {
             AppLog.log(

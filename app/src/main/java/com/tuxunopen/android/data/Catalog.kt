@@ -1457,11 +1457,15 @@ object InstalledApps {
         } catch (_: PackageManager.NameNotFoundException) {
             return emptyList()
         }
-        return (pkg.requestedPermissions ?: emptyArray())
-            .map { it.removePrefix("android.permission.") }
-            .filter { it.isNotBlank() }
-            .distinct()
-            .sorted()
+        // Perf (v6.47.0): one pass into a set, sorted
+        // in place, instead of four chained lists;
+        // same de-duplicated sorted result.
+        val names = HashSet<String>()
+        for (raw in pkg.requestedPermissions ?: emptyArray()) {
+            val name = raw.removePrefix("android.permission.")
+            if (name.isNotBlank()) names.add(name)
+        }
+        return names.toMutableList().apply { sort() }
     }
 }
 
@@ -1870,8 +1874,18 @@ object SearchHistoryStore {
     }
     /** Replace the whole history (backup import); newest first, capped. */
     fun replace(context: Context, queries: List<String>): List<String> {
-        val next = queries.map { it.trim() }.filter { it.isNotEmpty() }
-            .distinct().take(12)
+        // Perf (v6.47.0): one pass instead of
+        // map+filter+distinct+take; stops at the cap,
+        // same first-12-distinct result.
+        val next = ArrayList<String>(12)
+        val seen = HashSet<String>()
+        for (query in queries) {
+            val clean = query.trim()
+            if (clean.isNotEmpty() && seen.add(clean)) {
+                next.add(clean)
+                if (next.size >= 12) break
+            }
+        }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString("queries", next.joinToString("\n")).apply()
         return next
@@ -1902,8 +1916,17 @@ object RecentlyViewedStore {
     }
     /** Replace the whole list (backup import); newest first, capped. */
     fun replace(context: Context, ids: List<String>): List<String> {
-        val next = ids.map { it.trim() }.filter { it.isNotEmpty() }
-            .distinct().take(10)
+        // Perf (v6.47.0): one pass, cap-stopped; same
+        // first-10-distinct result as before.
+        val next = ArrayList<String>(10)
+        val seen = HashSet<String>()
+        for (id in ids) {
+            val clean = id.trim()
+            if (clean.isNotEmpty() && seen.add(clean)) {
+                next.add(clean)
+                if (next.size >= 10) break
+            }
+        }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putString("ids", next.joinToString(",")).apply()
         return next
@@ -2016,11 +2039,17 @@ object UpdateSubscriptionStore {
     fun replace(context: Context, ids: Collection<String>): Set<String> {
         val cur = entries(context)
         val now = System.currentTimeMillis()
-        persist(
-            context,
-            ids.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
-                .associateWith { cur[it] ?: now },
-        )
+        // Perf (v6.47.0): one pass into the map instead
+        // of map+filter+distinct+associateWith chains;
+        // first occurrence and order unchanged.
+        val next = LinkedHashMap<String, Long>()
+        for (id in ids) {
+            val clean = id.trim()
+            if (clean.isNotEmpty() && clean !in next) {
+                next[clean] = cur[clean] ?: now
+            }
+        }
+        persist(context, next)
         return list(context)
     }
 
@@ -2431,12 +2460,19 @@ object CatalogSnapshotStore {
     private fun entryFromJson(obj: JSONObject): CatalogChangeEntry? {
         fun ids(key: String): List<String> {
             val arr = obj.optJSONArray(key) ?: return emptyList()
-            return (0 until arr.length())
-                .map { arr.optString(it).trim() }
-                .filter {
-                    it.length in 1..128 && ID_PATTERN.matches(it)
+            // Perf (v6.47.0): one pass, no intermediate
+            // map/filter lists; same ids, same order.
+            val out = ArrayList<String>()
+            val seen = HashSet<String>()
+            for (i in 0 until arr.length()) {
+                val id = arr.optString(i).trim()
+                if (id.length in 1..128 &&
+                    ID_PATTERN.matches(id) && seen.add(id)
+                ) {
+                    out.add(id)
                 }
-                .distinct()
+            }
+            return out
         }
         val time = obj.optLong("timeMillis")
         if (time <= 0) return null
@@ -2865,13 +2901,20 @@ object SettingsBackup {
 
     private fun idList(arr: JSONArray?, validIds: Set<String>?): List<String> {
         if (arr == null) return emptyList()
-        return (0 until arr.length())
-            .map { arr.optString(it).trim() }
-            .filter {
-                it.length in 1..128 && ID_PATTERN.matches(it) &&
-                    (validIds == null || it in validIds)
+        // Perf (v6.47.0): one pass; same ids, same order.
+        val out = ArrayList<String>()
+        val seen = HashSet<String>()
+        for (i in 0 until arr.length()) {
+            val id = arr.optString(i).trim()
+            if (id.length in 1..128 &&
+                ID_PATTERN.matches(id) &&
+                (validIds == null || id in validIds) &&
+                seen.add(id)
+            ) {
+                out.add(id)
             }
-            .distinct()
+        }
+        return out
     }
 
     private fun stringList(arr: JSONArray?): List<String>? =
