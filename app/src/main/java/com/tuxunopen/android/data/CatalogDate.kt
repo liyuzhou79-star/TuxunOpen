@@ -44,7 +44,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /** Parsed epoch days by raw string; Long.MIN_VALUE = invalid. */
 private val catalogEpochDayCache =
-    ConcurrentHashMap<String, Long>(1024)
+    ConcurrentHashMap<String, Long>(4096)
 
 /**
  * Days since 1970-01-01 for the date head of [raw], or null

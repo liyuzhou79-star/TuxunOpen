@@ -1363,7 +1363,10 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         rebuildWidget()
     }
 
-    private val installedCache = mutableMapOfDirect<String, InstalledInfo?>()
+    // Perf (v6.87.0): presized; cleared per tick
+    // as before, lookup results unchanged.
+    private val installedCache =
+        LinkedHashMap<String, InstalledInfo?>(4096)
     private var installedCacheTick = -1
 
     val apps: List<CatalogApp> get() = catalogState?.catalog?.apps ?: emptyListDirect()
@@ -1510,9 +1513,11 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     // directly (later duplicate still
                     // wins).
                     val oldVersions = run {
-                        val out =
-                            LinkedHashMap<String, String>()
                         val oldApps = oldCatalog?.apps
+                        val out =
+                            LinkedHashMap<String, String>(
+                                (oldApps?.size ?: 0) * 2,
+                            )
                         if (oldApps != null) {
                             for (app in oldApps) {
                                 out[app.id] = app.version
@@ -1520,7 +1525,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                         }
                         out
                     }
-                    val freshIds = HashSet<String>()
+                    val freshIds = HashSet<String>(
+                        fresh.catalog.apps.size * 2,
+                    )
                     for (app in fresh.catalog.apps) {
                         freshIds.add(app.id)
                         val old = oldVersions[app.id]
@@ -1680,8 +1687,10 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // computes each key once, fills the set and
         // picks the fresh updates. Same notifications.
         val already = UiPrefsStore.notifiedUpdates(context)
-        val keys = LinkedHashSet<String>()
-        val fresh = ArrayList<Pair<CatalogApp, InstalledInfo>>()
+        val keys = LinkedHashSet<String>(updates.size * 2)
+        val fresh = ArrayList<Pair<CatalogApp, InstalledInfo>>(
+            updates.size,
+        )
         for (update in updates) {
             val key = update.first.id + "@" + update.first.version
             keys.add(key)

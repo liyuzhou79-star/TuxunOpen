@@ -1134,7 +1134,9 @@ internal fun <T> mutableListOfDirect(
 internal fun <T> mutableSetOfDirect(
     vararg elements: T,
 ): MutableSet<T> {
-    val out = LinkedHashSet<T>()
+    // Perf (v6.87.0): presized by element count;
+    // contents/order/dedup unchanged.
+    val out = LinkedHashSet<T>(elements.size * 2)
     for (element in elements) out.add(element)
     return out
 }
@@ -1142,7 +1144,7 @@ internal fun <T> mutableSetOfDirect(
 internal fun <K, V> mutableMapOfDirect(
     vararg pairs: Pair<K, V>,
 ): MutableMap<K, V> {
-    val out = LinkedHashMap<K, V>()
+    val out = LinkedHashMap<K, V>(pairs.size * 2)
     for (pair in pairs) out[pair.first] = pair.second
     return out
 }
@@ -1153,7 +1155,7 @@ internal fun <T> listOfDirect(vararg elements: T): List<T> =
 
 internal fun <T> setOfDirect(vararg elements: T): Set<T> {
     if (elements.isEmpty()) return emptySet()
-    val out = LinkedHashSet<T>()
+    val out = LinkedHashSet<T>(elements.size * 2)
     for (element in elements) out.add(element)
     return out
 }
@@ -1162,7 +1164,7 @@ internal fun <K, V> mapOfDirect(
     vararg pairs: Pair<K, V>,
 ): Map<K, V> {
     if (pairs.isEmpty()) return emptyMap()
-    val out = LinkedHashMap<K, V>()
+    val out = LinkedHashMap<K, V>(pairs.size * 2)
     for (pair in pairs) out[pair.first] = pair.second
     return out
 }
@@ -5715,18 +5717,26 @@ object SearchMatch {
     // Perf (v6.31.0): normalize runs per field per app per
     // keystroke; compiling this regex on every call was the
     // search hot path's biggest waste. Same pattern, once.
+    // Perf (v6.87.0): presized to the
+    // 4096 bound; results unchanged.
     private val initialsCache =
-        HashMap<String, String>(1024)
+        HashMap<String, String>(4096)
+    // Perf (v6.87.0): presized to the
+    // 4096 bound; results unchanged.
     private val pinyinCache =
-        HashMap<String, String>(1024)
+        HashMap<String, String>(4096)
     // Perf (v6.45.0): wordScore recomputed the normalized
     // and compact name for every app on every keystroke.
     // Bounded caches, same policy as initials/pinyin
     // above (clear past 512); results identical.
+    // Perf (v6.87.0): presized to the
+    // 4096 bound; results unchanged.
     private val nameNormCache =
-        HashMap<String, String>(1024)
+        HashMap<String, String>(4096)
+    // Perf (v6.87.0): presized to the
+    // 4096 bound; results unchanged.
     private val compactTextCache =
-        HashMap<String, String>(1024)
+        HashMap<String, String>(4096)
 
     private fun normalizedName(name: String): String {
         nameNormCache[name]?.letDirect { return it }

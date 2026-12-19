@@ -151,7 +151,7 @@ private val imageLoadMutexes =
  * identical, so existing disk entries still hit.
  */
 private val imageDiskKeyCache =
-    java.util.concurrent.ConcurrentHashMap<String, String>(4096)
+    java.util.concurrent.ConcurrentHashMap<String, String>(8192)
 
 private val SHA256 = ThreadLocal.withInitial {
     java.security.MessageDigest.getInstance("SHA-256")

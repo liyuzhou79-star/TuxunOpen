@@ -1482,8 +1482,14 @@ private fun localSlices(
     if (apps.isEmptyDirect()) return emptyListDirect()
     // Slim (v6.21.0): one pass accumulates count + bytes per
     // label instead of groupBy plus a sumOf per group.
-    val counts = HashMap<String, Int>()
-    val byteSums = HashMap<String, Long>()
+    // Perf (v6.87.0): presized by label count;
+    // slices/order unchanged.
+    val counts = HashMap<String, Int>(
+        labelsInOrder.size * 2,
+    )
+    val byteSums = HashMap<String, Long>(
+        labelsInOrder.size * 2,
+    )
     for (app in apps) {
         val label = labelOf(app)
         counts[label] = (counts[label] ?: 0) + 1
@@ -1492,7 +1498,9 @@ private fun localSlices(
     }
     // Perf (v6.62.0): mapNotNull copied the slices;
     // build them directly. Same slices, same order.
-    val out = ArrayList<DistributionSlice>()
+    val out = ArrayList<DistributionSlice>(
+        labelsInOrder.size,
+    )
     for (label in labelsInOrder) {
         val count = counts[label] ?: continue
         val bytes = byteSums[label] ?: 0L
