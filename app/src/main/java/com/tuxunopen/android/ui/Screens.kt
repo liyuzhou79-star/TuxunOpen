@@ -788,8 +788,13 @@ fun HomeScreen(
                             smallApps.add(app)
                         }
                         if (needCategories) {
+                            // Perf (v8.9.0): buckets hold
+                            // up to 1344 apps (tools);
+                            // presized instead of
+                            // doubling-copy growth from
+                            // empty on every home pass.
                             byCategory.getOrPutDirect(app.category) {
-                                ArrayList()
+                                ArrayList(256)
                             }.add(app)
                         }
                     }

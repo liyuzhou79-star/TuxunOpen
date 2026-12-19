@@ -3443,6 +3443,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v8.9.0 · 2919" to "搜索判定存好复用，分桶预先开好。",
                         "v8.8.0 · 2919" to "旧目录、残缺目录不再覆盖本地，校验值必查。",
                         "v8.7.0 · 2919" to "分类与下载方式认错时往安全侧归。",
                         "v8.6.0 · 2919" to "列表钥匙只算一次，查表预先开好。",

@@ -1846,16 +1846,21 @@ data class CatalogApp(
     // per recomposition and used to re-concatenate
     // (and rehash) a fresh String every time.
     val listKey: String = id + "|" + packageName
-    val isExternal: Boolean get() = downloadPolicy == "external"
+    // Perf (v8.9.0): stored, not getters; the home
+    // pass reads isExternal for all 2919 apps and
+    // every row/badge re-ran the string compare /
+    // when on each recomposition. Same values;
+    // body properties, copy() recomputes them.
+    val isExternal: Boolean =
+        downloadPolicy == "external"
     val isFeatured: Boolean get() = featured
     val isStale: Boolean get() = stale
-    val sourceLabel: String
-        get() = when (sourceType) {
-            "github" -> "GitHub"
-            "fdroid" -> "F-Droid"
-            "tor" -> "Tor 官方"
-            else -> sourceType
-        }
+    val sourceLabel: String = when (sourceType) {
+        "github" -> "GitHub"
+        "fdroid" -> "F-Droid"
+        "tor" -> "Tor 官方"
+        else -> sourceType
+    }
 }
 
 data class Catalog(
@@ -6291,6 +6296,22 @@ object SearchMatch {
     // unchanged.
     private val compactTextCache =
         HashMap<String, String>(8192)
+    // Perf (v8.9.0): containsWord scanned the whole
+    // field for exotic case-fold chars, then
+    // contains scanned it again; on the no-hit
+    // path that is two full scans of author /
+    // package / id / category / intro / license
+    // per app per query word (intro is long).
+    // The verdict is a pure function of the text;
+    // cache it under the same bounded policy as
+    // the caches above. Same hits, same scores.
+    private val exoticTextCache =
+        HashMap<String, Boolean>(8192)
+    // Perf (v8.9.0): same for the latin path's
+    // name-has-non-ASCII scan, re-run per app
+    // per query word.
+    private val nonAsciiNameCache =
+        HashMap<String, Boolean>(4096)
 
     private fun normalizedName(name: String): String {
         nameNormCache[name]?.letDirect { return it }
@@ -6466,12 +6487,24 @@ object SearchMatch {
      * back to the original normalize-then-contains.
      */
     private fun containsWord(text: String, q: String): Boolean {
-        for (ch in text) {
-            if (ch == '\u0130' || ch == '\u03A3' ||
-                ch == '\u03C2' || ch == '\u017F'
-            ) {
-                return normalize(text).containsDirect(q)
+        var exotic = exoticTextCache[text]
+        if (exotic == null) {
+            exotic = false
+            for (ch in text) {
+                if (ch == '\u0130' || ch == '\u03A3' ||
+                    ch == '\u03C2' || ch == '\u017F'
+                ) {
+                    exotic = true
+                    break
+                }
             }
+            if (exoticTextCache.size > 16384) {
+                exoticTextCache.clear()
+            }
+            exoticTextCache[text] = exotic
+        }
+        if (exotic) {
+            return normalize(text).containsDirect(q)
         }
         return text.containsDirect(q, ignoreCase = true)
     }
@@ -6767,12 +6800,21 @@ object SearchMatch {
             // this branch is dead; skip the ICU
             // reflection call and the cache entry.
             // Non-ASCII names keep the exact path.
-            var nameHasNonAscii = false
-            for (ch in app.name) {
-                if (ch.code > 127) {
-                    nameHasNonAscii = true
-                    break
+            var nameHasNonAscii =
+                nonAsciiNameCache[app.name]
+            if (nameHasNonAscii == null) {
+                nameHasNonAscii = false
+                for (ch in app.name) {
+                    if (ch.code > 127) {
+                        nameHasNonAscii = true
+                        break
+                    }
                 }
+                if (nonAsciiNameCache.size > 16384) {
+                    nonAsciiNameCache.clear()
+                }
+                nonAsciiNameCache[app.name] =
+                    nameHasNonAscii
             }
             val namePinyin = if (nameHasNonAscii) {
                 pinyin(app.name)
@@ -6901,7 +6943,11 @@ object SearchMatch {
         // catalog; scores/order/limit unchanged.
         // Perf (v7.9.0): presize for the grown
         // 2690-app catalog; scores/order unchanged.
-        val scored = ArrayList<Pair<CatalogApp, Int>>(1024)
+        // Perf (v8.9.0): presize for the 2919-app
+        // catalog; common-word hits pass 1024 and
+        // the table copied itself growing. Same
+        // scores/order/limit.
+        val scored = ArrayList<Pair<CatalogApp, Int>>(2048)
         for (app in apps) {
             val s = scoreWords(words, app)
             if (s > 0) scored.add(app to s)
