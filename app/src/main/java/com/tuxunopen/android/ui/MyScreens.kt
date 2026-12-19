@@ -3129,6 +3129,9 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.58.0" to "更顺：" +
+                            "导入对比一" +
+                            "趟。",
                         "v6.57.0" to "更顺：" +
                             "说明通知一" +
                             "趟。",
@@ -6810,10 +6813,13 @@ private fun applySettingsBackup(
     val favorites = root.optJSONArray("favorites")
     if (favorites != null) {
         val known = knownIds
-        val ids = (0 until favorites.length())
-            .map { favorites.optString(it) }
-            .filter { it in known }
-            .toSet()
+        // Perf (v6.58.0): map + filter + toSet was
+        // three passes; fill the set directly. Same ids.
+        val ids = LinkedHashSet<String>()
+        for (i in 0 until favorites.length()) {
+            val id = favorites.optString(i)
+            if (id in known) ids.add(id)
+        }
         if (ids.isNotEmpty()) {
             addedFavorites = state.importFavorites(ids)
             applied++
@@ -6836,10 +6842,12 @@ private fun applySettingsBackup(
     }
     val ignored = root.optJSONArray("ignoredUpdates")
     if (ignored != null) {
-        val ids = (0 until ignored.length())
-            .map { ignored.optString(it) }
-            .filter { it.isNotBlank() }
-            .toSet()
+        // Perf (v6.58.0): direct set fill, same ids.
+        val ids = LinkedHashSet<String>()
+        for (i in 0 until ignored.length()) {
+            val id = ignored.optString(i)
+            if (id.isNotBlank()) ids.add(id)
+        }
         if (ids.isNotEmpty()) {
             state.setIgnored(state.ignoredUpdates + ids)
             applied++
@@ -6847,9 +6855,12 @@ private fun applySettingsBackup(
     }
     val subscriptions = root.optJSONArray("subscriptions")
     if (subscriptions != null) {
-        val ids = (0 until subscriptions.length())
-            .map { subscriptions.optString(it) }
-            .filter { it.isNotBlank() }
+        // Perf (v6.58.0): direct list fill, same ids.
+        val ids = ArrayList<String>()
+        for (i in 0 until subscriptions.length()) {
+            val id = subscriptions.optString(i)
+            if (id.isNotBlank()) ids.add(id)
+        }
         if (ids.isNotEmpty() &&
             state.mergeSubscriptions(ids) > 0
         ) {
@@ -6938,10 +6949,12 @@ private fun applySettingsBackup(
     var addedBatchSelection = 0
     val batchSelection = root.optJSONArray("batchSelection")
     if (batchSelection != null) {
-        val ids = (0 until batchSelection.length())
-            .map { batchSelection.optString(it) }
-            .filter { it.isNotBlank() }
-            .toSet()
+        // Perf (v6.58.0): direct set fill, same ids.
+        val ids = LinkedHashSet<String>()
+        for (i in 0 until batchSelection.length()) {
+            val id = batchSelection.optString(i)
+            if (id.isNotBlank()) ids.add(id)
+        }
         if (ids.isNotEmpty()) {
             val before = state.batchSelection.size
             state.selectBatchAll(ids)

@@ -324,19 +324,26 @@ private fun compareRows(
             "已装 ${info.versionName ?: ""}，是最新"
         }
     }
-    val dataRows = compareApps(a, b).rows
-        .filter { it.key != "name" }
-        .map { row ->
+    // Perf (v6.58.0): filter + map + two concatenations
+    // built four lists; build the rows directly in one
+    // pass. Same rows, same order.
+    val rows = ArrayList<CompareRow>()
+    rows.add(CompareRow("一句话介绍", a.intro, b.intro))
+    for (row in compareApps(a, b).rows) {
+        if (row.key == "name") continue
+        rows.add(
             CompareRow(
                 label = row.label,
                 left = row.left,
                 right = row.right,
                 winner = -row.better,
-            )
-        }
-    return listOf(CompareRow("一句话介绍", a.intro, b.intro)) +
-        dataRows +
-        CompareRow("你手机里", installedText(a), installedText(b))
+            ),
+        )
+    }
+    rows.add(
+        CompareRow("你手机里", installedText(a), installedText(b)),
+    )
+    return rows
 }
 
 @Composable

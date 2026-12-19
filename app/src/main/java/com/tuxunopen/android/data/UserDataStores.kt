@@ -72,14 +72,25 @@ object FavoriteGroups {
         val name = obj.optString("name").trim()
         if (id.isBlank() || name.isBlank()) return null
         val rawIds = obj.optJSONArray("appIds")
+        // Perf (v6.58.0): map + filter + distinct + take
+        // was four passes; collect valid ids in one
+        // pass with inline dedupe, stop at the cap.
+        // Same members, same order.
         val appIds = if (rawIds == null) {
             emptyList()
         } else {
-            (0 until rawIds.length())
-                .map { rawIds.optString(it).trim() }
-                .filter { it.length in 1..128 && ID_PATTERN.matches(it) }
-                .distinct()
-                .take(MAX_MEMBERS)
+            val seen = HashSet<String>()
+            val out = ArrayList<String>()
+            for (i in 0 until rawIds.length()) {
+                val id = rawIds.optString(i).trim()
+                if (id.length !in 1..128 ||
+                    !ID_PATTERN.matches(id)
+                ) continue
+                if (!seen.add(id)) continue
+                out.add(id)
+                if (out.size >= MAX_MEMBERS) break
+            }
+            out
         }
         return FavoriteGroup(
             id = id,

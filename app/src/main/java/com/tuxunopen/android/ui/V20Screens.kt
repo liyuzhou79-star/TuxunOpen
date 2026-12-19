@@ -1770,6 +1770,15 @@ private val HELP_FAQS: List<FaqItem> = listOf(
     "内容、顺序和样子不变。",
     "打开我的", V20Action.TAB_MY,
 ),
+    FaqItem(
+    "顺滑",
+    "导入和对比怎么更顺了？",
+    "v6.58.0 继续删重复活：已装权限、目录" +
+    "下架名单、收藏分组、对比表和备份导入" +
+    "的 id，以前都要绕几趟，现在一趟做好。" +
+    "内容、顺序和样子不变。",
+    "打开我的", V20Action.TAB_MY,
+),
 )
 
 @Composable

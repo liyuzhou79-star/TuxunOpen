@@ -1403,9 +1403,14 @@ object InstalledApps {
         }
         val cert = signingCertSha256(pkg)
         val apkBytes = apkBytesOf(pkg.applicationInfo?.sourceDir)
-        val perms = (pkg.requestedPermissions ?: emptyArray())
-            .map { it.removePrefix("android.permission.") }
-            .sorted()
+        // Perf (v6.58.0): map + sorted was two lists;
+        // collect stripped names and sort in place.
+        // Same permissions, same order.
+        val perms = ArrayList<String>()
+        for (perm in pkg.requestedPermissions ?: emptyArray()) {
+            perms.add(perm.removePrefix("android.permission."))
+        }
+        perms.sort()
         return InstalledInfo(pkg.versionName, code, cert, apkBytes, perms)
     }
 
@@ -3632,9 +3637,16 @@ fun catalogChangelogBetween(
             updatedIds += id
         }
     }
+    // Perf (v6.58.0): filter + sorted was two lists;
+    // collect removed ids and sort in place. Same list.
+    val removedIds = ArrayList<String>()
+    for (id in before.keys) {
+        if (id !in after) removedIds.add(id)
+    }
+    removedIds.sort()
     return CatalogChangelog(
         addedIds = addedIds,
-        removedIds = before.keys.filter { it !in after }.sorted(),
+        removedIds = removedIds,
         updatedIds = updatedIds,
         generatedAt = current.generatedAt.ifBlank { null },
         previousGeneratedAt = previous.generatedAt.ifBlank { null },
