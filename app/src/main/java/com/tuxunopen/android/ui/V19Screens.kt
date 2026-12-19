@@ -176,6 +176,11 @@ fun SubscriptionManageScreen(
     onBack: () -> Unit,
 ) {
     val subs = state.catalogSubscriptions
+    // Slim (v5.4.0): my subscriptions default to first 15
+    // and recent hits to first 10, so the category/author
+    // sections below are not buried; clear still clears all.
+    var showAllSubs by remember { mutableStateOf(false) }
+    var showAllHits by remember { mutableStateOf(false) }
     val categorySubs = subs.filter {
         it.kind == CatalogSubscriptionKind.CATEGORY
     }
@@ -350,7 +355,12 @@ fun SubscriptionManageScreen(
                 item(key = "sub-mine-title") {
                     V19SectionTitle("我的分类与作者订阅")
                 }
-                items(subs, key = { "mine-" + it.key }, contentType = { "app" }) { sub ->
+                val shownSubs = if (showAllSubs) {
+                    subs
+                } else {
+                    subs.take(15)
+                }
+                items(shownSubs, key = { "mine-" + it.key }, contentType = { "app" }) { sub ->
                     SubscriptionRow(
                         state = state,
                         sub = sub,
@@ -366,6 +376,26 @@ fun SubscriptionManageScreen(
                         onApp = onApp,
                         onNote = { note = it },
                     )
+                }
+                if (subs.size > 15) {
+                    item(key = "subs-expand") {
+                        TextButton(
+                            onClick = {
+                                showAllSubs = !showAllSubs
+                                Haptics.tick()
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(
+                                if (showAllSubs) {
+                                    "收起，只看前十五个"
+                                } else {
+                                    "展开全部 " +
+                                        subs.size + " 个"
+                                },
+                            )
+                        }
+                    }
                 }
                 item(key = "sub-clear") {
                     OutlinedButton(
@@ -387,7 +417,12 @@ fun SubscriptionManageScreen(
                 item(key = "sub-hits-title") {
                     V19SectionTitle("最近命中的新应用")
                 }
-                items(recentHits, key = { "hit-" + it.first.id }, contentType = { "app" }) { hit ->
+                val shownHits = if (showAllHits) {
+                    recentHits
+                } else {
+                    recentHits.take(10)
+                }
+                items(shownHits, key = { "hit-" + it.first.id }, contentType = { "app" }) { hit ->
                     val app = hit.first
                     Card(
                         onClick = { onApp(app) },
@@ -440,6 +475,26 @@ fun SubscriptionManageScreen(
                 }
             }
 
+                if (recentHits.size > 10) {
+                    item(key = "hits-expand") {
+                        TextButton(
+                            onClick = {
+                                showAllHits = !showAllHits
+                                Haptics.tick()
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(
+                                if (showAllHits) {
+                                    "收起，只看前十个"
+                                } else {
+                                    "展开全部 " +
+                                        recentHits.size + " 个"
+                                },
+                            )
+                        }
+                    }
+                }
             item(key = "sub-categories-title") {
                 V19SectionTitle("订阅分类")
             }

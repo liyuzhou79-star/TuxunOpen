@@ -655,15 +655,27 @@ fun ChangelogScreen(
 ) {
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
-    val updates = state.apps.filter { app ->
-        val info = state.installed(app)
-        info != null && hasUpdate(app, info)
-    }.sortedWith(
-        compareBy<CatalogApp> { it.id in state.ignoredUpdates }
-            .thenByDescending { it.publishedAt ?: "" },
-    )
-    val active = updates.filter { it.id !in state.ignoredUpdates }
+    // Slim (v5.4.0): filter+sort used to re-run over the
+    // whole catalog on every recomposition; cache it.
+    val updates = remember(
+        state.apps, state.installedTick, state.ignoredUpdates,
+    ) {
+        state.apps.filter { app ->
+            val info = state.installed(app)
+            info != null && hasUpdate(app, info)
+        }.sortedWith(
+            compareBy<CatalogApp> {
+                it.id in state.ignoredUpdates
+            }.thenByDescending { it.publishedAt ?: "" },
+        )
+    }
+    val active = remember(updates, state.ignoredUpdates) {
+        updates.filter { it.id !in state.ignoredUpdates }
+    }
     var expanded by remember { mutableStateOf<Set<String>>(emptySet()) }
+    // Slim (v5.4.0): list defaults to first 15; expand-all /
+    // collapse-all for the notes still cover every update.
+    var showAllChangelog by remember { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("更新日志聚合", onBack)
@@ -741,7 +753,12 @@ fun ChangelogScreen(
                         }
                     }
                 }
-                items(updates, key = { it.id }, contentType = { "app" }) { app ->
+                val shownUpdates = if (showAllChangelog) {
+                    updates
+                } else {
+                    updates.take(15)
+                }
+                items(shownUpdates, key = { it.id }, contentType = { "app" }) { app ->
                     val info = state.installed(app)
                     val ignored = app.id in state.ignoredUpdates
                     val isExpanded = app.id in expanded
@@ -858,6 +875,26 @@ exit = androidx.compose.animation.fadeOut(),
                                     }
                                 }
                             }
+                        }
+                    }
+                }
+                if (updates.size > 15) {
+                    item(key = "changelog-expand") {
+                        TextButton(
+                            onClick = {
+                                showAllChangelog = !showAllChangelog
+                                Haptics.tick()
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(
+                                if (showAllChangelog) {
+                                    "收起，只看前十五个"
+                                } else {
+                                    "展开全部 " +
+                                        updates.size + " 个"
+                                },
+                            )
                         }
                     }
                 }

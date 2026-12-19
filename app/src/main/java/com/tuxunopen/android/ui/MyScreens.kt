@@ -1232,6 +1232,9 @@ private fun DownloadQueueScreen(
         val download = state.downloads[app.id] ?: DownloadState.Idle
         if (download is DownloadState.Idle) null else app to download
     }.sortedBy { queueRank(it.second) }
+    // Slim (v5.4.0): queue defaults to first 15; pause-all
+    // and clear-finished still cover the whole queue.
+    var showAllQueue by remember { mutableStateOf(false) }
     val active = entries.filter {
         it.second is DownloadState.Downloading ||
             it.second is DownloadState.Verifying ||
@@ -1403,7 +1406,12 @@ private fun DownloadQueueScreen(
                         }
                     }
                 }
-                items(entries, key = { it.first.id }, contentType = { "app" }) { (app, download) ->
+                val shownEntries = if (showAllQueue) {
+                    entries
+                } else {
+                    entries.take(15)
+                }
+                items(shownEntries, key = { it.first.id }, contentType = { "app" }) { (app, download) ->
                     Card(
                         onClick = { onApp(app) },
                         modifier = Modifier.animateItem().fillMaxWidth(),
@@ -1578,6 +1586,26 @@ private fun DownloadQueueScreen(
                                     DownloadState.Idle -> Unit
                                 }
                             }
+                        }
+                    }
+                }
+                if (entries.size > 15) {
+                    item(key = "queue-expand") {
+                        TextButton(
+                            onClick = {
+                                showAllQueue = !showAllQueue
+                                Haptics.tick()
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(
+                                if (showAllQueue) {
+                                    "收起，只看前十五个"
+                                } else {
+                                    "展开全部 " +
+                                        entries.size + " 个"
+                                },
+                            )
                         }
                     }
                 }
@@ -2966,6 +2994,15 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v5.4.0" to "继续精简：下" +
+                            "载队列、更新日" +
+                            "志聚合、等着更" +
+                            "新的 App、我的" +
+                            "订阅默认前十五" +
+                            "个，最近命中前" +
+                            "十个，都能展开" +
+                            "看全；更新日志" +
+                            "计算缓存。",
                         "v5.3.0" to "继续精简：分" +
                             "类默认前二十个、" +
                             "搜索结果前三十" +

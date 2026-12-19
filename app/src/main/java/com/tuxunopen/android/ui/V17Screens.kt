@@ -844,6 +844,9 @@ fun UpdatePolicyScreen(
         state.pendingUpdateApps()
     }
     val pendingBytes = pending.sumOf { it.apkSize.coerceAtLeast(0L) }
+    // Slim (v5.4.0): pending list defaults to first 15;
+    // count and total size still cover every pending app.
+    var showAllPending by remember { mutableStateOf(false) }
     val matchingPreset = AutoUpdatePolicy.matchingPreset(settings)
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -1150,7 +1153,12 @@ fun UpdatePolicyScreen(
                     )
                 }
             } else {
-                items(pending, key = { "pending-" + it.id }, contentType = { "app" }) { app ->
+                val shownPending = if (showAllPending) {
+                    pending
+                } else {
+                    pending.take(15)
+                }
+                items(shownPending, key = { "pending-" + it.id }, contentType = { "app" }) { app ->
                     AppRow(
                         app = app,
                         installed = state.installed(app),
@@ -1163,6 +1171,26 @@ fun UpdatePolicyScreen(
                         onOpen = { state.open(app) },
                         onCancel = { state.cancelDownload(app) },
                     )
+                }
+                if (pending.size > 15) {
+                    item(key = "pending-expand") {
+                        TextButton(
+                            onClick = {
+                                showAllPending = !showAllPending
+                                Haptics.tick()
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(
+                                if (showAllPending) {
+                                    "收起，只看前十五个"
+                                } else {
+                                    "展开全部 " +
+                                        pending.size + " 个"
+                                },
+                            )
+                        }
+                    }
                 }
             }
             item(key = "policy-tail") {
