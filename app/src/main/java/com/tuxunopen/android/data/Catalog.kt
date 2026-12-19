@@ -1955,15 +1955,12 @@ fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
         left.quality.takeIf { it >= 0 }?.toLong(),
         right.quality.takeIf { it >= 0 }?.toLong(),
     )
-    val dateL = left.publishedAt?.substringBefore('T')?.ifBlank { null }
-    val dateR = right.publishedAt?.substringBefore('T')?.ifBlank { null }
-    val dateBetter = if (dateL == null || dateR == null || dateL == dateR) {
-        0
-    } else if (dateL > dateR) {
-        1
-    } else {
-        -1
-    }
+    // Day-granular winner via the shared parser: an invalid
+    // date is unknown (no winner), never string-compared.
+    val dateBetter = higherWins(
+        catalogEpochDay(left.publishedAt),
+        catalogEpochDay(right.publishedAt),
+    )
     val permsKnown = left.permissions.isNotEmpty() &&
         right.permissions.isNotEmpty()
     val permBetter = if (!permsKnown ||
@@ -2432,12 +2429,11 @@ object CatalogSnapshotStore {
                 before != null && before != currentReleases[id]
             }
         }
-        val dayFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        val today = dayFormat.format(Date(nowMillis))
+        val today = formatCatalogDay(nowMillis)
         val snapshots = countSnapshots(context).toMutableList()
         val last = snapshots.lastOrNull()
         if (last != null &&
-            dayFormat.format(Date(last.dateMillis)) == today
+            formatCatalogDay(last.dateMillis) == today
         ) {
             snapshots[snapshots.lastIndex] =
                 CatalogCountSnapshot(nowMillis, catalog.apps.size)

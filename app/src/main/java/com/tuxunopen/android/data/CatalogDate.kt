@@ -1,0 +1,159 @@
+package com.tuxunopen.android.data
+
+import java.util.Calendar
+import java.util.Locale
+import java.util.TimeZone
+import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * The one catalog date parser/formatter (v3.5.0 unification).
+ *
+ * Before this file the same `yyyy-MM-dd` head of a catalog
+ * timestamp was parsed three different ways: a lenient
+ * SimpleDateFormat in the UI layer (impossible dates like
+ * Feb 30 silently rolled into March), a strict hand parser
+ * in V16Data (impossible dates rejected), and plain string
+ * comparison in compareApps — so one bad date could be
+ * "fresh" on one surface and "unknown" on another. Day and
+ * month labels were likewise formatted by three separate
+ * SimpleDateFormat instances. Everything now goes through
+ * here:
+ *
+ * - [parseCatalogDateMillis] / [catalogEpochDay] parse the
+ *   date head of `yyyy-MM-dd` or an ISO timestamp
+ *   (`2026-12-18T17:56:45Z`, a space separator works too);
+ *   1-2 digit month/day are accepted, impossible calendar
+ *   dates are not. Invalid input is always null — never a
+ *   rolled-over date, never 0-as-a-real-date.
+ * - [formatCatalogDay] / [formatCatalogMonth] produce the
+ *   matching local `yyyy-MM-dd` / `yyyy-MM` labels, so a
+ *   label produced here always parses back to the same day.
+ *
+ * Display formatting that is not a day/month key (log
+ * stamps, "M月d日 HH:mm", formatDate's raw head) stays at
+ * its call sites on purpose. Sorting by the full ISO string
+ * also stays: it keeps intra-day order, which a day-granular
+ * parse would lose.
+ *
+ * Thread safety: parsing is hand-rolled arithmetic (no
+ * SimpleDateFormat to share), the cache is a
+ * ConcurrentHashMap, and formatting builds a fresh Calendar
+ * per call, so every function here is safe from any thread
+ * and always sees the current default time zone.
+ */
+
+/** Parsed epoch days by raw string; Long.MIN_VALUE = invalid. */
+private val catalogEpochDayCache =
+    ConcurrentHashMap<String, Long>()
+
+/**
+ * Days since 1970-01-01 for the date head of [raw], or null
+ * when [raw] is blank or not a real calendar date. Cached:
+ * freshness code calls this per app per recomposition.
+ */
+fun catalogEpochDay(raw: String?): Long? {
+    if (raw.isNullOrBlank()) return null
+    val key = raw.trim()
+    if (catalogEpochDayCache.size > 512) {
+        catalogEpochDayCache.clear()
+    }
+    val cached = catalogEpochDayCache.getOrPut(key) {
+        parseCatalogEpochDay(key) ?: Long.MIN_VALUE
+    }
+    return cached.takeIf { it != Long.MIN_VALUE }
+}
+
+/**
+ * Local-midnight epoch millis for the date head of [raw]
+ * (the value the old SimpleDateFormat parse produced), or
+ * null when invalid. The time zone offset is read fresh on
+ * every call, so a zone change mid-process is honored even
+ * for cached dates.
+ */
+fun parseCatalogDateMillis(raw: String?): Long? {
+    val epochDay = catalogEpochDay(raw) ?: return null
+    val utcMidnight = epochDay * 86_400_000L
+    val offset = TimeZone.getDefault()
+        .getOffset(utcMidnight).toLong()
+    return utcMidnight - offset
+}
+
+/** "2026-12" month key of a catalog date; null when invalid. */
+fun catalogMonthKey(raw: String?): String? {
+    val millis = parseCatalogDateMillis(raw) ?: return null
+    return formatCatalogMonth(millis)
+}
+
+/** Local `yyyy-MM-dd` label for [millis] (a day-bucket key). */
+fun formatCatalogDay(millis: Long): String {
+    val cal = Calendar.getInstance()
+    cal.timeInMillis = millis
+    return String.format(
+        Locale.US, "%04d-%02d-%02d",
+        cal.get(Calendar.YEAR),
+        cal.get(Calendar.MONTH) + 1,
+        cal.get(Calendar.DAY_OF_MONTH),
+    )
+}
+
+/** Local `yyyy-MM` label for [millis] (a month-bucket key). */
+fun formatCatalogMonth(millis: Long): String {
+    val cal = Calendar.getInstance()
+    cal.timeInMillis = millis
+    return String.format(
+        Locale.US, "%04d-%02d",
+        cal.get(Calendar.YEAR),
+        cal.get(Calendar.MONTH) + 1,
+    )
+}
+
+/**
+ * Strict hand parse of the `yyyy-M-d` head of [raw] (the
+ * part before 'T' or a space). Returns the epoch day via
+ * Howard Hinnant's days-from-civil algorithm.
+ */
+private fun parseCatalogEpochDay(raw: String): Long? {
+    val head = raw.substringBefore('T')
+        .substringBefore(' ').trim()
+    val firstDash = head.indexOf('-')
+    val secondDash = if (firstDash < 0) {
+        -1
+    } else {
+        head.indexOf('-', firstDash + 1)
+    }
+    if (firstDash != 4 || secondDash < 0) return null
+    fun num(from: Int, until: Int): Int? {
+        if (until - from !in 1..2) return null
+        var value = 0
+        for (i in from until until) {
+            val c = head[i]
+            if (c !in '0'..'9') return null
+            value = value * 10 + (c - '0')
+        }
+        return value
+    }
+    var year = 0
+    for (i in 0 until 4) {
+        val c = head[i]
+        if (c !in '0'..'9') return null
+        year = year * 10 + (c - '0')
+    }
+    val month = num(firstDash + 1, secondDash) ?: return null
+    val day = num(secondDash + 1, head.length) ?: return null
+    if (month !in 1..12) return null
+    val leap = year % 4 == 0 &&
+        (year % 100 != 0 || year % 400 == 0)
+    val monthDays = when (month) {
+        2 -> if (leap) 29 else 28
+        4, 6, 9, 11 -> 30
+        else -> 31
+    }
+    if (day !in 1..monthDays) return null
+    val y = if (month <= 2) year - 1 else year
+    val era = Math.floorDiv(y, 400)
+    val yoe = y - era * 400
+    val mp = (month + 9) % 12
+    val doy = (153 * mp + 2) / 5 + day - 1
+    val doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
+    return era * 146_097L + doe - 719_468L
+}

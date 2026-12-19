@@ -22,7 +22,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,12 +34,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -261,7 +257,7 @@ private fun MyRoot(
         TopAppBar(title = { Text("我的", fontWeight = FontWeight.Bold) })
         Column(
             modifier = Modifier.fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScrollWithScrollbar()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -723,7 +719,7 @@ private fun OfflineScreen(
                     "没网时也能直接装。去首页逛逛吧。",
             )
         } else {
-            LazyColumn(
+            ScrollbarLazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = androidx.compose.foundation.layout
                     .PaddingValues(horizontal = 16.dp, vertical = 12.dp),
@@ -1012,7 +1008,7 @@ private fun NewlyScreen(
                     "第一次打开只记下现有目录，不把老 App 算成新收录。",
             )
         } else {
-            LazyColumn(
+            ScrollbarLazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = androidx.compose.foundation.layout
                     .PaddingValues(horizontal = 16.dp, vertical = 12.dp),
@@ -1169,7 +1165,7 @@ private fun DownloadQueueScreen(
                     "都会统一列在这里。",
             )
         } else {
-            LazyColumn(
+            ScrollbarLazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = androidx.compose.foundation.layout
                     .PaddingValues(16.dp),
@@ -1538,7 +1534,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                 subtitle = "在商店里下的 App 会记在这里。",
             )
         } else {
-            LazyColumn(
+            ScrollbarLazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -1667,7 +1663,7 @@ private fun InstalledScreen(
                 subtitle = "装了之后会列在这里，更新页也会盯着新版。",
             )
         } else {
-            LazyColumn(
+            ScrollbarLazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = androidx.compose.foundation.layout
                     .PaddingValues(16.dp),
@@ -1961,9 +1957,7 @@ private fun InstalledScreen(
             title = { Text("卸载所选 ${targets.size} 个？") },
             text = {
                 Column(
-                    modifier = Modifier.verticalScroll(
-                        rememberScrollState(),
-                    ),
+                    modifier = Modifier.verticalScrollWithScrollbar(),
                 ) {
                     Text(
                         targets.joinToString("、") { it.name } +
@@ -2106,7 +2100,7 @@ private fun SettingsScreen(
         SubTopBar("设置", onBack)
         Column(
             modifier = Modifier.fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScrollWithScrollbar()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -2683,7 +2677,7 @@ private fun AboutScreen(
         SubTopBar("关于", onBack)
         Column(
             modifier = Modifier.fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScrollWithScrollbar()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -2806,11 +2800,13 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
-                        "v3.5.0" to "继续精简：「我的」" +
+                        "v3.6.0" to "继续精简：「我的」" +
                             "默认只露常用八个入口，" +
                             "其余收进更多工具一键展开" +
                             "；入口行高统一，详情截图" +
-                            "高度自适应不再留大片空白。",
+                            "高度自适应不再留大片空白；" +
+                            "全站加可见滚动条，日期" +
+                            "口径统一。",
                         "v3.4.0" to "精简重构：首页默认" +
                             "只剩精选大卡、最近更新、" +
                             "大家都在用、分类宫格四组" +
@@ -3056,9 +3052,7 @@ private fun AboutScreen(
                         text = {
                             Column(
                                 modifier = Modifier
-                                    .verticalScroll(
-                                        rememberScrollState(),
-                                    ),
+                                    .verticalScrollWithScrollbar(),
                             ) {
                                 Text(
                                     crashText.take(4000),
@@ -3236,7 +3230,7 @@ exit = androidx.compose.animation.fadeOut(),
                 title = { Text("导入收藏") },
                 text = {
                     Column(
-                        modifier = Modifier.verticalScroll(rememberScrollState()),
+                        modifier = Modifier.verticalScrollWithScrollbar(),
                     ) {
                         Text(
                             "把之前导出的那段文本粘贴进来。导入是合并，" +
@@ -3515,9 +3509,7 @@ exit = androidx.compose.animation.fadeOut(),
                 },
                 text = {
                     Column(
-                        modifier = Modifier.verticalScroll(
-                            rememberScrollState(),
-                        ),
+                        modifier = Modifier.verticalScrollWithScrollbar(),
                     ) {
                         Text(
                             if (renaming != null) {
@@ -3634,9 +3626,7 @@ exit = androidx.compose.animation.fadeOut(),
                 title = { Text("把「${moveApp.name}」放到哪个组？") },
                 text = {
                     Column(
-                        modifier = Modifier.verticalScroll(
-                            rememberScrollState(),
-                        ),
+                        modifier = Modifier.verticalScrollWithScrollbar(),
                     ) {
                         Text(
                             "现在在" +
@@ -3792,9 +3782,7 @@ exit = androidx.compose.animation.fadeOut(),
                 title = { Text("给「${editApp.name}」打标签") },
                 text = {
                     Column(
-                        modifier = Modifier.verticalScroll(
-                            rememberScrollState(),
-                        ),
+                        modifier = Modifier.verticalScrollWithScrollbar(),
                     ) {
                         Text(
                             "用逗号或空格分开，最多 6 个。" +
@@ -3896,7 +3884,7 @@ exit = androidx.compose.animation.fadeOut(),
                 },
             )
         } else {
-            LazyColumn(
+            ScrollbarLazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -4061,7 +4049,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
         SubTopBar("商店统计", onBack)
         Column(
             modifier = Modifier.fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScrollWithScrollbar()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -4253,9 +4241,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             .coerceAtLeast(1)
                         Row(
                             modifier = Modifier.fillMaxWidth()
-                                .horizontalScroll(
-                                    rememberScrollState(),
-                                ),
+                                .horizontalScrollWithScrollbar(),
                             horizontalArrangement =
                                 Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.Bottom,
@@ -4409,7 +4395,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             .coerceAtLeast(1)
                         Row(
                             modifier = Modifier.fillMaxWidth()
-                                .horizontalScroll(rememberScrollState()),
+                                .horizontalScrollWithScrollbar(),
                             horizontalArrangement =
                                 Arrangement.spacedBy(10.dp),
                             verticalAlignment = Alignment.Bottom,
@@ -4759,7 +4745,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
         SubTopBar("许可证说明", onBack)
         Column(
             modifier = Modifier.fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScrollWithScrollbar()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -4831,7 +4817,7 @@ private fun CatalogHealthScreen(
         SubTopBar("目录健康度", onBack)
         Column(
             modifier = Modifier.fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScrollWithScrollbar()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -5079,9 +5065,7 @@ exit = androidx.compose.animation.fadeOut(),
             title = { Text("导入设置备份") },
             text = {
                 Column(
-                    modifier = Modifier.verticalScroll(
-                        rememberScrollState(),
-                    ),
+                    modifier = Modifier.verticalScrollWithScrollbar(),
                 ) {
                     Text(
                         "把之前导出的备份文本粘贴进来。设置按备份" +

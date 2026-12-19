@@ -8,18 +8,31 @@ package com.tuxunopen.android.ui
 
 import android.graphics.BitmapFactory
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.FlingBehavior
+import androidx.compose.foundation.gestures.ScrollableDefaults
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,6 +40,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.CheckCircle
@@ -56,9 +71,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -75,7 +95,10 @@ import com.tuxunopen.android.data.formatAge
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.formatStars
 import com.tuxunopen.android.data.hasUpdate
+import com.tuxunopen.android.data.publishedAgeDays
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -298,33 +321,284 @@ fun qualityTier(quality: Int): String? = when {
 
 /** Days since the catalog release date; null when unknown.
  *  No stale field in the catalog yet, so this is computed
- *  UI-side from publishedAt. */
-private val publishedDateCache =
-    java.util.concurrent.ConcurrentHashMap<String, Long>()
-
-fun staleDays(app: CatalogApp): Long? {
-    // Cards call this on every recomposition; parsing the same
-    // date string with a fresh SimpleDateFormat each time was
-    // pure waste. Cache the parsed epoch (Long.MIN_VALUE = the
-    // string does not parse), compute the age fresh.
-    val raw = (app.publishedAt ?: "").substringBefore('T')
-    if (raw.isEmpty()) return null
-    if (publishedDateCache.size > 512) publishedDateCache.clear()
-    val epoch = publishedDateCache.getOrPut(raw) {
-        try {
-            java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
-                .parse(raw)?.time ?: Long.MIN_VALUE
-        } catch (_: Exception) {
-            Long.MIN_VALUE
-        }
-    }
-    if (epoch == Long.MIN_VALUE) return null
-    return ((System.currentTimeMillis() - epoch) / 86_400_000L)
-        .coerceAtLeast(0L)
-}
+ *  UI-side from publishedAt, through the one shared parser
+ *  (CatalogDate.kt) so the badge agrees with every other
+ *  freshness surface on what a valid date is. */
+fun staleDays(app: CatalogApp): Long? =
+    publishedAgeDays(app.publishedAt)
 
 /** Over a year without a release: possibly unmaintained. */
 fun isStale(app: CatalogApp): Boolean = (staleDays(app) ?: 0L) > 365L
+
+// ---------------------------------------------------------------------
+// Visible scrollbar indicators (v3.5.0)
+// ---------------------------------------------------------------------
+
+/**
+ * Scrollbar thumb for every main scroll surface.
+ *
+ * User feedback: some pages looked like they could not
+ * scroll at all, because Compose lists/columns show no
+ * scrollbar by default. So every page now carries a thin
+ * rounded thumb on its right edge (bottom edge for
+ * horizontal rows): faint at rest so the page reads as
+ * scrollable, stronger while scrolling, fading back about
+ * a second after the gesture ends. It is a draw-only
+ * overlay — it takes no layout space, has no touch target,
+ * and disappears entirely when the content fits — so
+ * applying it cannot shift or block existing content.
+ *
+ * Main surfaces must go through [ScrollbarLazyColumn],
+ * [ScrollbarLazyRow], [verticalScrollWithScrollbar] or
+ * [horizontalScrollWithScrollbar] instead of the raw
+ * LazyColumn/LazyRow/verticalScroll/horizontalScroll, so
+ * no page is left without an indicator. The explicit-state
+ * [verticalScrollbar]/[horizontalScrollbar] modifiers are
+ * for callers that already hoist a ScrollState.
+ */
+private const val SCROLLBAR_IDLE_ALPHA = 0.22f
+private const val SCROLLBAR_ACTIVE_ALPHA = 0.55f
+
+@Composable
+private fun ScrollbarAlphaEffect(
+    alpha: Animatable<Float, AnimationVector1D>,
+    isScrolling: () -> Boolean,
+) {
+    LaunchedEffect(alpha) {
+        snapshotFlow(isScrolling).collectLatest { scrolling ->
+            if (scrolling) {
+                alpha.animateTo(
+                    SCROLLBAR_ACTIVE_ALPHA, tween(120),
+                )
+            } else {
+                delay(700)
+                alpha.animateTo(
+                    SCROLLBAR_IDLE_ALPHA, tween(500),
+                )
+            }
+        }
+    }
+}
+
+/** Right-edge thumb for a vertical [ScrollState] surface. */
+@Composable
+fun Modifier.verticalScrollbar(
+    state: ScrollState,
+    reverseScrolling: Boolean = false,
+): Modifier {
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    val alpha = remember { Animatable(SCROLLBAR_IDLE_ALPHA) }
+    ScrollbarAlphaEffect(alpha) { state.isScrollInProgress }
+    return this.drawWithContent {
+        drawContent()
+        val max = state.maxValue
+        // maxValue is Int.MAX_VALUE before first layout and
+        // 0 when everything fits: no thumb in either case.
+        if (max <= 0 || max == Int.MAX_VALUE) {
+            return@drawWithContent
+        }
+        val viewport = size.height
+        if (viewport <= 0f) return@drawWithContent
+        val thumbHeight = (viewport * viewport / (viewport + max))
+            .coerceIn(minOf(28.dp.toPx(), viewport), viewport)
+        var fraction = state.value.toFloat() / max.toFloat()
+        if (reverseScrolling) fraction = 1f - fraction
+        val thumbY = (viewport - thumbHeight) *
+            fraction.coerceIn(0f, 1f)
+        drawRoundRect(
+            color = color.copy(alpha = alpha.value),
+            topLeft = Offset(size.width - 4.dp.toPx(), thumbY),
+            size = Size(3.dp.toPx(), thumbHeight),
+            cornerRadius = CornerRadius(1.5.dp.toPx()),
+        )
+    }
+}
+
+/** Bottom-edge thumb for a horizontal [ScrollState] surface. */
+@Composable
+fun Modifier.horizontalScrollbar(
+    state: ScrollState,
+    reverseScrolling: Boolean = false,
+): Modifier {
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    val alpha = remember { Animatable(SCROLLBAR_IDLE_ALPHA) }
+    ScrollbarAlphaEffect(alpha) { state.isScrollInProgress }
+    return this.drawWithContent {
+        drawContent()
+        val max = state.maxValue
+        if (max <= 0 || max == Int.MAX_VALUE) {
+            return@drawWithContent
+        }
+        val viewport = size.width
+        if (viewport <= 0f) return@drawWithContent
+        val thumbWidth = (viewport * viewport / (viewport + max))
+            .coerceIn(minOf(28.dp.toPx(), viewport), viewport)
+        var fraction = state.value.toFloat() / max.toFloat()
+        if (reverseScrolling) fraction = 1f - fraction
+        val thumbX = (viewport - thumbWidth) *
+            fraction.coerceIn(0f, 1f)
+        drawRoundRect(
+            color = color.copy(alpha = alpha.value),
+            topLeft = Offset(thumbX, size.height - 4.dp.toPx()),
+            size = Size(thumbWidth, 3.dp.toPx()),
+            cornerRadius = CornerRadius(1.5.dp.toPx()),
+        )
+    }
+}
+
+/**
+ * Thumb for a lazy list. Item heights vary (headers, cards,
+ * rows), so length/position are estimated from the average
+ * visible item size: approximate in the middle, correct at
+ * both ends, and absent when everything fits.
+ */
+@Composable
+private fun Modifier.lazyScrollbar(
+    state: LazyListState,
+    vertical: Boolean,
+): Modifier {
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    val alpha = remember { Animatable(SCROLLBAR_IDLE_ALPHA) }
+    ScrollbarAlphaEffect(alpha) { state.isScrollInProgress }
+    return this.drawWithContent {
+        drawContent()
+        val info = state.layoutInfo
+        val total = info.totalItemsCount
+        val visible = info.visibleItemsInfo
+        if (total <= 0 || visible.isEmpty()) {
+            return@drawWithContent
+        }
+        val track = if (vertical) size.height else size.width
+        if (track <= 0f) return@drawWithContent
+        val avgItem = visible.sumOf { it.size }.toFloat() /
+            visible.size
+        if (avgItem <= 0f) return@drawWithContent
+        val estimatedContent = avgItem * total
+        if (estimatedContent <= track) return@drawWithContent
+        val thumbLength = (track * track / estimatedContent)
+            .coerceIn(minOf(28.dp.toPx(), track), track)
+        val maxFirstIndex = (total - track / avgItem)
+            .coerceAtLeast(1f)
+        val scrolledItems = state.firstVisibleItemIndex +
+            state.firstVisibleItemScrollOffset / avgItem
+        val fraction = (scrolledItems / maxFirstIndex)
+            .coerceIn(0f, 1f)
+        val thumbOffset = (track - thumbLength) * fraction
+        if (vertical) {
+            drawRoundRect(
+                color = color.copy(alpha = alpha.value),
+                topLeft = Offset(
+                    size.width - 4.dp.toPx(), thumbOffset,
+                ),
+                size = Size(3.dp.toPx(), thumbLength),
+                cornerRadius = CornerRadius(1.5.dp.toPx()),
+            )
+        } else {
+            drawRoundRect(
+                color = color.copy(alpha = alpha.value),
+                topLeft = Offset(
+                    thumbOffset, size.height - 4.dp.toPx(),
+                ),
+                size = Size(thumbLength, 3.dp.toPx()),
+                cornerRadius = CornerRadius(1.5.dp.toPx()),
+            )
+        }
+    }
+}
+
+/** [LazyColumn] with the visible scrollbar thumb. */
+@Composable
+fun ScrollbarLazyColumn(
+    modifier: Modifier = Modifier,
+    state: LazyListState = rememberLazyListState(),
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    reverseLayout: Boolean = false,
+    verticalArrangement: Arrangement.Vertical =
+        if (!reverseLayout) Arrangement.Top
+        else Arrangement.Bottom,
+    horizontalAlignment: Alignment.Horizontal =
+        Alignment.Start,
+    flingBehavior: FlingBehavior =
+        ScrollableDefaults.flingBehavior(),
+    userScrollEnabled: Boolean = true,
+    content: LazyListScope.() -> Unit,
+) {
+    LazyColumn(
+        modifier = modifier.lazyScrollbar(state, vertical = true),
+        state = state,
+        contentPadding = contentPadding,
+        reverseLayout = reverseLayout,
+        verticalArrangement = verticalArrangement,
+        horizontalAlignment = horizontalAlignment,
+        flingBehavior = flingBehavior,
+        userScrollEnabled = userScrollEnabled,
+        content = content,
+    )
+}
+
+/** [LazyRow] with the visible scrollbar thumb. */
+@Composable
+fun ScrollbarLazyRow(
+    modifier: Modifier = Modifier,
+    state: LazyListState = rememberLazyListState(),
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    reverseLayout: Boolean = false,
+    horizontalArrangement: Arrangement.Horizontal =
+        if (!reverseLayout) Arrangement.Start
+        else Arrangement.End,
+    verticalAlignment: Alignment.Vertical = Alignment.Top,
+    flingBehavior: FlingBehavior =
+        ScrollableDefaults.flingBehavior(),
+    userScrollEnabled: Boolean = true,
+    content: LazyListScope.() -> Unit,
+) {
+    LazyRow(
+        modifier = modifier.lazyScrollbar(state, vertical = false),
+        state = state,
+        contentPadding = contentPadding,
+        reverseLayout = reverseLayout,
+        horizontalArrangement = horizontalArrangement,
+        verticalAlignment = verticalAlignment,
+        flingBehavior = flingBehavior,
+        userScrollEnabled = userScrollEnabled,
+        content = content,
+    )
+}
+
+/**
+ * verticalScroll with the visible scrollbar thumb, owning
+ * its ScrollState. The thumb modifier must sit outside
+ * (before) verticalScroll in the chain, or it would scroll
+ * away with the content.
+ */
+@Composable
+fun Modifier.verticalScrollWithScrollbar(
+    enabled: Boolean = true,
+    reverseScrolling: Boolean = false,
+    flingBehavior: FlingBehavior? = null,
+): Modifier {
+    val state = rememberScrollState()
+    return this
+        .verticalScrollbar(state, reverseScrolling)
+        .verticalScroll(
+            state, enabled, reverseScrolling, flingBehavior,
+        )
+}
+
+/** horizontalScroll with the visible scrollbar thumb. */
+@Composable
+fun Modifier.horizontalScrollWithScrollbar(
+    enabled: Boolean = true,
+    reverseScrolling: Boolean = false,
+    flingBehavior: FlingBehavior? = null,
+): Modifier {
+    val state = rememberScrollState()
+    return this
+        .horizontalScrollbar(state, reverseScrolling)
+        .horizontalScroll(
+            state, enabled, reverseScrolling, flingBehavior,
+        )
+}
 
 @Composable
 fun QualityBadge(app: CatalogApp) {

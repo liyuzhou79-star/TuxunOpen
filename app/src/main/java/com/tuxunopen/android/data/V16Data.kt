@@ -5,10 +5,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import org.json.JSONArray
 import org.json.JSONObject
-import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Date
-import java.util.Locale
 
 /**
  * v1.6.0 data layer: installed-app health check, local-only
@@ -25,73 +22,18 @@ import java.util.Locale
  */
 
 /**
- * Whole days between the `yyyy-MM-dd` head of [iso] (local
- * midnight, matching the old SimpleDateFormat parse) and
- * [nowMillis], floored at 0; null when the date head is not a
- * real calendar date. Hand-parsed: freshness/activity code
- * calls this per app per recomposition, and constructing a
- * SimpleDateFormat each time was the expensive part.
+ * Whole days between the date head of [iso] (local midnight)
+ * and [nowMillis], floored at 0; null when the date is not a
+ * real calendar date. Parsing itself lives in CatalogDate.kt
+ * ([parseCatalogDateMillis]) so every surface agrees on what
+ * a valid catalog date is.
  */
 fun publishedAgeDays(
     iso: String?,
     nowMillis: Long = System.currentTimeMillis(),
 ): Long? {
-    if (iso.isNullOrBlank()) return null
-    val head = iso.substringBefore('T').trim()
-    // yyyy-M-d with 1-2 digit month/day (the old formatter
-    // accepted those too); anything else is unknown, and
-    // impossible dates (Feb 29 on a non-leap year) are
-    // rejected instead of silently rolling into March.
-    val firstDash = head.indexOf('-')
-    val secondDash = if (firstDash < 0) {
-        -1
-    } else {
-        head.indexOf('-', firstDash + 1)
-    }
-    if (firstDash != 4 || secondDash < 0) return null
-    fun num(from: Int, until: Int): Int? {
-        if (until - from !in 1..2) return null
-        var value = 0
-        for (i in from until until) {
-            val c = head[i]
-            if (c !in '0'..'9') return null
-            value = value * 10 + (c - '0')
-        }
-        return value
-    }
-    fun yearNum(): Int? {
-        var value = 0
-        for (i in 0 until 4) {
-            val c = head[i]
-            if (c !in '0'..'9') return null
-            value = value * 10 + (c - '0')
-        }
-        return value
-    }
-    val year = yearNum() ?: return null
-    val month = num(firstDash + 1, secondDash) ?: return null
-    val day = num(secondDash + 1, head.length) ?: return null
-    if (month !in 1..12) return null
-    val leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
-    val monthDays = when (month) {
-        2 -> if (leap) 29 else 28
-        4, 6, 9, 11 -> 30
-        else -> 31
-    }
-    if (day !in 1..monthDays) return null
-    // Days from civil (Howard Hinnant's algorithm), then the
-    // local-midnight epoch the old parse produced.
-    val y = if (month <= 2) year - 1 else year
-    val era = Math.floorDiv(y, 400)
-    val yoe = y - era * 400
-    val mp = (month + 9) % 12
-    val doy = (153 * mp + 2) / 5 + day - 1
-    val doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
-    val epochDay = era * 146_097L + doe - 719_468L
-    val utcMidnight = epochDay * 86_400_000L
-    val offset = java.util.TimeZone.getDefault()
-        .getOffset(utcMidnight).toLong()
-    val localMidnight = utcMidnight - offset
+    val localMidnight = parseCatalogDateMillis(iso)
+        ?: return null
     return ((nowMillis - localMidnight) / 86_400_000L)
         .coerceAtLeast(0L)
 }
@@ -1129,19 +1071,18 @@ fun downloadTrafficStats(
 ): DownloadTrafficStats {
     fun bytesOf(kind: TrafficNetworkKind): Long =
         entries.filter { it.networkKind == kind }.sumOf { it.bytes }
-    val dayFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-    val today = dayFormat.format(Date(nowMillis))
+    val today = formatCatalogDay(nowMillis)
     val byDayMap = LinkedHashMap<String, TrafficBucket>()
     // Oldest first so a bar chart reads left-to-right in time.
     for (offset in dayBuckets - 1 downTo 0) {
         val cal = Calendar.getInstance()
         cal.timeInMillis = nowMillis
         cal.add(Calendar.DAY_OF_YEAR, -offset)
-        val label = dayFormat.format(cal.time)
+        val label = formatCatalogDay(cal.timeInMillis)
         byDayMap[label] = TrafficBucket(label, 0L, 0)
     }
     for (entry in entries) {
-        val label = dayFormat.format(Date(entry.timeMillis))
+        val label = formatCatalogDay(entry.timeMillis)
         val bucket = byDayMap[label] ?: continue
         byDayMap[label] = bucket.copy(
             bytes = bucket.bytes + entry.bytes,
@@ -1177,7 +1118,7 @@ fun downloadTrafficStats(
         vpnBytes = bytesOf(TrafficNetworkKind.VPN),
         unknownBytes = bytesOf(TrafficNetworkKind.UNKNOWN),
         todayBytes = entries
-            .filter { dayFormat.format(Date(it.timeMillis)) == today }
+            .filter { formatCatalogDay(it.timeMillis) == today }
             .sumOf { it.bytes },
         last7DaysBytes = entries
             .filter { it.timeMillis >= nowMillis - 7L * 86_400_000L }
@@ -1601,19 +1542,18 @@ private fun categoryTrend(
     }
     // Monthly release counts from version history (latest release
     // included via publishedAt when history is absent), oldest first.
-    val monthFormat = SimpleDateFormat("yyyy-MM", Locale.US)
     val buckets = LinkedHashMap<String, Int>()
     for (offset in months - 1 downTo 0) {
         val cal = Calendar.getInstance()
         cal.timeInMillis = nowMillis
         cal.add(Calendar.MONTH, -offset)
-        buckets[monthFormat.format(cal.time)] = 0
+        buckets[formatCatalogMonth(cal.timeInMillis)] = 0
     }
     for (app in apps) {
         val dates = app.history.mapNotNull { it.publishedAt }
             .ifEmpty { listOfNotNull(app.publishedAt) }
         for (iso in dates) {
-            val month = iso.substringBefore('T').take(7)
+            val month = catalogMonthKey(iso) ?: continue
             val count = buckets[month] ?: continue
             buckets[month] = count + 1
         }

@@ -20,7 +20,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,12 +38,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.CheckCircle
@@ -377,7 +373,7 @@ fun HomeScreen(
                     onAction = { state.refresh() },
                 )
             } else {
-                LazyColumn(
+                ScrollbarLazyColumn(
                     modifier = Modifier.fillMaxSize()
                         .nestedScroll(scrollBehavior.nestedScrollConnection),
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
@@ -741,7 +737,7 @@ fun HomeScreen(
                         }
                         item(key = "featured-cards") {
                             val rowState = rememberLazyListState()
-                            LazyRow(
+                            ScrollbarLazyRow(
                                 state = rowState,
                                 flingBehavior = rememberSnapFlingBehavior(
                                     rowState,
@@ -1715,7 +1711,7 @@ fun CategoryScreen(
                     },
                 )
             } else {
-                LazyColumn(
+                ScrollbarLazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -1859,7 +1855,7 @@ private fun CategoryFeaturedRow(
 ) {
     Column {
         SectionTitle("本分类精选")
-        LazyRow(
+        ScrollbarLazyRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(horizontal = 2.dp),
             modifier = Modifier.fillMaxWidth(),
@@ -2213,9 +2209,7 @@ exit = androidx.compose.animation.fadeOut(),
                 title = { Text("保存当前搜索条件") },
                 text = {
                     Column(
-                        modifier = Modifier.verticalScroll(
-                            rememberScrollState(),
-                        ),
+                        modifier = Modifier.verticalScrollWithScrollbar(),
                     ) {
                         Text(
                             "会保存关键词、分类、来源、许可证、" +
@@ -2332,9 +2326,7 @@ exit = androidx.compose.animation.fadeOut(),
                 title = { Text("管理保存的搜索") },
                 text = {
                     Column(
-                        modifier = Modifier.verticalScroll(
-                            rememberScrollState(),
-                        ),
+                        modifier = Modifier.verticalScrollWithScrollbar(),
                         verticalArrangement =
                             Arrangement.spacedBy(10.dp),
                     ) {
@@ -2973,7 +2965,7 @@ exit = androidx.compose.animation.fadeOut(),
             // apps to keep browsing. Whole column scrolls.
             Column(
                 modifier = Modifier.fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScrollWithScrollbar()
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -3077,7 +3069,7 @@ exit = androidx.compose.animation.fadeOut(),
                 Spacer(Modifier.height(24.dp))
             }
         } else {
-            LazyColumn(
+            ScrollbarLazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -3633,7 +3625,7 @@ fun UpdatesScreen(
                 )
             }
             else -> {
-                LazyColumn(
+                ScrollbarLazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -3897,7 +3889,7 @@ fun HomeSkeleton() {
         .copy(alpha = alpha)
     Column(
         modifier = Modifier.fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScrollWithScrollbar()
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -4037,8 +4029,8 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             val (icon, title, body) = pages[index]
             Column(
                 modifier = Modifier.fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 8.dp),
+                    .verticalScrollWithScrollbar()
+                    .padding(horizontal = 8.dp, vertical = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {

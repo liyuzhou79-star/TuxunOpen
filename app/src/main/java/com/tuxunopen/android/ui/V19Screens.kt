@@ -38,10 +38,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.CheckCircle
@@ -239,7 +236,7 @@ fun SubscriptionManageScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("订阅管理", onBack)
-        LazyColumn(
+        ScrollbarLazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
                 horizontal = 16.dp, vertical = 12.dp,
@@ -1069,7 +1066,7 @@ fun PerformanceScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("性能与内存", onBack)
-        LazyColumn(
+        ScrollbarLazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
                 horizontal = 16.dp, vertical = 12.dp,
@@ -2155,7 +2152,7 @@ fun ShareCardDialog(
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScrollWithScrollbar()
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {

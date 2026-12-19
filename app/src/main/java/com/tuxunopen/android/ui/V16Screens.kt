@@ -23,10 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BarChart
@@ -225,7 +222,7 @@ fun AppHealthScreen(
             )
             return@Column
         }
-        LazyColumn(
+        ScrollbarLazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -645,7 +642,7 @@ fun SmartRecommendSection(
                 shapes = ButtonDefaults.shapes(),
             ) { Text("查看全部") }
         }
-        LazyRow(
+        ScrollbarLazyRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(horizontal = 2.dp),
             modifier = Modifier.fillMaxWidth(),
@@ -698,7 +695,7 @@ fun SmartRecommendScreen(
             )
             return@Column
         }
-        LazyColumn(
+        ScrollbarLazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -819,7 +816,7 @@ fun TrafficStatsScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("流量统计", onBack)
-        LazyColumn(
+        ScrollbarLazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -1292,7 +1289,7 @@ fun CategoryDepthScreen(
                 state.installed(it) != null
             }
             val favCount = group.count { it.id in state.favorites }
-            LazyColumn(
+            ScrollbarLazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
                     horizontal = 16.dp, vertical = 12.dp,

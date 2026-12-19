@@ -11,7 +11,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
@@ -25,9 +24,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.EditNote
@@ -336,7 +333,7 @@ fun RatingsScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("我的评分", onBack)
-        LazyColumn(
+        ScrollbarLazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -821,7 +818,7 @@ fun CatalogChangesScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("目录变更中心", onBack)
-        LazyColumn(
+        ScrollbarLazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -1164,7 +1161,7 @@ fun CatalogChangesScreen(
                             Spacer(Modifier.height(12.dp))
                             Row(
                                 modifier = Modifier.fillMaxWidth()
-                                    .horizontalScroll(rememberScrollState()),
+                                    .horizontalScrollWithScrollbar(),
                                 horizontalArrangement =
                                     Arrangement.spacedBy(10.dp),
                                 verticalAlignment = Alignment.Bottom,
@@ -1255,7 +1252,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
     val visibleCount = layout.count { it.visible }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("首页区块", onBack)
-        LazyColumn(
+        ScrollbarLazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),

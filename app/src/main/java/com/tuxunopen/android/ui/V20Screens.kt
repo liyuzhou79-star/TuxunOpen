@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -997,7 +996,7 @@ fun HelpCenterScreen(
     }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("帮助中心", onBack)
-        LazyColumn(
+        ScrollbarLazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
             horizontal = 16.dp, vertical = 12.dp,
@@ -1368,7 +1367,7 @@ fun CatalogCoverageScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("目录覆盖报告", onBack)
         if (report.isEmpty) {
-            LazyColumn(
+            ScrollbarLazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
                     horizontal = 16.dp, vertical = 12.dp,
@@ -1393,7 +1392,7 @@ fun CatalogCoverageScreen(
             val total = report.totalCount
             val distribution = report.distribution
             val gapMetric = gapMetricId?.let { report.metric(it) }
-            LazyColumn(
+            ScrollbarLazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
                     horizontal = 16.dp, vertical = 12.dp,
@@ -2060,7 +2059,7 @@ fun FeatureListScreen(
     }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("全功能清单", onBack)
-        LazyColumn(
+        ScrollbarLazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
                 horizontal = 16.dp, vertical = 12.dp,

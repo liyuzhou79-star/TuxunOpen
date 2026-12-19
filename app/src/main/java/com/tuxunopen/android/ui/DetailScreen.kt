@@ -32,9 +32,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -148,7 +145,7 @@ fun DetailScreen(
                     Column(
                         modifier = Modifier.weight(0.38f)
                             .fillMaxHeight()
-                            .verticalScroll(rememberScrollState())
+                            .verticalScrollWithScrollbar()
                             .padding(
                                 start = 16.dp, end = 4.dp,
                                 top = 12.dp, bottom = 12.dp,
@@ -300,7 +297,7 @@ fun DetailScreen(
             modifier = Modifier
                 .weight(if (wide) 0.62f else 1f)
                 .fillMaxHeight()
-                .verticalScroll(rememberScrollState())
+                .verticalScrollWithScrollbar()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -560,7 +557,7 @@ fun DetailScreen(
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
+                        .horizontalScrollWithScrollbar(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     for ((index, shot) in app.screenshots.withIndex()) {
@@ -1306,9 +1303,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
             title = { Text(group.title + "权限") },
             text = {
                 Column(
-                    modifier = Modifier.verticalScroll(
-                        rememberScrollState(),
-                    ),
+                    modifier = Modifier.verticalScrollWithScrollbar(),
                 ) {
                     Text(
                         group.explanation,
@@ -1385,7 +1380,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
             title = { Text(helpTitle) },
             text = {
                 Column(
-                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    modifier = Modifier.verticalScrollWithScrollbar(),
                 ) { Text(helpBody, style = MaterialTheme.typography.bodyMedium) }
             },
             confirmButton = {

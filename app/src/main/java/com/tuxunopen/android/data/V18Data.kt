@@ -3,9 +3,7 @@ package com.tuxunopen.android.data
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
-import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Date
 import java.util.Locale
 
 /**
@@ -360,14 +358,7 @@ return root.toString(2)
 // ---------------------------------------------------------------------
 
 /** "2026-12" key for the calendar month containing [millis]. */
-fun monthKeyOf(millis: Long): String {
-    val cal = Calendar.getInstance()
-    cal.timeInMillis = millis
-    return String.format(
-        Locale.US, "%04d-%02d",
-        cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1,
-    )
-}
+fun monthKeyOf(millis: Long): String = formatCatalogMonth(millis)
 
 /** "2026-12" -> "2026 年 12 月"; odd keys pass through. */
 fun monthLabel(monthKey: String): String {
@@ -793,18 +784,11 @@ data class MonthlyUsageReport(
  */
 object MonthlyUsageReports {
 
-    private fun monthStartMillis(monthKey: String): Long? {
-        val parts = monthKey.split("-")
-        val year = parts.getOrNull(0)?.toIntOrNull() ?: return null
-        val month = parts.getOrNull(1)?.toIntOrNull() ?: return null
-        if (month !in 1..12) return null
-        val cal = Calendar.getInstance()
-        cal.clear()
-        cal.set(Calendar.YEAR, year)
-        cal.set(Calendar.MONTH, month - 1)
-        cal.set(Calendar.DAY_OF_MONTH, 1)
-        return cal.timeInMillis
-    }
+    private fun monthStartMillis(monthKey: String): Long? =
+        // Same strict parser as every other catalog date
+        // (CatalogDate.kt): "2026-12" -> local midnight on
+        // the 1st, anything malformed -> null.
+        parseCatalogDateMillis(monthKey.trim() + "-01")
 
     /** Month key [monthsAgo] months before [nowMillis]'s month. */
     fun monthKeyMonthsAgo(
@@ -855,7 +839,6 @@ object MonthlyUsageReports {
         fun bytesOf(kind: TrafficNetworkKind): Long =
             entries.filter { it.networkKind == kind }
                 .sumOf { it.bytes }
-        val dayFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
         val byDayMap = LinkedHashMap<String, TrafficBucket>()
         for (day in 1..daysInMonth) {
             val label = String.format(
@@ -864,7 +847,7 @@ object MonthlyUsageReports {
             byDayMap[label] = TrafficBucket(label, 0L, 0)
         }
         for (entry in entries) {
-            val label = dayFormat.format(Date(entry.timeMillis))
+            val label = formatCatalogDay(entry.timeMillis)
             val bucket = byDayMap[label] ?: continue
             byDayMap[label] = bucket.copy(
                 bytes = bucket.bytes + entry.bytes,

@@ -29,10 +29,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.CheckCircle
@@ -1115,7 +1112,7 @@ fun BatchManageScreen(
             )
             return@Column
         }
-        LazyColumn(
+        ScrollbarLazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -1611,9 +1608,7 @@ exit = androidx.compose.animation.fadeOut(),
             },
             text = {
                 Column(
-                    modifier = Modifier.verticalScroll(
-                        rememberScrollState(),
-                    ),
+                    modifier = Modifier.verticalScrollWithScrollbar(),
                 ) {
                     Text(
                         selectedUpdatable.joinToString("、") {
@@ -1669,9 +1664,7 @@ exit = androidx.compose.animation.fadeOut(),
             title = { Text("批量卸载 ${selected.size} 个？") },
             text = {
                 Column(
-                    modifier = Modifier.verticalScroll(
-                        rememberScrollState(),
-                    ),
+                    modifier = Modifier.verticalScrollWithScrollbar(),
                 ) {
                     Text(
                         selected.joinToString("、") { it.name } +
@@ -1748,9 +1741,7 @@ exit = androidx.compose.animation.fadeOut(),
             title = { Text("导出已装清单") },
             text = {
                 Column(
-                    modifier = Modifier.verticalScroll(
-                        rememberScrollState(),
-                    ),
+                    modifier = Modifier.verticalScrollWithScrollbar(),
                     verticalArrangement =
                         Arrangement.spacedBy(8.dp),
                 ) {
@@ -1875,7 +1866,7 @@ fun NotificationCenterScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("通知中心", onBack)
-        LazyColumn(
+        ScrollbarLazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
