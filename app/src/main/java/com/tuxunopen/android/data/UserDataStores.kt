@@ -15,7 +15,7 @@ import java.util.UUID
 data class FavoriteGroup(
     val id: String,
     val name: String,
-    val appIds: List<String> = emptyList(),
+    val appIds: List<String> = emptyListDirect(),
     val createdAtMillis: Long = 0L,
     val updatedAtMillis: Long = 0L,
     val sortOrder: Int = 0,
@@ -76,7 +76,7 @@ object FavoriteGroups {
         // pass with inline dedupe, stop at the cap.
         // Same members, same order.
         val appIds = if (rawIds == null) {
-            emptyList()
+            emptyListDirect()
         } else {
             val seen = HashSet<String>()
             val out = ArrayList<String>()
@@ -103,7 +103,7 @@ object FavoriteGroups {
 
     private fun loadRaw(context: Context): List<FavoriteGroup> {
         val raw = prefs(context).getString(KEY, "") ?: ""
-        if (raw.isBlankDirect()) return emptyList()
+        if (raw.isBlankDirect()) return emptyListDirect()
         return try {
             val arr = JSONArray(raw)
             // Perf (v6.61.0): mapNotNull built an
@@ -111,14 +111,14 @@ object FavoriteGroups {
             val list = ArrayList<FavoriteGroup>()
             for (i in 0 until arr.length()) {
                 val group = arr.optJSONObject(i)
-                    ?.let { groupFromJson(it) }
+                    ?.letDirect { groupFromJson(it) }
                 if (group != null) list.add(group)
             }
             list
         } catch (_: Exception) {
             // Corrupt storage must not crash the favorites page;
             // the next save rewrites it cleanly.
-            emptyList()
+            emptyListDirect()
         }
     }
 
@@ -133,7 +133,7 @@ object FavoriteGroups {
     ): List<FavoriteGroup> {
         // Perf (v6.61.0): one copy, sorted in place.
         val list = ArrayList(groups)
-        list.sortWith(
+        list.sortWithDirect(
             compareBy<FavoriteGroup> { it.sortOrder }
                 .thenBy { it.createdAtMillis }
                 .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name },
@@ -394,7 +394,7 @@ object FavoriteGroups {
                 break
             }
         }
-        if (group == null) return emptySet()
+        if (group == null) return emptySetDirect()
         val out = LinkedHashSet<String>()
         for (id in group.appIds) {
             if (id in favorites) out.add(id)
@@ -429,7 +429,7 @@ object FavoriteGroups {
         } else {
             val byId = HashMap<String, CatalogApp>()
             for (app in catalog) byId[app.id] = app
-            for (id in ids) byId[id]?.let { out.add(it) }
+            for (id in ids) byId[id]?.letDirect { out.add(it) }
         }
         return out
     }
@@ -729,12 +729,12 @@ object FavoriteGroups {
      * entries are skipped; a non-array yields an empty list.
      */
     fun parseJsonArray(arr: JSONArray?): List<FavoriteGroup> {
-        if (arr == null) return emptyList()
+        if (arr == null) return emptyListDirect()
         // Perf (v6.64.0): range + mapNotNull copied
         // the groups; collect directly. Same groups.
         val out = ArrayList<FavoriteGroup>()
         for (i in 0 until arr.length()) {
-            arr.optJSONObject(i)?.let { groupFromJson(it) }?.let { out.add(it) }
+            arr.optJSONObject(i)?.letDirect { groupFromJson(it) }?.letDirect { out.add(it) }
         }
         return out
     }
@@ -783,7 +783,7 @@ data class SavedSearch(
 
     fun matches(
         app: CatalogApp,
-        favoriteIds: Set<String> = emptySet(),
+        favoriteIds: Set<String> = emptySetDirect(),
     ): Boolean {
         if (favoritesOnly && app.id !in favoriteIds) return false
         if (wantedCategory.isNotEmptyDirect() &&
@@ -811,7 +811,7 @@ data class SavedSearch(
     fun summary(): String {
         val parts = ArrayList<String>()
         if (query.isNotBlankDirect()) parts.add(query.trimDirect())
-        category?.trimDirect()?.takeIfDirect { it.isNotEmptyDirect() }?.let { parts.add(it) }
+        category?.trimDirect()?.takeIfDirect { it.isNotEmptyDirect() }?.letDirect { parts.add(it) }
         for (source in filter.sources.sortedDirect()) {
             parts.add(
                 when (CatalogSearchFilter.normalizeSource(source)) {
@@ -862,7 +862,7 @@ object SavedSearches {
         val sources = LinkedHashSet<String>()
         for (source in filter.sources) {
             CatalogSearchFilter.normalizeSource(source)
-                ?.let { sources.add(it) }
+                ?.letDirect { sources.add(it) }
         }
         val licenses = LinkedHashSet<String>()
         for (license in filter.licenses) {
@@ -897,8 +897,8 @@ object SavedSearches {
         val filter = JSONObject()
             .put("sources", JSONArray(search.filter.sources.sortedDirect()))
             .put("licenses", JSONArray(search.filter.licenses.sortedDirect()))
-        search.filter.minSizeBytes?.let { filter.put("minSizeBytes", it) }
-        search.filter.maxSizeBytes?.let { filter.put("maxSizeBytes", it) }
+        search.filter.minSizeBytes?.letDirect { filter.put("minSizeBytes", it) }
+        search.filter.maxSizeBytes?.letDirect { filter.put("maxSizeBytes", it) }
         return JSONObject()
             .put("id", search.id)
             .put("name", search.name)
@@ -917,7 +917,7 @@ object SavedSearches {
     private fun stringSet(arr: JSONArray?): Set<String> {
         // Perf (v6.56.0): map + filter + toSet was three
         // passes; fill the set directly.
-        if (arr == null) return emptySet()
+        if (arr == null) return emptySetDirect()
         val out = LinkedHashSet<String>()
         for (i in 0 until arr.length()) {
             val value = arr.optString(i).trimDirect()
@@ -980,19 +980,19 @@ object SavedSearches {
 
     private fun loadRaw(context: Context): List<SavedSearch> {
         val raw = prefs(context).getString(KEY, "") ?: ""
-        if (raw.isBlankDirect()) return emptyList()
+        if (raw.isBlankDirect()) return emptyListDirect()
         return try {
             val arr = JSONArray(raw)
             // Perf (v6.61.0): collect directly.
             val list = ArrayList<SavedSearch>()
             for (i in 0 until arr.length()) {
                 val search = arr.optJSONObject(i)
-                    ?.let { searchFromJson(it) }
+                    ?.letDirect { searchFromJson(it) }
                 if (search != null) list.add(search)
             }
             list
         } catch (_: Exception) {
-            emptyList()
+            emptyListDirect()
         }
     }
 
@@ -1009,7 +1009,7 @@ object SavedSearches {
     fun list(context: Context): List<SavedSearch> {
         // Perf (v6.61.0): one copy, sorted in place.
         val list = ArrayList(loadRaw(context))
-        list.sortWith(
+        list.sortWithDirect(
             compareByDescending<SavedSearch> { it.pinned }
                 .thenByDescending { it.lastUsedAtMillis }
                 .thenByDescending { it.useCount }
@@ -1121,7 +1121,7 @@ object SavedSearches {
             name = name?.trimDirect()?.takeDirect(MAX_NAME)
                 ?.takeIfDirect { it.isNotEmptyDirect() } ?: current.name,
             query = query?.trimDirect()?.takeDirect(MAX_QUERY) ?: current.query,
-            filter = filter?.let { normalizeFilter(it) } ?: current.filter,
+            filter = filter?.letDirect { normalizeFilter(it) } ?: current.filter,
             favoritesOnly = favoritesOnly ?: current.favoritesOnly,
             category = when {
                 clearCategory -> null
@@ -1326,12 +1326,12 @@ object SavedSearches {
 
     /** Parse a saved-searches JSON array (backup import). */
     fun parseJsonArray(arr: JSONArray?): List<SavedSearch> {
-        if (arr == null) return emptyList()
+        if (arr == null) return emptyListDirect()
         // Perf (v6.64.0): range + mapNotNull copied
         // the searches; collect directly.
         val out = ArrayList<SavedSearch>()
         for (i in 0 until arr.length()) {
-            arr.optJSONObject(i)?.let { searchFromJson(it) }?.let { out.add(it) }
+            arr.optJSONObject(i)?.letDirect { searchFromJson(it) }?.letDirect { out.add(it) }
         }
         return out
     }
@@ -1401,14 +1401,14 @@ object PersonalNotesStore {
 
     private fun checkAppId(appId: String): String {
         val clean = appId.trimDirect()
-        require(clean.length in 1..128 && isValidIdDirect(clean)) {
+        requireDirect(clean.length in 1..128 && isValidIdDirect(clean)) {
             "这个应用的编号不对，没法存评分。"
         }
         return clean
     }
 
     private fun cleanRating(rating: Int): Int {
-        require(rating in 0..5) { "评分只能是 0 到 5 星。" }
+        requireDirect(rating in 0..5) { "评分只能是 0 到 5 星。" }
         return rating
     }
 
@@ -1441,7 +1441,7 @@ object PersonalNotesStore {
 
     private fun loadRaw(context: Context): List<PersonalAppNote> {
         val raw = prefs(context).getString(KEY, "") ?: ""
-        if (raw.isBlankDirect()) return emptyList()
+        if (raw.isBlankDirect()) return emptyListDirect()
         return try {
             val arr = JSONArray(raw)
             val seen = HashSet<String>()
@@ -1450,14 +1450,14 @@ object PersonalNotesStore {
             val list = ArrayList<PersonalAppNote>()
             for (i in 0 until arr.length()) {
                 val note = arr.optJSONObject(i)
-                    ?.let { noteFromJson(it) }
+                    ?.letDirect { noteFromJson(it) }
                 if (note != null && seen.add(note.appId)) {
                     list.add(note)
                 }
             }
             list
         } catch (_: Exception) {
-            emptyList()
+            emptyListDirect()
         }
     }
 
@@ -1474,7 +1474,7 @@ object PersonalNotesStore {
     ): List<PersonalAppNote> {
         // Perf (v6.61.0): one copy, sorted in place.
         val list = ArrayList(entries)
-        list.sortWith(
+        list.sortWithDirect(
             compareByDescending<PersonalAppNote> {
                 it.updatedAtMillis
             }.thenBy { it.appId },
@@ -1527,7 +1527,7 @@ object PersonalNotesStore {
         )
         if (next.isEmpty) {
             if (index >= 0) {
-                entries.removeAt(index)
+                entries.removeAtDirect(index)
                 persist(context, entries)
             }
             return null
@@ -1535,7 +1535,7 @@ object PersonalNotesStore {
         if (index >= 0) {
             entries[index] = next
         } else {
-            require(entries.size < MAX_ENTRIES) {
+            requireDirect(entries.size < MAX_ENTRIES) {
                 "本机评分和笔记存得太多了，先删掉一些旧的。"
             }
             entries.add(next)
@@ -1662,7 +1662,7 @@ object PersonalNotesStore {
 
     /** Parse a personal-notes JSON array (backup import). */
     fun parseJsonArray(arr: JSONArray?): List<PersonalAppNote> {
-        if (arr == null) return emptyList()
+        if (arr == null) return emptyListDirect()
         val seen = HashSet<String>()
         // Perf (v6.64.0): range + mapNotNull + filter
         // copied the notes twice; one pass parses and
@@ -1670,7 +1670,7 @@ object PersonalNotesStore {
         val out = ArrayList<PersonalAppNote>()
         for (i in 0 until arr.length()) {
             val note = arr.optJSONObject(i)
-                ?.let { noteFromJson(it) } ?: continue
+                ?.letDirect { noteFromJson(it) } ?: continue
             if (seen.add(note.appId)) out.add(note)
         }
         return out
@@ -1817,7 +1817,7 @@ enum class HomeSection(
          * these four; every other section starts hidden and can
          * be turned back on in 排首页区块.
          */
-        val defaultVisible: Set<HomeSection> = setOf(
+        val defaultVisible: Set<HomeSection> = setOfDirect(
             FEATURED_CARDS, RECENTLY_UPDATED, POPULAR,
             CATEGORY_GRID,
         )
@@ -1888,7 +1888,7 @@ object HomeSectionsStore {
 
     private fun loadStored(context: Context): List<HomeSectionSetting> {
         val raw = prefs(context).getString(KEY, "") ?: ""
-        if (raw.isBlankDirect()) return emptyList()
+        if (raw.isBlankDirect()) return emptyListDirect()
         return try {
             val arr = JSONArray(raw)
             // Perf (v6.64.0): range + mapNotNull copied
@@ -1906,7 +1906,7 @@ object HomeSectionsStore {
             }
             out
         } catch (_: Exception) {
-            emptyList()
+            emptyListDirect()
         }
     }
 
@@ -2009,7 +2009,7 @@ object HomeSectionsStore {
         if (from < 0 || delta == 0) return current
         val to = (from + delta).coerceInDirect(0, current.lastIndex)
         if (to == from) return current
-        val moved = current.removeAt(from)
+        val moved = current.removeAtDirect(from)
         current.add(to, moved)
         persist(context, current)
         return load(context)
@@ -2034,7 +2034,7 @@ object HomeSectionsStore {
         for (id in orderedIds) {
             val section = HomeSection.fromId(id) ?: continue
             if (seen.add(section)) {
-                bySection[section]?.let { next.add(it) }
+                bySection[section]?.letDirect { next.add(it) }
             }
         }
         for (setting in current) {
@@ -2059,7 +2059,7 @@ object HomeSectionsStore {
 
     /** Parse a home-sections JSON array (backup import). */
     fun parseJsonArray(arr: JSONArray?): List<HomeSectionSetting> {
-        if (arr == null) return emptyList()
+        if (arr == null) return emptyListDirect()
         // Perf (v6.64.0): range + mapNotNull copied
         // the settings; collect directly.
         val out = ArrayList<HomeSectionSetting>()
@@ -2200,7 +2200,7 @@ object NotificationInboxStore {
 
     private fun loadRaw(context: Context): List<InboxEntry> {
         val raw = prefs(context).getString(KEY, "") ?: ""
-        if (raw.isBlankDirect()) return emptyList()
+        if (raw.isBlankDirect()) return emptyListDirect()
         return try {
             val arr = JSONArray(raw)
             // Perf (v6.61.0): collect once, sort in
@@ -2208,18 +2208,18 @@ object NotificationInboxStore {
             val list = ArrayList<InboxEntry>()
             for (i in 0 until arr.length()) {
                 val entry = arr.optJSONObject(i)
-                    ?.let { entryFromJson(it) }
+                    ?.letDirect { entryFromJson(it) }
                 if (entry != null) list.add(entry)
             }
             list.sortByDescendingDirect { it.timeMillis }
             if (list.size > MAX_ENTRIES) {
-                list.subList(MAX_ENTRIES, list.size).clear()
+                list.clearRangeDirect(MAX_ENTRIES, list.size)
             }
             list
         } catch (_: Exception) {
             // Corrupt storage must not crash the inbox page;
             // the next save rewrites it cleanly.
-            emptyList()
+            emptyListDirect()
         }
     }
 
@@ -2229,7 +2229,7 @@ object NotificationInboxStore {
         val capped = ArrayList(entries)
         capped.sortByDescendingDirect { it.timeMillis }
         if (capped.size > MAX_ENTRIES) {
-            capped.subList(MAX_ENTRIES, capped.size).clear()
+            capped.clearRangeDirect(MAX_ENTRIES, capped.size)
         }
         if (capped.isEmptyDirect()) {
             prefs(context).edit().remove(KEY).apply()
@@ -2247,7 +2247,7 @@ object NotificationInboxStore {
         unreadOnly: Boolean = false,
         limit: Int = MAX_ENTRIES,
     ): List<InboxEntry> {
-        if (limit <= 0) return emptyList()
+        if (limit <= 0) return emptyListDirect()
         // Perf (v6.61.0): two filters + take built
         // three lists; one pass, stop at the limit.
         val out = ArrayList<InboxEntry>()
@@ -2549,12 +2549,12 @@ object NotificationInboxStore {
 
     /** Parse an inbox JSON array (backup import). */
     fun parseJsonArray(arr: JSONArray?): List<InboxEntry> {
-        if (arr == null) return emptyList()
+        if (arr == null) return emptyListDirect()
         // Perf (v6.64.0): range + mapNotNull copied
         // the entries; collect directly.
         val out = ArrayList<InboxEntry>()
         for (i in 0 until arr.length()) {
-            arr.optJSONObject(i)?.let { entryFromJson(it) }?.let { out.add(it) }
+            arr.optJSONObject(i)?.letDirect { entryFromJson(it) }?.letDirect { out.add(it) }
         }
         return out
     }
@@ -2763,15 +2763,15 @@ object InstalledListExport {
     fun parseJson(text: String): List<InstalledListEntry> {
         val start = text.indexOfDirect('{')
         val end = text.lastIndexOfDirect('}')
-        if (start < 0 || end <= start) return emptyList()
+        if (start < 0 || end <= start) return emptyListDirect()
         val root = try {
             JSONObject(text.substringDirect(start, end + 1))
         } catch (_: Exception) {
-            return emptyList()
+            return emptyListDirect()
         }
         val type = root.optString("type")
-        if (type.isNotBlankDirect() && type != EXPORT_TYPE) return emptyList()
-        val arr = root.optJSONArray("apps") ?: return emptyList()
+        if (type.isNotBlankDirect() && type != EXPORT_TYPE) return emptyListDirect()
+        val arr = root.optJSONArray("apps") ?: return emptyListDirect()
         // Perf (v6.66.0): range + mapNotNull
         // copied; collect directly. Same entries.
         val out = ArrayList<InstalledListEntry>()
@@ -2853,7 +2853,7 @@ enum class BatchItemStatus(val id: String, val label: String) {
 data class BatchOperationState(
     val operation: BatchOperation,
     val appIds: List<String>,
-    val statuses: Map<String, BatchItemStatus> = emptyMap(),
+    val statuses: Map<String, BatchItemStatus> = emptyMapDirect(),
     val startedAtMillis: Long = 0L,
     val updatedAtMillis: Long = 0L,
     val note: String = "",
@@ -3061,7 +3061,7 @@ object BatchOperationStore {
         if (rawStatuses != null) {
             for (id in appIds) {
                 BatchItemStatus.fromId(rawStatuses.optString(id))
-                    ?.let { statuses[id] = it }
+                    ?.letDirect { statuses[id] = it }
             }
         }
         return BatchOperationState(
@@ -3164,11 +3164,11 @@ object BatchOperationStore {
 
     /** State as a JSON object for backup export; null = none. */
     fun exportJsonObject(context: Context): JSONObject? =
-        load(context)?.let { stateToJson(it) }
+        load(context)?.letDirect { stateToJson(it) }
 
     /** Parse a backup's batch-operation object. */
     fun parseJsonObject(obj: JSONObject?): BatchOperationState? =
-        obj?.let { stateFromJson(it) }
+        obj?.letDirect { stateFromJson(it) }
 
     /**
      * Apply an imported state only when it is newer than the

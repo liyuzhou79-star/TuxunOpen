@@ -78,6 +78,9 @@ import com.tuxunopen.android.data.containsDirect
 import com.tuxunopen.android.data.ifBlankDirect
 import com.tuxunopen.android.data.trimCharsDirect
 import com.tuxunopen.android.data.orEmptyDirect
+import com.tuxunopen.android.data.letDirect
+import com.tuxunopen.android.data.applyDirect
+import com.tuxunopen.android.data.buildStringDirect
 
 
 /**
@@ -288,7 +291,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                         }
                         Text(
                             "${app.category} · ${formatSize(app.apkSize)}" +
-                                (app.stars?.let {
+                                (app.stars?.letDirect {
                                     " · ★ " + formatStars(it)
                                 } ?: ""),
                             style = MaterialTheme.typography.labelMedium,
@@ -664,7 +667,7 @@ private fun CompareExportCard(
                     onClick = {
                         context.safeStartActivity(
                             Intent.createChooser(
-                                Intent(Intent.ACTION_SEND).apply {
+                                Intent(Intent.ACTION_SEND).applyDirect {
                                     type = "text/plain"
                                     putExtra(
                                         Intent.EXTRA_SUBJECT,
@@ -953,7 +956,7 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
                 Text(
                     // Perf (v6.66.0): joinToString
                     // lambda pass; build directly.
-                    "对比：" + buildString {
+                    "对比：" + buildStringDirect {
                         var first = true
                         for (app in picked) {
                             if (!first) append(" vs ")

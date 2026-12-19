@@ -57,12 +57,12 @@ fun catalogEpochDay(raw: String?): Long? {
     // so the raw string is almost always the cache key.
     // Hit first; only a miss pays for trim/size/parse.
     // Same key, same invalid sentinel, same result.
-    catalogEpochDayCache[raw]?.let { hit ->
+    catalogEpochDayCache[raw]?.letDirect { hit ->
         return hit.takeIfDirect { it != Long.MIN_VALUE }
     }
     val key = raw.trimDirect()
     if (key != raw) {
-        catalogEpochDayCache[key]?.let { hit ->
+        catalogEpochDayCache[key]?.letDirect { hit ->
             return hit.takeIfDirect { it != Long.MIN_VALUE }
         }
     }

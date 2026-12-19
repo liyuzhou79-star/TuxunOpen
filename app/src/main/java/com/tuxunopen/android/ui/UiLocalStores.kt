@@ -28,6 +28,14 @@ import com.tuxunopen.android.data.coerceAtLeastDirect
 import com.tuxunopen.android.data.forEachDirect
 import com.tuxunopen.android.data.getOrPutDirect
 import com.tuxunopen.android.data.firstLineDirect
+import com.tuxunopen.android.data.applyDirect
+import com.tuxunopen.android.data.sortDirect
+import com.tuxunopen.android.data.emptyListDirect
+import com.tuxunopen.android.data.emptySetDirect
+import com.tuxunopen.android.data.emptyMapDirect
+import com.tuxunopen.android.data.listOfDirect
+import com.tuxunopen.android.data.mapOfDirect
+import com.tuxunopen.android.data.buildStringDirect
 
 /**
  * UI-local persistence for v0.7.0 features that the data layer does not
@@ -46,7 +54,7 @@ object FontScaleStore {
     private const val PREFS = "tuxunopen-ui"
     private const val KEY = "fontScaleLevel"
 
-    val labels = listOf("标准", "大", "特大", "超大", "巨无霸")
+    val labels = listOfDirect("标准", "大", "特大", "超大", "巨无霸")
 
     fun factor(level: Int): Float = when (level.coerceInDirect(0, 4)) {
         1 -> 1.18f
@@ -114,7 +122,7 @@ object CatalogSnapshotStore {
         // Perf (v6.55.0): split + filter + toSet was
         // three passes; fill the set directly.
         val known: Set<String> = if (knownRaw == null) {
-            emptySet()
+            emptySetDirect()
         } else {
             val out = LinkedHashSet<String>()
             for (id in knownRaw.splitDirect("\n")) {
@@ -151,7 +159,7 @@ object CatalogSnapshotStore {
         }
         // Perf (v6.66.0): joinToString lambda pass;
         // build the id text directly. Same text.
-        editor.putString(KEY_IDS, buildString {
+        editor.putString(KEY_IDS, buildStringDirect {
             var first = true
             for (app in apps) {
                 if (!first) append("\n")
@@ -187,7 +195,7 @@ object CatalogSnapshotStore {
         val sameDay = last != null &&
             last.timeMillis / 86_400_000L == now / 86_400_000L
         val updated = when {
-            last == null -> listOf(point)
+            last == null -> listOfDirect(point)
             sameDay && last.total == point.total -> existing
             sameDay -> existing.dropLastDirect(1) + point
             else -> existing + point
@@ -206,7 +214,7 @@ object CatalogSnapshotStore {
     fun log(context: Context): List<NewlyAddedEntry> {
         val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY_LOG, "") ?: ""
-        if (raw.isBlankDirect()) return emptyList()
+        if (raw.isBlankDirect()) return emptyListDirect()
         // Perf (v6.56.0): split + mapNotNull was two
         // passes; collect once. Same entries, bad rows
         // still skipped.
@@ -223,7 +231,7 @@ object CatalogSnapshotStore {
     fun points(context: Context): List<SnapshotPoint> {
         val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY_POINTS, "") ?: ""
-        if (raw.isBlankDirect()) return emptyList()
+        if (raw.isBlankDirect()) return emptyListDirect()
         // Perf (v6.56.0): one pass, numbers straight
         // into slots (unparseable fields still dropped,
         // rows under five numbers still skipped).
@@ -265,11 +273,11 @@ data class OfflinePackage(
  */
 object OfflinePackages {
     fun dir(context: Context): File =
-        File(context.cacheDir, "downloads").apply { mkdirs() }
+        File(context.cacheDir, "downloads").applyDirect { mkdirs() }
 
     fun list(context: Context, apps: List<CatalogApp>): List<OfflinePackage> {
         val files = dir(context).listFiles()
-            ?: return emptyList()
+            ?: return emptyListDirect()
         // Perf (v6.48.0): every cached file used to
         // rebuild "<id>-" for all 342 apps while
         // scanning for its owner, and the list went
@@ -333,7 +341,7 @@ data class PermissionGroup(
 // Perf (v6.42.0): these tables used to be rebuilt on
 // every groupPermissions call (every detail-page
 // open); they are built once at file level now.
-private val PERMISSION_PLAIN = mapOf(
+private val PERMISSION_PLAIN = mapOfDirect(
     "INTERNET" to "上网",
     "ACCESS_NETWORK_STATE" to "看网络状态",
     "ACCESS_WIFI_STATE" to "看 Wi-Fi 状态",
@@ -390,7 +398,7 @@ private fun permissionBucket(name: String): String = when (name) {
     "POST_NOTIFICATIONS" -> "通知"
     else -> "其他"
 }
-private val PERMISSION_EXPLANATIONS = mapOf(
+private val PERMISSION_EXPLANATIONS = mapOfDirect(
     "网络" to "能上网、能看当前连的是 Wi-Fi 还是流量。" +
         "绝大多数 App 都需要这一组；没有它就没法联网更新内容。",
     "存储" to "能读或写手机里的文件，比如相册、下载目录。" +
@@ -407,7 +415,7 @@ private val PERMISSION_EXPLANATIONS = mapOf(
         "读通讯录、读短信、安装应用这类比较敏感，" +
         "想想这个 App 的功能到底需不需要。",
 )
-private val PERMISSION_GROUP_ORDER = listOf("网络", "存储", "相机麦克风", "位置", "通知", "其他")
+private val PERMISSION_GROUP_ORDER = listOfDirect("网络", "存储", "相机麦克风", "位置", "通知", "其他")
 
 /**
  * Group raw permission names (already stripped of the
@@ -438,7 +446,7 @@ fun groupPermissions(raw: List<String>): List<PermissionGroup> {
         for (name in names) {
             items.add(PERMISSION_PLAIN[name] ?: name)
         }
-        items.sort()
+        items.sortDirect()
         groups.add(
             PermissionGroup(
                 title = title,
@@ -504,7 +512,7 @@ object UiPrefsStore {
         // Perf (v6.55.0): one pass, as above.
         val raw = context
             .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString(KEY_NOTIFIED_UPDATES, "") ?: return emptySet()
+            .getString(KEY_NOTIFIED_UPDATES, "") ?: return emptySetDirect()
         val out = LinkedHashSet<String>()
         for (key in raw.splitDirect("\n")) {
             if (key.isNotBlankDirect()) out.add(key)
@@ -533,8 +541,8 @@ object UiPrefsStore {
         // copied twice; sort the copy in place and
         // build the text directly. Same text.
         val sorted = ArrayList(keys)
-        sorted.sort()
-        val text = buildString {
+        sorted.sortDirect()
+        val text = buildStringDirect {
             var first = true
             for (key in sorted) {
                 if (!first) append("\n")
@@ -593,7 +601,7 @@ object UpdateNotifier {
             }
             // Perf (v6.66.0): joinToString lambda
             // pass; build directly. Same text.
-            val names = buildString {
+            val names = buildStringDirect {
                 var first = true
                 for (app in apps) {
                     if (!first) append("、")
@@ -682,7 +690,7 @@ object SubscriptionNotifier {
                 .CatalogSubscriptionAlerts.batchSummary(real)
             // Perf (v6.66.0): joinToString lambda
             // pass; build directly. Same text.
-            val lines = buildString {
+            val lines = buildStringDirect {
                 var first = true
                 for (alert in real) {
                     if (!first) append("\n")
@@ -744,7 +752,7 @@ object FavoriteTagsStore {
 
     fun load(context: Context): Map<String, List<String>> {
         val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString(KEY, null) ?: return emptyMap()
+            .getString(KEY, null) ?: return emptyMapDirect()
         return try {
             val root = JSONObject(raw)
             val out = LinkedHashMap<String, List<String>>()
@@ -763,7 +771,7 @@ object FavoriteTagsStore {
             }
             out
         } catch (_: Exception) {
-            emptyMap()
+            emptyMapDirect()
         }
     }
 
@@ -800,7 +808,7 @@ object V12Prefs {
         // two. Same ids in the same order.
         val raw = context
             .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString(KEY_COMPARE_IDS, "") ?: return emptyList()
+            .getString(KEY_COMPARE_IDS, "") ?: return emptyListDirect()
         val out = ArrayList<String>(2)
         for (id in raw.splitDirect("\n")) {
             if (id.isBlankDirect() || id in out) continue
@@ -903,7 +911,7 @@ object DownloadPlanStore {
     private const val KEY_START = "downloadPlanStartHour"
     private const val KEY_END = "downloadPlanEndHour"
 
-    val thresholdPresetsMb = listOf(0, 10, 50, 100, 200)
+    val thresholdPresetsMb = listOfDirect(0, 10, 50, 100, 200)
 
     fun load(context: Context): DownloadPlan {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

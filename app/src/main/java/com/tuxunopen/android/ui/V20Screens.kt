@@ -136,6 +136,11 @@ import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.containsDirect
 import com.tuxunopen.android.data.orEmptyDirect
 import com.tuxunopen.android.data.getOrPutDirect
+import com.tuxunopen.android.data.letDirect
+import com.tuxunopen.android.data.applyDirect
+import com.tuxunopen.android.data.emptySetDirect
+import com.tuxunopen.android.data.listOfDirect
+import com.tuxunopen.android.data.buildStringDirect
 
 /**
 * v2.0.0 milestone pages: expanded help centre, catalog scale /
@@ -217,7 +222,7 @@ private fun sharePlainText(context: Context, title: String, text: String) {
     try {
         context.safeStartActivity(
             Intent.createChooser(
-            Intent(Intent.ACTION_SEND).apply {
+            Intent(Intent.ACTION_SEND).applyDirect {
                 type = "text/plain"
                 putExtra(Intent.EXTRA_TEXT, text)
             },
@@ -414,7 +419,7 @@ private data class FaqItem(
     val action: V20Action? = null,
 )
 
-private val HELP_FAQS: List<FaqItem> = listOf(
+private val HELP_FAQS: List<FaqItem> = listOfDirect(
     FaqItem(
     "开始使用",
     "TuxunOpen 是什么？和普通应用商店有什么不同？",
@@ -1940,6 +1945,15 @@ private val HELP_FAQS: List<FaqItem> = listOf(
     "不变。",
     "打开我的", V20Action.TAB_MY,
 ),
+    FaqItem(
+    "顺滑",
+    "建名单和排序怎么更顺了？",
+    "v6.74.0 继续删重复活：作用" +
+    "域、建名单建映射、原地排序" +
+    "和截尾改直走，校验直判。" +
+    "内容、顺序和样子不变。",
+    "打开我的", V20Action.TAB_MY,
+),
 )
 
 @Composable
@@ -1953,7 +1967,7 @@ fun HelpCenterScreen(
 ) {
     var query by remember { mutableStateOf("") }
     var group by remember { mutableStateOf<String?>(null) }
-    var expanded by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var expanded by remember { mutableStateOf<Set<String>>(emptySetDirect()) }
     // Slim (v4.5.0): all FAQ titles listed by default made
     // this page very long; browsing shows 3 per group until
     // expanded, searching/filtering always shows every match.
@@ -2378,7 +2392,7 @@ fun CatalogCoverageScreen(
     val qualityMean = remember(apps) { meanScore(apps) { it.quality } }
     val healthMean = remember(apps) { meanScore(apps) { it.healthScore } }
     val shareText = remember(report, cs?.sourceLabel, cs?.fetchedAtMillis) {
-        buildString {
+        buildStringDirect {
             appendLine("商店版本 v${BuildConfig.VERSION_NAME}")
             if (cs != null) {
                 appendLine(
@@ -2416,7 +2430,7 @@ fun CatalogCoverageScreen(
         } else {
             val total = report.totalCount
             val distribution = report.distribution
-            val gapMetric = gapMetricId?.let { report.metric(it) }
+            val gapMetric = gapMetricId?.letDirect { report.metric(it) }
             ScrollbarLazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
@@ -2683,7 +2697,7 @@ fun CatalogCoverageScreen(
                                         // Perf (v6.66.0):
                                         // joinToString lambda
                                         // pass; build directly.
-                                        buildString {
+                                        buildStringDirect {
                                             var first = true
                                             for (app in group.apps) {
                                                 if (!first) {

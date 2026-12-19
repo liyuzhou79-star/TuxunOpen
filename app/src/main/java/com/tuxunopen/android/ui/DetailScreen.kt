@@ -124,6 +124,11 @@ import com.tuxunopen.android.data.minDirect
 import com.tuxunopen.android.data.maxDirect
 import com.tuxunopen.android.data.containsDirect
 import com.tuxunopen.android.data.linesDirect
+import com.tuxunopen.android.data.letDirect
+import com.tuxunopen.android.data.applyDirect
+import com.tuxunopen.android.data.sortWithDirect
+import com.tuxunopen.android.data.mutableListOfDirect
+import com.tuxunopen.android.data.buildStringDirect
 
 /**
  * Detail page, written for people who have never heard of GitHub:
@@ -361,7 +366,7 @@ fun DetailScreen(
                                 android.content.Intent.createChooser(
                                     android.content.Intent(
                                         android.content.Intent.ACTION_SEND,
-                                    ).apply {
+                                    ).applyDirect {
                                         type = "text/plain"
                                         putExtra(
                                             android.content.Intent.EXTRA_SUBJECT,
@@ -595,7 +600,7 @@ fun DetailScreen(
                         }
                     }
                 }
-                viewerIndex?.let { startIndex ->
+                viewerIndex?.letDirect { startIndex ->
                     ScreenshotGallery(
                         screenshots = app.screenshots,
                         startIndex = startIndex,
@@ -642,7 +647,7 @@ fun DetailScreen(
                         HelpRow(
                             label = "星标",
                             value = "★ ${formatStars(app.stars)}" +
-                                (app.forks?.let { " · 被复制 ${formatStars(it)} 次" } ?: ""),
+                                (app.forks?.letDirect { " · 被复制 ${formatStars(it)} 次" } ?: ""),
                             helpTitle = "星标是什么？",
                             helpBody = "星标就是 GitHub 上的点赞收藏：多少人给这个项目点过星。" +
                                 "星越多，通常说明用的人越多、越受认可；" +
@@ -668,7 +673,7 @@ fun DetailScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         val repoUrl = app.sourceRepo
-                            ?.let { "https://github.com/$it" }
+                            ?.letDirect { "https://github.com/$it" }
                         if (repoUrl != null) {
                             AssistChip(
                                 onClick = {
@@ -961,7 +966,7 @@ exit = androidx.compose.animation.fadeOut(),
                             }
                         }
                         val releasesUrl = app.sourceRepo
-                            ?.let { "https://github.com/$it/releases" }
+                            ?.letDirect { "https://github.com/$it/releases" }
                             ?: app.sourceUrl
                         if (releasesUrl != null) {
                             Spacer(Modifier.height(6.dp))
@@ -1001,9 +1006,9 @@ exit = androidx.compose.animation.fadeOut(),
             val detailRelated = remember(state.apps, app.id) {
                 val authorBlank = app.author.isBlankDirect()
                 val appFamily = licenseFamily(app.license)
-                val sameAuthor = mutableListOf<CatalogApp>()
+                val sameAuthor = mutableListOfDirect<CatalogApp>()
                 val scored =
-                    mutableListOf<Pair<CatalogApp, Int>>()
+                    mutableListOfDirect<Pair<CatalogApp, Int>>()
                 for (rel in state.apps) {
                     if (rel.id == app.id) continue
                     if (!authorBlank &&
@@ -1046,7 +1051,7 @@ exit = androidx.compose.animation.fadeOut(),
                     }
                     if (score > 0) scored.add(rel to score)
                 }
-                scored.sortWith(
+                scored.sortWithDirect(
                     compareByDescending<Pair<CatalogApp, Int>> {
                         it.second
                     }.thenByDescending { it.first.quality }
@@ -1467,8 +1472,8 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
  */
 fun shareText(app: CatalogApp): String {
     val link = app.sourceUrl
-        ?: app.sourceRepo?.let { "https://github.com/$it" }
-    return buildString {
+        ?: app.sourceRepo?.letDirect { "https://github.com/$it" }
+    return buildStringDirect {
         appendLine("【" + app.name + "】" + app.intro)
         if (app.description.isNotBlankDirect() &&
             app.description.trimDirect() != app.intro.trimDirect()
@@ -1501,7 +1506,7 @@ fun shareText(app: CatalogApp): String {
                 },
         )
         appendLine("官方来源：" + app.sourceLabel)
-        app.stars?.let {
+        app.stars?.letDirect {
             appendLine("GitHub 星标：" + formatStars(it))
         }
         if (app.packageName.isNotBlankDirect()) {

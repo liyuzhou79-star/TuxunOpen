@@ -68,6 +68,9 @@ import com.tuxunopen.android.ui.UpdatesScreen
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.takeIfDirect
+import com.tuxunopen.android.data.applyDirect
+import com.tuxunopen.android.data.listOfDirect
+import com.tuxunopen.android.data.arrayOfDirect
 
 class TuxunOpenApp : Application() {
     override fun onCreate() {
@@ -109,7 +112,7 @@ class MainActivity : ComponentActivity() {
                 ) != PackageManager.PERMISSION_GRANTED
             ) {
                 requestPermissions(
-                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                    arrayOfDirect(Manifest.permission.POST_NOTIFICATIONS),
                     1,
                 )
             }
@@ -142,7 +145,7 @@ class MainActivity : ComponentActivity() {
             ): android.content.pm.ShortcutInfo {
                 val target = android.content.Intent(
                     this, MainActivity::class.java,
-                ).apply {
+                ).applyDirect {
                     action = android.content.Intent.ACTION_VIEW
                     putExtra(EXTRA_SHORTCUT, id)
                 }
@@ -156,7 +159,7 @@ class MainActivity : ComponentActivity() {
                     .setIntent(target)
                     .build()
             }
-            manager.dynamicShortcuts = listOf(
+            manager.dynamicShortcuts = listOfDirect(
                 shortcut(
                     "updates", "查看更新",
                     android.R.drawable.stat_notify_sync,
@@ -457,7 +460,7 @@ private fun StoreRoot(shortcut: String? = null) {
                     // exactly on card tap. Captured values
                     // below make each slot compose only its
                     // own page.
-                    targetState = listOf<Any?>(
+                    targetState = listOfDirect<Any?>(
                         tab, detailApp, searching, comparing,
                         depthOpen, recommendOpen, depthInitial,
                     ),

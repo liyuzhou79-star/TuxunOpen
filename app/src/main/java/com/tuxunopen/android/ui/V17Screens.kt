@@ -106,6 +106,13 @@ import com.tuxunopen.android.data.coerceAtLeastDirect
 import com.tuxunopen.android.data.orEmptyDirect
 import com.tuxunopen.android.data.forEachDirect
 import com.tuxunopen.android.data.forEachIndexedDirect
+import com.tuxunopen.android.data.letDirect
+import com.tuxunopen.android.data.applyDirect
+import com.tuxunopen.android.data.emptyListDirect
+import com.tuxunopen.android.data.emptySetDirect
+import com.tuxunopen.android.data.mutableListOfDirect
+import com.tuxunopen.android.data.listOfDirect
+import com.tuxunopen.android.data.buildStringDirect
 
 /**
  * v1.7.0 UI: favorites share page with import preview,
@@ -141,7 +148,7 @@ private fun sharePlainText(
 ) {
     context.safeStartActivity(
         Intent.createChooser(
-            Intent(Intent.ACTION_SEND).apply {
+            Intent(Intent.ACTION_SEND).applyDirect {
                 type = "text/plain"
                 putExtra(Intent.EXTRA_TEXT, text)
             },
@@ -227,7 +234,7 @@ fun FavoritesShareScreen(
     var preview by remember {
         mutableStateOf<FavoriteImportPreview?>(null)
     }
-    var selectedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var selectedIds by remember { mutableStateOf<Set<String>>(emptySetDirect()) }
     var error by remember { mutableStateOf<String?>(null) }
     var note by remember { mutableStateOf<String?>(null) }
     var confirmReplace by remember { mutableStateOf(false) }
@@ -249,9 +256,9 @@ fun FavoritesShareScreen(
     // both; selection and wording unchanged.
     val importPartition = remember(preview) {
         val newItems =
-            mutableListOf<FavoriteImportPreviewItem>()
+            mutableListOfDirect<FavoriteImportPreviewItem>()
         val otherItems =
-            mutableListOf<FavoriteImportPreviewItem>()
+            mutableListOfDirect<FavoriteImportPreviewItem>()
         for (item in preview?.items.orEmptyDirect()) {
             if (item.status ==
                 FavoriteImportItemStatus.NEW
@@ -713,7 +720,7 @@ fun FavoritesShareScreen(
                                     selectedIds = if (
                                         selectedIds.size == newItems.size
                                     ) {
-                                        emptySet()
+                                        emptySetDirect()
                                     } else {
                                         // Perf (v6.66.0):
                                         // map + toSet copied
@@ -1470,7 +1477,7 @@ private fun localSlices(
     labelsInOrder: List<String>,
     labelOf: (CatalogApp) -> String,
 ): List<DistributionSlice> {
-    if (apps.isEmptyDirect()) return emptyList()
+    if (apps.isEmptyDirect()) return emptyListDirect()
     // Slim (v6.21.0): one pass accumulates count + bytes per
     // label instead of groupBy plus a sumOf per group.
     val counts = HashMap<String, Int>()
@@ -1645,7 +1652,7 @@ fun CatalogVizScreen(
     var expandedKey by remember { mutableStateOf<String?>(null) }
     // Slim (v6.12.0): constant list, remembered.
     val dimensions = remember {
-        listOf(
+        listOfDirect(
             "许可证", "许可证家族", "来源", "收录方式",
             "下载方式", "分类", "体积", "质量分", "活跃度",
         )
@@ -1662,14 +1669,14 @@ fun CatalogVizScreen(
             6 -> stats.bySizeBucket
             7 -> localSlices(
                 apps,
-                listOf(
+                listOfDirect(
                     "90 分以上", "75–89 分", "60–74 分",
                     "40–59 分", "40 分以下", "还没打分",
                 ),
             ) { qualityBucketLabel(it.quality) }
             else -> localSlices(
                 apps,
-                listOf(
+                listOfDirect(
                     "近 30 天更新", "近半年更新", "近一年更新",
                     "一到两年没更新", "两年以上没更新", "时间未知",
                 ),
@@ -1688,7 +1695,7 @@ fun CatalogVizScreen(
     ) {
         val slice = slices.firstDirect { it.key == expandedKey }
         if (slice == null) {
-            emptyList()
+            emptyListDirect()
         } else {
             appsForSlice(apps, dimension, slice)
         }
@@ -1739,10 +1746,10 @@ fun CatalogVizScreen(
                             "四分之一在 ${formatSize(stats.p25SizeBytes)} 以下，" +
                             "四分之三在 ${formatSize(stats.p75SizeBytes)} 以下，" +
                             "九成在 ${formatSize(stats.p90SizeBytes)} 以下。" +
-                            (stats.largestApp?.let {
+                            (stats.largestApp?.letDirect {
                                 "最大的是 ${it.name}（${formatSize(it.apkSize)}），"
                             } ?: "") +
-                            (stats.smallestApp?.let {
+                            (stats.smallestApp?.letDirect {
                                 "最小的是 ${it.name}（${formatSize(it.apkSize)}）。"
                             } ?: ""),
                         style = MaterialTheme.typography.bodyMedium,
@@ -1751,7 +1758,7 @@ fun CatalogVizScreen(
                     Spacer(Modifier.height(12.dp))
                     OutlinedButton(
                         onClick = {
-                            val text = buildString {
+                            val text = buildStringDirect {
                                 appendLine(
                                     "TuxunOpen 目录分布 · " +
                                         dimensions[dimension],
@@ -1815,7 +1822,7 @@ fun CatalogVizScreen(
                     apps = if (expandedKey == slice.key) {
                         expandedApps
                     } else {
-                        emptyList()
+                        emptyListDirect()
                     },
                     maxCount = maxCount,
                     expanded = expandedKey == slice.key,

@@ -86,6 +86,10 @@ import com.tuxunopen.android.data.isNotEmptyDirect
 import com.tuxunopen.android.data.ifBlankDirect
 import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.orEmptyDirect
+import com.tuxunopen.android.data.letDirect
+import com.tuxunopen.android.data.applyDirect
+import com.tuxunopen.android.data.clearRangeDirect
+import com.tuxunopen.android.data.arrayOfDirect
 
 /**
  * Storage & traffic monthly report (v1.8.0).
@@ -239,7 +243,7 @@ fun MonthlyReportScreen(
         val days = ArrayList(report.byDay)
         days.removeAll { it.bytes <= 0L }
         days.sortByDescendingDirect { it.bytes }
-        if (days.size > 5) days.subList(5, days.size).clear()
+        if (days.size > 5) days.clearRangeDirect(5, days.size)
         days
     }
 
@@ -434,7 +438,7 @@ fun MonthlyReportScreen(
                                 formatTrafficSize(
                                     report.averageTrafficBytes,
                                 ) +
-                                (report.largestDownload?.let {
+                                (report.largestDownload?.letDirect {
                                     "，最大的一次是 ${it.appName} " +
                                         formatTrafficSize(it.bytes)
                                 } ?: "") + "。",
@@ -603,7 +607,7 @@ fun MonthlyReportScreen(
                             val rows =
                                 ArrayList<Pair<String, Long>>()
                             var maxBytes = 0L
-                            for (row in arrayOf(
+                            for (row in arrayOfDirect(
                                 "缓存" to snapshot.cacheBytes,
                                 "离线安装包" to
                                     snapshot.offlineBytes,
@@ -662,7 +666,7 @@ fun MonthlyReportScreen(
                     packages.takeDirect(5),
                     key = { "pkg-" + it.file.absolutePath },
                 ) { pkg ->
-                    val app = pkg.appId?.let { appById[it] }
+                    val app = pkg.appId?.letDirect { appById[it] }
                     ReportCard {
                         Row(
                             modifier = Modifier.fillMaxWidth()
@@ -687,7 +691,7 @@ fun MonthlyReportScreen(
                                     fontWeight = FontWeight.SemiBold,
                                 )
                                 Text(
-                                    (pkg.version?.let { "版本 $it" }
+                                    (pkg.version?.letDirect { "版本 $it" }
                                         ?: "版本未知") +
                                         if (pkg.isPartial) {
                                             " · 还没下完"
@@ -834,7 +838,7 @@ fun MonthlyReportScreen(
                                 context.safeStartActivity(
                                     Intent.createChooser(
                                         Intent(Intent.ACTION_SEND)
-                                            .apply {
+                                            .applyDirect {
                                                 type = "text/plain"
                                                 putExtra(
                                                     Intent.EXTRA_SUBJECT,

@@ -117,6 +117,9 @@ import com.tuxunopen.android.data.minDirect
 import com.tuxunopen.android.data.maxDirect
 import com.tuxunopen.android.data.orEmptyDirect
 import com.tuxunopen.android.data.getOrPutDirect
+import com.tuxunopen.android.data.letDirect
+import com.tuxunopen.android.data.applyDirect
+import com.tuxunopen.android.data.buildListDirect
 
 /**
  * In-memory image cache (v2.1.0 performance pass). Before this,
@@ -150,7 +153,7 @@ private val imageDiskKeyCache =
     java.util.concurrent.ConcurrentHashMap<String, String>()
 
 private fun imageDiskKey(url: String): String {
-    imageDiskKeyCache[url]?.let { return it }
+    imageDiskKeyCache[url]?.letDirect { return it }
     val key = java.security.MessageDigest
         .getInstance("SHA-256")
         .digest(url.toByteArray()).hexString()
@@ -170,7 +173,7 @@ private fun decodeSampled(
     // not spin the sampling loop or overflow sample.
     val capPx = maxDimensionPx.coerceInDirect(64, 4096)
     if (bytes == null && file == null) return null
-    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    val bounds = BitmapFactory.Options().applyDirect { inJustDecodeBounds = true }
     if (bytes != null) {
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
     } else if (file != null) {
@@ -195,12 +198,12 @@ private fun decodeSampled(
     ) {
         sample *= 2
     }
-    val options = BitmapFactory.Options().apply { inSampleSize = sample }
+    val options = BitmapFactory.Options().applyDirect { inSampleSize = sample }
     return try {
         val bitmap = if (bytes != null) {
             BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
         } else {
-            file?.let {
+            file?.letDirect {
                 BitmapFactory.decodeFile(it.absolutePath, options)
             }
         }
@@ -225,14 +228,14 @@ suspend fun loadImageCached(
     maxDimensionPx: Int = 1024,
 ): ImageBitmap? {
     val cacheKey = url + "@" + maxDimensionPx
-    imageMemoryCache.get(cacheKey)?.let { return it }
+    imageMemoryCache.get(cacheKey)?.letDirect { return it }
     val mutex = imageLoadMutexes.getOrPutDirect(cacheKey) {
         Mutex()
     }
     try {
         return mutex.withLock {
             // Whoever held the lock before us may have filled it.
-            imageMemoryCache.get(cacheKey)?.let { return@withLock it }
+            imageMemoryCache.get(cacheKey)?.letDirect { return@withLock it }
             val loaded = loadImageFromDiskOrNetwork(
                 context, url, maxDimensionPx,
             )
@@ -257,7 +260,7 @@ private suspend fun loadImageFromDiskOrNetwork(
     val file = java.io.File(dir, imageDiskKey(url))
     if (file.exists() && file.length() > 0) {
         decodeSampled(null, file, maxDimensionPx)
-            ?.let { return@withContext it }
+            ?.letDirect { return@withContext it }
     }
     // Offline mode (v1.2.0): cache hits above still show, but
     // nothing new is fetched over the network.
@@ -270,7 +273,7 @@ private suspend fun loadImageFromDiskOrNetwork(
         return@withContext null
     }
     try {
-        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+        val conn = (URL(url).openConnection() as HttpURLConnection).applyDirect {
             connectTimeout = 10_000
             readTimeout = 20_000
             setRequestProperty("User-Agent", "TuxunOpen/0.5.0 (Android)")
@@ -317,7 +320,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
     val maxDimensionPx = (size * 4).coerceInDirect(96, 512)
     var bitmap by remember(app.id, app.iconUrl) {
         mutableStateOf(
-            app.iconUrl?.let {
+            app.iconUrl?.letDirect {
                 imageMemoryCache.get(it + "@" + maxDimensionPx)
             },
         )
@@ -716,7 +719,7 @@ fun SourceBadge(app: CatalogApp) {
     // and license note already say it), no quality-score chip
     // (score narration, same as the v3.9.0 row cleanup).
     // Nothing left = no row and no gap at all.
-    val labels = buildList {
+    val labels = buildListDirect {
         if (app.origin == "curated") add("精选")
         if (app.origin == "auto") add("自动发现")
         if (isStale(app)) add("久未更新")
@@ -800,7 +803,7 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
             android.content.Intent(
                 android.content.Intent.ACTION_VIEW,
                 android.net.Uri.parse(normalized),
-            ).apply {
+            ).applyDirect {
                 if (this@safeOpenUrl !is android.app.Activity) {
                     addFlags(
                         android.content.Intent.FLAG_ACTIVITY_NEW_TASK,
@@ -931,7 +934,7 @@ fun InstallButton(
             onClick = {
                 context.safeOpenUrl(
                     app.sourceUrl
-                        ?: app.sourceRepo?.let { "https://github.com/$it" },
+                        ?: app.sourceRepo?.letDirect { "https://github.com/$it" },
                 )
             },
             shapes = ButtonDefaults.shapes(),
@@ -1110,14 +1113,14 @@ fun AppRow(
             // where the download lives.
             "${app.versionName} · " +
                 formatAge(app.publishedAt) +
-                (app.stars?.let {
+                (app.stars?.letDirect {
                     " · ★ ${formatStars(it)}"
                 } ?: "")
         } else {
             "${app.versionName} · " +
                 "${formatSize(app.apkSize)} · " +
                 formatAge(app.publishedAt) +
-                (app.stars?.let {
+                (app.stars?.letDirect {
                     " · ★ ${formatStars(it)}"
                 } ?: "")
         }

@@ -65,7 +65,7 @@ object DownloadRecords {
     fun list(context: Context): List<DownloadRecord> {
         val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY, "") ?: ""
-        if (raw.isBlankDirect()) return emptyList()
+        if (raw.isBlankDirect()) return emptyListDirect()
         // Perf (v6.55.0): split + filter + mapNotNull was
         // three passes; collect once. Same records.
         val out = ArrayList<DownloadRecord>()
@@ -133,7 +133,7 @@ object DownloadRecords {
         // Imported text must not smuggle in the row/field separators.
         fun clean(v: String) = v.replaceDirect(SEP, " ").replaceDirect(ROW, " ")
         val raw = rows.joinDirect(ROW) {
-            listOf(
+            listOfDirect(
                 clean(it.appId), clean(it.appName), clean(it.version),
                 it.timeMillis.toString(), if (it.ok) "1" else "0",
                 clean(it.note),
@@ -254,7 +254,7 @@ data class StorageCleanResult(
 object StorageManager {
     // SharedPreferences files this store owns; their on-disk size
     // is the records footprint. Keep in sync when adding a store.
-    private val PREFS_NAMES = listOf(
+    private val PREFS_NAMES = listOfDirect(
         "tuxunopen-settings",
         "tuxunopen-catalog",
         "tuxunopen-favorites",
@@ -693,7 +693,7 @@ object StorageCleaner {
         // Perf (v6.48.0): no listOf + filter + sumOf
         // chains; each dir is walked once, directly.
         var total = 0L
-        for (name in arrayOf("downloads", "icons")) {
+        for (name in arrayOfDirect("downloads", "icons")) {
             val dir = File(context.cacheDir, name)
             for (file in dir.walkTopDown()) {
                 if (file.isFile) total += file.length()
@@ -704,7 +704,7 @@ object StorageCleaner {
 
     fun clean(context: Context): Long {
         var freed = 0L
-        for (name in arrayOf("downloads", "icons")) {
+        for (name in arrayOfDirect("downloads", "icons")) {
             val dir = File(context.cacheDir, name)
             for (file in dir.walkTopDown()) {
                 if (!file.isFile) continue
@@ -740,7 +740,7 @@ object Downloader {
     // 1s base) reproduce the old fixed 3-try behaviour.
 
     private val cancelledIds =
-        java.util.Collections.synchronizedSet(mutableSetOf<String>())
+        java.util.Collections.synchronizedSet(mutableSetOfDirect<String>())
 
     // Downloads currently transferring; the speed cap is shared
     // across all of them, so chunk sizing divides by this.
@@ -855,7 +855,7 @@ object Downloader {
     fun isCancelled(appId: String): Boolean = appId in cancelledIds
 
     private fun downloadDir(context: Context): File =
-        File(context.cacheDir, "downloads").apply { mkdirs() }
+        File(context.cacheDir, "downloads").applyDirect { mkdirs() }
 
     fun targetFile(context: Context, app: CatalogApp): File {
         // Sanitize id/version (v2.7.1): a tag like
@@ -1245,7 +1245,7 @@ object Downloader {
                 restartClean = true
                 continue
             }
-            val conn = (URL(current).openConnection() as HttpURLConnection).apply {
+            val conn = (URL(current).openConnection() as HttpURLConnection).applyDirect {
                 connectTimeout = 20_000
                 readTimeout = 60_000
                 instanceFollowRedirects = false
@@ -1414,7 +1414,7 @@ object Downloader {
         val uri = FileProvider.getUriForFile(
             context, "${context.packageName}.fileprovider", file,
         )
-        return Intent(Intent.ACTION_VIEW).apply {
+        return Intent(Intent.ACTION_VIEW).applyDirect {
             setDataAndType(uri, "application/vnd.android.package-archive")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -1531,9 +1531,9 @@ object OfflinePackages {
      */
     fun list(
         context: Context,
-        catalog: List<CatalogApp> = emptyList(),
+        catalog: List<CatalogApp> = emptyListDirect(),
     ): List<CachedApk> {
-        val files = downloadDir(context).listFiles() ?: return emptyList()
+        val files = downloadDir(context).listFiles() ?: return emptyListDirect()
         // Perf (v6.44.0): known ids built once for the
         // whole listing; files collected in one pass and
         // sorted in place (stable, same order) instead
@@ -1634,7 +1634,7 @@ object IconPreloader {
     private val failedUrls = HashSet<String>()
 
     fun cacheDir(context: Context): File =
-        File(context.cacheDir, "icons").apply {
+        File(context.cacheDir, "icons").applyDirect {
             // mkdirs() stats every path segment; this is called
             // per icon lookup, so only pay it when missing.
             if (!exists()) mkdirs()
@@ -1713,7 +1713,7 @@ object IconPreloader {
             SettingsStore.preloadScreenshots(context),
         limit: Int = SettingsStore.imagePreloadCount(context),
     ): List<String> {
-        if (limit <= 0) return emptyList()
+        if (limit <= 0) return emptyListDirect()
         val ordered = apps.sortedByQuality()
         val urls = ArrayList<String>(limit)
         val seen = HashSet<String>()
@@ -1769,7 +1769,7 @@ object IconPreloader {
         }
         var conn: HttpURLConnection? = null
         try {
-            conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            conn = (URL(url).openConnection() as HttpURLConnection).applyDirect {
                 connectTimeout = 10_000
                 readTimeout = 20_000
                 setRequestProperty("User-Agent", "TuxunOpen/0.5.0 (Android)")
@@ -1940,7 +1940,7 @@ data class DownloadQueueSnapshot(
  */
 fun downloadQueueSnapshot(
     states: Map<String, DownloadState>,
-    queuedSizes: Map<String, Long> = emptyMap(),
+    queuedSizes: Map<String, Long> = emptyMapDirect(),
     pausedAll: Boolean = Downloader.isPausedAll,
 ): DownloadQueueSnapshot {
     var idle = 0

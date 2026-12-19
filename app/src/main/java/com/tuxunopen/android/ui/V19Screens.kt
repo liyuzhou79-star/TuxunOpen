@@ -136,6 +136,10 @@ import com.tuxunopen.android.data.coerceAtLeastDirect
 import com.tuxunopen.android.data.maxDirect
 import com.tuxunopen.android.data.containsDirect
 import com.tuxunopen.android.data.getOrPutDirect
+import com.tuxunopen.android.data.letDirect
+import com.tuxunopen.android.data.applyDirect
+import com.tuxunopen.android.data.sortWithDirect
+import com.tuxunopen.android.data.buildStringDirect
 
 /**
  * v1.9.0 screens: catalog subscription management (category /
@@ -291,7 +295,7 @@ fun SubscriptionManageScreen(
                 Triple(author, apps, author.lowercaseDirect()),
             )
         }
-        authorList.sortWith(
+        authorList.sortWithDirect(
             compareByDescending<
                 Triple<String, List<CatalogApp>, String>,
                 > {
@@ -729,7 +733,7 @@ fun SubscriptionManageScreen(
                             // Perf (v6.66.0): take +
                             // joinToString copied; build
                             // the first three directly.
-                            buildString {
+                            buildStringDirect {
                                 var shown = 0
                                 for (app in apps) {
                                     if (shown >= 3) break
@@ -1492,7 +1496,7 @@ fun PerformanceScreen(
                                 context.safeStartActivity(
                                     Intent.createChooser(
                                         Intent(Intent.ACTION_SEND)
-                                            .apply {
+                                            .applyDirect {
                                                 type = "text/plain"
                                                 putExtra(
                                                     Intent.EXTRA_TEXT,
@@ -2019,7 +2023,7 @@ private fun textPaint(
     sizePx: Float,
     color: Int,
     bold: Boolean = false,
-): TextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+): TextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).applyDirect {
     textSize = sizePx
     this.color = color
     typeface = if (bold) {
@@ -2065,7 +2069,7 @@ private fun drawRoundedBitmap(
     dest: RectF,
     radius: Float,
 ) {
-    val path = android.graphics.Path().apply {
+    val path = android.graphics.Path().applyDirect {
         addRoundRect(dest, radius, radius, android.graphics.Path.Direction.CW)
     }
     canvas.save()
@@ -2171,7 +2175,7 @@ private fun renderShareCardBitmap(
     val canvas = Canvas(bitmap)
     canvas.drawColor(colors.surface)
     // Header band with rounded bottom corners.
-    val headerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    val headerPaint = Paint(Paint.ANTI_ALIAS_FLAG).applyDirect {
         color = colors.header
     }
     canvas.drawRoundRect(
@@ -2185,7 +2189,7 @@ private fun renderShareCardBitmap(
     if (icon != null) {
         drawRoundedBitmap(canvas, icon, iconRect, 44f)
     } else {
-        val tilePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        val tilePaint = Paint(Paint.ANTI_ALIAS_FLAG).applyDirect {
             color = colors.primary
         }
         canvas.drawRoundRect(iconRect, 44f, 44f, tilePaint)
@@ -2224,7 +2228,7 @@ private fun renderShareCardBitmap(
             badgeX = margin
             y += 76f
         }
-        val pillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        val pillPaint = Paint(Paint.ANTI_ALIAS_FLAG).applyDirect {
             color = colors.badge
         }
         canvas.drawRoundRect(
@@ -2260,7 +2264,7 @@ private fun renderShareCardBitmap(
     }
     if (!card.personalLine.isNullOrBlankDirect()) {
         val boxHeight = personalHeight.toFloat()
-        val boxPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        val boxPaint = Paint(Paint.ANTI_ALIAS_FLAG).applyDirect {
             color = colors.personalBox
         }
         canvas.drawRoundRect(
@@ -2326,7 +2330,7 @@ private fun saveShareCardToGallery(
         } else {
             MediaStore.Images.Media.EXTERNAL_CONTENT_URI
         }
-        val values = ContentValues().apply {
+        val values = ContentValues().applyDirect {
             put(MediaStore.Images.Media.DISPLAY_NAME, card.imageFileName)
             put(MediaStore.Images.Media.MIME_TYPE, "image/png")
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -2346,7 +2350,7 @@ private fun saveShareCardToGallery(
             return false
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val done = ContentValues().apply {
+            val done = ContentValues().applyDirect {
                 put(MediaStore.Images.Media.IS_PENDING, 0)
             }
             resolver.update(uri, done, null, null)
@@ -2402,10 +2406,10 @@ fun ShareCardDialog(
         busy = true
         note = null
         bitmap = try {
-            val icon = card.iconUrl?.let { url ->
+            val icon = card.iconUrl?.letDirect { url ->
                 loadImageCached(context, url)?.asAndroidBitmap()
             }
-            val shot = card.screenshotUrl?.let { url ->
+            val shot = card.screenshotUrl?.letDirect { url ->
                 loadImageCached(context, url)?.asAndroidBitmap()
             }
             withContext(Dispatchers.Default) {
@@ -2536,8 +2540,8 @@ fun ShareCardDialog(
                                 val file = withContext(Dispatchers.IO) {
                                     val dir = File(
                                         context.filesDir, "share-cards",
-                                    ).apply { mkdirs() }
-                                    File(dir, card.imageFileName).apply {
+                                    ).applyDirect { mkdirs() }
+                                    File(dir, card.imageFileName).applyDirect {
                                         outputStream().use { out ->
                                             ready.compress(
                                                 Bitmap.CompressFormat.PNG,
@@ -2553,7 +2557,7 @@ fun ShareCardDialog(
                                     file,
                                 )
                                 val intent = Intent(Intent.ACTION_SEND)
-                                    .apply {
+                                    .applyDirect {
                                         type = "image/png"
                                         putExtra(
                                             Intent.EXTRA_STREAM, uri,
@@ -2648,7 +2652,7 @@ fun ShareCardDialog(
                             try {
                                 context.safeStartActivity(
                                     Intent.createChooser(
-                                        Intent(Intent.ACTION_SEND).apply {
+                                        Intent(Intent.ACTION_SEND).applyDirect {
                                             type = "text/plain"
                                             putExtra(
                                                 Intent.EXTRA_SUBJECT,

@@ -171,6 +171,17 @@ import com.tuxunopen.android.data.coerceAtLeastDirect
 import com.tuxunopen.android.data.takeIfDirect
 import com.tuxunopen.android.data.forEachDirect
 import com.tuxunopen.android.data.substringDirect
+import com.tuxunopen.android.data.letDirect
+import com.tuxunopen.android.data.applyDirect
+import com.tuxunopen.android.data.alsoDirect
+import com.tuxunopen.android.data.sortDirect
+import com.tuxunopen.android.data.sortWithDirect
+import com.tuxunopen.android.data.clearRangeDirect
+import com.tuxunopen.android.data.emptyListDirect
+import com.tuxunopen.android.data.emptySetDirect
+import com.tuxunopen.android.data.mutableListOfDirect
+import com.tuxunopen.android.data.listOfDirect
+import com.tuxunopen.android.data.buildStringDirect
 
 
 /**
@@ -217,7 +228,7 @@ private fun <T> countDesc(
     val out = ArrayList(counts.entries)
     out.sortByDescendingDirect { it.value }
     if (limit in 1 until out.size) {
-        out.subList(limit, out.size).clear()
+        out.clearRangeDirect(limit, out.size)
     }
     return out
 }
@@ -584,15 +595,15 @@ private fun MyRoot(
                     // Slim (v6.11.0): two catalog scans (the
                     // second with an installed lookup each);
                     // one pass now, lists unchanged.
-                    val favs = mutableListOf<CatalogApp>()
-                    val installed = mutableListOf<CatalogApp>()
+                    val favs = mutableListOfDirect<CatalogApp>()
+                    val installed = mutableListOfDirect<CatalogApp>()
                     for (app in state.apps) {
                         if (app.id in state.favorites) favs += app
                         if (state.installed(app) != null) {
                             installed += app
                         }
                     }
-                    val text = buildString {
+                    val text = buildStringDirect {
                         appendLine("我在 TuxunOpen 的开源 App 清单")
                         if (favs.isNotEmptyDirect()) {
                             appendLine("收藏：")
@@ -614,7 +625,7 @@ private fun MyRoot(
                         android.content.Intent.createChooser(
                             android.content.Intent(
                                 android.content.Intent.ACTION_SEND,
-                            ).apply {
+                            ).applyDirect {
                                 type = "text/plain"
                                 putExtra(
                                     android.content.Intent.EXTRA_TEXT, text,
@@ -938,7 +949,7 @@ private fun OfflineScreen(
                                         overflow = TextOverflow.Ellipsis,
                                     )
                                     Text(
-                                        text = listOf(
+                                        text = listOfDirect(
                                             pkg.versionLabel
                                                 .ifBlankDirect { "版本未知" },
                                             com.tuxunopen.android.data
@@ -1304,7 +1315,7 @@ private fun queueRank(download: DownloadState): Int = when (download) {
 
 private fun queueStatusText(download: DownloadState): String =
     when (download) {
-        is DownloadState.Downloading -> buildString {
+        is DownloadState.Downloading -> buildStringDirect {
             append("下载中 " + download.percent + "%")
             if (download.totalBytes > 0) {
                 append(
@@ -1374,8 +1385,8 @@ private fun DownloadQueueScreen(
     // Slim (v6.0.0): one pass over the queue instead of two
     // filters plus six separate counts; progress ticks
     // recompose this screen constantly.
-    val active = mutableListOf<Pair<CatalogApp, DownloadState>>()
-    val finished = mutableListOf<Pair<CatalogApp, DownloadState>>()
+    val active = mutableListOfDirect<Pair<CatalogApp, DownloadState>>()
+    val finished = mutableListOfDirect<Pair<CatalogApp, DownloadState>>()
     var pausable = 0
     var downloadingCount = 0
     var queuedCount = 0
@@ -1833,7 +1844,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                 ) { _, record ->
                     val recordApp = appById[record.appId]
                     Card(
-                        onClick = { recordApp?.let(onApp) },
+                        onClick = { recordApp?.letDirect(onApp) },
                         modifier = Modifier.animateItem().fillMaxWidth(),
                         shape = MaterialTheme.shapes.large,
                         colors = CardDefaults.cardColors(
@@ -1934,14 +1945,14 @@ private fun InstalledScreen(
     // uninstalls one app per system confirmation, so the batch
     // is a queue: each system screen returning launches the next.
     var selecting by remember { mutableStateOf(false) }
-    var selectedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var selectedIds by remember { mutableStateOf<Set<String>>(emptySetDirect()) }
     var showBatchConfirm by remember { mutableStateOf(false) }
     // Slim (v5.7.0): the size-ranked installed list was
     // shown in full; default to first 15. Select-all and
     // batch uninstall still cover everything.
     var showAllInstalled by remember { mutableStateOf(false) }
     var uninstallQueue by remember {
-        mutableStateOf<List<CatalogApp>>(emptyList())
+        mutableStateOf<List<CatalogApp>>(emptyListDirect())
     }
     var uninstallLauncher:
         androidx.activity.result.ActivityResultLauncher<Intent>? = null
@@ -1955,12 +1966,12 @@ private fun InstalledScreen(
         if (next != null) {
             val intent = uninstallIntentOrNull(next.packageName)
             if (intent == null) {
-                uninstallQueue = emptyList()
+                uninstallQueue = emptyListDirect()
             } else {
                 try {
                     uninstallLauncher?.launch(intent)
                 } catch (_: Exception) {
-                    uninstallQueue = emptyList()
+                    uninstallQueue = emptyListDirect()
                 }
             }
         }
@@ -1985,7 +1996,7 @@ private fun InstalledScreen(
             >,
         >()
         for (app in state.apps) {
-            state.installed(app)?.let { rows.add(app to it) }
+            state.installed(app)?.letDirect { rows.add(app to it) }
         }
         rows.sortByDescendingDirect { it.second.apkBytes }
         val installedApps = ArrayList<CatalogApp>(rows.size)
@@ -2050,7 +2061,7 @@ private fun InstalledScreen(
                                     OutlinedButton(
                                         onClick = {
                                             selecting = true
-                                            selectedIds = emptySet()
+                                            selectedIds = emptySetDirect()
                                             Haptics.tick()
                                         },
                                         shapes = ButtonDefaults
@@ -2088,7 +2099,7 @@ private fun InstalledScreen(
                                                 if (selectedIds.size ==
                                                     installed.size
                                                 ) {
-                                                    emptySet()
+                                                    emptySetDirect()
                                                 } else {
                                                     // Perf
                                                     // (v6.66.0):
@@ -2124,7 +2135,7 @@ private fun InstalledScreen(
                                     OutlinedButton(
                                         onClick = {
                                             selecting = false
-                                            selectedIds = emptySet()
+                                            selectedIds = emptySetDirect()
                                             Haptics.tick()
                                         },
                                         shapes = ButtonDefaults
@@ -2353,7 +2364,7 @@ private fun InstalledScreen(
                                             // Perf (v6.66.0):
                                             // joinToString lambda
                                             // pass; build directly.
-                                            buildString {
+                                            buildStringDirect {
                                                 var first = true
                                                 for (app in targets) {
                                                     if (!first) {
@@ -2375,7 +2386,7 @@ private fun InstalledScreen(
                     onClick = {
                         showBatchConfirm = false
                         selecting = false
-                        selectedIds = emptySet()
+                        selectedIds = emptySetDirect()
                         uninstallQueue = targets
                         val first = targets.firstDirectOrNull()
                         if (first != null) {
@@ -2383,12 +2394,12 @@ private fun InstalledScreen(
                                 first.packageName,
                             )
                             if (intent == null) {
-                                uninstallQueue = emptyList()
+                                uninstallQueue = emptyListDirect()
                             } else {
                                 try {
                                     uninstallLauncher?.launch(intent)
                                 } catch (_: Exception) {
-                                    uninstallQueue = emptyList()
+                                    uninstallQueue = emptyListDirect()
                                 }
                             }
                         }
@@ -2404,7 +2415,7 @@ private fun InstalledScreen(
             },
         )
     }
-    uninstallTarget?.let { app ->
+    uninstallTarget?.letDirect { app ->
         AlertDialog(
             onDismissRequest = { uninstallTarget = null },
             title = { Text("卸载 " + app.name + "？") },
@@ -2851,7 +2862,7 @@ private fun SettingsScreen(
                     }
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        for ((mode, label) in listOf(
+                        for ((mode, label) in listOfDirect(
                             0 to "跟随系统", 1 to "浅色", 2 to "深色",
                         )) {
                             FilterChip(
@@ -2991,7 +3002,7 @@ private fun DataManagementCard(state: StoreState) {
             },
         ) {
             if (state.ignoredUpdates.isNotEmptyDirect()) {
-                state.setIgnored(emptySet())
+                state.setIgnored(emptySetDirect())
                 feedback = "被忽略的更新已恢复，去更新页看看。"
                 tick++
                 Haptics.tick()
@@ -3210,7 +3221,7 @@ private fun AboutScreen(
                                 "https://api.github.com/repos/" +
                                     "liyuzhou79-star/TuxunOpen/releases/latest",
                             ).openConnection()
-                                as java.net.HttpURLConnection).apply {
+                                as java.net.HttpURLConnection).applyDirect {
                                 connectTimeout = 10_000
                                 readTimeout = 15_000
                                 setRequestProperty(
@@ -3250,7 +3261,10 @@ private fun AboutScreen(
             )
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
-                    val history = listOf(
+                    val history = listOfDirect(
+                        "v6.74.0" to "更顺：" +
+                            "建单排序直" +
+                            "走。",
                         "v6.73.0" to "更顺：" +
                             "遍历取位一" +
                             "趟。",
@@ -3986,7 +4000,7 @@ private fun AboutScreen(
                             "${context.packageName}.fileprovider",
                             file,
                         )
-                        val intent = Intent(Intent.ACTION_SEND).apply {
+                        val intent = Intent(Intent.ACTION_SEND).applyDirect {
                             type = "text/plain"
                             putExtra(Intent.EXTRA_STREAM, uri)
                             addFlags(
@@ -4151,7 +4165,7 @@ private fun FavoritesScreen(
         // Perf (v6.61.0): keys.sorted() copied the tag
         // table; collect and sort in place. Same tags.
         val tags = ArrayList(counts.keys)
-        tags.sort()
+        tags.sortDirect()
         Triple(tags, counts, untagged)
     }
     val allTags = tagIndex.first
@@ -4261,7 +4275,7 @@ private fun FavoritesScreen(
                         favoritesExportText(state, favContext)
                     favContext.safeStartActivity(
                         Intent.createChooser(
-                            Intent(Intent.ACTION_SEND).apply {
+                            Intent(Intent.ACTION_SEND).applyDirect {
                                 type = "text/plain"
                                 putExtra(Intent.EXTRA_TEXT, text)
                             },
@@ -4680,7 +4694,7 @@ exit = androidx.compose.animation.fadeOut(),
                 },
             )
         }
-        deleteGroupTarget?.let { target ->
+        deleteGroupTarget?.letDirect { target ->
             AlertDialog(
                 onDismissRequest = { deleteGroupTarget = null },
                 title = { Text("删除分组「${target.name}」？") },
@@ -4713,7 +4727,7 @@ exit = androidx.compose.animation.fadeOut(),
                 },
             )
         }
-        moveGroupApp?.let { moveApp ->
+        moveGroupApp?.letDirect { moveApp ->
             val currentGroup = state.groupOf(moveApp)
             AlertDialog(
                 onDismissRequest = { moveGroupApp = null },
@@ -4883,7 +4897,7 @@ exit = androidx.compose.animation.fadeOut(),
                 }
             }
         }
-        tagEditApp?.let { editApp ->
+        tagEditApp?.letDirect { editApp ->
             AlertDialog(
                 onDismissRequest = { tagEditApp = null },
                 title = { Text("给「${editApp.name}」打标签") },
@@ -4918,7 +4932,7 @@ exit = androidx.compose.animation.fadeOut(),
                             val tagParts = remember(tagEditText) {
                                 tagEditText.splitTagDirect()
                             }
-                            for (preset in listOf(
+                            for (preset in listOfDirect(
                                 "常用", "待试", "工具", "影音", "游戏",
                             )) {
                                 FilterChip(
@@ -4939,7 +4953,7 @@ exit = androidx.compose.animation.fadeOut(),
                                             }
                                         }
                                         tagEditText =
-                                            buildString {
+                                            buildStringDirect {
                                                 var first = true
                                                 for (part in
                                                     tagParts) {
@@ -5267,7 +5281,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
         var unknownSize = 0
         val quality = IntArray(4)
         val sizes = IntArray(5)
-        val sizedSizes = mutableListOf<Long>()
+        val sizedSizes = mutableListOfDirect<Long>()
         var sizedSum = 0L
         for (app in apps) {
             if (app.origin == "curated") curated++
@@ -5297,7 +5311,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                 sizedSum += app.apkSize
             }
         }
-        sizedSizes.sort()
+        sizedSizes.sortDirect()
         CatalogStatsCounts(
             curated = curated,
             auto = auto,
@@ -5310,7 +5324,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             } else {
                 sizedSum / sizedSizes.size
             },
-            qualityBuckets = listOf(
+            qualityBuckets = listOfDirect(
                 "优秀（80–100）" to quality[0],
                 "良好（60–79）" to quality[1],
                 "一般（40–59）" to quality[2],
@@ -5318,7 +5332,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             ),
             unscored = unscored,
             stale = stale,
-            sizeBuckets = listOf(
+            sizeBuckets = listOfDirect(
                 "小巧（5 MB 以内）" to sizes[0],
                 "轻量（5–20 MB）" to sizes[1],
                 "中等（20–50 MB）" to sizes[2],
@@ -6077,7 +6091,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 ),
                             )
                         }
-                        groups.sortWith(
+                        groups.sortWithDirect(
                             compareByDescending<GroupSummary> {
                                 it.count
                             }.thenByDescending { it.stars },
@@ -6335,7 +6349,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
     }
     val present = remember(counts) {
         val keys = ArrayList(counts.keys)
-        keys.sortWith(
+        keys.sortWithDirect(
             compareByDescending<String> { counts[it] ?: 0 }
                 .thenBy { it },
         )
@@ -6344,7 +6358,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
     val others = remember(present) {
         val presentSet = HashSet(present)
         val rest = ArrayList<String>()
-        for (spdx in listOf(
+        for (spdx in listOfDirect(
             "MIT", "Apache-2.0", "GPL-2.0", "GPL-3.0", "LGPL-2.1",
             "LGPL-3.0", "AGPL-3.0", "MPL-2.0", "BSD-2-Clause",
             "BSD-3-Clause", "EPL-1.0", "EPL-2.0", "EUPL-1.2",
@@ -6485,9 +6499,9 @@ private fun CatalogHealthScreen(
         var stars = 0
         var history = 0
         var inStoreTotal = 0
-        val iconGapList = mutableListOf<CatalogApp>()
-        val shotsGapList = mutableListOf<CatalogApp>()
-        val permsGapList = mutableListOf<CatalogApp>()
+        val iconGapList = mutableListOfDirect<CatalogApp>()
+        val shotsGapList = mutableListOfDirect<CatalogApp>()
+        val permsGapList = mutableListOfDirect<CatalogApp>()
         for (app in apps) {
             if (app.iconUrl.isNullOrBlankDirect()) {
                 iconGapList += app
@@ -6731,7 +6745,7 @@ private fun SettingsBackupCard(state: StoreState) {
                             settingsBackupText(state, context)
                         context.safeStartActivity(
                             Intent.createChooser(
-                                Intent(Intent.ACTION_SEND).apply {
+                                Intent(Intent.ACTION_SEND).applyDirect {
                                     type = "text/plain"
                                     putExtra(Intent.EXTRA_TEXT, text)
                                 },
@@ -6892,7 +6906,7 @@ private fun settingsBackupText(
     val favorites = JSONArray()
     // Perf (v6.59.0): collect and sort in place
     // instead of a sorted() copy. Same export.
-    for (id in ArrayList(state.favorites).apply { sort() }) {
+    for (id in ArrayList(state.favorites).applyDirect { sort() }) {
         favorites.put(id)
     }
     val tags = JSONObject()
@@ -6902,11 +6916,11 @@ private fun settingsBackupText(
         tags.put(id, arr)
     }
     val ignored = JSONArray()
-    for (id in ArrayList(state.ignoredUpdates).apply { sort() }) {
+    for (id in ArrayList(state.ignoredUpdates).applyDirect { sort() }) {
         ignored.put(id)
     }
     val subscriptions = JSONArray()
-    for (id in ArrayList(state.subscriptions).apply { sort() }) {
+    for (id in ArrayList(state.subscriptions).applyDirect { sort() }) {
         subscriptions.put(id)
     }
     return JSONObject()
@@ -6955,10 +6969,10 @@ private fun settingsBackupText(
         )
         .put(
             "batchSelection",
-            JSONArray().also { arr ->
+            JSONArray().alsoDirect { arr ->
                 for (
                     id in ArrayList(state.batchSelection)
-                        .apply { sort() }
+                        .applyDirect { sort() }
                 ) {
                     arr.put(id)
                 }

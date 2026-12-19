@@ -14,6 +14,8 @@ import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.joinDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.forEachDirect
+import com.tuxunopen.android.data.applyDirect
+import com.tuxunopen.android.data.mutableListOfDirect
 
 /**
  * Home-screen widget (v1.8.0): update count + recommendations.
@@ -60,7 +62,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
         target: String,
         requestCode: Int,
     ): PendingIntent {
-        val intent = Intent(context, MainActivity::class.java).apply {
+        val intent = Intent(context, MainActivity::class.java).applyDirect {
             action = Intent.ACTION_VIEW
             putExtra(MainActivity.EXTRA_SHORTCUT, target)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or
@@ -84,7 +86,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
         views.setTextViewText(
             R.id.widget_subheadline, snapshot.subHeadline,
         )
-        val lines = mutableListOf<String>()
+        val lines = mutableListOfDirect<String>()
         snapshot.updates.takeDirect(3).forEachDirect { item ->
             lines += "↑ " + item.name + "  " + item.subLabel
         }
@@ -115,7 +117,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
             R.id.widget_lines, openIntent(context, "recommend", 2),
         )
         val refresh = Intent(context, StoreWidgetProvider::class.java)
-            .apply { action = ACTION_REFRESH }
+            .applyDirect { action = ACTION_REFRESH }
         views.setOnClickPendingIntent(
             R.id.widget_refresh,
             PendingIntent.getBroadcast(

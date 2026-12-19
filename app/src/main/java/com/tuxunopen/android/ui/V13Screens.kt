@@ -74,6 +74,10 @@ import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.isNotEmptyDirect
 import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.forEachDirect
+import com.tuxunopen.android.data.sortWithDirect
+import com.tuxunopen.android.data.emptySetDirect
+import com.tuxunopen.android.data.listOfDirect
+import com.tuxunopen.android.data.buildStringDirect
 
 /**
  * v1.3.0 screens: catalog mirror source picker, storage usage
@@ -274,7 +278,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
         feedback = if (result.isEmpty) {
             "$what 没有可清理的，已经是干净的。"
         } else {
-            buildString {
+            buildStringDirect {
                 append(what)
                 append("完成，释放 ")
                 append(formatSize(result.freedBytes))
@@ -298,7 +302,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
         Haptics.doubleClick()
     }
 
-    val rows = listOf(
+    val rows = listOfDirect(
         StorageRowSpec(
             "icons", Icons.Filled.Refresh, "图标与截图缓存",
             "${usage.iconCacheCount} 个文件，删了下次打开重新加载",
@@ -676,7 +680,7 @@ fun ChangelogScreen(
                 list.add(app)
             }
         }
-        list.sortWith(
+        list.sortWithDirect(
             compareBy<CatalogApp> {
                 it.id in state.ignoredUpdates
             }.thenByDescending { it.publishedAt ?: "" },
@@ -698,7 +702,7 @@ fun ChangelogScreen(
     }
     val active = activePair.first
     val activeBytes = activePair.second
-    var expanded by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var expanded by remember { mutableStateOf<Set<String>>(emptySetDirect()) }
     // Slim (v5.4.0): list defaults to first 15; expand-all /
     // collapse-all for the notes still cover every update.
     var showAllChangelog by remember { mutableStateOf(false) }
@@ -781,7 +785,7 @@ fun ChangelogScreen(
                                 Haptics.tick()
                             }, shapes = ButtonDefaults.shapes()) { Text("全部展开") }
                             TextButton(onClick = {
-                                expanded = emptySet()
+                                expanded = emptySetDirect()
                                 Haptics.tick()
                             }, shapes = ButtonDefaults.shapes()) { Text("全部收起") }
                         }

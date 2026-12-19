@@ -447,11 +447,11 @@ object MonthlyStorageSnapshotStore {
     /** All snapshots, newest month first. */
     fun list(context: Context): List<MonthlyStorageSnapshot> {
         val raw = prefs(context).getString(KEY, "") ?: ""
-        if (raw.isBlankDirect()) return emptyList()
+        if (raw.isBlankDirect()) return emptyListDirect()
         return try {
             parseJsonArray(JSONArray(raw))
         } catch (_: Exception) {
-            emptyList()
+            emptyListDirect()
         }
     }
 
@@ -482,7 +482,7 @@ object MonthlyStorageSnapshotStore {
         }
         next.sortByDescendingDirect { it.monthKey }
         if (next.size > MAX_MONTHS) {
-            next.subList(MAX_MONTHS, next.size).clear()
+            next.clearRangeDirect(MAX_MONTHS, next.size)
         }
         persist(context, next)
         return snapshot
@@ -537,7 +537,7 @@ object MonthlyStorageSnapshotStore {
     fun parseJsonArray(
         arr: JSONArray?,
     ): List<MonthlyStorageSnapshot> {
-        if (arr == null) return emptyList()
+        if (arr == null) return emptyListDirect()
         val cap = 64L * 1024 * 1024 * 1024
         fun bytes(obj: JSONObject, key: String): Long =
             obj.optLong(key).coerceInDirect(0L, cap)
@@ -582,7 +582,7 @@ object MonthlyStorageSnapshotStore {
         val months = ArrayList(byMonth.values)
         months.sortByDescendingDirect { it.monthKey }
         if (months.size > MAX_MONTHS) {
-            months.subList(MAX_MONTHS, months.size).clear()
+            months.clearRangeDirect(MAX_MONTHS, months.size)
         }
         return months
     }
@@ -621,7 +621,7 @@ object MonthlyStorageSnapshotStore {
         val months = ArrayList(byMonth.values)
         months.sortByDescendingDirect { it.monthKey }
         if (months.size > MAX_MONTHS) {
-            months.subList(MAX_MONTHS, months.size).clear()
+            months.clearRangeDirect(MAX_MONTHS, months.size)
         }
         persist(context, months)
         return changed
@@ -662,7 +662,7 @@ fun storageSlices(usage: StorageUsage): List<StorageSlice> {
     )
     // Perf (v6.61.0): sort the slice list in place
     // instead of sortedByDescending copying it.
-    val slices = mutableListOf(
+    val slices = mutableListOfDirect(
         slice(
             "icons", "图标缓存",
             usage.iconCacheBytes, usage.iconCacheCount,
@@ -752,7 +752,7 @@ data class MonthlyUsageReport(
 
     /** Traffic change vs last month, signed; null = no base. */
     val trafficDeltaBytes: Long?
-        get() = previousTrafficBytes?.let { trafficBytes - it }
+        get() = previousTrafficBytes?.letDirect { trafficBytes - it }
 
     /** Storage change vs last month, signed; null = no base. */
     val storageDeltaBytes: Long?
@@ -842,8 +842,8 @@ object MonthlyUsageReports {
     fun report(
         monthKey: String,
         traffic: List<DownloadTrafficEntry>,
-        downloadRecords: List<DownloadRecord> = emptyList(),
-        snapshots: List<MonthlyStorageSnapshot> = emptyList(),
+        downloadRecords: List<DownloadRecord> = emptyListDirect(),
+        snapshots: List<MonthlyStorageSnapshot> = emptyListDirect(),
         liveStorage: StorageUsage? = null,
         nowMillis: Long = System.currentTimeMillis(),
         topApps: Int = 10,
@@ -998,14 +998,14 @@ object MonthlyUsageReports {
             // trim. Same buckets.
             byApp = run {
                 val buckets = ArrayList(appBuckets.values)
-                buckets.sortWith(
+                buckets.sortWithDirect(
                     compareByDescending<TrafficBucket> {
                         it.bytes
                     }.thenBy { it.label },
                 )
                 val cap = topApps.coerceAtLeastDirect(0)
                 if (buckets.size > cap) {
-                    buckets.subList(cap, buckets.size).clear()
+                    buckets.clearRangeDirect(cap, buckets.size)
                 }
                 buckets
             },
@@ -1113,7 +1113,7 @@ object MonthlyUsageReports {
             sb.appendLine(
                 "  有下载的日子：${report.activeDays} 天",
             )
-            report.largestDownload?.let { largest ->
+            report.largestDownload?.letDirect { largest ->
                 sb.appendLine(
                     "  最大的一次：${largest.appName} " +
                         "${largest.version}，" +
@@ -1193,7 +1193,7 @@ object MonthlyUsageReports {
             return arr
         }
         val storage = JSONObject()
-        report.liveStorage?.let { live ->
+        report.liveStorage?.letDirect { live ->
             storage.put("liveTotalBytes", live.totalBytes)
             storage.put("cleanableBytes", live.cleanableBytes)
             val slices = JSONArray()
@@ -1209,7 +1209,7 @@ object MonthlyUsageReports {
             }
             storage.put("slices", slices)
         }
-        report.storageSnapshot?.let { snapshot ->
+        report.storageSnapshot?.letDirect { snapshot ->
             storage.put(
                 "snapshot",
                 JSONObject()
@@ -1350,8 +1350,8 @@ data class WidgetSnapshot(
     val externalUpdateCount: Int = 0,
     /** Total bytes of the waiting updates (known sizes only). */
     val updateTotalBytes: Long = 0L,
-    val updates: List<WidgetUpdateItem> = emptyList(),
-    val recommendations: List<WidgetRecommendedItem> = emptyList(),
+    val updates: List<WidgetUpdateItem> = emptyListDirect(),
+    val recommendations: List<WidgetRecommendedItem> = emptyListDirect(),
 ) {
 
     /** Big widget headline: "3 个应用有新版" / "都最新". */
@@ -1595,9 +1595,9 @@ object WidgetDataProvider {
     fun build(
         apps: List<CatalogApp>,
         installed: Map<String, InstalledInfo>,
-        ignoredIds: Set<String> = emptySet(),
-        subscribedIds: Set<String> = emptySet(),
-        recommendations: List<AppRecommendation> = emptyList(),
+        ignoredIds: Set<String> = emptySetDirect(),
+        subscribedIds: Set<String> = emptySetDirect(),
+        recommendations: List<AppRecommendation> = emptyListDirect(),
         catalogFetchedAtMillis: Long = 0L,
         catalogOriginLabel: String = "",
         updateLimit: Int = 5,
@@ -1618,7 +1618,7 @@ object WidgetDataProvider {
         }
         // Perf (v6.61.0): waiting is our own list;
         // sort it in place. Same widget order.
-        waiting.sortWith(
+        waiting.sortWithDirect(
             compareByDescending<Pair<CatalogApp, InstalledInfo>> {
                 it.first.id in subscribedIds
             }.thenByDescending {

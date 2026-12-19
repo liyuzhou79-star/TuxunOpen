@@ -165,7 +165,7 @@ object FeatureChecklist {
      * Every user-facing feature as of v2.3.0. Order inside a
      * group is roughly "most used first", not chronological.
      */
-    val items: List<FeatureChecklistItem> = listOf(
+    val items: List<FeatureChecklistItem> = listOfDirect(
         // ---- 找应用 ----
         FeatureChecklistItem(
             id = "home", group = FeatureGroup.DISCOVER,
@@ -1099,7 +1099,7 @@ object FeatureChecklist {
 
     /** Items of one group, in checklist order. */
     fun byGroup(group: FeatureGroup): List<FeatureChecklistItem> =
-        groupedCache[group] ?: emptyList()
+        groupedCache[group] ?: emptyListDirect()
 
     /** Group -> items, every group present even if empty. */
     fun grouped(): Map<FeatureGroup, List<FeatureChecklistItem>> {
@@ -1335,7 +1335,7 @@ data class CatalogFreshnessBuckets(
             olderThan365 + unknownDate
 
     /** (label, count) rows in page order, for bar rendering. */
-    fun rows(): List<Pair<String, Int>> = listOf(
+    fun rows(): List<Pair<String, Int>> = listOfDirect(
         "近 30 天有新版" to fresh30,
         "31–90 天前更新" to days31To90,
         "91–365 天前更新" to days91To365,
@@ -1864,7 +1864,7 @@ object CatalogCoverageReports {
                 isCore = isCore,
             )
         }
-        val metrics = listOf(
+        val metrics = listOfDirect(
             metric(
                 id = "icon", label = "官方图标",
                 applicable = apps, isCore = true,

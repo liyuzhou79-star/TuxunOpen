@@ -146,6 +146,15 @@ import com.tuxunopen.android.data.forEachDirect
 import com.tuxunopen.android.data.getOrNullDirect
 import com.tuxunopen.android.data.getOrPutDirect
 import com.tuxunopen.android.data.randomOrNullDirect
+import com.tuxunopen.android.data.letDirect
+import com.tuxunopen.android.data.sortWithDirect
+import com.tuxunopen.android.data.removeAtDirect
+import com.tuxunopen.android.data.emptyListDirect
+import com.tuxunopen.android.data.emptySetDirect
+import com.tuxunopen.android.data.mutableListOfDirect
+import com.tuxunopen.android.data.listOfDirect
+import com.tuxunopen.android.data.mapOfDirect
+import com.tuxunopen.android.data.repeatDirect
 
 /** Curated （精选） apps pinned first; input order kept inside each
  *  group, so the chosen sort mode still applies within both groups. */
@@ -240,7 +249,7 @@ fun rememberTopBarVisible(listState: LazyListState): Boolean {
 
 // v6.19.0: 自动发现 is a badge/origin, not a category;
 // this entry is 全部 = the whole catalog.
-val CATEGORIES = listOf("工具系统", "浏览器隐私", "影音阅读", "生活安全", "游戏", "全部", "官方外链")
+val CATEGORIES = listOfDirect("工具系统", "浏览器隐私", "影音阅读", "生活安全", "游戏", "全部", "官方外链")
 
 /**
  * Categories to show as chips (v6.29.0): the known ones in
@@ -295,7 +304,7 @@ fun orderedCategories(
             unknownPairs.add(name to count)
         }
     }
-    unknownPairs.sortWith(
+    unknownPairs.sortWithDirect(
         compareByDescending<Pair<String, Int>> { it.second }
             .thenBy { it.first },
     )
@@ -307,7 +316,7 @@ fun orderedCategories(
     return out
 }
 
-val CATEGORY_INTROS = mapOf(
+val CATEGORY_INTROS = mapOfDirect(
     "工具系统" to "文件、安装、系统增强这类干活用的工具。",
     "浏览器隐私" to "浏览器、密码、网络隐私，守住你的数据。",
     "影音阅读" to "看视频、听音乐、读书看漫画。",
@@ -440,7 +449,7 @@ fun HomeScreen(
     // category in full; each now defaults to first 5 like
     // the other home sections, expandable per category.
     var expandedHomeCats by remember {
-        mutableStateOf<Set<String>>(emptySet())
+        mutableStateOf<Set<String>>(emptySetDirect())
     }
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
@@ -596,7 +605,7 @@ fun HomeScreen(
                             if (pos < limit) {
                                 top.add(pos, app)
                                 if (top.size > limit) {
-                                    top.removeAt(top.lastIndex)
+                                    top.removeAtDirect(top.lastIndex)
                                 }
                             }
                         }
@@ -623,7 +632,7 @@ fun HomeScreen(
                             if (pos < limit) {
                                 top.add(pos, item)
                                 if (top.size > limit) {
-                                    top.removeAt(top.lastIndex)
+                                    top.removeAtDirect(top.lastIndex)
                                 }
                             }
                         }
@@ -719,12 +728,12 @@ fun HomeScreen(
                                 .compare(a, b) < 0
                         }
                     } else {
-                        emptyList()
+                        emptyListDirect()
                     }
                     // Perf (v6.36.0): both category sections
                     // hidden -> groups are never rendered.
                     val categoryGroups = if (!needCategories) {
-                        emptyList()
+                        emptyListDirect()
                     } else {
                         // Perf (v6.50.0): known groups were
                         // one mapNotNull list, unknown
@@ -741,7 +750,7 @@ fun HomeScreen(
                             if (category == "全部") {
                                 groups.add(category to apps)
                             } else {
-                                byCategory[category]?.let {
+                                byCategory[category]?.letDirect {
                                     groups.add(category to it)
                                 }
                             }
@@ -775,7 +784,7 @@ fun HomeScreen(
                             out
                         },
                         featuredPool = if (!needPicks) {
-                            emptyList()
+                            emptyListDirect()
                         } else if (picks.isNotEmptyDirect()) {
                             picks
                         } else {
@@ -807,7 +816,7 @@ fun HomeScreen(
                                     (b.publishedAt ?: "")
                             }
                         } else {
-                            emptyList()
+                            emptyListDirect()
                         },
                         popular = topBounded(popular, 5) { a, b ->
                             (a.stars ?: -1L) > (b.stars ?: -1L)
@@ -928,7 +937,7 @@ fun HomeScreen(
                     if (com.tuxunopen.android.data.HomeSection
                             .HEALTHY_PICKS !in visibleSections
                     ) {
-                        return@remember emptyList()
+                        return@remember emptyListDirect()
                     }
                     // Slim (v6.17.0): bounded top-5 by quality
                     // in one pass, stable tie order as the
@@ -950,7 +959,7 @@ fun HomeScreen(
                         if (pos < 5) {
                             top.add(pos, app)
                             if (top.size > 5) {
-                                top.removeAt(top.lastIndex)
+                                top.removeAtDirect(top.lastIndex)
                             }
                         }
                     }
@@ -1041,7 +1050,7 @@ fun HomeScreen(
                     // welcome/freshness/offline/footer stay put.
                     val homeSections:
                         Map<HomeSection, LazyListScope.() -> Unit> =
-                        mapOf(
+                        mapOfDirect(
                             HomeSection.QUICK_ENTRIES to {
                     // Quick entries row (v1.2.0): widget-style
                     // shortcuts with live counts, horizontally
@@ -1094,7 +1103,7 @@ fun HomeScreen(
                             OfflinePackages
                                 .list(quickContext, apps).size
                         }
-                        val entries = listOf(
+                        val entries = listOfDirect(
                             Triple(
                                 Icons.Filled.SystemUpdate,
                                 "查更新",
@@ -1195,7 +1204,7 @@ fun HomeScreen(
                             Card(
                                 onClick = {
                                     Haptics.tick()
-                                    apps.randomOrNullDirect()?.let(onApp)
+                                    apps.randomOrNullDirect()?.letDirect(onApp)
                                 },
                                 shape = MaterialTheme.shapes.extraLarge,
                                 colors = CardDefaults.cardColors(
@@ -1419,7 +1428,7 @@ fun HomeScreen(
                                                     } else {
                                                         null
                                                     },
-                                                    app.stars?.let {
+                                                    app.stars?.letDirect {
                                                         "★ " +
                                                             formatStars(it)
                                                     },
@@ -1653,7 +1662,7 @@ fun HomeScreen(
                             HomeSection.RANDOM_PICK to {
                     item(key = "random-pick") {
                         androidx.compose.material3.OutlinedButton(
-                            onClick = { apps.randomOrNullDirect()?.let(onApp) },
+                            onClick = { apps.randomOrNullDirect()?.letDirect(onApp) },
                             shapes = androidx.compose.material3
                                 .ButtonDefaults.shapes(),
                             modifier = Modifier.fillMaxWidth(),
@@ -2328,7 +2337,7 @@ fun categoryFeatured(apps: List<CatalogApp>): List<CatalogApp> {
         if (pos < 8) {
             top.add(pos, app)
             if (top.size > 8) {
-                top.removeAt(top.lastIndex)
+                top.removeAtDirect(top.lastIndex)
             }
         }
     }
@@ -2471,7 +2480,7 @@ private fun CategoryFeaturedRow(
                         Text(
                             app.versionName + " · " +
                                 formatSize(app.apkSize) +
-                                (app.stars?.let {
+                                (app.stars?.letDirect {
                                     " · ★ " + formatStars(it)
                                 } ?: ""),
                             style = MaterialTheme.typography.labelMedium,
@@ -2563,7 +2572,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     selected = false,
                     onClick = {
                         com.tuxunopen.android.data.SearchHistoryStore.clear(context)
-                        history = emptyList()
+                        history = emptyListDirect()
                     },
                     label = { Text("清空") },
                 )
@@ -2577,7 +2586,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text("热门", style = MaterialTheme.typography.labelLarge)
-                for (kw in listOf(
+                for (kw in listOfDirect(
                     "浏览器", "播放器", "下载", "密码", "聊天", "文件", "键盘",
                 )) {
                     FilterChip(
@@ -2994,12 +3003,12 @@ exit = androidx.compose.animation.fadeOut(),
             if (results.isEmptyDirect() && query.isNotBlankDirect()) {
                 SearchMatch.suggestions(state.apps, query)
             } else {
-                emptyList()
+                emptyListDirect()
             }
         }
         Text(
             "找到 ${results.size} 个" +
-                (categoryFilter?.let { "（分类：$it）" } ?: ""),
+                (categoryFilter?.letDirect { "（分类：$it）" } ?: ""),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
@@ -3075,7 +3084,7 @@ exit = androidx.compose.animation.fadeOut(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    for (kw in listOf(
+                    for (kw in listOfDirect(
                         "浏览器", "播放器", "下载", "密码",
                         "聊天", "文件", "键盘",
                     )) {
@@ -3111,7 +3120,7 @@ exit = androidx.compose.animation.fadeOut(),
                         if (pos < 5) {
                             top.add(pos, app)
                             if (top.size > 5) {
-                                top.removeAt(top.lastIndex)
+                                top.removeAtDirect(top.lastIndex)
                             }
                         }
                     }
@@ -3210,8 +3219,8 @@ fun BatchProgressCard(state: StoreState) {
         sizes
     }
     val downloading =
-        mutableListOf<Pair<String, DownloadState.Downloading>>()
-    val queuedIds = mutableListOf<String>()
+        mutableListOfDirect<Pair<String, DownloadState.Downloading>>()
+    val queuedIds = mutableListOfDirect<String>()
     var verifying = 0
     var ready = 0
     var doneBytes = 0L
@@ -3428,10 +3437,10 @@ fun UpdatesScreen(
             // pairwise-compared against both lists) became
             // one partition pass; order and contents of all
             // four lists are unchanged.
-            val installedApps = mutableListOf<CatalogApp>()
-            val updates = mutableListOf<CatalogApp>()
-            val ignored = mutableListOf<CatalogApp>()
-            val upToDate = mutableListOf<CatalogApp>()
+            val installedApps = mutableListOfDirect<CatalogApp>()
+            val updates = mutableListOfDirect<CatalogApp>()
+            val ignored = mutableListOfDirect<CatalogApp>()
+            val upToDate = mutableListOfDirect<CatalogApp>()
             for (app in state.apps) {
                 val info = state.installed(app) ?: continue
                 installedApps.add(app)
@@ -3445,7 +3454,7 @@ fun UpdatesScreen(
                     upToDate.add(app)
                 }
             }
-            listOf(installedApps, updates, ignored, upToDate)
+            listOfDirect(installedApps, updates, ignored, upToDate)
         }
         val installedApps = updateLists[0]
         val updates = updateLists[1]
@@ -3751,7 +3760,7 @@ fun UpdatesScreen(
                             Column {
                                 SectionTitle("已忽略的更新")
                                 androidx.compose.material3.TextButton(
-                                    onClick = { state.setIgnored(emptySet()) },
+                                    onClick = { state.setIgnored(emptySetDirect()) },
                                     shapes = ButtonDefaults.shapes(),
                                 ) { Text("全部恢复提醒") }
                             }
@@ -3918,7 +3927,7 @@ fun HomeSkeleton() {
                     .background(block),
             )
         }
-        repeat(6) {
+        repeatDirect(6) {
             Card(
                 shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
@@ -3980,7 +3989,7 @@ fun HomeSkeleton() {
  */
 @Composable
 fun OnboardingScreen(onFinish: () -> Unit) {
-    val pages = listOf(
+    val pages = listOfDirect(
         Triple(
             Icons.Filled.Storefront,
             "欢迎来到 TuxunOpen",

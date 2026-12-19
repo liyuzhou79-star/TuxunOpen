@@ -71,6 +71,16 @@ import com.tuxunopen.android.data.coerceAtLeastDirect
 import com.tuxunopen.android.data.takeIfDirect
 import com.tuxunopen.android.data.forEachDirect
 import com.tuxunopen.android.data.getOrPutDirect
+import com.tuxunopen.android.data.letDirect
+import com.tuxunopen.android.data.applyDirect
+import com.tuxunopen.android.data.alsoDirect
+import com.tuxunopen.android.data.emptyListDirect
+import com.tuxunopen.android.data.emptySetDirect
+import com.tuxunopen.android.data.emptyMapDirect
+import com.tuxunopen.android.data.mutableListOfDirect
+import com.tuxunopen.android.data.mutableMapOfDirect
+import com.tuxunopen.android.data.listOfDirect
+import com.tuxunopen.android.data.buildStringDirect
 
 /** Single UI state holder for the whole store. */
 class StoreState(private val context: Context, private val scope: CoroutineScope) {
@@ -93,7 +103,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         private set
     // Slim (v6.22.0): read in the background backfill
     // below, not synchronously before the first frame.
-    var ignoredUpdates by mutableStateOf<Set<String>>(emptySet())
+    var ignoredUpdates by mutableStateOf<Set<String>>(emptySetDirect())
         private set
 
     /** First-launch onboarding gate (v1.0.0), UI-local pref. */
@@ -184,7 +194,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             SettingsStore.save(context, settings)
         }
         if (!value) {
-            UiPrefsStore.saveNotifiedUpdates(context, emptySet())
+            UiPrefsStore.saveNotifiedUpdates(context, emptySetDirect())
         }
         Haptics.tick()
     }
@@ -193,14 +203,14 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  order, persisted so the tray survives a restart. Adding a
      *  third app replaces the earliest pick (the tray shows the
      *  swap, nothing changes silently off-screen). */
-    var compareIds by mutableStateOf<List<String>>(emptyList())
+    var compareIds by mutableStateOf<List<String>>(emptyListDirect())
         private set
 
     fun toggleCompare(app: CatalogApp) {
         compareIds = when {
             app.id in compareIds -> compareIds - app.id
             compareIds.size < 2 -> compareIds + app.id
-            else -> listOf(compareIds[1], app.id)
+            else -> listOfDirect(compareIds[1], app.id)
         }
         V12Prefs.saveCompareIds(context, compareIds)
         Haptics.tick()
@@ -208,7 +218,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     fun clearCompare() {
         if (compareIds.isEmptyDirect()) return
-        compareIds = emptyList()
+        compareIds = emptyListDirect()
         V12Prefs.saveCompareIds(context, compareIds)
         Haptics.tick()
     }
@@ -249,7 +259,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  a subscribed app notifies when it is installed and has
      *  an update, even with the global reminder off; an
      *  ignored update still wins. See shouldNotifyUpdate. */
-    var subscriptions by mutableStateOf<Set<String>>(emptySet())
+    var subscriptions by mutableStateOf<Set<String>>(emptySetDirect())
         private set
 
     fun toggleSubscription(app: CatalogApp) {
@@ -282,7 +292,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  refresh against the stored change history; see
      *  [checkCatalogSubscriptionAlerts]. */
     var catalogSubscriptions by mutableStateOf<
-        List<CatalogSubscription>>(emptyList())
+        List<CatalogSubscription>>(emptyListDirect())
         private set
 
     fun refreshCatalogSubscriptions() {
@@ -417,7 +427,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     /** Favorite groups/folders (v1.3.0, data store): one group
      *  per app, deleting a group never unfavorites its apps. */
-    var favoriteGroups by mutableStateOf<List<FavoriteGroup>>(emptyList())
+    var favoriteGroups by mutableStateOf<List<FavoriteGroup>>(emptyListDirect())
         private set
 
     fun refreshFavoriteGroups() {
@@ -472,7 +482,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     /** Saved search conditions (v1.3.0, data store), pinned first. */
-    var savedSearches by mutableStateOf<List<SavedSearch>>(emptyList())
+    var savedSearches by mutableStateOf<List<SavedSearch>>(emptyListDirect())
         private set
 
     fun refreshSavedSearches() {
@@ -532,11 +542,11 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     /** Favorite tags by app id (v0.8.0, UI-local store). */
     var favoriteTags by mutableStateOf<
-        Map<String, List<String>>>(emptyMap())
+        Map<String, List<String>>>(emptyMapDirect())
         private set
 
     fun tagsOf(app: CatalogApp): List<String> =
-        favoriteTags[app.id] ?: emptyList()
+        favoriteTags[app.id] ?: emptyListDirect()
 
     fun setFavoriteTags(app: CatalogApp, tags: Collection<String>) {
         val cleaned = FavoriteTagsStore.clean(tags)
@@ -555,7 +565,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val merged = favoriteTags.toMutableMap()
         for ((id, tags) in incoming) {
             val union = FavoriteTagsStore.clean(
-                (merged[id] ?: emptyList()) + tags,
+                (merged[id] ?: emptyListDirect()) + tags,
             )
             if (union.isEmptyDirect()) merged.remove(id) else merged[id] = union
         }
@@ -567,7 +577,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  plus a free-text note per app, only on this phone. */
     var ratingNotes by mutableStateOf<
         List<com.tuxunopen.android.data.PersonalAppNote>>(
-        emptyList(),
+        emptyListDirect(),
     )
         private set
 
@@ -673,7 +683,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 app.id !in ignoredUpdates &&
                 InstalledApps.versionInfo(
                     context, app.packageName,
-                )?.let { hasUpdate(app, it) } == true
+                )?.letDirect { hasUpdate(app, it) } == true
             ) {
                 out.add(app)
             }
@@ -817,19 +827,19 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  every successful fetch, newest first. */
     var changeHistory by mutableStateOf<
         List<com.tuxunopen.android.data.CatalogChangeEntry>>(
-        emptyList(),
+        emptyListDirect(),
     )
         private set
 
     /** Catalog-size trend points from the data store. */
     var catalogCountSnapshots by mutableStateOf<
         List<com.tuxunopen.android.data.CatalogCountSnapshot>>(
-        emptyList(),
+        emptyListDirect(),
     )
         private set
 
     /** Most recent batch of newly added ids (data store). */
-    var dataNewlyAddedIds by mutableStateOf<List<String>>(emptyList())
+    var dataNewlyAddedIds by mutableStateOf<List<String>>(emptyListDirect())
         private set
 
     fun refreshChangeHistory() {
@@ -850,7 +860,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  download results and catalog changes in one list.
      *  Writers below gate on the settings switches; the
      *  store itself records whatever it is handed. */
-    var inbox by mutableStateOf<List<InboxEntry>>(emptyList())
+    var inbox by mutableStateOf<List<InboxEntry>>(emptyListDirect())
         private set
 
     // Slim (v6.23.0): the badge and My-page rows read this
@@ -908,7 +918,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     /** Batch management (v1.5.0, data stores): the ticked
      *  selection and the one running/last operation, both
      *  persisted so leaving the page loses nothing. */
-    var batchSelection by mutableStateOf<Set<String>>(emptySet())
+    var batchSelection by mutableStateOf<Set<String>>(emptySetDirect())
         private set
 
     var batchOperation by mutableStateOf<BatchOperationState?>(
@@ -940,7 +950,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     fun clearBatchSelection() {
         BatchSelectionStore.clear(context)
-        batchSelection = emptySet()
+        batchSelection = emptySetDirect()
         Haptics.tick()
     }
 
@@ -1066,9 +1076,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     /** Newly-added catalog log + size trend, from local snapshots. */
-    var newlyAddedLog by mutableStateOf<List<NewlyAddedEntry>>(emptyList())
+    var newlyAddedLog by mutableStateOf<List<NewlyAddedEntry>>(emptyListDirect())
         private set
-    var snapshotPoints by mutableStateOf<List<SnapshotPoint>>(emptyList())
+    var snapshotPoints by mutableStateOf<List<SnapshotPoint>>(emptyListDirect())
         private set
 
     /** Record a catalog sighting (IO thread): updates the
@@ -1106,7 +1116,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     fun clearRecentlyViewed() {
         com.tuxunopen.android.data.RecentlyViewedStore.clear(context)
-        recentlyViewed = emptyList()
+        recentlyViewed = emptyListDirect()
     }
 
     fun setIgnored(ids: Set<String>) {
@@ -1120,10 +1130,10 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     // so any late state callback is dropped, and the gate waiter
     // removes itself (or hands its granted slot on) on cancellation.
     // Last download token auto-installed per app (repeat-callback guard).
-    private val autoInstalledTokens = mutableMapOf<String, Long>()
-    private val inboxNotedTokens = mutableMapOf<String, Long>()
-    private val downloadJobs = mutableMapOf<String, Job>()
-    private val downloadTokens = mutableMapOf<String, Long>()
+    private val autoInstalledTokens = mutableMapOfDirect<String, Long>()
+    private val inboxNotedTokens = mutableMapOfDirect<String, Long>()
+    private val downloadJobs = mutableMapOfDirect<String, Job>()
+    private val downloadTokens = mutableMapOfDirect<String, Long>()
     private var nextDownloadToken = 0L
 
     /**
@@ -1307,12 +1317,12 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     /** Data-management reset: favorites, tags and groups together. */
     fun clearFavorites() {
-        favorites = emptySet()
+        favorites = emptySetDirect()
         FavoritesStore.save(context, favorites)
-        favoriteTags = emptyMap()
+        favoriteTags = emptyMapDirect()
         FavoriteTagsStore.save(context, favoriteTags)
         FavoriteGroups.clear(context)
-        favoriteGroups = emptyList()
+        favoriteGroups = emptyListDirect()
         Haptics.tick()
     }
 
@@ -1352,10 +1362,10 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         rebuildWidget()
     }
 
-    private val installedCache = mutableMapOf<String, InstalledInfo?>()
+    private val installedCache = mutableMapOfDirect<String, InstalledInfo?>()
     private var installedCacheTick = -1
 
-    val apps: List<CatalogApp> get() = catalogState?.catalog?.apps ?: emptyList()
+    val apps: List<CatalogApp> get() = catalogState?.catalog?.apps ?: emptyListDirect()
 
     fun start() {
         scope.launch(Dispatchers.IO) {
@@ -1380,7 +1390,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 detail = { localOrigin },
                 appCount = { localCount },
             ) {
-                CatalogRepository.loadLocal(context).also { loaded ->
+                CatalogRepository.loadLocal(context).alsoDirect { loaded ->
                     localOrigin = when (loaded?.origin) {
                         CatalogOrigin.CACHE -> "本地缓存"
                         CatalogOrigin.BUNDLED -> "包内兜底"
@@ -1465,7 +1475,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     appCount = { freshCount },
                 ) {
                     CatalogRepository.fetchRemote(context)
-                        .also { loaded ->
+                        .alsoDirect { loaded ->
                             freshSource = loaded.sourceLabel +
                                 if (loaded.sourceFellBack) {
                                     "（镜像失败切回）"
@@ -1575,9 +1585,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                             sourceNote.ifBlankDirect { null }
                         added == 0 && updated == 0 && removed == 0 ->
                             sourceNote.ifBlankDirect { null }
-                        else -> buildString {
+                        else -> buildStringDirect {
                             append("目录刚更新：")
-                            val parts = mutableListOf<String>()
+                            val parts = mutableListOfDirect<String>()
                             if (added > 0) parts += "新增 $added 个"
                             if (updated > 0) parts += "更新 $updated 个"
                             if (removed > 0) parts += "下架 $removed 个"
@@ -1760,7 +1770,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 activeDownloads++
                 null
             } else {
-                GateWaiter().also { gateWaiters.addLast(it) }
+                GateWaiter().alsoDirect { gateWaiters.addLast(it) }
             }
         } ?: return
         // When woken, the slot was already counted for us by the waker.
@@ -2046,7 +2056,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     fun exportLogFile(): File {
-        val dir = File(context.cacheDir, "downloads").apply { mkdirs() }
+        val dir = File(context.cacheDir, "downloads").applyDirect { mkdirs() }
         val file = File(dir, "tuxunopen-log.txt")
         file.writeText(AppLog.read(context))
         return file

@@ -158,7 +158,7 @@ data class AutoUpdateWindowPreset(
  * settings may match none of these — that is fine, the picker
  * then simply shows no preset selected.
  */
-val autoUpdateWindowPresets: List<AutoUpdateWindowPreset> = listOf(
+val autoUpdateWindowPresets: List<AutoUpdateWindowPreset> = listOfDirect(
     AutoUpdateWindowPreset(
         "all-day", "全天", 0, 0, "任何时间都行，只看充电和 Wi-Fi 条件",
     ),
@@ -653,8 +653,8 @@ JSONObject()
 */
 fun exportCollectionJson(
 ids: Collection<String>,
-groups: List<FavoriteGroup> = emptyList(),
-catalog: List<CatalogApp> = emptyList(),
+groups: List<FavoriteGroup> = emptyListDirect(),
+catalog: List<CatalogApp> = emptyListDirect(),
 title: String = "",
 note: String = "",
 exportedAtMillis: Long = System.currentTimeMillis(),
@@ -678,7 +678,7 @@ for (app in catalog) byId[app.id] = app
 val favorites = JSONArray()
 for (id in cleanIds) {
 val entry = JSONObject().put("id", id)
-byId[id]?.let { app ->
+byId[id]?.letDirect { app ->
 entry.put("name", app.name)
 entry.put("packageName", app.packageName)
 entry.put("version", app.versionName)
@@ -716,7 +716,7 @@ return JSONObject()
 /** Export every favorite with its groups. */
 fun exportAllJson(
 context: Context,
-catalog: List<CatalogApp> = emptyList(),
+catalog: List<CatalogApp> = emptyListDirect(),
 title: String = "我的收藏",
 note: String = "",
 exportedAtMillis: Long = System.currentTimeMillis(),
@@ -737,8 +737,8 @@ exportedAtMillis = exportedAtMillis,
 */
 fun shareText(
 ids: Collection<String>,
-groups: List<FavoriteGroup> = emptyList(),
-catalog: List<CatalogApp> = emptyList(),
+groups: List<FavoriteGroup> = emptyListDirect(),
+catalog: List<CatalogApp> = emptyListDirect(),
 title: String = "我的收藏",
 note: String = "",
 exportedAtMillis: Long = System.currentTimeMillis(),
@@ -823,7 +823,7 @@ return sb.toString()
 /** Share text for every favorite. */
 fun shareTextForAll(
 context: Context,
-catalog: List<CatalogApp> = emptyList(),
+catalog: List<CatalogApp> = emptyListDirect(),
 title: String = "我的收藏",
 note: String = "",
 ): String = shareText(
@@ -838,7 +838,7 @@ note = note,
 fun shareTextForGroup(
 context: Context,
 groupId: String?,
-catalog: List<CatalogApp> = emptyList(),
+catalog: List<CatalogApp> = emptyListDirect(),
 title: String = "",
 note: String = "",
 ): String {
@@ -859,7 +859,7 @@ val memberList = ArrayList<String>()
 for (id in group.appIds) if (id in memberIds) memberList.add(id)
 return shareText(
 ids = memberList,
-groups = listOf(group),
+groups = listOfDirect(group),
 catalog = catalog,
 title = title.ifBlankDirect { group.name},
 note = note,
@@ -935,7 +935,7 @@ val out = ArrayList<Pair<String, String?>>()
 for (id in ids) out.add(id to null)
 out
 },
-groups = emptyList(),
+groups = emptyListDirect(),
 )
 }
 val raw = extractJsonText(text)
@@ -956,7 +956,7 @@ note = "",
 exportedAtMillis = null,
 sourceType = "favorites",
 entries = parseEntries(array),
-groups = emptyList(),
+groups = emptyListDirect(),
 )
 }
 val root = try {
@@ -1067,9 +1067,9 @@ return out
 */
 fun parsePreview(
 text: String,
-catalog: List<CatalogApp> = emptyList(),
-currentFavoriteIds: Set<String> = emptySet(),
-currentGroupNames: Set<String> = emptySet(),
+catalog: List<CatalogApp> = emptyListDirect(),
+currentFavoriteIds: Set<String> = emptySetDirect(),
+currentGroupNames: Set<String> = emptySetDirect(),
 ): FavoriteImportPreview {
 val parsed = parseRaw(text)
 // Perf (v6.64.0): associateBy built the index
@@ -1133,7 +1133,7 @@ for (group in parsed.groups) {
 val members = ArrayList<FavoriteImportPreviewItem>()
 for (id in group.appIds) {
 if (groupOf[id] == group.name) {
-itemById[id]?.let { members.add(it) }
+itemById[id]?.letDirect { members.add(it) }
 }
 }
 // Slim (v6.9.0): three count passes over the members;
@@ -1174,7 +1174,7 @@ groups = groupPreviews,
 fun preview(
 context: Context,
 text: String,
-catalog: List<CatalogApp> = emptyList(),
+catalog: List<CatalogApp> = emptyListDirect(),
 ): FavoriteImportPreview = parsePreview(
 text = text,
 catalog = catalog,
@@ -1204,7 +1204,7 @@ out
 fun applyImport(
 context: Context,
 text: String,
-catalog: List<CatalogApp> = emptyList(),
+catalog: List<CatalogApp> = emptyListDirect(),
 replace: Boolean = false,
 selectedIds: Set<String>? = null,
 ): FavoriteImportApplyResult {
@@ -1409,7 +1409,7 @@ private const val MIB: Long = 1024L * 1024L
  * mostly official-external entries) is its own bucket, first,
  * so the chart never pretends those apps are tiny.
  */
-val catalogSizeBuckets: List<SizeBucketDefinition> = listOf(
+val catalogSizeBuckets: List<SizeBucketDefinition> = listOfDirect(
     SizeBucketDefinition("unknown", "大小未知", 0L, 0L),
     SizeBucketDefinition("lt5", "5 MB 以内", 1L, 5 * MIB),
     SizeBucketDefinition("5to15", "5–15 MB", 5 * MIB, 15 * MIB),
@@ -1464,11 +1464,11 @@ data class CatalogDistributionStats(
             if (isEmpty) return "目录是空的，还没有可统计的 App。"
             val sb = StringBuilder()
             sb.append("目录共 $totalCount 个 App")
-            topLicense?.let {
+            topLicense?.letDirect {
                 sb.append("，许可证以 ${it.label} 最多")
                 sb.append("（${it.count} 个，${it.percentLabel}）")
             }
-            topSource?.let {
+            topSource?.letDirect {
                 sb.append("，来源以 ${it.label} 为主")
                 sb.append("（${it.count} 个）")
             }
@@ -1480,7 +1480,7 @@ data class CatalogDistributionStats(
                         "中位数 ${formatSize(medianSizeBytes)}，" +
                         "平均 ${formatSize(averageSizeBytes)}",
                 )
-                largestApp?.let {
+                largestApp?.letDirect {
                     sb.append(
                         "，最大的是 ${it.name}" +
                             "（${formatSize(it.apkSize)}）",
@@ -1545,7 +1545,7 @@ private fun distributionSlices(
     keyOf: (CatalogApp) -> String,
     labelOf: (String, CatalogApp) -> Pair<String, String>,
 ): List<DistributionSlice> {
-    if (apps.isEmptyDirect()) return emptyList()
+    if (apps.isEmptyDirect()) return emptyListDirect()
     // Perf (v6.39.0): one accumulating pass instead of
     // groupBy building a list per slice plus a sumOf
     // re-scan per group. First-appearance order, counts,
@@ -1584,7 +1584,7 @@ private fun distributionSlices(
             ),
         )
     }
-    slices.sortWith(
+    slices.sortWithDirect(
         compareByDescending<DistributionSlice> { it.count }
             .thenByDescending { it.totalBytes }
             .thenBy { it.label },
@@ -1633,7 +1633,7 @@ fun catalogDistributionStats(
             }
         }
     }
-    knownSizes.sort()
+    knownSizes.sortDirect()
     val byLicense = distributionSlices(
         apps,
         keyOf = { licenseKey(it) },

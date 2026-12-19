@@ -102,6 +102,9 @@ import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.takeIfDirect
 import com.tuxunopen.android.data.forEachIndexedDirect
 import com.tuxunopen.android.data.substringDirect
+import com.tuxunopen.android.data.letDirect
+import com.tuxunopen.android.data.applyDirect
+import com.tuxunopen.android.data.listOfDirect
 
 /**
  * v1.6.0 UI: installed-app health check, local smart
@@ -183,7 +186,7 @@ private fun shareText(
 ) {
     context.safeStartActivity(
         Intent.createChooser(
-            Intent(Intent.ACTION_SEND).apply {
+            Intent(Intent.ACTION_SEND).applyDirect {
                 type = "text/plain"
                 putExtra(Intent.EXTRA_TEXT, text)
             },
@@ -350,7 +353,7 @@ fun AppHealthScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    val labels = listOf(
+                    val labels = listOfDirect(
                         "全部 ${report.checkedCount}",
                         "要处理 ${report.problemCount}",
                         "没问题 ${report.healthyCount}",
@@ -1070,7 +1073,7 @@ fun TrafficStatsScreen(
                 itemsIndexed(shownByApp, key = { index, bucket -> "traffic-top-" + bucket.label + "-" + index }, contentType = { _, _ -> "app" }) { _, bucket ->
                     val app = byName[bucket.label]
                     Card(
-                        onClick = { app?.let(onApp) },
+                        onClick = { app?.letDirect(onApp) },
                         modifier = Modifier.fillMaxWidth(),
                         shape = MaterialTheme.shapes.extraLarge,
                         colors = CardDefaults.cardColors(

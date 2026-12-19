@@ -98,6 +98,12 @@ import com.tuxunopen.android.data.isNotBlankDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.isNotEmptyDirect
 import com.tuxunopen.android.data.coerceAtLeastDirect
+import com.tuxunopen.android.data.letDirect
+import com.tuxunopen.android.data.applyDirect
+import com.tuxunopen.android.data.emptyListDirect
+import com.tuxunopen.android.data.mutableListOfDirect
+import com.tuxunopen.android.data.listOfDirect
+import com.tuxunopen.android.data.buildStringDirect
 
 /**
  * v1.5.0 screens: batch management for installed apps,
@@ -220,9 +226,9 @@ fun BatchManageScreen(
         installedApps, updatableIds, filter,
         state.batchSelection,
     ) {
-        val visible = mutableListOf<CatalogApp>()
-        val selected = mutableListOf<CatalogApp>()
-        val selectedUpdatable = mutableListOf<CatalogApp>()
+        val visible = mutableListOfDirect<CatalogApp>()
+        val selected = mutableListOfDirect<CatalogApp>()
+        val selectedUpdatable = mutableListOfDirect<CatalogApp>()
         for (app in installedApps) {
             val canUpdate = app.id in updatableIds
             val shown = when (filter) {
@@ -263,7 +269,7 @@ fun BatchManageScreen(
     // (still installed = the user cancelled that one) and
     // launches the next.
     var uninstallQueue by remember {
-        mutableStateOf<List<CatalogApp>>(emptyList())
+        mutableStateOf<List<CatalogApp>>(emptyListDirect())
     }
     var uninstallLauncher:
         androidx.activity.result.ActivityResultLauncher<Intent>? =
@@ -299,7 +305,7 @@ fun BatchManageScreen(
                 state.markBatchStatus(
                     next.id, BatchItemStatus.FAILED,
                 )
-                uninstallQueue = emptyList()
+                uninstallQueue = emptyListDirect()
                 feedback = "调不起系统卸载界面，批量卸载停下了。" +
                     "剩下的可以逐个在已装清单里卸。"
             }
@@ -348,7 +354,7 @@ fun BatchManageScreen(
                             modifier = Modifier.fillMaxWidth(),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            for (name in listOf(
+                            for (name in listOfDirect(
                                 "全部", "有更新", "已最新",
                             )) {
                                 FilterChip(
@@ -858,7 +864,7 @@ exit = androidx.compose.animation.fadeOut(),
                     Text(
                         // Perf (v6.66.0): joinToString
                         // lambda pass; build directly.
-                        buildString {
+                        buildStringDirect {
                             var first = true
                             for (app in selectedUpdatable) {
                                 if (!first) append("、")
@@ -933,7 +939,7 @@ exit = androidx.compose.animation.fadeOut(),
                     Text(
                         // Perf (v6.66.0): joinToString
                         // lambda pass; build directly.
-                        buildString {
+                        buildStringDirect {
                             var first = true
                             for (app in selected) {
                                 if (!first) append("、")
@@ -985,7 +991,7 @@ exit = androidx.compose.animation.fadeOut(),
                                     first.id,
                                     BatchItemStatus.FAILED,
                                 )
-                                uninstallQueue = emptyList()
+                                uninstallQueue = emptyListDirect()
                                 feedback =
                                     "调不起系统卸载界面，" +
                                         "批量卸载没开始。"
@@ -1074,7 +1080,7 @@ exit = androidx.compose.animation.fadeOut(),
                                     Intent.createChooser(
                                         Intent(
                                             Intent.ACTION_SEND,
-                                        ).apply {
+                                        ).applyDirect {
                                             type = "text/plain"
                                             putExtra(
                                                 Intent.EXTRA_TEXT,
@@ -1351,7 +1357,7 @@ exit = androidx.compose.animation.fadeOut(),
                 visible.takeDirect(15)
             }
             items(shownInbox, key = { it.id }, contentType = { "app" }) { entry ->
-                val app = entry.appId?.let { id ->
+                val app = entry.appId?.letDirect { id ->
                     appsById[id]
                 }
                 Card(

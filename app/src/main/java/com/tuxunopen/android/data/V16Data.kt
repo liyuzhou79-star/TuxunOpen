@@ -46,7 +46,7 @@ private fun medianPositive(values: List<Long>): Long {
     for (value in values) {
         if (value > 0) sorted.add(value)
     }
-    sorted.sort()
+    sorted.sortDirect()
     if (sorted.isEmptyDirect()) return 0L
     val mid = sorted.size / 2
     return if (sorted.size % 2 == 1) {
@@ -240,7 +240,7 @@ data class AppHealthReport(
  * wording); short names without the android.permission. prefix,
  * same shape as [InstalledInfo.permissions].
  */
-val healthHighRiskPermissions: Set<String> = setOf(
+val healthHighRiskPermissions: Set<String> = setOfDirect(
     "ACCESS_BACKGROUND_LOCATION",
     "ACCESS_FINE_LOCATION",
     "RECORD_AUDIO",
@@ -379,7 +379,7 @@ fun isProfileComplete(app: CatalogApp): Boolean =
 
 /** Plain-words list of which profile parts are missing. */
 fun profileMissingParts(app: CatalogApp): List<String> =
-    buildList {
+    buildListDirect {
         if (app.iconUrl.isNullOrBlankDirect()) add("官方图标")
         if (app.screenshots.isEmptyDirect()) add("官方截图")
         if (licenseUnknown(app)) add("明确的许可证")
@@ -474,7 +474,7 @@ object AppHealthCheck {
             }
         }
         val overallMedian = medianPositive(overallSizes)
-        val categoryMedian = categorySizes.mapValues {
+        val categoryMedian = categorySizes.mapValuesDirect {
             (_, sizes) -> medianPositive(sizes)
         }
         // Perf (v6.61.0): mapNotNull + sortedWith
@@ -493,7 +493,7 @@ object AppHealthCheck {
                 ),
             )
         }
-        entries.sortWith(
+        entries.sortWithDirect(
             compareBy<AppHealthEntry> { it.score }
                 .thenBy(String.CASE_INSENSITIVE_ORDER) { it.app.name }
                 .thenBy { it.app.id },
@@ -600,7 +600,7 @@ object AppHealthCheck {
                 highRisk.add(permission)
             }
         }
-        highRisk.sort()
+        highRisk.sortDirect()
         if (highRisk.isNotEmptyDirect()) {
             score -= minDirect(24, 6 + highRisk.size * 4)
             issues.add(
@@ -703,7 +703,7 @@ object AppHealthCheck {
 
         // Perf (v6.61.0): sort the issue list in
         // place instead of copying it.
-        issues.sortWith(
+        issues.sortWithDirect(
             compareBy<AppHealthIssue> { it.severity.ordinal }
                 .thenBy { it.kind.ordinal },
         )
@@ -730,10 +730,10 @@ object AppHealthCheck {
  * over these sets plus catalog facts.
  */
 data class RecommendationSignals(
-    val favoriteIds: Set<String> = emptySet(),
-    val ratings: Map<String, Int> = emptyMap(),
-    val installedIds: Set<String> = emptySet(),
-    val recentlyViewedIds: List<String> = emptyList(),
+    val favoriteIds: Set<String> = emptySetDirect(),
+    val ratings: Map<String, Int> = emptyMapDirect(),
+    val installedIds: Set<String> = emptySetDirect(),
+    val recentlyViewedIds: List<String> = emptyListDirect(),
 ) {
     val isColdStart: Boolean
         get() {
@@ -831,7 +831,7 @@ object LocalRecommendationEngine {
     ): RecommendationResult {
         val profile = tasteProfile(apps, signals)
         if (limit <= 0 || apps.isEmptyDirect()) {
-            return RecommendationResult(emptyList(), profile)
+            return RecommendationResult(emptyListDirect(), profile)
         }
         // Perf (v6.65.0): associateBy built the index
         // through a lambda pass; fill it directly
@@ -1045,7 +1045,7 @@ object LocalRecommendationEngine {
 
         // Perf (v6.61.0): scored is already our own
         // list; sort it in place. Same ranking.
-        scored.sortWith(
+        scored.sortWithDirect(
             compareByDescending<AppRecommendation> { it.score }
                 .thenByDescending { it.app.quality }
                 .thenByDescending { it.app.stars ?: -1L }
@@ -1135,7 +1135,7 @@ object LocalRecommendationEngine {
                 scores.size,
             )
             for ((key, value) in scores) pairs.add(key to value)
-            pairs.sortWith(tail)
+            pairs.sortWithDirect(tail)
             return pairs
         }
         return TasteProfile(
@@ -1320,13 +1320,13 @@ fun downloadTrafficStats(
     }
     // Perf (v6.61.0): collect, sort in place, trim.
     val byApp = ArrayList(appBuckets.values)
-    byApp.sortWith(
+    byApp.sortWithDirect(
         compareByDescending<TrafficBucket> { it.bytes }
             .thenBy { it.label },
     )
     val byAppLimit = topApps.coerceAtLeastDirect(0)
     if (byApp.size > byAppLimit) {
-        byApp.subList(byAppLimit, byApp.size).clear()
+        byApp.clearRangeDirect(byAppLimit, byApp.size)
     }
     // Perf (v6.49.0): map built all five buckets,
     // filter and sorted copied again. Collect only
@@ -1403,11 +1403,11 @@ object DownloadTrafficStore {
 
     fun list(context: Context): List<DownloadTrafficEntry> {
         val raw = prefs(context).getString(KEY, "") ?: ""
-        if (raw.isBlankDirect()) return emptyList()
+        if (raw.isBlankDirect()) return emptyListDirect()
         return try {
             parseJsonArray(JSONArray(raw))
         } catch (_: Exception) {
-            emptyList()
+            emptyListDirect()
         }
     }
 
@@ -1510,7 +1510,7 @@ object DownloadTrafficStore {
 
     /** Tolerant parse: junk rows dropped, sizes/times sanity-capped. */
     fun parseJsonArray(arr: JSONArray?): List<DownloadTrafficEntry> {
-        if (arr == null) return emptyList()
+        if (arr == null) return emptyListDirect()
         val result = ArrayList<DownloadTrafficEntry>()
         for (i in 0 until minDirect(arr.length(), MAX_IMPORT)) {
             val obj = arr.optJSONObject(i) ?: continue
@@ -1569,7 +1569,7 @@ object DownloadTrafficStore {
         merged.addAll(current)
         merged.sortByDescendingDirect { it.timeMillis }
         if (merged.size > MAX_ENTRIES) {
-            merged.subList(MAX_ENTRIES, merged.size).clear()
+            merged.clearRangeDirect(MAX_ENTRIES, merged.size)
         }
         persist(context, merged)
         return fresh.size
@@ -1629,7 +1629,7 @@ object DownloadHistoryExport {
         )
         for (e in DownloadTrafficStore.list(context)) {
             sb.appendLine(
-                listOf(
+                listOfDirect(
                     cell(formatDateTime(e.timeMillis)),
                     cell(e.appId),
                     cell(e.appName),
@@ -1754,7 +1754,7 @@ data class CategoryBoard(
 ) {
     val summary: String
         get() {
-            val qualityPart = averageQuality?.let {
+            val qualityPart = averageQuality?.letDirect {
                 "，平均质量分 $it"
             } ?: ""
             val stalePart = if (staleCount > 0) {
@@ -1957,7 +1957,7 @@ fun categoryBoard(
             // in place, trim; group itself untouched.
             run {
                 val board = ArrayList(group)
-                board.sortWith(
+                board.sortWithDirect(
                     compareByDescending<CatalogApp> {
                         catalogActivityScore(it, nowMillis)
                     }.thenByDescending { it.quality }
@@ -1965,7 +1965,7 @@ fun categoryBoard(
                         .then(tail),
                 )
                 if (board.size > limit) {
-                    board.subList(limit, board.size).clear()
+                    board.clearRangeDirect(limit, board.size)
                 }
                 board
             },
@@ -1978,9 +1978,9 @@ fun categoryBoard(
         qualityBoard = rankingEntries(
             run {
                 val board = ArrayList(scored)
-                board.sortWith(catalogQualityComparator)
+                board.sortWithDirect(catalogQualityComparator)
                 if (board.size > limit) {
-                    board.subList(limit, board.size).clear()
+                    board.clearRangeDirect(limit, board.size)
                 }
                 board
             },
@@ -1993,14 +1993,14 @@ fun categoryBoard(
                 for (app in group) {
                     if ((app.stars ?: 0L) > 0) board.add(app)
                 }
-                board.sortWith(
+                board.sortWithDirect(
                     compareByDescending<CatalogApp> {
                         it.stars ?: -1L
                     }.thenByDescending { it.quality }
                         .then(tail),
                 )
                 if (board.size > limit) {
-                    board.subList(limit, board.size).clear()
+                    board.clearRangeDirect(limit, board.size)
                 }
                 board
             },
@@ -2013,12 +2013,12 @@ fun categoryBoard(
                 for (app in group) {
                     if (app.apkSize > 0) board.add(app)
                 }
-                board.sortWith(
+                board.sortWithDirect(
                     compareBy<CatalogApp> { it.apkSize }
                         .then(tail),
                 )
                 if (board.size > limit) {
-                    board.subList(limit, board.size).clear()
+                    board.clearRangeDirect(limit, board.size)
                 }
                 board
             },

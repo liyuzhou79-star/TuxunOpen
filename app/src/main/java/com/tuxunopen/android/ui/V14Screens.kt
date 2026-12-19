@@ -100,6 +100,10 @@ import com.tuxunopen.android.data.isNullOrEmptyDirect
 import com.tuxunopen.android.data.repeatDirect
 import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.coerceAtLeastDirect
+import com.tuxunopen.android.data.letDirect
+import com.tuxunopen.android.data.sortWithDirect
+import com.tuxunopen.android.data.subListDirect
+import com.tuxunopen.android.data.buildStringDirect
 
 /**
  * v1.4.0 screens: personal rating notes (detail card + list),
@@ -348,7 +352,7 @@ fun RatingsScreen(
     }
     val sorted = remember(state.ratingNotes) {
         val list = ArrayList(state.ratingNotes)
-        list.sortWith(
+        list.sortWithDirect(
             compareByDescending<PersonalAppNote> { it.rating }
                 .thenByDescending { it.updatedAtMillis },
         )
@@ -358,7 +362,7 @@ fun RatingsScreen(
         if (ratingsExpanded || sorted.size <= 15) {
             sorted
         } else {
-            sorted.subList(0, 15)
+            sorted.subListDirect(0, 15)
         }
     }
     // Slim (v6.8.0): the rated list, the noted count
@@ -445,7 +449,7 @@ fun RatingsScreen(
             items(shownRatings, key = { "rating-" + it.appId }, contentType = { "app" }) { entry ->
                 val app = appById[entry.appId]
                 Card(
-                    onClick = { app?.let(onApp) },
+                    onClick = { app?.letDirect(onApp) },
                     enabled = app != null,
                     modifier = Modifier.fillMaxWidth().animateItem(),
                     shape = MaterialTheme.shapes.large,
@@ -1216,7 +1220,7 @@ fun CatalogChangesScreen(
                                         } else {
                                             ""
                                         }) +
-                                        (record.generatedAt?.let {
+                                        (record.generatedAt?.letDirect {
                                             " · 目录生成于 " + formatDate(it)
                                         } ?: ""),
                                     style = MaterialTheme.typography
@@ -1244,7 +1248,7 @@ fun CatalogChangesScreen(
                             fun nameLine(
                                 prefix: String,
                                 ids: List<String>,
-                            ): String = buildString {
+                            ): String = buildStringDirect {
                                 append(prefix)
                                 var first = true
                                 for (id in ids) {
