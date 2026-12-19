@@ -1042,6 +1042,16 @@ private val HELP_FAQS: List<FaqItem> = listOf(
     "页面主体更突出。",
     "打开我的", V20Action.TAB_MY,
 ),
+    FaqItem(
+    "看详情",
+    "帮助中心和全功能清单怎么变短了？",
+    "v4.5.0 继续精简：帮助中心和全功能清单以前默认" +
+    "全展开，找一条要滑很久。现在没搜没选组时每组" +
+    "只露前几条，底部能展开全部；一搜或选组，匹配" +
+    "的立刻全显。内容一条没删，分享和复制清单仍是" +
+    "全量。",
+    "打开我的", V20Action.TAB_MY,
+),
 )
 
 @Composable
@@ -1056,6 +1066,10 @@ fun HelpCenterScreen(
     var query by remember { mutableStateOf("") }
     var group by remember { mutableStateOf<String?>(null) }
     var expanded by remember { mutableStateOf<Set<String>>(emptySet()) }
+    // Slim (v4.5.0): all FAQ titles listed by default made
+    // this page very long; browsing shows 3 per group until
+    // expanded, searching/filtering always shows every match.
+    var showAllFaq by remember { mutableStateOf(false) }
     val groups = remember { HELP_FAQS.map { it.group }.distinct() }
     val shown = remember(query, group) {
         HELP_FAQS.filter { faq ->
@@ -1066,6 +1080,8 @@ fun HelpCenterScreen(
                 faq.group.contains(query.trim(), ignoreCase = true))
         }
     }
+    val groupedShown = remember(shown) { shown.groupBy { it.group } }
+    val browsingAll = query.isBlank() && group == null
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("帮助中心", onBack)
         ScrollbarLazyColumn(
@@ -1240,10 +1256,15 @@ fun HelpCenterScreen(
                 }
             }
             for (groupName in groups) {
-                val inGroup = shown.filter { it.group == groupName }
-                if (inGroup.isEmpty()) continue
+                val inGroupAll = groupedShown[groupName].orEmpty()
+                if (inGroupAll.isEmpty()) continue
+                val inGroup = if (browsingAll && !showAllFaq) {
+                    inGroupAll.take(3)
+                } else {
+                    inGroupAll
+                }
                 item(key = "help-group-$groupName") {
-                    SectionTitle("$groupName（${inGroup.size}）")
+                    SectionTitle("$groupName（${inGroupAll.size}）")
                 }
                 items(inGroup, key = { "faq-" + it.question }, contentType = { "app" }) { faq ->
                     val open = faq.question in expanded
@@ -1342,6 +1363,35 @@ exit = androidx.compose.animation.fadeOut(),
                                 }
                             }
                         }
+                    }
+                }
+            }
+            if (browsingAll) {
+                item(key = "help-toggle-all") {
+                    TextButton(
+                        onClick = {
+                            Haptics.tick()
+                            showAllFaq = !showAllFaq
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(
+                            if (showAllFaq) {
+                                Icons.Filled.ExpandLess
+                            } else {
+                                Icons.Filled.ExpandMore
+                            },
+                            contentDescription = null,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            if (showAllFaq) {
+                                "收起，只看每组前三条"
+                            } else {
+                                "展开全部 ${HELP_FAQS.size} 个问题"
+                            },
+                        )
                     }
                 }
             }
@@ -2121,6 +2171,9 @@ fun FeatureListScreen(
     var query by remember { mutableStateOf("") }
     var group by remember { mutableStateOf<String?>(null) }
     var feedback by remember { mutableStateOf<String?>(null) }
+    // Slim (v4.5.0): same as help centre — browsing shows
+    // 4 per group until expanded; search/filter shows all.
+    var showAllFeatures by remember { mutableStateOf(false) }
     val groups = remember { FeatureGroup.entries.map { it.label } }
     // Search itself lives in the data layer (title/description/
     // entry/note/group); the page only narrows by the picked group.
@@ -2129,6 +2182,8 @@ fun FeatureListScreen(
             group == null || item.group.label == group
         }
     }
+    val groupedShown = remember(shown) { shown.groupBy { it.group } }
+    val browsingAll = query.isBlank() && group == null
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("全功能清单", onBack)
         ScrollbarLazyColumn(
@@ -2142,7 +2197,10 @@ fun FeatureListScreen(
                 V20Hero(
                     icon = Icons.Filled.Checklist,
                     title = "共 ${FeatureChecklist.totalCount} 项功能",
-                    body = FeatureChecklist.summaryLine() +
+                    // Slim (v4.5.0): title already says the
+                    // total; body no longer repeats it.
+                    body = "分 ${FeatureGroup.entries.size} 组，" +
+                        "每项都写了入口在哪、哪个版本起有。" +
                         "其中 ${FeatureChecklist.navigableCount} 项" +
                         "带箭头，点进去就是那个页面；" +
                         "没箭头的写明了入口位置。",
@@ -2270,12 +2328,17 @@ fun FeatureListScreen(
                 }
             }
             for (featureGroup in FeatureGroup.entries) {
-                val inGroup = shown.filter { it.group == featureGroup }
-                if (inGroup.isEmpty()) continue
+                val inGroupAll = groupedShown[featureGroup].orEmpty()
+                if (inGroupAll.isEmpty()) continue
+                val inGroup = if (browsingAll && !showAllFeatures) {
+                    inGroupAll.take(4)
+                } else {
+                    inGroupAll
+                }
                 item(key = "features-group-" + featureGroup.id) {
                     Column {
                         SectionTitle(
-                            "${featureGroup.label}（${inGroup.size}）",
+                            "${featureGroup.label}（${inGroupAll.size}）",
                         )
                         Text(
                             featureGroup.description,
@@ -2376,6 +2439,36 @@ fun FeatureListScreen(
                                 )
                             }
                         }
+                    }
+                }
+            }
+            if (browsingAll) {
+                item(key = "features-toggle-all") {
+                    TextButton(
+                        onClick = {
+                            Haptics.tick()
+                            showAllFeatures = !showAllFeatures
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(
+                            if (showAllFeatures) {
+                                Icons.Filled.ExpandLess
+                            } else {
+                                Icons.Filled.ExpandMore
+                            },
+                            contentDescription = null,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            if (showAllFeatures) {
+                                "收起，只看每组前四项"
+                            } else {
+                                "展开全部 " +
+                                    "${FeatureChecklist.totalCount} 项功能"
+                            },
+                        )
                     }
                 }
             }
