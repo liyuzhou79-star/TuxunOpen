@@ -336,6 +336,18 @@ const val POPULAR_MIN_STARS: Int = 10_000
 fun isPopularApp(app: CatalogApp): Boolean =
     (app.stars ?: 0L) >= POPULAR_MIN_STARS
 
+/** Screenshot-rich floor (v3.2.0 截图齐全): at least 3 shots. */
+const val SCREENSHOT_RICH_MIN: Int = 3
+
+/**
+ * Screenshot-rich app (v3.2.0 截图齐全): the catalog recorded at
+ * least three official screenshots, enough to see what the app
+ * looks like before installing. Zero to two screenshots never
+ * counts as rich — the store does not dress up a thin record.
+ */
+fun isScreenshotRich(app: CatalogApp): Boolean =
+    app.screenshots.size >= SCREENSHOT_RICH_MIN
+
 /** True when the catalog recorded no usable license id. */
 fun licenseUnknown(app: CatalogApp): Boolean {
     val id = app.license.trim()

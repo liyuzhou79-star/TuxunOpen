@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -96,6 +97,7 @@ import com.tuxunopen.android.data.isPermissionLight
 import com.tuxunopen.android.data.isPermissiveLicense
 import com.tuxunopen.android.data.isSmallApp
 import com.tuxunopen.android.data.isPopularApp
+import com.tuxunopen.android.data.isScreenshotRich
 import com.tuxunopen.android.data.licenseUnknown
 
 /**
@@ -1202,6 +1204,49 @@ fun DetailScreen(
                 }
             }
 
+            // Screenshot-rich verdict (v3.2.0): >=3 official
+            // shots counts as rich; fewer is said plainly.
+            SectionTitle("截图齐全吗")
+            GroupCard {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    val line = when {
+                        isScreenshotRich(app) ->
+                            "截图齐全：官方放了 " +
+                                app.screenshots.size +
+                                " 张截图，装之前能先看清" +
+                                "长什么样。往下翻就能看，" +
+                                "点任意一张全屏看。"
+                        app.screenshots.isNotEmpty() ->
+                            "还不够齐全：官方只放了 " +
+                                app.screenshots.size +
+                                " 张截图，能看个大概，" +
+                                "细节还得装上才知道。"
+                        else ->
+                            "一张截图都没有：作者官方" +
+                                "渠道暂时没放截图，装之" +
+                                "前看不到长什么样。介意" +
+                                "的话可以先去官方页面看" +
+                                "看。"
+                    }
+                    Text(
+                        line,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "口径：官方截图至少三张算截" +
+                            "图齐全；首页「截图齐全精" +
+                            "选」和各页筛选用的都是这" +
+                            "个口径。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                }
+            }
+
             if (app.screenshots.isNotEmpty()) {
                 SectionTitle("长什么样（" + app.screenshots.size + " 张）")
                 var viewerIndex by remember(app.id) {
@@ -1229,7 +1274,9 @@ fun DetailScreen(
                                 // Fit, not Crop (v2.4.0): landscape
                                 // screenshots were cropped into a
                                 // portrait strip; show them whole.
-                                modifier = Modifier.size(width = 220.dp, height = 300.dp),
+                                modifier = Modifier
+                                    .widthIn(min = 180.dp, max = 240.dp)
+                                    .height(300.dp),
                                 contentScale = androidx.compose.ui.layout.ContentScale.Fit,
                                 contentDescription = app.name +
                                     " 截图 ${index + 1}，点按全屏看",

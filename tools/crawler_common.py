@@ -79,7 +79,12 @@ EXPANDED_SCREENSHOT_DIRS = (
     "readme/screenshots", "screenshots/readme",
     "assets/readme/screenshots", "docs/readme/screenshots",
     "storefront/assets/screenshots",
-    "screenshots/storefront")
+    "screenshots/storefront",
+    # v3.2: tour/demo/preview-gallery screenshot layouts.
+    "tour/screenshots", "demo/screenshots",
+    "screenshots/tour", "screenshots/demo",
+    "docs/tour/screenshots",
+    "preview/gallery/screenshots")
 # Mixed-content folders: only files actually named like screenshots
 # count there, unlike folders named screenshots (taken as-is minus
 # icon/logo/banner files).

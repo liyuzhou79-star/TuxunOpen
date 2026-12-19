@@ -1661,10 +1661,18 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             return
         }
         Haptics.doubleClick()
+        // External-jump audit (v3.2.0): installer jump goes
+        // through the guarded starter; a missing installer
+        // shows plain words instead of exiting the store,
+        // and the entry is marked failed so it can retry.
         try {
             context.startActivity(Downloader.installIntent(context, state.file))
         } catch (e: Exception) {
-            downloads[app.id] = DownloadState.Failed("调起安装失败：${e.message}")
+            AppLog.log(context, "调起安装失败：${e.message}")
+            downloads[app.id] = DownloadState.Failed(
+                "调起安装失败：系统安装器没打开。" +
+                    "可以再点一次「待安装」，还不行就重启手机再试。",
+            )
         }
     }
 

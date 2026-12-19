@@ -124,6 +124,7 @@ import com.tuxunopen.android.data.isPermissionLight
 import com.tuxunopen.android.data.isPermissiveLicense
 import com.tuxunopen.android.data.isSmallApp
 import com.tuxunopen.android.data.isPopularApp
+import com.tuxunopen.android.data.isScreenshotRich
 import com.tuxunopen.android.data.sortedCatalog
 import kotlinx.coroutines.launch
 
@@ -1116,8 +1117,12 @@ fun HomeScreen(
                     }
                             },
                             HomeSection.SCREENSHOT_RICH to {
+                        // Screenshot-rich (v3.2.0): one shared
+                        // isScreenshotRich rule (>=3 official
+                        // shots) for home/category/search/
+                        // updates/detail.
                         val shotRich = apps.filter {
-                            it.screenshots.size >= 3
+                            isScreenshotRich(it)
                         }.sortedByDescending { it.stars ?: 0L }.take(5)
                         if (shotRich.isNotEmpty()) {
                             item(key = "title-shot-rich") {
@@ -1686,6 +1691,10 @@ fun CategoryScreen(
                     inCategory.count {
                         isPopularApp(it)
                     }),
+                "shotrich" to ("截图齐全 " +
+                    inCategory.count {
+                        isScreenshotRich(it)
+                    }),
             )
             for ((value, label) in options) {
                 FilterChip(
@@ -1734,6 +1743,8 @@ fun CategoryScreen(
                                 isSmallApp(app)
                             "popular" ->
                                 isPopularApp(app)
+                            "shotrich" ->
+                                isScreenshotRich(app)
                             else -> true
                         }
                     },
@@ -2090,6 +2101,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         var onlyFreshWeek by remember { mutableStateOf(false) }
         var onlyPermLight by remember { mutableStateOf(false) }
         var onlyPopular by remember { mutableStateOf(false) }
+        var onlyShotRich by remember { mutableStateOf(false) }
         // Exact license / custom size bounds from an applied saved
         // search that the family/bucket chips cannot express.
         var exactLicenses by remember {
@@ -2113,6 +2125,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         val anyFilter = favoritesOnly || onlyInStore ||
             onlyExternal || onlyNotInstalled || onlyHasShots ||
             onlyFreshWeek || onlyPermLight || onlyPopular ||
+            onlyShotRich ||
             sizeFilter != null || licenseFilter != null ||
             sourceFilter != null || categoryFilter != null ||
             authorFilter != null || exactLicenses.isNotEmpty() ||
@@ -2595,6 +2608,20 @@ exit = androidx.compose.animation.fadeOut(),
                 },
             )
             FilterChip(
+                selected = onlyShotRich,
+                onClick = {
+                    onlyShotRich = !onlyShotRich
+                    Haptics.tick()
+                },
+                label = {
+                    Text(
+                        "只看截图齐全 " + state.apps.count {
+                            isScreenshotRich(it)
+                        },
+                    )
+                },
+            )
+            FilterChip(
                 selected = onlyPopular,
                 onClick = {
                     onlyPopular = !onlyPopular
@@ -2655,6 +2682,7 @@ exit = androidx.compose.animation.fadeOut(),
                         onlyFreshWeek = false
                         onlyPermLight = false
                         onlyPopular = false
+                        onlyShotRich = false
                         sizeFilter = null
                         licenseFilter = null
                         sourceFilter = null
@@ -2738,7 +2766,7 @@ exit = androidx.compose.animation.fadeOut(),
             state.apps, query, favoritesOnly, state.favorites,
             onlyInStore, onlyExternal, onlyNotInstalled,
             onlyHasShots, onlyFreshWeek, onlyPermLight,
-            onlyPopular,
+            onlyPopular, onlyShotRich,
             state.installedTick, sizeFilter, licenseFilter,
             exactLicenseFilter,
             customSizeFilter, sourceFilter, categoryFilter,
@@ -2757,6 +2785,7 @@ exit = androidx.compose.animation.fadeOut(),
                 (!onlyPermLight ||
                     isPermissionLight(app)) &&
                 (!onlyPopular || isPopularApp(app)) &&
+                (!onlyShotRich || isScreenshotRich(app)) &&
                 (sizeFilter == null || when (sizeFilter) {
                     "<10MB" -> app.apkSize in 1 until 10_485_760L
                     "10–50MB" ->
@@ -2850,6 +2879,7 @@ exit = androidx.compose.animation.fadeOut(),
                     if (onlyFreshWeek) "只看本周更新" else null,
                     if (onlyPermLight) "只看权限克制" else null,
                     if (onlyPopular) "只看人气高" else null,
+                    if (onlyShotRich) "只看截图齐全" else null,
                     sizeFilter?.let { "体积 $it" },
                     licenseFilter?.let { "许可证 $it" },
                     exactLicenses.takeIf { it.isNotEmpty() }
@@ -2966,6 +2996,7 @@ exit = androidx.compose.animation.fadeOut(),
                             onlyFreshWeek = false
                             onlyPermLight = false
                             onlyPopular = false
+                            onlyShotRich = false
                             sizeFilter = null
                             licenseFilter = null
                             sourceFilter = null
@@ -3306,6 +3337,7 @@ fun UpdatesScreen(
         var permissiveUpdatesOnly by remember { mutableStateOf(false) }
         var smallUpdatesOnly by remember { mutableStateOf(false) }
         var popularUpdatesOnly by remember { mutableStateOf(false) }
+        var shotRichUpdatesOnly by remember { mutableStateOf(false) }
         val sortedUpdates = sortUpdates(updates, updateSort)
         val sortedIgnored = sortUpdates(ignored, updateSort)
         val sortedUpToDate = sortUpdates(upToDate, updateSort)
@@ -3459,6 +3491,22 @@ fun UpdatesScreen(
                         )
                     },
                 )
+                FilterChip(
+                    selected = shotRichUpdatesOnly,
+                    onClick = {
+                        shotRichUpdatesOnly =
+                            !shotRichUpdatesOnly
+                        Haptics.tick()
+                    },
+                    label = {
+                        Text(
+                            "只看截图齐全的更新 " +
+                                updates.count {
+                                    isScreenshotRich(it)
+                                },
+                        )
+                    },
+                )
                 for ((value, label) in options) {
                     FilterChip(
                         selected = updateFilter == value,
@@ -3481,6 +3529,7 @@ fun UpdatesScreen(
                 isPermissiveLicense(app)) &&
             (!smallUpdatesOnly || isSmallApp(app)) &&
             (!popularUpdatesOnly || isPopularApp(app)) &&
+            (!shotRichUpdatesOnly || isScreenshotRich(app)) &&
             when (updateFilter) {
                 "instore" -> !app.isExternal
                 "external" -> app.isExternal
@@ -3568,7 +3617,9 @@ fun UpdatesScreen(
                                         (!smallUpdatesOnly ||
                                             isSmallApp(it)) &&
                                         (!popularUpdatesOnly ||
-                                            isPopularApp(it))
+                                            isPopularApp(it)) &&
+                                        (!shotRichUpdatesOnly ||
+                                            isScreenshotRich(it))
                                 }
                             if (batchUpdates.isNotEmpty()) {
                                 Spacer(Modifier.height(10.dp))
@@ -3583,6 +3634,8 @@ fun UpdatesScreen(
                                 ) {
                                     Text(
                                         (when {
+                                            shotRichUpdatesOnly ->
+                                                "更新截图齐全的（店内 "
                                             popularUpdatesOnly ->
                                                 "更新人气高的（店内 "
                                             smallUpdatesOnly ->

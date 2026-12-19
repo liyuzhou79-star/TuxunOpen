@@ -2776,6 +2776,12 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v3.2.0" to "截图齐全全站统一" +
+                            "口径——首页截图齐全精选、" +
+                            "分类与搜索截图齐全筛选、" +
+                            "更新只看截图齐全、详情截" +
+                            "图齐全吗；并入点卡片闪退" +
+                            "修复，安装器打不开明说。",
                         "v3.1.1" to "修复点卡片闪退：星标排序" +
                             "混用整数与长整数比较崩溃，" +
                             "全站统一长整数；关于页顶部" +
