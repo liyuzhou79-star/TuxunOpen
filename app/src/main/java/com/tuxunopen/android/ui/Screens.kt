@@ -195,6 +195,33 @@ fun rememberTopBarVisible(listState: LazyListState): Boolean {
 // this entry is 全部 = the whole catalog.
 val CATEGORIES = listOf("工具系统", "浏览器隐私", "影音阅读", "生活安全", "游戏", "全部", "官方外链")
 
+/**
+ * Categories to show as chips (v6.29.0): the known ones in
+ * their fixed order, then any category the catalog actually
+ * carries that is not in [CATEGORIES] (a new crawler
+ * category, or the blank-category fallback), biggest first.
+ * Without this those apps were invisible in every category
+ * entry and only reachable via 全部/search. With no unknown
+ * category the list is exactly what it was before.
+ */
+fun orderedCategories(
+    counts: Map<String, Int>,
+    includeEmptyKnown: Boolean,
+): List<String> {
+    val known = if (includeEmptyKnown) {
+        CATEGORIES
+    } else {
+        CATEGORIES.filter { (counts[it] ?: 0) > 0 }
+    }
+    val unknown = counts.keys
+        .filter { it !in CATEGORIES && (counts[it] ?: 0) > 0 }
+        .sortedWith(
+            compareByDescending<String> { counts[it] ?: 0 }
+                .thenBy { it },
+        )
+    return known + unknown
+}
+
 val CATEGORY_INTROS = mapOf(
     "工具系统" to "文件、安装、系统增强这类干活用的工具。",
     "浏览器隐私" to "浏览器、密码、网络隐私，守住你的数据。",
@@ -599,7 +626,10 @@ fun HomeScreen(
                                 category to it
                             }
                         }
-                    }
+                    } + byCategory.entries
+                        .filter { it.key !in CATEGORIES }
+                        .sortedByDescending { it.value.size }
+                        .map { it.key to it.value }
                     HomeLists(
                         preloadUrls = topByStars(nonExternal, 12)
                             .mapNotNull { it.iconUrl },
@@ -1874,14 +1904,14 @@ fun CategoryScreen(
 ) {
     var selected by remember {
         mutableStateOf(
-            initialCategory?.takeIf { it in CATEGORIES }
+            initialCategory?.takeIf { it.isNotBlank() }
                 ?: CATEGORIES.first(),
         )
     }
     // Home shortcut grid jump: honor a changed target even if this
     // screen was already composed once.
     androidx.compose.runtime.LaunchedEffect(initialCategory) {
-        if (initialCategory != null && initialCategory in CATEGORIES) {
+        if (!initialCategory.isNullOrBlank()) {
             selected = initialCategory
         }
     }
@@ -1909,9 +1939,10 @@ fun CategoryScreen(
                     .eachCount() + ("全部" to state.apps.size)
             }
             val orderedCategories = remember(categoryCounts) {
-                CATEGORIES.sortedByDescending { cat ->
-                    categoryCounts[cat] ?: 0
-                }
+                orderedCategories(categoryCounts, true)
+                    .sortedByDescending { cat ->
+                        categoryCounts[cat] ?: 0
+                    }
             }
             for (category in orderedCategories) {
                 FilterChip(
@@ -2604,7 +2635,16 @@ exit = androidx.compose.animation.fadeOut(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            for (cat in CATEGORIES) {
+            val searchCategories = remember(state.apps) {
+                val counts = HashMap<String, Int>()
+                for (app in state.apps) {
+                    counts[app.category] =
+                        (counts[app.category] ?: 0) + 1
+                }
+                counts["全部"] = state.apps.size
+                orderedCategories(counts, true)
+            }
+            for (cat in searchCategories) {
                 FilterChip(
                     selected = categoryFilter == cat,
                     onClick = {
@@ -2637,25 +2677,25 @@ exit = androidx.compose.animation.fadeOut(),
         // unrelated recompositions (download ticks in result
         // cards) must not re-run the whole search pipeline, and
         // the two CatalogSearchFilters are built once, not per app.
-        val baseResults = remember(
+        // Slim (v6.29.0): this used to score every app
+        // once in a matches() filter and again inside
+        // search() for ordering. Category first, then one
+        // scoring pass; same results, same order.
+        val results = remember(
             state.apps, query, categoryFilter,
         ) {
-            state.apps.filter { app ->
-                (q.isEmpty() ||
-                    SearchMatch.matches(query, app)) &&
-                    (categoryFilter == null ||
-                        categoryFilter == "全部" ||
-                        app.category == categoryFilter)
+            val inCategory = state.apps.filter { app ->
+                categoryFilter == null ||
+                    categoryFilter == "全部" ||
+                    app.category == categoryFilter
             }
-        }
-        val results = remember(baseResults, query) {
             // Keyword = relevance order (exact and
             // initials hits first, fuzzy typo hits last);
             // no keyword = catalog order, as before.
             if (q.isNotEmpty()) {
-                SearchMatch.search(baseResults, query)
+                SearchMatch.search(inCategory, query)
             } else {
-                baseResults
+                inCategory
             }
         }
         // Slim (v5.3.0): results default to the first 30 with

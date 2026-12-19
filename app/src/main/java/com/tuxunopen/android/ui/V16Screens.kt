@@ -1269,9 +1269,7 @@ fun CategoryDepthScreen(
     }
     // Slim (v6.11.0): remembered on the count table.
     val present = remember(categoryCounts) {
-        CATEGORIES.filter { cat ->
-            (categoryCounts[cat] ?: 0) > 0
-        }
+        orderedCategories(categoryCounts, false)
     }
     var selected by remember {
         mutableStateOf(

@@ -2223,8 +2223,11 @@ object CatalogSnapshotStore {
 
     /** Most recent batch of newly added ids, newest catalog order. */
     fun lastNewlyAddedIds(context: Context): List<String> =
+        // distinct (v6.29.0): a restored/corrupt prefs value
+        // with a repeated id crashed the newly-added list
+        // on duplicate LazyColumn keys.
         (prefs(context).getString("lastNewlyAddedIds", "") ?: "")
-            .split("\n").filter { it.isNotBlank() }
+            .split("\n").filter { it.isNotBlank() }.distinct()
 
     /** Count trend points, oldest first, at most 60. */
     fun countSnapshots(context: Context): List<CatalogCountSnapshot> =
