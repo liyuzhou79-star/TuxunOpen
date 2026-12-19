@@ -1424,7 +1424,7 @@ object OfflinePackages {
 }
 
 /**
- * Icon preloading into the same disk cache the UI image loader uses:
+ * Icon/screenshot preloading into the same disk cache the UI image loader uses:
  * cacheDir/icons/<lowercase sha256 hex of the URL, no extension>.
  * That naming is copied exactly from Components.loadImageCached, so
  * a preloaded icon is a cache hit there and vice versa. If that
@@ -1451,6 +1451,67 @@ object IconPreloader {
     fun isCached(context: Context, url: String): Boolean {
         val file = cacheFile(context, url)
         return file.exists() && file.length() > 0
+    }
+
+    /**
+     * May an automatic preload pass run right now? Offline mode
+     * always blocks; then the user's [ImagePreloadPolicy]:
+     * OFF never, WIFI_ONLY on Wi-Fi/ethernet, ALWAYS whenever
+     * online. A zero per-pass count also blocks.
+     */
+    fun shouldPreload(context: Context): Boolean {
+        if (SettingsStore.offlineModeEnabled(context)) return false
+        if (SettingsStore.imagePreloadCount(context) <= 0) {
+            return false
+        }
+        return when (SettingsStore.imagePreloadPolicy(context)) {
+            ImagePreloadPolicy.OFF -> false
+            ImagePreloadPolicy.WIFI_ONLY -> NetworkCheck.isWifi(context)
+            ImagePreloadPolicy.ALWAYS -> NetworkCheck.isOnline(context)
+        }
+    }
+
+    /** One plain-language line for the settings page. */
+    fun policySummary(context: Context): String {
+        val policy = SettingsStore.imagePreloadPolicy(context)
+        val count = SettingsStore.imagePreloadCount(context)
+        val shots = SettingsStore.preloadScreenshots(context)
+        if (policy == ImagePreloadPolicy.OFF || count <= 0) {
+            return "不预加载图片，滑到哪加载到哪。"
+        }
+        val what = if (shots) "图标和截图" else "图标"
+        return "${policy.label}：每轮最多提前拉 $count 张$what。"
+    }
+
+    /**
+     * Image URLs one pass would warm for [apps], in priority
+     * order: featured/quality first (the cards seen first),
+     * icons before screenshots, duplicates and blanks dropped,
+     * already-cached URLs skipped. Pure apart from cache checks.
+     */
+    fun preloadUrls(
+        context: Context,
+        apps: List<CatalogApp>,
+        includeScreenshots: Boolean =
+            SettingsStore.preloadScreenshots(context),
+        limit: Int = SettingsStore.imagePreloadCount(context),
+    ): List<String> {
+        if (limit <= 0) return emptyList()
+        val ordered = apps.sortedByQuality()
+        val urls = ArrayList<String>()
+        val seen = HashSet<String>()
+        fun offer(url: String?) {
+            val clean = url?.trim().orEmpty()
+            if (clean.isEmpty() || !seen.add(clean)) return
+            if (!isCached(context, clean)) urls.add(clean)
+        }
+        for (app in ordered) offer(app.iconUrl)
+        if (includeScreenshots) {
+            for (app in ordered) {
+                for (shot in app.screenshots) offer(shot)
+            }
+        }
+        return urls.take(limit)
     }
 
     /** True for PNG/JPEG/GIF/WebP magic bytes; error pages are not icons. */
@@ -1516,8 +1577,15 @@ object IconPreloader {
         context: Context,
         urls: List<String>,
         maxCount: Int = 60,
+        force: Boolean = false,
     ): Int = preloadMutex.withLock {
+        // Automatic passes obey the user's preload policy;
+        // force is for an explicit user tap, and even that
+        // never overrides offline mode.
         if (SettingsStore.offlineModeEnabled(context)) {
+            return@withLock 0
+        }
+        if (!force && !shouldPreload(context)) {
             return@withLock 0
         }
         withContext(Dispatchers.IO) {
@@ -1539,11 +1607,33 @@ object IconPreloader {
         context: Context,
         apps: List<CatalogApp>,
         maxCount: Int = 60,
+        force: Boolean = false,
     ): Int = preload(
         context,
         apps.mapNotNull { it.iconUrl },
         maxCount,
+        force,
     )
+
+    /**
+     * The automatic pass the settings describe: policy gate,
+     * per-pass count, icons (+ screenshots when switched on),
+     * quality order. Returns how many images were newly cached;
+     * 0 also means "policy said not now", which is not an error.
+     */
+    suspend fun preloadCatalogImages(
+        context: Context,
+        apps: List<CatalogApp>,
+    ): Int {
+        if (!shouldPreload(context)) return 0
+        val urls = preloadUrls(context, apps)
+        if (urls.isEmpty()) return 0
+        return preload(
+            context,
+            urls,
+            maxCount = SettingsStore.imagePreloadCount(context),
+        )
+    }
 }
 
 /**

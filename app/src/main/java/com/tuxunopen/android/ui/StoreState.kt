@@ -29,6 +29,16 @@ import com.tuxunopen.android.data.SettingsStore
 import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.StoreSettings
 import com.tuxunopen.android.data.UpdateSubscriptionStore
+import com.tuxunopen.android.data.BatchItemStatus
+import com.tuxunopen.android.data.BatchOperation
+import com.tuxunopen.android.data.BatchOperationState
+import com.tuxunopen.android.data.BatchOperationStore
+import com.tuxunopen.android.data.BatchSelectionStore
+import com.tuxunopen.android.data.IconPreloader
+import com.tuxunopen.android.data.ImagePreloadPolicy
+import com.tuxunopen.android.data.InboxEntry
+import com.tuxunopen.android.data.InboxKind
+import com.tuxunopen.android.data.NotificationInboxStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
@@ -570,6 +580,217 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         Haptics.tick()
     }
 
+    /** Notification inbox (v1.5.0, data store): updates,
+     *  download results and catalog changes in one list.
+     *  Writers below gate on the settings switches; the
+     *  store itself records whatever it is handed. */
+    var inbox by mutableStateOf(
+        NotificationInboxStore.list(context),
+    )
+        private set
+
+    val inboxUnread: Int get() = inbox.count { !it.read }
+
+    fun refreshInbox() {
+        inbox = NotificationInboxStore.list(context)
+    }
+
+    fun markInboxRead(entry: InboxEntry) {
+        if (entry.read) return
+        NotificationInboxStore.markRead(context, entry.id)
+        refreshInbox()
+    }
+
+    fun markAllInboxRead(kind: InboxKind? = null): Int {
+        val flipped =
+            NotificationInboxStore.markAllRead(context, kind)
+        if (flipped > 0) refreshInbox()
+        Haptics.tick()
+        return flipped
+    }
+
+    fun deleteInbox(entry: InboxEntry) {
+        NotificationInboxStore.delete(context, entry.id)
+        refreshInbox()
+        Haptics.tick()
+    }
+
+    fun clearInbox(kind: InboxKind? = null): Int {
+        val removed = NotificationInboxStore.clear(context, kind)
+        if (removed > 0) refreshInbox()
+        Haptics.tick()
+        return removed
+    }
+
+    fun clearReadInbox(): Int {
+        val removed = NotificationInboxStore.clearRead(context)
+        if (removed > 0) refreshInbox()
+        Haptics.tick()
+        return removed
+    }
+
+    /** Batch management (v1.5.0, data stores): the ticked
+     *  selection and the one running/last operation, both
+     *  persisted so leaving the page loses nothing. */
+    var batchSelection by mutableStateOf(
+        BatchSelectionStore.load(context),
+    )
+        private set
+
+    var batchOperation by mutableStateOf(
+        BatchOperationStore.load(context),
+    )
+        private set
+
+    fun refreshBatch() {
+        batchSelection = BatchSelectionStore.load(context)
+        batchOperation = BatchOperationStore.load(context)
+    }
+
+    fun toggleBatchSelection(app: CatalogApp) {
+        batchSelection =
+            BatchSelectionStore.toggle(context, app.id)
+        Haptics.tick()
+    }
+
+    fun selectBatchAll(ids: Collection<String>) {
+        batchSelection =
+            BatchSelectionStore.selectAll(context, ids)
+        Haptics.tick()
+    }
+
+    fun invertBatchSelection(ids: Collection<String>) {
+        batchSelection = BatchSelectionStore.invert(context, ids)
+        Haptics.tick()
+    }
+
+    fun clearBatchSelection() {
+        BatchSelectionStore.clear(context)
+        batchSelection = emptySet()
+        Haptics.tick()
+    }
+
+    fun startBatch(
+        operation: BatchOperation,
+        appIds: List<String>,
+    ): BatchOperationState {
+        val started = BatchOperationStore.start(
+            context, operation, appIds,
+        )
+        batchOperation = started
+        return started
+    }
+
+    fun markBatchStatus(appId: String, status: BatchItemStatus) {
+        batchOperation = BatchOperationStore.setStatus(
+            context, appId, status,
+        ) ?: batchOperation
+    }
+
+    fun retryBatchUnfinished() {
+        batchOperation =
+            BatchOperationStore.retryUnfinished(context)
+        Haptics.tick()
+    }
+
+    fun clearBatchOperation() {
+        BatchOperationStore.clear(context)
+        batchOperation = null
+        Haptics.tick()
+    }
+
+    /** Image preload (v1.5.0): policy/count/screenshots live
+     *  in data settings, IconPreloader enforces them. The
+     *  automatic pass runs after a catalog lands; the manual
+     *  button forces one pass (offline mode still blocks). */
+    var preloadRunning by mutableStateOf(false)
+        private set
+
+    var preloadNote by mutableStateOf<String?>(null)
+        private set
+
+    fun updatePreloadNote(note: String?) {
+        preloadNote = note
+    }
+
+    fun updateImagePreloadPolicy(policy: ImagePreloadPolicy) {
+        updateSettings(
+            settings.copy(imagePreloadPolicy = policy.id),
+        )
+        if (policy != ImagePreloadPolicy.OFF) autoPreload()
+    }
+
+    fun updateImagePreloadCount(count: Int) {
+        updateSettings(
+            settings.copy(
+                imagePreloadCount = count.coerceIn(0, 1000),
+            ),
+        )
+    }
+
+    fun updatePreloadScreenshots(value: Boolean) {
+        updateSettings(settings.copy(preloadScreenshots = value))
+    }
+
+    /** Automatic pass, policy-gated inside IconPreloader. */
+    fun autoPreload() {
+        val current = apps
+        if (current.isEmpty() || preloadRunning) return
+        scope.launch(Dispatchers.IO) {
+            IconPreloader.preloadCatalogImages(context, current)
+        }
+    }
+
+    /** Explicit "立即预加载" tap: one forced pass over the
+     *  not-yet-cached icons (and screenshots when switched
+     *  on), reporting honestly how many were fetched. */
+    fun runPreloadNow() {
+        if (preloadRunning) return
+        if (offlineMode) {
+            preloadNote = "离线模式开着，没有预加载。" +
+                "关掉离线模式再点。"
+            Haptics.tick()
+            return
+        }
+        val current = apps
+        if (current.isEmpty()) {
+            preloadNote = "目录还没加载好，等目录出来再预加载。"
+            return
+        }
+        preloadRunning = true
+        preloadNote = "正在预加载图片…"
+        scope.launch(Dispatchers.IO) {
+            val urls = IconPreloader.preloadUrls(
+                context, current,
+                includeScreenshots = settings.preloadScreenshots,
+                limit = settings.imagePreloadCount
+                    .takeIf { it > 0 } ?: 300,
+            )
+            val fetched = if (urls.isEmpty()) {
+                0
+            } else {
+                IconPreloader.preload(
+                    context, urls,
+                    maxCount = urls.size, force = true,
+                )
+            }
+            withContext(Dispatchers.Main) {
+                preloadRunning = false
+                preloadNote = when {
+                    urls.isEmpty() ->
+                        "该预加载的图片都已经在缓存里了，" +
+                            "不用再拉。"
+                    fetched > 0 ->
+                        "预加载完成：新拉了 $fetched 张图片，" +
+                            "之后滑列表会直接显示。"
+                    else ->
+                        "这次没拉到图片，可能是网络不通。" +
+                            "滑到时还会自动加载，不影响使用。"
+                }
+            }
+        }
+    }
+
     /** Newly-added catalog log + size trend, from local snapshots. */
     var newlyAddedLog by mutableStateOf(CatalogSnapshotStore.log(context))
         private set
@@ -610,6 +831,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     // removes itself (or hands its granted slot on) on cancellation.
     // Last download token auto-installed per app (repeat-callback guard).
     private val autoInstalledTokens = mutableMapOf<String, Long>()
+    private val inboxNotedTokens = mutableMapOf<String, Long>()
     private val downloadJobs = mutableMapOf<String, Job>()
     private val downloadTokens = mutableMapOf<String, Long>()
     private var nextDownloadToken = 0L
@@ -762,6 +984,14 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             val local = CatalogRepository.loadLocal(context)
             if (local != null) recordCatalog(local.catalog)
             withContext(Dispatchers.Main) { catalogState = local }
+            // Warm list images from the cached catalog right
+            // away (policy-gated); refresh below re-runs it
+            // for anything the new catalog added.
+            if (local != null) {
+                IconPreloader.preloadCatalogImages(
+                    context, local.catalog.apps,
+                )
+            }
             if (settings.autoRefresh && !offlineMode) refresh()
         }
     }
@@ -808,8 +1038,25 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 val removed = oldVersions.keys.count { id ->
                     fresh.catalog.apps.none { it.id == id }
                 }
+                // Notification inbox (v1.5.0): one entry per
+                // catalog change, deduped by the store, gated
+                // by its own switch.
+                if (settings.notifyCatalogChanges &&
+                    (added > 0 || updated > 0 || removed > 0) &&
+                    oldVersions.isNotEmpty()
+                ) {
+                    NotificationInboxStore.addCatalogChange(
+                        context, added, updated, removed,
+                        fresh.catalog.apps.size,
+                        generatedAt = fresh.catalog.generatedAt,
+                    )
+                }
+                IconPreloader.preloadCatalogImages(
+                    context, fresh.catalog.apps,
+                )
                 withContext(Dispatchers.Main) {
                     catalogState = fresh
+                    refreshInbox()
                     val sourceNote = when {
                         fresh.sourceFellBack ->
                             "（${catalogSource.label}没拉到，" +
@@ -885,6 +1132,17 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         }
         if (fresh.isNotEmpty()) {
             UpdateNotifier.notifyUpdates(context, fresh)
+            // Same events into the inbox (v1.5.0), deduped
+            // per app+version by the store.
+            for (app in fresh) {
+                NotificationInboxStore.addUpdate(
+                    context, app,
+                    installedVersion = InstalledApps
+                        .info(context, app.packageName)
+                        ?.versionName,
+                )
+            }
+            scope.launch(Dispatchers.Main) { refreshInbox() }
         }
     }
 
@@ -1040,6 +1298,66 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     scope.launch(Dispatchers.Main) {
                         if (downloadTokens[app.id] == token) {
                             downloads[app.id] = state
+                            // Batch + inbox bookkeeping (v1.5.0):
+                            // a batch update tracks each app's
+                            // real download outcome, and finished
+                            // / failed downloads land in the
+                            // inbox once per token.
+                            val batch = batchOperation
+                            if (batch != null &&
+                                batch.operation ==
+                                BatchOperation.UPDATE &&
+                                app.id in batch.appIds
+                            ) {
+                                when (state) {
+                                    is DownloadState
+                                        .ReadyToInstall ->
+                                        markBatchStatus(
+                                            app.id,
+                                            BatchItemStatus.DONE,
+                                        )
+                                    is DownloadState.Failed ->
+                                        markBatchStatus(
+                                            app.id,
+                                            BatchItemStatus.FAILED,
+                                        )
+                                    DownloadState.Queued,
+                                    is DownloadState.Downloading,
+                                    DownloadState.Verifying ->
+                                        if (batch.statusOf(app.id) ==
+                                            BatchItemStatus.PENDING
+                                        ) {
+                                            markBatchStatus(
+                                                app.id,
+                                                BatchItemStatus
+                                                    .RUNNING,
+                                            )
+                                        }
+                                    DownloadState.Idle -> Unit
+                                }
+                            }
+                            if (settings.notifyDone &&
+                                inboxNotedTokens[app.id] != token &&
+                                (state is DownloadState
+                                    .ReadyToInstall ||
+                                    state is DownloadState.Failed)
+                            ) {
+                                inboxNotedTokens[app.id] = token
+                                val ok = state is DownloadState
+                                    .ReadyToInstall
+                                NotificationInboxStore
+                                    .addDownloadDone(
+                                        context, app.id, app.name,
+                                        app.version, ok = ok,
+                                        note = if (ok) {
+                                            ""
+                                        } else {
+                                            (state as DownloadState
+                                                .Failed).reason
+                                        },
+                                    )
+                                refreshInbox()
+                            }
                             // Auto-install opt-in: the moment a
                             // verified package is ready, hand it to
                             // the system installer exactly like the

@@ -110,11 +110,18 @@ import com.tuxunopen.android.data.featuredApps
 import com.tuxunopen.android.data.featuredOrTop
 import com.tuxunopen.android.data.formatStars
 import com.tuxunopen.android.data.hasUpdate
+import com.tuxunopen.android.data.CatalogSortMode
+import com.tuxunopen.android.data.SearchMatch
+import com.tuxunopen.android.data.catalogActivityScore
+import com.tuxunopen.android.data.sortedCatalog
 import kotlinx.coroutines.launch
 
 enum class SortMode(val label: String) {
     DEFAULT("默认"), QUALITY("质量最高"), STARS("星标最高"),
     UPDATED("最近更新"), SIZE("体积最小"),
+    // v1.5.0: activity signal and quality+activity combined,
+    // ranked by the data layer's catalogActivityScore.
+    ACTIVITY("活跃优先"), COMBINED("质量+活跃"),
 }
 
 fun sortApps(apps: List<CatalogApp>, mode: SortMode): List<CatalogApp> =
@@ -125,6 +132,10 @@ fun sortApps(apps: List<CatalogApp>, mode: SortMode): List<CatalogApp> =
         SortMode.STARS -> apps.sortedByDescending { it.stars ?: -1 }
         SortMode.UPDATED -> apps.sortedByDescending { it.publishedAt ?: "" }
         SortMode.SIZE -> apps.sortedBy { if (it.apkSize > 0) it.apkSize else Long.MAX_VALUE }
+        SortMode.ACTIVITY ->
+            apps.sortedCatalog(CatalogSortMode.ACTIVITY)
+        SortMode.COMBINED ->
+            apps.sortedCatalog(CatalogSortMode.COMBINED)
     }
 
 /** Curated （精选） apps pinned first; input order kept inside each
@@ -1512,7 +1523,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             value = query,
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            placeholder = { Text("按名称、作者、包名或首字母搜（如 tx）") },
+            placeholder = { Text("名称、作者、包名、拼音首字母，打错字也能找") },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
             trailingIcon = if (query.isNotEmpty()) {
                 {
@@ -2069,16 +2080,13 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         val q = query.trim().lowercase()
         // Base results before the author filter, so author chips can
         // aggregate counts over everything the query matched.
+        // v1.5.0 search matching lives in the data layer:
+        // name/author/package/category/intro hits, pinyin
+        // initials and full pinyin for latin queries
+        // (tx -> TuxunOpen, llq -> 浏览器), multi-word AND,
+        // and fuzzy typo tolerance as the weakest hit.
         val baseResults = state.apps.filter { app ->
-            (q.isEmpty() || app.name.lowercase().contains(q) ||
-                app.author.lowercase().contains(q) ||
-                app.packageName.lowercase().contains(q) ||
-                app.description.lowercase().contains(q) ||
-                app.intro.contains(q) ||
-                // 首字母： tx -> TuxunOpen, llq -> 浏览器
-                SearchInitials.matches(
-                    q, app.name, app.author, app.category,
-                )) &&
+            (q.isEmpty() || SearchMatch.matches(query, app)) &&
                 (!favoritesOnly || app.id in state.favorites) &&
                 (!onlyInStore || !app.isExternal) &&
                 (sizeFilter == null || when (sizeFilter) {
@@ -2139,12 +2147,28 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 }
             }
         }
-        val results = sortApps(
-            baseResults.filter { app ->
-                authorFilter == null || app.author == authorFilter
-            },
-            sort,
-        )
+        val authorFiltered = baseResults.filter { app ->
+            authorFilter == null || app.author == authorFilter
+        }
+        val results = when {
+            // Default + a query = relevance order (exact and
+            // initials hits first, fuzzy typo hits last).
+            sort == SortMode.DEFAULT && q.isNotEmpty() ->
+                SearchMatch.search(authorFiltered, query)
+            sort == SortMode.COMBINED ->
+                authorFiltered.sortedCatalog(
+                    CatalogSortMode.COMBINED, query,
+                )
+            else -> sortApps(authorFiltered, sort)
+        }
+        // "Did you mean" for typo'd queries with no/weak hits.
+        val suggestions = if (results.isEmpty() &&
+            query.isNotBlank()
+        ) {
+            SearchMatch.suggestions(state.apps, query)
+        } else {
+            emptyList()
+        }
         Text(
             "找到 ${results.size} 个" + if (anyFilter) {
                 "（筛选：" + listOfNotNull(
@@ -2172,6 +2196,55 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
         )
+        if (sort == SortMode.ACTIVITY ||
+            sort == SortMode.COMBINED
+        ) {
+            Text(
+                if (sort == SortMode.ACTIVITY) {
+                    "活跃优先：最近还在更新、星标高、质量分" +
+                        "高的排前面，久未更新的往后沉。"
+                } else {
+                    "质量+活跃：质量分和活跃度一起算，" +
+                        "搜了关键词时越相关的越靠前。"
+                } + if (results.isNotEmpty()) {
+                    "排第一的「" + results.first().name +
+                        "」活跃度 " +
+                        catalogActivityScore(results.first()) +
+                        " 分（满分约 100）。"
+                } else {
+                    ""
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(
+                    horizontal = 16.dp, vertical = 2.dp,
+                ),
+            )
+        }
+        if (suggestions.isNotEmpty()) {
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "你是不是想搜",
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                for (suggestion in suggestions) {
+                    FilterChip(
+                        selected = false,
+                        onClick = {
+                            query = suggestion.name
+                            Haptics.tick()
+                        },
+                        label = { Text(suggestion.name) },
+                    )
+                }
+            }
+        }
         AnimatedContent(
             targetState = results.isEmpty(),
             label = "search-results",
@@ -2188,7 +2261,8 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     "现在开着筛选，符合的没有了。点上面「清除筛选」" +
                         "就能看全部，或者换个关键词。"
                 } else {
-                    "换个关键词试试。想推荐新 App，可以去仓库提建议，核对过来源后会收录。"
+                    "换个关键词试试，拼音首字母和打错一两个字也能找。" +
+                        "想推荐新 App，可以去仓库提建议，核对过来源后会收录。"
                 },
             )
         } else {

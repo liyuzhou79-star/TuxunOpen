@@ -204,7 +204,25 @@ private fun StoreRoot() {
                                 tab = Tab.MY
                                 Haptics.tick()
                             },
-                            icon = { Icon(Icons.Filled.Person, contentDescription = "我的") },
+                            icon = {
+                                BadgedBox(
+                                    badge = {
+                                        if (state.inboxUnread > 0) {
+                                            Badge {
+                                                Text(
+                                                    state.inboxUnread
+                                                        .toString(),
+                                                )
+                                            }
+                                        }
+                                    },
+                                ) {
+                                    Icon(
+                                        Icons.Filled.Person,
+                                        contentDescription = "我的",
+                                    )
+                                }
+                            },
                             label = { Text("我的") },
                         )
                     }

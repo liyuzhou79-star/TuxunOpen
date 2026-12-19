@@ -500,6 +500,28 @@ object CatalogRepository {
     }
 }
 
+/** When list images (icons, optionally screenshots) preload. */
+enum class ImagePreloadPolicy(
+    val id: String,
+    val label: String,
+    val description: String,
+) {
+    OFF("off", "不预加载", "滑到哪加载到哪，省流量"),
+    WIFI_ONLY("wifi", "仅 Wi-Fi 预加载", "连 Wi-Fi 时提前拉好图标"),
+    ALWAYS("always", "总是预加载", "打开商店就提前拉好图标");
+
+    companion object {
+        /** Unknown/blank ids (old backups, future policies) = always. */
+        fun fromId(id: String?): ImagePreloadPolicy =
+            entries.firstOrNull {
+                it.id == id?.trim()?.lowercase()
+            } ?: ALWAYS
+    }
+}
+
+/** Images-per-pass choices for the settings picker; 0 = none. */
+val imagePreloadCountPresets: List<Int> = listOf(0, 20, 60, 120, 300)
+
 /** User settings, persisted in SharedPreferences. Every switch is real. */
 data class StoreSettings(
     val autoRefresh: Boolean = true,
@@ -555,7 +577,27 @@ data class StoreSettings(
     // First retry wait in seconds; each further retry doubles it,
     // capped at 60s (see downloadRetryBackoffMillis).
     val downloadRetryBackoffSeconds: Int = 1,
+    // Image preloading policy id, see ImagePreloadPolicy
+    // ("off" / "wifi" / "always"). Default "always" keeps the
+    // pre-v1.5 behaviour; offline mode still blocks preloading
+    // whatever this says. Enforced by IconPreloader.
+    // Appended fields keep existing positional construction compiling.
+    val imagePreloadPolicy: String = ImagePreloadPolicy.ALWAYS.id,
+    // How many images one automatic preload pass may fetch;
+    // 0 = fetch none (same effect as policy off, kept separate so
+    // the picker can offer it without losing the policy pick).
+    val imagePreloadCount: Int = 60,
+    // Also warm screenshot images, not just icons, when preloading.
+    val preloadScreenshots: Boolean = false,
+    // Put catalog-change notices (new/removed/updated apps) into
+    // the notification inbox; update/download notices follow
+    // notifyUpdates / notifyDone. Inbox storage itself always
+    // records what callers hand it; these switches gate callers.
+    val notifyCatalogChanges: Boolean = true,
 ) {
+    /** [imagePreloadPolicy] resolved; unknown ids read as always. */
+    val imagePreloadPolicyOption: ImagePreloadPolicy
+        get() = ImagePreloadPolicy.fromId(imagePreloadPolicy)
     /** [catalogSource] resolved; unknown ids read as official. */
     val catalogSourceOption: CatalogSource
         get() = CatalogSource.fromId(catalogSource)
@@ -656,6 +698,15 @@ object SettingsStore {
             downloadRetryBackoffSeconds =
                 p.getInt("downloadRetryBackoffSeconds", 1)
                     .coerceIn(1, 30),
+            imagePreloadPolicy = ImagePreloadPolicy.fromId(
+                p.getString("imagePreloadPolicy", null),
+            ).id,
+            imagePreloadCount =
+                p.getInt("imagePreloadCount", 60).coerceIn(0, 1000),
+            preloadScreenshots =
+                p.getBoolean("preloadScreenshots", false),
+            notifyCatalogChanges =
+                p.getBoolean("notifyCatalogChanges", true),
         )
     }
 
@@ -701,6 +752,28 @@ object SettingsStore {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getInt("offlineRetentionDays", 7).coerceAtLeast(0)
 
+    /** Live image-preload policy without loading all settings. */
+    fun imagePreloadPolicy(context: Context): ImagePreloadPolicy =
+        ImagePreloadPolicy.fromId(
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString("imagePreloadPolicy", null),
+        )
+
+    /** Live images-per-pass cap (0 = none) without loading all. */
+    fun imagePreloadCount(context: Context): Int =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getInt("imagePreloadCount", 60).coerceIn(0, 1000)
+
+    /** Live screenshot-preload switch without loading all settings. */
+    fun preloadScreenshots(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean("preloadScreenshots", false)
+
+    /** Live catalog-change inbox switch without loading all. */
+    fun notifyCatalogChanges(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean("notifyCatalogChanges", true)
+
     fun save(context: Context, s: StoreSettings) {
         // Reconcile the two font fields: an old-style toggle that only
         // flipped largeFont still counts as step 1, and largeFont is
@@ -744,6 +817,18 @@ object SettingsStore {
             .putInt(
                 "downloadRetryBackoffSeconds",
                 s.downloadRetryBackoffSeconds.coerceIn(1, 30),
+            )
+            // Normalized on write: an unknown id can never persist.
+            .putString(
+                "imagePreloadPolicy", s.imagePreloadPolicyOption.id,
+            )
+            .putInt(
+                "imagePreloadCount",
+                s.imagePreloadCount.coerceIn(0, 1000),
+            )
+            .putBoolean("preloadScreenshots", s.preloadScreenshots)
+            .putBoolean(
+                "notifyCatalogChanges", s.notifyCatalogChanges,
             )
             .apply()
         // Mirror autoInstall to the v0.8 UI prefs file so any reader
@@ -2075,12 +2160,17 @@ data class BackupImportResult(
     val personalNotesUpdated: Int = 0,
     val homeSectionsApplied: Boolean = false,
     val catalogChangesAdded: Int = 0,
+    // v1.5.0 sections, also appended with defaults.
+    val inboxAdded: Int = 0,
+    val batchSelectionAdded: Int = 0,
+    val batchOperationApplied: Boolean = false,
 )
 
 /**
  * Whole-store backup as one JSON text: settings + favorites +
  * favorite groups + saved searches + personal ratings/notes +
- * home section layout + catalog change history + ignored updates
+ * home section layout + catalog change history + notification
+ * inbox + batch selection/operation state + ignored updates
  * + history (search, recently viewed, downloads). Personal notes
  * only ever leave the phone inside a backup the user exports
  * themselves; nothing here uploads anything.
@@ -2128,6 +2218,10 @@ object SettingsBackup {
                 "downloadRetryBackoffSeconds",
                 s.downloadRetryBackoffSeconds,
             )
+            .put("imagePreloadPolicy", s.imagePreloadPolicyOption.id)
+            .put("imagePreloadCount", s.imagePreloadCount)
+            .put("preloadScreenshots", s.preloadScreenshots)
+            .put("notifyCatalogChanges", s.notifyCatalogChanges)
         val downloads = JSONArray()
         for (r in DownloadRecords.list(context)) {
             downloads.put(
@@ -2167,6 +2261,19 @@ object SettingsBackup {
             .put(
                 "catalogChangeHistory",
                 CatalogSnapshotStore.exportHistoryJsonArray(context),
+            )
+            .put(
+                "notificationInbox",
+                NotificationInboxStore.exportJsonArray(context),
+            )
+            .put(
+                "batchSelection",
+                JSONArray(BatchSelectionStore.load(context).sorted()),
+            )
+            .put(
+                "batchOperation",
+                BatchOperationStore.exportJsonObject(context)
+                    ?: JSONObject.NULL,
             )
             .put("history", history)
             .toString(2)
@@ -2238,6 +2345,14 @@ object SettingsBackup {
             CatalogSnapshotStore.parseHistoryJsonArray(
                 root.optJSONArray("catalogChangeHistory"),
             )
+        val inboxEntries = NotificationInboxStore.parseJsonArray(
+            root.optJSONArray("notificationInbox"),
+        )
+        val batchSelection =
+            idList(root.optJSONArray("batchSelection"), validIds)
+        val batchOperation = BatchOperationStore.parseJsonObject(
+            root.optJSONObject("batchOperation"),
+        )
         val history = root.optJSONObject("history")
         val search = stringList(history?.optJSONArray("search"))
         val recent = history?.optJSONArray("recentlyViewed")
@@ -2264,6 +2379,8 @@ object SettingsBackup {
             subscriptions.isEmpty() && favoriteGroups.isEmpty() &&
             savedSearches.isEmpty() && personalNotes.isEmpty() &&
             homeSections.isEmpty() && catalogChanges.isEmpty() &&
+            inboxEntries.isEmpty() && batchSelection.isEmpty() &&
+            batchOperation == null &&
             search == null && recent == null && downloads == null
         ) {
             throw IllegalArgumentException("备份里没有可导入的内容。")
@@ -2374,6 +2491,40 @@ object SettingsBackup {
                         } else {
                             cur.downloadRetryBackoffSeconds
                         },
+                    // Unknown/future policy ids keep the current
+                    // pick instead of failing the whole import.
+                    imagePreloadPolicy =
+                        if (settingsObj.has("imagePreloadPolicy")) {
+                            val wanted = settingsObj
+                                .optString("imagePreloadPolicy")
+                            if (ImagePreloadPolicy.entries.any {
+                                    it.id ==
+                                        wanted.trim().lowercase()
+                                }
+                            ) {
+                                ImagePreloadPolicy.fromId(wanted).id
+                            } else {
+                                cur.imagePreloadPolicy
+                            }
+                        } else {
+                            cur.imagePreloadPolicy
+                        },
+                    imagePreloadCount =
+                        if (settingsObj.has("imagePreloadCount")) {
+                            settingsObj.optInt(
+                                "imagePreloadCount",
+                                cur.imagePreloadCount,
+                            ).coerceIn(0, 1000)
+                        } else {
+                            cur.imagePreloadCount
+                        },
+                    preloadScreenshots = bool(
+                        "preloadScreenshots", cur.preloadScreenshots,
+                    ),
+                    notifyCatalogChanges = bool(
+                        "notifyCatalogChanges",
+                        cur.notifyCatalogChanges,
+                    ),
                 ),
             )
             settingsApplied = true
@@ -2403,6 +2554,18 @@ object SettingsBackup {
         val changesAdded = CatalogSnapshotStore.mergeImportedHistory(
             context, catalogChanges,
         )
+        val inboxAdded = NotificationInboxStore.mergeImported(
+            context, inboxEntries,
+        )
+        val selectionBefore = BatchSelectionStore.load(context)
+        if (batchSelection.isNotEmpty()) {
+            BatchSelectionStore.save(
+                context, selectionBefore + batchSelection,
+            )
+        }
+        val batchApplied = batchOperation?.let {
+            BatchOperationStore.mergeImported(context, it)
+        } ?: false
         return BackupImportResult(
             settingsApplied = settingsApplied,
             favoritesAdded =
@@ -2423,6 +2586,11 @@ object SettingsBackup {
             personalNotesUpdated = notesResult.updated,
             homeSectionsApplied = homeApplied,
             catalogChangesAdded = changesAdded,
+            inboxAdded = inboxAdded,
+            batchSelectionAdded =
+                BatchSelectionStore.load(context).size -
+                    selectionBefore.size,
+            batchOperationApplied = batchApplied,
         )
     }
 }
@@ -2881,4 +3049,530 @@ fun List<CatalogApp>.searchFilterOptions(): CatalogFilterOptions {
         minSizeBytes = sizes.minOrNull(),
         maxSizeBytes = sizes.maxOrNull(),
     )
+}
+
+/**
+ * Search matching for the catalog: plain substring, pinyin
+ * initials (首字母, "llq" -> 浏览器), camel-case initials
+ * ("tx" -> TuxunOpen), full pinyin when the platform ICU
+ * transliterator can supply it, and fuzzy correction for typos
+ * ("tuxn" / "obtaniun" still find the app). Data-layer home of
+ * what used to be UI-side initials matching, so search, saved
+ * searches and suggestions all share one definition of "match".
+ *
+ * Scoring is one number, higher is better, 0 = no match:
+ * exact name > name prefix > name contains > initials >
+ * author/package/category > description > fuzzy. Multi-word
+ * queries need every word to match somewhere (AND), scores add.
+ * Everything here is pure apart from the ICU lookup, which is
+ * reflective so a missing/odd transliterator degrades to the
+ * built-in initials table instead of crashing.
+ */
+object SearchMatch {
+    private val initialsCache = HashMap<String, String>()
+    private val pinyinCache = HashMap<String, String>()
+
+    // Pinyin initials for characters this store actually shows:
+    // categories, common app words, and the 图寻 family. ICU
+    // covers the rest on device; this table is the fallback.
+    private val fallbackInitials = mapOf(
+        '工' to 'g', '具' to 'j', '系' to 'x', '统' to 't',
+        '浏' to 'l', '览' to 'l', '器' to 'q', '隐' to 'y',
+        '私' to 's', '影' to 'y', '音' to 'y', '阅' to 'y',
+        '读' to 'd', '生' to 's', '活' to 'h', '安' to 'a',
+        '全' to 'q', '游' to 'y', '戏' to 'x', '自' to 'z',
+        '动' to 'd', '发' to 'f', '现' to 'x', '官' to 'g',
+        '方' to 'f', '外' to 'w', '链' to 'l', '图' to 't',
+        '寻' to 'x', '开' to 'k', '源' to 'y', '商' to 's',
+        '店' to 'd', '下' to 'x', '载' to 'z', '密' to 'm',
+        '码' to 'm', '聊' to 'l', '天' to 't', '文' to 'w',
+        '件' to 'j', '键' to 'j', '盘' to 'p', '播' to 'b',
+        '放' to 'f', '乐' to 'y', '视' to 's', '频' to 'p',
+        '照' to 'z', '片' to 'p', '相' to 'x', '机' to 'j',
+        '地' to 'd', '导' to 'd', '航' to 'h', '邮' to 'y',
+        '笔' to 'b', '记' to 'j', '漫' to 'm', '画' to 'h',
+        '书' to 's', '网' to 'w', '络' to 'l', '将' to 'j',
+        '鲸' to 'j', '鱼' to 'y', '管' to 'g', '理' to 'l',
+        '围' to 'w', '棋' to 'q', '客' to 'k', '户' to 'h',
+        '端' to 'd', '输' to 's', '入' to 'r', '法' to 'f',
+        '助' to 'z', '手' to 's', '清' to 'q', '单' to 'd',
+        '同' to 't', '步' to 'b', '备' to 'b', '份' to 'f',
+        '钥' to 'y', '认' to 'r', '证' to 'z', '址' to 'z',
+        '电' to 'd', '子' to 'z', '小' to 'x', '说' to 's',
+        '新' to 'x', '闻' to 'w', '气' to 'q', '日' to 'r',
+        '历' to 'l', '闹' to 'n', '钟' to 'z', '计' to 'j',
+        '算' to 's', '翻' to 'f', '译' to 'y', '词' to 'c',
+        '典' to 'd', '扫' to 's', '描' to 'm', '二' to 'e',
+        '维' to 'w', '录' to 'l', '屏' to 'p', '截' to 'j',
+        '编' to 'b', '辑' to 'j', '压' to 'y', '缩' to 's',
+        '解' to 'j', '终' to 'z', '远' to 'y', '程' to 'c',
+        '桌' to 'z', '面' to 'm', '虚' to 'x', '拟' to 'n',
+        '根' to 'g', '权' to 'q', '限' to 'x', '防' to 'f',
+        '火' to 'h', '墙' to 'q', '广' to 'g', '告' to 'g',
+        '拦' to 'l', '追' to 'z', '踪' to 'z', '位' to 'w',
+        '置' to 'z', '假' to 'j', '定' to 'd', '健' to 'j',
+        '康' to 'k', '运' to 'y', '睡' to 's', '眠' to 'm',
+        '购' to 'g', '物' to 'w', '支' to 'z', '付' to 'f',
+        '银' to 'y', '行' to 'h', '股' to 'g', '票' to 'p',
+        '基' to 'j', '金' to 'j', '财' to 'c', '学' to 'x',
+        '习' to 'x', '英' to 'y', '语' to 'y', '数' to 's',
+        '化' to 'h', '史' to 's', '政' to 'z', '治' to 'z',
+        '美' to 'm', '术' to 's', '体' to 't', '育' to 'y',
+        '牌' to 'p', '麻' to 'm', '斗' to 'd', '主' to 'z',
+        '象' to 'x', '五' to 'w', '跳' to 't', '军' to 'j',
+        '扑' to 'p', '克' to 'k', '塔' to 't', '射' to 's',
+        '击' to 'j', '赛' to 's', '车' to 'c', '竞' to 'j',
+        '速' to 's', '冒' to 'm', '险' to 'x', '谜' to 'm',
+        '益' to 'y', '智' to 'z', '养' to 'y', '成' to 'c',
+        '策' to 'c', '略' to 'l', '模' to 'm', '经' to 'j',
+        '营' to 'y', '沙' to 's', '盒' to 'h', '世' to 's',
+        '界' to 'j', '块' to 'k', '城' to 'c', '市' to 's',
+        '都' to 'd',
+    )
+
+    // android.icu.text.Transliterator, reached reflectively so
+    // the data layer also compiles/runs where ICU is absent.
+    private val transliterator: Any? by lazy {
+        try {
+            val cls = Class.forName("android.icu.text.Transliterator")
+            cls.getMethod("getInstance", String::class.java)
+                .invoke(null, "Han-Latin; Latin-ASCII")
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    private fun transliterate(text: String): String? {
+        val t = transliterator ?: return null
+        return try {
+            t.javaClass
+                .getMethod("transliterate", String::class.java)
+                .invoke(t, text) as? String
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    /** Lowercase, trimmed, inner whitespace collapsed. */
+    fun normalize(text: String): String =
+        text.trim().lowercase().replace(Regex("\\s+"), " ")
+
+    /** Letters/digits only, lowercase: "Tuxun Open!" -> "tuxunopen". */
+    fun compact(text: String): String =
+        text.lowercase().filter { it.isLetterOrDigit() }
+
+    private fun pinyinInitial(ch: Char): Char? {
+        fallbackInitials[ch]?.let { return it }
+        val latin = transliterate(ch.toString())
+            ?.trim()?.lowercase() ?: return null
+        return latin.firstOrNull { it in 'a'..'z' }
+    }
+
+    /**
+     * Initials of [text]: camel-case humps and word starts for
+     * latin, pinyin initials for Chinese. "TuxunOpen" -> "to",
+     * "浏览器" -> "llq", "图寻开源商店" -> "txkysd".
+     */
+    fun initials(text: String): String {
+        initialsCache[text]?.let { return it }
+        val out = StringBuilder()
+        var wordStart = true
+        for (ch in text) {
+            when {
+                ch.isWhitespace() || ch == '-' || ch == '_' ||
+                    ch == '.' || ch == '/' -> wordStart = true
+                ch.code in 0x4E00..0x9FFF -> {
+                    pinyinInitial(ch)?.let { out.append(it) }
+                    wordStart = true
+                }
+                ch.isLetterOrDigit() -> {
+                    // Word start, or an uppercase hump/acronym
+                    // letter ("TuxunOpen" -> t,o; "TX" -> t,x).
+                    if (wordStart || ch.isUpperCase()) {
+                        out.append(ch.lowercaseChar())
+                    }
+                    wordStart = false
+                }
+                else -> wordStart = true
+            }
+        }
+        val result = out.toString()
+        if (initialsCache.size > 512) initialsCache.clear()
+        initialsCache[text] = result
+        return result
+    }
+
+    /**
+     * Full pinyin (no tones, no spaces) via ICU when available,
+     * e.g. "浏览器" -> "liulanqi". Without ICU only latin text
+     * survives, so this returns the compact latin form and
+     * initials matching carries Chinese queries.
+     */
+    fun pinyin(text: String): String {
+        pinyinCache[text]?.let { return it }
+        val latin = transliterate(text)
+        val result = if (latin != null) {
+            compact(latin)
+        } else {
+            compact(text.filter { it.code !in 0x4E00..0x9FFF })
+        }
+        if (pinyinCache.size > 512) pinyinCache.clear()
+        pinyinCache[text] = result
+        return result
+    }
+
+    /** Edit distance, capped: returns > [maxDistance] early. */
+    fun editDistance(a: String, b: String, maxDistance: Int = 3): Int {
+        if (a == b) return 0
+        if (kotlin.math.abs(a.length - b.length) > maxDistance) {
+            return maxDistance + 1
+        }
+        var prev = IntArray(b.length + 1) { it }
+        var cur = IntArray(b.length + 1)
+        for (i in 1..a.length) {
+            cur[0] = i
+            var rowMin = cur[0]
+            for (j in 1..b.length) {
+                val cost = if (a[i - 1] == b[j - 1]) 0 else 1
+                cur[j] = minOf(
+                    prev[j] + 1,
+                    cur[j - 1] + 1,
+                    prev[j - 1] + cost,
+                )
+                if (cur[j] < rowMin) rowMin = cur[j]
+            }
+            if (rowMin > maxDistance) return maxDistance + 1
+            val tmp = prev; prev = cur; cur = tmp
+        }
+        return prev[b.length]
+    }
+
+    /** Typo budget by query length: short queries stay strict. */
+    fun fuzzyBudget(queryLength: Int): Int = when {
+        queryLength <= 3 -> 0
+        queryLength <= 5 -> 1
+        queryLength <= 9 -> 2
+        else -> 3
+    }
+
+    /**
+     * Fuzzy hit: [query] is a subsequence of [text], one adjacent
+     * swap away, or within the typo budget of the text (or of a
+     * same-length window of it, so "obtaniun" hits "obtainium"
+     * inside a longer name). Both sides compacted first.
+     */
+    fun fuzzyMatches(query: String, text: String): Boolean {
+        val q = compact(query)
+        val t = compact(text)
+        if (q.length < 3 || t.isEmpty()) return false
+        if (t.contains(q)) return true
+        // Subsequence: every query char in order ("txopn").
+        var i = 0
+        for (ch in t) {
+            if (i < q.length && ch == q[i]) i++
+        }
+        if (i == q.length && q.length >= 4) return true
+        val budget = fuzzyBudget(q.length)
+        if (budget == 0) return false
+        if (editDistance(q, t, budget) <= budget) return true
+        // Windowed: typo'd word inside a longer compact name.
+        if (t.length > q.length) {
+            for (start in 0..t.length - q.length) {
+                val window = t.substring(start, start + q.length)
+                if (editDistance(q, window, budget) <= budget) {
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
+    /** Every char of [query] appears in [text], in order. */
+    fun isSubsequence(query: String, text: String): Boolean {
+        var i = 0
+        for (ch in text) {
+            if (i < query.length && ch == query[i]) i++
+        }
+        return i == query.length
+    }
+
+    /** Score of one query word against one app; 0 = no match. */
+    private fun wordScore(word: String, app: CatalogApp): Int {
+        val q = normalize(word)
+        if (q.isEmpty()) return 0
+        val name = normalize(app.name)
+        if (name == q) return 100
+        if (name.startsWith(q)) return 90
+        if (name.contains(q)) return 80
+        val qc = compact(q)
+        if (qc.isNotEmpty() && compact(app.name).startsWith(qc)) {
+            return 78
+        }
+        // Initials / pinyin only make sense for latin queries.
+        if (qc.isNotEmpty() && qc.all { it in 'a'..'z' || it.isDigit() }) {
+            val nameInitials = initials(app.name)
+            if (nameInitials == qc) return 75
+            if (nameInitials.startsWith(qc)) return 70
+            if (nameInitials.contains(qc)) return 62
+            val namePinyin = pinyin(app.name)
+            if (namePinyin.isNotEmpty() && namePinyin != compact(app.name)) {
+                if (namePinyin.startsWith(qc)) return 68
+                if (namePinyin.contains(qc)) return 60
+            }
+            // Anchored subsequence: "tx" -> TuxunOpen (t..x..),
+            // the way people abbreviate a pinyin-ish name.
+            val compactName = compact(app.name)
+            if (qc.length >= 2 && compactName.isNotEmpty() &&
+                qc.first() == compactName.first() &&
+                isSubsequence(qc, compactName)
+            ) {
+                return 58
+            }
+            if (qc.length >= 2 && isSubsequence(qc, nameInitials)) {
+                return 56
+            }
+            val authorInitials = initials(app.author)
+            if (authorInitials.startsWith(qc) && qc.length >= 2) {
+                return 45
+            }
+            val categoryInitials = initials(app.category)
+            if (categoryInitials == qc || categoryInitials.startsWith(qc)) {
+                return 42
+            }
+        }
+        if (normalize(app.author).contains(q)) return 55
+        if (normalize(app.packageName).contains(q)) return 50
+        if (normalize(app.id).contains(q)) return 48
+        if (normalize(app.category).contains(q)) return 44
+        if (normalize(app.intro).contains(q) ||
+            normalize(app.description).contains(q)
+        ) {
+            return 30
+        }
+        if (normalize(app.license).contains(q) ||
+            normalize(app.licenseName).contains(q)
+        ) {
+            return 20
+        }
+        // Fuzzy last: typo'd name/author, weakest real hit.
+        if (fuzzyMatches(q, app.name)) return 38
+        if (fuzzyMatches(q, app.author)) return 24
+        return 0
+    }
+
+    /**
+     * Relevance of [app] for [query]; 0 = not a match. Every
+     * whitespace-separated word must match somewhere.
+     */
+    fun score(query: String, app: CatalogApp): Int {
+        val words = normalize(query).split(' ')
+            .filter { it.isNotBlank() }
+        if (words.isEmpty()) return 0
+        var total = 0
+        for (word in words) {
+            val s = wordScore(word, app)
+            if (s == 0) return 0
+            total += s
+        }
+        return total
+    }
+
+    fun matches(query: String, app: CatalogApp): Boolean =
+        score(query, app) > 0
+
+    /** Initials/plain hit against loose texts (author chips etc.). */
+    fun matchesAny(query: String, vararg texts: String): Boolean {
+        val q = normalize(query)
+        if (q.isEmpty()) return false
+        val qc = compact(q)
+        return texts.any { text ->
+            normalize(text).contains(q) ||
+                (qc.isNotEmpty() && initials(text).contains(qc)) ||
+                (qc.isNotEmpty() && pinyin(text).contains(qc)) ||
+                fuzzyMatches(q, text)
+        }
+    }
+
+    /**
+     * Apps matching [query], best first: score, then quality,
+     * stars, name, id — deterministic, never reshuffles.
+     * Blank query returns the receiver order untouched.
+     */
+    fun search(
+        apps: List<CatalogApp>,
+        query: String,
+        limit: Int = Int.MAX_VALUE,
+    ): List<CatalogApp> {
+        if (normalize(query).isEmpty()) return apps.take(limit)
+        return apps.map { it to score(query, it) }
+            .filter { it.second > 0 }
+            .sortedWith(
+                compareByDescending<Pair<CatalogApp, Int>> { it.second }
+                    .thenByDescending { it.first.quality }
+                    .thenByDescending { it.first.stars ?: -1L }
+                    .thenBy(String.CASE_INSENSITIVE_ORDER) {
+                        it.first.name
+                    }
+                    .thenBy { it.first.id },
+            )
+            .map { it.first }
+            .take(limit)
+    }
+
+    /**
+     * "Did you mean" names for a query with no/weak results:
+     * closest app names by edit distance, nearest first.
+     * Empty when something already matches well.
+     */
+    fun suggestions(
+        apps: List<CatalogApp>,
+        query: String,
+        limit: Int = 3,
+    ): List<CatalogApp> {
+        val q = compact(query)
+        if (q.length < 3 || limit <= 0) return emptyList()
+        if (apps.any { score(query, it) >= 60 }) return emptyList()
+        val budget = fuzzyBudget(q.length).coerceAtLeast(1)
+        return apps.map { app ->
+            app to editDistance(q, compact(app.name), budget + 1)
+        }.filter { it.second in 1..budget + 1 }
+            .sortedWith(
+                compareBy<Pair<CatalogApp, Int>> { it.second }
+                    .thenByDescending { it.first.quality }
+                    .thenBy(String.CASE_INSENSITIVE_ORDER) {
+                        it.first.name
+                    },
+            )
+            .map { it.first }
+            .take(limit)
+    }
+}
+
+/** [SearchMatch.search] as an extension for list call sites. */
+fun List<CatalogApp>.searchApps(
+    query: String,
+    limit: Int = Int.MAX_VALUE,
+): List<CatalogApp> = SearchMatch.search(this, query, limit)
+
+/**
+ * Activity signal for combined sorting: how alive an app looks
+ * from catalog facts only — recent release, stars, quality,
+ * minus a stale penalty. Roughly 0..100; unknown facts score
+ * low, never invented. Pure given [nowMillis].
+ */
+fun catalogActivityScore(
+    app: CatalogApp,
+    nowMillis: Long = System.currentTimeMillis(),
+): Int {
+    var score = 0
+    val published = app.publishedAt?.substringBefore('T')
+        ?.let { date ->
+            try {
+                SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(date)
+            } catch (_: Exception) {
+                null
+            }
+        }
+    if (published != null) {
+        val ageDays = ((nowMillis - published.time) / 86_400_000L)
+            .coerceAtLeast(0L)
+        score += when {
+            ageDays <= 30 -> 40
+            ageDays <= 90 -> 32
+            ageDays <= 180 -> 24
+            ageDays <= 365 -> 16
+            ageDays <= 730 -> 8
+            else -> 2
+        }
+    }
+    val stars = app.stars ?: 0L
+    score += when {
+        stars >= 50_000 -> 30
+        stars >= 10_000 -> 25
+        stars >= 1_000 -> 18
+        stars >= 100 -> 10
+        stars > 0 -> 4
+        else -> 0
+    }
+    if (app.quality >= 0) score += app.quality.coerceIn(0, 100) * 30 / 100
+    if (app.stale) score -= 25
+    return score.coerceIn(0, 100)
+}
+
+/** Sort orders the search/list pages can offer. */
+enum class CatalogSortMode(val id: String, val label: String) {
+    RELEVANCE("relevance", "最相关"),
+    QUALITY("quality", "质量优先"),
+    ACTIVITY("activity", "活跃优先"),
+    COMBINED("combined", "质量+活跃"),
+    STARS("stars", "星标最多"),
+    RECENT("recent", "最近更新"),
+    SIZE_ASC("size-asc", "体积最小"),
+    SIZE_DESC("size-desc", "体积最大"),
+    NAME("name", "名称");
+
+    companion object {
+        fun fromId(id: String?): CatalogSortMode =
+            entries.firstOrNull {
+                it.id == id?.trim()?.lowercase()
+            } ?: RELEVANCE
+    }
+}
+
+/**
+ * This list in [mode] order. RELEVANCE needs [query] (blank =
+ * quality order); COMBINED ranks by quality + activity with
+ * relevance as a boost when a query is present. Unknown sizes
+ * sort last either way; every mode ends name/id for stability.
+ */
+fun List<CatalogApp>.sortedCatalog(
+    mode: CatalogSortMode,
+    query: String = "",
+    nowMillis: Long = System.currentTimeMillis(),
+): List<CatalogApp> {
+    val tail = compareBy<CatalogApp, String>(
+        String.CASE_INSENSITIVE_ORDER,
+    ) { it.name }.thenBy { it.id }
+    return when (mode) {
+        CatalogSortMode.RELEVANCE ->
+            if (query.isBlank()) sortedByQuality()
+            else SearchMatch.search(this, query)
+        CatalogSortMode.QUALITY -> sortedByQuality()
+        CatalogSortMode.ACTIVITY -> sortedWith(
+            compareByDescending<CatalogApp> {
+                catalogActivityScore(it, nowMillis)
+            }.thenByDescending { it.quality }
+                .thenByDescending { it.stars ?: -1L }.then(tail),
+        )
+        CatalogSortMode.COMBINED -> sortedWith(
+            compareByDescending<CatalogApp> { app ->
+                val relevance = if (query.isBlank()) {
+                    0
+                } else {
+                    SearchMatch.score(query, app)
+                }
+                relevance * 2 +
+                    app.quality.coerceAtLeast(0) +
+                    catalogActivityScore(app, nowMillis)
+            }.thenByDescending { it.stars ?: -1L }.then(tail),
+        )
+        CatalogSortMode.STARS -> sortedWith(
+            compareByDescending<CatalogApp> { it.stars ?: -1L }
+                .thenByDescending { it.quality }.then(tail),
+        )
+        CatalogSortMode.RECENT -> sortedWith(
+            compareByDescending<CatalogApp> {
+                it.publishedAt ?: ""
+            }.thenByDescending { it.quality }.then(tail),
+        )
+        CatalogSortMode.SIZE_ASC -> sortedWith(
+            compareBy<CatalogApp> {
+                if (it.apkSize > 0) it.apkSize else Long.MAX_VALUE
+            }.then(tail),
+        )
+        CatalogSortMode.SIZE_DESC -> sortedWith(
+            compareByDescending<CatalogApp> { it.apkSize }.then(tail),
+        )
+        CatalogSortMode.NAME -> sortedWith(tail)
+    }
 }

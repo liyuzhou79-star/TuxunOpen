@@ -131,7 +131,7 @@ import com.tuxunopen.android.data.hasUpdate
 enum class MyPage {
     ROOT, QUEUE, RECORDS, INSTALLED, FAVORITES, OFFLINE, NEWLY,
     STATS, HEALTH, LICENSES, SETTINGS, ABOUT, STORAGE, CHANGELOG,
-    RATINGS, CHANGES, HOME_LAYOUT,
+    RATINGS, CHANGES, HOME_LAYOUT, BATCH, INBOX,
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -160,7 +160,14 @@ fun MyScreen(
             state,
             onBack = { onPage(MyPage.ROOT) },
             onOpenStorage = { onPage(MyPage.STORAGE) },
+            onOpenInbox = { onPage(MyPage.INBOX) },
         )
+        MyPage.BATCH -> BatchManageScreen(state, onApp) {
+            onPage(MyPage.ROOT)
+        }
+        MyPage.INBOX -> NotificationCenterScreen(state, onApp) {
+            onPage(MyPage.ROOT)
+        }
         MyPage.ABOUT -> AboutScreen(state) { onPage(MyPage.ROOT) }
         MyPage.STORAGE -> StorageScreen(state) { onPage(MyPage.ROOT) }
         MyPage.CHANGELOG -> ChangelogScreen(state, onApp) {
@@ -221,6 +228,33 @@ private fun MyRoot(
                 }
                 MenuRow(Icons.Filled.Apps, "已装清单", "目录里你装了哪些") {
                     onPage(MyPage.INSTALLED)
+                }
+                MenuRow(
+                    Icons.Filled.Notifications,
+                    "通知中心",
+                    when {
+                        state.inbox.isEmpty() ->
+                            "更新、下载完成、目录变更都记在这里"
+                        state.inboxUnread > 0 ->
+                            "有 ${state.inboxUnread} 条未读，" +
+                                "共 ${state.inbox.size} 条"
+                        else ->
+                            "共 ${state.inbox.size} 条，都读完了"
+                    },
+                ) {
+                    onPage(MyPage.INBOX)
+                }
+                MenuRow(
+                    Icons.Filled.Queue,
+                    "批量管理",
+                    if (state.batchSelection.isEmpty()) {
+                        "已装 App 批量更新、卸载、导出清单"
+                    } else {
+                        "已勾选 ${state.batchSelection.size} 个，" +
+                            "点进去批量更新、卸载或导出"
+                    },
+                ) {
+                    onPage(MyPage.BATCH)
                 }
                 MenuRow(
                     Icons.Filled.Favorite,
@@ -1820,6 +1854,7 @@ private fun SettingsScreen(
     state: StoreState,
     onBack: () -> Unit,
     onOpenStorage: () -> Unit = {},
+    onOpenInbox: () -> Unit = {},
 ) {
     val s = state.settings
     Column(modifier = Modifier.fillMaxSize()) {
@@ -1845,6 +1880,7 @@ private fun SettingsScreen(
                 ) { state.updateSettings(s.copy(wifiOnly = it)) }
                 DownloadPlanCard(state)
                 DownloadRetryCard(state)
+                PreloadSettingsCard(state)
                 SwitchRow(
                     Icons.Filled.SystemUpdate, "下载完成自动安装",
                     "下完校验通过就直接打开系统安装界面，不用再点待安装",
@@ -1969,6 +2005,26 @@ private fun SettingsScreen(
                     "目录刷新发现已装 App 有新版时发一条通知",
                     state.updateNotify,
                 ) { state.updateUpdateNotify(it) }
+                SwitchRow(
+                    Icons.Filled.NewReleases, "目录变更提醒",
+                    "目录新增、更新、下架 App 时记进通知中心",
+                    s.notifyCatalogChanges,
+                ) {
+                    state.updateSettings(
+                        s.copy(notifyCatalogChanges = it),
+                    )
+                }
+                MenuRow(
+                    Icons.Filled.Notifications,
+                    "通知中心",
+                    when {
+                        state.inbox.isEmpty() ->
+                            "更新、下载、目录变更统一收件箱"
+                        state.inboxUnread > 0 ->
+                            "有 ${state.inboxUnread} 条未读"
+                        else -> "共 ${state.inbox.size} 条"
+                    },
+                ) { onOpenInbox() }
                 Row(
                     modifier = Modifier.fillMaxWidth()
                         .padding(horizontal = 18.dp, vertical = 12.dp),
@@ -4620,6 +4676,10 @@ private fun settingsBackupText(
             "downloadRetryBackoffSeconds",
             s.downloadRetryBackoffSeconds,
         )
+        .put("imagePreloadPolicy", s.imagePreloadPolicy)
+        .put("imagePreloadCount", s.imagePreloadCount)
+        .put("preloadScreenshots", s.preloadScreenshots)
+        .put("notifyCatalogChanges", s.notifyCatalogChanges)
     val favorites = JSONArray()
     state.favorites.sorted().forEach { favorites.put(it) }
     val tags = JSONObject()
@@ -4665,6 +4725,23 @@ private fun settingsBackupText(
             "catalogChangeHistory",
             com.tuxunopen.android.data.CatalogSnapshotStore
                 .exportHistoryJsonArray(context),
+        )
+        .put(
+            "notificationInbox",
+            com.tuxunopen.android.data.NotificationInboxStore
+                .exportJsonArray(context),
+        )
+        .put(
+            "batchSelection",
+            JSONArray().also { arr ->
+                state.batchSelection.sorted()
+                    .forEach { arr.put(it) }
+            },
+        )
+        .put(
+            "batchOperation",
+            com.tuxunopen.android.data.BatchOperationStore
+                .exportJsonObject(context) ?: JSONObject.NULL,
         )
         .toString()
 }
@@ -4763,6 +4840,33 @@ private fun applySettingsBackup(
                     } else {
                         cur.downloadRetryBackoffSeconds
                     },
+                imagePreloadPolicy =
+                    if (settings.has("imagePreloadPolicy")) {
+                        com.tuxunopen.android.data
+                            .ImagePreloadPolicy.fromId(
+                                settings.optString(
+                                    "imagePreloadPolicy",
+                                ),
+                            ).id
+                    } else {
+                        cur.imagePreloadPolicy
+                    },
+                imagePreloadCount =
+                    if (settings.has("imagePreloadCount")) {
+                        settings.optInt(
+                            "imagePreloadCount",
+                            cur.imagePreloadCount,
+                        ).coerceIn(0, 1000)
+                    } else {
+                        cur.imagePreloadCount
+                    },
+                preloadScreenshots = bool(
+                    "preloadScreenshots", cur.preloadScreenshots,
+                ),
+                notifyCatalogChanges = bool(
+                    "notifyCatalogChanges",
+                    cur.notifyCatalogChanges,
+                ),
             ),
         )
         if (settings.has("fontScaleLevel")) {
@@ -4895,6 +4999,48 @@ private fun applySettingsBackup(
         state.refreshChangeHistory()
         applied++
     }
+    val inboxEntries = com.tuxunopen.android.data
+        .NotificationInboxStore.parseJsonArray(
+            root.optJSONArray("notificationInbox"),
+        )
+    var addedInbox = 0
+    if (inboxEntries.isNotEmpty()) {
+        addedInbox = com.tuxunopen.android.data
+            .NotificationInboxStore
+            .mergeImported(context, inboxEntries)
+        state.refreshInbox()
+        applied++
+    }
+    var addedBatchSelection = 0
+    val batchSelection = root.optJSONArray("batchSelection")
+    if (batchSelection != null) {
+        val ids = (0 until batchSelection.length())
+            .map { batchSelection.optString(it) }
+            .filter { it.isNotBlank() }
+            .toSet()
+        if (ids.isNotEmpty()) {
+            val before = state.batchSelection.size
+            state.selectBatchAll(ids)
+            addedBatchSelection =
+                (state.batchSelection.size - before)
+                    .coerceAtLeast(0)
+            applied++
+        }
+    }
+    val batchOperation = com.tuxunopen.android.data
+        .BatchOperationStore.parseJsonObject(
+            root.optJSONObject("batchOperation"),
+        )
+    var batchOperationApplied = false
+    if (batchOperation != null) {
+        batchOperationApplied = com.tuxunopen.android.data
+            .BatchOperationStore
+            .mergeImported(context, batchOperation)
+        if (batchOperationApplied) {
+            state.refreshBatch()
+            applied++
+        }
+    }
     if (applied == 0) return null
     return "备份导入完成：设置已恢复" +
         (if (addedGroups > 0) "，合并了 $addedGroups 个收藏分组" else "") +
@@ -4905,6 +5051,21 @@ private fun applySettingsBackup(
         }) +
         (if (addedNotes > 0) {
             "，合并了 $addedNotes 条评分笔记"
+        } else {
+            ""
+        }) +
+        (if (addedInbox > 0) {
+            "，新增 $addedInbox 条通知"
+        } else {
+            ""
+        }) +
+        (if (addedBatchSelection > 0) {
+            "，恢复了 $addedBatchSelection 个批量勾选"
+        } else {
+            ""
+        }) +
+        (if (batchOperationApplied) {
+            "，批量操作记录已恢复"
         } else {
             ""
         }) +

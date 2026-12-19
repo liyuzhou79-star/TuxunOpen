@@ -876,6 +876,10 @@ fun DetailScreen(
                 }
             }
 
+            // Permission risk reading (v1.5.0): high/medium/low
+            // per permission plus dangerous-combination calls.
+            PermissionRiskCard(app, installed)
+
             if (app.releaseNotes.isNotBlank()) {
                 SectionTitle("这次更新了什么")
                 Card(
@@ -1054,6 +1058,10 @@ fun DetailScreen(
                     }
                 }
             }
+
+            // Version comparison + size composition (v1.5.0).
+            VersionCompareCard(app, installed)
+            SizeCompositionCard(state, app, installed)
 
             // Source & license in plain words; technical details expandable.
             Card(

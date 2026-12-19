@@ -98,20 +98,31 @@ dimension gate at intake (too small / square / banner-ratio images
 dropped, unknown dimensions kept), and discovered entries carry an
 `activity` signal (releases in 90 days / days since latest / level)
 from whatever release dates are provable; dateless entries report
-unknown. License gates, the no-mirror rule and the continuous-mode
-deadline are unchanged by all of this.
+unknown. Activity also feeds ranking: gate-passing GitHub entries
+compete for the per-run caps by `sortScore` (log-scaled stars plus
+the ACTIVITY_BONUS; unknown activity is neutral, never a penalty),
+and every discovered entry is stamped activityBonus/sortScore.
+candidates.json carries a top-level `screenshotQuality` dimension
+report over the discovered list (report only, unknown never counted
+bad) and `duplicateReport.confirmationChecklist` listing every
+duplicate group as a pending human-confirmation item. License
+gates, the no-mirror rule and the continuous-mode deadline are
+unchanged by all of this.
 """
 
 import base64
 import html
 import json
+import math
 import os
 import re
+import statistics
 import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -549,6 +560,42 @@ def activity_signal(entry, now=None):
     }
 
 
+
+# Activity as a ranking signal (v1.5): a bounded bonus on top of the
+# existing quality/star score, so a recently-maintained app outranks
+# an equally complete dormant one. Unknown (dateless F-Droid/Tor) is
+# neutral 0 -- the same never-guess rule as the signal itself -- so a
+# source that publishes no dates is not punished. The bonus only
+# re-orders entries; every gate and eligibility threshold is unchanged.
+ACTIVITY_BONUS = {"very-active": 10, "active": 7, "quiet": 3,
+                  "dormant": 0, "stale": 0, "unknown": 0}
+ACTIVITY_BONUS_MAX = max(ACTIVITY_BONUS.values())
+
+
+def activity_bonus(entry, now=None):
+    """Ranking bonus from the stamped activity level, recomputed from
+    provable release dates when no valid stamp is present."""
+    if not isinstance(entry, dict):
+        return 0
+    activity = entry.get("activity")
+    level = activity.get("level") if isinstance(activity, dict) else None
+    if level not in ACTIVITY_BONUS:
+        level = activity_signal(entry, now)["level"]
+    return ACTIVITY_BONUS[level]
+
+
+def sort_score(entry, now=None):
+    """Discovery ranking score: log-scaled stars (10 per decade, so
+    200 stars ~= 23 and 100k ~= 50) plus the activity bonus (0-10).
+    Only orders gate-passing entries competing for the per-run caps;
+    the gates and caps themselves are unchanged."""
+    stars = entry.get("stars") if isinstance(entry, dict) else None
+    stars = stars if isinstance(stars, int) \
+        and not isinstance(stars, bool) and stars > 0 else 0
+    return round(10.0 * math.log10(1 + stars)
+                 + activity_bonus(entry, now), 2)
+
+
 def mark_activity(entries, now=None):
     """Stamp entry["activity"] on every entry; return level counts
     (every level present, 0 included). crawl.py recomputes the
@@ -558,6 +605,8 @@ def mark_activity(entries, now=None):
     counts = {level: 0 for level in ACTIVITY_LEVELS}
     for entry in entries:
         entry["activity"] = activity_signal(entry, now)
+        entry["activityBonus"] = activity_bonus(entry, now)
+        entry["sortScore"] = sort_score(entry, now)
         counts[entry["activity"]["level"]] += 1
     return counts
 
@@ -572,7 +621,10 @@ def _normalized_name(entry):
 
 
 def _duplicate_ref(entry):
+    """One duplicate-group member, with the version/stars/activity a
+    human needs to judge the group without opening the catalog."""
     source = entry.get("source") or {}
+    activity = entry.get("activity")
     return {
         "id": entry.get("id"), "name": entry.get("name"),
         "packageName": entry.get("packageName"),
@@ -580,7 +632,37 @@ def _duplicate_ref(entry):
         "downloadPolicy": entry.get("downloadPolicy"),
         "sourceType": source.get("type"),
         "source": source.get("repo") or source.get("package"),
+        "version": entry.get("version"),
+        "stars": entry.get("stars"),
+        "activityLevel": activity.get("level")
+        if isinstance(activity, dict) else None,
     }
+
+
+DUPLICATE_CONFIRM_CHECKS = (
+    "核对包名是否同一应用", "核对签名证书指纹",
+    "核对官方仓库/来源", "核对许可证")
+
+
+def _same_name_checklist_items(same_name):
+    items = []
+    for group in same_name:
+        items.append({
+            "kind": "same-name-different-source",
+            "key": group["normalizedName"],
+            "name": group.get("name"),
+            "packageNames": sorted({
+                e.get("packageName") for e in group["entries"]
+                if e.get("packageName")}),
+            "status": "pending",
+            "action": "同名但包名/来源不同，全部保留上架；确认是 "
+                      "fork/改名还是不同应用，再决定是否下架或改名区分",
+            "entries": group["entries"],
+            "entryCount": len(group["entries"]),
+            "differingFields": group.get("differingFields", []),
+            "checks": list(DUPLICATE_CONFIRM_CHECKS),
+        })
+    return items
 
 
 def same_name_report(entries):
@@ -602,12 +684,66 @@ def same_name_report(entries):
         sources = {(_duplicate_ref(e)["sourceType"],
                     _duplicate_ref(e)["source"]) for e in group}
         if len(packages) > 1 or len(sources) > 1:
+            differing = []
+            if len(packages) > 1:
+                differing.append("packageName")
+            if len(sources) > 1:
+                differing.append("source")
             groups.append({
                 "normalizedName": key,
                 "name": group[0].get("name"),
                 "entries": [_duplicate_ref(e) for e in group],
+                "entryCount": len(group),
+                "differingFields": differing,
             })
     return groups
+
+
+def duplicate_confirmation_checklist(candidate_records, same_name):
+    """重复组人工确认清单 for candidates.json: dropped same-package
+    copies (grouped by packageName, survivor named) plus same-name
+    groups, each one pending item with the checks to run. Report
+    only -- nothing is dropped or restored by the checklist."""
+    by_package = {}
+    for record in candidate_records or []:
+        if not isinstance(record, dict) \
+                or record.get("duplicateKind") != "same-package":
+            continue
+        pkg = (record.get("packageName") or "").strip()
+        group = by_package.setdefault(pkg, {
+            "packageName": pkg, "kept": record.get("kept"),
+            "keptLabel": record.get("duplicateOf"), "dropped": []})
+        group["dropped"].append({
+            "id": None, "name": record.get("name"),
+            "packageName": record.get("packageName"),
+            "origin": "auto", "downloadPolicy": None,
+            "sourceType": None, "source": record.get("repo"),
+            "version": record.get("version"),
+            "stars": record.get("stars"),
+            "activityLevel": None,
+        })
+    checklist = []
+    for pkg in sorted(by_package):
+        group = by_package[pkg]
+        kept = group.get("kept") or {}
+        checklist.append({
+            "kind": "same-package",
+            "key": pkg,
+            "name": kept.get("name")
+            or (group["dropped"][0].get("name")
+                if group["dropped"] else None),
+            "packageName": pkg,
+            "status": "pending",
+            "action": "已自动保留一份上架；确认被丢弃副本确为同一"
+                      "应用的重复来源，无误则无需处理",
+            "kept": group.get("kept"),
+            "keptLabel": group.get("keptLabel"),
+            "dropped": group["dropped"],
+            "entryCount": 1 + len(group["dropped"]),
+            "checks": list(DUPLICATE_CONFIRM_CHECKS),
+        })
+    checklist.extend(_same_name_checklist_items(same_name))
+    return checklist
 
 
 def discovery_bucket(reasons, package):
@@ -1031,27 +1167,49 @@ def screenshot_dimensions_ok(width, height):
         and SCREENSHOT_MIN_RATIO <= long / short <= SCREENSHOT_MAX_RATIO
 
 
-def screenshot_dimensions_status(url):
-    """"ok" / "bad" / "unknown" for a screenshot URL's dimensions,
-    from one ranged GET of the header. "bad" only on proof (parsed
-    dimensions outside the gate); network errors, refusals and
-    unparseable headers are "unknown" and must not drop the URL."""
+def screenshot_dimensions(url):
+    """(width, height) from one ranged GET of the image header, or
+    None when unprovable (network error, refusal, unparseable
+    header). None is unknown, never proof of a bad screenshot."""
     if not isinstance(url, str) or not url.strip():
-        return "bad"
+        return None
     try:
         req = urllib.request.Request(url)
         req.add_header("User-Agent", USER_AGENT)
         req.add_header("Range", "bytes=0-65535")
         with urllib.request.urlopen(req, timeout=15) as resp:
             if resp.status not in (200, 206):
-                return "unknown"
+                return None
             data = resp.read(65536)
     except Exception:
-        return "unknown"
-    dims = image_dimensions_from_bytes(data)
-    if dims is None:
-        return "unknown"
-    return "ok" if screenshot_dimensions_ok(*dims) else "bad"
+        return None
+    return image_dimensions_from_bytes(data)
+
+
+# Per-run dimension cache: intake verification and the top-level
+# screenshotQuality report share one probe per URL instead of
+# re-fetching headers the run already read.
+_DIMENSION_CACHE = {}
+
+
+def screenshot_dimension_probe(url):
+    """(status, (width, height) | None), cached per run. "bad" only
+    on proof (parsed dimensions outside the gate); a blank URL is
+    bad with no dimensions; anything unprovable is "unknown"."""
+    if not isinstance(url, str) or not url.strip():
+        return ("bad", None)
+    if url not in _DIMENSION_CACHE:
+        dims = screenshot_dimensions(url)
+        status = "unknown" if dims is None else (
+            "ok" if screenshot_dimensions_ok(*dims) else "bad")
+        _DIMENSION_CACHE[url] = (status, dims)
+    return _DIMENSION_CACHE[url]
+
+
+def screenshot_dimensions_status(url):
+    """"ok" / "bad" / "unknown" for a screenshot URL's dimensions
+    (see screenshot_dimension_probe)."""
+    return screenshot_dimension_probe(url)[0]
 
 
 def verify_screenshot(url):
@@ -1068,6 +1226,169 @@ def filter_screenshots(urls, checker=None):
     return [u for u in _dedupe(
         [u for u in urls or [] if isinstance(u, str) and u.strip()])
         if checker(u) != "bad"]
+
+
+def _valid_screenshots(entry):
+    raw = entry.get("screenshots") if isinstance(entry, dict) else None
+    return [s for s in raw if isinstance(s, str) and s.strip()] \
+        if isinstance(raw, (list, tuple)) else []
+
+
+def screenshot_dimension_reasons(width, height):
+    """Why (width, height) fails the screenshot gate, as machine
+    reasons: invalid-dimensions / too-small / ratio-too-low /
+    ratio-too-high. Empty list means it passes."""
+    if not isinstance(width, (int, float)) \
+            or not isinstance(height, (int, float)) \
+            or isinstance(width, bool) or isinstance(height, bool) \
+            or width <= 0 or height <= 0:
+        return ["invalid-dimensions"]
+    short, long = min(width, height), max(width, height)
+    reasons = []
+    if short < SCREENSHOT_MIN_SHORT_SIDE \
+            or long < SCREENSHOT_MIN_LONG_SIDE:
+        reasons.append("too-small")
+    ratio = long / short
+    if ratio < SCREENSHOT_MIN_RATIO:
+        reasons.append("ratio-too-low")
+    if ratio > SCREENSHOT_MAX_RATIO:
+        reasons.append("ratio-too-high")
+    return reasons
+
+
+SCREENSHOT_REPORT_UNKNOWN_LIMIT = 20
+
+
+def _dimension_summary(values, digits=1):
+    """{min, median, max} over known dimensions, or None when no
+    dimension was provable (absent, never a guessed zero)."""
+    if not values:
+        return None
+    return {"min": round(min(values), digits),
+            "median": round(statistics.median(values), digits),
+            "max": round(max(values), digits)}
+
+
+def screenshot_quality_report(entries, checker=None):
+    """Top-level `screenshotQuality` dimension report over the final
+    entries. Report only: provably bad screenshots are listed under
+    badScreenshots / appsNeedingReview for a human (or the next
+    gap-backfill) and nothing is dropped here -- the intake gate
+    already drops provable bad images, so a bad row here is a legacy
+    carried-over URL surfacing, not a new admission. Unknown
+    dimensions are counted as unknown, never as bad. `checker` is
+    injectable for tests: url -> (status, (width, height) | None)
+    or a bare status string. By default each unique URL is probed
+    once through the per-run cache, concurrently, header only."""
+    per_entry, urls = [], []
+    for entry in entries or []:
+        shots = _valid_screenshots(entry)
+        per_entry.append((entry, shots))
+        urls.extend(shots)
+    unique = list(dict.fromkeys(urls))
+    if checker is None:
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            probed = dict(zip(
+                unique, pool.map(screenshot_dimension_probe, unique)))
+    else:
+        probed = {}
+        for url in unique:
+            result = checker(url)
+            if isinstance(result, (list, tuple)):
+                status = result[0] if result else "unknown"
+                dims = result[1] if len(result) > 1 else None
+            else:
+                status, dims = result, None
+            if status not in ("ok", "bad", "unknown"):
+                status = "unknown"
+            if not (isinstance(dims, (list, tuple)) and len(dims) == 2
+                    and all(isinstance(d, (int, float))
+                            and not isinstance(d, bool) and d > 0
+                            for d in dims)):
+                dims = None
+            probed[url] = (status, tuple(dims) if dims else None)
+    status_counts = {"ok": 0, "bad": 0, "unknown": 0}
+    orientation = {"portrait": 0, "landscape": 0, "square": 0,
+                   "unknown": 0}
+    ratio_buckets = {"belowMinRatio": 0, "1.15-1.5": 0, "1.5-2.0": 0,
+                     "2.0-2.5": 0, "2.5-3.0": 0, "aboveMaxRatio": 0,
+                     "unknown": 0}
+    shorts, longs, ratios = [], [], []
+    bad, unknown, needing_review = [], [], []
+    for entry, shots in per_entry:
+        entry_bad = False
+        for url in shots:
+            status, dims = probed[url]
+            status_counts[status] += 1
+            if dims is None:
+                orientation["unknown"] += 1
+                ratio_buckets["unknown"] += 1
+            else:
+                width, height = dims
+                short, long = min(width, height), max(width, height)
+                ratio = long / short
+                shorts.append(short)
+                longs.append(long)
+                ratios.append(ratio)
+                orientation["portrait" if height > width else
+                            "landscape" if width > height
+                            else "square"] += 1
+                if ratio < SCREENSHOT_MIN_RATIO:
+                    ratio_buckets["belowMinRatio"] += 1
+                elif ratio < 1.5:
+                    ratio_buckets["1.15-1.5"] += 1
+                elif ratio < 2.0:
+                    ratio_buckets["1.5-2.0"] += 1
+                elif ratio < 2.5:
+                    ratio_buckets["2.0-2.5"] += 1
+                elif ratio <= SCREENSHOT_MAX_RATIO:
+                    ratio_buckets["2.5-3.0"] += 1
+                else:
+                    ratio_buckets["aboveMaxRatio"] += 1
+            if status == "bad":
+                entry_bad = True
+                bad.append({
+                    "id": entry.get("id"), "name": entry.get("name"),
+                    "url": url,
+                    "width": dims[0] if dims else None,
+                    "height": dims[1] if dims else None,
+                    "reasons": screenshot_dimension_reasons(*dims)
+                    if dims else ["invalid-dimensions"],
+                })
+            elif status == "unknown" \
+                    and len(unknown) < SCREENSHOT_REPORT_UNKNOWN_LIMIT:
+                unknown.append({"id": entry.get("id"), "url": url})
+        if entry_bad and entry.get("id") not in needing_review:
+            needing_review.append(entry.get("id"))
+    total = len(urls)
+    known = len(shorts)
+    return {
+        "totalApps": len(per_entry),
+        "appsWithScreenshots": sum(1 for _e, s in per_entry if s),
+        "appsWithoutScreenshots": sum(1 for _e, s in per_entry if not s),
+        "totalScreenshots": total,
+        "uniqueScreenshots": len(unique),
+        "statusCounts": status_counts,
+        "dimensionKnownCount": known,
+        "dimensionCoveragePercent": round(100.0 * known / total, 1)
+        if total else None,
+        "okPercentOfKnown": round(
+            100.0 * status_counts["ok"] / known, 1) if known else None,
+        "orientationCounts": orientation,
+        "ratioBuckets": ratio_buckets,
+        "shortSide": _dimension_summary(shorts),
+        "longSide": _dimension_summary(longs),
+        "aspectRatio": _dimension_summary(ratios, digits=3),
+        "gate": {"minShortSide": SCREENSHOT_MIN_SHORT_SIDE,
+                 "minLongSide": SCREENSHOT_MIN_LONG_SIDE,
+                 "minRatio": SCREENSHOT_MIN_RATIO,
+                 "maxRatio": SCREENSHOT_MAX_RATIO},
+        "badScreenshots": bad,
+        "badCount": len(bad),
+        "appsNeedingReview": needing_review,
+        "unknownScreenshots": unknown,
+        "unknownTruncated": status_counts["unknown"] > len(unknown),
+    }
 
 
 # Official image trees, most-likely first. Locales: en-US is the
@@ -2056,6 +2377,8 @@ def main():
             "license": license_id,
             "stars": repo.get("stargazers_count", 0),
             "packageName": package,
+            "publishedAt": release.get("published_at")
+            if release else None,
             "checkedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         }
         bucket = discovery_bucket(reasons, package)
@@ -2074,9 +2397,16 @@ def main():
 
     # Two repos can pass in one run with the same packageName (the
     # per-repo gate only checks the pre-run catalog). First claim
-    # wins — passed/external are star-ordered, in-store before
-    # external — later copies are reported as duplicates and do not
-    # consume the per-run cap.
+    # wins — passed/external are sort_score-ordered (log stars +
+    # activity bonus), in-store before external — later copies are
+    # reported as duplicates and do not consume the per-run cap.
+    # Ranking only: gates and caps are unchanged, and a dateless
+    # entry's neutral bonus never pushes it below a dormant one.
+    for pool in (passed, external):
+        pool.sort(key=lambda item: (
+            -sort_score(item[1], now),
+            -(item[1].get("stars") or 0),
+            item[0]["full_name"].lower()))
     package_labels = {
         a["packageName"]: _entry_label(a)
         for a in curated + discovered if a.get("packageName")}
@@ -2196,6 +2526,9 @@ def main():
                   f"{e['sourceType']}:{e['source']})"
                   for e in group["entries"])
               + " — kept all, needs a human look")
+    screenshot_quality = screenshot_quality_report(discovered)
+    duplicate_checklist = duplicate_confirmation_checklist(
+        candidates, same_name)
     DISCOVERED_FILE.write_text(json.dumps(
         {"apps": discovered}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8")
@@ -2210,12 +2543,17 @@ def main():
         "externalHealth": external_health,
         "imageGapBackfill": image_gap_backfill,
         "activityCounts": activity_counts,
+        "activitySort": {"bonusByLevel": dict(ACTIVITY_BONUS),
+                         "maxBonus": ACTIVITY_BONUS_MAX},
+        "screenshotQuality": screenshot_quality,
         "duplicateReport": {
             "samePackageDroppedCount": sum(
                 1 for c in candidates
                 if c.get("duplicateKind") == "same-package"),
             "sameNameDifferentSource": same_name,
             "sameNameGroupCount": len(same_name),
+            "confirmationChecklist": duplicate_checklist,
+            "confirmationPendingCount": len(duplicate_checklist),
         },
         "candidates": candidates,
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -2223,6 +2561,14 @@ def main():
     print(f"discovery: checked {checked}, passed {len(passed)}, "
           f"added {len(added)}, external {len(added_external)}, "
           f"candidates {len(candidates)}")
+    sq = screenshot_quality
+    print(f"screenshot quality: {sq['totalScreenshots']} screenshots "
+          f"on {sq['appsWithScreenshots']}/{sq['totalApps']} apps, "
+          f"ok {sq['statusCounts']['ok']}, bad "
+          f"{sq['statusCounts']['bad']}, unknown "
+          f"{sq['statusCounts']['unknown']}, dimension coverage "
+          f"{sq['dimensionCoveragePercent']}%; duplicate confirmation "
+          f"pending {len(duplicate_checklist)}")
     for a in added:
         print(f"ADDED {a['source']['repo']} ({a['license']}, {a['packageName']})")
     return 0

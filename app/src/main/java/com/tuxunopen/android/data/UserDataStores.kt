@@ -1743,3 +1743,1045 @@ object HomeSectionsStore {
         return true
     }
 }
+
+/** What one notification-inbox entry is about. */
+enum class InboxKind(val id: String, val label: String) {
+    UPDATE("update", "应用更新"),
+    DOWNLOAD_DONE("download-done", "下载完成"),
+    CATALOG_CHANGE("catalog-change", "目录变更");
+
+    companion object {
+        /** Unknown/blank ids (old backups, future kinds) = null. */
+        fun fromId(id: String?): InboxKind? =
+            entries.firstOrNull { it.id == id?.trim()?.lowercase() }
+    }
+}
+
+/**
+ * One entry in the unified notification inbox: an app update, a
+ * finished download, or a catalog change, all in one list the
+ * user can read/mark/delete instead of three scattered places.
+ * [dedupeKey] is the identity callers supply so the same event
+ * noticed twice (two refreshes, mirror + official) lands once;
+ * blank means "always a new entry". [appId] is null for
+ * catalog-wide entries.
+ */
+data class InboxEntry(
+    val id: String,
+    val kind: InboxKind,
+    val title: String,
+    val body: String = "",
+    val appId: String? = null,
+    val timeMillis: Long = 0L,
+    val read: Boolean = false,
+    val dedupeKey: String = "",
+)
+
+/** Inbox badge/header numbers; [byKind] counts every kind. */
+data class InboxSummary(
+    val total: Int,
+    val unread: Int,
+    val unreadByKind: Map<InboxKind, Int>,
+    val latest: InboxEntry?,
+) {
+    val isEmpty: Boolean get() = total == 0
+    fun unreadOf(kind: InboxKind): Int = unreadByKind[kind] ?: 0
+}
+
+/**
+ * Notification inbox storage, persisted as one JSON string,
+ * newest first, capped at 100 entries (oldest drop off).
+ *
+ * Rules the UI can rely on:
+ * - [add] with a [InboxEntry.dedupeKey] that already exists
+ *   updates that entry in place instead of duplicating it; it
+ *   goes back to unread only when title/body actually changed,
+ *   so re-noticing the same update never re-badges.
+ * - Convenience writers ([addUpdate], [addDownloadDone],
+ *   [addCatalogChange]) build the plain-language text and the
+ *   dedupe key, so every caller words the same event the same.
+ * - Settings switches (notifyUpdates / notifyDone /
+ *   notifyCatalogChanges) gate the callers, not this store:
+ *   whatever is handed in is recorded.
+ * - Backup merge dedupes by id/dedupeKey and never un-reads:
+ *   read on either side stays read.
+ */
+object NotificationInboxStore {
+    private const val PREFS = "tuxunopen-inbox"
+    private const val KEY = "entries"
+    private const val MAX_ENTRIES = 100
+    private const val MAX_TITLE = 120
+    private const val MAX_BODY = 500
+    private val ID_PATTERN = Regex("^[A-Za-z0-9][A-Za-z0-9._-]*$")
+
+    private fun prefs(context: Context) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    private fun entryToJson(entry: InboxEntry): JSONObject =
+        JSONObject()
+            .put("id", entry.id)
+            .put("kind", entry.kind.id)
+            .put("title", entry.title)
+            .put("body", entry.body)
+            .put("appId", entry.appId ?: JSONObject.NULL)
+            .put("timeMillis", entry.timeMillis)
+            .put("read", entry.read)
+            .put("dedupeKey", entry.dedupeKey)
+
+    private fun entryFromJson(obj: JSONObject): InboxEntry? {
+        val kind = InboxKind.fromId(obj.optString("kind"))
+            ?: return null
+        val title = obj.optString("title").trim()
+        if (title.isBlank()) return null
+        val appId = obj.optString("appId").trim()
+            .takeIf { it.length in 1..128 && ID_PATTERN.matches(it) }
+        return InboxEntry(
+            id = obj.optString("id").trim()
+                .ifBlank { UUID.randomUUID().toString() },
+            kind = kind,
+            title = title.take(MAX_TITLE),
+            body = obj.optString("body").trim().take(MAX_BODY),
+            appId = appId,
+            timeMillis = obj.optLong("timeMillis").coerceAtLeast(0L),
+            read = obj.optBoolean("read"),
+            dedupeKey = obj.optString("dedupeKey").trim().take(200),
+        )
+    }
+
+    private fun loadRaw(context: Context): List<InboxEntry> {
+        val raw = prefs(context).getString(KEY, "") ?: ""
+        if (raw.isBlank()) return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            (0 until arr.length()).mapNotNull { i ->
+                arr.optJSONObject(i)?.let { entryFromJson(it) }
+            }.sortedByDescending { it.timeMillis }
+                .take(MAX_ENTRIES)
+        } catch (_: Exception) {
+            // Corrupt storage must not crash the inbox page;
+            // the next save rewrites it cleanly.
+            emptyList()
+        }
+    }
+
+    private fun persist(context: Context, entries: List<InboxEntry>) {
+        val capped = entries.sortedByDescending { it.timeMillis }
+            .take(MAX_ENTRIES)
+        if (capped.isEmpty()) {
+            prefs(context).edit().remove(KEY).apply()
+            return
+        }
+        val arr = JSONArray()
+        for (entry in capped) arr.put(entryToJson(entry))
+        prefs(context).edit().putString(KEY, arr.toString()).apply()
+    }
+
+    /** Entries newest first, optionally one kind / unread only. */
+    fun list(
+        context: Context,
+        kind: InboxKind? = null,
+        unreadOnly: Boolean = false,
+        limit: Int = MAX_ENTRIES,
+    ): List<InboxEntry> {
+        if (limit <= 0) return emptyList()
+        return loadRaw(context)
+            .filter { kind == null || it.kind == kind }
+            .filter { !unreadOnly || !it.read }
+            .take(limit)
+    }
+
+    fun count(context: Context, kind: InboxKind? = null): Int =
+        list(context, kind).size
+
+    fun unreadCount(
+        context: Context,
+        kind: InboxKind? = null,
+    ): Int = loadRaw(context)
+        .count { !it.read && (kind == null || it.kind == kind) }
+
+    fun summary(context: Context): InboxSummary {
+        val entries = loadRaw(context)
+        return InboxSummary(
+            total = entries.size,
+            unread = entries.count { !it.read },
+            unreadByKind = InboxKind.entries.associateWith { kind ->
+                entries.count { !it.read && it.kind == kind }
+            },
+            latest = entries.firstOrNull(),
+        )
+    }
+
+    fun get(context: Context, id: String): InboxEntry? =
+        loadRaw(context).firstOrNull { it.id == id }
+
+    /**
+     * Record one entry and return what is stored. See the store
+     * doc for dedupe semantics; a blank title records nothing
+     * and returns null.
+     */
+    fun add(
+        context: Context,
+        kind: InboxKind,
+        title: String,
+        body: String = "",
+        appId: String? = null,
+        dedupeKey: String = "",
+        nowMillis: Long = System.currentTimeMillis(),
+    ): InboxEntry? {
+        val cleanTitle = title.trim().take(MAX_TITLE)
+        if (cleanTitle.isBlank()) return null
+        val cleanBody = body.trim().take(MAX_BODY)
+        val cleanAppId = appId?.trim()
+            ?.takeIf { it.length in 1..128 && ID_PATTERN.matches(it) }
+        val key = dedupeKey.trim().take(200)
+        val entries = loadRaw(context).toMutableList()
+        val existing = if (key.isBlank()) {
+            null
+        } else {
+            entries.firstOrNull { it.dedupeKey == key }
+        }
+        if (existing != null) {
+            if (existing.title == cleanTitle &&
+                existing.body == cleanBody
+            ) {
+                return existing
+            }
+            val updated = existing.copy(
+                kind = kind,
+                title = cleanTitle,
+                body = cleanBody,
+                appId = cleanAppId ?: existing.appId,
+                timeMillis = nowMillis,
+                read = false,
+            )
+            entries.remove(existing)
+            entries.add(0, updated)
+            persist(context, entries)
+            return updated
+        }
+        val entry = InboxEntry(
+            id = UUID.randomUUID().toString(),
+            kind = kind,
+            title = cleanTitle,
+            body = cleanBody,
+            appId = cleanAppId,
+            timeMillis = nowMillis,
+            read = false,
+            dedupeKey = key,
+        )
+        entries.add(0, entry)
+        persist(context, entries)
+        return entry
+    }
+
+    /** "X 有新版 v1.2" — deduped per app + catalog version. */
+    fun addUpdate(
+        context: Context,
+        app: CatalogApp,
+        installedVersion: String? = null,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): InboxEntry? = add(
+        context = context,
+        kind = InboxKind.UPDATE,
+        title = "${app.name} 有新版 ${app.version}",
+        body = if (installedVersion.isNullOrBlank()) {
+            "点开可以看这次更新了什么，再决定装不装。"
+        } else {
+            "你装的是 $installedVersion，目录里是 ${app.version}。"
+        },
+        appId = app.id,
+        dedupeKey = "update:${app.id}:${app.version}",
+        nowMillis = nowMillis,
+    )
+
+    /** Download finished (or failed) for one app. */
+    fun addDownloadDone(
+        context: Context,
+        appId: String,
+        appName: String,
+        version: String,
+        ok: Boolean = true,
+        note: String = "",
+        nowMillis: Long = System.currentTimeMillis(),
+    ): InboxEntry? = add(
+        context = context,
+        kind = InboxKind.DOWNLOAD_DONE,
+        title = if (ok) {
+            "$appName $version 下载完成"
+        } else {
+            "$appName $version 下载没成功"
+        },
+        body = note.ifBlank {
+            if (ok) {
+                "安装包已经校验好，点开就能装。"
+            } else {
+                "点开可以重试，已下的进度还留着。"
+            }
+        },
+        appId = appId,
+        dedupeKey = "download:$appId:$version:${if (ok) 1 else 0}",
+        nowMillis = nowMillis,
+    )
+
+    /** One catalog refresh's change, from its stored history entry. */
+    fun addCatalogChange(
+        context: Context,
+        entry: CatalogChangeEntry,
+        nowMillis: Long = entry.timeMillis,
+    ): InboxEntry? {
+        if (entry.isEmpty) return null
+        return add(
+            context = context,
+            kind = InboxKind.CATALOG_CHANGE,
+            title = "目录有变化：${entry.summary()}",
+            body = "现在目录里一共 ${entry.currentCount} 个应用。",
+            appId = null,
+            dedupeKey = "catalog:" +
+                (entry.generatedAt ?: entry.timeMillis.toString()) +
+                ":${entry.addedIds.joinToString(",")}" +
+                ":${entry.updatedIds.joinToString(",")}" +
+                ":${entry.removedIds.joinToString(",")}",
+            nowMillis = nowMillis,
+        )
+    }
+
+    /** Catalog change from raw counts, when no history entry exists. */
+    fun addCatalogChange(
+        context: Context,
+        added: Int,
+        updated: Int,
+        removed: Int,
+        currentCount: Int,
+        generatedAt: String? = null,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): InboxEntry? {
+        if (added <= 0 && updated <= 0 && removed <= 0) return null
+        val parts = ArrayList<String>()
+        if (added > 0) parts.add("新收录 $added 个")
+        if (updated > 0) parts.add("更新 $updated 个")
+        if (removed > 0) parts.add("下架 $removed 个")
+        return add(
+            context = context,
+            kind = InboxKind.CATALOG_CHANGE,
+            title = "目录有变化：${parts.joinToString("，")}",
+            body = "现在目录里一共 $currentCount 个应用。",
+            dedupeKey = "catalog:" +
+                (generatedAt ?: nowMillis.toString()) +
+                ":$added:$updated:$removed",
+            nowMillis = nowMillis,
+        )
+    }
+
+    /** Mark one entry read/unread; false when it is already gone. */
+    fun setRead(
+        context: Context,
+        id: String,
+        read: Boolean = true,
+    ): Boolean {
+        val entries = loadRaw(context)
+        if (entries.none { it.id == id }) return false
+        persist(
+            context,
+            entries.map {
+                if (it.id == id) it.copy(read = read) else it
+            },
+        )
+        return true
+    }
+
+    fun markRead(context: Context, id: String): Boolean =
+        setRead(context, id, read = true)
+
+    /** Mark everything (or one kind) read; returns how many flipped. */
+    fun markAllRead(
+        context: Context,
+        kind: InboxKind? = null,
+    ): Int {
+        val entries = loadRaw(context)
+        val flipped = entries.count {
+            !it.read && (kind == null || it.kind == kind)
+        }
+        if (flipped == 0) return 0
+        persist(
+            context,
+            entries.map {
+                if (kind == null || it.kind == kind) {
+                    it.copy(read = true)
+                } else {
+                    it
+                }
+            },
+        )
+        return flipped
+    }
+
+    /** Delete one entry; false when it was already gone. */
+    fun delete(context: Context, id: String): Boolean {
+        val entries = loadRaw(context)
+        val next = entries.filter { it.id != id }
+        if (next.size == entries.size) return false
+        persist(context, next)
+        return true
+    }
+
+    /** Delete read entries (keep unread); returns how many went. */
+    fun clearRead(context: Context): Int {
+        val entries = loadRaw(context)
+        val next = entries.filter { !it.read }
+        persist(context, next)
+        return entries.size - next.size
+    }
+
+    /** Delete everything, or one kind; returns how many went. */
+    fun clear(context: Context, kind: InboxKind? = null): Int {
+        val entries = loadRaw(context)
+        val next = if (kind == null) {
+            emptyList()
+        } else {
+            entries.filter { it.kind != kind }
+        }
+        persist(context, next)
+        return entries.size - next.size
+    }
+
+    /** Drop entries older than [days]; returns how many went. */
+    fun pruneOlderThan(
+        context: Context,
+        days: Int,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): Int {
+        if (days < 0) return 0
+        val cutoff = nowMillis - days.toLong() * 86_400_000L
+        val entries = loadRaw(context)
+        val next = entries.filter { it.timeMillis >= cutoff }
+        persist(context, next)
+        return entries.size - next.size
+    }
+
+    /** Entries as a JSON array, for backup export. */
+    fun exportJsonArray(context: Context): JSONArray {
+        val arr = JSONArray()
+        for (entry in loadRaw(context)) arr.put(entryToJson(entry))
+        return arr
+    }
+
+    /** Parse an inbox JSON array (backup import). */
+    fun parseJsonArray(arr: JSONArray?): List<InboxEntry> {
+        if (arr == null) return emptyList()
+        return (0 until arr.length()).mapNotNull { i ->
+            arr.optJSONObject(i)?.let { entryFromJson(it) }
+        }
+    }
+
+    /**
+     * Merge imported entries: same id or dedupeKey is the same
+     * event (read on either side stays read, newest text wins),
+     * anything else is added. Returns how many were new, so
+     * re-importing the same backup adds 0.
+     */
+    fun mergeImported(
+        context: Context,
+        imported: List<InboxEntry>,
+    ): Int {
+        if (imported.isEmpty()) return 0
+        val entries = loadRaw(context).toMutableList()
+        var added = 0
+        for (incoming in imported) {
+            val index = entries.indexOfFirst { local ->
+                local.id == incoming.id ||
+                    (incoming.dedupeKey.isNotBlank() &&
+                        local.dedupeKey == incoming.dedupeKey)
+            }
+            if (index < 0) {
+                entries.add(incoming)
+                added++
+            } else {
+                val local = entries[index]
+                val newer = if (incoming.timeMillis > local.timeMillis) {
+                    incoming
+                } else {
+                    local
+                }
+                entries[index] = newer.copy(
+                    id = local.id,
+                    read = local.read || incoming.read,
+                    timeMillis = maxOf(
+                        local.timeMillis, incoming.timeMillis,
+                    ),
+                )
+            }
+        }
+        persist(context, entries)
+        return added
+    }
+}
+
+/**
+ * One row of the installed-apps list export: what is on the
+ * phone, what the catalog has, and whether an update waits.
+ * Built by [InstalledListExport.build]; also the shape its JSON
+ * export/import round-trips.
+ */
+data class InstalledListEntry(
+    val appId: String,
+    val name: String,
+    val packageName: String,
+    val installedVersion: String?,
+    val installedVersionCode: Long,
+    val catalogVersion: String,
+    val hasUpdate: Boolean,
+    val apkBytes: Long = 0L,
+    val sourceType: String = "",
+    val license: String = "",
+    val category: String = "",
+)
+
+/** Totals over an [InstalledListEntry] list, for headers. */
+data class InstalledListSummary(
+    val total: Int,
+    val updatable: Int,
+    val totalApkBytes: Long,
+) {
+    fun summaryText(): String =
+        "共 $total 个已装应用" +
+            (if (updatable > 0) "，$updatable 个有新版" else "") +
+            "，安装包合计 ${formatSize(totalApkBytes)}"
+}
+
+/**
+ * Installed-list export for batch management: build rows from
+ * the catalog + installed info, share them as readable text or
+ * JSON, and parse the JSON back (e.g. to compare two phones or
+ * re-check after a reinstall). Pure; the UI supplies the
+ * installed map it already computed.
+ */
+object InstalledListExport {
+    private const val EXPORT_TYPE = "installed-list"
+    private const val EXPORT_VERSION = 1
+
+    /**
+     * Rows for catalog apps present in [installedByAppId]
+     * (app id -> installed info), in catalog order. Apps not
+     * installed are left out; that is the point of the list.
+     */
+    fun build(
+        apps: List<CatalogApp>,
+        installedByAppId: Map<String, InstalledInfo>,
+    ): List<InstalledListEntry> = apps.mapNotNull { app ->
+        val installed = installedByAppId[app.id] ?: return@mapNotNull null
+        entryOf(app, installed)
+    }
+
+    /** Same, keyed by package name instead of catalog id. */
+    fun buildByPackageName(
+        apps: List<CatalogApp>,
+        installedByPackage: Map<String, InstalledInfo>,
+    ): List<InstalledListEntry> = apps.mapNotNull { app ->
+        val installed = installedByPackage[app.packageName]
+            ?: return@mapNotNull null
+        entryOf(app, installed)
+    }
+
+    private fun entryOf(
+        app: CatalogApp,
+        installed: InstalledInfo,
+    ): InstalledListEntry = InstalledListEntry(
+        appId = app.id,
+        name = app.name,
+        packageName = app.packageName,
+        installedVersion = installed.versionName,
+        installedVersionCode = installed.versionCode,
+        catalogVersion = app.version,
+        hasUpdate = hasUpdate(app, installed),
+        apkBytes = installed.apkBytes,
+        sourceType = app.sourceType,
+        license = app.license,
+        category = app.category,
+    )
+
+    fun summarize(entries: List<InstalledListEntry>): InstalledListSummary =
+        InstalledListSummary(
+            total = entries.size,
+            updatable = entries.count { it.hasUpdate },
+            totalApkBytes = entries.sumOf { it.apkBytes.coerceAtLeast(0L) },
+        )
+
+    /** Human-readable share text, one app per line. */
+    fun exportText(
+        entries: List<InstalledListEntry>,
+        exportedAtMillis: Long = System.currentTimeMillis(),
+    ): String {
+        val out = StringBuilder()
+        out.appendLine("TuxunOpen 已装应用清单")
+        out.appendLine("导出于 ${formatDateTime(exportedAtMillis)}")
+        out.appendLine(summarize(entries).summaryText())
+        out.appendLine()
+        for (entry in entries) {
+            out.append("- ${entry.name} ${entry.installedVersion ?: "版本未知"}")
+            if (entry.hasUpdate) {
+                out.append("（目录有新版 ${entry.catalogVersion}）")
+            }
+            out.appendLine()
+            out.appendLine(
+                "  ${entry.packageName} · ${formatSize(entry.apkBytes)}",
+            )
+        }
+        return out.toString().trimEnd()
+    }
+
+    /** Machine-readable export; [parseJson] reads it back. */
+    fun exportJson(
+        entries: List<InstalledListEntry>,
+        exportedAtMillis: Long = System.currentTimeMillis(),
+    ): String {
+        val arr = JSONArray()
+        for (entry in entries) {
+            arr.put(
+                JSONObject()
+                    .put("appId", entry.appId)
+                    .put("name", entry.name)
+                    .put("packageName", entry.packageName)
+                    .put(
+                        "installedVersion",
+                        entry.installedVersion ?: JSONObject.NULL,
+                    )
+                    .put("installedVersionCode", entry.installedVersionCode)
+                    .put("catalogVersion", entry.catalogVersion)
+                    .put("hasUpdate", entry.hasUpdate)
+                    .put("apkBytes", entry.apkBytes)
+                    .put("sourceType", entry.sourceType)
+                    .put("license", entry.license)
+                    .put("category", entry.category),
+            )
+        }
+        return JSONObject()
+            .put("app", "TuxunOpen")
+            .put("type", EXPORT_TYPE)
+            .put("version", EXPORT_VERSION)
+            .put("exportedAt", exportedAtMillis)
+            .put("apps", arr)
+            .toString(2)
+    }
+
+    /**
+     * Parse an [exportJson] text (surrounding prose tolerated).
+     * Malformed rows are skipped; a text with no readable rows
+     * returns empty rather than throwing, so the UI can say
+     * "没读到清单" in its own words.
+     */
+    fun parseJson(text: String): List<InstalledListEntry> {
+        val start = text.indexOf('{')
+        val end = text.lastIndexOf('}')
+        if (start < 0 || end <= start) return emptyList()
+        val root = try {
+            JSONObject(text.substring(start, end + 1))
+        } catch (_: Exception) {
+            return emptyList()
+        }
+        val type = root.optString("type")
+        if (type.isNotBlank() && type != EXPORT_TYPE) return emptyList()
+        val arr = root.optJSONArray("apps") ?: return emptyList()
+        return (0 until arr.length()).mapNotNull { i ->
+            val obj = arr.optJSONObject(i) ?: return@mapNotNull null
+            val appId = obj.optString("appId").trim()
+            val name = obj.optString("name").trim()
+            if (appId.isBlank() && name.isBlank()) {
+                return@mapNotNull null
+            }
+            InstalledListEntry(
+                appId = appId,
+                name = name,
+                packageName = obj.optString("packageName").trim(),
+                installedVersion = obj.optString("installedVersion")
+                    .trim().ifBlank { null },
+                installedVersionCode = obj.optLong("installedVersionCode"),
+                catalogVersion = obj.optString("catalogVersion").trim(),
+                hasUpdate = obj.optBoolean("hasUpdate"),
+                apkBytes = obj.optLong("apkBytes").coerceAtLeast(0L),
+                sourceType = obj.optString("sourceType").trim(),
+                license = obj.optString("license").trim(),
+                category = obj.optString("category").trim(),
+            )
+        }
+    }
+
+    /**
+     * Ids in an imported list that this catalog knows and that
+     * are not installed here yet — "照着清单装回来" candidates.
+     */
+    fun missingFrom(
+        imported: List<InstalledListEntry>,
+        apps: List<CatalogApp>,
+        installedByAppId: Map<String, InstalledInfo>,
+    ): List<CatalogApp> {
+        val byId = apps.associateBy { it.id }
+        val byPackage = apps.associateBy { it.packageName }
+        return imported.mapNotNull { entry ->
+            byId[entry.appId] ?: byPackage[entry.packageName]
+        }.distinctBy { it.id }
+            .filter { it.id !in installedByAppId }
+    }
+}
+
+/** Batch operations the installed-apps page can run. */
+enum class BatchOperation(val id: String, val label: String) {
+    UPDATE("update", "批量更新"),
+    UNINSTALL("uninstall", "批量卸载"),
+    EXPORT("export", "导出清单");
+
+    companion object {
+        fun fromId(id: String?): BatchOperation? =
+            entries.firstOrNull { it.id == id?.trim()?.lowercase() }
+    }
+}
+
+/** Where one app sits inside a batch operation. */
+enum class BatchItemStatus(val id: String, val label: String) {
+    PENDING("pending", "等待中"),
+    RUNNING("running", "进行中"),
+    DONE("done", "已完成"),
+    FAILED("failed", "失败"),
+    SKIPPED("skipped", "已跳过");
+
+    val isTerminal: Boolean
+        get() = this == DONE || this == FAILED || this == SKIPPED
+
+    companion object {
+        fun fromId(id: String?): BatchItemStatus? =
+            entries.firstOrNull { it.id == id?.trim()?.lowercase() }
+    }
+}
+
+/**
+ * One batch operation's persisted state, so leaving the page
+ * (or the process dying mid-uninstall-confirmations) does not
+ * lose track of what was picked and what already happened.
+ * [appIds] keeps pick order; [statuses] defaults missing ids
+ * to PENDING.
+ */
+data class BatchOperationState(
+    val operation: BatchOperation,
+    val appIds: List<String>,
+    val statuses: Map<String, BatchItemStatus> = emptyMap(),
+    val startedAtMillis: Long = 0L,
+    val updatedAtMillis: Long = 0L,
+    val note: String = "",
+) {
+    val total: Int get() = appIds.size
+    fun statusOf(appId: String): BatchItemStatus =
+        statuses[appId] ?: BatchItemStatus.PENDING
+    val doneCount: Int
+        get() = appIds.count { statusOf(it) == BatchItemStatus.DONE }
+    val failedCount: Int
+        get() = appIds.count { statusOf(it) == BatchItemStatus.FAILED }
+    val skippedCount: Int
+        get() = appIds.count { statusOf(it) == BatchItemStatus.SKIPPED }
+    val runningCount: Int
+        get() = appIds.count { statusOf(it) == BatchItemStatus.RUNNING }
+    val pendingCount: Int
+        get() = appIds.count { statusOf(it) == BatchItemStatus.PENDING }
+    val finishedCount: Int
+        get() = appIds.count { statusOf(it).isTerminal }
+    val isFinished: Boolean
+        get() = total > 0 && finishedCount == total
+    val progressPercent: Int
+        get() = if (total == 0) {
+            0
+        } else {
+            finishedCount * 100 / total
+        }
+    /** Next app still waiting, in pick order; null when none. */
+    val nextPendingId: String?
+        get() = appIds.firstOrNull {
+            statusOf(it) == BatchItemStatus.PENDING
+        }
+    val remainingIds: List<String>
+        get() = appIds.filter { !statusOf(it).isTerminal }
+
+    /** "批量更新：3/5 已完成，1 个失败" style one-liner. */
+    fun summaryText(): String {
+        val base = "${operation.label}：$finishedCount/$total 已处理"
+        val extras = ArrayList<String>()
+        if (doneCount > 0) extras.add("$doneCount 个完成")
+        if (failedCount > 0) extras.add("$failedCount 个失败")
+        if (skippedCount > 0) extras.add("$skippedCount 个跳过")
+        if (pendingCount > 0) extras.add("$pendingCount 个等待中")
+        return if (extras.isEmpty()) {
+            base
+        } else {
+            base + "（" + extras.joinToString("，") + "）"
+        }
+    }
+}
+
+/**
+ * Persisted batch selection (the ticked app ids), shared by
+ * batch update/uninstall/export so switching operation keeps
+ * the same picks. Synced through the whole-store backup.
+ */
+object BatchSelectionStore {
+    private const val PREFS = "tuxunopen-batch"
+    private const val KEY = "selectedIds"
+    private val ID_PATTERN = Regex("^[A-Za-z0-9][A-Za-z0-9._-]*$")
+
+    private fun prefs(context: Context) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    private fun clean(ids: Collection<String>): Set<String> =
+        ids.map { it.trim() }
+            .filter { it.length in 1..128 && ID_PATTERN.matches(it) }
+            .toSet()
+
+    fun load(context: Context): Set<String> =
+        (prefs(context).getString(KEY, "") ?: "")
+            .split("\n").filter { it.isNotBlank() }.toSet()
+
+    fun save(context: Context, ids: Set<String>) {
+        val cleaned = clean(ids)
+        if (cleaned.isEmpty()) {
+            prefs(context).edit().remove(KEY).apply()
+        } else {
+            prefs(context).edit()
+                .putString(KEY, cleaned.sorted().joinToString("\n"))
+                .apply()
+        }
+    }
+
+    /** Toggle one id; returns the new selection. */
+    fun toggle(context: Context, appId: String): Set<String> {
+        val current = load(context).toMutableSet()
+        val id = appId.trim()
+        if (id in current) current.remove(id) else current.add(id)
+        val next = clean(current)
+        save(context, next)
+        return next
+    }
+
+    /** Add all [ids] (select-all over the visible list). */
+    fun selectAll(
+        context: Context,
+        ids: Collection<String>,
+    ): Set<String> {
+        val next = clean(load(context) + ids)
+        save(context, next)
+        return next
+    }
+
+    /** Flip every id in [ids] (invert over the visible list). */
+    fun invert(
+        context: Context,
+        ids: Collection<String>,
+    ): Set<String> {
+        val current = load(context).toMutableSet()
+        for (id in clean(ids)) {
+            if (id in current) current.remove(id) else current.add(id)
+        }
+        val next = clean(current)
+        save(context, next)
+        return next
+    }
+
+    fun clear(context: Context) {
+        prefs(context).edit().remove(KEY).apply()
+    }
+
+    /** Drop selected ids the catalog no longer knows. */
+    fun prune(context: Context, validIds: Set<String>): Int {
+        val current = load(context)
+        val next = current intersect validIds
+        save(context, next)
+        return current.size - next.size
+    }
+}
+
+/**
+ * Persisted [BatchOperationState]: one operation at a time.
+ * Starting a new one replaces the old (the UI confirms first
+ * when the old one is unfinished). Backup import only applies
+ * a state newer than the local one, so restoring an old backup
+ * cannot resurrect a finished batch over a running one.
+ */
+object BatchOperationStore {
+    private const val PREFS = "tuxunopen-batch"
+    private const val KEY = "operation"
+    private val ID_PATTERN = Regex("^[A-Za-z0-9][A-Za-z0-9._-]*$")
+
+    private fun prefs(context: Context) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    private fun stateToJson(state: BatchOperationState): JSONObject {
+        val statuses = JSONObject()
+        for ((id, status) in state.statuses) {
+            if (id in state.appIds) statuses.put(id, status.id)
+        }
+        return JSONObject()
+            .put("operation", state.operation.id)
+            .put("appIds", JSONArray(state.appIds))
+            .put("statuses", statuses)
+            .put("startedAt", state.startedAtMillis)
+            .put("updatedAt", state.updatedAtMillis)
+            .put("note", state.note)
+    }
+
+    private fun stateFromJson(obj: JSONObject): BatchOperationState? {
+        val operation = BatchOperation.fromId(
+            obj.optString("operation"),
+        ) ?: return null
+        val rawIds = obj.optJSONArray("appIds") ?: return null
+        val appIds = (0 until rawIds.length())
+            .map { rawIds.optString(it).trim() }
+            .filter { it.length in 1..128 && ID_PATTERN.matches(it) }
+            .distinct()
+        if (appIds.isEmpty()) return null
+        val rawStatuses = obj.optJSONObject("statuses")
+        val statuses = LinkedHashMap<String, BatchItemStatus>()
+        if (rawStatuses != null) {
+            for (id in appIds) {
+                BatchItemStatus.fromId(rawStatuses.optString(id))
+                    ?.let { statuses[id] = it }
+            }
+        }
+        return BatchOperationState(
+            operation = operation,
+            appIds = appIds,
+            statuses = statuses,
+            startedAtMillis = obj.optLong("startedAt")
+                .coerceAtLeast(0L),
+            updatedAtMillis = obj.optLong("updatedAt")
+                .coerceAtLeast(0L),
+            note = obj.optString("note").trim().take(200),
+        )
+    }
+
+    fun load(context: Context): BatchOperationState? {
+        val raw = prefs(context).getString(KEY, "") ?: ""
+        if (raw.isBlank()) return null
+        return try {
+            stateFromJson(JSONObject(raw))
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    fun save(context: Context, state: BatchOperationState) {
+        prefs(context).edit()
+            .putString(KEY, stateToJson(state).toString())
+            .apply()
+    }
+
+    /** Start a fresh operation over [appIds] (pick order kept). */
+    fun start(
+        context: Context,
+        operation: BatchOperation,
+        appIds: List<String>,
+        note: String = "",
+        nowMillis: Long = System.currentTimeMillis(),
+    ): BatchOperationState {
+        val ids = appIds.map { it.trim() }
+            .filter { it.length in 1..128 && ID_PATTERN.matches(it) }
+            .distinct()
+        val state = BatchOperationState(
+            operation = operation,
+            appIds = ids,
+            startedAtMillis = nowMillis,
+            updatedAtMillis = nowMillis,
+            note = note.trim().take(200),
+        )
+        save(context, state)
+        return state
+    }
+
+    /**
+     * Move one app to [status]; returns the new state, or null
+     * when there is no operation or the id is not in it.
+     */
+    fun setStatus(
+        context: Context,
+        appId: String,
+        status: BatchItemStatus,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): BatchOperationState? {
+        val current = load(context) ?: return null
+        if (appId !in current.appIds) return null
+        val next = current.copy(
+            statuses = current.statuses + (appId to status),
+            updatedAtMillis = nowMillis,
+        )
+        save(context, next)
+        return next
+    }
+
+    fun markRunning(
+        context: Context,
+        appId: String,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): BatchOperationState? =
+        setStatus(context, appId, BatchItemStatus.RUNNING, nowMillis)
+
+    fun markDone(
+        context: Context,
+        appId: String,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): BatchOperationState? =
+        setStatus(context, appId, BatchItemStatus.DONE, nowMillis)
+
+    fun markFailed(
+        context: Context,
+        appId: String,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): BatchOperationState? =
+        setStatus(context, appId, BatchItemStatus.FAILED, nowMillis)
+
+    fun markSkipped(
+        context: Context,
+        appId: String,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): BatchOperationState? =
+        setStatus(context, appId, BatchItemStatus.SKIPPED, nowMillis)
+
+    /** Failed/skipped back to pending for a retry round. */
+    fun retryUnfinished(
+        context: Context,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): BatchOperationState? {
+        val current = load(context) ?: return null
+        val next = current.copy(
+            statuses = current.statuses.filterValues {
+                it == BatchItemStatus.DONE
+            },
+            updatedAtMillis = nowMillis,
+        )
+        save(context, next)
+        return next
+    }
+
+    fun clear(context: Context) {
+        prefs(context).edit().remove(KEY).apply()
+    }
+
+    /** State as a JSON object for backup export; null = none. */
+    fun exportJsonObject(context: Context): JSONObject? =
+        load(context)?.let { stateToJson(it) }
+
+    /** Parse a backup's batch-operation object. */
+    fun parseJsonObject(obj: JSONObject?): BatchOperationState? =
+        obj?.let { stateFromJson(it) }
+
+    /**
+     * Apply an imported state only when it is newer than the
+     * local one (or there is none). Returns whether it applied.
+     */
+    fun mergeImported(
+        context: Context,
+        imported: BatchOperationState,
+    ): Boolean {
+        val local = load(context)
+        if (local != null &&
+            imported.updatedAtMillis <= local.updatedAtMillis
+        ) {
+            return false
+        }
+        save(context, imported)
+        return true
+    }
+}
