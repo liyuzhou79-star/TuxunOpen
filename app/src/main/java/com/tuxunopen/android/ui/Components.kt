@@ -269,11 +269,24 @@ private suspend fun loadImageFromDiskOrNetwork(
 /** App icon: real icon from the catalog when present, letter tile otherwise. */
 @Composable
 fun AppIcon(app: CatalogApp, size: Int = 52) {
-    var bitmap by remember(app.id, app.iconUrl) { mutableStateOf<ImageBitmap?>(null) }
+    // Perf (v6.30.0): start from the memory cache so a row
+    // scrolling back into view shows its icon immediately
+    // instead of flashing the placeholder while an async
+    // load re-checks the same cache. Cache key/size tier
+    // are exactly loadImageCached's.
+    val maxDimensionPx = (size * 4).coerceIn(96, 512)
+    var bitmap by remember(app.id, app.iconUrl) {
+        mutableStateOf(
+            app.iconUrl?.let {
+                imageMemoryCache.get(it + "@" + maxDimensionPx)
+            },
+        )
+    }
     val iconContext = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(app.iconUrl) {
+        if (bitmap != null) return@LaunchedEffect
         val url = app.iconUrl ?: return@LaunchedEffect
-        bitmap = loadImageCached(iconContext, url, maxDimensionPx = (size * 4).coerceIn(96, 512))
+        bitmap = loadImageCached(iconContext, url, maxDimensionPx = maxDimensionPx)
     }
     val shape = MaterialTheme.shapes.large
     val bmp = bitmap
@@ -1028,6 +1041,30 @@ fun AppRow(
     onOpen: () -> Unit,
     onCancel: () -> Unit = {},
 ) {
+    // Perf (v6.30.0): stale was judged twice per row and
+    // the meta line re-formatted on every recomposition
+    // (download progress recomposes rows often). Both are
+    // pure functions of the catalog entry; compute once.
+    val stale = remember(app) { isStale(app) }
+    val metaLine = remember(app) {
+        if (app.isExternal) {
+            // External-only: no in-store package, so no
+            // size to show (was a meaningless 0 B). Say
+            // where the download lives.
+            "${app.versionName} · " +
+                formatAge(app.publishedAt) +
+                (app.stars?.let {
+                    " · ★ ${formatStars(it)}"
+                } ?: "")
+        } else {
+            "${app.versionName} · " +
+                "${formatSize(app.apkSize)} · " +
+                formatAge(app.publishedAt) +
+                (app.stars?.let {
+                    " · ★ ${formatStars(it)}"
+                } ?: "")
+        }
+    }
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
@@ -1061,7 +1098,7 @@ fun AppRow(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (pinned || isStale(app) || favorite) {
+                if (pinned || stale || favorite) {
                     Spacer(Modifier.height(4.dp))
                     FlowRow(
                         horizontalArrangement =
@@ -1077,7 +1114,7 @@ fun AppRow(
                                     .colorScheme.onPrimaryContainer,
                             ) { Text("精选") }
                         }
-                        if (isStale(app)) {
+                        if (stale) {
                             StaleBadge(app)
                         }
                         if (favorite) {
@@ -1102,23 +1139,7 @@ fun AppRow(
                     Spacer(Modifier.height(4.dp))
                 }
                 Text(
-                    text = if (app.isExternal) {
-                        // External-only: no in-store package, so
-                        // no size to show (was a meaningless
-                        // 0 B). Say where the download lives.
-                        "${app.versionName} · " +
-                            formatAge(app.publishedAt) +
-                            (app.stars?.let {
-                                " · ★ ${formatStars(it)}"
-                            } ?: "")
-                    } else {
-                        "${app.versionName} · " +
-                            "${formatSize(app.apkSize)} · " +
-                            formatAge(app.publishedAt) +
-                            (app.stars?.let {
-                                " · ★ ${formatStars(it)}"
-                            } ?: "")
-                    },
+                    text = metaLine,
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1254,9 +1275,14 @@ fun RemoteImage(
     contentScale: ContentScale = ContentScale.Crop,
     contentDescription: String? = null,
 ) {
-    var bitmap by remember(url) { mutableStateOf<ImageBitmap?>(null) }
+    // Perf (v6.30.0): memory-cache hit shows at once, no
+    // placeholder flash when scrolling back (see AppIcon).
+    var bitmap by remember(url) {
+        mutableStateOf(imageMemoryCache.get(url + "@512"))
+    }
     val imgContext = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(url) {
+        if (bitmap != null) return@LaunchedEffect
         // Thumbnails never need 1024px; 512 halves peak
         // bitmap memory on screenshot-heavy detail pages.
         bitmap = loadImageCached(imgContext, url, maxDimensionPx = 512)
