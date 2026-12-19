@@ -836,7 +836,9 @@ object LocalRecommendationEngine {
         // Perf (v6.65.0): associateBy built the index
         // through a lambda pass; fill it directly
         // (later duplicate id still wins).
-        val byId = LinkedHashMap<String, CatalogApp>()
+        val byId = LinkedHashMap<String, CatalogApp>(
+            apps.size * 2,
+        )
         for (app in apps) byId[app.id] = app
 
         // Affinity tallies, with the raw counts kept for reasons.
@@ -1086,7 +1088,9 @@ object LocalRecommendationEngine {
         // Perf (v6.65.0): associateBy built the index
         // through a lambda pass; fill it directly
         // (later duplicate id still wins).
-        val byId = LinkedHashMap<String, CatalogApp>()
+        val byId = LinkedHashMap<String, CatalogApp>(
+            apps.size * 2,
+        )
         for (app in apps) byId[app.id] = app
         val categoryScore = HashMap<String, Int>()
         val authorScore = HashMap<String, Int>()
@@ -1252,8 +1256,10 @@ fun downloadTrafficStats(
     val today = formatCatalogDay(nowMillis)
     val byDayMap = LinkedHashMap<String, TrafficBucket>()
     // Oldest first so a bar chart reads left-to-right in time.
+    // Perf (v6.83.0): one Calendar reset per offset instead
+    // of a fresh getInstance() per bucket; same labels.
+    val cal = Calendar.getInstance()
     for (offset in dayBuckets - 1 downTo 0) {
-        val cal = Calendar.getInstance()
         cal.timeInMillis = nowMillis
         cal.add(Calendar.DAY_OF_YEAR, -offset)
         val label = formatCatalogDay(cal.timeInMillis)
@@ -1819,8 +1825,9 @@ private fun categoryTrend(
     // Monthly release counts from version history (latest release
     // included via publishedAt when history is absent), oldest first.
     val buckets = LinkedHashMap<String, Int>()
+    // Perf (v6.83.0): one Calendar reset per offset, as above.
+    val cal = Calendar.getInstance()
     for (offset in months - 1 downTo 0) {
-        val cal = Calendar.getInstance()
         cal.timeInMillis = nowMillis
         cal.add(Calendar.MONTH, -offset)
         buckets[formatCatalogMonth(cal.timeInMillis)] = 0

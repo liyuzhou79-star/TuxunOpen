@@ -1175,7 +1175,9 @@ private fun NewlyScreen(
         // Perf (v6.65.0): associateBy lambda pass;
         // fill the id index directly (later duplicate
         // id still wins).
-        val byId = LinkedHashMap<String, CatalogApp>()
+        val byId = LinkedHashMap<String, CatalogApp>(
+            state.apps.size * 2,
+        )
         for (app in state.apps) byId[app.id] = app
         byId
     }
@@ -1794,7 +1796,9 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
         // Perf (v6.65.0): associateBy lambda pass;
         // fill the id index directly (later duplicate
         // id still wins).
-        val byId = LinkedHashMap<String, CatalogApp>()
+        val byId = LinkedHashMap<String, CatalogApp>(
+            state.apps.size * 2,
+        )
         for (app in state.apps) byId[app.id] = app
         byId
     }
@@ -3292,6 +3296,9 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v6.83.0" to "目录：" +
+                            "离线 1360，" +
+                            "统计提速。",
                         "v6.82.0" to "目录：" +
                             "离线 1360，" +
                             "更新加固。",

@@ -2022,6 +2022,13 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "，网络标识带真实版本号，日" +
     "期标签复用。样子不变。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "目录",
+    "统计页怎么更顺了？",
+    "v6.83.0 离线目录同步到 1360" +
+    "个；统计分桶和索引少建重复" +
+    "对象。名单和样子不变。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 

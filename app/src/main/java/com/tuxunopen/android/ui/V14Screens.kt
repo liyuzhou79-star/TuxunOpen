@@ -876,7 +876,9 @@ fun CatalogChangesScreen(
         // Perf (v6.65.0): associateBy lambda pass;
         // fill the id index directly (later duplicate
         // id still wins).
-        val byId = LinkedHashMap<String, CatalogApp>()
+        val byId = LinkedHashMap<String, CatalogApp>(
+            state.apps.size * 2,
+        )
         for (app in state.apps) byId[app.id] = app
         byId
     }

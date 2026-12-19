@@ -189,6 +189,11 @@ val autoUpdateWindowPresets: List<AutoUpdateWindowPreset> = listOfDirect(
  * downloads nobody tapped for.
  */
 object AutoUpdatePolicy {
+    // Perf (v6.83.0): the sticky-battery filter never
+    // changes; build it once instead of per conditionsNow
+    // sample. registerReceiver only reads it.
+    private val BATTERY_FILTER =
+        IntentFilter(Intent.ACTION_BATTERY_CHANGED)
 
     /** Any hour value folded into 0..23. */
     fun normalizeHour(hour: Int): Int = ((hour % 24) + 24) % 24
@@ -356,10 +361,7 @@ object AutoUpdatePolicy {
         val cal = Calendar.getInstance()
         cal.timeInMillis = nowMillis
         val battery = try {
-            context.registerReceiver(
-                null,
-                IntentFilter(Intent.ACTION_BATTERY_CHANGED),
-            )
+            context.registerReceiver(null, BATTERY_FILTER)
         } catch (_: Exception) {
             null
         }
