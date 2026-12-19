@@ -116,7 +116,6 @@ import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.catalogQualityComparator
 import com.tuxunopen.android.data.formatStars
 import com.tuxunopen.android.data.hasUpdate
-import com.tuxunopen.android.data.CatalogSortMode
 import com.tuxunopen.android.data.SearchMatch
 import com.tuxunopen.android.data.catalogActivityScore
 import com.tuxunopen.android.data.isFreshThisWeek
@@ -127,30 +126,7 @@ import com.tuxunopen.android.data.isPopularApp
 import com.tuxunopen.android.data.isScreenshotRich
 import com.tuxunopen.android.data.isProfileComplete
 import com.tuxunopen.android.data.isDescriptionRich
-import com.tuxunopen.android.data.sortedCatalog
 import kotlinx.coroutines.launch
-
-enum class SortMode(val label: String) {
-    DEFAULT("默认"), QUALITY("质量最高"), STARS("星标最高"),
-    UPDATED("最近更新"), SIZE("体积最小"),
-    // v1.5.0: activity signal and quality+activity combined,
-    // ranked by the data layer's catalogActivityScore.
-    ACTIVITY("活跃优先"), COMBINED("质量+活跃"),
-}
-
-fun sortApps(apps: List<CatalogApp>, mode: SortMode): List<CatalogApp> =
-    when (mode) {
-        SortMode.DEFAULT -> apps
-        // Unscored (-1) sinks to the end, never floats up.
-        SortMode.QUALITY -> apps.sortedByDescending { it.quality }
-        SortMode.STARS -> apps.sortedByDescending { it.stars ?: -1L }
-        SortMode.UPDATED -> apps.sortedByDescending { it.publishedAt ?: "" }
-        SortMode.SIZE -> apps.sortedBy { if (it.apkSize > 0) it.apkSize else Long.MAX_VALUE }
-        SortMode.ACTIVITY ->
-            apps.sortedCatalog(CatalogSortMode.ACTIVITY)
-        SortMode.COMBINED ->
-            apps.sortedCatalog(CatalogSortMode.COMBINED)
-    }
 
 /** Curated （精选） apps pinned first; input order kept inside each
  *  group, so the chosen sort mode still applies within both groups. */
@@ -1855,10 +1831,13 @@ fun HomeScreen(
                     }
                             },
                         )
-                    for (section in state.visibleHomeSections) {
+                    // Slim (v6.23.0): reuse the visible list
+                    // computed above instead of filtering
+                    // the layout twice more per composition.
+                    for (section in visibleSections) {
                         homeSections[section]?.invoke(this)
                     }
-                    if (state.visibleHomeSections.isEmpty()) {
+                    if (visibleSections.isEmpty()) {
                         item(key = "home-sections-empty") {
                             EmptyState(
                                 icon = Icons.Filled.Tune,

@@ -309,11 +309,20 @@ private fun StoreRoot(shortcut: String? = null) {
         },
         amoled = state.amoledDark,
     ) {
+        // Slim (v6.23.0): the crash record file (up to
+        // 256KB) used to be read synchronously during the
+        // first composition; read it on IO and let the
+        // dialog appear a beat later, same content.
         var crashNotice by remember {
-            mutableStateOf(
+            mutableStateOf<String?>(null)
+        }
+        LaunchedEffect(Unit) {
+            crashNotice = kotlinx.coroutines.withContext(
+                kotlinx.coroutines.Dispatchers.IO,
+            ) {
                 com.tuxunopen.android.data.AppLog
-                    .lastCrash(context),
-            )
+                    .lastCrash(context)
+            }
         }
         if (crashNotice != null) {
             androidx.compose.material3.AlertDialog(

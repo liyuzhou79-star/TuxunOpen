@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -774,7 +775,13 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     var inbox by mutableStateOf<List<InboxEntry>>(emptyList())
         private set
 
-    val inboxUnread: Int get() = inbox.count { !it.read }
+    // Slim (v6.23.0): the badge and My-page rows read this
+    // several times per composition and each read recounted
+    // the whole inbox; derivedStateOf recounts only when
+    // the inbox list itself changes. Same number.
+    val inboxUnread: Int by derivedStateOf {
+        inbox.count { !it.read }
+    }
 
     fun refreshInbox() {
         inbox = NotificationInboxStore.list(context)
