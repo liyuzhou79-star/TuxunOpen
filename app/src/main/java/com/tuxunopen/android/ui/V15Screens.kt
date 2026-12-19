@@ -1020,11 +1020,23 @@ fun BatchManageScreen(
     var showUninstallConfirm by remember { mutableStateOf(false) }
     var showExport by remember { mutableStateOf(false) }
 
-    val installedApps = state.apps.filter {
-        state.installed(it) != null
-    }.sortedBy { it.name.lowercase() }
-    val installedById = installedApps.associateWith {
-        state.installed(it)!!
+    // Slim (v5.5.0): filter+sort re-ran over the whole
+    // catalog on every recomposition; cache it. The list
+    // defaults to first 15; select-all still covers all.
+    var showAllBatch by remember(filter) {
+        mutableStateOf(false)
+    }
+    val installedApps = remember(
+        state.apps, state.installedTick,
+    ) {
+        state.apps.filter {
+            state.installed(it) != null
+        }.sortedBy { it.name.lowercase() }
+    }
+    val installedById = remember(installedApps) {
+        installedApps.associateWith {
+            state.installed(it)!!
+        }
     }
     fun updatable(app: CatalogApp): Boolean {
         val info = state.installed(app) ?: return false
@@ -1468,7 +1480,12 @@ exit = androidx.compose.animation.fadeOut(),
                     )
                 }
             }
-            items(visible, key = { it.id }, contentType = { "app" }) { app ->
+            val shownBatch = if (showAllBatch) {
+                visible
+            } else {
+                visible.take(15)
+            }
+            items(shownBatch, key = { it.id }, contentType = { "app" }) { app ->
                 val info = installedById[app]
                 val canUpdate = updatable(app)
                 val checked = app.id in state.batchSelection
@@ -1572,6 +1589,26 @@ exit = androidx.compose.animation.fadeOut(),
                                     "查看 " + app.name + " 详情",
                             )
                         }
+                    }
+                }
+            }
+            if (visible.size > 15) {
+                item(key = "batch-expand") {
+                    TextButton(
+                        onClick = {
+                            showAllBatch = !showAllBatch
+                            Haptics.tick()
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Text(
+                            if (showAllBatch) {
+                                "收起，只看前十五个"
+                            } else {
+                                "展开全部 " +
+                                    visible.size + " 个"
+                            },
+                        )
                     }
                 }
             }
@@ -1858,9 +1895,17 @@ fun NotificationCenterScreen(
     LaunchedEffect(Unit) { state.refreshInbox() }
 
     val all = state.inbox
-    val visible = all.filter { entry ->
-        (filter == null || entry.kind == filter) &&
-            (!unreadOnly || !entry.read)
+    // Slim (v5.5.0): inbox keeps up to 100 entries and all
+    // were listed; default to first 15, mark-all-read and
+    // clear still cover everything.
+    var showAllInbox by remember(filter, unreadOnly) {
+        mutableStateOf(false)
+    }
+    val visible = remember(all, filter, unreadOnly) {
+        all.filter { entry ->
+            (filter == null || entry.kind == filter) &&
+                (!unreadOnly || !entry.read)
+        }
     }
     val unread = all.count { !it.read }
 
@@ -2059,7 +2104,12 @@ exit = androidx.compose.animation.fadeOut(),
                     )
                 }
             }
-            items(visible, key = { it.id }, contentType = { "app" }) { entry ->
+            val shownInbox = if (showAllInbox) {
+                visible
+            } else {
+                visible.take(15)
+            }
+            items(shownInbox, key = { it.id }, contentType = { "app" }) { entry ->
                 val app = entry.appId?.let { id ->
                     state.apps.firstOrNull { it.id == id }
                 }
@@ -2176,6 +2226,26 @@ exit = androidx.compose.animation.fadeOut(),
                                     "删掉通知：" + entry.title,
                             )
                         }
+                    }
+                }
+            }
+            if (visible.size > 15) {
+                item(key = "inbox-expand") {
+                    TextButton(
+                        onClick = {
+                            showAllInbox = !showAllInbox
+                            Haptics.tick()
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Text(
+                            if (showAllInbox) {
+                                "收起，只看前十五个"
+                            } else {
+                                "展开全部 " +
+                                    visible.size + " 个"
+                            },
+                        )
                     }
                 }
             }

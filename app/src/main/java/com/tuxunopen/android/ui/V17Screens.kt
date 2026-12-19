@@ -201,6 +201,13 @@ fun FavoritesShareScreen(
     // Slim (v5.3.0): favorites list defaults to first 20;
     // share/import still cover every favorite.
     var showAllFavShare by remember { mutableStateOf(false) }
+    // Slim (v5.5.0): import preview listed every item;
+    // new defaults to 15, duplicates to 10. Select-all
+    // still covers every new item.
+    var showAllImportNew by remember { mutableStateOf(false) }
+    var showAllImportOther by remember {
+        mutableStateOf(false)
+    }
     val shownFavApps = if (showAllFavShare) {
         favoriteApps
     } else {
@@ -652,7 +659,12 @@ fun FavoritesShareScreen(
                             }
                         }
                     }
-                    items(newItems, key = { "import-new-" + it.appId }, contentType = { "app" }) {
+                    val shownNewItems = if (showAllImportNew) {
+                        newItems
+                    } else {
+                        newItems.take(15)
+                    }
+                    items(shownNewItems, key = { "import-new-" + it.appId }, contentType = { "app" }) {
                         item ->
                         val app = state.apps
                             .firstOrNull { it.id == item.appId }
@@ -703,6 +715,26 @@ fun FavoritesShareScreen(
                         }
                     }
                 }
+                if (newItems.size > 15) {
+                    item(key = "fav-import-new-expand") {
+                        TextButton(
+                            onClick = {
+                                showAllImportNew = !showAllImportNew
+                                Haptics.tick()
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(
+                                if (showAllImportNew) {
+                                    "收起，只看前十五个"
+                                } else {
+                                    "展开全部 " +
+                                        newItems.size + " 个"
+                                },
+                            )
+                        }
+                    }
+                }
                 val otherItems = currentPreview.items.filter {
                     it.status != FavoriteImportItemStatus.NEW
                 }
@@ -715,7 +747,13 @@ fun FavoritesShareScreen(
                                 fontWeight = FontWeight.Bold,
                             )
                             Spacer(Modifier.height(6.dp))
-                            otherItems.forEach { item ->
+                            val shownOtherItems =
+                                if (showAllImportOther) {
+                                    otherItems
+                                } else {
+                                    otherItems.take(10)
+                                }
+                            shownOtherItems.forEach { item ->
                                 Row(
                                     verticalAlignment =
                                         Alignment.CenterVertically,
@@ -752,6 +790,27 @@ fun FavoritesShareScreen(
                                         } else {
                                             MaterialTheme.colorScheme
                                                 .onSurfaceVariant
+                                        },
+                                    )
+                                }
+                            }
+                            if (otherItems.size > 10) {
+                                TextButton(
+                                    onClick = {
+                                        showAllImportOther =
+                                            !showAllImportOther
+                                        Haptics.tick()
+                                    },
+                                    shapes =
+                                        ButtonDefaults.shapes(),
+                                ) {
+                                    Text(
+                                        if (showAllImportOther) {
+                                            "收起，只看前十个"
+                                        } else {
+                                            "展开全部 " +
+                                                otherItems.size +
+                                                " 个"
                                         },
                                     )
                                 }
