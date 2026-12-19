@@ -403,7 +403,11 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                     }
                 }
             }
-            AnimatedVisibility(visible = feedback.isNotEmpty()) {
+            AnimatedVisibility(
+visible = feedback.isNotEmpty(),
+enter = androidx.compose.animation.fadeIn(),
+exit = androidx.compose.animation.fadeOut(),
+) {
                 Text(
                     feedback,
                     style = MaterialTheme.typography.bodyMedium,
@@ -499,6 +503,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                                     },
                                     enabled = row.bytes > 0 ||
                                         row.key == "records",
+                                    shapes = ButtonDefaults.shapes(),
                                 ) {
                                     Icon(
                                         Icons.Filled.Delete,
@@ -634,7 +639,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                 ) { Text(action) }
             },
             dismissButton = {
-                TextButton(onClick = { confirm = null }) {
+                TextButton(onClick = { confirm = null }, shapes = ButtonDefaults.shapes()) {
                     Text("取消")
                 }
             },
@@ -733,15 +738,15 @@ fun ChangelogScreen(
                             TextButton(onClick = {
                                 expanded = updates.map { it.id }.toSet()
                                 Haptics.tick()
-                            }) { Text("全部展开") }
+                            }, shapes = ButtonDefaults.shapes()) { Text("全部展开") }
                             TextButton(onClick = {
                                 expanded = emptySet()
                                 Haptics.tick()
-                            }) { Text("全部收起") }
+                            }, shapes = ButtonDefaults.shapes()) { Text("全部收起") }
                         }
                     }
                 }
-                items(updates, key = { it.id }) { app ->
+                items(updates, key = { it.id }, contentType = { "app" }) { app ->
                     val info = state.installed(app)
                     val ignored = app.id in state.ignoredUpdates
                     val isExpanded = app.id in expanded
@@ -785,7 +790,7 @@ fun ChangelogScreen(
                                     expanded + app.id
                                 }
                                 Haptics.tick()
-                            }) {
+                            }, shapes = ButtonDefaults.shapes()) {
                                 Icon(
                                     if (isExpanded) {
                                         Icons.Filled.ExpandLess
@@ -804,7 +809,11 @@ fun ChangelogScreen(
                                 )
                             }
                         }
-                        AnimatedVisibility(visible = isExpanded) {
+                        AnimatedVisibility(
+visible = isExpanded,
+enter = androidx.compose.animation.fadeIn(),
+exit = androidx.compose.animation.fadeOut(),
+) {
                             Card(
                                 modifier = Modifier.fillMaxWidth()
                                     .padding(top = 4.dp),
@@ -842,7 +851,7 @@ fun ChangelogScreen(
                                         ) { Text("看详情") }
                                         TextButton(onClick = {
                                             state.toggleIgnored(app)
-                                        }) {
+                                        }, shapes = ButtonDefaults.shapes()) {
                                             Text(
                                                 if (ignored) {
                                                     "恢复提醒"

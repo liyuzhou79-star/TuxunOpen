@@ -16,6 +16,11 @@ What is pinned, on purpose:
   staying byte-identical except the named intentional forks;
 - the v2.1 discovery quality review fields and category
   completion (topic/keyword filing, F-Droid locale mapping);
+- the v2.2 screenshot gap strengthening (expanded official trees
+  shared via crawler_common, thin-screenshot top-up after hard
+  gaps, F-Droid all-locale/tablet screenshot groups) and the
+  category-backfill effect review fields (eligible/percents,
+  no-signal vs ambiguous, before/after deltas);
 - the v2.0 catalog coverage report shape and arithmetic;
 - the pure record-shaping functions (quality/gaps/dedupe/stale/
   featured/changelog/text cleaning) on synthetic entries.
@@ -185,6 +190,8 @@ class MirrorConsistencyTest(unittest.TestCase):
         "mark_activity",             # return shape + ranking stamps
         "probe_icon",                # previous-entry handling differs
         "probe_screenshots",         # previous-entry handling differs
+        "probe_expanded_icon",       # app dict vs entry dict shape
+        "probe_expanded_screenshots",  # token/http helper vs api()
     }
 
     def function_sources(self, filename):
@@ -206,7 +213,11 @@ class MirrorConsistencyTest(unittest.TestCase):
         "natural_key", "_normalized_name", "_duplicate_ref",
         "_official_source_label", "icon_candidates",
         "screenshot_listing_paths", "_screenshot_files",
-        "screenshot_numeric_bases", "catalog_coverage_report",
+        "screenshot_numeric_bases", "expanded_icon_candidates",
+        "_expanded_screenshot_files",
+        "expanded_screenshot_listing_paths",
+        "expanded_screenshot_numeric_bases",
+        "screenshot_coverage_snapshot", "catalog_coverage_report",
         "_health_grade", "_health_number", "_health_count",
         "_parse_health_time", "_health_trend_direction",
         "_health_trend_point", "_clean_health_trend_point",
@@ -247,7 +258,9 @@ class MirrorConsistencyTest(unittest.TestCase):
                      "SCREENSHOT_MIN_LONG_SIDE",
                      "SCREENSHOT_MIN_RATIO", "SCREENSHOT_MAX_RATIO",
                      "INTRO_LIMIT", "DESCRIPTION_LIMIT",
-                     "PERMISSIONS_LIMIT"):
+                     "PERMISSIONS_LIMIT", "EXTRA_IMAGE_LOCALES",
+                     "EXPANDED_SCREENSHOT_DIRS",
+                     "SCREENSHOT_THIN_LIMIT"):
             self.assertEqual(getattr(crawl, name),
                              getattr(discover, name), name)
 
@@ -622,6 +635,294 @@ class DiscoveryQualityTest(unittest.TestCase):
             self.assertIsNone(report["heldReasons"]["topBlocker"])
             self.assertIsNone(report["addedQuality"]["medianStars"])
             self.assertIn("发现复盘", report["text"])
+
+
+class ScreenshotGapStrengtheningTest(unittest.TestCase):
+    """v2.2 截图缺口补齐加强: expanded trees + thin top-up."""
+
+    def test_expanded_paths_cover_new_official_trees(self):
+        paths = common.expanded_screenshot_listing_paths()
+        # zh-Hant extra locale, Play publisher tree, repo folders,
+        # tablet trees beyond en-US fastlane.
+        self.assertIn(
+            "fastlane/metadata/android/zh-Hant/images/"
+            "phoneScreenshots", paths)
+        self.assertIn(
+            "app/src/main/play/listings/zh-CN/graphics/"
+            "phone-screenshots", paths)
+        self.assertIn("docs/screenshot", paths)
+        self.assertIn(".github/images", paths)
+        self.assertIn(
+            "fastlane/metadata/android/zh-CN/images/"
+            "sevenInchScreenshots", paths)
+        self.assertIn(
+            "metadata/android/en-US/images/tenInchScreenshots",
+            paths)
+        self.assertEqual(len(paths), len(set(paths)))  # deduped
+        # Phone trees are tried before tablet trees.
+        self.assertLess(
+            paths.index("screenshots"),
+            paths.index("fastlane/metadata/android/en-US/images/"
+                        "sevenInchScreenshots"))
+        bases = common.expanded_screenshot_numeric_bases(
+            "alice/app", "com.alice")
+        self.assertIn(
+            "https://f-droid.org/repo/com.alice/zh-Hant/"
+            "phoneScreenshots", bases)
+        self.assertTrue(any("play/listings/en-US" in b
+                            for b in bases))
+        icons = common.expanded_icon_candidates("alice/app",
+                                               "com.alice")
+        self.assertTrue(any("/zh-Hant/images/icon.png" in u
+                            for u in icons))
+        self.assertFalse(
+            set(icons) & set(common.icon_candidates(
+                "alice/app", "com.alice")))
+        # v2.3: playstore/assets icon layouts + more screenshot
+        # folders are official-repo candidates.
+        std_icons = common.icon_candidates("alice/app", "com.alice")
+        self.assertTrue(any(
+            u.endswith("ic_launcher-playstore.png")
+            for u in std_icons))
+        self.assertIn("media/screenshots",
+                      common.EXPANDED_SCREENSHOT_DIRS)
+        self.assertEqual(crawl.GAP_BACKFILL_CAP, 20)
+
+    def test_expanded_files_mixed_dirs_need_screenshot_name(self):
+        listing = [
+            {"type": "file", "name": "screenshot-2.png"},
+            {"type": "file", "name": "diagram.png"},
+            {"type": "file", "name": "icon.png"},
+            {"type": "file", "name": "screenshot-1.jpg"},
+            {"type": "dir", "name": "screenshot-3.png"},
+            {"type": "file", "name": 42},
+        ]
+        mixed = common._expanded_screenshot_files(
+            ".github/images", listing)
+        self.assertEqual([f["name"] for f in mixed],
+                         ["screenshot-1.jpg", "screenshot-2.png"])
+        named = common._expanded_screenshot_files(
+            "screenshots", listing)
+        self.assertEqual(
+            [f["name"] for f in named],
+            ["diagram.png", "screenshot-1.jpg", "screenshot-2.png"])
+
+    def test_crawl_thin_topup_after_hard_gaps(self):
+        def entry(eid, shots, stars=0):
+            return {"id": eid, "name": eid, "version": "1.0",
+                    "iconUrl": "https://example.invalid/i.png",
+                    "screenshots": shots, "stars": stars,
+                    "permissions": ["android.permission.INTERNET"],
+                    "history": [{"version": "1.0",
+                                 "publishedAt": "2026-12-01"}],
+                    "intro": "x" * 50,
+                    "apk": {"digest": "sha256:abc",
+                            "downloadUrl": "https://x.invalid/a"}}
+        results = [
+            entry("thin", ["https://example.invalid/old1.png"],
+                  stars=9999),
+            entry("zero", [], stars=1),
+            entry("full", [f"https://example.invalid/{i}.png"
+                           for i in range(4)]),
+            entry("capped", [], stars=0),
+            entry("thin2", ["https://example.invalid/a.png",
+                            "https://example.invalid/b.png"]),
+        ]
+        apps = {e["id"]: {"id": e["id"],
+                          "source": {"type": "github",
+                                     "repo": f"a/{e['id']}"}}
+                for e in results}
+        calls = []
+
+        def shots_prober(app, include_standard):
+            calls.append((app["id"], include_standard))
+            return ["https://example.invalid/old1.png",
+                    "https://example.invalid/new2.png",
+                    "https://example.invalid/new3.png"]
+
+        summary = crawl.backfill_image_gaps(
+            results, apps, {}, cap=3,
+            icon_prober=lambda app, std: None,
+            screenshot_prober=shots_prober)
+        # Hard gaps (zero/capped, despite fewer stars) before thin;
+        # cap 3 leaves the second thin entry capped out, and the
+        # full entry is never queued.
+        self.assertEqual([c[0] for c in calls],
+                         ["zero", "capped", "thin"])
+        # Thin top-up is expanded-only; zero without retry is too.
+        self.assertEqual([c[1] for c in calls],
+                         [False, False, False])
+        self.assertEqual(summary["filledScreenshots"],
+                         ["zero", "capped"])
+        self.assertEqual(summary["toppedUpScreenshots"], ["thin"])
+        thin = results[0]
+        self.assertEqual(len(thin["screenshots"]), 3)  # merged+dedup
+        self.assertEqual(summary["screenshotGapCount"], 2)
+        self.assertEqual(summary["thinScreenshotCount"], 2)
+        self.assertEqual(summary["cappedOut"], ["thin2"])
+        self.assertEqual(summary["stillMissingScreenshots"], [])
+        self.assertEqual(summary["stillThinScreenshots"],
+                         ["thin", "thin2"])
+        self.assertEqual(summary["screenshotFillRatePercent"], 100.0)
+        before = summary["screenshotCoverageBefore"]
+        after = summary["screenshotCoverageAfter"]
+        self.assertEqual((before["appsWithScreenshots"],
+                          after["appsWithScreenshots"]), (3, 5))
+        self.assertEqual(after["percent"], 100.0)
+        self.assertTrue(summary["officialSourceOnly"])
+        self.assertFalse(summary["mirrorAllowed"])
+        self.assertEqual(crawl.GAP_BACKFILL_CAP, 20)  # v2.3 raised
+
+    def test_discover_expanded_fallback_and_thin(self):
+        entries = [
+            {"id": "zero", "iconUrl": "https://x.invalid/i.png",
+             "screenshots": [], "stars": 5,
+             "source": {"type": "github", "repo": "a/zero"},
+             "packageName": "com.zero"},
+            {"id": "thin", "iconUrl": "https://x.invalid/i.png",
+             "screenshots": ["https://x.invalid/1.png"], "stars": 99,
+             "source": {"type": "github", "repo": "a/thin"},
+             "packageName": "com.thin"},
+        ]
+        with mock.patch.object(
+                discover, "probe_screenshots",
+                return_value=[]) as standard, \
+                mock.patch.object(
+                    discover, "probe_expanded_screenshots",
+                    return_value=["https://x.invalid/1.png",
+                                  "https://x.invalid/2.png"]
+                    ) as expanded:
+            summary = discover.backfill_discovered_image_gaps(
+                entries, screenshot_status=lambda u: "ok")
+        # Zero tries standard then expanded; thin expanded only.
+        self.assertEqual(standard.call_count, 1)
+        self.assertEqual(expanded.call_count, 2)
+        self.assertEqual(summary["filledScreenshots"], ["zero"])
+        self.assertEqual(summary["toppedUpScreenshots"], ["thin"])
+        self.assertEqual(len(entries[1]["screenshots"]), 2)
+        self.assertEqual(summary["thinScreenshotCount"], 1)
+        self.assertEqual(
+            summary["screenshotCoverageAfter"]["percent"], 100.0)
+        self.assertEqual(discover.IMAGE_GAP_BACKFILL_CAP, 10)
+
+    def test_fdroid_screenshot_groups_all_locales_tablet(self):
+        meta = {"screenshots": {
+            "de-DE": {"phone": [{"name": "d1.png"}]},
+            "en-US": {"sevenInch": [{"name": "t1.png"}]},
+            "zh-CN": {"phone": [{"name": "z1.png"},
+                                {"name": "z1.png"}, {"bad": 1}]},
+            "fr-FR": {"tenInch": [{"name": "f1.png"}]},
+            "junk": "nope",
+        }}
+        groups = discover.fdroid_screenshot_groups("com.x", meta)
+        self.assertEqual(
+            [(loc, kind) for loc, kind, _ in groups],
+            [("zh-CN", "phone"), ("de-DE", "phone"),
+             ("en-US", "sevenInch"), ("fr-FR", "tenInch")])
+        self.assertEqual(groups[0][2], [
+            "https://f-droid.org/repo/com.x/zh-CN/"
+            "phoneScreenshots/z1.png"])
+        self.assertIn("/sevenInchScreenshots/t1.png", groups[2][2][0])
+        self.assertEqual(discover.fdroid_screenshot_groups(
+            "com.x", None), [])
+        self.assertEqual(discover.fdroid_screenshot_groups(
+            "", meta), [])
+
+
+class CategoryBackfillReviewTest(unittest.TestCase):
+    """v2.2 分类回填效果复盘字段."""
+
+    def entries(self):
+        return [
+            {"id": "topic", "origin": "auto",
+             "category": "自动发现", "name": "Chess",
+             "topics": ["chess"], "description": ""},
+            {"id": "keyword", "origin": "auto",
+             "category": "自动发现", "name": "Foo",
+             "description": "a music player"},
+            {"id": "ambiguous", "origin": "auto",
+             "category": "自动发现", "name": "Bar",
+             "description": "a music player and web browser"},
+            {"id": "nosignal", "origin": "auto",
+             "category": "自动发现", "name": "Baz",
+             "description": "does things"},
+            {"id": "external", "origin": "auto",
+             "downloadPolicy": "external", "category": "官方外链",
+             "name": "Chess", "description": "a chess game"},
+            {"id": "filed", "origin": "auto", "category": "工具系统",
+             "name": "Chess", "description": "a chess game"},
+            {"id": "curated", "origin": "curated",
+             "category": "自动发现", "name": "Chess",
+             "description": "a chess game"},
+        ]
+
+    def test_review_arithmetic(self):
+        entries = self.entries()
+        summary = discover.backfill_discovered_categories(entries)
+        self.assertEqual(summary["eligibleCount"], 4)
+        self.assertEqual(summary["skipped"], {
+            "nonAuto": 1, "external": 1, "alreadyFiled": 1})
+        self.assertEqual(summary["filedCount"], 2)
+        self.assertEqual(summary["filedPercentOfEligible"], 50.0)
+        self.assertEqual(summary["stillPercentOfEligible"], 50.0)
+        self.assertEqual(summary["filedBySource"],
+                         {"github-topic": 1, "keyword": 1})
+        self.assertEqual(
+            summary["filedSharePercentBySource"],
+            {"github-topic": 50.0, "keyword": 50.0})
+        details = {d["id"]: d for d in summary["filedDetails"]}
+        self.assertEqual(details["topic"]["category"], "游戏")
+        self.assertEqual(details["topic"]["margin"], 3)
+        self.assertEqual(summary["stillReasons"],
+                         {"no-signal": 1, "ambiguous": 1})
+        self.assertEqual(summary["ambiguousTopCategories"],
+                         {"影音阅读": 1, "浏览器隐私": 1})
+        still = {d["id"]: d for d in summary["stillDetails"]}
+        self.assertEqual(still["ambiguous"]["reason"], "ambiguous")
+        self.assertEqual(still["nosignal"]["topCategories"], [])
+        self.assertEqual(summary["categoryCountsBefore"]["工具系统"],
+                         1)
+        self.assertEqual(summary["categoryCountsAfter"]["游戏"], 1)
+        self.assertEqual(summary["categoryCountDelta"]["影音阅读"], 1)
+        self.assertEqual(summary["categoryCountDelta"]["工具系统"], 0)
+        # Curated 自动发现 row counts in the list-wide movement.
+        self.assertEqual(
+            (summary["uncategorizedBefore"],
+             summary["uncategorizedAfter"],
+             summary["uncategorizedReduction"]), (5, 3, 2))
+        self.assertIn("分类回填复盘", summary["text"])
+        self.assertTrue(summary["officialSourceOnly"])
+        self.assertFalse(summary["mirrorAllowed"])
+        # Filing itself unchanged: external/curated/already-filed
+        # rows untouched, ambiguous stays put.
+        self.assertEqual(
+            [e["category"] for e in entries],
+            ["游戏", "影音阅读", "自动发现", "自动发现", "官方外链",
+             "工具系统", "自动发现"])
+
+    def test_review_embedded_in_discovery_quality(self):
+        summary = discover.backfill_discovered_categories(
+            self.entries())
+        summary["fdroidRefiledCount"] = 1
+        report = discover.discovery_quality_report(
+            [], [], [], [], category_backfill=summary)
+        review = report["categoryBackfill"]
+        self.assertEqual(review["eligibleCount"], 4)
+        self.assertEqual(review["filedPercentOfEligible"], 50.0)
+        self.assertEqual(review["stillReasons"]["ambiguous"], 1)
+        self.assertEqual(review["fdroidRefiledCount"], 1)
+        self.assertIn("分类回填复盘", review["text"])
+        # No backfill ran -> null, garbage -> null, never raises.
+        self.assertIsNone(discover.discovery_quality_report(
+            [], [], [], [])["categoryBackfill"])
+        self.assertIsNone(discover._category_backfill_review("junk"))
+
+    def test_review_empty(self):
+        summary = discover.backfill_discovered_categories([])
+        self.assertEqual(summary["eligibleCount"], 0)
+        self.assertIsNone(summary["filedPercentOfEligible"])
+        self.assertIsNone(summary["uncategorizedPercentBefore"])
+        self.assertIn("分类回填复盘", summary["text"])
 
 
 if __name__ == "__main__":

@@ -62,7 +62,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -111,7 +111,7 @@ fun DetailScreen(
     var showShareCard by remember(app.id) { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        LargeTopAppBar(
+        MediumTopAppBar(
             title = { Text(app.name, fontWeight = FontWeight.Bold) },
             navigationIcon = {
                 IconButton(onClick = onBack) {
@@ -338,7 +338,7 @@ fun DetailScreen(
                             androidx.compose.ui.platform.LocalContext.current
                         IconButton(onClick = {
                             Haptics.tick()
-                            shareContext.startActivity(
+                            shareContext.safeStartActivity(
                                 android.content.Intent.createChooser(
                                     android.content.Intent(
                                         android.content.Intent.ACTION_SEND,
@@ -420,7 +420,16 @@ fun DetailScreen(
                         when {
                             installed != null ->
                                 "你手机里已经装了 ${installed.versionName ?: "一个版本"}，" +
-                                    "点上面就能更新或打开。"
+                                    if (app.isExternal) {
+                                        "新版要去作者官方页面获取，" +
+                                            "装好回来这里能打开。"
+                                    } else {
+                                        "点上面就能更新或打开。"
+                                    }
+                            app.isExternal ->
+                                "这个 App 的许可证不允许商店内下载，" +
+                                    "点上面去作者官方页面获取，" +
+                                    "商店不存包、不做镜像。"
                             else ->
                                 "点安装后会在商店里直接下载，装之前会先核对，" +
                                     "不用去别的网站找安装包。"
@@ -440,7 +449,11 @@ fun DetailScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 InfoChip("版本 ${app.versionName}", Icons.Filled.NewReleases)
-                InfoChip(formatSize(app.apkSize), Icons.Filled.Scale)
+                if (app.isExternal) {
+                    InfoChip("官方外链", Icons.Filled.OpenInNew)
+                } else {
+                    InfoChip(formatSize(app.apkSize), Icons.Filled.Scale)
+                }
                 InfoChip(
                     com.tuxunopen.android.data
                         .formatAge(app.publishedAt),
@@ -449,6 +462,79 @@ fun DetailScreen(
                 InfoChip(app.category, Icons.Filled.Folder)
             }
 
+            }
+            // External-only guide card (v2.3.0): why this app
+            // cannot be downloaded in-store, and the exact
+            // three steps to get it from the author. Buttons
+            // full-width below the text, never beside it.
+            if (app.isExternal) {
+                GroupCard {
+                    Column(modifier = Modifier.padding(18.dp)) {
+                        Text(
+                            "为什么要去官方页面下载？",
+                            style = MaterialTheme.typography
+                                .titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            "它的许可证（${app.licenseName}）不允许" +
+                                "商店在店内分发安装包，所以这里只" +
+                                "展示介绍。TuxunOpen 不存包、不提供" +
+                                "镜像，下载永远直连作者官方页面。",
+                            style = MaterialTheme.typography
+                                .bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            "1. 点下面按钮，去作者官方 GitHub 页面\n" +
+                                "2. 在那边找到最新版安装包下载\n" +
+                                "3. 装好后回来，商店能认出已装版本，" +
+                                "有新版会在更新页提醒你",
+                            style = MaterialTheme.typography
+                                .bodyMedium,
+                        )
+                        Spacer(Modifier.height(14.dp))
+                        val extContext =
+                            androidx.compose.ui.platform
+                                .LocalContext.current
+                        val extClipboard = androidx.compose.ui
+                            .platform.LocalClipboardManager.current
+                        val extUrl = app.sourceUrl
+                            ?: app.sourceRepo?.let {
+                                "https://github.com/$it"
+                            }
+                        Button(
+                            onClick = {
+                                extContext.safeOpenUrl(extUrl)
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Icon(
+                                Icons.Filled.OpenInNew,
+                                contentDescription = null,
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text("前往官方 GitHub")
+                        }
+                        if (!extUrl.isNullOrBlank()) {
+                            Spacer(Modifier.height(8.dp))
+                            OutlinedButton(
+                                onClick = {
+                                    extClipboard.setText(
+                                        androidx.compose.ui.text
+                                            .AnnotatedString(extUrl),
+                                    )
+                                },
+                                shapes = ButtonDefaults.shapes(),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) { Text("复制官方链接") }
+                        }
+                    }
+                }
             }
             // Quality score (v1.0.0): catalog-record completeness,
             // said plainly so it is never read as an app rating.
@@ -648,11 +734,13 @@ fun DetailScreen(
                         CatalogSubscriptionKind.CATEGORY, app.category,
                     )
                 }
-                Row(
+                Column(
                     modifier = Modifier.fillMaxWidth()
                         .padding(horizontal = 18.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                     Icon(
                         Icons.Filled.Share,
                         contentDescription = null,
@@ -672,19 +760,24 @@ fun DetailScreen(
                                 .onSurfaceVariant,
                         )
                     }
+                    }
+                    Spacer(Modifier.height(10.dp))
                     Button(
                         onClick = {
                             showShareCard = true
                             Haptics.tick()
                         },
                         shapes = ButtonDefaults.shapes(),
+                        modifier = Modifier.fillMaxWidth(),
                     ) { Text("生成预览") }
                 }
-                Row(
+                Column(
                     modifier = Modifier.fillMaxWidth()
                         .padding(horizontal = 18.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                     Icon(
                         Icons.Filled.CompareArrows,
                         contentDescription = null,
@@ -700,7 +793,7 @@ fun DetailScreen(
                             when {
                                 app.id in state.compareIds &&
                                     state.compareIds.size >= 2 ->
-                                    "已选好两个，点右边看并排对比表"
+                                    "已选好两个，点下面看并排对比表"
                                 app.id in state.compareIds ->
                                     "已加入，再选一个就能并排比"
                                 state.compareIds.size >= 2 ->
@@ -713,17 +806,21 @@ fun DetailScreen(
                                 .onSurfaceVariant,
                         )
                     }
+                    }
+                    Spacer(Modifier.height(10.dp))
                     if (app.id in state.compareIds &&
                         state.compareIds.size >= 2
                     ) {
                         Button(
                             onClick = onCompare,
                             shapes = ButtonDefaults.shapes(),
+                            modifier = Modifier.fillMaxWidth(),
                         ) { Text("看对比") }
                     } else {
                         OutlinedButton(
                             onClick = { state.toggleCompare(app) },
                             shapes = ButtonDefaults.shapes(),
+                            modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(
                                 if (app.id in state.compareIds) {
@@ -1162,7 +1259,7 @@ fun DetailScreen(
                             Button(
                                 onClick = {
                                     try {
-                                        historyContext.startActivity(
+                                        historyContext.safeStartActivity(
                                             android.content.Intent(
                                                 android.content.Intent.ACTION_VIEW,
                                                 android.net.Uri.parse(releasesUrl),
@@ -1191,7 +1288,7 @@ fun DetailScreen(
                             OutlinedButton(
                                 onClick = {
                                     try {
-                                        historyContext.startActivity(
+                                        historyContext.safeStartActivity(
                                             android.content.Intent(
                                                 android.content.Intent.ACTION_VIEW,
                                                 android.net.Uri.parse(repoUrl),
@@ -1293,11 +1390,9 @@ fun DetailScreen(
                         androidx.compose.ui.platform.LocalContext.current
                     val linkClipboard = androidx.compose.ui.platform
                         .LocalClipboardManager.current
-                    Row(
-                        modifier = Modifier.horizontalScroll(
-                            rememberScrollState(),
-                        ),
+                    FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         val repoUrl = app.sourceRepo
                             ?.let { "https://github.com/$it" }
@@ -1337,7 +1432,11 @@ fun DetailScreen(
                             contentDescription = null,
                         )
                     }
-                    AnimatedVisibility(visible = techExpanded) {
+                    AnimatedVisibility(
+visible = techExpanded,
+enter = androidx.compose.animation.fadeIn(),
+exit = androidx.compose.animation.fadeOut(),
+) {
                         Column {
                             InfoRow("官方来源", app.sourceLabel)
                             if (app.sourceRepo != null) InfoRow("官方仓库", app.sourceRepo)

@@ -307,9 +307,7 @@ object StorageManager {
             offlinePackageCount = complete.size,
             partialBytes = partials.sumOf { it.sizeBytes },
             partialCount = partials.size,
-            catalogCacheBytes =
-                fileBytes(File(context.filesDir, "catalog-cache.json")) +
-                    fileBytes(File(context.filesDir, "catalog-cache.meta")),
+            catalogCacheBytes = CatalogRepository.catalogCacheBytes(context),
             logBytes = fileBytes(File(context.filesDir, "tuxunopen.log")),
             recordsBytes = recordsBytes(context),
             downloadRecordCount = DownloadRecords.list(context).size,
@@ -392,15 +390,11 @@ object StorageManager {
      * bundled catalog until a refresh succeeds, so the UI should
      * reload its catalog state after calling this.
      */
-    fun cleanCatalogCache(context: Context): StorageCleanResult {
-        val (freed, _) = deleteFiles(
-            listOf(
-                File(context.filesDir, "catalog-cache.json"),
-                File(context.filesDir, "catalog-cache.meta"),
-            ).filter { it.exists() },
+    fun cleanCatalogCache(context: Context): StorageCleanResult =
+        StorageCleanResult(
+            catalogBytesFreed =
+                CatalogRepository.clearCatalogCacheFiles(context),
         )
-        return StorageCleanResult(catalogBytesFreed = freed)
-    }
 
     fun cleanLog(context: Context): StorageCleanResult {
         val file = File(context.filesDir, "tuxunopen.log")
@@ -760,6 +754,34 @@ object Downloader {
         }
         val target = targetFile(context, app)
         val part = File(target.parentFile, target.name + ".part")
+        // Disk-space pre-check (v2.3.0): fail plainly up front
+        // instead of dying mid-download with a cryptic IO error.
+        // Kept .part bytes already occupy space, so only the
+        // remainder plus a safety margin must be free.
+        if (app.apkSize > 0) {
+            val keptBytes = if (part.exists()) part.length() else 0L
+            val needed = (app.apkSize - keptBytes)
+                .coerceAtLeast(0L) + 8L * 1024 * 1024
+            val usable = try {
+                android.os.StatFs(
+                    target.parentFile?.absolutePath
+                        ?: context.cacheDir.absolutePath,
+                ).availableBytes
+            } catch (_: Exception) {
+                Long.MAX_VALUE
+            }
+            if (usable < needed) {
+                return fail(
+                    context, app,
+                    "手机剩余空间不够：这个安装包还要约 " +
+                        formatSize(needed) + "，现在只剩约 " +
+                        formatSize(usable) +
+                        "。清一点空间再下载，已下载的部分" +
+                        "会保留续传。",
+                    onState,
+                )
+            }
+        }
         // Real payload bytes fetched over the network across all
         // tries of this session, for traffic statistics. Resumed
         // bytes kept from an earlier session are not counted again:
@@ -1103,6 +1125,18 @@ object Downloader {
                     continue
                 }
                 if (code !in 200..299) throw HttpStatusException(code)
+                // A web page is not a package (v2.3.0): some
+                // official links rot into an HTML notice page.
+                // Say so plainly and do not retry (not transient).
+                val contentType = conn.contentType
+                    ?.lowercase().orEmpty()
+                if (contentType.startsWith("text/html")) {
+                    throw IllegalStateException(
+                        "官方下载地址返回的是网页而不是安装包，" +
+                            "链接可能已失效。稍后再试，或去" +
+                            "详情页的官方页面手动下载。",
+                    )
+                }
                 val rangeHeader = conn.getHeaderField("Content-Range")
                 if (code == 206) {
                     val start = contentRangeStart(rangeHeader)

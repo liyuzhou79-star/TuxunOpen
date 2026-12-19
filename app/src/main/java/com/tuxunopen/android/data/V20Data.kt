@@ -165,7 +165,7 @@ data class FeatureGroupSummary(
 object FeatureChecklist {
 
     /**
-     * Every user-facing feature as of v2.1.0. Order inside a
+     * Every user-facing feature as of v2.3.0. Order inside a
      * group is roughly "most used first", not chronological.
      */
     val items: List<FeatureChecklistItem> = listOf(
@@ -198,7 +198,21 @@ object FeatureChecklist {
             description = "按来源、许可证、大小、质量等组合筛选和排序",
             entry = "搜索页筛选行", sinceVersion = "0.1.6",
             iconId = "tune", action = null,
-            note = "v1.1.0 起可多条件组合",
+            note = "v1.1.0 起可多条件组合；v2.3.0 起可只看官方外链",
+        ),
+        FeatureChecklistItem(
+            id = "external-guide", group = FeatureGroup.DISCOVER,
+            title = "官方外链三步引导",
+            description = "许可证不允许店内下载的 App，详情页讲清为什么、怎么去官方页下、装好怎么回来",
+            entry = "官方外链 App 详情页", sinceVersion = "2.3.0",
+            iconId = "open-in-new", action = null,
+        ),
+        FeatureChecklistItem(
+            id = "safe-links", group = FeatureGroup.DISCOVER,
+            title = "链接打不开不退出",
+            description = "官方链接、分享、导出打不开时给大白话提示，不会闪退",
+            entry = "全商店", sinceVersion = "2.3.0",
+            iconId = "verified", action = null,
         ),
         FeatureChecklistItem(
             id = "pinyin-search", group = FeatureGroup.DISCOVER,

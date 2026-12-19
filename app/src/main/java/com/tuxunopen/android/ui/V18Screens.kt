@@ -67,7 +67,6 @@ import com.tuxunopen.android.data.OfflinePackages
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.formatTrafficSize
 import com.tuxunopen.android.data.monthKeyOf
-import com.tuxunopen.android.data.WidgetDataProvider
 import com.tuxunopen.android.data.WidgetSnapshot
 import com.tuxunopen.android.data.WidgetSnapshotStore
 import com.tuxunopen.android.data.formatDateTime
@@ -720,7 +719,7 @@ fun MonthlyReportScreen(
                     ) {
                         Button(
                             onClick = {
-                                context.startActivity(
+                                context.safeStartActivity(
                                     Intent.createChooser(
                                         Intent(Intent.ACTION_SEND)
                                             .apply {

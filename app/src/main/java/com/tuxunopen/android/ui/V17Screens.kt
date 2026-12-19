@@ -120,7 +120,7 @@ private fun sharePlainText(
     title: String,
     text: String,
 ) {
-    context.startActivity(
+    context.safeStartActivity(
         Intent.createChooser(
             Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
@@ -439,7 +439,7 @@ fun FavoritesShareScreen(
                 item(key = "fav-share-list-title") {
                     SectionTitle("收藏夹里有什么")
                 }
-                items(favoriteApps, key = { "fav-" + it.id }) { app ->
+                items(favoriteApps, key = { "fav-" + it.id }, contentType = { "app" }) { app ->
                     V17Card {
                         CompactAppRow(
                             app,
@@ -615,7 +615,7 @@ fun FavoritesShareScreen(
                             }
                         }
                     }
-                    items(newItems, key = { "import-new-" + it.appId }) {
+                    items(newItems, key = { "import-new-" + it.appId }, contentType = { "app" }) {
                         item ->
                         val app = state.apps
                             .firstOrNull { it.id == item.appId }
@@ -1113,7 +1113,7 @@ fun UpdatePolicyScreen(
                     )
                 }
             } else {
-                items(pending, key = { "pending-" + it.id }) { app ->
+                items(pending, key = { "pending-" + it.id }, contentType = { "app" }) { app ->
                     AppRow(
                         app = app,
                         installed = state.installed(app),

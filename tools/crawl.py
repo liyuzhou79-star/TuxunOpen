@@ -67,14 +67,19 @@ listed until a human decides otherwise.
 
 After the per-app crawl, a gap-targeted second pass
 (backfill_image_gaps) spends its probe budget only on entries whose
-completeness_gaps still name icon/screenshots — persistent gaps from
-the previous catalog first, capped per run — trying expanded official
-paths the first pass does not (extra locales, docs/screenshots-style
-repo folders, tablet screenshot trees). An icon/screenshot URL kept
-from the previous catalog is re-verified when the app's version
-moved; a definitively dead URL (404/gone/non-image) is dropped and
+completeness_gaps still name icon/screenshots (plus, v2.2, entries
+thin on screenshots — 1-3 shots topped up merged from the expanded
+trees after hard gaps) — persistent gaps from the previous catalog
+first, capped per run — trying expanded official paths the first
+pass does not (extra locales incl. zh-Hant, the Play publisher tree,
+docs/screenshots-style repo folders, tablet screenshot trees; the
+path tables are shared with discover.py via crawler_common.py).
+An icon/screenshot URL kept from the previous catalog is
+re-verified when the app's version moved; a definitively dead URL (404/gone/non-image) is dropped and
 re-probed instead of being carried forever, while an unknown answer
-keeps it. The pass reports a top-level `gapBackfill` summary.
+keeps it. The pass reports a top-level `gapBackfill` summary with
+v2.2 review fields (thin/topped-up counts, capped-out ids, screenshot
+coverage before/after, fill rate).
 External-only listings get `externalFlags` (stale, missing
 source/version/date/history, or license-now-allowed = promotable
 candidate; crawl.py only flags, discover.py does the promotion check
@@ -181,6 +186,9 @@ from crawler_common import (  # noqa: E402
     IMAGE_LOCALES,
     METADATA_IMAGE_ROOTS,
     GITHUB_SCREENSHOT_DIRS,
+    EXTRA_IMAGE_LOCALES,
+    EXPANDED_SCREENSHOT_DIRS,
+    SCREENSHOT_THIN_LIMIT,
     IMAGE_EXTS,
     _SCREENSHOT_NAME_RE,
     _NON_SCREENSHOT_RE,
@@ -217,6 +225,11 @@ from crawler_common import (  # noqa: E402
     screenshot_listing_paths,
     _screenshot_files,
     screenshot_numeric_bases,
+    expanded_icon_candidates,
+    _expanded_screenshot_files,
+    expanded_screenshot_listing_paths,
+    expanded_screenshot_numeric_bases,
+    screenshot_coverage_snapshot,
     catalog_coverage_report,
     _health_grade,
     _health_number,
@@ -2107,42 +2120,14 @@ def probe_screenshots(app, previous_entry, token=None):
 # Expanded official image paths for the gap-targeted second pass:
 # locales and repo folders the first pass deliberately does not spend
 # requests on for every app, tried only for entries still missing an
-# icon/screenshots after it. Still official sources only (the
-# project's own repo trees / F-Droid repo tree), still verified.
-EXTRA_IMAGE_LOCALES = ("en", "zh-TW")
-EXPANDED_SCREENSHOT_DIRS = (
-    "screenshots", "docs/screenshots", "images/screenshots",
-    "assets/screenshots", "fastlane/screenshots", "docs/images")
-GAP_BACKFILL_CAP = 12
-
-
-def expanded_icon_candidates(repo, pkg):
-    """Official icon URLs beyond icon_candidates: extra-locale store
-    metadata, .jpg/.webp store icons, drawable launcher icons."""
-    candidates = []
-    if repo:
-        for root in METADATA_IMAGE_ROOTS:
-            for locale in EXTRA_IMAGE_LOCALES:
-                candidates.append(
-                    f"https://raw.githubusercontent.com/{repo}/HEAD/"
-                    f"{root}/{locale}/images/icon.png")
-        for ext in ("jpg", "webp"):
-            candidates.append(
-                f"https://raw.githubusercontent.com/{repo}/HEAD/"
-                f"fastlane/metadata/android/en-US/images/icon.{ext}")
-        for path in ("app/src/main/res/drawable-xxxhdpi/ic_launcher.png",
-                     "app/src/main/res/drawable/ic_launcher.png",
-                     "app/src/main/res/drawable/ic_launcher.webp",
-                     "android/app/src/main/res/drawable-xxxhdpi/"
-                     "ic_launcher.png"):
-            candidates.append(
-                f"https://raw.githubusercontent.com/{repo}/HEAD/{path}")
-    if pkg:
-        for locale in EXTRA_IMAGE_LOCALES:
-            candidates.append(
-                f"https://f-droid.org/repo/{pkg}/{locale}/icon.png")
-    standard = set(icon_candidates(repo, pkg))
-    return [u for u in _dedupe(candidates) if u not in standard]
+# icon/screenshots (or thin on screenshots, v2.2) after it. The path
+# tables live in crawler_common.py, shared with discover.py so both
+# crawlers heal from the same official trees. Still official sources
+# only (the project's own repo trees / F-Droid repo tree), still
+# verified, cap unchanged.
+# v2.3: 56-app catalog, 19 without screenshots — 12/run
+# healed too slowly; 20 still bounds the request budget.
+GAP_BACKFILL_CAP = 20
 
 
 def probe_expanded_icon(app):
@@ -2155,37 +2140,12 @@ def probe_expanded_icon(app):
     return None
 
 
-def _expanded_screenshot_files(path, listing):
-    """Screenshot-plausible files in an expanded folder listing.
-    Folders named screenshots are taken as-is (minus icon/logo/
-    banner files); docs/images is a mixed bag, so only files named
-    like screenshots count there."""
-    files = [f for f in listing
-             if isinstance(f, dict) and f.get("type") == "file"
-             and f.get("name", "").lower().endswith(IMAGE_EXTS)
-             and not _NON_SCREENSHOT_RE.search(f["name"])]
-    if path == "docs/images":
-        files = [f for f in files
-                 if _SCREENSHOT_NAME_RE.search(f["name"])]
-    files.sort(key=lambda f: natural_key(f["name"]))
-    return files
-
-
-def expanded_screenshot_listing_paths():
-    paths = [f"{root}/{locale}/images/phoneScreenshots"
-             for locale in EXTRA_IMAGE_LOCALES
-             for root in METADATA_IMAGE_ROOTS]
-    paths += [f"fastlane/metadata/android/en-US/images/{kind}"
-              for kind in ("sevenInchScreenshots",
-                           "tenInchScreenshots")]
-    return paths + list(EXPANDED_SCREENSHOT_DIRS)
-
-
 def probe_expanded_screenshots(app, token=None):
     """Verified screenshots from expanded official folders only:
-    contents-API listing of extra-locale/tablet/docs screenshot
-    trees, else numeric probing of the extra-locale phone trees and
-    the F-Droid extra-locale tree. At most 6, one folder only."""
+    contents-API listing of extra-locale / Play-publisher / repo /
+    tablet screenshot trees (expanded_screenshot_listing_paths),
+    else numeric probing of the expanded bases. At most 6, one
+    folder only, never mixed across locales."""
     repo = app["source"].get("repo") \
         if app["source"]["type"] == "github" else None
     pkg = app["source"].get("package") or app.get("packageName")
@@ -2209,19 +2169,8 @@ def probe_expanded_screenshots(app, token=None):
                     break
             if urls:
                 return urls
-    bases = []
-    if repo:
-        for root in METADATA_IMAGE_ROOTS:
-            for locale in EXTRA_IMAGE_LOCALES:
-                bases.append(
-                    f"https://raw.githubusercontent.com/{repo}/HEAD/"
-                    f"{root}/{locale}/images/phoneScreenshots")
-    if pkg:
-        for locale in EXTRA_IMAGE_LOCALES:
-            bases.append(
-                f"https://f-droid.org/repo/{pkg}/{locale}"
-                "/phoneScreenshots")
-    return probe_numeric_screenshots(_dedupe(bases))
+    return probe_numeric_screenshots(
+        expanded_screenshot_numeric_bases(repo, pkg))
 
 
 def backfill_image_gaps(results, apps_by_id, previous, token=None,
@@ -2230,18 +2179,27 @@ def backfill_image_gaps(results, apps_by_id, previous, token=None,
                         screenshot_status=None):
     """Gap-targeted icon/screenshot backfill over final entries.
 
-    Only entries whose completeness_gaps name icon/screenshots are
-    probed (persistent gaps — already missing in the previous
-    catalog — first, then both-missing, then stars), at most `cap`
-    entries per run so the expanded probe cannot blow the request
-    budget. Before that, icon/screenshot URLs carried over from the
+    Only entries whose completeness_gaps name icon/screenshots —
+    plus, since v2.2, entries thin on screenshots (1-3, below the
+    SCREENSHOT_THIN_LIMIT quality grades to) — are probed:
+    hard gaps first (persistent gaps — already missing in the
+    previous catalog — then both-missing, then stars), thin
+    top-ups after, at most `cap` entries per run so the expanded
+    probe cannot blow the request budget. A thin entry is topped
+    up from the expanded trees only (the standard folder is where
+    its 1-3 shots already came from) and merged deduped, never
+    replaced; it counts as topped up only when the list grows.
+    Before that, icon/screenshot URLs carried over from the
     previous catalog are re-verified when the version moved: dead
     URLs are dropped and the entry joins the gap queue (with the
     standard candidates retried too, since the first pass kept the
     old URL without probing); unknown answers keep the URL.
     Probers/status are injectable for tests. Returns the top-level
-    `gapBackfill` summary; still-missing lists cover every gap
-    entry, attempted or capped out, so nothing is hidden."""
+    `gapBackfill` summary (v2.2 review fields: thin counts,
+    capped-out ids, screenshot coverage before/after, fill rate,
+    official-source/no-mirror stamps); still-missing/thin lists
+    cover every queued entry, attempted or capped out, so nothing
+    is hidden."""
     image_status = image_status or image_url_status
     screenshot_status = screenshot_status \
         or screenshot_dimensions_status
@@ -2291,25 +2249,32 @@ def backfill_image_gaps(results, apps_by_id, previous, token=None,
                 if not sized:
                     retry_standard.setdefault(
                         id(entry), set()).add("screenshots")
+    coverage_before = screenshot_coverage_snapshot(results)
     queue = []
     for entry in results:
         gaps = completeness_gaps(entry)
         need = [g for g in ("icon", "screenshots") if g in gaps]
-        if need:
-            queue.append((entry, need))
+        thin = 0 < len(_valid_screenshots(entry)) \
+            < SCREENSHOT_THIN_LIMIT
+        if need or thin:
+            queue.append((entry, need, thin))
     def queue_key(item):
-        entry, need = item
+        entry, need, thin = item
         prev_gaps = (previous.get(entry.get("id")) or {}).get("gaps")
         persistent = sum(1 for g in need
                          if isinstance(prev_gaps, list)
                          and g in prev_gaps)
-        return (-persistent, -len(need), -_entry_stars(entry),
-                str(entry.get("id") or ""))
+        # Hard gaps (no icon / no screenshots) always outrank a
+        # thin-only top-up; within hard gaps the old order stands.
+        return (0 if need else 1, -persistent, -len(need),
+                -_entry_stars(entry), str(entry.get("id") or ""))
     queue.sort(key=queue_key)
-    filled_icon, filled_shots, attempted = [], [], 0
-    for entry, need in queue[:max(0, cap)]:
+    filled_icon, filled_shots, topped_shots = [], [], []
+    attempted = attempted_shots = skipped_no_source = 0
+    for entry, need, thin in queue[:max(0, cap)]:
         app = apps_by_id.get(entry.get("id"))
         if not app or not app.get("source"):
+            skipped_no_source += 1
             continue
         attempted += 1
         retry = retry_standard.get(id(entry), set())
@@ -2318,33 +2283,72 @@ def backfill_image_gaps(results, apps_by_id, previous, token=None,
             if found:
                 entry["iconUrl"] = found
                 filled_icon.append(entry.get("id"))
-        if "screenshots" in need:
-            found = screenshot_prober(app, "screenshots" in retry)
+        if "screenshots" in need or thin:
+            attempted_shots += 1
+            # Thin top-up: expanded trees only (include_standard
+            # False), the standard folder already gave what it has.
+            found = screenshot_prober(
+                app, "screenshots" in retry if need else False)
             if found:
-                entry["screenshots"] = list(found)[:6]
-                filled_shots.append(entry.get("id"))
-    still_icon = [e.get("id") for e, need in queue
+                existing = _valid_screenshots(entry)
+                merged = _dedupe(
+                    existing + [u for u in found
+                                if isinstance(u, str) and u.strip()]
+                )[:6]
+                if len(merged) > len(existing):
+                    entry["screenshots"] = merged
+                    if existing:
+                        topped_shots.append(entry.get("id"))
+                    else:
+                        filled_shots.append(entry.get("id"))
+    still_icon = [e.get("id") for e, need, _t in queue
                   if "icon" in need and not _has_icon(e)]
-    still_shots = [e.get("id") for e, need in queue
+    still_shots = [e.get("id") for e, need, _t in queue
                    if "screenshots" in need
                    and not _valid_screenshots(e)]
+    still_thin = [e.get("id") for e, _n, thin in queue
+                  if thin and 0 < len(_valid_screenshots(e))
+                  < SCREENSHOT_THIN_LIMIT]
+    capped_out = [e.get("id")
+                  for e, _n, _t in queue[max(0, cap):]]
+    screenshot_gap_count = sum(
+        1 for _e, need, _t in queue if "screenshots" in need)
+    thin_count = sum(1 for _e, _n, thin in queue if thin)
     return {
         "cap": cap,
         "attemptedCount": attempted,
+        "attemptedScreenshotCount": attempted_shots,
         "gapEntryCount": len(queue),
+        "screenshotGapCount": screenshot_gap_count,
+        "thinScreenshotCount": thin_count,
+        "thinScreenshotLimit": SCREENSHOT_THIN_LIMIT,
+        "cappedOut": capped_out,
+        "cappedOutCount": len(capped_out),
+        "skippedNoSourceCount": skipped_no_source,
         "filledIcon": filled_icon,
         "filledIconCount": len(filled_icon),
         "filledScreenshots": filled_shots,
         "filledScreenshotsCount": len(filled_shots),
+        "toppedUpScreenshots": topped_shots,
+        "toppedUpScreenshotsCount": len(topped_shots),
+        "screenshotFillRatePercent": round(
+            100.0 * (len(filled_shots) + len(topped_shots))
+            / attempted_shots, 1) if attempted_shots else None,
         "stillMissingIcon": still_icon,
         "stillMissingIconCount": len(still_icon),
         "stillMissingScreenshots": still_shots,
         "stillMissingScreenshotsCount": len(still_shots),
+        "stillThinScreenshots": still_thin,
+        "stillThinScreenshotsCount": len(still_thin),
+        "screenshotCoverageBefore": coverage_before,
+        "screenshotCoverageAfter": screenshot_coverage_snapshot(
+            results),
         "deadIconRemoved": dead_icon,
         "deadScreenshotsRemoved": dead_shots,
         "badDimensionScreenshotsRemoved": bad_shots,
+        "officialSourceOnly": True,
+        "mirrorAllowed": False,
     }
-
 
 def head_size(url):
     """Best-effort APK size via HEAD; None when the server won't say."""
@@ -2976,7 +2980,9 @@ def main():
     print(f"gap backfill: attempted {gap_backfill['attemptedCount']}/"
           f"{gap_backfill['gapEntryCount']} gap entries, filled icon "
           f"{gap_backfill['filledIconCount']}, screenshots "
-          f"{gap_backfill['filledScreenshotsCount']}, still missing "
+          f"{gap_backfill['filledScreenshotsCount']} + topped up "
+          f"{gap_backfill['toppedUpScreenshotsCount']}/"
+          f"{gap_backfill['thinScreenshotCount']} thin, still missing "
           f"icon {gap_backfill['stillMissingIconCount']}/screenshots "
           f"{gap_backfill['stillMissingScreenshotsCount']}; external "
           f"{external_health['externalCount']} "

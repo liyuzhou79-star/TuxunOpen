@@ -100,7 +100,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -484,7 +483,7 @@ private fun MyRoot(
                             "商店不托管安装包，全部直连作者官方渠道。",
                         )
                     }
-                    cleanContext.startActivity(
+                    cleanContext.safeStartActivity(
                         android.content.Intent.createChooser(
                             android.content.Intent(
                                 android.content.Intent.ACTION_SEND,
@@ -646,7 +645,7 @@ fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> U
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SubTopBar(title: String, onBack: () -> Unit) {
-    LargeTopAppBar(
+    MediumTopAppBar(
         title = { Text(title, fontWeight = FontWeight.Bold) },
         navigationIcon = {
             IconButton(onClick = onBack) {
@@ -744,7 +743,7 @@ private fun OfflineScreen(
                         }
                     }
                 }
-                items(packages, key = { it.file.absolutePath }) { pkg ->
+                items(packages, key = { it.file.absolutePath }, contentType = { "app" }) { pkg ->
                     val isActive = pkg.app?.id in activeIds
                     Card(
                         modifier = Modifier.fillMaxWidth()
@@ -827,7 +826,7 @@ private fun OfflineScreen(
                                                     "去系统设置里允许后" +
                                                     "再回来装。"
                                                 try {
-                                                    context.startActivity(
+                                                    context.safeStartActivity(
                                                         Intent(
                                                             android.provider
                                                                 .Settings
@@ -846,7 +845,7 @@ private fun OfflineScreen(
                                                 }
                                             } else {
                                                 try {
-                                                    context.startActivity(
+                                                    context.safeStartActivity(
                                                         com.tuxunopen
                                                             .android.data
                                                             .Downloader
@@ -1260,7 +1259,7 @@ private fun DownloadQueueScreen(
                         }
                     }
                 }
-                items(entries, key = { it.first.id }) { (app, download) ->
+                items(entries, key = { it.first.id }, contentType = { "app" }) { (app, download) ->
                     Card(
                         onClick = { onApp(app) },
                         modifier = Modifier.animateItem().fillMaxWidth(),
@@ -1862,11 +1861,9 @@ private fun InstalledScreen(
                             )
                             if (!selecting) {
                             Spacer(Modifier.height(12.dp))
-                            Row(
-                                horizontalArrangement =
+                            Column(
+                                verticalArrangement =
                                     Arrangement.spacedBy(8.dp),
-                                verticalAlignment =
-                                    Alignment.CenterVertically,
                             ) {
                                 InstallButton(
                                     app = app,
@@ -1879,9 +1876,10 @@ private fun InstalledScreen(
                                     onCancel = {
                                         state.cancelDownload(app)
                                     },
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.fillMaxWidth(),
                                 )
                                 OutlinedButton(
+                                    modifier = Modifier.fillMaxWidth(),
                                     onClick = {
                                         uninstallTarget = app
                                         Haptics.tick()
@@ -1974,7 +1972,7 @@ private fun InstalledScreen(
                     onClick = {
                         uninstallTarget = null
                         try {
-                            context.startActivity(
+                            context.safeStartActivity(
                                 Intent(
                                     Intent.ACTION_DELETE,
                                     Uri.parse(
@@ -2312,7 +2310,7 @@ private fun SettingsScreen(
                             onClick = {
                                 Haptics.tick()
                                 try {
-                                    notifContext.startActivity(
+                                    notifContext.safeStartActivity(
                                         Intent(
                                             Settings
                                                 .ACTION_APP_NOTIFICATION_SETTINGS,
@@ -2507,7 +2505,11 @@ private fun DataManagementCard(state: StoreState) {
             "恢复默认设置",
             "所有开关回到出厂样子，收藏和记录不动",
         ) { confirm = "reset" }
-        AnimatedVisibility(visible = feedback.isNotEmpty()) {
+        AnimatedVisibility(
+visible = feedback.isNotEmpty(),
+enter = androidx.compose.animation.fadeIn(),
+exit = androidx.compose.animation.fadeOut(),
+) {
             Text(
                 feedback,
                 style = MaterialTheme.typography.bodyMedium,
@@ -2719,6 +2721,15 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v2.3.0" to "真机反馈家族审计：卡片文字不再被" +
+                            "按钮和徽章挤压、顶栏空白收掉、所有" +
+                            "链接分享打不开不退出；官方外链三步" +
+                            "引导、搜索只看外链、下载空间预检。",
+                        "v2.2.0" to "热修复：外链卡片按钮移到文字" +
+                            "下方、动画只淡入淡出不拉伸、官方" +
+                            "链接防护、标签页顶栏收高。",
+                        "v2.1.0" to "分类补齐、图片缓存与目录解析" +
+                            "提速、功能清单扩充。",
                         "v2.0.0" to "里程碑总审计：帮助中心扩充、" +
                             "目录覆盖报告、全功能清单，" +
                             "新手引导扩到四页。",
@@ -2834,7 +2845,7 @@ private fun AboutScreen(
                         putExtra(Intent.EXTRA_STREAM, uri)
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     }
-                    context.startActivity(Intent.createChooser(intent, "导出日志"))
+                    context.safeStartActivity(Intent.createChooser(intent, "导出日志"))
                 }
                 MenuRow(Icons.Filled.Refresh, "清空日志", "删掉已保存的日志") {
                     AppLog.clear(context)
@@ -2848,7 +2859,7 @@ private fun AboutScreen(
 
 private fun openUrl(context: android.content.Context, url: String) {
     try {
-        context.startActivity(
+        context.safeStartActivity(
             Intent(Intent.ACTION_VIEW, Uri.parse(url))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
@@ -2923,7 +2934,7 @@ private fun FavoritesScreen(
                     val text = "我的 TuxunOpen 收藏（${state.favorites.size} 个）。" +
                         "在 TuxunOpen「我的收藏」里点「导入收藏」，粘贴下面这段就能恢复：\n" +
                         favoritesExportText(state, favContext)
-                    favContext.startActivity(
+                    favContext.safeStartActivity(
                         Intent.createChooser(
                             Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
@@ -2965,7 +2976,11 @@ private fun FavoritesScreen(
                 Text("导入收藏")
             }
         }
-        AnimatedVisibility(visible = favFeedback != null) {
+        AnimatedVisibility(
+visible = favFeedback != null,
+enter = androidx.compose.animation.fadeIn(),
+exit = androidx.compose.animation.fadeOut(),
+) {
             Text(
                 text = favFeedback ?: "",
                 style = MaterialTheme.typography.bodyMedium,
@@ -3009,7 +3024,11 @@ private fun FavoritesScreen(
                                 importError = null
                             }
                         }, shapes = ButtonDefaults.shapes()) { Text("从剪贴板粘贴") }
-                        AnimatedVisibility(visible = importError != null) {
+                        AnimatedVisibility(
+visible = importError != null,
+enter = androidx.compose.animation.fadeIn(),
+exit = androidx.compose.animation.fadeOut(),
+) {
                             Text(
                                 text = importError ?: "",
                                 style = MaterialTheme.typography.bodyMedium,
@@ -3282,7 +3301,11 @@ private fun FavoritesScreen(
                             shape = MaterialTheme.shapes.large,
                             modifier = Modifier.fillMaxWidth(),
                         )
-                        AnimatedVisibility(visible = groupError != null) {
+                        AnimatedVisibility(
+visible = groupError != null,
+enter = androidx.compose.animation.fadeIn(),
+exit = androidx.compose.animation.fadeOut(),
+) {
                             Text(
                                 groupError ?: "",
                                 style = MaterialTheme.typography
@@ -3640,7 +3663,7 @@ private fun FavoritesScreen(
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(favorites, key = { it.id }) { app ->
+                items(favorites, key = { it.id }, contentType = { "app" }) { app ->
                     Column(modifier = Modifier.animateItem()) {
                         AppRow(
                             app = app,
@@ -4763,7 +4786,7 @@ private fun SettingsBackupCard(state: StoreState) {
                             "在 TuxunOpen「设置」里点「导入备份」，" +
                             "粘贴下面这段就能恢复：\n" +
                             settingsBackupText(state, context)
-                        context.startActivity(
+                        context.safeStartActivity(
                             Intent.createChooser(
                                 Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
@@ -4799,7 +4822,11 @@ private fun SettingsBackupCard(state: StoreState) {
                     shapes = ButtonDefaults.shapes(),
                 ) { Text("导入备份") }
             }
-            AnimatedVisibility(visible = feedback != null) {
+            AnimatedVisibility(
+visible = feedback != null,
+enter = androidx.compose.animation.fadeIn(),
+exit = androidx.compose.animation.fadeOut(),
+) {
                 Text(
                     text = feedback ?: "",
                     style = MaterialTheme.typography.bodyMedium,
@@ -4848,7 +4875,11 @@ private fun SettingsBackupCard(state: StoreState) {
                             importError = null
                         }
                     }, shapes = ButtonDefaults.shapes()) { Text("从剪贴板粘贴") }
-                    AnimatedVisibility(visible = importError != null) {
+                    AnimatedVisibility(
+visible = importError != null,
+enter = androidx.compose.animation.fadeIn(),
+exit = androidx.compose.animation.fadeOut(),
+) {
                         Text(
                             text = importError ?: "",
                             style = MaterialTheme.typography.bodyMedium,

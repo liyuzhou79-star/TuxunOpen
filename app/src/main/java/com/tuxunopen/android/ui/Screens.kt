@@ -1,4 +1,5 @@
 @file:OptIn(
+    androidx.compose.foundation.layout.ExperimentalLayoutApi::class,
     androidx.compose.material3.ExperimentalMaterial3Api::class,
     androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
 )
@@ -24,6 +25,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -77,7 +79,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
@@ -253,9 +254,12 @@ fun CatalogFreshness(state: StoreState) {
         }
         // Refresh diff banner (v1.1.0): 新增 X · 更新 Y, dismissible.
         AnimatedVisibility(
+
             visible = state.refreshNote != null &&
                 cs.refreshError == null,
-        ) {
+enter = androidx.compose.animation.fadeIn(),
+exit = androidx.compose.animation.fadeOut(),
+) {
             Row(
                 modifier = Modifier.fillMaxWidth()
                     .padding(start = 16.dp, end = 4.dp, bottom = 8.dp),
@@ -306,7 +310,7 @@ fun HomeScreen(
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Column(modifier = Modifier.fillMaxSize()) {
-        LargeTopAppBar(
+        MediumTopAppBar(
             title = {
                 Column {
                     Text("TuxunOpen", fontWeight = FontWeight.Bold)
@@ -422,11 +426,13 @@ fun HomeScreen(
                                         .colorScheme.errorContainer,
                                 ),
                             ) {
-                                Row(
+                                Column(
                                     modifier = Modifier.padding(16.dp),
-                                    verticalAlignment =
-                                        Alignment.CenterVertically,
                                 ) {
+                                    Row(
+                                        verticalAlignment =
+                                            Alignment.CenterVertically,
+                                    ) {
                                     Icon(
                                         Icons.Filled.CloudOff,
                                         contentDescription = null,
@@ -457,11 +463,14 @@ fun HomeScreen(
                                                 .onErrorContainer,
                                         )
                                     }
-                                    TextButton(
+                                    }
+                                    Spacer(Modifier.height(10.dp))
+                                    Button(
                                         onClick = {
                                             onQuick(QuickEntry.SETTINGS)
                                         },
                                         shapes = ButtonDefaults.shapes(),
+                                        modifier = Modifier.fillMaxWidth(),
                                     ) { Text("去设置") }
                                 }
                             }
@@ -983,7 +992,7 @@ fun HomeScreen(
                                 ) { Text("清空") }
                             }
                         }
-                        items(recentViewed, key = { "viewed-" + it.id }) { app ->
+                        items(recentViewed, key = { "viewed-" + it.id }, contentType = { "app" }) { app ->
                             AppRow(
                                 modifier = Modifier.animateItem(),
                                 app = app,
@@ -1016,7 +1025,7 @@ fun HomeScreen(
                         item(key = "title-curated") {
                             SectionTitle("精选推荐")
                         }
-                        items(curatedTop, key = { "cur-" + it.id }) { app ->
+                        items(curatedTop, key = { "cur-" + it.id }, contentType = { "app" }) { app ->
                             AppRow(
                                 modifier = Modifier.animateItem(),
                                 app = app,
@@ -1041,7 +1050,7 @@ fun HomeScreen(
                         item(key = "title-external") {
                             SectionTitle("官方外链专区")
                         }
-                        items(externalApps, key = { "ext-" + it.id }) { app ->
+                        items(externalApps, key = { "ext-" + it.id }, contentType = { "app" }) { app ->
                             AppRow(
                                 modifier = Modifier.animateItem(),
                                 app = app,
@@ -1078,7 +1087,7 @@ fun HomeScreen(
                         item(key = "title-auto") {
                             SectionTitle("自动发现新货")
                         }
-                        items(newAuto, key = { "auto-" + it.id }) { app ->
+                        items(newAuto, key = { "auto-" + it.id }, contentType = { "app" }) { app ->
                             AppRow(
                                 modifier = Modifier.animateItem(),
                                 app = app,
@@ -1132,7 +1141,7 @@ fun HomeScreen(
                     val recent = sortApps(apps, SortMode.UPDATED).take(5)
                     if (recent.isNotEmpty()) {
                         item(key = "title-recent") { SectionTitle("最近更新") }
-                        items(recent, key = { "recent-" + it.id }) { app ->
+                        items(recent, key = { "recent-" + it.id }, contentType = { "app" }) { app ->
                             AppRow(
                                 modifier = Modifier.animateItem(),
                                 app = app,
@@ -1157,7 +1166,7 @@ fun HomeScreen(
                     ).take(5)
                     if (popular.isNotEmpty()) {
                         item(key = "title-popular") { SectionTitle("大家都在用") }
-                        items(popular, key = { "pop-" + it.id }) { app ->
+                        items(popular, key = { "pop-" + it.id }, contentType = { "app" }) { app ->
                             AppRow(
                                 modifier = Modifier.animateItem(),
                                 app = app,
@@ -1181,7 +1190,7 @@ fun HomeScreen(
                         val group = apps.filter { it.category == category }
                         if (group.isEmpty()) continue
                         item(key = "title-$category") { SectionTitle(category) }
-                        items(group, key = { it.id }) { app ->
+                        items(group, key = { it.id }, contentType = { "app" }) { app ->
                             AppRow(
                                 modifier = Modifier.animateItem(),
                                 app = app,
@@ -1265,11 +1274,13 @@ fun CategoryScreen(
         MediumTopAppBar(
             title = { Text("分类", fontWeight = FontWeight.Bold) },
         )
-        Row(
+        // FlowRow (v2.3.0): all categories visible, wrapping
+        // instead of hiding off the right edge.
+        FlowRow(
             modifier = Modifier.fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             val orderedCategories = CATEGORIES.sortedByDescending {
                 cat -> state.apps.count { it.category == cat }
@@ -1338,7 +1349,7 @@ fun CategoryScreen(
                             )
                         }
                     }
-                    items(group, key = { it.id }) { app ->
+                    items(group, key = { it.id }, contentType = { "app" }) { app ->
                         AppRow(
                             modifier = Modifier.animateItem(),
                             app = app,
@@ -1467,7 +1478,7 @@ private fun CategoryFeaturedRow(
             contentPadding = PaddingValues(horizontal = 2.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            items(apps, key = { "cat-card-" + it.id }) { app ->
+            items(apps, key = { "cat-card-" + it.id }, contentType = { "app" }) { app ->
                 Card(
                     onClick = { onApp(app) },
                     shape = MaterialTheme.shapes.extraLarge,
@@ -1637,6 +1648,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         SortRow(sort) { sort = it }
         var favoritesOnly by remember { mutableStateOf(false) }
         var onlyInStore by remember { mutableStateOf(false) }
+        var onlyExternal by remember { mutableStateOf(false) }
         // Exact license / custom size bounds from an applied saved
         // search that the family/bucket chips cannot express.
         var exactLicenses by remember {
@@ -1658,6 +1670,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         var categoryFilter by remember { mutableStateOf<String?>(null) }
         var authorFilter by remember { mutableStateOf<String?>(null) }
         val anyFilter = favoritesOnly || onlyInStore ||
+            onlyExternal ||
             sizeFilter != null || licenseFilter != null ||
             sourceFilter != null || categoryFilter != null ||
             authorFilter != null || exactLicenses.isNotEmpty() ||
@@ -1708,6 +1721,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 customSizeMax = null
             }
             onlyInStore = false
+            onlyExternal = false
             authorFilter = null
             state.markSavedSearchUsed(saved.id)
             savedFeedback = "已套用保存的搜索「${saved.name}」：" +
@@ -1767,7 +1781,11 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 )
             }
         }
-        AnimatedVisibility(visible = savedFeedback != null) {
+        AnimatedVisibility(
+visible = savedFeedback != null,
+enter = androidx.compose.animation.fadeIn(),
+exit = androidx.compose.animation.fadeOut(),
+) {
             Text(
                 savedFeedback ?: "",
                 style = MaterialTheme.typography.bodyMedium,
@@ -1832,8 +1850,11 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                             )
                         }
                         AnimatedVisibility(
+
                             visible = saveSearchError != null,
-                        ) {
+enter = androidx.compose.animation.fadeIn(),
+exit = androidx.compose.animation.fadeOut(),
+) {
                             Text(
                                 saveSearchError ?: "",
                                 style = MaterialTheme.typography
@@ -2012,8 +2033,26 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             )
             FilterChip(
                 selected = onlyInStore,
-                onClick = { onlyInStore = !onlyInStore },
+                onClick = {
+                    onlyInStore = !onlyInStore
+                    if (onlyInStore) onlyExternal = false
+                    Haptics.tick()
+                },
                 label = { Text("仅店内下载") },
+            )
+            FilterChip(
+                selected = onlyExternal,
+                onClick = {
+                    onlyExternal = !onlyExternal
+                    if (onlyExternal) onlyInStore = false
+                    Haptics.tick()
+                },
+                label = {
+                    Text(
+                        "仅官方外链 " +
+                            state.apps.count { it.isExternal },
+                    )
+                },
             )
             for (bucket in listOf("<10MB", "10–50MB", ">50MB")) {
                 FilterChip(
@@ -2056,6 +2095,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     onClick = {
                         favoritesOnly = false
                         onlyInStore = false
+                        onlyExternal = false
                         sizeFilter = null
                         licenseFilter = null
                         sourceFilter = null
@@ -2138,13 +2178,15 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         }
         val baseResults = remember(
             state.apps, query, favoritesOnly, state.favorites,
-            onlyInStore, sizeFilter, licenseFilter, exactLicenseFilter,
+            onlyInStore, onlyExternal, sizeFilter, licenseFilter,
+            exactLicenseFilter,
             customSizeFilter, sourceFilter, categoryFilter,
         ) {
             state.apps.filter { app ->
             (q.isEmpty() || SearchMatch.matches(query, app)) &&
                 (!favoritesOnly || app.id in state.favorites) &&
                 (!onlyInStore || !app.isExternal) &&
+                (!onlyExternal || app.isExternal) &&
                 (sizeFilter == null || when (sizeFilter) {
                     "<10MB" -> app.apkSize in 1 until 10_485_760L
                     "10–50MB" ->
@@ -2233,6 +2275,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 "（筛选：" + listOfNotNull(
                     if (favoritesOnly) "仅收藏" else null,
                     if (onlyInStore) "仅店内下载" else null,
+                    if (onlyExternal) "仅官方外链" else null,
                     sizeFilter?.let { "体积 $it" },
                     licenseFilter?.let { "许可证 $it" },
                     exactLicenses.takeIf { it.isNotEmpty() }
@@ -2331,7 +2374,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(results, key = { it.id }) { app ->
+                items(results, key = { it.id }, contentType = { "app" }) { app ->
                     AppRow(
                         modifier = Modifier.animateItem(),
                         app = app,
@@ -2598,29 +2641,28 @@ fun UpdatesScreen(
         val sortedUpToDate = sortUpdates(upToDate, updateSort)
         BatchProgressCard(state)
         if (updates.isNotEmpty() || ignored.isNotEmpty()) {
-            Row(
+            Column(
                 modifier = Modifier.fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     "想一次看完所有更新说明？",
                     style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.weight(1f),
                 )
+                Spacer(Modifier.height(8.dp))
                 OutlinedButton(
                     onClick = onOpenChangelog,
                     shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.fillMaxWidth(),
                 ) { Text("更新日志聚合") }
             }
         }
         if (installedApps.isNotEmpty()) {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 FilterChip(
                     selected = onlyUpdatable,
@@ -2671,9 +2713,8 @@ fun UpdatesScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     item(key = "summary") {
-                        Row(
+                        Column(
                             modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
                                 text = if (updates.isEmpty()) {
@@ -2689,9 +2730,9 @@ fun UpdatesScreen(
                                 },
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.weight(1f),
                             )
                             if (updates.isNotEmpty()) {
+                                Spacer(Modifier.height(10.dp))
                                 Button(
                                     onClick = {
                                         updates.forEach {
@@ -2699,6 +2740,7 @@ fun UpdatesScreen(
                                         }
                                     },
                                     shapes = ButtonDefaults.shapes(),
+                                    modifier = Modifier.fillMaxWidth(),
                                 ) {
                                     Text("全部更新")
                                 }
@@ -2716,7 +2758,7 @@ fun UpdatesScreen(
                             ) { Text("这些都先不更新") }
                         }
                     }
-                    items(sortedUpdates, key = { it.id }) { app ->
+                    items(sortedUpdates, key = { it.id }, contentType = { "app" }) { app ->
                         val info = state.installed(app)
                         Column(modifier = Modifier.animateItem()) {
                             AppRow(
@@ -2756,7 +2798,7 @@ fun UpdatesScreen(
                                 ) { Text("全部恢复提醒") }
                             }
                         }
-                        items(sortedIgnored, key = { "ig-" + it.id }) { app ->
+                        items(sortedIgnored, key = { "ig-" + it.id }, contentType = { "app" }) { app ->
                             Column(modifier = Modifier.animateItem()) {
                                 AppRow(
                                     app = app,

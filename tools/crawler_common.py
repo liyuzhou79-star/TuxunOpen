@@ -30,9 +30,32 @@ SCREENSHOT_MIN_LONG_SIDE = 480
 SCREENSHOT_MIN_RATIO = 1.15
 SCREENSHOT_MAX_RATIO = 3.0
 IMAGE_LOCALES = ("en-US", "zh-CN", "zh-Hans")
+# Extra locales only the gap-targeted second pass spends requests on
+# (v2.2: zh-Hant joins en/zh-TW — projects publishing only a
+# Traditional-Chinese store tree were invisible to both passes).
+EXTRA_IMAGE_LOCALES = ("en", "zh-TW", "zh-Hant")
 METADATA_IMAGE_ROOTS = (
     "fastlane/metadata/android", "metadata/android", "metadata")
 GITHUB_SCREENSHOT_DIRS = (".github/screenshots", ".github")
+# Repo screenshot folders outside store metadata; only ever probed
+# by the gap-targeted second pass, after the real phoneScreenshots
+# trees, and only verified image URLs are kept.
+EXPANDED_SCREENSHOT_DIRS = (
+    "screenshots", "screenshot", "docs/screenshots",
+    "docs/screenshot", "images/screenshots", "assets/screenshots",
+    "fastlane/screenshots", "docs/images", "assets/images",
+    ".github/images",
+    # v2.3: more official-repo layouts seen in the wild.
+    "media/screenshots", "store/screenshots",
+    "distribution/screenshots", ".github/assets/screenshots")
+# Mixed-content folders: only files actually named like screenshots
+# count there, unlike folders named screenshots (taken as-is minus
+# icon/logo/banner files).
+_MIXED_IMAGE_DIRS = ("docs/images", "assets/images", ".github/images")
+# Quality grades screenshots up to 4 (5 points each in crawl.py), so
+# 1-3 screenshots is a thin record worth topping up in the gap pass
+# even though it is not a completeness gap (which means zero).
+SCREENSHOT_THIN_LIMIT = 4
 IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp")
 _SCREENSHOT_NAME_RE = re.compile(r"screenshot|screen[-_ ]?shot", re.I)
 _NON_SCREENSHOT_RE = re.compile(
@@ -354,7 +377,12 @@ def icon_candidates(repo, package):
                 f"https://f-droid.org/repo/{package}/{locale}/icon.png")
     if repo:
         for path in (".github/icon.png", ".github/images/icon.png",
-                     "icon.png"):
+                     "icon.png",
+                     # v2.3: Play-store / assets icon layouts.
+                     "app/src/main/ic_launcher-playstore.png",
+                     "ic_launcher-playstore.png",
+                     "playstore-icon.png", "assets/icon.png",
+                     "images/icon.png"):
             candidates.append(
                 f"https://raw.githubusercontent.com/{repo}/HEAD/{path}")
         for density in ("xxxhdpi", "xxhdpi", "xhdpi"):
@@ -413,6 +441,128 @@ def screenshot_numeric_bases(repo, package, include_repo=True):
                 f"https://f-droid.org/repo/{package}/{locale}"
                 "/phoneScreenshots")
     return _dedupe(bases)
+
+
+def expanded_icon_candidates(repo, package):
+    """Official icon URLs beyond icon_candidates, for the
+    gap-targeted second pass only: extra-locale store metadata,
+    .jpg/.webp store icons, drawable launcher icons. Standard
+    candidates are excluded so the second pass never re-asks a URL
+    the first pass already probed."""
+    candidates = []
+    if repo:
+        for root in METADATA_IMAGE_ROOTS:
+            for locale in EXTRA_IMAGE_LOCALES:
+                candidates.append(
+                    f"https://raw.githubusercontent.com/{repo}/HEAD/"
+                    f"{root}/{locale}/images/icon.png")
+        for ext in ("jpg", "webp"):
+            candidates.append(
+                f"https://raw.githubusercontent.com/{repo}/HEAD/"
+                f"fastlane/metadata/android/en-US/images/icon.{ext}")
+        for path in ("app/src/main/res/drawable-xxxhdpi/ic_launcher.png",
+                     "app/src/main/res/drawable/ic_launcher.png",
+                     "app/src/main/res/drawable/ic_launcher.webp",
+                     "android/app/src/main/res/drawable-xxxhdpi/"
+                     "ic_launcher.png"):
+            candidates.append(
+                f"https://raw.githubusercontent.com/{repo}/HEAD/{path}")
+    if package:
+        for locale in EXTRA_IMAGE_LOCALES:
+            candidates.append(
+                f"https://f-droid.org/repo/{package}/{locale}/icon.png")
+    standard = set(icon_candidates(repo, package))
+    return [u for u in _dedupe(candidates) if u not in standard]
+
+
+def _expanded_screenshot_files(path, listing):
+    """Screenshot-plausible files in an expanded folder listing.
+    Folders named screenshots are taken as-is (minus icon/logo/
+    banner files); mixed image folders only count files named like
+    screenshots."""
+    files = [f for f in listing or []
+             if isinstance(f, dict) and f.get("type") == "file"
+             and isinstance(f.get("name"), str)
+             and f["name"].lower().endswith(IMAGE_EXTS)
+             and not _NON_SCREENSHOT_RE.search(f["name"])]
+    if path in _MIXED_IMAGE_DIRS:
+        files = [f for f in files
+                 if _SCREENSHOT_NAME_RE.search(f["name"])]
+    files.sort(key=lambda f: natural_key(f["name"]))
+    return files
+
+
+def expanded_screenshot_listing_paths():
+    """Repo folders the gap-targeted second pass lists, most likely
+    first: extra-locale phone trees, the Google Play publisher
+    plugin tree (app/src/main/play/listings/<locale>/graphics/
+    phone-screenshots, where Play-first projects keep the only
+    screenshots they publish), repo screenshot folders, then tablet
+    trees (fastlane root in every locale, other metadata roots and
+    the Play tree in the main locales). Still official sources
+    only; the per-run entry cap bounds the request spend."""
+    paths = [f"{root}/{locale}/images/phoneScreenshots"
+             for locale in EXTRA_IMAGE_LOCALES
+             for root in METADATA_IMAGE_ROOTS]
+    paths += [f"app/src/main/play/listings/{locale}/graphics/"
+              "phone-screenshots"
+              for locale in ("en-US", "zh-CN", "zh-Hans", "en")]
+    paths += list(EXPANDED_SCREENSHOT_DIRS)
+    paths += [f"fastlane/metadata/android/{locale}/images/{kind}"
+              for locale in IMAGE_LOCALES + EXTRA_IMAGE_LOCALES
+              for kind in ("sevenInchScreenshots",
+                           "tenInchScreenshots")]
+    paths += [f"{root}/en-US/images/{kind}"
+              for root in METADATA_IMAGE_ROOTS[1:]
+              for kind in ("sevenInchScreenshots",
+                           "tenInchScreenshots")]
+    paths += [f"app/src/main/play/listings/{locale}/graphics/{kind}"
+              for locale in ("en-US", "zh-CN")
+              for kind in ("seven-inch-screenshots",
+                           "ten-inch-screenshots")]
+    return _dedupe(paths)
+
+
+def expanded_screenshot_numeric_bases(repo, package):
+    """Numeric-probing bases for the expanded pass when listing is
+    unavailable (no token / API unknown): extra-locale phone trees,
+    the Play publisher tree in the main locales, and the F-Droid
+    extra-locale tree for the same package."""
+    bases = []
+    if repo:
+        for root in METADATA_IMAGE_ROOTS:
+            for locale in EXTRA_IMAGE_LOCALES:
+                bases.append(
+                    f"https://raw.githubusercontent.com/{repo}/HEAD/"
+                    f"{root}/{locale}/images/phoneScreenshots")
+        for locale in ("en-US", "zh-CN"):
+            bases.append(
+                f"https://raw.githubusercontent.com/{repo}/HEAD/"
+                f"app/src/main/play/listings/{locale}/graphics/"
+                "phone-screenshots")
+    if package:
+        for locale in EXTRA_IMAGE_LOCALES:
+            bases.append(
+                f"https://f-droid.org/repo/{package}/{locale}"
+                "/phoneScreenshots")
+    return _dedupe(bases)
+
+
+def screenshot_coverage_snapshot(entries):
+    """{appsWithScreenshots, totalApps, percent, totalScreenshots}
+    over a finished/queue-time entry list; percent is None over an
+    empty list, never a guessed zero. Used by both gap-backfill
+    summaries so before/after coverage reads identically."""
+    rows = [e for e in entries or [] if isinstance(e, dict)]
+    with_shots = sum(1 for e in rows if _valid_screenshots(e))
+    return {
+        "appsWithScreenshots": with_shots,
+        "totalApps": len(rows),
+        "percent": round(100.0 * with_shots / len(rows), 1)
+        if rows else None,
+        "totalScreenshots": sum(
+            len(_valid_screenshots(e)) for e in rows),
+    }
 
 
 def catalog_coverage_report(results):

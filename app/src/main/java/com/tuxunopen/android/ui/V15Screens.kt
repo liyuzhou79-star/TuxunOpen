@@ -1258,8 +1258,11 @@ fun BatchManageScreen(
                             }
                         }
                         AnimatedVisibility(
+
                             visible = feedback != null,
-                        ) {
+enter = androidx.compose.animation.fadeIn(),
+exit = androidx.compose.animation.fadeOut(),
+) {
                             Text(
                                 feedback ?: "",
                                 style = MaterialTheme.typography
@@ -1474,7 +1477,7 @@ fun BatchManageScreen(
                     )
                 }
             }
-            items(visible, key = { it.id }) { app ->
+            items(visible, key = { it.id }, contentType = { "app" }) { app ->
                 val info = installedById[app]
                 val canUpdate = updatable(app)
                 val checked = app.id in state.batchSelection
@@ -1786,7 +1789,7 @@ fun BatchManageScreen(
                                 )
                             }
                             try {
-                                context.startActivity(
+                                context.safeStartActivity(
                                     Intent.createChooser(
                                         Intent(
                                             Intent.ACTION_SEND,
@@ -2043,8 +2046,11 @@ fun NotificationCenterScreen(
                             }
                         }
                         AnimatedVisibility(
+
                             visible = feedback != null,
-                        ) {
+enter = androidx.compose.animation.fadeIn(),
+exit = androidx.compose.animation.fadeOut(),
+) {
                             Text(
                                 feedback ?: "",
                                 style = MaterialTheme.typography
@@ -2073,7 +2079,7 @@ fun NotificationCenterScreen(
                     )
                 }
             }
-            items(visible, key = { it.id }) { entry ->
+            items(visible, key = { it.id }, contentType = { "app" }) { entry ->
                 val app = entry.appId?.let { id ->
                     state.apps.firstOrNull { it.id == id }
                 }
@@ -2460,7 +2466,11 @@ fun PreloadSettingsCard(state: StoreState) {
                 Text("清图标缓存")
             }
         }
-        AnimatedVisibility(visible = state.preloadNote != null) {
+        AnimatedVisibility(
+visible = state.preloadNote != null,
+enter = androidx.compose.animation.fadeIn(),
+exit = androidx.compose.animation.fadeOut(),
+) {
             Text(
                 state.preloadNote ?: "",
                 style = MaterialTheme.typography.bodyMedium,

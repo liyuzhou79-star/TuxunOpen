@@ -170,7 +170,7 @@ private fun shareText(
     title: String,
     text: String,
 ) {
-    context.startActivity(
+    context.safeStartActivity(
         Intent.createChooser(
             Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
@@ -354,7 +354,7 @@ fun AppHealthScreen(
                     )
                 }
             }
-            items(shown, key = { "health-" + it.app.id }) { entry ->
+            items(shown, key = { "health-" + it.app.id }, contentType = { "app" }) { entry ->
                 HealthEntryCard(state, entry, onApp)
             }
             item(key = "health-foot") {
@@ -649,7 +649,7 @@ fun SmartRecommendSection(
             contentPadding = PaddingValues(horizontal = 2.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            items(result.items, key = { "rec-" + it.app.id }) { rec ->
+            items(result.items, key = { "rec-" + it.app.id }, contentType = { "app" }) { rec ->
                 RecommendCard(
                     state = state,
                     rec = rec,
@@ -735,7 +735,7 @@ fun SmartRecommendScreen(
                         }
                 }
             }
-            items(shown, key = { "recpage-" + it.app.id }) { rec ->
+            items(shown, key = { "recpage-" + it.app.id }, contentType = { "app" }) { rec ->
                 RecommendCard(
                     state = state,
                     rec = rec,
@@ -1014,7 +1014,7 @@ fun TrafficStatsScreen(
                 item(key = "traffic-top-title") {
                     SectionTitle("最费流量的 App")
                 }
-                items(stats.byApp, key = { "traffic-top-" + it.label }) { bucket ->
+                items(stats.byApp, key = { "traffic-top-" + it.label }, contentType = { "app" }) { bucket ->
                     val app = byName[bucket.label]
                     Card(
                         onClick = { app?.let(onApp) },

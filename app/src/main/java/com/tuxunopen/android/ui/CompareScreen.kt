@@ -40,7 +40,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -88,7 +88,7 @@ fun CompareScreen(
     val picked = state.compareIds
         .mapNotNull { id -> state.apps.firstOrNull { it.id == id } }
     Column(modifier = Modifier.fillMaxSize()) {
-        LargeTopAppBar(
+        MediumTopAppBar(
             title = { Text("应用对比", fontWeight = FontWeight.Bold) },
             navigationIcon = {
                 IconButton(onClick = onBack) {
@@ -440,6 +440,7 @@ private fun CompareTable(
                         state.toggleCompare(a)
                     },
                     modifier = Modifier.weight(1f),
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text("左右互换") }
             }
             Spacer(Modifier.height(24.dp))
@@ -550,7 +551,7 @@ private fun CompareExportCard(
             ) {
                 Button(
                     onClick = {
-                        context.startActivity(
+                        context.safeStartActivity(
                             Intent.createChooser(
                                 Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
@@ -717,7 +718,7 @@ private fun CompareHeadCard(
                 onCancel = { state.cancelDownload(app) },
                 modifier = Modifier.fillMaxWidth(),
             )
-            TextButton(onClick = { state.toggleCompare(app) }) {
+            TextButton(onClick = { state.toggleCompare(app) }, shapes = ButtonDefaults.shapes()) {
                 Text("换掉这个")
             }
         }
@@ -836,7 +837,7 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
-            TextButton(onClick = { state.clearCompare() }) {
+            TextButton(onClick = { state.clearCompare() }, shapes = ButtonDefaults.shapes()) {
                 Text("清空")
             }
             Button(

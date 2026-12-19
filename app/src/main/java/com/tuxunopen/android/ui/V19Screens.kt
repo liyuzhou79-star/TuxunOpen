@@ -44,7 +44,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.ContentCopy
@@ -64,7 +63,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -331,7 +329,7 @@ fun SubscriptionManageScreen(
                 item(key = "sub-mine-title") {
                     V19SectionTitle("我的分类与作者订阅")
                 }
-                items(subs, key = { "mine-" + it.key }) { sub ->
+                items(subs, key = { "mine-" + it.key }, contentType = { "app" }) { sub ->
                     SubscriptionRow(
                         state = state,
                         sub = sub,
@@ -368,7 +366,7 @@ fun SubscriptionManageScreen(
                 item(key = "sub-hits-title") {
                     V19SectionTitle("最近命中的新应用")
                 }
-                items(recentHits, key = { "hit-" + it.first.id }) { hit ->
+                items(recentHits, key = { "hit-" + it.first.id }, contentType = { "app" }) { hit ->
                     val app = hit.first
                     Card(
                         onClick = { onApp(app) },
@@ -674,7 +672,7 @@ fun SubscriptionManageScreen(
                 ) { Text("清空") }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClear = false }) {
+                TextButton(onClick = { confirmClear = false }, shapes = ButtonDefaults.shapes()) {
                     Text("取消")
                 }
             },
@@ -752,7 +750,11 @@ private fun SubscriptionRow(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            AnimatedVisibility(visible = expanded) {
+            AnimatedVisibility(
+visible = expanded,
+enter = androidx.compose.animation.fadeIn(),
+exit = androidx.compose.animation.fadeOut(),
+) {
                 Column {
                     Row(
                         modifier = Modifier.fillMaxWidth()
@@ -1212,7 +1214,7 @@ fun PerformanceScreen(
                     OutlinedButton(
                         onClick = {
                             try {
-                                context.startActivity(
+                                context.safeStartActivity(
                                     Intent.createChooser(
                                         Intent(Intent.ACTION_SEND)
                                             .apply {
@@ -1682,7 +1684,7 @@ fun PerformanceScreen(
                 ) { Text("清空") }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClearPerf = false }) {
+                TextButton(onClick = { confirmClearPerf = false }, shapes = ButtonDefaults.shapes()) {
                     Text("取消")
                 }
             },
@@ -1713,7 +1715,7 @@ fun PerformanceScreen(
                 ) { Text("清理") }
             },
             dismissButton = {
-                TextButton(onClick = { confirmCleanIcons = false }) {
+                TextButton(onClick = { confirmCleanIcons = false }, shapes = ButtonDefaults.shapes()) {
                     Text("取消")
                 }
             },
@@ -2293,7 +2295,7 @@ fun ShareCardDialog(
                                             Intent.FLAG_GRANT_READ_URI_PERMISSION,
                                         )
                                     }
-                                context.startActivity(
+                                context.safeStartActivity(
                                     Intent.createChooser(
                                         intent,
                                         "分享 " + card.title + " 卡片",
@@ -2369,7 +2371,7 @@ fun ShareCardDialog(
                     OutlinedButton(
                         onClick = {
                             try {
-                                context.startActivity(
+                                context.safeStartActivity(
                                     Intent.createChooser(
                                         Intent(Intent.ACTION_SEND).apply {
                                             type = "text/plain"
@@ -2405,6 +2407,7 @@ fun ShareCardDialog(
                 TextButton(
                     onClick = onDismiss,
                     modifier = Modifier.fillMaxWidth(),
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text("关闭") }
             }
         }

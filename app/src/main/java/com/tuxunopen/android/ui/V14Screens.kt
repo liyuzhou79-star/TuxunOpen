@@ -432,7 +432,7 @@ fun RatingsScreen(
                     )
                 }
             }
-            items(sorted, key = { "rating-" + it.appId }) { entry ->
+            items(sorted, key = { "rating-" + it.appId }, contentType = { "app" }) { entry ->
                 val app = state.apps.firstOrNull { it.id == entry.appId }
                 Card(
                     onClick = { app?.let(onApp) },

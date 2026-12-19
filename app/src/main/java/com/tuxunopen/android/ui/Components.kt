@@ -208,7 +208,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
     if (bmp != null) {
         Image(
             bitmap = bmp,
-            contentDescription = app.name,
+            contentDescription = null,
             modifier = Modifier.size(size.dp).clip(shape),
             contentScale = ContentScale.Crop,
         )
@@ -230,7 +230,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
         ) {
             Icon(
                 Icons.Filled.Apps,
-                contentDescription = app.name,
+                contentDescription = null,
                 tint = fg,
                 modifier = Modifier.size((size * 0.52f).dp),
             )
@@ -331,6 +331,7 @@ fun InfoChip(label: String, icon: ImageVector? = null) {
             Text(
                 label,
                 style = MaterialTheme.typography.labelLarge,
+                softWrap = true,
             )
         }
     }
@@ -398,6 +399,54 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
         } catch (_: Exception) {
         }
     }
+}
+
+/**
+ * Guarded startActivity (v2.3.0 family audit): every share /
+ * export / chooser jump goes through here so a missing handler
+ * app shows a plain toast instead of exiting the store.
+ */
+fun android.content.Context.safeStartActivity(
+    intent: android.content.Intent,
+    failMessage: String = "打不开这个操作，可能没有可用的应用",
+) {
+    try {
+        startActivity(intent)
+    } catch (_: Exception) {
+        try {
+            android.widget.Toast.makeText(
+                this, failMessage,
+                android.widget.Toast.LENGTH_SHORT,
+            ).show()
+        } catch (_: Exception) {
+        }
+    }
+}
+
+/** Guarded plain-text share chooser (v2.3.0). */
+fun android.content.Context.safeShareText(
+    title: String,
+    text: String,
+    subject: String? = null,
+) {
+    safeStartActivity(
+        android.content.Intent.createChooser(
+            android.content.Intent(
+                android.content.Intent.ACTION_SEND,
+            ).apply {
+                type = "text/plain"
+                if (subject != null) {
+                    putExtra(
+                        android.content.Intent.EXTRA_SUBJECT,
+                        subject,
+                    )
+                }
+                putExtra(android.content.Intent.EXTRA_TEXT, text)
+            },
+            title,
+        ),
+        "没有可用的分享应用",
+    )
 }
 
 /**
@@ -626,42 +675,49 @@ fun AppRow(
             AppIcon(app)
             Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = app.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        // Large-font a11y (v1.4.0): names wrap to
-                        // two lines instead of truncating at 1.
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    if (pinned) {
-                        Spacer(Modifier.width(6.dp))
-                        Badge(
-                            containerColor = MaterialTheme.colorScheme
-                                .primaryContainer,
-                            contentColor = MaterialTheme.colorScheme
-                                .onPrimaryContainer,
-                        ) { Text("精选") }
-                    }
-                    if (app.quality >= 0) {
-                        Spacer(Modifier.width(6.dp))
-                        QualityBadge(app)
-                    }
-                    if (isStale(app)) {
-                        Spacer(Modifier.width(6.dp))
-                        StaleBadge(app)
-                    }
-                    if (favorite) {
-                        Spacer(Modifier.width(4.dp))
-                        Icon(
-                            Icons.Filled.Favorite,
-                            contentDescription = "已收藏",
-                            tint = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.size(16.dp),
-                        )
+                // Name owns its line; badges wrap below in a
+                // FlowRow (v2.3.0 family audit). Badges sharing
+                // the name Row squeezed long names and clipped
+                // the quality badge on device.
+                Text(
+                    text = app.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (pinned || app.quality >= 0 || isStale(app) ||
+                    favorite
+                ) {
+                    Spacer(Modifier.height(4.dp))
+                    FlowRow(
+                        horizontalArrangement =
+                            Arrangement.spacedBy(6.dp),
+                        verticalArrangement =
+                            Arrangement.spacedBy(4.dp),
+                    ) {
+                        if (pinned) {
+                            Badge(
+                                containerColor = MaterialTheme
+                                    .colorScheme.primaryContainer,
+                                contentColor = MaterialTheme
+                                    .colorScheme.onPrimaryContainer,
+                            ) { Text("精选") }
+                        }
+                        if (app.quality >= 0) {
+                            QualityBadge(app)
+                        }
+                        if (isStale(app)) {
+                            StaleBadge(app)
+                        }
+                        if (favorite) {
+                            Icon(
+                                Icons.Filled.Favorite,
+                                contentDescription = "已收藏",
+                                tint = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
                     }
                 }
                 Text(
@@ -675,9 +731,25 @@ fun AppRow(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "${app.versionName} · ${formatSize(app.apkSize)} · " +
-                        "${app.sourceLabel} · ${formatAge(app.publishedAt)}" +
-                        (app.stars?.let { " · ★ ${formatStars(it)}" } ?: ""),
+                    text = if (app.isExternal) {
+                        // External-only: no in-store package, so
+                        // no size to show (was a meaningless
+                        // 0 B). Say where the download lives.
+                        "${app.versionName} · 官方外链 · " +
+                            "去作者页面下载 · " +
+                            formatAge(app.publishedAt) +
+                            (app.stars?.let {
+                                " · ★ ${formatStars(it)}"
+                            } ?: "")
+                    } else {
+                        "${app.versionName} · " +
+                            "${formatSize(app.apkSize)} · " +
+                            "${app.sourceLabel} · " +
+                            formatAge(app.publishedAt) +
+                            (app.stars?.let {
+                                " · ★ ${formatStars(it)}"
+                            } ?: "")
+                    },
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

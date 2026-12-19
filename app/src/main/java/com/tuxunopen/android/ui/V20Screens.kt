@@ -29,11 +29,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Assessment
+import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Checklist
+import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.filled.ContentCopy
@@ -48,17 +51,24 @@ import androidx.compose.material.icons.filled.HealthAndSafety
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.NewReleases
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.NotificationsOff
+import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material.icons.filled.Queue
+import androidx.compose.material.icons.filled.Recommend
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.RocketLaunch
+import androidx.compose.material.icons.filled.ScreenRotation
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material.icons.filled.Settings
@@ -67,11 +77,12 @@ import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.SupportAgent
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.TipsAndUpdates
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Verified
+import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -105,6 +116,7 @@ import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.BuildConfig
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.CatalogCoverageReports
+import com.tuxunopen.android.data.FeatureAction
 import com.tuxunopen.android.data.FeatureChecklist
 import com.tuxunopen.android.data.FeatureGroup
 import com.tuxunopen.android.data.foldOtherSlices
@@ -190,7 +202,7 @@ private fun runV20Action(
 
 private fun sharePlainText(context: Context, title: String, text: String) {
     try {
-        context.startActivity(
+        context.safeStartActivity(
             Intent.createChooser(
             Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
@@ -451,6 +463,28 @@ private val HELP_FAQS: List<FaqItem> = listOf(
     "商店只负责介绍和核对信息，点按钮去作者官方页面获取。" +
     "本站不存包、不做镜像，这是守许可证的规矩。",
     "看许可证说明", V20Action.LICENSES,
+),
+    FaqItem(
+    "下载与安装",
+    "点官方链接没反应，或者提示打不开，怎么办？",
+    "商店会先把链接补全再打开；手机里没有浏览器、" +
+    "或链接本身失效时，会弹一句大白话提示，不会退出商店。" +
+    "这时可以点详情页的「复制官方链接」，粘贴到浏览器里打开；" +
+    "还不行多半是作者页面暂时抽风，过会儿再试。",
+),
+    FaqItem(
+    "下载与安装",
+    "下载前提示空间不够，是什么意思？",
+    "商店下载前会先看手机剩余空间：不够装这个包加一点余量时，" +
+    "会提前拦下并写清还要多少、还剩多少，不会下到一半才失败。" +
+    "清一点空间再点下载，之前下好的部分会保留续传，不用从头来。",
+),
+    FaqItem(
+    "找应用",
+    "怎么只看官方外链，或者只看能在店里直接下的？",
+    "搜索页筛选行有「仅店内下载」和「仅官方外链」两个开关，" +
+    "二选一；结果上方会写明现在开着哪些筛选，" +
+    "点「清除筛选」就能看全部。",
 ),
     FaqItem(
     "下载与安装",
@@ -802,7 +836,7 @@ fun HelpCenterScreen(
                 item(key = "help-group-$groupName") {
                     SectionTitle("$groupName（${inGroup.size}）")
                 }
-                items(inGroup, key = { "faq-" + it.question }) { faq ->
+                items(inGroup, key = { "faq-" + it.question }, contentType = { "app" }) { faq ->
                     val open = faq.question in expanded
                     Card(
                         modifier = Modifier.fillMaxWidth(),
@@ -857,7 +891,11 @@ fun HelpCenterScreen(
                                     .onSurfaceVariant,
                                 )
                             }
-                            AnimatedVisibility(visible = open) {
+                            AnimatedVisibility(
+visible = open,
+enter = androidx.compose.animation.fadeIn(),
+exit = androidx.compose.animation.fadeOut(),
+) {
                                 Column {
                                     Spacer(Modifier.height(10.dp))
                                     Text(
@@ -1129,6 +1167,7 @@ fun CatalogCoverageScreen(
                                             "粘贴到别处就能保存或发送。"
                                         Haptics.tick()
                                     },
+                                    shapes = ButtonDefaults.shapes(),
                                 ) {
                                     Icon(
                                         Icons.Filled.ContentCopy,
@@ -1145,6 +1184,7 @@ fun CatalogCoverageScreen(
                                         feedback = "Markdown 报告已复制。"
                                         Haptics.tick()
                                     },
+                                    shapes = ButtonDefaults.shapes(),
                                 ) {
                                     Icon(
                                         Icons.Filled.ContentCopy,
@@ -1539,105 +1579,124 @@ fun CatalogCoverageScreen(
 //
 // The checklist content lives in data/FeatureChecklist (single
 // source of truth, shared with the share/Markdown/JSON exports).
-// The UI only adds presentation: an icon and, where the feature
-// has a real page, the tap target. An id missing from these maps
-// still renders with a generic icon and no arrow, never crashes.
+// The UI only adds presentation: it maps each item's iconId to
+// a Material icon and its action to real navigation (below).
+// An unknown iconId renders a generic icon, never crashes; a
+// null action renders no arrow and is not tappable.
 
-private fun featureIcon(id: String): ImageVector = when (id) {
-    "home" -> Icons.Filled.Home
-    "category", "category-depth" -> Icons.Filled.Category
-    "search", "search-filters", "pinyin-search" -> Icons.Filled.Search
-    "search-history", "recently-viewed", "version-history",
-    "catalog-changes" -> Icons.Filled.History
-    "saved-search" -> Icons.Filled.Star
-    "random-pick", "smart-recommend" -> Icons.Filled.AutoAwesome
-    "newly-added" -> Icons.Filled.NewReleases
+/**
+ * iconId -> Material icon. Keys are the data layer's stable
+ * iconIds (FeatureChecklistItem.iconId); every id used by the
+ * 71 checklist items is listed here, unknown ids fall back to
+ * a generic checklist icon instead of crashing.
+ */
+private fun featureIcon(iconId: String): ImageVector = when (iconId) {
+    "apps" -> Icons.Filled.Apps
+    "assessment" -> Icons.Filled.Assessment
+    "auto-awesome" -> Icons.Filled.AutoAwesome
+    "backup" -> Icons.Filled.Backup
+    "bar-chart" -> Icons.Filled.BarChart
+    "bookmark" -> Icons.Filled.Bookmark
+    "category" -> Icons.Filled.Category
+    "check-circle" -> Icons.Filled.CheckCircle
+    "checklist" -> Icons.Filled.Checklist
+    "cloud" -> Icons.Filled.Cloud
+    "cloud-off" -> Icons.Filled.CloudOff
     "compare" -> Icons.AutoMirrored.Filled.CompareArrows
-    "detail" -> Icons.Filled.Apps
-    "screenshots" -> Icons.Filled.Insights
-    "permissions" -> Icons.Filled.Shield
-    "licenses" -> Icons.Filled.Gavel
-    "similar" -> Icons.Filled.Explore
-    "personal-rating" -> Icons.Filled.Star
-    "share-card", "favorites-share", "share-my-list" -> Icons.Filled.Share
-    "in-store-download" -> Icons.Filled.Download
-    "external-link" -> Icons.Filled.Storefront
-    "download-queue" -> Icons.Filled.Queue
-    "resume-retry", "catalog-mirror" -> Icons.Filled.Refresh
-    "pause-cancel" -> Icons.Filled.CheckCircle
-    "speed-limit", "performance" -> Icons.Filled.Speed
-    "offline-packages", "offline-catalog" -> Icons.Filled.Inventory2
-    "download-records" -> Icons.Filled.History
-    "traffic-stats", "store-stats" -> Icons.Filled.BarChart
-    "monthly-report" -> Icons.Filled.Assessment
-    "storage-manager" -> Icons.Filled.Storage
-    "updates", "batch-update", "self-update" ->
-        Icons.Filled.SystemUpdate
-    "ignore-updates" -> Icons.Filled.Tune
-    "changelog-aggregate" -> Icons.AutoMirrored.Filled.MenuBook
-    "app-subscription", "catalog-subscription" ->
-        Icons.Filled.NotificationsActive
-    "update-policy" -> Icons.Filled.Tune
-    "inbox" -> Icons.Filled.Notifications
-    "favorites" -> Icons.Filled.Favorite
-    "installed", "batch-manage" -> Icons.Filled.Apps
-    "app-health", "catalog-health" -> Icons.Filled.HealthAndSafety
-    "catalog-distribution" -> Icons.Filled.PieChart
-    "catalog-coverage" -> Icons.Filled.Dataset
-    "feature-checklist" -> Icons.Filled.Checklist
-    "settings", "appearance" -> Icons.Filled.Settings
-    "home-layout" -> Icons.Filled.Tune
-    "backup" -> Icons.Filled.Share
-    "widget" -> Icons.Filled.Widgets
-    "shortcuts" -> Icons.Filled.RocketLaunch
-    "onboarding" -> Icons.Filled.TipsAndUpdates
-    "about" -> Icons.Filled.Info
+    "dataset" -> Icons.Filled.Dataset
+    "download" -> Icons.Filled.Download
+    "explore" -> Icons.Filled.Explore
+    "favorite" -> Icons.Filled.Favorite
+    "gavel" -> Icons.Filled.Gavel
+    "health" -> Icons.Filled.HealthAndSafety
+    "help" -> Icons.AutoMirrored.Filled.HelpOutline
+    "history" -> Icons.Filled.History
+    "home" -> Icons.Filled.Home
+    "inbox" -> Icons.Filled.Inbox
+    "info" -> Icons.Filled.Info
+    "insights" -> Icons.Filled.Insights
+    "inventory" -> Icons.Filled.Inventory2
+    "menu-book" -> Icons.AutoMirrored.Filled.MenuBook
+    "new-releases" -> Icons.Filled.NewReleases
+    "notifications-active" -> Icons.Filled.NotificationsActive
+    "notifications-off" -> Icons.Filled.NotificationsOff
+    "open-in-new" -> Icons.Filled.OpenInNew
+    "palette" -> Icons.Filled.Palette
+    "pause" -> Icons.Filled.Pause
+    "photo-library" -> Icons.Filled.PhotoLibrary
+    "pie-chart" -> Icons.Filled.PieChart
+    "queue" -> Icons.Filled.Queue
+    "recommend" -> Icons.Filled.Recommend
+    "refresh" -> Icons.Filled.Refresh
+    "rocket" -> Icons.Filled.RocketLaunch
+    "screen-rotation" -> Icons.Filled.ScreenRotation
+    "search" -> Icons.Filled.Search
+    "settings" -> Icons.Filled.Settings
+    "share" -> Icons.Filled.Share
+    "shield" -> Icons.Filled.Shield
+    "speed" -> Icons.Filled.Speed
+    "star" -> Icons.Filled.Star
+    "storage" -> Icons.Filled.Storage
+    "system-update" -> Icons.Filled.SystemUpdate
+    "tips" -> Icons.Filled.TipsAndUpdates
+    "tune" -> Icons.Filled.Tune
+    "verified" -> Icons.Filled.Verified
+    "vibration" -> Icons.Filled.Vibration
+    "widgets" -> Icons.Filled.Widgets
     else -> Icons.Filled.Checklist
 }
 
-private fun featureAction(id: String): V20Action? = when (id) {
-    "home", "recently-viewed", "random-pick" -> V20Action.TAB_HOME
-    "category" -> V20Action.TAB_CATEGORY
-    "category-depth" -> V20Action.CATEGORY_DEPTH
-    "newly-added" -> V20Action.NEWLY
-    "smart-recommend" -> V20Action.RECOMMEND
-    "compare" -> V20Action.COMPARE
-    "licenses" -> V20Action.LICENSES
-    "personal-rating" -> V20Action.RATINGS
-    "download-queue", "pause-cancel" -> V20Action.QUEUE
-    "speed-limit" -> V20Action.SETTINGS
-    "offline-packages" -> V20Action.OFFLINE
-    "download-records" -> V20Action.RECORDS
-    "traffic-stats" -> V20Action.TRAFFIC
-    "monthly-report" -> V20Action.MONTHLY
-    "storage-manager" -> V20Action.STORAGE
-    "updates", "batch-update", "ignore-updates" -> V20Action.TAB_UPDATES
-    "changelog-aggregate" -> V20Action.CHANGELOG
-    "app-subscription", "catalog-subscription" ->
-        V20Action.SUBSCRIPTIONS
-    "update-policy" -> V20Action.UPDATE_POLICY
-    "inbox" -> V20Action.INBOX
-    "self-update" -> V20Action.ABOUT
-    "favorites" -> V20Action.FAVORITES
-    "favorites-share" -> V20Action.FAV_SHARE
-    "installed" -> V20Action.INSTALLED
-    "batch-manage" -> V20Action.BATCH
-    "app-health" -> V20Action.APP_HEALTH
-    "store-stats" -> V20Action.STATS
-    "catalog-health" -> V20Action.HEALTH
-    "catalog-distribution" -> V20Action.CATALOG_VIZ
-    "catalog-changes" -> V20Action.CHANGES
-    "catalog-coverage" -> V20Action.COVERAGE
-    "feature-checklist" -> V20Action.FEATURES
-    "catalog-mirror", "settings", "appearance", "backup" ->
-        V20Action.SETTINGS
-    "home-layout" -> V20Action.HOME_LAYOUT
-    "widget" -> V20Action.WIDGET
-    "onboarding" -> V20Action.REOPEN_ONBOARDING
-    "performance" -> V20Action.PERFORMANCE
-    "about" -> V20Action.ABOUT
-    else -> null
-}
+/**
+ * Data-layer destination -> UI navigation. Exhaustive over
+ * [FeatureAction] (no else): adding a destination in the data
+ * layer breaks this compile until the UI maps it, so a
+ * checklist row can never silently lose its jump target.
+ * A null item action stays null: the row shows its entry
+ * text and no arrow, never a dead tap target.
+ */
+private fun featureAction(action: FeatureAction?): V20Action? =
+    when (action) {
+        null -> null
+        FeatureAction.TAB_HOME -> V20Action.TAB_HOME
+        FeatureAction.TAB_CATEGORY -> V20Action.TAB_CATEGORY
+        FeatureAction.TAB_UPDATES -> V20Action.TAB_UPDATES
+        FeatureAction.TAB_MY -> V20Action.TAB_MY
+        FeatureAction.QUEUE -> V20Action.QUEUE
+        FeatureAction.RECORDS -> V20Action.RECORDS
+        FeatureAction.INSTALLED -> V20Action.INSTALLED
+        FeatureAction.FAVORITES -> V20Action.FAVORITES
+        FeatureAction.FAV_SHARE -> V20Action.FAV_SHARE
+        FeatureAction.OFFLINE -> V20Action.OFFLINE
+        FeatureAction.NEWLY -> V20Action.NEWLY
+        FeatureAction.STATS -> V20Action.STATS
+        FeatureAction.HEALTH -> V20Action.HEALTH
+        FeatureAction.LICENSES -> V20Action.LICENSES
+        FeatureAction.SETTINGS -> V20Action.SETTINGS
+        FeatureAction.ABOUT -> V20Action.ABOUT
+        FeatureAction.STORAGE -> V20Action.STORAGE
+        FeatureAction.CHANGELOG -> V20Action.CHANGELOG
+        FeatureAction.RATINGS -> V20Action.RATINGS
+        FeatureAction.CHANGES -> V20Action.CHANGES
+        FeatureAction.HOME_LAYOUT -> V20Action.HOME_LAYOUT
+        FeatureAction.BATCH -> V20Action.BATCH
+        FeatureAction.INBOX -> V20Action.INBOX
+        FeatureAction.APP_HEALTH -> V20Action.APP_HEALTH
+        FeatureAction.TRAFFIC -> V20Action.TRAFFIC
+        FeatureAction.RECOMMEND -> V20Action.RECOMMEND
+        FeatureAction.UPDATE_POLICY -> V20Action.UPDATE_POLICY
+        FeatureAction.CATALOG_VIZ -> V20Action.CATALOG_VIZ
+        FeatureAction.MONTHLY -> V20Action.MONTHLY
+        FeatureAction.WIDGET -> V20Action.WIDGET
+        FeatureAction.SUBSCRIPTIONS -> V20Action.SUBSCRIPTIONS
+        FeatureAction.PERFORMANCE -> V20Action.PERFORMANCE
+        FeatureAction.HELP -> V20Action.HELP
+        FeatureAction.COVERAGE -> V20Action.COVERAGE
+        FeatureAction.FEATURES -> V20Action.FEATURES
+        FeatureAction.COMPARE -> V20Action.COMPARE
+        FeatureAction.CATEGORY_DEPTH -> V20Action.CATEGORY_DEPTH
+        FeatureAction.REOPEN_ONBOARDING -> V20Action.REOPEN_ONBOARDING
+        FeatureAction.REFRESH_CATALOG -> V20Action.REFRESH_CATALOG
+    }
 
 @Composable
 fun FeatureListScreen(
@@ -1675,9 +1734,33 @@ fun FeatureListScreen(
                     icon = Icons.Filled.Checklist,
                     title = "共 ${FeatureChecklist.totalCount} 项功能",
                     body = FeatureChecklist.summaryLine() +
-                        "带箭头的条目点进去就是那个页面；" +
+                        "其中 ${FeatureChecklist.navigableCount} 项" +
+                        "带箭头，点进去就是那个页面；" +
                         "没箭头的写明了入口位置。",
                 )
+            }
+            // The 离线目录兜底 row refreshes the catalog in place;
+            // show that it is actually running instead of a
+            // silent tap.
+            if (state.refreshing) {
+                item(key = "features-refreshing") {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                            .padding(horizontal = 4.dp),
+                    ) {
+                        LoadingIndicator(
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            "正在刷新目录…",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                }
             }
             item(key = "features-actions") {
                 Row(
@@ -1729,6 +1812,7 @@ fun FeatureListScreen(
                         feedback = "Markdown 清单已复制。"
                         Haptics.tick()
                     },
+                    shapes = ButtonDefaults.shapes(),
                 ) {
                     Icon(
                         Icons.Filled.ContentCopy,
@@ -1797,7 +1881,7 @@ fun FeatureListScreen(
                     inGroup,
                     key = { "feature-" + it.id },
                 ) { item ->
-                    val action = featureAction(item.id)
+                    val action = featureAction(item.action)
                     Card(
                         onClick = {
                             if (action != null) {
@@ -1829,7 +1913,7 @@ fun FeatureListScreen(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
-                                    featureIcon(item.id),
+                                    featureIcon(item.iconId),
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme
                                         .primary,
