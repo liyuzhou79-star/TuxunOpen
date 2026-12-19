@@ -16,8 +16,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -446,11 +446,10 @@ fun PermissionRiskCard(app: CatalogApp, installed: InstalledInfo?) {
                 style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(Modifier.height(8.dp))
-            Row(
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.horizontalScroll(
-                    rememberScrollState(),
-                ),
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (report.highCount > 0) {
                     Badge(
@@ -672,11 +671,10 @@ fun VersionCompareCard(app: CatalogApp, installed: InstalledInfo?) {
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
             )
-            Row(
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.horizontalScroll(
-                    rememberScrollState(),
-                ),
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 for ((index, choice) in choices.withIndex()) {
                     FilterChip(
@@ -699,11 +697,10 @@ fun VersionCompareCard(app: CatalogApp, installed: InstalledInfo?) {
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
             )
-            Row(
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.horizontalScroll(
-                    rememberScrollState(),
-                ),
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 for ((index, choice) in choices.withIndex()) {
                     FilterChip(
@@ -1151,12 +1148,11 @@ fun BatchManageScreen(
                                 .onSurfaceVariant,
                         )
                         Spacer(Modifier.height(10.dp))
-                        Row(
+                        FlowRow(
                             horizontalArrangement =
                                 Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.horizontalScroll(
-                                rememberScrollState(),
-                            ),
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             for (name in listOf(
                                 "全部", "有更新", "已最新",
@@ -1203,12 +1199,11 @@ fun BatchManageScreen(
                             }
                         }
                         Spacer(Modifier.height(12.dp))
-                        Row(
+                        FlowRow(
                             horizontalArrangement =
                                 Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.horizontalScroll(
-                                rememberScrollState(),
-                            ),
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Button(
                                 onClick = {
@@ -1395,12 +1390,11 @@ exit = androidx.compose.animation.fadeOut(),
                                 }
                             }
                             Spacer(Modifier.height(10.dp))
-                            Row(
+                            FlowRow(
                                 horizontalArrangement =
                                     Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.horizontalScroll(
-                                    rememberScrollState(),
-                                ),
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 if (!operation.isFinished &&
                                     operation.operation ==
@@ -1915,12 +1909,11 @@ fun NotificationCenterScreen(
                                 .onSurfaceVariant,
                         )
                         Spacer(Modifier.height(10.dp))
-                        Row(
+                        FlowRow(
                             horizontalArrangement =
                                 Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.horizontalScroll(
-                                rememberScrollState(),
-                            ),
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             FilterChip(
                                 selected = filter == null,
@@ -1974,12 +1967,11 @@ fun NotificationCenterScreen(
                         }
                         if (all.isNotEmpty()) {
                             Spacer(Modifier.height(10.dp))
-                            Row(
+                            FlowRow(
                                 horizontalArrangement =
                                     Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.horizontalScroll(
-                                    rememberScrollState(),
-                                ),
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 if (unread > 0) {
                                     OutlinedButton(
@@ -2295,11 +2287,10 @@ fun PreloadSettingsCard(state: StoreState) {
             }
         }
         Spacer(Modifier.height(8.dp))
-        Row(
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.horizontalScroll(
-                rememberScrollState(),
-            ),
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             for (option in ImagePreloadPolicy.entries) {
                 FilterChip(
@@ -2325,11 +2316,10 @@ fun PreloadSettingsCard(state: StoreState) {
             fontWeight = FontWeight.SemiBold,
         )
         Spacer(Modifier.height(6.dp))
-        Row(
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.horizontalScroll(
-                rememberScrollState(),
-            ),
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             for (count in imagePreloadCountPresets) {
                 FilterChip(
@@ -2413,12 +2403,10 @@ fun PreloadSettingsCard(state: StoreState) {
             )
         }
         Spacer(Modifier.height(10.dp))
-        Row(
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.horizontalScroll(
-                rememberScrollState(),
-            ),
-            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Button(
                 onClick = { state.runPreloadNow() },

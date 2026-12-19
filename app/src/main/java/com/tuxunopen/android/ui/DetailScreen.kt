@@ -1358,11 +1358,10 @@ fun DetailScreen(
                         ?: app.sourceUrl
                     val repoUrl = app.sourceRepo
                         ?.let { "https://github.com/$it" }
-                    Row(
-                        modifier = Modifier.horizontalScroll(
-                            rememberScrollState(),
-                        ),
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         if (releasesUrl != null) {
                             Button(

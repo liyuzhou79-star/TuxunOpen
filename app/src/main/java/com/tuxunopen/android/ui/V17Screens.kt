@@ -11,8 +11,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -1021,10 +1021,10 @@ fun UpdatePolicyScreen(
                         )
                     }
                     Spacer(Modifier.height(12.dp))
-                    Row(
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         autoUpdateWindowPresets.forEach { preset ->
                             FilterChip(
@@ -1053,10 +1053,10 @@ fun UpdatePolicyScreen(
                         style = MaterialTheme.typography.titleSmall,
                     )
                     Spacer(Modifier.height(6.dp))
-                    Row(
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         (0..23).forEach { hour ->
                             FilterChip(
@@ -1078,10 +1078,10 @@ fun UpdatePolicyScreen(
                         style = MaterialTheme.typography.titleSmall,
                     )
                     Spacer(Modifier.height(6.dp))
-                    Row(
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         (0..23).forEach { hour ->
                             FilterChip(
@@ -1488,10 +1488,10 @@ fun CatalogVizScreen(
                 }
             }
             item(key = "viz-dimensions") {
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     dimensions.forEachIndexed { index, label ->
                         FilterChip(

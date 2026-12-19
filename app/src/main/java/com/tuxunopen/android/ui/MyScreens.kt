@@ -1171,12 +1171,11 @@ private fun DownloadQueueScreen(
                                 finished.isNotEmpty()
                             ) {
                                 Spacer(Modifier.height(10.dp))
-                                Row(
+                                FlowRow(
                                     horizontalArrangement =
                                         Arrangement.spacedBy(8.dp),
-                                    modifier = Modifier.horizontalScroll(
-                                        rememberScrollState(),
-                                    ),
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     if (pausable > 0 && !pausedAll) {
                                         Button(
@@ -1358,12 +1357,11 @@ private fun DownloadQueueScreen(
                                 else -> Unit
                             }
                             Spacer(Modifier.height(12.dp))
-                            Row(
+                            FlowRow(
                                 horizontalArrangement =
                                     Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.horizontalScroll(
-                                    rememberScrollState(),
-                                ),
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 when (download) {
                                     is DownloadState.Downloading,
@@ -1646,12 +1644,11 @@ private fun InstalledScreen(
                                     .onSurfaceVariant,
                             )
                             Spacer(Modifier.height(10.dp))
-                            Row(
+                            FlowRow(
                                 horizontalArrangement =
                                     Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.horizontalScroll(
-                                    rememberScrollState(),
-                                ),
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 if (!selecting) {
                                     OutlinedButton(
@@ -2163,12 +2160,11 @@ private fun SettingsScreen(
                         }
                     }
                     Spacer(Modifier.height(8.dp))
-                    Row(
-                        modifier = Modifier.horizontalScroll(
-                            rememberScrollState(),
-                        ),
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement =
                             Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         for (kbps in com.tuxunopen.android.data
                             .downloadSpeedLimitPresetsKbps) {
@@ -2722,6 +2718,9 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v2.6.0" to "全 App 按钮行换行全可见不再" +
+                            "横滑藏字、首页维护活跃精选、分类" +
+                            "只看收藏、搜索只看有截图。",
                         "v2.5.0" to "筛选行换行全可见不再横滑藏字、" +
                             "首页状态健康精选、分类与搜索只看" +
                             "没装过、更新只看收藏、详情装前" +
@@ -2932,11 +2931,11 @@ private fun FavoritesScreen(
         .firstOrNull { it.id == groupFilter }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("我的收藏", onBack)
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Button(
                 onClick = {
@@ -3244,12 +3243,11 @@ exit = androidx.compose.animation.fadeOut(),
             )
         }
         if (selectedGroup != null) {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
                     "「${selectedGroup.name}」组共 " +
@@ -3686,13 +3684,12 @@ exit = androidx.compose.animation.fadeOut(),
                             onOpen = { state.open(app) },
                             onCancel = { state.cancelDownload(app) },
                         )
-                        Row(
+                        FlowRow(
                             modifier = Modifier.fillMaxWidth()
-                                .horizontalScroll(rememberScrollState())
                                 .padding(start = 8.dp, top = 4.dp),
                             horizontalArrangement =
                                 Arrangement.spacedBy(6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             for (tag in state.tagsOf(app)) {
                                 FilterChip(
@@ -4781,11 +4778,10 @@ private fun SettingsBackupCard(state: StoreState) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(12.dp))
-            Row(
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.horizontalScroll(
-                    rememberScrollState(),
-                ),
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Button(
                     onClick = {

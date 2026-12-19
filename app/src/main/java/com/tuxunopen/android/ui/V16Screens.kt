@@ -10,8 +10,8 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -314,10 +314,10 @@ fun AppHealthScreen(
                 }
             }
             item(key = "health-filter") {
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     val labels = listOf(
                         "全部 ${report.checkedCount}",
@@ -717,10 +717,10 @@ fun SmartRecommendScreen(
                 )
             }
             item(key = "rec-sort") {
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     listOf("综合推荐", "质量优先", "星标优先", "最新更新")
                         .forEachIndexed { index, label ->
@@ -1089,11 +1089,10 @@ fun TrafficStatsScreen(
                                 .onSurfaceVariant,
                         )
                         Spacer(Modifier.height(12.dp))
-                        Row(
-                            modifier = Modifier.horizontalScroll(
-                                rememberScrollState(),
-                            ),
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Button(
                                 onClick = {
@@ -1248,11 +1247,11 @@ fun CategoryDepthScreen(
             )
             return@Column
         }
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             for (cat in present) {
                 FilterChip(

@@ -1424,6 +1424,10 @@ enum class HomeSection(
         "healthy-picks", "状态健康精选",
         "链接资料齐全、质量靠前且还没装过的应用。",
     ),
+    ACTIVE_PICKS(
+        "active-picks", "维护活跃精选",
+        "最近还在更新、星标和质量都靠前的应用。",
+    ),
     SMALL_APPS(
         "small-apps", "轻量小应用",
         "体积小的应用列表。",

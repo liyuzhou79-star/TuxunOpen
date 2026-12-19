@@ -1200,6 +1200,56 @@ fun HomeScreen(
                             }
                         }
                             },
+                            HomeSection.ACTIVE_PICKS to {
+                        // Active picks (v2.6.0): catalog activity
+                        // score (recent release + stars + quality,
+                        // stale penalized) top five, wrapping rows
+                        // like every other home section.
+                        val active = apps.filter {
+                            catalogActivityScore(it) >= 70
+                        }.sortedByDescending {
+                            catalogActivityScore(it)
+                        }.take(5)
+                        if (active.isNotEmpty()) {
+                            item(key = "title-active") {
+                                SectionTitle("维护活跃精选")
+                            }
+                            item(key = "active-note") {
+                                Text(
+                                    "最近还在更新、星标和质量都靠前" +
+                                        "的 App，作者维护得勤快。",
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                    modifier = Modifier.padding(
+                                        horizontal = 4.dp,
+                                    ),
+                                )
+                            }
+                            items(
+                                active,
+                                key = { "active-" + it.id },
+                                contentType = { "app" },
+                            ) { app ->
+                                AppRow(
+                                    modifier = Modifier.animateItem(),
+                                    app = app,
+                                    favorite = app.id in state.favorites,
+                                    compareSelected = app.id in state.compareIds,
+                                    onToggleCompare = { state.toggleCompare(app) },
+                                    installed = state.installed(app),
+                                    download = state.downloads[app.id]
+                                        ?: DownloadState.Idle,
+                                    onClick = { onApp(app) },
+                                    onDownload = { state.download(app) },
+                                    onInstall = { state.install(app) },
+                                    onOpen = { state.open(app) },
+                                    onCancel = { state.cancelDownload(app) },
+                                )
+                            }
+                        }
+                            },
                             HomeSection.SMALL_APPS to {
                         val smallApps = apps.filter {
                             !it.isExternal &&
@@ -1421,6 +1471,10 @@ fun CategoryScreen(
                     inCategory.count {
                         state.installed(it) == null
                     }),
+                "favorites" to ("只看收藏 " +
+                    inCategory.count {
+                        it.id in state.favorites
+                    }),
             )
             for ((value, label) in options) {
                 FilterChip(
@@ -1457,6 +1511,8 @@ fun CategoryScreen(
                             "shots" -> app.screenshots.isNotEmpty()
                             "notinstalled" ->
                                 state.installed(app) == null
+                            "favorites" ->
+                                app.id in state.favorites
                             else -> true
                         }
                     },
@@ -1809,6 +1865,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         var onlyInStore by remember { mutableStateOf(false) }
         var onlyExternal by remember { mutableStateOf(false) }
         var onlyNotInstalled by remember { mutableStateOf(false) }
+        var onlyHasShots by remember { mutableStateOf(false) }
         // Exact license / custom size bounds from an applied saved
         // search that the family/bucket chips cannot express.
         var exactLicenses by remember {
@@ -1830,7 +1887,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         var categoryFilter by remember { mutableStateOf<String?>(null) }
         var authorFilter by remember { mutableStateOf<String?>(null) }
         val anyFilter = favoritesOnly || onlyInStore ||
-            onlyExternal || onlyNotInstalled ||
+            onlyExternal || onlyNotInstalled || onlyHasShots ||
             sizeFilter != null || licenseFilter != null ||
             sourceFilter != null || categoryFilter != null ||
             authorFilter != null || exactLicenses.isNotEmpty() ||
@@ -2227,6 +2284,20 @@ exit = androidx.compose.animation.fadeOut(),
                     )
                 },
             )
+            FilterChip(
+                selected = onlyHasShots,
+                onClick = {
+                    onlyHasShots = !onlyHasShots
+                    Haptics.tick()
+                },
+                label = {
+                    Text(
+                        "只看有截图 " + state.apps.count {
+                            it.screenshots.isNotEmpty()
+                        },
+                    )
+                },
+            )
             for (bucket in listOf("<10MB", "10–50MB", ">50MB")) {
                 FilterChip(
                     selected = sizeFilter == bucket,
@@ -2270,6 +2341,7 @@ exit = androidx.compose.animation.fadeOut(),
                         onlyInStore = false
                         onlyExternal = false
                         onlyNotInstalled = false
+                        onlyHasShots = false
                         sizeFilter = null
                         licenseFilter = null
                         sourceFilter = null
@@ -2352,6 +2424,7 @@ exit = androidx.compose.animation.fadeOut(),
         val baseResults = remember(
             state.apps, query, favoritesOnly, state.favorites,
             onlyInStore, onlyExternal, onlyNotInstalled,
+            onlyHasShots,
             state.installedTick, sizeFilter, licenseFilter,
             exactLicenseFilter,
             customSizeFilter, sourceFilter, categoryFilter,
@@ -2363,6 +2436,8 @@ exit = androidx.compose.animation.fadeOut(),
                 (!onlyExternal || app.isExternal) &&
                 (!onlyNotInstalled ||
                     state.installed(app) == null) &&
+                (!onlyHasShots ||
+                    app.screenshots.isNotEmpty()) &&
                 (sizeFilter == null || when (sizeFilter) {
                     "<10MB" -> app.apkSize in 1 until 10_485_760L
                     "10–50MB" ->
@@ -2452,6 +2527,7 @@ exit = androidx.compose.animation.fadeOut(),
                     if (onlyInStore) "仅店内下载" else null,
                     if (onlyExternal) "仅官方外链" else null,
                     if (onlyNotInstalled) "只看没装过" else null,
+                    if (onlyHasShots) "只看有截图" else null,
                     sizeFilter?.let { "体积 $it" },
                     licenseFilter?.let { "许可证 $it" },
                     exactLicenses.takeIf { it.isNotEmpty() }
@@ -2500,12 +2576,11 @@ exit = androidx.compose.animation.fadeOut(),
             )
         }
         if (suggestions.isNotEmpty()) {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
                     "你是不是想搜",
@@ -2565,6 +2640,7 @@ exit = androidx.compose.animation.fadeOut(),
                             onlyInStore = false
                             onlyExternal = false
                             onlyNotInstalled = false
+                            onlyHasShots = false
                             sizeFilter = null
                             licenseFilter = null
                             sourceFilter = null
