@@ -1304,67 +1304,55 @@ private fun appsForSlice(
     dimension: Int,
     slice: DistributionSlice,
 ): List<CatalogApp> {
-    val matched = when (dimension) {
-        0 -> apps.filter {
-            val raw = it.license.trim()
-            val key = if (raw.isEmpty() ||
-                raw.equals("NOASSERTION", ignoreCase = true)
-            ) {
-                "unknown"
-            } else {
-                raw
+    // Perf (v6.62.0): filter built a matched list and
+    // a second pass built the sort rows; judge each app
+    // and collect its row in one pass. Same list/order.
+    val bucket = if (dimension == 6) {
+        com.tuxunopen.android.data
+            .catalogSizeBuckets
+            .firstOrNull { it.key == slice.key }
+    } else {
+        null
+    }
+    val rows = ArrayList<Pair<String, CatalogApp>>()
+    for (app in apps) {
+        val ok = when (dimension) {
+            0 -> {
+                val raw = app.license.trim()
+                val key = if (raw.isEmpty() ||
+                    raw.equals(
+                        "NOASSERTION", ignoreCase = true,
+                    )
+                ) {
+                    "unknown"
+                } else {
+                    raw
+                }
+                key == slice.key
             }
-            key == slice.key
-        }
-        1 -> apps.filter {
-            licenseFamilyKey(it) == slice.key
-        }
-        2 -> apps.filter {
-            it.sourceType.trim().lowercase()
+            1 -> licenseFamilyKey(app) == slice.key
+            2 -> app.sourceType.trim().lowercase()
                 .ifBlank { "unknown" } == slice.key
-        }
-        3 -> apps.filter {
-            it.origin.trim().lowercase()
+            3 -> app.origin.trim().lowercase()
                 .ifBlank { "curated" } == slice.key
-        }
-        4 -> apps.filter {
-            it.downloadPolicy.trim().lowercase()
+            4 -> app.downloadPolicy.trim().lowercase()
                 .ifBlank { "in-store" } == slice.key
-        }
-        5 -> apps.filter {
-            it.category.trim().ifBlank { "未分类" } == slice.key
-        }
-        6 -> {
-            // Perf (v6.44.0): the target bucket was
-            // looked up again for every app; find it
-            // once before filtering.
-            val bucket = com.tuxunopen.android.data
-                .catalogSizeBuckets
-                .firstOrNull { it.key == slice.key }
-            if (bucket == null) {
-                emptyList()
-            } else if (bucket.key == "unknown") {
-                apps.filter { it.apkSize <= 0 }
-            } else {
-                apps.filter { app ->
+            5 -> app.category.trim()
+                .ifBlank { "未分类" } == slice.key
+            6 -> bucket != null &&
+                if (bucket.key == "unknown") {
+                    app.apkSize <= 0
+                } else {
                     app.apkSize >= bucket.minBytes &&
                         (bucket.maxBytesExclusive == null ||
-                            app.apkSize < bucket.maxBytesExclusive)
+                            app.apkSize <
+                            bucket.maxBytesExclusive)
                 }
-            }
+            7 -> qualityBucketLabel(app.quality) ==
+                slice.key
+            else -> ageBucketLabel(app) == slice.key
         }
-        7 -> apps.filter { qualityBucketLabel(it.quality) == slice.key }
-        else -> apps.filter { ageBucketLabel(it) == slice.key }
-    }
-    // Slim (v6.12.0): lowercase precomputed once.
-    // Perf (v6.52.0): map + sorted + map was three
-    // passes; collect once, sort in place (stable),
-    // then take the apps. Same list and order.
-    val rows = ArrayList<Pair<String, CatalogApp>>(
-        matched.size,
-    )
-    for (app in matched) {
-        rows.add(app.name.lowercase() to app)
+        if (ok) rows.add(app.name.lowercase() to app)
     }
     rows.sortBy { it.first }
     val sorted = ArrayList<CatalogApp>(rows.size)
@@ -1442,18 +1430,24 @@ private fun localSlices(
         byteSums[label] = (byteSums[label] ?: 0L) +
             app.apkSize.coerceAtLeast(0L)
     }
-    return labelsInOrder.mapNotNull { label ->
-        val count = counts[label] ?: return@mapNotNull null
+    // Perf (v6.62.0): mapNotNull copied the slices;
+    // build them directly. Same slices, same order.
+    val out = ArrayList<DistributionSlice>()
+    for (label in labelsInOrder) {
+        val count = counts[label] ?: continue
         val bytes = byteSums[label] ?: 0L
-        DistributionSlice(
-            key = label,
-            label = label,
-            count = count,
-            percent = count * 100.0 / apps.size,
-            totalBytes = bytes,
-            averageBytes = bytes / count,
+        out.add(
+            DistributionSlice(
+                key = label,
+                label = label,
+                count = count,
+                percent = count * 100.0 / apps.size,
+                totalBytes = bytes,
+                averageBytes = bytes / count,
+            ),
         )
     }
+    return out
 }
 
 @Composable

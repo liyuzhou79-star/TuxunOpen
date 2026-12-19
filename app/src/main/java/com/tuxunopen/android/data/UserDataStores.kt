@@ -221,10 +221,13 @@ object FavoriteGroups {
             ?: return null
         checkNameFree(groups, clean, exceptId = groupId)
         val renamed = current.copy(name = clean, updatedAtMillis = nowMillis)
-        persist(
-            context,
-            groups.map { if (it.id == groupId) renamed else it },
-        )
+        // Perf (v6.62.0): map copied the group list;
+        // build directly. Same stored groups.
+        val next = ArrayList<FavoriteGroup>(groups.size)
+        for (group in groups) {
+            next.add(if (group.id == groupId) renamed else group)
+        }
+        persist(context, next)
         return renamed
     }
 
@@ -234,7 +237,12 @@ object FavoriteGroups {
      */
     fun delete(context: Context, groupId: String): Boolean {
         val groups = loadRaw(context)
-        val next = groups.filter { it.id != groupId }
+        // Perf (v6.62.0): filter copied the group list;
+        // collect directly. Same stored groups.
+        val next = ArrayList<FavoriteGroup>()
+        for (group in groups) {
+            if (group.id != groupId) next.add(group)
+        }
         if (next.size == groups.size) return false
         persist(context, next)
         return true
@@ -264,20 +272,38 @@ object FavoriteGroups {
             return null
         }
         var landed: FavoriteGroup? = null
-        val next = groups.map { group ->
-            val without = group.appIds.filter { it != cleanId }
+        // Perf (v6.62.0): map + filter + take built
+        // several lists per group; build each directly
+        // (cap applied the same way). Same stored groups.
+        val next = ArrayList<FavoriteGroup>(groups.size)
+        for (group in groups) {
+            val without = ArrayList<String>()
+            for (id in group.appIds) {
+                if (id != cleanId) without.add(id)
+            }
             val updated = if (group.id == groupId) {
+                val merged = ArrayList<String>()
+                for (id in without) {
+                    if (merged.size >= MAX_MEMBERS) break
+                    merged.add(id)
+                }
+                if (merged.size < MAX_MEMBERS) {
+                    merged.add(cleanId)
+                }
                 group.copy(
-                    appIds = (without + cleanId).take(MAX_MEMBERS),
+                    appIds = merged,
                     updatedAtMillis = nowMillis,
                 )
             } else if (without.size != group.appIds.size) {
-                group.copy(appIds = without, updatedAtMillis = nowMillis)
+                group.copy(
+                    appIds = without,
+                    updatedAtMillis = nowMillis,
+                )
             } else {
                 group
             }
             if (updated.id == groupId) landed = updated
-            updated
+            next.add(updated)
         }
         persist(context, next)
         if (groupId != null) {
@@ -310,13 +336,27 @@ object FavoriteGroups {
     fun appIdsInGroup(context: Context, groupId: String?): Set<String> {
         val favorites = FavoritesStore.load(context)
         val groups = loadRaw(context)
+        // Perf (v6.62.0): flatMap + filter + toSet was
+        // several passes; build the sets directly
+        // (insertion order kept). Same member ids.
         if (groupId == null) {
-            val grouped = groups.flatMap { it.appIds }.toSet()
-            return favorites.filter { it !in grouped }.toSet()
+            val grouped = HashSet<String>()
+            for (group in groups) {
+                for (id in group.appIds) grouped.add(id)
+            }
+            val out = LinkedHashSet<String>()
+            for (id in favorites) {
+                if (id !in grouped) out.add(id)
+            }
+            return out
         }
         val group = groups.firstOrNull { it.id == groupId }
             ?: return emptySet()
-        return group.appIds.filter { it in favorites }.toSet()
+        val out = LinkedHashSet<String>()
+        for (id in group.appIds) {
+            if (id in favorites) out.add(id)
+        }
+        return out
     }
 
     /** Ungrouped favorite ids; same as appIdsInGroup(context, null). */

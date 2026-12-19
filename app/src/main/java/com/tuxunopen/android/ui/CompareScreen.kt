@@ -92,9 +92,14 @@ fun CompareScreen(
     // Slim (v6.21.0): at most two picks; a linear find per
     // pick beats building a whole-catalog index.
     val picked = remember(state.apps, state.compareIds) {
-        state.compareIds.mapNotNull { id ->
-            state.apps.firstOrNull { it.id == id }
+        // Perf (v6.62.0): mapNotNull copied the picks;
+        // collect directly. Same picks, same order.
+        val out = ArrayList<CatalogApp>()
+        for (id in state.compareIds) {
+            val app = state.apps.firstOrNull { it.id == id }
+            if (app != null) out.add(app)
         }
+        out
     }
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
@@ -129,21 +134,38 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
     }
     val q = query.trim()
     val candidates = remember(state.apps, q) {
-        state.apps.filter { app ->
-            q.isEmpty() ||
+        // Perf (v6.62.0): filter copied the candidate
+        // list; collect directly. Same candidates.
+        val out = ArrayList<CatalogApp>()
+        for (app in state.apps) {
+            if (q.isEmpty() ||
                 app.name.contains(q, ignoreCase = true) ||
                 app.author.contains(q, ignoreCase = true) ||
                 app.category.contains(q) ||
                 app.intro.contains(q)
+            ) {
+                out.add(app)
+            }
         }
+        out
     }
     // Perf (v6.50.0): take(20) copied on every
     // recomposition; cache it on its inputs.
     val shownCandidates = remember(
         candidates, pickerExpanded,
     ) {
-        if (pickerExpanded) candidates
-        else candidates.take(20)
+        if (pickerExpanded) {
+            candidates
+        } else {
+            // Perf (v6.62.0): take(20) copied; collect
+            // up to the cap and stop. Same first 20.
+            val out = ArrayList<CatalogApp>()
+            for (app in candidates) {
+                if (out.size >= 20) break
+                out.add(app)
+            }
+            out
+        }
     }
     ScrollbarLazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -863,9 +885,14 @@ private fun CompareCell(
 fun CompareTray(state: StoreState, onOpen: () -> Unit) {
     // Slim (v6.21.0): linear find per pick, no index build.
     val picked = remember(state.apps, state.compareIds) {
-        state.compareIds.mapNotNull { id ->
-            state.apps.firstOrNull { it.id == id }
+        // Perf (v6.62.0): mapNotNull copied the picks;
+        // collect directly. Same picks, same order.
+        val out = ArrayList<CatalogApp>()
+        for (id in state.compareIds) {
+            val app = state.apps.firstOrNull { it.id == id }
+            if (app != null) out.add(app)
         }
+        out
     }
     if (picked.isEmpty()) return
     Card(

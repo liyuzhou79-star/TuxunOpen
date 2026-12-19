@@ -1855,8 +1855,14 @@ object FavoritesStore {
         replace: Boolean = false,
     ): Int {
         // Parse everything before applying anything.
-        val parsed = parseImportIds(text)
-            .filter { validIds == null || it in validIds }
+        // Perf (v6.62.0): filter copied the parsed ids;
+        // collect the valid ones directly. Same ids.
+        val parsed = ArrayList<String>()
+        for (id in parseImportIds(text)) {
+            if (validIds == null || id in validIds) {
+                parsed.add(id)
+            }
+        }
         val groups = parseImportGroups(text)
         if (parsed.isEmpty() && groups.isEmpty()) return 0
         val current = load(context)
@@ -1870,19 +1876,31 @@ object FavoritesStore {
         }
         if (groups.isNotEmpty()) {
             if (replace) {
+                // Perf (v6.62.0): map + filter copied the
+                // groups; build them directly. Same groups.
+                val cleaned = ArrayList<FavoriteGroup>()
+                for (group in groups) {
+                    val ids = ArrayList<String>()
+                    for (id in group.appIds) {
+                        if (validIds == null ||
+                            id in validIds
+                        ) {
+                            ids.add(id)
+                        }
+                    }
+                    cleaned.add(group.copy(appIds = ids))
+                }
                 val kept = FavoriteGroups.replaceAll(
-                    context,
-                    groups.map { group ->
-                        group.copy(
-                            appIds = group.appIds.filter {
-                                validIds == null || it in validIds
-                            },
-                        )
-                    },
+                    context, cleaned,
                 )
                 // Group members are favorites, even when the
                 // favorites list itself did not repeat them.
-                val members = kept.flatMap { it.appIds }.toSet()
+                // Perf (v6.62.0): flatMap + toSet copied;
+                // build the set directly. Same members.
+                val members = LinkedHashSet<String>()
+                for (group in kept) {
+                    for (id in group.appIds) members.add(id)
+                }
                 if (members.isNotEmpty()) {
                     save(context, load(context) + members)
                 }
@@ -1950,7 +1968,12 @@ object SearchHistoryStore {
         return next
     }
     fun remove(context: Context, query: String): List<String> {
-        val next = load(context).filter { it != query }
+        // Perf (v6.62.0): filter copied the history;
+        // collect directly. Same stored history.
+        val next = ArrayList<String>()
+        for (item in load(context)) {
+            if (item != query) next.add(item)
+        }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString("queries", next.joinToString("\n")).apply()
         return next
@@ -2679,9 +2702,15 @@ object CatalogSnapshotStore {
         arr: JSONArray?,
     ): List<CatalogChangeEntry> {
         if (arr == null) return emptyList()
-        return (0 until arr.length()).mapNotNull { i ->
-            arr.optJSONObject(i)?.let { entryFromJson(it) }
+        // Perf (v6.62.0): range + mapNotNull copied the
+        // entries; collect directly. Same entries.
+        val out = ArrayList<CatalogChangeEntry>()
+        for (i in 0 until arr.length()) {
+            val obj = arr.optJSONObject(i) ?: continue
+            val entry = entryFromJson(obj) ?: continue
+            out.add(entry)
         }
+        return out
     }
 
     /**
@@ -2700,8 +2729,17 @@ object CatalogSnapshotStore {
                 "|${e.removedIds.joinToString(",")}" +
                 "|${e.updatedIds.joinToString(",")}"
         val current = history(context)
-        val known = current.map { key(it) }.toMutableSet()
-        val fresh = imported.filter { !it.isEmpty && known.add(key(it)) }
+        // Perf (v6.62.0): map + toMutableSet + filter
+        // was three passes; build the known set and
+        // collect the fresh entries directly.
+        val known = HashSet<String>()
+        for (entry in current) known.add(key(entry))
+        val fresh = ArrayList<CatalogChangeEntry>()
+        for (entry in imported) {
+            if (!entry.isEmpty && known.add(key(entry))) {
+                fresh.add(entry)
+            }
+        }
         if (fresh.isEmpty()) return 0
         // Perf (v6.60.0): concat + sortedByDescending +
         // take built three lists; collect once and sort

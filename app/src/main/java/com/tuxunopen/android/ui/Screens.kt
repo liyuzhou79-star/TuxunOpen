@@ -254,10 +254,16 @@ fun orderedCategories(
     counts: Map<String, Int>,
     includeEmptyKnown: Boolean,
 ): List<String> {
-    val known = if (includeEmptyKnown) {
+    val known: List<String> = if (includeEmptyKnown) {
         CATEGORIES
     } else {
-        CATEGORIES.filter { (counts[it] ?: 0) > 0 }
+        // Perf (v6.62.0): filter copied the known
+        // categories; collect directly. Same chips.
+        val out = ArrayList<String>()
+        for (name in CATEGORIES) {
+            if ((counts[name] ?: 0) > 0) out.add(name)
+        }
+        out
     }
     // Perf (v6.49.0): unknown categories were a filter
     // copy plus a comparator doing two map lookups per
@@ -736,19 +742,39 @@ fun HomeScreen(
                         groups
                     }
                     HomeLists(
-                        preloadUrls = topByStars(nonExternal, 12)
-                            .mapNotNull { it.iconUrl },
+                        // Perf (v6.62.0): mapNotNull
+                        // copied the preload urls;
+                        // collect directly. Same urls.
+                        preloadUrls = run {
+                            val out = ArrayList<String>()
+                            for (app in topByStars(
+                                nonExternal, 12,
+                            )) {
+                                val url = app.iconUrl
+                                if (url != null) out.add(url)
+                            }
+                            out
+                        },
                         featuredPool = if (!needPicks) {
                             emptyList()
                         } else if (picks.isNotEmpty()) {
                             picks
                         } else {
-                            topBounded(
-                                nonExternal.filter { !it.stale },
-                                8,
-                            ) { a, b ->
-                                catalogQualityComparator
-                                    .compare(a, b) < 0
+                            // Perf (v6.62.0): filter
+                            // copied the fresh pool;
+                            // collect directly first.
+                            run {
+                                val fresh =
+                                    ArrayList<CatalogApp>()
+                                for (app in nonExternal) {
+                                    if (!app.stale) {
+                                        fresh.add(app)
+                                    }
+                                }
+                                topBounded(fresh, 8) { a, b ->
+                                    catalogQualityComparator
+                                        .compare(a, b) < 0
+                                }
                             }
                         },
                         recent = if (shown(
@@ -767,15 +793,33 @@ fun HomeScreen(
                         popular = topBounded(popular, 5) { a, b ->
                             (a.stars ?: -1L) > (b.stars ?: -1L)
                         },
-                        gridCategories =
-                            categoryGroups.map { it.first },
+                        // Perf (v6.62.0): map copied
+                        // the grid categories; collect
+                        // directly. Same categories.
+                        gridCategories = run {
+                            val out = ArrayList<String>()
+                            for (group in categoryGroups) {
+                                out.add(group.first)
+                            }
+                            out
+                        },
                         shotRich = topByStars(shotRich, 5),
                         descRich = topByStars(descRich, 5),
                         profileComplete =
                             topByStars(profileComplete, 5),
-                        active = topBounded(active, 5) { a, b ->
-                            a.second > b.second
-                        }.map { it.first },
+                        // Perf (v6.62.0): map copied
+                        // the active list; collect
+                        // directly. Same list.
+                        active = run {
+                            val out = ArrayList<CatalogApp>()
+                            val top = topBounded(
+                                active, 5,
+                            ) { a, b -> a.second > b.second }
+                            for (pair in top) {
+                                out.add(pair.first)
+                            }
+                            out
+                        },
                         fresh = topBounded(fresh, 5) { a, b ->
                             (a.publishedAt ?: "") >
                                 (b.publishedAt ?: "")
@@ -784,7 +828,14 @@ fun HomeScreen(
                         permissive = topByStars(permissive, 5),
                         smallApps = topByStars(smallApps, 5),
                         curatedTop = if (picks.isNotEmpty()) {
-                            picks.take(5)
+                            // Perf (v6.62.0): take(5)
+                            // copied; collect to the cap.
+                            val out = ArrayList<CatalogApp>()
+                            for (app in picks) {
+                                if (out.size >= 5) break
+                                out.add(app)
+                            }
+                            out
                         } else {
                             topByStars(curated, 5)
                         },

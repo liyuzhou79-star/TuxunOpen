@@ -3155,6 +3155,9 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.62.0" to "更顺：" +
+                            "对比收藏一" +
+                            "趟。",
                         "v6.61.0" to "更顺：" +
                             "排行记录一" +
                             "趟。",
@@ -3989,7 +3992,13 @@ private fun FavoritesScreen(
     // over the whole list on every recomposition; cache them
     // and only recompute when favorites/tags/groups change.
     val favoritesRaw = remember(state.apps, state.favorites) {
-        state.apps.filter { it.id in state.favorites }
+        // Perf (v6.62.0): filter copied the favorites;
+        // collect directly. Same favorites, same order.
+        val out = ArrayList<CatalogApp>()
+        for (app in state.apps) {
+            if (app.id in state.favorites) out.add(app)
+        }
+        out
     }
     val favoritesSorted = favoritesRaw
     // Slim (v5.9.0): tag counts cached once (each chip used
@@ -4070,21 +4079,29 @@ private fun FavoritesScreen(
         favoritesSorted, tagFilter, groupFilter,
         state.favoriteTags, state.favoriteGroups,
     ) {
-        val tagFiltered = when (val filter = tagFilter) {
-            null -> favoritesSorted
-            "" -> favoritesSorted.filter {
-                state.tagsOf(it).isEmpty()
+        // Perf (v6.62.0): tag filter + group filter was
+        // two passes with an intermediate list; judge
+        // both in one pass (group only for tag survivors,
+        // as before). Same favorites, same order.
+        if (tagFilter == null && groupFilter == null) {
+            favoritesSorted
+        } else {
+            val out = ArrayList<CatalogApp>()
+            for (app in favoritesSorted) {
+                val tagOk = when (val filter = tagFilter) {
+                    null -> true
+                    "" -> state.tagsOf(app).isEmpty()
+                    else -> filter in state.tagsOf(app)
+                }
+                if (!tagOk) continue
+                val groupOk = when (val filter = groupFilter) {
+                    null -> true
+                    "" -> state.groupOf(app) == null
+                    else -> state.groupOf(app)?.id == filter
+                }
+                if (groupOk) out.add(app)
             }
-            else -> favoritesSorted.filter {
-                filter in state.tagsOf(it)
-            }
-        }
-        when (val filter = groupFilter) {
-            null -> tagFiltered
-            "" -> tagFiltered.filter { state.groupOf(it) == null }
-            else -> tagFiltered.filter {
-                state.groupOf(it)?.id == filter
-            }
+            out
         }
     }
     // Slim (v5.2.0): every favorite used to render as a big
@@ -4299,9 +4316,17 @@ exit = androidx.compose.animation.fadeOut(),
         val notInstalled = remember(
             favorites, state.installedTick,
         ) {
-            favorites.filter {
-                state.installed(it) == null && !it.isExternal
+            // Perf (v6.62.0): filter copied the list;
+            // collect directly. Same list.
+            val out = ArrayList<CatalogApp>()
+            for (app in favorites) {
+                if (state.installed(app) == null &&
+                    !app.isExternal
+                ) {
+                    out.add(app)
+                }
             }
+            out
         }
         if (notInstalled.isNotEmpty()) {
             Row(

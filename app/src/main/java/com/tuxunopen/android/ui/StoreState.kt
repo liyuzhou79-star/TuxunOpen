@@ -331,9 +331,15 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val subs = CatalogSubscriptionStore.list(context)
         if (subs.isEmpty()) return
         val entry = changeHistory.firstOrNull() ?: return
-        val eligible = subs.filter {
-            entry.timeMillis > it.createdAtMillis &&
-                entry.timeMillis > it.lastAlertAtMillis
+        // Perf (v6.62.0): filter copied the eligible
+        // subscriptions; collect directly. Same list.
+        val eligible = ArrayList<CatalogSubscription>()
+        for (sub in subs) {
+            if (entry.timeMillis > sub.createdAtMillis &&
+                entry.timeMillis > sub.lastAlertAtMillis
+            ) {
+                eligible.add(sub)
+            }
         }
         if (eligible.isEmpty()) return
         val alerts = CatalogSubscriptionAlerts.detect(
@@ -609,14 +615,25 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     /** Installed apps with a catalog update waiting, ignored
      *  and external entries excluded (those never download
      *  in-store). Same rule as the updates tab badge. */
-    fun pendingUpdateApps(): List<CatalogApp> = apps.filter { app ->
+    fun pendingUpdateApps(): List<CatalogApp> {
         // Slim (v6.18.0): version-only lookup; the heavy
         // installed() info (permissions/cert/size) is only
         // for detail surfaces, and filling its cache for the
         // whole catalog here was pure waste.
-        !app.isExternal && app.id !in ignoredUpdates &&
-            InstalledApps.versionInfo(context, app.packageName)
-                ?.let { hasUpdate(app, it) } == true
+        // Perf (v6.62.0): filter copied the pending list;
+        // collect directly, same short-circuit order.
+        val out = ArrayList<CatalogApp>()
+        for (app in apps) {
+            if (!app.isExternal &&
+                app.id !in ignoredUpdates &&
+                InstalledApps.versionInfo(
+                    context, app.packageName,
+                )?.let { hasUpdate(app, it) } == true
+            ) {
+                out.add(app)
+            }
+        }
+        return out
     }
 
     var lastPolicyNote by mutableStateOf<String?>(null)
@@ -702,7 +719,15 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     val visibleHomeSections:
         List<com.tuxunopen.android.data.HomeSection>
         by derivedStateOf {
-            homeLayout.filter { it.visible }.map { it.section }
+            // Perf (v6.62.0): filter + map was two
+            // passes; collect visible sections in one.
+            val out = ArrayList<
+                com.tuxunopen.android.data.HomeSection,
+            >()
+            for (entry in homeLayout) {
+                if (entry.visible) out.add(entry.section)
+            }
+            out
         }
 
     fun refreshHomeLayout() {
