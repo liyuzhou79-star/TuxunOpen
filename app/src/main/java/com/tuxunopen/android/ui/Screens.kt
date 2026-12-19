@@ -3382,7 +3382,7 @@ fun UpdatesScreen(
                                 ) { Text("恢复提醒") }
                             }
                         }
-                        if (sortedIgnored.size > 10) {
+                        if (ignored.size > 10) {
                             item(key = "ignored-toggle") {
                                 androidx.compose.material3.TextButton(
                                     onClick = {
@@ -3397,7 +3397,7 @@ fun UpdatesScreen(
                                             "收起，只看前十个"
                                         } else {
                                             "展开全部 " +
-                                                sortedIgnored.size +
+                                                ignored.size +
                                                 " 个已忽略"
                                         },
                                     )
@@ -3405,7 +3405,7 @@ fun UpdatesScreen(
                             }
                         }
                     }
-                    if (!onlyUpdatable && sortedUpToDate.isNotEmpty()) {
+                    if (!onlyUpdatable && upToDate.isNotEmpty()) {
                         item(key = "uptodate-title") {
                             SectionTitle("已是最新版")
                         }
@@ -3445,7 +3445,7 @@ fun UpdatesScreen(
                                 )
                             }
                         }
-                        if (sortedUpToDate.size > 10) {
+                        if (upToDate.size > 10) {
                             item(key = "uptodate-toggle") {
                                 androidx.compose.material3.TextButton(
                                     onClick = {
@@ -3460,7 +3460,7 @@ fun UpdatesScreen(
                                             "收起，只看前十个"
                                         } else {
                                             "展开全部 " +
-                                                sortedUpToDate.size +
+                                                upToDate.size +
                                                 " 个已是最新版"
                                         },
                                     )
