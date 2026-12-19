@@ -1686,54 +1686,56 @@ fun CategoryScreen(
                 inCategory, state.favorites,
                 state.installedTick,
             ) {
+                // Slim (v6.1.0): one pass for all thirteen
+                // filter counts instead of thirteen scans.
+                var instore = 0
+                var external = 0
+                var shots = 0
+                var notInstalled = 0
+                var favorites = 0
+                var freshWeek = 0
+                var permLight = 0
+                var permissive = 0
+                var small = 0
+                var popular = 0
+                var shotRich = 0
+                var profile = 0
+                var descRich = 0
+                for (app in inCategory) {
+                    if (app.isExternal) external++ else instore++
+                    if (app.screenshots.isNotEmpty()) shots++
+                    if (state.installed(app) == null) {
+                        notInstalled++
+                    }
+                    if (app.id in state.favorites) favorites++
+                    if (isFreshThisWeek(app.publishedAt)) {
+                        freshWeek++
+                    }
+                    if (isPermissionLight(app)) permLight++
+                    if (isPermissiveLicense(app)) permissive++
+                    if (isSmallApp(app)) small++
+                    if (isPopularApp(app)) popular++
+                    if (isScreenshotRich(app)) shotRich++
+                    if (isProfileComplete(app)) profile++
+                    if (isDescriptionRich(app)) descRich++
+                }
                 listOf(
-                "all" to ("全部 " + inCategory.size),
-                "instore" to ("仅店内下载 " +
-                    inCategory.count { !it.isExternal }),
-                "external" to ("仅官方外链 " +
-                    inCategory.count { it.isExternal }),
-                "shots" to ("有截图 " +
-                    inCategory.count { it.screenshots.isNotEmpty() }),
-                "notinstalled" to ("只看没装过 " +
-                    inCategory.count {
-                        state.installed(it) == null
-                    }),
-                "favorites" to ("只看收藏 " +
-                    inCategory.count {
-                        it.id in state.favorites
-                    }),
-                "freshweek" to ("本周更新 " +
-                    inCategory.count {
-                        isFreshThisWeek(it.publishedAt)
-                    }),
-                "permlight" to ("权限克制 " +
-                    inCategory.count {
-                        isPermissionLight(it)
-                    }),
-                "permissive" to ("许可证宽松 " +
-                    inCategory.count {
-                        isPermissiveLicense(it)
-                    }),
-                "small" to ("小体积 " +
-                    inCategory.count {
-                        isSmallApp(it)
-                    }),
-                "popular" to ("人气高 " +
-                    inCategory.count {
-                        isPopularApp(it)
-                    }),
-                "shotrich" to ("截图齐全 " +
-                    inCategory.count {
-                        isScreenshotRich(it)
-                    }),
-                "profile" to ("资料齐全 " +
-                    inCategory.count {
-                        isProfileComplete(it)
-                    }),
-                "desrich" to ("介绍清楚 " +
-                    inCategory.count {
-                        isDescriptionRich(it)
-                    }),
+                    "all" to ("全部 " + inCategory.size),
+                    "instore" to ("仅店内下载 " + instore),
+                    "external" to ("仅官方外链 " + external),
+                    "shots" to ("有截图 " + shots),
+                    "notinstalled" to
+                        ("只看没装过 " + notInstalled),
+                    "favorites" to ("只看收藏 " + favorites),
+                    "freshweek" to ("本周更新 " + freshWeek),
+                    "permlight" to ("权限克制 " + permLight),
+                    "permissive" to
+                        ("许可证宽松 " + permissive),
+                    "small" to ("小体积 " + small),
+                    "popular" to ("人气高 " + popular),
+                    "shotrich" to ("截图齐全 " + shotRich),
+                    "profile" to ("资料齐全 " + profile),
+                    "desrich" to ("介绍清楚 " + descRich),
                 )
             }
             // Slim (v3.4.0): 全部/仅店内/仅外链 up front,
@@ -2560,45 +2562,57 @@ exit = androidx.compose.animation.fadeOut(),
         val searchCounts = remember(
             state.apps, state.installedTick,
         ) {
+            // Slim (v6.1.0): one pass for all fourteen
+            // filter counts instead of fourteen scans.
+            var external = 0
+            var notInstalled = 0
+            var shots = 0
+            var fresh = 0
+            var permLight = 0
+            var permissive = 0
+            var small = 0
+            var shotRich = 0
+            var profile = 0
+            var descRich = 0
+            var popular = 0
+            var github = 0
+            var fdroid = 0
+            var tor = 0
+            for (app in state.apps) {
+                if (app.isExternal) external++
+                if (state.installed(app) == null) {
+                    notInstalled++
+                }
+                if (app.screenshots.isNotEmpty()) shots++
+                if (isFreshThisWeek(app.publishedAt)) fresh++
+                if (isPermissionLight(app)) permLight++
+                if (isPermissiveLicense(app)) permissive++
+                if (isSmallApp(app)) small++
+                if (isScreenshotRich(app)) shotRich++
+                if (isProfileComplete(app)) profile++
+                if (isDescriptionRich(app)) descRich++
+                if (isPopularApp(app)) popular++
+                when (app.sourceLabel) {
+                    "GitHub" -> github++
+                    "F-Droid" -> fdroid++
+                    "Tor 官方" -> tor++
+                }
+            }
             mapOf(
-                "external" to state.apps.count { it.isExternal },
-                "notInstalled" to state.apps.count {
-                    state.installed(it) == null
-                },
-                "shots" to state.apps.count {
-                    it.screenshots.isNotEmpty()
-                },
-                "fresh" to state.apps.count {
-                    isFreshThisWeek(it.publishedAt)
-                },
-                "permLight" to state.apps.count {
-                    isPermissionLight(it)
-                },
-                "permissive" to state.apps.count {
-                    isPermissiveLicense(it)
-                },
-                "small" to state.apps.count { isSmallApp(it) },
-                "shotRich" to state.apps.count {
-                    isScreenshotRich(it)
-                },
-                "profile" to state.apps.count {
-                    isProfileComplete(it)
-                },
-                "descRich" to state.apps.count {
-                    isDescriptionRich(it)
-                },
-                "popular" to state.apps.count {
-                    isPopularApp(it)
-                },
-                "GitHub" to state.apps.count {
-                    it.sourceLabel == "GitHub"
-                },
-                "F-Droid" to state.apps.count {
-                    it.sourceLabel == "F-Droid"
-                },
-                "Tor 官方" to state.apps.count {
-                    it.sourceLabel == "Tor 官方"
-                },
+                "external" to external,
+                "notInstalled" to notInstalled,
+                "shots" to shots,
+                "fresh" to fresh,
+                "permLight" to permLight,
+                "permissive" to permissive,
+                "small" to small,
+                "shotRich" to shotRich,
+                "profile" to profile,
+                "descRich" to descRich,
+                "popular" to popular,
+                "GitHub" to github,
+                "F-Droid" to fdroid,
+                "Tor 官方" to tor,
             )
         }
         FlowRow(

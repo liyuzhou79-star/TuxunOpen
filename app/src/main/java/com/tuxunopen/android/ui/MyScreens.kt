@@ -3032,6 +3032,13 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.1.0" to "继续精简：分" +
+                            "类、搜索筛选计" +
+                            "数与商店统计合" +
+                            "并成单趟计算，" +
+                            "切换和滚动更" +
+                            "顺，样子内容不" +
+                            "变。",
                         "v6.0.0" to "继续精简：下" +
                             "载队列、商店统" +
                             "计、目录健康度" +
@@ -4573,6 +4580,24 @@ private fun parseFavoritesImport(
     return FavoritesImportResult(found, unknown, entries.distinct().size)
 }
 
+// Slim (v6.1.0): every stats header/distribution number in
+// one holder, computed in a single catalog pass below.
+private data class CatalogStatsCounts(
+    val curated: Int,
+    val auto: Int,
+    val external: Int,
+    val totalStars: Long,
+    val screenshot: Int,
+    val icon: Int,
+    val avgSize: Long,
+    val qualityBuckets: List<Pair<String, Int>>,
+    val unscored: Int,
+    val stale: Int,
+    val sizeBuckets: List<Pair<String, Int>>,
+    val unknownSize: Int,
+    val sizedStats: Pair<Long, Long>?,
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
@@ -4580,77 +4605,101 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
     // Slim (v4.7.0): license/author rankings default to top 5.
     var licensesExpanded by remember { mutableStateOf(false) }
     var authorsExpanded by remember { mutableStateOf(false) }
-    // Slim (v4.8.0): header/distribution counts cached once
-    // per catalog instead of recounting on every recompose.
-    val curatedCount = remember(apps) {
-        apps.count { it.origin == "curated" }
-    }
-    val autoCount = remember(apps) {
-        apps.count { it.origin == "auto" && !it.isExternal }
-    }
-    val externalCount = remember(apps) {
-        apps.count { it.isExternal }
-    }
-    val totalStars = remember(apps) { apps.sumOf { it.stars ?: 0L } }
-    val screenshotCount = remember(apps) {
-        apps.count { it.screenshots.isNotEmpty() }
-    }
-    val iconCount = remember(apps) {
-        apps.count { !it.iconUrl.isNullOrBlank() }
-    }
-    val avgSize = remember(apps) {
-        val sized = apps.filter { it.apkSize > 0 }
-        if (sized.isEmpty()) {
-            0L
-        } else {
-            sized.sumOf { it.apkSize } / sized.size
-        }
-    }
-    val qualityBuckets = remember(apps) {
-        listOf(
-            "优秀（80–100）" to apps.count { it.quality >= 80 },
-            "良好（60–79）" to apps.count { it.quality in 60..79 },
-            "一般（40–59）" to apps.count { it.quality in 40..59 },
-            "待提升（0–39）" to apps.count { it.quality in 0..39 },
-        )
-    }
-    val unscoredCount = remember(apps) {
-        apps.count { it.quality < 0 }
-    }
-    val staleCount = remember(apps) { apps.count { isStale(it) } }
-    val sizeBuckets = remember(apps) {
+    // Slim (v6.1.0): header/distribution numbers used to be
+    // about fifteen separate remembers, each scanning the
+    // whole catalog; one pass now computes them all.
+    val statsCounts = remember(apps) {
         val mb = 1024L * 1024L
-        listOf(
-            "小巧（5 MB 以内）" to apps.count {
-                it.apkSize in 1 until 5 * mb
+        var curated = 0
+        var auto = 0
+        var external = 0
+        var stars = 0L
+        var screenshot = 0
+        var icon = 0
+        var unscored = 0
+        var stale = 0
+        var unknownSize = 0
+        val quality = IntArray(4)
+        val sizes = IntArray(5)
+        val sizedSizes = mutableListOf<Long>()
+        var sizedSum = 0L
+        for (app in apps) {
+            if (app.origin == "curated") curated++
+            if (app.origin == "auto" && !app.isExternal) auto++
+            if (app.isExternal) external++
+            stars += app.stars ?: 0L
+            if (app.screenshots.isNotEmpty()) screenshot++
+            if (!app.iconUrl.isNullOrBlank()) icon++
+            when {
+                app.quality >= 80 -> quality[0]++
+                app.quality in 60..79 -> quality[1]++
+                app.quality in 40..59 -> quality[2]++
+                app.quality in 0..39 -> quality[3]++
+                else -> unscored++
+            }
+            if (isStale(app)) stale++
+            when {
+                app.apkSize <= 0 -> unknownSize++
+                app.apkSize < 5 * mb -> sizes[0]++
+                app.apkSize < 20 * mb -> sizes[1]++
+                app.apkSize < 50 * mb -> sizes[2]++
+                app.apkSize < 100 * mb -> sizes[3]++
+                else -> sizes[4]++
+            }
+            if (app.apkSize > 0) {
+                sizedSizes.add(app.apkSize)
+                sizedSum += app.apkSize
+            }
+        }
+        sizedSizes.sort()
+        CatalogStatsCounts(
+            curated = curated,
+            auto = auto,
+            external = external,
+            totalStars = stars,
+            screenshot = screenshot,
+            icon = icon,
+            avgSize = if (sizedSizes.isEmpty()) {
+                0L
+            } else {
+                sizedSum / sizedSizes.size
             },
-            "轻量（5–20 MB）" to apps.count {
-                it.apkSize in 5 * mb until 20 * mb
-            },
-            "中等（20–50 MB）" to apps.count {
-                it.apkSize in 20 * mb until 50 * mb
-            },
-            "偏大（50–100 MB）" to apps.count {
-                it.apkSize in 50 * mb until 100 * mb
-            },
-            "大块头（100 MB 以上）" to apps.count {
-                it.apkSize >= 100 * mb
+            qualityBuckets = listOf(
+                "优秀（80–100）" to quality[0],
+                "良好（60–79）" to quality[1],
+                "一般（40–59）" to quality[2],
+                "待提升（0–39）" to quality[3],
+            ),
+            unscored = unscored,
+            stale = stale,
+            sizeBuckets = listOf(
+                "小巧（5 MB 以内）" to sizes[0],
+                "轻量（5–20 MB）" to sizes[1],
+                "中等（20–50 MB）" to sizes[2],
+                "偏大（50–100 MB）" to sizes[3],
+                "大块头（100 MB 以上）" to sizes[4],
+            ),
+            unknownSize = unknownSize,
+            sizedStats = if (sizedSizes.isEmpty()) {
+                null
+            } else {
+                sizedSizes[sizedSizes.size / 2] to sizedSum
             },
         )
     }
-    val unknownSizeCount = remember(apps) {
-        apps.count { it.apkSize <= 0 }
-    }
-    val sizedStats = remember(apps) {
-        val sizedApps = apps.filter { it.apkSize > 0 }
-            .sortedBy { it.apkSize }
-        if (sizedApps.isEmpty()) {
-            null
-        } else {
-            sizedApps[sizedApps.size / 2].apkSize to
-                sizedApps.sumOf { it.apkSize }
-        }
-    }
+    val curatedCount = statsCounts.curated
+    val autoCount = statsCounts.auto
+    val externalCount = statsCounts.external
+    val totalStars = statsCounts.totalStars
+    val screenshotCount = statsCounts.screenshot
+    val iconCount = statsCounts.icon
+    val avgSize = statsCounts.avgSize
+    val qualityBuckets = statsCounts.qualityBuckets
+    val unscoredCount = statsCounts.unscored
+    val staleCount = statsCounts.stale
+    val sizeBuckets = statsCounts.sizeBuckets
+    val unknownSizeCount = statsCounts.unknownSize
+    val sizedStats = statsCounts.sizedStats
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("商店统计", onBack)
         Column(
