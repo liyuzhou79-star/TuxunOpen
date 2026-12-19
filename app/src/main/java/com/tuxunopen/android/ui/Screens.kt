@@ -130,14 +130,27 @@ import kotlinx.coroutines.launch
 
 /** Curated （精选） apps pinned first; input order kept inside each
  *  group, so the chosen sort mode still applies within both groups. */
-fun pinCuratedFirst(apps: List<CatalogApp>): List<CatalogApp> {
+fun pinCuratedFirst(
+    apps: List<CatalogApp>,
+    category: String? = null,
+): List<CatalogApp> {
     // Perf (v6.32.0): one partition pass instead of a
     // stable sort of the whole category just to move
     // curated apps first. Same order inside each group
     // as the stable sort gave.
+    // Perf (v6.45.0): the category page used to filter
+    // the catalog into an intermediate list first, then
+    // partition that list again. A non-null [category]
+    // (other than "全部") now filters inside the same
+    // pass; the resulting list is identical.
     val curated = ArrayList<CatalogApp>()
     val rest = ArrayList<CatalogApp>(apps.size)
     for (app in apps) {
+        if (category != null && category != "全部" &&
+            app.category != category
+        ) {
+            continue
+        }
         if (app.origin == "curated") {
             curated.add(app)
         } else {
@@ -2013,18 +2026,10 @@ fun CategoryScreen(
                 mutableStateOf(false)
             }
             val group = remember(category, state.apps) {
-                // Perf (v6.33.0): "全部" used to copy the
-                // whole catalog through filter{} before
-                // the curated partition copied it again.
-                if (category == "全部") {
-                    pinCuratedFirst(state.apps)
-                } else {
-                    pinCuratedFirst(
-                        state.apps.filter { app ->
-                            app.category == category
-                        },
-                    )
-                }
+                // Perf (v6.45.0): filter + curated partition
+                // in one pass; no intermediate category
+                // list. Same apps, same order.
+                pinCuratedFirst(state.apps, category)
             }
             // Perf (v6.37.0): take(20) copied on every
             // recomposition (download ticks included).

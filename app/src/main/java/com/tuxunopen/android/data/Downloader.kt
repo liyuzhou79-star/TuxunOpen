@@ -371,12 +371,13 @@ object StorageManager {
         keep: File? = null,
     ): StorageCleanResult {
         val keepPath = keep?.canonicalPath
-        val targets = OfflinePackages.list(context)
-            .filter { !it.isPartial }
-            .filter { it.file.canonicalPath != keepPath }
         var freed = 0L
         var deleted = 0
-        for (target in targets) {
+        // Perf (v6.45.0): two filter passes built two
+        // intermediate lists; collect-and-delete in one.
+        for (target in OfflinePackages.list(context)) {
+            if (target.isPartial) continue
+            if (target.file.canonicalPath == keepPath) continue
             if (OfflinePackages.delete(context, target)) {
                 freed += target.sizeBytes
                 deleted++
@@ -393,11 +394,11 @@ object StorageManager {
      * resumed after this; the next download starts from zero.
      */
     fun cleanPartials(context: Context): StorageCleanResult {
-        val targets = OfflinePackages.list(context)
-            .filter { it.isPartial }
         var freed = 0L
         var deleted = 0
-        for (target in targets) {
+        // Perf (v6.45.0): one pass, no filter copy.
+        for (target in OfflinePackages.list(context)) {
+            if (!target.isPartial) continue
             if (OfflinePackages.delete(context, target)) {
                 freed += target.sizeBytes
                 deleted++
@@ -430,27 +431,41 @@ object StorageManager {
 
     /** Cache files that are neither icons nor download packages. */
     fun cleanOtherCache(context: Context): StorageCleanResult {
-        val keepDirs = listOf(
-            File(context.cacheDir, "icons").canonicalPath,
-            File(context.cacheDir, "downloads").canonicalPath,
-        )
-        val targets = context.cacheDir.walkTopDown()
-            .filter { it.isFile }
-            .filter { file ->
-                keepDirs.none { dir ->
-                    file.canonicalPath.startsWith(dir + File.separator)
+        // Perf (v6.45.0): every cache file used to pay a
+        // canonicalPath resolve plus a keep-dir scan, and
+        // downloads/ was listed a second time for strays.
+        // One walk now classifies by path prefix, same
+        // as usage() since v6.43.0: icons/ and packages
+        // are spared, stray non-package files directly
+        // inside downloads/ are swept (nested files there
+        // stay, as before), everything else goes. A
+        // symlink pointing out of the cache is no longer
+        // treated as other cache through its target.
+        val iconsDir = File(context.cacheDir, "icons")
+        val downloadsDir = File(context.cacheDir, "downloads")
+        val iconsPrefix = iconsDir.path + File.separator
+        val downloadsPrefix =
+            downloadsDir.path + File.separator
+        val targets = ArrayList<File>()
+        if (context.cacheDir.exists()) {
+            for (file in context.cacheDir.walkTopDown()) {
+                if (!file.isFile) continue
+                val path = file.path
+                when {
+                    path.startsWith(iconsPrefix) -> Unit
+                    path.startsWith(downloadsPrefix) -> {
+                        if (file.parent == downloadsDir.path &&
+                            !file.name.endsWith(".apk") &&
+                            !file.name.endsWith(".apk.part")
+                        ) {
+                            targets.add(file)
+                        }
+                    }
+                    else -> targets.add(file)
                 }
             }
-            .toList()
-        // Stray non-package files inside downloads/ count as other
-        // cache in usage(); sweep those too, sparing real packages.
-        val stray = File(context.cacheDir, "downloads")
-            .listFiles()?.filter { file ->
-                file.isFile &&
-                    !file.name.endsWith(".apk") &&
-                    !file.name.endsWith(".apk.part")
-            } ?: emptyList()
-        val (freed, _) = deleteFiles(targets + stray)
+        }
+        val (freed, _) = deleteFiles(targets)
         return StorageCleanResult(otherCacheBytesFreed = freed)
     }
 

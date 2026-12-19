@@ -191,6 +191,14 @@ object CatalogParser {
             val description = a.optString("description")
             val license = intern(a.optString("license"))
             val version = a.optString("version")
+            // Perf (v6.45.0): intro repeats description for
+            // 244 of 342 apps and versionName repeats
+            // version for 206; share one String object
+            // instead of keeping two equal copies per app
+            // from startup on. Values unchanged; search
+            // also skips the duplicate scan by identity.
+            val versionNameRaw = a.optString("versionName")
+            val introRaw = a.optString("intro")
             apps.add(
                 CatalogApp(
                     id = entryId,
@@ -206,8 +214,13 @@ object CatalogParser {
                         ?.ifBlank { null },
                     sourceUrl = a.optString("sourceUrl").ifBlank { null },
                     version = version,
-                    versionName = a.optString("versionName")
-                        .ifBlank { version },
+                    versionName = if (versionNameRaw.isBlank() ||
+                        versionNameRaw == version
+                    ) {
+                        version
+                    } else {
+                        versionNameRaw
+                    },
                     versionCode = optLongOrNull(a, "versionCode"),
                     publishedAt = a.optString("publishedAt")
                         .ifBlank { null },
@@ -228,7 +241,13 @@ object CatalogParser {
                         a.optString("licenseName")
                             .ifBlank { license },
                     ),
-                    intro = a.optString("intro").ifBlank { description },
+                    intro = if (introRaw.isBlank() ||
+                        introRaw == description
+                    ) {
+                        description
+                    } else {
+                        introRaw
+                    },
                     downloadPolicy = intern(
                         a.optString("downloadPolicy")
                             .ifBlank { "in-store" },
@@ -247,7 +266,7 @@ object CatalogParser {
                     // objects, whichever shape the crawler emits.
                     permissions = permissionList(
                         a.optJSONArray("permissions"),
-                    ),
+                    ) { intern(it) },
                     quality = if (a.has("quality") && !a.isNull("quality")) {
                         a.optInt("quality", -1).coerceIn(-1, 100)
                     } else {
@@ -342,7 +361,10 @@ object CatalogParser {
         return out
     }
 
-    private fun permissionList(arr: JSONArray?): List<String> {
+    private fun permissionList(
+        arr: JSONArray?,
+        intern: (String) -> String,
+    ): List<String> {
         if (arr == null || arr.length() == 0) return emptyList()
         val out = ArrayList<String>(minOf(arr.length(), 200))
         val seen = HashSet<String>()
@@ -353,7 +375,13 @@ object CatalogParser {
                 else -> ""
             }
             val name = raw.trim().removePrefix("android.permission.")
-            if (name.isNotBlank() && seen.add(name)) out.add(name)
+            // Perf (v6.45.0): 3808 permission entries hold
+            // only ~484 distinct names; intern like
+            // category/author/license so apps share one
+            // String per name instead of one per entry.
+            if (name.isNotBlank() && seen.add(name)) {
+                out.add(intern(name))
+            }
         }
         return out
     }
@@ -3605,6 +3633,30 @@ object SearchMatch {
     private val WHITESPACE = Regex("\\s+")
     private val initialsCache = HashMap<String, String>()
     private val pinyinCache = HashMap<String, String>()
+    // Perf (v6.45.0): wordScore recomputed the normalized
+    // and compact name for every app on every keystroke.
+    // Bounded caches, same policy as initials/pinyin
+    // above (clear past 512); results identical.
+    private val nameNormCache = HashMap<String, String>()
+    private val nameCompactCache = HashMap<String, String>()
+
+    private fun normalizedName(name: String): String {
+        nameNormCache[name]?.let { return it }
+        val result = normalize(name)
+        if (nameNormCache.size > 512) nameNormCache.clear()
+        nameNormCache[name] = result
+        return result
+    }
+
+    private fun compactedName(name: String): String {
+        nameCompactCache[name]?.let { return it }
+        val result = compact(name)
+        if (nameCompactCache.size > 512) {
+            nameCompactCache.clear()
+        }
+        nameCompactCache[name] = result
+        return result
+    }
 
     // Pinyin initials for characters this store actually shows:
     // categories, common app words, and the 图寻 family. ICU
@@ -3948,12 +4000,12 @@ object SearchMatch {
         // reused (was up to three times per app per word).
         val q = word
         if (q.isEmpty()) return 0
-        val name = normalize(app.name)
+        val name = normalizedName(app.name)
         if (name == q) return 100
         if (name.startsWith(q)) return 90
         if (name.contains(q)) return 80
         val qc = compact(q)
-        val compactName = compact(app.name)
+        val compactName = compactedName(app.name)
         if (qc.isNotEmpty() && compactName.startsWith(qc)) {
             return 78
         }
@@ -3999,13 +4051,21 @@ object SearchMatch {
         if (containsWord(app.packageName, q)) return 50
         if (containsWord(app.id, q)) return 48
         if (containsWord(app.category, q)) return 44
+        // Perf (v6.45.0): since v6.45.0 parsing, intro
+        // IS description (same object) for most apps and
+        // licenseName is the interned license when equal;
+        // scanning the same text twice per word per app
+        // was pure waste. Identity check only: different
+        // objects still both scan, scores unchanged.
         if (containsWord(app.intro, q) ||
-            containsWord(app.description, q)
+            (app.description !== app.intro &&
+                containsWord(app.description, q))
         ) {
             return 30
         }
         if (containsWord(app.license, q) ||
-            containsWord(app.licenseName, q)
+            (app.licenseName !== app.license &&
+                containsWord(app.licenseName, q))
         ) {
             return 20
         }
