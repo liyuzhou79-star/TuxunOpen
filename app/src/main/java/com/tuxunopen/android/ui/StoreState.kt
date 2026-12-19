@@ -180,7 +180,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  order, persisted so the tray survives a restart. Adding a
      *  third app replaces the earliest pick (the tray shows the
      *  swap, nothing changes silently off-screen). */
-    var compareIds by mutableStateOf(V12Prefs.compareIds(context))
+    var compareIds by mutableStateOf<List<String>>(emptyList())
         private set
 
     fun toggleCompare(app: CatalogApp) {
@@ -236,9 +236,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  a subscribed app notifies when it is installed and has
      *  an update, even with the global reminder off; an
      *  ignored update still wins. See shouldNotifyUpdate. */
-    var subscriptions by mutableStateOf(
-        UpdateSubscriptionStore.list(context),
-    )
+    var subscriptions by mutableStateOf<Set<String>>(emptySet())
         private set
 
     fun toggleSubscription(app: CatalogApp) {
@@ -270,9 +268,8 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  this author". Alerts are detected after each catalog
      *  refresh against the stored change history; see
      *  [checkCatalogSubscriptionAlerts]. */
-    var catalogSubscriptions by mutableStateOf(
-        CatalogSubscriptionStore.list(context),
-    )
+    var catalogSubscriptions by mutableStateOf<
+        List<CatalogSubscription>>(emptyList())
         private set
 
     fun refreshCatalogSubscriptions() {
@@ -392,7 +389,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     /** Favorite groups/folders (v1.3.0, data store): one group
      *  per app, deleting a group never unfavorites its apps. */
-    var favoriteGroups by mutableStateOf(FavoriteGroups.list(context))
+    var favoriteGroups by mutableStateOf<List<FavoriteGroup>>(emptyList())
         private set
 
     fun refreshFavoriteGroups() {
@@ -440,7 +437,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     /** Saved search conditions (v1.3.0, data store), pinned first. */
-    var savedSearches by mutableStateOf(SavedSearches.list(context))
+    var savedSearches by mutableStateOf<List<SavedSearch>>(emptyList())
         private set
 
     fun refreshSavedSearches() {
@@ -499,7 +496,8 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     /** Favorite tags by app id (v0.8.0, UI-local store). */
-    var favoriteTags by mutableStateOf(FavoriteTagsStore.load(context))
+    var favoriteTags by mutableStateOf<
+        Map<String, List<String>>>(emptyMap())
         private set
 
     fun tagsOf(app: CatalogApp): List<String> =
@@ -532,8 +530,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     /** Personal rating notes (v1.4.0, data store): stars 1-5
      *  plus a free-text note per app, only on this phone. */
-    var ratingNotes by mutableStateOf(
-        com.tuxunopen.android.data.PersonalNotesStore.list(context),
+    var ratingNotes by mutableStateOf<
+        List<com.tuxunopen.android.data.PersonalAppNote>>(
+        emptyList(),
     )
         private set
 
@@ -737,24 +736,21 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     /** Catalog change history (v1.4.0, data store): local
      *  observation history recorded by CatalogRepository on
      *  every successful fetch, newest first. */
-    var changeHistory by mutableStateOf(
-        com.tuxunopen.android.data.CatalogSnapshotStore
-            .history(context),
+    var changeHistory by mutableStateOf<
+        List<com.tuxunopen.android.data.CatalogChangeEntry>>(
+        emptyList(),
     )
         private set
 
     /** Catalog-size trend points from the data store. */
-    var catalogCountSnapshots by mutableStateOf(
-        com.tuxunopen.android.data.CatalogSnapshotStore
-            .countSnapshots(context),
+    var catalogCountSnapshots by mutableStateOf<
+        List<com.tuxunopen.android.data.CatalogCountSnapshot>>(
+        emptyList(),
     )
         private set
 
     /** Most recent batch of newly added ids (data store). */
-    var dataNewlyAddedIds by mutableStateOf(
-        com.tuxunopen.android.data.CatalogSnapshotStore
-            .lastNewlyAddedIds(context),
-    )
+    var dataNewlyAddedIds by mutableStateOf<List<String>>(emptyList())
         private set
 
     fun refreshChangeHistory() {
@@ -775,9 +771,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  download results and catalog changes in one list.
      *  Writers below gate on the settings switches; the
      *  store itself records whatever it is handed. */
-    var inbox by mutableStateOf(
-        NotificationInboxStore.list(context),
-    )
+    var inbox by mutableStateOf<List<InboxEntry>>(emptyList())
         private set
 
     val inboxUnread: Int get() = inbox.count { !it.read }
@@ -823,13 +817,11 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     /** Batch management (v1.5.0, data stores): the ticked
      *  selection and the one running/last operation, both
      *  persisted so leaving the page loses nothing. */
-    var batchSelection by mutableStateOf(
-        BatchSelectionStore.load(context),
-    )
+    var batchSelection by mutableStateOf<Set<String>>(emptySet())
         private set
 
-    var batchOperation by mutableStateOf(
-        BatchOperationStore.load(context),
+    var batchOperation by mutableStateOf<BatchOperationState?>(
+        null,
     )
         private set
 
@@ -983,11 +975,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     /** Newly-added catalog log + size trend, from local snapshots. */
-    var newlyAddedLog by mutableStateOf(CatalogSnapshotStore.log(context))
+    var newlyAddedLog by mutableStateOf<List<NewlyAddedEntry>>(emptyList())
         private set
-    var snapshotPoints by mutableStateOf(
-        CatalogSnapshotStore.points(context),
-    )
+    var snapshotPoints by mutableStateOf<List<SnapshotPoint>>(emptyList())
         private set
 
     /** Record a catalog sighting (IO thread): updates the
@@ -1067,6 +1057,74 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         }
         scope.launch {
             Downloader.pausedAll.collect { pausedAll = it }
+        }
+        // Slim (v6.20.0): these 15 stores used to be read
+        // synchronously on the main thread while StoreState
+        // was constructed, before the first frame. None of
+        // them gates the home screen (settings/favorites/
+        // recently-viewed/home layout stay synchronous), so
+        // they start empty and backfill from IO right away;
+        // a value the user already changed in that first
+        // moment is never overwritten.
+        scope.launch(Dispatchers.IO) {
+            val loadedCompare = V12Prefs.compareIds(context)
+            val loadedSubs = UpdateSubscriptionStore.list(context)
+            val loadedCatalogSubs =
+                CatalogSubscriptionStore.list(context)
+            val loadedGroups = FavoriteGroups.list(context)
+            val loadedSaved = SavedSearches.list(context)
+            val loadedTags = FavoriteTagsStore.load(context)
+            val loadedNotes = com.tuxunopen.android.data
+                .PersonalNotesStore.list(context)
+            val snap = com.tuxunopen.android.data
+                .CatalogSnapshotStore
+            val loadedHistory = snap.history(context)
+            val loadedCounts = snap.countSnapshots(context)
+            val loadedNewIds = snap.lastNewlyAddedIds(context)
+            val loadedInbox = NotificationInboxStore.list(context)
+            val loadedBatchSel = BatchSelectionStore.load(context)
+            val loadedBatchOp = BatchOperationStore.load(context)
+            val loadedLog = CatalogSnapshotStore.log(context)
+            val loadedPoints = CatalogSnapshotStore.points(context)
+            withContext(Dispatchers.Main) {
+                if (compareIds.isEmpty()) compareIds = loadedCompare
+                if (subscriptions.isEmpty()) {
+                    subscriptions = loadedSubs
+                }
+                if (catalogSubscriptions.isEmpty()) {
+                    catalogSubscriptions = loadedCatalogSubs
+                }
+                if (favoriteGroups.isEmpty()) {
+                    favoriteGroups = loadedGroups
+                }
+                if (savedSearches.isEmpty()) {
+                    savedSearches = loadedSaved
+                }
+                if (favoriteTags.isEmpty()) favoriteTags = loadedTags
+                if (ratingNotes.isEmpty()) ratingNotes = loadedNotes
+                if (changeHistory.isEmpty()) {
+                    changeHistory = loadedHistory
+                }
+                if (catalogCountSnapshots.isEmpty()) {
+                    catalogCountSnapshots = loadedCounts
+                }
+                if (dataNewlyAddedIds.isEmpty()) {
+                    dataNewlyAddedIds = loadedNewIds
+                }
+                if (inbox.isEmpty()) inbox = loadedInbox
+                if (batchSelection.isEmpty()) {
+                    batchSelection = loadedBatchSel
+                }
+                if (batchOperation == null) {
+                    batchOperation = loadedBatchOp
+                }
+                if (newlyAddedLog.isEmpty()) {
+                    newlyAddedLog = loadedLog
+                }
+                if (snapshotPoints.isEmpty()) {
+                    snapshotPoints = loadedPoints
+                }
+            }
         }
     }
 
