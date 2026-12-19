@@ -3110,51 +3110,6 @@ fun List<CatalogApp>.featuredOrTop(limit: Int = 8): List<CatalogApp> {
 }
 
 /**
- * First-launch onboarding seen flag, versioned: bump
- * [CURRENT_VERSION] when the onboarding content changes enough to
- * show again, and installs that saw an older version see it once
- * more. Fresh installs start unseen; [markSeen] is the only writer
- * the UI needs (finish or skip both count as seen).
- */
-object OnboardingStore {
-    private const val PREFS = "tuxunopen-onboarding"
-    const val CURRENT_VERSION = 1
-
-    private fun prefs(context: Context) =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-
-    /** Onboarding version last completed/skipped; 0 = never. */
-    fun seenVersion(context: Context): Int =
-        prefs(context).getInt("seenVersion", 0)
-
-    /** When onboarding was last seen; 0 = never. */
-    fun seenAtMillis(context: Context): Long =
-        prefs(context).getLong("seenAt", 0L)
-
-    fun hasSeen(context: Context): Boolean =
-        seenVersion(context) >= CURRENT_VERSION
-
-    /** True on first launch (and after a [CURRENT_VERSION] bump). */
-    fun shouldShow(context: Context): Boolean = !hasSeen(context)
-
-    fun markSeen(
-        context: Context,
-        version: Int = CURRENT_VERSION,
-        nowMillis: Long = System.currentTimeMillis(),
-    ) {
-        prefs(context).edit()
-            .putInt("seenVersion", maxOf(version, seenVersion(context)))
-            .putLong("seenAt", nowMillis)
-            .apply()
-    }
-
-    /** Forget the flag (settings "replay onboarding" / testing). */
-    fun reset(context: Context) {
-        prefs(context).edit().clear().apply()
-    }
-}
-
-/**
  * What changed in the catalog itself: ids added, removed, or updated
  * (same id, newer release) since the previous catalog. Either parsed
  * from a changelog the crawler embeds in catalog.json

@@ -1411,6 +1411,14 @@ private val HELP_FAQS: List<FaqItem> = listOf(
     "看到的内容和数字不变。",
     "打开我的", V20Action.TAB_MY,
 ),
+    FaqItem(
+    "顺滑",
+    "包为什么又小了一点？",
+    "v6.24.0 起清掉了一整链早就不用了的旧卡片" +
+    "和旧存档代码，首页区块名单也不再反复重算。" +
+    "看到的页面和内容不变。",
+    "打开我的", V20Action.TAB_MY,
+),
 )
 
 @Composable

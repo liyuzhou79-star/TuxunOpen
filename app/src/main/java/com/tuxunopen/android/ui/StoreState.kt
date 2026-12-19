@@ -700,9 +700,14 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     )
         private set
 
+    // Slim (v6.24.0): every read rebuilt this list with
+    // filter+map; derivedStateOf recomputes only when the
+    // layout itself changes. Same sections, same order.
     val visibleHomeSections:
         List<com.tuxunopen.android.data.HomeSection>
-        get() = homeLayout.filter { it.visible }.map { it.section }
+        by derivedStateOf {
+            homeLayout.filter { it.visible }.map { it.section }
+        }
 
     fun refreshHomeLayout() {
         homeLayout =
