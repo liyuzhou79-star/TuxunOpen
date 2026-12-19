@@ -1498,6 +1498,10 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
     val context = LocalContext.current
     var recordsTick by remember { mutableStateOf(0) }
     val records = remember(recordsTick) { DownloadRecords.list(context) }
+    // Slim (v4.7.0): up to 50 record cards fully expanded made
+    // recent downloads hard to reach; show the newest 15 first.
+    var recordsExpanded by remember { mutableStateOf(false) }
+    val okCount = remember(records) { records.count { it.ok } }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("下载记录", onBack)
         val recordsContext = LocalContext.current
@@ -1515,8 +1519,8 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
         if (records.isNotEmpty()) {
             Text(
                 "一共下载过 ${records.size} 次，成功 " +
-                    "${records.count { it.ok }} 次，没下成 " +
-                    "${records.count { !it.ok }} 次",
+                    "$okCount 次，没下成 " +
+                    "${records.size - okCount} 次",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
@@ -1540,7 +1544,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 itemsIndexed(
-                    records,
+                    if (recordsExpanded) records else records.take(15),
                     key = { index, record -> record.appId + record.timeMillis + index },
                 ) { _, record ->
                     val recordApp = state.apps.firstOrNull { it.id == record.appId }
@@ -1588,6 +1592,33 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                                 } else {
                                     MaterialTheme.colorScheme.error
                                 },
+                            )
+                        }
+                    }
+                }
+                if (records.size > 15) {
+                    item(key = "records-expand") {
+                        TextButton(
+                            onClick = {
+                                recordsExpanded = !recordsExpanded
+                                Haptics.tick()
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(
+                                if (recordsExpanded) {
+                                    "收起，只看最近 15 条"
+                                } else {
+                                    "展开全部 ${records.size} 条记录"
+                                },
+                            )
+                            Icon(
+                                if (recordsExpanded) {
+                                    Icons.Filled.ExpandLess
+                                } else {
+                                    Icons.Filled.ExpandMore
+                                },
+                                contentDescription = null,
                             )
                         }
                     }
@@ -2825,6 +2856,13 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v4.7.0" to "继续精简：商店" +
+                            "统计的许可证与作者" +
+                            "排行默认只露前五可" +
+                            "展开全部；下载记录" +
+                            "默认只露最近十五条" +
+                            "可展开，分组排序缓" +
+                            "存滚动更顺。",
                         "v4.6.0" to "继续精简：许可证" +
                             "说明页默认只显目录里" +
                             "真有的许可证、其余常" +
@@ -4163,6 +4201,9 @@ private fun parseFavoritesImport(
 @Composable
 private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
     val apps = state.apps
+    // Slim (v4.7.0): license/author rankings default to top 5.
+    var licensesExpanded by remember { mutableStateOf(false) }
+    var authorsExpanded by remember { mutableStateOf(false) }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("商店统计", onBack)
         Column(
@@ -4611,9 +4652,16 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             .onSurfaceVariant,
                     )
                     Spacer(Modifier.height(8.dp))
-                    val licenseGroups = apps.groupBy { it.licenseName }
-                        .entries.sortedByDescending { it.value.size }
-                    for ((label, group) in licenseGroups.take(12)) {
+                    val licenseGroups = remember(apps) {
+                        apps.groupBy { it.licenseName }
+                            .entries.sortedByDescending { it.value.size }
+                    }
+                    val shownLicenses = if (licensesExpanded) {
+                        licenseGroups
+                    } else {
+                        licenseGroups.take(5)
+                    }
+                    for ((label, group) in shownLicenses) {
                         StatRow(label, group.size, apps.size)
                         Text(
                             "代表：" + group.take(3)
@@ -4624,30 +4672,59 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             modifier = Modifier.padding(bottom = 6.dp),
                         )
                     }
-                    val otherLicenses = licenseGroups.drop(12)
-                        .sumOf { it.value.size }
+                    val otherLicenses = if (licensesExpanded) {
+                        0
+                    } else {
+                        licenseGroups.drop(5).sumOf { it.value.size }
+                    }
                     if (otherLicenses > 0) {
                         StatRow("其他许可证", otherLicenses, apps.size)
+                    }
+                    if (licenseGroups.size > 5) {
+                        TextButton(
+                            onClick = {
+                                licensesExpanded = !licensesExpanded
+                                Haptics.tick()
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(
+                                if (licensesExpanded) {
+                                    "收起，只看前五种"
+                                } else {
+                                    "展开全部 ${licenseGroups.size} 种许可证"
+                                },
+                            )
+                            Icon(
+                                if (licensesExpanded) {
+                                    Icons.Filled.ExpandLess
+                                } else {
+                                    Icons.Filled.ExpandMore
+                                },
+                                contentDescription = null,
+                            )
+                        }
                     }
                 }
             }
             SectionTitle("作者排行")
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
-                    val authorGroups = apps
-                        .filter { it.author.isNotBlank() }
-                        .groupBy { it.author }
-                        .entries
-                        .sortedWith(
-                            compareByDescending<
-                                Map.Entry<String, List<CatalogApp>>
-                                > { it.value.size }
-                                .thenByDescending { entry ->
-                                    entry.value.sumOf {
-                                        it.stars ?: 0L
-                                    }
-                                },
-                        )
+                    val authorGroups = remember(apps) {
+                        apps.filter { it.author.isNotBlank() }
+                            .groupBy { it.author }
+                            .entries
+                            .sortedWith(
+                                compareByDescending<
+                                    Map.Entry<String, List<CatalogApp>>
+                                    > { it.value.size }
+                                    .thenByDescending { entry ->
+                                        entry.value.sumOf {
+                                            it.stars ?: 0L
+                                        }
+                                    },
+                            )
+                    }
                     Text(
                         "共 ${authorGroups.size} 位作者/团队。" +
                             if (authorGroups.isNotEmpty()) {
@@ -4663,7 +4740,12 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             .onSurfaceVariant,
                     )
                     Spacer(Modifier.height(8.dp))
-                    for ((author, group) in authorGroups.take(10)) {
+                    val shownAuthors = if (authorsExpanded) {
+                        authorGroups
+                    } else {
+                        authorGroups.take(5)
+                    }
+                    for ((author, group) in shownAuthors) {
                         StatRow(author, group.size, apps.size)
                         val authorStars = group.sumOf { it.stars ?: 0L }
                         Text(
@@ -4680,10 +4762,38 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             modifier = Modifier.padding(bottom = 6.dp),
                         )
                     }
-                    val otherAuthors = authorGroups.drop(10)
-                        .sumOf { it.value.size }
+                    val otherAuthors = if (authorsExpanded) {
+                        0
+                    } else {
+                        authorGroups.drop(5).sumOf { it.value.size }
+                    }
                     if (otherAuthors > 0) {
                         StatRow("其他作者", otherAuthors, apps.size)
+                    }
+                    if (authorGroups.size > 5) {
+                        TextButton(
+                            onClick = {
+                                authorsExpanded = !authorsExpanded
+                                Haptics.tick()
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(
+                                if (authorsExpanded) {
+                                    "收起，只看前五位"
+                                } else {
+                                    "展开全部 ${authorGroups.size} 位作者"
+                                },
+                            )
+                            Icon(
+                                if (authorsExpanded) {
+                                    Icons.Filled.ExpandLess
+                                } else {
+                                    Icons.Filled.ExpandMore
+                                },
+                                contentDescription = null,
+                            )
+                        }
                     }
                 }
             }
