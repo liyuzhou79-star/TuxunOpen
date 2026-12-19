@@ -3558,10 +3558,14 @@ fun compareVersions(a: String, b: String): Int {
     // Manual digit-run scan: this runs per installed app on
     // the updates page, and compiling a Regex per call (the
     // old implementation) dwarfed the actual comparison.
-    // Semantics identical: numeric runs in order, anything
-    // else is a separator, overflowing runs are dropped.
-    fun parts(v: String): List<Int> {
-        val s = v.trimDirect().removePrefixDirect("v").removePrefixDirect("V")
+    // v8.5.0: '+' build metadata is ignored and a
+    // prerelease suffix (alpha/beta/rc/nightly...) ranks
+    // below the same core release instead of its numbers
+    // counting as extra version parts ("1.0.0-beta15" used
+    // to compare newer than "1.0.0", a fake update nag).
+    // Non-prerelease suffixes (dates, -fdroid-160.8) keep
+    // comparing by their numbers, as before.
+    fun digitRuns(s: String): List<Int> {
         val out = ArrayList<Int>(4)
         var i = 0
         while (i < s.length) {
@@ -3580,15 +3584,68 @@ fun compareVersions(a: String, b: String): Int {
         }
         return out
     }
-    val pa = parts(a)
-    val pb = parts(b)
-    val n = maxDirect(pa.size, pb.size)
-    for (i in 0 until n) {
-        val x = pa.getOrElseDirect(i) { 0 }
-        val y = pb.getOrElseDirect(i) { 0 }
-        if (x != y) return if (x > y) 1 else -1
+    // Prerelease rank of a '-' suffix, or -1 when the
+    // suffix is not a prerelease tag. The keyword must
+    // be a whole letter token, optionally trailed by
+    // digits (beta15, rc1), so "arch" never reads as rc.
+    fun prereleaseRank(suffix: String): Int {
+        val s = suffix.lowercaseDirect()
+        var i = 0
+        while (i < s.length) {
+            if (s[i] !in 'a'..'z') {
+                i++
+                continue
+            }
+            var j = i
+            while (j < s.length && s[j] in 'a'..'z') j++
+            val rank = when (s.substringDirect(i, j)) {
+                "nightly", "dev", "snapshot" -> 0
+                "alpha" -> 1
+                "beta", "preview", "pre" -> 2
+                "rc" -> 3
+                else -> -1
+            }
+            if (rank >= 0) return rank
+            i = j
+        }
+        return -1
     }
-    return 0
+    fun parse(v: String): Triple<List<Int>, Int, List<Int>> {
+        val s = v.trimDirect().removePrefixDirect("v")
+            .removePrefixDirect("V")
+            .substringBeforeDirect('+')
+        val dash = s.indexOfDirect('-')
+        if (dash < 0) {
+            return Triple(digitRuns(s), -1, emptyListDirect())
+        }
+        val suffix = s.substringDirect(dash + 1)
+        return Triple(
+            digitRuns(s.substringDirect(0, dash)),
+            prereleaseRank(suffix),
+            digitRuns(suffix),
+        )
+    }
+    fun cmpParts(pa: List<Int>, pb: List<Int>): Int {
+        val n = maxDirect(pa.size, pb.size)
+        for (i in 0 until n) {
+            val x = pa.getOrElseDirect(i) { 0 }
+            val y = pb.getOrElseDirect(i) { 0 }
+            if (x != y) return if (x > y) 1 else -1
+        }
+        return 0
+    }
+    val (coreA, rankA, suffixA) = parse(a)
+    val (coreB, rankB, suffixB) = parse(b)
+    val core = cmpParts(coreA, coreB)
+    if (core != 0) return core
+    if (rankA >= 0 || rankB >= 0) {
+        // A prerelease is older than the plain release;
+        // two prereleases order by rank, then numbers.
+        if (rankA < 0) return 1
+        if (rankB < 0) return -1
+        if (rankA != rankB) return if (rankA > rankB) 1 else -1
+    }
+    return cmpParts(suffixA, suffixB)
 }
 
 /**
@@ -3620,7 +3677,9 @@ fun formatPad2(value: Int): String =
 fun formatSize(bytes: Long): String {
     if (bytes <= 0) return "大小未知"
     val mb = bytes / (1024.0 * 1024.0)
-    return if (mb >= 100) "${formatFixed(mb, 0)} MB"
+    return if (mb >= 1024) {
+        "${formatFixed(mb / 1024.0, 1)} GB"
+    } else if (mb >= 100) "${formatFixed(mb, 0)} MB"
     else if (mb >= 1) "${formatFixed(mb, 1)} MB"
     else "${formatFixed(bytes / 1024.0, 0)} KB"
 }
@@ -3655,7 +3714,7 @@ fun formatAge(iso: String?): String {
     if (iso.isNullOrBlankDirect()) return "时间未知"
     val days = publishedAgeDays(iso) ?: return formatDate(iso)
     return when {
-        days == 0L -> "今天更新"
+        days <= 0L -> "今天更新"
         days == 1L -> "昨天更新"
         days < 30 -> "$days 天前更新"
         days < 365 -> "${days / 30} 个月前更新"
