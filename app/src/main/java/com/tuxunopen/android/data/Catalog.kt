@@ -3443,6 +3443,10 @@ data class CatalogSearchFilter(
  * built-in initials table instead of crashing.
  */
 object SearchMatch {
+    // Perf (v6.31.0): normalize runs per field per app per
+    // keystroke; compiling this regex on every call was the
+    // search hot path's biggest waste. Same pattern, once.
+    private val WHITESPACE = Regex("\\s+")
     private val initialsCache = HashMap<String, String>()
     private val pinyinCache = HashMap<String, String>()
 
@@ -3506,22 +3510,29 @@ object SearchMatch {
 
     // android.icu.text.Transliterator, reached reflectively so
     // the data layer also compiles/runs where ICU is absent.
-    private val transliterator: Any? by lazy {
+    // Perf (v6.31.0): cache the Method too — transliterate
+    // runs per Chinese character on the initials path and
+    // re-ran getMethod reflection on every call.
+    private val transliterator: Pair<Any, java.lang.reflect.Method>? by lazy {
         try {
             val cls = Class.forName("android.icu.text.Transliterator")
-            cls.getMethod("getInstance", String::class.java)
+            val instance = cls
+                .getMethod("getInstance", String::class.java)
                 .invoke(null, "Han-Latin; Latin-ASCII")
+                ?: return@lazy null
+            instance to cls.getMethod(
+                "transliterate",
+                String::class.java,
+            )
         } catch (_: Throwable) {
             null
         }
     }
 
     private fun transliterate(text: String): String? {
-        val t = transliterator ?: return null
+        val (t, method) = transliterator ?: return null
         return try {
-            t.javaClass
-                .getMethod("transliterate", String::class.java)
-                .invoke(t, text) as? String
+            method.invoke(t, text) as? String
         } catch (_: Throwable) {
             null
         }
@@ -3529,7 +3540,7 @@ object SearchMatch {
 
     /** Lowercase, trimmed, inner whitespace collapsed. */
     fun normalize(text: String): String =
-        text.trim().lowercase().replace(Regex("\\s+"), " ")
+        text.trim().lowercase().replace(WHITESPACE, " ")
 
     /** Letters/digits only, lowercase: "Tuxun Open!" -> "tuxunopen". */
     fun compact(text: String): String =
@@ -3672,14 +3683,19 @@ object SearchMatch {
 
     /** Score of one query word against one app; 0 = no match. */
     private fun wordScore(word: String, app: CatalogApp): Int {
-        val q = normalize(word)
+        // Perf (v6.31.0): score() splits an already-normalized
+        // query, so each word is normalized; do not redo it
+        // per app. compact(name) is computed once below and
+        // reused (was up to three times per app per word).
+        val q = word
         if (q.isEmpty()) return 0
         val name = normalize(app.name)
         if (name == q) return 100
         if (name.startsWith(q)) return 90
         if (name.contains(q)) return 80
         val qc = compact(q)
-        if (qc.isNotEmpty() && compact(app.name).startsWith(qc)) {
+        val compactName = compact(app.name)
+        if (qc.isNotEmpty() && compactName.startsWith(qc)) {
             return 78
         }
         // Initials / pinyin only make sense for latin queries.
@@ -3689,13 +3705,12 @@ object SearchMatch {
             if (nameInitials.startsWith(qc)) return 70
             if (nameInitials.contains(qc)) return 62
             val namePinyin = pinyin(app.name)
-            if (namePinyin.isNotEmpty() && namePinyin != compact(app.name)) {
+            if (namePinyin.isNotEmpty() && namePinyin != compactName) {
                 if (namePinyin.startsWith(qc)) return 68
                 if (namePinyin.contains(qc)) return 60
             }
             // Anchored subsequence: "tx" -> TuxunOpen (t..x..),
             // the way people abbreviate a pinyin-ish name.
-            val compactName = compact(app.name)
             if (qc.length >= 2 && compactName.isNotEmpty() &&
                 qc.first() == compactName.first() &&
                 isSubsequence(qc, compactName)
