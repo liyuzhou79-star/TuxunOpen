@@ -344,9 +344,13 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         if (alerts.isEmpty()) return
         CatalogSubscriptionStore.recordAlerts(context, alerts)
         SubscriptionNotifier.notifyAlerts(context, alerts)
+        // Slim (v6.18.0): read both lists here on IO; the
+        // main thread only assigns.
+        val freshSubs = CatalogSubscriptionStore.list(context)
+        val freshInbox = NotificationInboxStore.list(context)
         scope.launch(Dispatchers.Main) {
-            refreshCatalogSubscriptions()
-            refreshInbox()
+            catalogSubscriptions = freshSubs
+            inbox = freshInbox
         }
     }
 
@@ -643,6 +647,11 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      */
     fun maybeAutoDownloadUpdates() {
         if (offlineMode) return
+        // Slim (v6.18.0): with auto-update off (the default),
+        // evaluateNow still sampled the sticky battery intent
+        // and the network on every refresh just to say no.
+        // The settings preview still evaluates on demand.
+        if (!settings.autoUpdateEnabled) return
         val decision = com.tuxunopen.android.data.AutoUpdatePolicy
             .evaluateNow(context, settings)
         if (!decision.allowed) return
@@ -970,10 +979,15 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     /** Record a catalog sighting (IO thread): updates the
      *  newly-added log, the trend points and the change
      *  history (embedded changelog, deduped). */
+    // Slim (v6.18.0): startup bookkeeping and post-refresh
+    // bookkeeping both record on IO and could interleave
+    // snapshot/history writes; serialize the whole record.
+    private val recordCatalogLock = Any()
+
     private fun recordCatalog(
         catalog: com.tuxunopen.android.data.Catalog,
         recordDataSnapshot: Boolean = false,
-    ) {
+    ) = synchronized(recordCatalogLock) {
         // Perf (v6.17.0): the data snapshot write used to run
         // inside fetchRemote, before the fresh catalog could
         // publish. It now runs here, in the post-publish
@@ -1301,6 +1315,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 var added = 0
                 var updated = 0
                 var removed = 0
+                var inboxWrote = false
                 val oldEmpty = oldCatalog == null ||
                     oldCatalog.apps.isEmpty()
                 if (!unchanged) {
@@ -1334,14 +1349,25 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                             generatedAt =
                                 fresh.catalog.generatedAt,
                         )
+                        inboxWrote = true
                     }
+                }
+                // Slim (v6.18.0): the inbox re-read used to
+                // hit disk on the main thread inside the
+                // publish block, on every refresh. Read it
+                // here on IO, and only when this refresh
+                // actually wrote an entry.
+                val freshInbox = if (inboxWrote) {
+                    NotificationInboxStore.list(context)
+                } else {
+                    null
                 }
                 withContext(Dispatchers.Main) {
                     // Perf (v6.16.0): unchanged catalog keeps
                     // the on-screen instance, so home lists
                     // and icons do not recompute for nothing.
                     if (!unchanged) catalogState = fresh
-                    refreshInbox()
+                    if (freshInbox != null) inbox = freshInbox
                     // Update policy auto-download (v1.7.0):
                     // no-op unless enabled + conditions hold.
                     maybeAutoDownloadUpdates()
@@ -1454,7 +1480,11 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                         ?.versionName,
                 )
             }
-            scope.launch(Dispatchers.Main) { refreshInbox() }
+            val freshInbox =
+                NotificationInboxStore.list(context)
+            scope.launch(Dispatchers.Main) {
+                inbox = freshInbox
+            }
         }
     }
 
@@ -1671,18 +1701,29 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                                 inboxNotedTokens[app.id] = token
                                 val ok = state is DownloadState
                                     .ReadyToInstall
-                                NotificationInboxStore
-                                    .addDownloadDone(
-                                        context, app.id, app.name,
-                                        app.version, ok = ok,
-                                        note = if (ok) {
-                                            ""
-                                        } else {
-                                            (state as DownloadState
-                                                .Failed).reason
-                                        },
-                                    )
-                                refreshInbox()
+                                val failNote = if (ok) {
+                                    ""
+                                } else {
+                                    (state as DownloadState
+                                        .Failed).reason
+                                }
+                                // Slim (v6.18.0): inbox write
+                                // and re-read move off the
+                                // main-thread callback.
+                                scope.launch(Dispatchers.IO) {
+                                    NotificationInboxStore
+                                        .addDownloadDone(
+                                            context, app.id,
+                                            app.name, app.version,
+                                            ok = ok, note = failNote,
+                                        )
+                                    val freshInbox =
+                                        NotificationInboxStore
+                                            .list(context)
+                                    withContext(
+                                        Dispatchers.Main,
+                                    ) { inbox = freshInbox }
+                                }
                             }
                             // Auto-install opt-in: the moment a
                             // verified package is ready, hand it to

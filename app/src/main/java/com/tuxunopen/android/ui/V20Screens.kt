@@ -1371,6 +1371,14 @@ private val HELP_FAQS: List<FaqItem> = listOf(
     "内容和顺序不变。",
     "打开我的", V20Action.TAB_MY,
 ),
+    FaqItem(
+    "顺滑",
+    "刷新为什么更跟手了？",
+    "v6.18.0 起通知收件箱在后台读、不占主线程，" +
+    "目录没变就不重读；自动更新没开时不再查电量" +
+    "和网络；目录记录加锁防撞车。内容不变。",
+    "打开我的", V20Action.TAB_MY,
+),
 )
 
 @Composable
