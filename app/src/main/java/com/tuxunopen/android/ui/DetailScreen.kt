@@ -116,6 +116,13 @@ import com.tuxunopen.android.data.isNotEmptyDirect
 import com.tuxunopen.android.data.startsWithDirect
 import com.tuxunopen.android.data.removePrefixDirect
 import com.tuxunopen.android.data.equalsIgnoreCaseDirect
+import com.tuxunopen.android.data.ifBlankDirect
+import com.tuxunopen.android.data.coerceInDirect
+import com.tuxunopen.android.data.coerceAtLeastDirect
+import com.tuxunopen.android.data.coerceAtMostDirect
+import com.tuxunopen.android.data.minDirect
+import com.tuxunopen.android.data.maxDirect
+import com.tuxunopen.android.data.containsDirect
 
 /**
  * Detail page, written for people who have never heard of GitHub:
@@ -199,7 +206,7 @@ fun DetailScreen(
                                 )
                                 SourceBadge(app)
                                 Text(
-                                    app.intro.ifBlank {
+                                    app.intro.ifBlankDirect {
                                         app.description
                                     },
                                     style = MaterialTheme.typography
@@ -328,7 +335,7 @@ fun DetailScreen(
                     }
                     Spacer(Modifier.height(14.dp))
                     Text(
-                        app.intro.ifBlank { app.description },
+                        app.intro.ifBlankDirect { app.description },
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -853,7 +860,7 @@ exit = androidx.compose.animation.fadeOut(),
                     older.add(entry)
                     notes.add(
                         if (entry.notes.isBlankDirect() ||
-                            app.releaseNotes.contains(
+                            app.releaseNotes.containsDirect(
                                 entry.notes.takeDirect(80),
                             )
                         ) {
@@ -1024,9 +1031,9 @@ exit = androidx.compose.animation.fadeOut(),
                         score += 1
                     }
                     if (app.apkSize > 0 && rel.apkSize > 0) {
-                        val ratio = maxOf(app.apkSize, rel.apkSize)
+                        val ratio = maxDirect(app.apkSize, rel.apkSize)
                             .toDouble() /
-                            minOf(app.apkSize, rel.apkSize)
+                            minDirect(app.apkSize, rel.apkSize)
                         when {
                             ratio <= 1.5 -> {
                                 score += 2
@@ -1126,8 +1133,8 @@ private fun ScreenshotGallery(
 ) {
     val pagerState = androidx.compose.foundation.pager
         .rememberPagerState(
-            initialPage = startIndex.coerceIn(
-                0, (screenshots.size - 1).coerceAtLeast(0),
+            initialPage = startIndex.coerceInDirect(
+                0, (screenshots.size - 1).coerceAtLeastDirect(0),
             ),
             pageCount = { screenshots.size },
         )
@@ -1245,7 +1252,7 @@ private fun ScreenshotGallery(
                                 galleryScope.launch {
                                     pagerState.animateScrollToPage(
                                         (pagerState.currentPage - 1)
-                                            .coerceAtLeast(0),
+                                            .coerceAtLeastDirect(0),
                                     )
                                 }
                             },
@@ -1269,7 +1276,7 @@ private fun ScreenshotGallery(
                                 galleryScope.launch {
                                     pagerState.animateScrollToPage(
                                         (pagerState.currentPage + 1)
-                                            .coerceAtMost(
+                                            .coerceAtMostDirect(
                                                 screenshots.size - 1,
                                             ),
                                     )

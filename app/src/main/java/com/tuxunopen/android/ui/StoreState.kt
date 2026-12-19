@@ -65,6 +65,9 @@ import com.tuxunopen.android.data.isNotBlankDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.isNotEmptyDirect
 import com.tuxunopen.android.data.equalsIgnoreCaseDirect
+import com.tuxunopen.android.data.ifBlankDirect
+import com.tuxunopen.android.data.coerceInDirect
+import com.tuxunopen.android.data.coerceAtLeastDirect
 
 /** Single UI state holder for the whole store. */
 class StoreState(private val context: Context, private val scope: CoroutineScope) {
@@ -131,7 +134,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         private set
 
     fun updateFontScaleLevel(level: Int) {
-        val clamped = level.coerceIn(0, 4)
+        val clamped = level.coerceInDirect(0, 4)
         fontScaleLevel = clamped
         FontScaleStore.save(context, clamped)
         // Keep the data-layer switch in sync so nothing disagrees.
@@ -216,7 +219,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun updateSpeedLimitKbps(kbps: Int) {
         updateSettings(
             settings.copy(
-                downloadSpeedLimitKbps = kbps.coerceAtLeast(0),
+                downloadSpeedLimitKbps = kbps.coerceAtLeastDirect(0),
             ),
         )
     }
@@ -405,7 +408,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     fun updateOfflineRetentionDays(days: Int) {
         updateSettings(
-            settings.copy(offlineRetentionDays = days.coerceAtLeast(0)),
+            settings.copy(offlineRetentionDays = days.coerceAtLeastDirect(0)),
         )
     }
 
@@ -645,8 +648,8 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun setAutoUpdateWindow(startHour: Int, endHour: Int) {
         updateSettings(
             settings.copy(
-                autoUpdateWindowStartHour = startHour.coerceIn(0, 23),
-                autoUpdateWindowEndHour = endHour.coerceIn(0, 23),
+                autoUpdateWindowStartHour = startHour.coerceInDirect(0, 23),
+                autoUpdateWindowEndHour = endHour.coerceInDirect(0, 23),
             ),
         )
     }
@@ -738,9 +741,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun updateDownloadRetry(count: Int, backoffSeconds: Int) {
         updateSettings(
             settings.copy(
-                downloadRetryCount = count.coerceIn(0, 5),
+                downloadRetryCount = count.coerceInDirect(0, 5),
                 downloadRetryBackoffSeconds =
-                    backoffSeconds.coerceIn(1, 30),
+                    backoffSeconds.coerceInDirect(1, 30),
             ),
         )
     }
@@ -991,7 +994,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun updateImagePreloadCount(count: Int) {
         updateSettings(
             settings.copy(
-                imagePreloadCount = count.coerceIn(0, 1000),
+                imagePreloadCount = count.coerceInDirect(0, 1000),
             ),
         )
     }
@@ -1566,9 +1569,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     }
                     refreshNote = when {
                         oldEmpty ->
-                            sourceNote.ifBlank { null }
+                            sourceNote.ifBlankDirect { null }
                         added == 0 && updated == 0 && removed == 0 ->
-                            sourceNote.ifBlank { null }
+                            sourceNote.ifBlankDirect { null }
                         else -> buildString {
                             append("目录刚更新：")
                             val parts = mutableListOf<String>()
@@ -1746,7 +1749,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private val gateWaiters = ArrayDeque<GateWaiter>()
 
     private fun downloadLimit(): Int =
-        settings.downloadConcurrency.coerceIn(1, 3)
+        settings.downloadConcurrency.coerceInDirect(1, 3)
 
     private suspend fun acquireDownloadSlot() {
         val waiter = gateMutex.withLock {
@@ -1791,7 +1794,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 next.granted = true
                 next.deferred.complete(Unit)
             } else {
-                activeDownloads = (activeDownloads - 1).coerceAtLeast(0)
+                activeDownloads = (activeDownloads - 1).coerceAtLeastDirect(0)
             }
         }
     }

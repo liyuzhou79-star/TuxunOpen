@@ -111,6 +111,10 @@ import com.tuxunopen.android.data.lowercaseDirect
 import com.tuxunopen.android.data.isNotBlankDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.startsWithDirect
+import com.tuxunopen.android.data.coerceInDirect
+import com.tuxunopen.android.data.coerceAtLeastDirect
+import com.tuxunopen.android.data.minDirect
+import com.tuxunopen.android.data.maxDirect
 
 /**
  * In-memory image cache (v2.1.0 performance pass). Before this,
@@ -124,7 +128,7 @@ private val imageMemoryCache =
     object : android.util.LruCache<String, ImageBitmap>(24 * 1024 * 1024) {
         override fun sizeOf(key: String, value: ImageBitmap): Int =
             (value.width.toLong() * value.height.toLong() * 4L)
-                .coerceIn(1L, Int.MAX_VALUE.toLong()).toInt()
+                .coerceInDirect(1L, Int.MAX_VALUE.toLong()).toInt()
     }
 
 /** One in-flight load per cache key; concurrent callers queue. */
@@ -162,7 +166,7 @@ private fun decodeSampled(
 ): ImageBitmap? {
     // v2.8.1: a zero/negative cap from any future caller must
     // not spin the sampling loop or overflow sample.
-    val capPx = maxDimensionPx.coerceIn(64, 4096)
+    val capPx = maxDimensionPx.coerceInDirect(64, 4096)
     if (bytes == null && file == null) return null
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     if (bytes != null) {
@@ -178,7 +182,7 @@ private fun decodeSampled(
     // died with OutOfMemoryError (an Error, uncatchable by
     // catch(Exception)) when a card was tapped.
     var sample = 1
-    val longEdge = maxOf(bounds.outWidth, bounds.outHeight)
+    val longEdge = maxDirect(bounds.outWidth, bounds.outHeight)
     while (sample <= 32768 && longEdge / (sample * 2) >= capPx) {
         sample *= 2
     }
@@ -308,7 +312,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
     // instead of flashing the placeholder while an async
     // load re-checks the same cache. Cache key/size tier
     // are exactly loadImageCached's.
-    val maxDimensionPx = (size * 4).coerceIn(96, 512)
+    val maxDimensionPx = (size * 4).coerceInDirect(96, 512)
     var bitmap by remember(app.id, app.iconUrl) {
         mutableStateOf(
             app.iconUrl?.let {
@@ -443,11 +447,11 @@ fun Modifier.verticalScrollbar(
         val viewport = size.height
         if (viewport <= 0f) return@drawWithContent
         val thumbHeight = (viewport * viewport / (viewport + max))
-            .coerceIn(minOf(28.dp.toPx(), viewport), viewport)
+            .coerceInDirect(minDirect(28.dp.toPx(), viewport), viewport)
         var fraction = state.value.toFloat() / max.toFloat()
         if (reverseScrolling) fraction = 1f - fraction
         val thumbY = (viewport - thumbHeight) *
-            fraction.coerceIn(0f, 1f)
+            fraction.coerceInDirect(0f, 1f)
         drawRoundRect(
             color = color.copy(alpha = alpha.value),
             topLeft = Offset(size.width - 4.dp.toPx(), thumbY),
@@ -475,11 +479,11 @@ fun Modifier.horizontalScrollbar(
         val viewport = size.width
         if (viewport <= 0f) return@drawWithContent
         val thumbWidth = (viewport * viewport / (viewport + max))
-            .coerceIn(minOf(28.dp.toPx(), viewport), viewport)
+            .coerceInDirect(minDirect(28.dp.toPx(), viewport), viewport)
         var fraction = state.value.toFloat() / max.toFloat()
         if (reverseScrolling) fraction = 1f - fraction
         val thumbX = (viewport - thumbWidth) *
-            fraction.coerceIn(0f, 1f)
+            fraction.coerceInDirect(0f, 1f)
         drawRoundRect(
             color = color.copy(alpha = alpha.value),
             topLeft = Offset(thumbX, size.height - 4.dp.toPx()),
@@ -522,13 +526,13 @@ private fun Modifier.lazyScrollbar(
         val estimatedContent = avgItem * total
         if (estimatedContent <= track) return@drawWithContent
         val thumbLength = (track * track / estimatedContent)
-            .coerceIn(minOf(28.dp.toPx(), track), track)
+            .coerceInDirect(minDirect(28.dp.toPx(), track), track)
         val maxFirstIndex = (total - track / avgItem)
-            .coerceAtLeast(1f)
+            .coerceAtLeastDirect(1f)
         val scrolledItems = state.firstVisibleItemIndex +
             state.firstVisibleItemScrollOffset / avgItem
         val fraction = (scrolledItems / maxFirstIndex)
-            .coerceIn(0f, 1f)
+            .coerceInDirect(0f, 1f)
         val thumbOffset = (track - thumbLength) * fraction
         if (vertical) {
             drawRoundRect(

@@ -1076,6 +1076,125 @@ internal fun String.replaceDirect(
     return out.toString()
 }
 
+// Perf (v6.72.0): blank fallback, clamping and min/max
+// compare directly per numeric type instead of through
+// the generic stdlib helpers; same bounds, same NaN and
+// illegal-range behaviour, same values.
+@Suppress("UNCHECKED_CAST")
+internal inline fun <R> String.ifBlankDirect(
+    defaultValue: () -> R,
+): R {
+    if (!isBlankDirect()) return this as R
+    return defaultValue()
+}
+
+internal fun String.trimCharsDirect(
+    vararg chars: Char,
+): String {
+    var start = 0
+    var end = length
+    while (start < end) {
+        var hit = false
+        for (ch in chars) {
+            if (this[start] == ch) { hit = true; break }
+        }
+        if (!hit) break
+        start++
+    }
+    while (end > start) {
+        var hit = false
+        for (ch in chars) {
+            if (this[end - 1] == ch) { hit = true; break }
+        }
+        if (!hit) break
+        end--
+    }
+    if (start == 0 && end == length) return this
+    return substring(start, end)
+}
+
+internal inline fun Int.coerceInDirect(
+    min: Int, max: Int,
+): Int {
+    require(min <= max) { "min > max" }
+    return if (this < min) min else if (this > max) max else this
+}
+
+internal inline fun Long.coerceInDirect(
+    min: Long, max: Long,
+): Long {
+    require(min <= max) { "min > max" }
+    return if (this < min) min else if (this > max) max else this
+}
+
+internal inline fun Float.coerceInDirect(
+    min: Float, max: Float,
+): Float {
+    require(min <= max) { "min > max" }
+    return if (this < min) min else if (this > max) max else this
+}
+
+internal inline fun Double.coerceInDirect(
+    min: Double, max: Double,
+): Double {
+    require(min <= max) { "min > max" }
+    return if (this < min) min else if (this > max) max else this
+}
+
+internal inline fun Int.coerceAtLeastDirect(min: Int): Int =
+    if (this < min) min else this
+
+internal inline fun Long.coerceAtLeastDirect(min: Long): Long =
+    if (this < min) min else this
+
+internal inline fun Float.coerceAtLeastDirect(min: Float): Float =
+    if (this < min) min else this
+
+internal inline fun Double.coerceAtLeastDirect(min: Double): Double =
+    if (this < min) min else this
+
+internal inline fun Int.coerceAtMostDirect(max: Int): Int =
+    if (this > max) max else this
+
+internal inline fun Long.coerceAtMostDirect(max: Long): Long =
+    if (this > max) max else this
+
+internal inline fun Float.coerceAtMostDirect(max: Float): Float =
+    if (this > max) max else this
+
+internal inline fun Double.coerceAtMostDirect(max: Double): Double =
+    if (this > max) max else this
+
+internal inline fun minDirect(a: Int, b: Int): Int =
+    if (a <= b) a else b
+
+internal inline fun maxDirect(a: Int, b: Int): Int =
+    if (a >= b) a else b
+
+internal inline fun minDirect(a: Long, b: Long): Long =
+    if (a <= b) a else b
+
+internal inline fun maxDirect(a: Long, b: Long): Long =
+    if (a >= b) a else b
+
+internal inline fun minDirect(a: Float, b: Float): Float =
+    java.lang.Math.min(a, b)
+
+internal inline fun maxDirect(a: Float, b: Float): Float =
+    java.lang.Math.max(a, b)
+
+internal inline fun minDirect(a: Double, b: Double): Double =
+    java.lang.Math.min(a, b)
+
+internal inline fun maxDirect(a: Double, b: Double): Double =
+    java.lang.Math.max(a, b)
+
+internal inline fun minDirect(a: Int, b: Int, c: Int): Int =
+    minDirect(minDirect(a, b), c)
+
+internal inline fun maxDirect(a: Int, b: Int, c: Int): Int =
+    maxDirect(maxDirect(a, b), c)
+
 data class HistoryEntry(
     val version: String,
     val publishedAt: String?,
@@ -1248,17 +1367,17 @@ object CatalogParser {
             apps.add(
                 CatalogApp(
                     id = entryId,
-                    name = a.optString("name").ifBlank { entryId },
+                    name = a.optString("name").ifBlankDirect { entryId },
                     author = intern(a.optString("author")),
-                    category = intern(a.optString("category").ifBlank { "自动发现" }),
+                    category = intern(a.optString("category").ifBlankDirect { "自动发现" }),
                     description = description,
                     packageName = a.optString("packageName"),
                     license = license,
-                    iconUrl = a.optString("iconUrl").ifBlank { null },
+                    iconUrl = a.optString("iconUrl").ifBlankDirect { null },
                     sourceType = intern(source?.optString("type") ?: ""),
                     sourceRepo = source?.optString("repo")
-                        ?.ifBlank { null },
-                    sourceUrl = a.optString("sourceUrl").ifBlank { null },
+                        ?.ifBlankDirect { null },
+                    sourceUrl = a.optString("sourceUrl").ifBlankDirect { null },
                     version = version,
                     versionName = if (versionNameRaw.isBlankDirect() ||
                         versionNameRaw == version
@@ -1269,15 +1388,15 @@ object CatalogParser {
                     },
                     versionCode = optLongOrNull(a, "versionCode"),
                     publishedAt = publishedAtRaw
-                        .ifBlank { null },
+                        .ifBlankDirect { null },
                     releaseNotes = releaseNotes,
                     apkName = apk?.optString("name") ?: "",
                     apkSize = (apk?.optLong("size") ?: 0L)
-                        .coerceAtLeast(0L),
+                        .coerceAtLeastDirect(0L),
                     downloadUrl = apk?.optString("downloadUrl") ?: "",
-                    digest = apk?.optString("digest")?.ifBlank { null },
+                    digest = apk?.optString("digest")?.ifBlankDirect { null },
                     origin = intern(
-                        a.optString("origin").ifBlank { "curated" },
+                        a.optString("origin").ifBlankDirect { "curated" },
                     ),
                     // Perf (v6.41.0): licenseName repeats
                     // across apps like license/category;
@@ -1285,7 +1404,7 @@ object CatalogParser {
                     // object per app. Value unchanged.
                     licenseName = intern(
                         a.optString("licenseName")
-                            .ifBlank { license },
+                            .ifBlankDirect { license },
                     ),
                     intro = if (introRaw.isBlankDirect() ||
                         introRaw == description
@@ -1296,7 +1415,7 @@ object CatalogParser {
                     },
                     downloadPolicy = intern(
                         a.optString("downloadPolicy")
-                            .ifBlank { "in-store" },
+                            .ifBlankDirect { "in-store" },
                     ),
                     stars = optLongOrNull(a, "stars"),
                     forks = optLongOrNull(a, "forks"),
@@ -1319,7 +1438,7 @@ object CatalogParser {
                         a.optJSONArray("permissions"),
                     ) { intern(it) },
                     quality = if (a.has("quality") && !a.isNull("quality")) {
-                        a.optInt("quality", -1).coerceIn(-1, 100)
+                        a.optInt("quality", -1).coerceInDirect(-1, 100)
                     } else {
                         -1
                     },
@@ -1328,7 +1447,7 @@ object CatalogParser {
                     healthScore = if (a.has("healthScore") &&
                         !a.isNull("healthScore")
                     ) {
-                        a.optInt("healthScore", -1).coerceIn(-1, 100)
+                        a.optInt("healthScore", -1).coerceInDirect(-1, 100)
                     } else {
                         -1
                     },
@@ -1354,8 +1473,8 @@ object CatalogParser {
         cap: Int = 200,
     ): List<String> {
         if (arr == null || arr.length() == 0) return emptyList()
-        val out = ArrayList<String>(minOf(arr.length(), cap))
-        for (i in 0 until minOf(arr.length(), cap)) {
+        val out = ArrayList<String>(minDirect(arr.length(), cap))
+        for (i in 0 until minDirect(arr.length(), cap)) {
             val raw = arr.optString(i)
             val value = if (trim) raw.trimDirect() else raw
             if (value.isNotBlankDirect()) out.add(value)
@@ -1374,8 +1493,8 @@ object CatalogParser {
      */
     private fun screenshotList(arr: JSONArray?): List<String> {
         if (arr == null || arr.length() == 0) return emptyList()
-        val out = ArrayList<String>(minOf(arr.length(), 12))
-        for (i in 0 until minOf(arr.length(), 12)) {
+        val out = ArrayList<String>(minDirect(arr.length(), 12))
+        for (i in 0 until minDirect(arr.length(), 12)) {
             val value = arr.optString(i).trimDirect()
             if (value.isEmptyDirect()) continue
             if (!value.startsWithDirect("https://", true) &&
@@ -1398,8 +1517,8 @@ object CatalogParser {
         // Capacity capped like the scan below (v6.39.0):
         // a hostile history array must not pre-size a huge
         // list on the startup path.
-        val out = ArrayList<HistoryEntry>(minOf(arr.length(), 50))
-        for (i in 0 until minOf(arr.length(), 50)) {
+        val out = ArrayList<HistoryEntry>(minDirect(arr.length(), 50))
+        for (i in 0 until minDirect(arr.length(), 50)) {
             val h = arr.optJSONObject(i) ?: continue
             val versionRaw = h.optString("version")
             if (versionRaw.isBlankDirect()) continue
@@ -1417,9 +1536,9 @@ object CatalogParser {
                     publishedAt = if (publishedRaw ==
                         topPublishedAt
                     ) {
-                        topPublishedAt.ifBlank { null }
+                        topPublishedAt.ifBlankDirect { null }
                     } else {
-                        publishedRaw.ifBlank { null }
+                        publishedRaw.ifBlankDirect { null }
                     },
                     notes = if (notesRaw == topNotes) {
                         topNotes
@@ -1439,9 +1558,9 @@ object CatalogParser {
         intern: (String) -> String,
     ): List<String> {
         if (arr == null || arr.length() == 0) return emptyList()
-        val out = ArrayList<String>(minOf(arr.length(), 200))
+        val out = ArrayList<String>(minDirect(arr.length(), 200))
         val seen = HashSet<String>()
-        for (i in 0 until minOf(arr.length(), 200)) {
+        for (i in 0 until minDirect(arr.length(), 200)) {
             val raw = when (val entry = arr.opt(i)) {
                 is String -> entry
                 is JSONObject -> entry.optString("name")
@@ -2081,18 +2200,18 @@ fun downloadRetryBackoffMillis(
     baseSeconds: Int,
     retryIndex: Int,
 ): Long {
-    val base = baseSeconds.coerceIn(1, 30) * 1000L
-    val shift = (retryIndex - 1).coerceIn(0, 6)
-    return minOf(base shl shift, 60_000L)
+    val base = baseSeconds.coerceInDirect(1, 30) * 1000L
+    val shift = (retryIndex - 1).coerceInDirect(0, 6)
+    return minDirect(base shl shift, 60_000L)
 }
 
 /** One plain-language line describing the retry policy in effect. */
 fun downloadRetrySummary(settings: StoreSettings): String {
-    val retries = settings.downloadRetryCount.coerceIn(0, 5)
+    val retries = settings.downloadRetryCount.coerceInDirect(0, 5)
     if (retries == 0) {
         return "下载失败不自动重试，保留进度等你手动点重试。"
     }
-    val base = settings.downloadRetryBackoffSeconds.coerceIn(1, 30)
+    val base = settings.downloadRetryBackoffSeconds.coerceInDirect(1, 30)
     return "网络中断时自动重试 $retries 次接着下，" +
         "第一次等 $base 秒，之后每次翻倍（最多等 60 秒）。"
 }
@@ -2105,7 +2224,7 @@ object SettingsStore {
         // Backward compatible: installs from before the three-step
         // font size only have the largeFont switch; true means step 1.
         val fontScale = if (p.contains("fontScale")) {
-            p.getInt("fontScale", 0).coerceIn(0, 2)
+            p.getInt("fontScale", 0).coerceInDirect(0, 2)
         } else if (p.getBoolean("largeFont", false)) {
             1
         } else {
@@ -2121,7 +2240,7 @@ object SettingsStore {
             largeFont = fontScale > 0,
             themeMode = p.getInt("themeMode", 0),
             downloadConcurrency = p.getInt("downloadConcurrency", 2)
-                .coerceIn(1, 3),
+                .coerceInDirect(1, 3),
             fontScale = fontScale,
             // Backward compat: v0.8 stored autoInstall in the
             // "tuxunopen-ui" prefs; read it from there until the
@@ -2134,7 +2253,7 @@ object SettingsStore {
             },
             notifyUpdates = p.getBoolean("notifyUpdates", true),
             downloadSpeedLimitKbps = p.getInt("downloadSpeedLimitKbps", 0)
-                .coerceAtLeast(0),
+                .coerceAtLeastDirect(0),
             offlineMode = p.getBoolean("offlineMode", false),
             catalogSource = CatalogSource.fromId(
                 p.getString("catalogSource", null),
@@ -2142,17 +2261,17 @@ object SettingsStore {
             autoCleanAfterDownload =
                 p.getBoolean("autoCleanAfterDownload", false),
             offlineRetentionDays =
-                p.getInt("offlineRetentionDays", 7).coerceAtLeast(0),
+                p.getInt("offlineRetentionDays", 7).coerceAtLeastDirect(0),
             downloadRetryCount =
-                p.getInt("downloadRetryCount", 2).coerceIn(0, 5),
+                p.getInt("downloadRetryCount", 2).coerceInDirect(0, 5),
             downloadRetryBackoffSeconds =
                 p.getInt("downloadRetryBackoffSeconds", 1)
-                    .coerceIn(1, 30),
+                    .coerceInDirect(1, 30),
             imagePreloadPolicy = ImagePreloadPolicy.fromId(
                 p.getString("imagePreloadPolicy", null),
             ).id,
             imagePreloadCount =
-                p.getInt("imagePreloadCount", 60).coerceIn(0, 1000),
+                p.getInt("imagePreloadCount", 60).coerceInDirect(0, 1000),
             preloadScreenshots =
                 p.getBoolean("preloadScreenshots", false),
             notifyCatalogChanges =
@@ -2160,9 +2279,9 @@ object SettingsStore {
             autoUpdateEnabled =
                 p.getBoolean("autoUpdateEnabled", false),
             autoUpdateWindowStartHour =
-                p.getInt("autoUpdateWindowStartHour", 2).coerceIn(0, 23),
+                p.getInt("autoUpdateWindowStartHour", 2).coerceInDirect(0, 23),
             autoUpdateWindowEndHour =
-                p.getInt("autoUpdateWindowEndHour", 6).coerceIn(0, 23),
+                p.getInt("autoUpdateWindowEndHour", 6).coerceInDirect(0, 23),
             autoUpdateChargingOnly =
                 p.getBoolean("autoUpdateChargingOnly", false),
             autoUpdateWifiOnly =
@@ -2173,7 +2292,7 @@ object SettingsStore {
     /** Live speed cap (KB/s, 0 = unlimited) without loading all settings. */
     fun downloadSpeedLimitKbps(context: Context): Int =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getInt("downloadSpeedLimitKbps", 0).coerceAtLeast(0)
+            .getInt("downloadSpeedLimitKbps", 0).coerceAtLeastDirect(0)
 
     /** Live offline-mode flag without loading all settings. */
     fun offlineModeEnabled(context: Context): Boolean =
@@ -2200,17 +2319,17 @@ object SettingsStore {
     /** Live auto-retry count (0 = manual only) without loading all. */
     fun downloadRetryCount(context: Context): Int =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getInt("downloadRetryCount", 2).coerceIn(0, 5)
+            .getInt("downloadRetryCount", 2).coerceInDirect(0, 5)
 
     /** Live first-retry wait in seconds without loading all. */
     fun downloadRetryBackoffSeconds(context: Context): Int =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getInt("downloadRetryBackoffSeconds", 1).coerceIn(1, 30)
+            .getInt("downloadRetryBackoffSeconds", 1).coerceInDirect(1, 30)
 
     /** Live retention days (0 = keep forever) without loading all. */
     fun offlineRetentionDays(context: Context): Int =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getInt("offlineRetentionDays", 7).coerceAtLeast(0)
+            .getInt("offlineRetentionDays", 7).coerceAtLeastDirect(0)
 
     /** Live image-preload policy without loading all settings. */
     fun imagePreloadPolicy(context: Context): ImagePreloadPolicy =
@@ -2222,7 +2341,7 @@ object SettingsStore {
     /** Live images-per-pass cap (0 = none) without loading all. */
     fun imagePreloadCount(context: Context): Int =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getInt("imagePreloadCount", 60).coerceIn(0, 1000)
+            .getInt("imagePreloadCount", 60).coerceInDirect(0, 1000)
 
     /** Live screenshot-preload switch without loading all settings. */
     fun preloadScreenshots(context: Context): Boolean =
@@ -2254,7 +2373,7 @@ object SettingsStore {
         // flipped largeFont still counts as step 1, and largeFont is
         // always written back in sync for any reader that uses it.
         val fontScale = when {
-            s.fontScale > 0 -> s.fontScale.coerceIn(0, 2)
+            s.fontScale > 0 -> s.fontScale.coerceInDirect(0, 2)
             s.largeFont -> 1
             else -> 0
         }
@@ -2267,13 +2386,13 @@ object SettingsStore {
             .putBoolean("dynamicColor", s.dynamicColor)
             .putBoolean("largeFont", fontScale > 0)
             .putInt("themeMode", s.themeMode)
-            .putInt("downloadConcurrency", s.downloadConcurrency.coerceIn(1, 3))
+            .putInt("downloadConcurrency", s.downloadConcurrency.coerceInDirect(1, 3))
             .putInt("fontScale", fontScale)
             .putBoolean("autoInstall", s.autoInstall)
             .putBoolean("notifyUpdates", s.notifyUpdates)
             .putInt(
                 "downloadSpeedLimitKbps",
-                s.downloadSpeedLimitKbps.coerceAtLeast(0),
+                s.downloadSpeedLimitKbps.coerceAtLeastDirect(0),
             )
             .putBoolean("offlineMode", s.offlineMode)
             // Normalized on write: an unknown id can never persist.
@@ -2283,15 +2402,15 @@ object SettingsStore {
             )
             .putInt(
                 "offlineRetentionDays",
-                s.offlineRetentionDays.coerceAtLeast(0),
+                s.offlineRetentionDays.coerceAtLeastDirect(0),
             )
             .putInt(
                 "downloadRetryCount",
-                s.downloadRetryCount.coerceIn(0, 5),
+                s.downloadRetryCount.coerceInDirect(0, 5),
             )
             .putInt(
                 "downloadRetryBackoffSeconds",
-                s.downloadRetryBackoffSeconds.coerceIn(1, 30),
+                s.downloadRetryBackoffSeconds.coerceInDirect(1, 30),
             )
             // Normalized on write: an unknown id can never persist.
             .putString(
@@ -2299,7 +2418,7 @@ object SettingsStore {
             )
             .putInt(
                 "imagePreloadCount",
-                s.imagePreloadCount.coerceIn(0, 1000),
+                s.imagePreloadCount.coerceInDirect(0, 1000),
             )
             .putBoolean("preloadScreenshots", s.preloadScreenshots)
             .putBoolean(
@@ -2609,7 +2728,7 @@ fun compareVersions(a: String, b: String): Int {
     }
     val pa = parts(a)
     val pb = parts(b)
-    val n = maxOf(pa.size, pb.size)
+    val n = maxDirect(pa.size, pb.size)
     for (i in 0 until n) {
         val x = pa.getOrElse(i) { 0 }
         val y = pb.getOrElse(i) { 0 }
@@ -2674,7 +2793,7 @@ fun formatRetentionDays(days: Int): String =
 /** "2026-12-18T17:56:45Z" -> "2026-12-18" for display; raw text if odd. */
 fun formatDate(iso: String?): String {
     if (iso.isNullOrBlankDirect()) return "未知"
-    return iso.substringBeforeDirect('T').ifBlank { iso }
+    return iso.substringBeforeDirect('T').ifBlankDirect { iso }
 }
 
 /** Plain age: 今天 / 3 天前 / 2 个月前 / 1 年前. */
@@ -3310,7 +3429,7 @@ fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
     ) = AppFieldDiff(key, label, l, r, differs, better)
     fun higherWins(l: Long?, r: Long?): Int =
         if (l == null || r == null || l == r) 0 else if (l > r) 1 else -1
-    fun known(v: String) = v.ifBlank { "未知" }
+    fun known(v: String) = v.ifBlankDirect { "未知" }
     val versionCmp = compareVersions(left.version, right.version)
     val sizeBetter = when {
         left.apkSize <= 0 || right.apkSize <= 0 ||
@@ -3362,7 +3481,7 @@ fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
         row(
             "version", "版本", known(left.versionName),
             known(right.versionName),
-            better = versionCmp.coerceIn(-1, 1),
+            better = versionCmp.coerceInDirect(-1, 1),
             differs = versionCmp != 0 ||
                 left.versionName != right.versionName,
         ),
@@ -3666,7 +3785,7 @@ object CatalogSnapshotStore {
     /** Catalog timestamp of the last recorded snapshot, if stated. */
     fun lastSeenGeneratedAt(context: Context): String? =
         prefs(context).getString("lastSeenGeneratedAt", null)
-            ?.ifBlank { null }
+            ?.ifBlankDirect { null }
 
     private fun entryToJson(entry: CatalogChangeEntry): JSONObject =
         JSONObject()
@@ -3706,11 +3825,11 @@ object CatalogSnapshotStore {
             addedIds = ids("addedIds"),
             removedIds = ids("removedIds"),
             updatedIds = ids("updatedIds"),
-            previousCount = obj.optInt("previousCount").coerceAtLeast(0),
-            currentCount = obj.optInt("currentCount").coerceAtLeast(0),
-            generatedAt = obj.optString("generatedAt").ifBlank { null },
+            previousCount = obj.optInt("previousCount").coerceAtLeastDirect(0),
+            currentCount = obj.optInt("currentCount").coerceAtLeastDirect(0),
+            generatedAt = obj.optString("generatedAt").ifBlankDirect { null },
             previousGeneratedAt = obj.optString("previousGeneratedAt")
-                .ifBlank { null },
+                .ifBlankDirect { null },
         )
         return if (entry.isEmpty) null else entry
     }
@@ -3959,7 +4078,7 @@ object CatalogSnapshotStore {
                 updatedIds = updated,
                 previousCount = previous.size,
                 currentCount = catalog.apps.size,
-                generatedAt = catalog.generatedAt.ifBlank { null },
+                generatedAt = catalog.generatedAt.ifBlankDirect { null },
                 previousGeneratedAt = lastSeenGeneratedAt(context),
             )
             val latest = latestChange(context)
@@ -3976,7 +4095,7 @@ object CatalogSnapshotStore {
             .putString("lastSeenReleases", releasesJson.toString())
             .putString(
                 "lastSeenGeneratedAt",
-                catalog.generatedAt.ifBlank { null },
+                catalog.generatedAt.ifBlankDirect { null },
             )
             .putString(
                 "countSnapshots",
@@ -4377,7 +4496,7 @@ object SettingsBackup {
                 settingsObj.has("largeFont") ->
                     if (settingsObj.optBoolean("largeFont")) 1 else 0
                 else -> cur.fontScale
-            }.coerceIn(0, 2)
+            }.coerceInDirect(0, 2)
             SettingsStore.save(
                 context,
                 cur.copy(
@@ -4390,7 +4509,7 @@ object SettingsBackup {
                     largeFont = fontScale > 0,
                     themeMode = if (settingsObj.has("themeMode")) {
                         settingsObj.optInt("themeMode", cur.themeMode)
-                            .coerceIn(0, 2)
+                            .coerceInDirect(0, 2)
                     } else {
                         cur.themeMode
                     },
@@ -4399,7 +4518,7 @@ object SettingsBackup {
                             settingsObj.optInt(
                                 "downloadConcurrency",
                                 cur.downloadConcurrency,
-                            ).coerceIn(1, 3)
+                            ).coerceInDirect(1, 3)
                         } else {
                             cur.downloadConcurrency
                         },
@@ -4411,7 +4530,7 @@ object SettingsBackup {
                             settingsObj.optInt(
                                 "downloadSpeedLimitKbps",
                                 cur.downloadSpeedLimitKbps,
-                            ).coerceAtLeast(0)
+                            ).coerceAtLeastDirect(0)
                         } else {
                             cur.downloadSpeedLimitKbps
                         },
@@ -4455,7 +4574,7 @@ object SettingsBackup {
                             settingsObj.optInt(
                                 "offlineRetentionDays",
                                 cur.offlineRetentionDays,
-                            ).coerceAtLeast(0)
+                            ).coerceAtLeastDirect(0)
                         } else {
                             cur.offlineRetentionDays
                         },
@@ -4464,7 +4583,7 @@ object SettingsBackup {
                             settingsObj.optInt(
                                 "downloadRetryCount",
                                 cur.downloadRetryCount,
-                            ).coerceIn(0, 5)
+                            ).coerceInDirect(0, 5)
                         } else {
                             cur.downloadRetryCount
                         },
@@ -4476,7 +4595,7 @@ object SettingsBackup {
                             settingsObj.optInt(
                                 "downloadRetryBackoffSeconds",
                                 cur.downloadRetryBackoffSeconds,
-                            ).coerceIn(1, 30)
+                            ).coerceInDirect(1, 30)
                         } else {
                             cur.downloadRetryBackoffSeconds
                         },
@@ -4515,7 +4634,7 @@ object SettingsBackup {
                             settingsObj.optInt(
                                 "imagePreloadCount",
                                 cur.imagePreloadCount,
-                            ).coerceIn(0, 1000)
+                            ).coerceInDirect(0, 1000)
                         } else {
                             cur.imagePreloadCount
                         },
@@ -4537,7 +4656,7 @@ object SettingsBackup {
                             settingsObj.optInt(
                                 "autoUpdateWindowStartHour",
                                 cur.autoUpdateWindowStartHour,
-                            ).coerceIn(0, 23)
+                            ).coerceInDirect(0, 23)
                         } else {
                             cur.autoUpdateWindowStartHour
                         },
@@ -4546,7 +4665,7 @@ object SettingsBackup {
                             settingsObj.optInt(
                                 "autoUpdateWindowEndHour",
                                 cur.autoUpdateWindowEndHour,
-                            ).coerceIn(0, 23)
+                            ).coerceInDirect(0, 23)
                         } else {
                             cur.autoUpdateWindowEndHour
                         },
@@ -4772,11 +4891,11 @@ object CatalogChangelogParser {
                 removed += idsOf(node, REMOVED_KEYS)
                 updated += idsOf(node, UPDATED_KEYS)
                 generatedAt = node.optString("generatedAt")
-                    .ifBlank { null }
+                    .ifBlankDirect { null }
                 previousGeneratedAt =
                     node.optString("previousGeneratedAt")
-                        .ifBlank { node.optString("since") }
-                        .ifBlank { null }
+                        .ifBlankDirect { node.optString("since") }
+                        .ifBlankDirect { null }
             }
             is JSONArray -> {
                 found = true
@@ -4784,8 +4903,8 @@ object CatalogChangelogParser {
                     val entry = node.optJSONObject(i) ?: continue
                     val id = entryId(entry) ?: continue
                     val type = entry.optString("type")
-                        .ifBlank { entry.optString("kind") }
-                        .ifBlank { entry.optString("change") }
+                        .ifBlankDirect { entry.optString("kind") }
+                        .ifBlankDirect { entry.optString("change") }
                         .trimDirect().lowercaseDirect()
                     when (type) {
                         "added", "new" -> added += id
@@ -4850,15 +4969,15 @@ object CatalogChangelogParser {
             removedIds = ArrayList(removed),
             updatedIds = ArrayList(updated),
             generatedAt = generatedAt
-                ?: root.optString("generatedAt").ifBlank { null },
+                ?: root.optString("generatedAt").ifBlankDirect { null },
             previousGeneratedAt = previousGeneratedAt,
         )
     }
 
     private fun entryId(entry: JSONObject): String? =
         entry.optString("id").trimDirect()
-            .ifBlank { entry.optString("appId").trimDirect() }
-            .ifBlank { null }
+            .ifBlankDirect { entry.optString("appId").trimDirect() }
+            .ifBlankDirect { null }
 
     /** Ids under the first present key of [keys]; strings or objects. */
     private fun idsOf(obj: JSONObject, keys: List<String>): List<String> {
@@ -4867,7 +4986,7 @@ object CatalogChangelogParser {
             val ids = LinkedHashSet<String>()
             for (i in 0 until arr.length()) {
                 val id = when (val entry = arr.opt(i)) {
-                    is String -> entry.trimDirect().ifBlank { null }
+                    is String -> entry.trimDirect().ifBlankDirect { null }
                     is JSONObject -> entryId(entry)
                     else -> null
                 }
@@ -4956,8 +5075,8 @@ fun catalogChangelogBetween(
         addedIds = addedIds,
         removedIds = removedIds,
         updatedIds = updatedIds,
-        generatedAt = current.generatedAt.ifBlank { null },
-        previousGeneratedAt = previous.generatedAt.ifBlank { null },
+        generatedAt = current.generatedAt.ifBlankDirect { null },
+        previousGeneratedAt = previous.generatedAt.ifBlankDirect { null },
     )
 }
 
@@ -5026,16 +5145,16 @@ data class CatalogSearchFilter(
     private val sizeLo: Long? by lazy {
         when {
             minSizeBytes != null && maxSizeBytes != null ->
-                minOf(minSizeBytes, maxSizeBytes)
+                minDirect(minSizeBytes, maxSizeBytes)
             else -> minSizeBytes
-        }?.coerceAtLeast(0L)
+        }?.coerceAtLeastDirect(0L)
     }
     private val sizeHi: Long? by lazy {
         when {
             minSizeBytes != null && maxSizeBytes != null ->
-                maxOf(minSizeBytes, maxSizeBytes)
+                maxDirect(minSizeBytes, maxSizeBytes)
             else -> maxSizeBytes
-        }?.coerceAtLeast(0L)
+        }?.coerceAtLeastDirect(0L)
     }
 
     fun matches(app: CatalogApp): Boolean {
@@ -5405,7 +5524,7 @@ object SearchMatch {
             var rowMin = cur[0]
             for (j in 1..b.length) {
                 val cost = if (a[i - 1] == b[j - 1]) 0 else 1
-                cur[j] = minOf(
+                cur[j] = minDirect(
                     prev[j] + 1,
                     cur[j - 1] + 1,
                     prev[j - 1] + cost,
@@ -5441,7 +5560,7 @@ object SearchMatch {
             var rowMin = cur[0]
             for (j in 1..bLength) {
                 val cost = if (a[i - 1] == b[bStart + j - 1]) 0 else 1
-                cur[j] = minOf(
+                cur[j] = minDirect(
                     prev[j] + 1,
                     cur[j - 1] + 1,
                     prev[j - 1] + cost,
@@ -5708,9 +5827,9 @@ object SearchMatch {
         // Perf (v6.48.0): take() copied the hits just
         // to map them; take the capped apps directly.
         val out = ArrayList<CatalogApp>(
-            minOf(limit, scored.size).coerceAtLeast(0),
+            minDirect(limit, scored.size).coerceAtLeastDirect(0),
         )
-        for (i in 0 until minOf(limit, scored.size)) {
+        for (i in 0 until minDirect(limit, scored.size)) {
             out.add(scored[i].first)
         }
         return out
@@ -5736,7 +5855,7 @@ object SearchMatch {
                 return emptyList()
             }
         }
-        val budget = fuzzyBudget(q.length).coerceAtLeast(1)
+        val budget = fuzzyBudget(q.length).coerceAtLeastDirect(1)
         // Perf (v6.38.0): collect only in-range names
         // in one pass and sort in place, as in search().
         val near = ArrayList<Pair<CatalogApp, Int>>()
@@ -5755,9 +5874,9 @@ object SearchMatch {
         )
         // Perf (v6.48.0): as in search(), no take copy.
         val out = ArrayList<CatalogApp>(
-            minOf(limit, near.size),
+            minDirect(limit, near.size),
         )
-        for (i in 0 until minOf(limit, near.size)) {
+        for (i in 0 until minDirect(limit, near.size)) {
             out.add(near[i].first)
         }
         return out
@@ -5795,7 +5914,7 @@ fun catalogActivityScore(
         stars > 0 -> 4
         else -> 0
     }
-    if (app.quality >= 0) score += app.quality.coerceIn(0, 100) * 30 / 100
+    if (app.quality >= 0) score += app.quality.coerceInDirect(0, 100) * 30 / 100
     if (app.stale) score -= 25
-    return score.coerceIn(0, 100)
+    return score.coerceInDirect(0, 100)
 }

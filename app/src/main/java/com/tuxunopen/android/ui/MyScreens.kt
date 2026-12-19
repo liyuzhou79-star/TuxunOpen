@@ -164,6 +164,10 @@ import com.tuxunopen.android.data.startsWithDirect
 import com.tuxunopen.android.data.removePrefixDirect
 import com.tuxunopen.android.data.indexOfDirect
 import com.tuxunopen.android.data.lastIndexOfDirect
+import com.tuxunopen.android.data.ifBlankDirect
+import com.tuxunopen.android.data.trimCharsDirect
+import com.tuxunopen.android.data.coerceInDirect
+import com.tuxunopen.android.data.coerceAtLeastDirect
 
 
 /**
@@ -933,7 +937,7 @@ private fun OfflineScreen(
                                     Text(
                                         text = listOf(
                                             pkg.versionLabel
-                                                .ifBlank { "版本未知" },
+                                                .ifBlankDirect { "版本未知" },
                                             com.tuxunopen.android.data
                                                 .formatSize(
                                                     pkg.sizeBytes,
@@ -3244,6 +3248,9 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.72.0" to "更顺：" +
+                            "兜底钳制一" +
+                            "趟。",
                         "v6.71.0" to "更顺：" +
                             "空白前后" +
                             "缀直扫。",
@@ -4399,7 +4406,7 @@ exit = androidx.compose.animation.fadeOut(),
                                     }
                                     val already =
                                         (result.ids.size - added)
-                                            .coerceAtLeast(0)
+                                            .coerceAtLeastDirect(0)
                                     favFeedback =
                                         "导入完成：新增 $added 个收藏" +
                                         (if (already > 0) {
@@ -5195,7 +5202,7 @@ private fun parseFavoritesImport(
         val out = ArrayList<String>()
         for (part in raw.splitImportDirect()) {
             val entry = part.trimDirect()
-                .trim('-', '·', '•', '"', '\'')
+                .trimCharsDirect('-', '·', '•', '"', '\'')
             if (entry.isNotEmptyDirect()) out.add(entry)
         }
         out
@@ -5588,7 +5595,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         // Slim (v6.12.0): remembered.
                         val maxPerDay = remember(perDay) {
                             perDay.maxOfDirect { it.second }
-                                .coerceAtLeast(1)
+                                .coerceAtLeastDirect(1)
                         }
                         Row(
                             modifier = Modifier.fillMaxWidth()
@@ -5790,7 +5797,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         // Slim (v6.12.0): remembered.
                         val maxTotal = remember(points) {
                             points.maxOfDirect { it.total }
-                                .coerceAtLeast(1)
+                                .coerceAtLeastDirect(1)
                         }
                         Row(
                             modifier = Modifier.fillMaxWidth()
@@ -6992,7 +6999,7 @@ private fun applySettingsBackup(
                 dynamicColor = bool("dynamicColor", cur.dynamicColor),
                 themeMode = if (settings.has("themeMode")) {
                     settings.optInt("themeMode", cur.themeMode)
-                        .coerceIn(0, 2)
+                        .coerceInDirect(0, 2)
                 } else {
                     cur.themeMode
                 },
@@ -7001,7 +7008,7 @@ private fun applySettingsBackup(
                         settings.optInt(
                             "downloadConcurrency",
                             cur.downloadConcurrency,
-                        ).coerceIn(1, 3)
+                        ).coerceInDirect(1, 3)
                     } else {
                         cur.downloadConcurrency
                     },
@@ -7011,7 +7018,7 @@ private fun applySettingsBackup(
                         settings.optInt(
                             "downloadSpeedLimitKbps",
                             cur.downloadSpeedLimitKbps,
-                        ).coerceAtLeast(0)
+                        ).coerceAtLeastDirect(0)
                     } else {
                         cur.downloadSpeedLimitKbps
                     },
@@ -7031,7 +7038,7 @@ private fun applySettingsBackup(
                         settings.optInt(
                             "offlineRetentionDays",
                             cur.offlineRetentionDays,
-                        ).coerceAtLeast(0)
+                        ).coerceAtLeastDirect(0)
                     } else {
                         cur.offlineRetentionDays
                     },
@@ -7040,7 +7047,7 @@ private fun applySettingsBackup(
                         settings.optInt(
                             "downloadRetryCount",
                             cur.downloadRetryCount,
-                        ).coerceIn(0, 5)
+                        ).coerceInDirect(0, 5)
                     } else {
                         cur.downloadRetryCount
                     },
@@ -7049,7 +7056,7 @@ private fun applySettingsBackup(
                         settings.optInt(
                             "downloadRetryBackoffSeconds",
                             cur.downloadRetryBackoffSeconds,
-                        ).coerceIn(1, 30)
+                        ).coerceInDirect(1, 30)
                     } else {
                         cur.downloadRetryBackoffSeconds
                     },
@@ -7069,7 +7076,7 @@ private fun applySettingsBackup(
                         settings.optInt(
                             "imagePreloadCount",
                             cur.imagePreloadCount,
-                        ).coerceIn(0, 1000)
+                        ).coerceInDirect(0, 1000)
                     } else {
                         cur.imagePreloadCount
                     },
@@ -7084,7 +7091,7 @@ private fun applySettingsBackup(
         )
         if (settings.has("fontScaleLevel")) {
             state.updateFontScaleLevel(
-                settings.optInt("fontScaleLevel", 0).coerceIn(0, 4),
+                settings.optInt("fontScaleLevel", 0).coerceInDirect(0, 4),
             )
         }
         if (settings.has("autoInstall")) {
@@ -7271,7 +7278,7 @@ private fun applySettingsBackup(
             state.selectBatchAll(ids)
             addedBatchSelection =
                 (state.batchSelection.size - before)
-                    .coerceAtLeast(0)
+                    .coerceAtLeastDirect(0)
             applied++
         }
     }

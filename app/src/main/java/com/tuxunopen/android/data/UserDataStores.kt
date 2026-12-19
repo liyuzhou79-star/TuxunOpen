@@ -704,7 +704,7 @@ object FavoriteGroups {
             }
             result.add(
                 group.copy(
-                    id = group.id.trimDirect().ifBlank {
+                    id = group.id.trimDirect().ifBlankDirect {
                         "g" + UUID.randomUUID().toString()
                             .replaceDirect("-", "")
                     },
@@ -855,8 +855,8 @@ object SavedSearches {
     private fun normalizeFilter(
         filter: CatalogSearchFilter,
     ): CatalogSearchFilter {
-        val lo = filter.minSizeBytes?.coerceAtLeast(0L)
-        val hi = filter.maxSizeBytes?.coerceAtLeast(0L)
+        val lo = filter.minSizeBytes?.coerceAtLeastDirect(0L)
+        val hi = filter.maxSizeBytes?.coerceAtLeastDirect(0L)
         // Perf (v6.56.0): source/license sets built
         // directly, one pass each. Same conditions.
         val sources = LinkedHashSet<String>()
@@ -873,12 +873,12 @@ object SavedSearches {
             sources = sources,
             licenses = licenses,
             minSizeBytes = if (lo != null && hi != null) {
-                minOf(lo, hi)
+                minDirect(lo, hi)
             } else {
                 lo
             },
             maxSizeBytes = if (lo != null && hi != null) {
-                maxOf(lo, hi)
+                maxDirect(lo, hi)
             } else {
                 hi
             },
@@ -966,11 +966,11 @@ object SavedSearches {
             createdAtMillis = obj.optLong("createdAt"),
             updatedAtMillis = obj.optLong("updatedAt"),
             lastUsedAtMillis = obj.optLong("lastUsedAt"),
-            useCount = obj.optInt("useCount").coerceAtLeast(0),
+            useCount = obj.optInt("useCount").coerceAtLeastDirect(0),
         )
         return if (search.isMeaningful) {
             search.copy(
-                name = search.name.ifBlank { search.summary() }
+                name = search.name.ifBlankDirect { search.summary() }
                     .takeDirect(MAX_NAME),
             )
         } else {
@@ -1070,7 +1070,7 @@ object SavedSearches {
         val existing = searches.firstDirect { sameCondition(it, draft) }
         if (existing != null) {
             val updated = existing.copy(
-                name = draft.name.ifBlank { existing.name },
+                name = draft.name.ifBlankDirect { existing.name },
                 pinned = existing.pinned || pinned,
                 updatedAtMillis = nowMillis,
             )
@@ -1092,7 +1092,7 @@ object SavedSearches {
         }
         val created = draft.copy(
             id = "s" + UUID.randomUUID().toString().replaceDirect("-", ""),
-            name = draft.name.ifBlank { draft.summary() }.takeDirect(MAX_NAME),
+            name = draft.name.ifBlankDirect { draft.summary() }.takeDirect(MAX_NAME),
             createdAtMillis = nowMillis,
             updatedAtMillis = nowMillis,
         )
@@ -1246,7 +1246,7 @@ object SavedSearches {
                 searches[index] = current.copy(
                     pinned = current.pinned || search.pinned,
                     useCount = current.useCount + search.useCount,
-                    lastUsedAtMillis = maxOf(
+                    lastUsedAtMillis = maxDirect(
                         current.lastUsedAtMillis,
                         search.lastUsedAtMillis,
                     ),
@@ -1284,7 +1284,7 @@ object SavedSearches {
         val result = ArrayList<SavedSearch>()
         for (search in searches) {
             val clean = search.copy(
-                id = search.id.trimDirect().ifBlank {
+                id = search.id.trimDirect().ifBlankDirect {
                     "s" + UUID.randomUUID().toString().replaceDirect("-", "")
                 },
                 name = search.name.trimDirect().takeDirect(MAX_NAME),
@@ -1293,7 +1293,7 @@ object SavedSearches {
                 category = search.category?.trimDirect()
                     ?.takeIf { it.isNotEmptyDirect() },
                 sort = search.sort?.trimDirect()?.takeIf { it.isNotEmptyDirect() },
-                useCount = search.useCount.coerceAtLeast(0),
+                useCount = search.useCount.coerceAtLeastDirect(0),
             )
             if (!clean.isMeaningful) continue
             // Perf (v6.66.0): any{} lambda pass;
@@ -1308,7 +1308,7 @@ object SavedSearches {
             if (duplicate) continue
             result.add(
                 clean.copy(
-                    name = clean.name.ifBlank { clean.summary() }
+                    name = clean.name.ifBlankDirect { clean.summary() }
                         .takeDirect(MAX_NAME),
                 ),
             )
@@ -1429,12 +1429,12 @@ object PersonalNotesStore {
         }
         val entry = PersonalAppNote(
             appId = appId,
-            rating = obj.optInt("rating", 0).coerceIn(0, 5),
+            rating = obj.optInt("rating", 0).coerceInDirect(0, 5),
             note = cleanNote(obj.optString("note")),
             createdAtMillis = obj.optLong("createdAtMillis")
-                .coerceAtLeast(0L),
+                .coerceAtLeastDirect(0L),
             updatedAtMillis = obj.optLong("updatedAtMillis")
-                .coerceAtLeast(0L),
+                .coerceAtLeastDirect(0L),
         )
         return if (entry.isEmpty) null else entry
     }
@@ -1586,7 +1586,7 @@ object PersonalNotesStore {
         for (entry in entries) {
             val clean = entry.copy(
                 appId = entry.appId.trimDirect(),
-                rating = entry.rating.coerceIn(0, 5),
+                rating = entry.rating.coerceInDirect(0, 5),
                 note = cleanNote(entry.note),
             )
             if (!clean.isEmpty &&
@@ -1618,7 +1618,7 @@ object PersonalNotesStore {
         for (raw in imported) {
             val incoming = raw.copy(
                 appId = raw.appId.trimDirect(),
-                rating = raw.rating.coerceIn(0, 5),
+                rating = raw.rating.coerceInDirect(0, 5),
                 note = cleanNote(raw.note),
             )
             if (incoming.isEmpty ||
@@ -1639,7 +1639,7 @@ object PersonalNotesStore {
                 entries[index].updatedAtMillis
             ) {
                 entries[index] = incoming.copy(
-                    createdAtMillis = minOf(
+                    createdAtMillis = minDirect(
                         entries[index].createdAtMillis
                             .takeIf { it > 0 } ?: incoming.createdAtMillis,
                         incoming.createdAtMillis
@@ -2007,7 +2007,7 @@ object HomeSectionsStore {
         val current = ArrayList(load(context))
         val from = current.indexOfFirst { it.section == section }
         if (from < 0 || delta == 0) return current
-        val to = (from + delta).coerceIn(0, current.lastIndex)
+        val to = (from + delta).coerceInDirect(0, current.lastIndex)
         if (to == from) return current
         val moved = current.removeAt(from)
         current.add(to, moved)
@@ -2187,12 +2187,12 @@ object NotificationInboxStore {
             .takeIf { it.length in 1..128 && isValidIdDirect(it) }
         return InboxEntry(
             id = obj.optString("id").trimDirect()
-                .ifBlank { UUID.randomUUID().toString() },
+                .ifBlankDirect { UUID.randomUUID().toString() },
             kind = kind,
             title = title.takeDirect(MAX_TITLE),
             body = obj.optString("body").trimDirect().takeDirect(MAX_BODY),
             appId = appId,
-            timeMillis = obj.optLong("timeMillis").coerceAtLeast(0L),
+            timeMillis = obj.optLong("timeMillis").coerceAtLeastDirect(0L),
             read = obj.optBoolean("read"),
             dedupeKey = obj.optString("dedupeKey").trimDirect().takeDirect(200),
         )
@@ -2386,7 +2386,7 @@ object NotificationInboxStore {
         } else {
             "$appName $version 下载没成功"
         },
-        body = note.ifBlank {
+        body = note.ifBlankDirect {
             if (ok) {
                 "安装包已经校验好，点开就能装。"
             } else {
@@ -2591,7 +2591,7 @@ object NotificationInboxStore {
                 entries[index] = newer.copy(
                     id = local.id,
                     read = local.read || incoming.read,
-                    timeMillis = maxOf(
+                    timeMillis = maxDirect(
                         local.timeMillis, incoming.timeMillis,
                     ),
                 )
@@ -2688,7 +2688,7 @@ object InstalledListExport {
         var totalApkBytes = 0L
         for (entry in entries) {
             if (entry.hasUpdate) updatable++
-            totalApkBytes += entry.apkBytes.coerceAtLeast(0L)
+            totalApkBytes += entry.apkBytes.coerceAtLeastDirect(0L)
         }
         return InstalledListSummary(
             total = entries.size,
@@ -2787,11 +2787,11 @@ object InstalledListExport {
                 name = name,
                 packageName = obj.optString("packageName").trimDirect(),
                 installedVersion = obj.optString("installedVersion")
-                    .trimDirect().ifBlank { null },
+                    .trimDirect().ifBlankDirect { null },
                 installedVersionCode = obj.optLong("installedVersionCode"),
                 catalogVersion = obj.optString("catalogVersion").trimDirect(),
                 hasUpdate = obj.optBoolean("hasUpdate"),
-                apkBytes = obj.optLong("apkBytes").coerceAtLeast(0L),
+                apkBytes = obj.optLong("apkBytes").coerceAtLeastDirect(0L),
                 sourceType = obj.optString("sourceType").trimDirect(),
                 license = obj.optString("license").trimDirect(),
                 category = obj.optString("category").trimDirect(),
@@ -3069,9 +3069,9 @@ object BatchOperationStore {
             appIds = appIds,
             statuses = statuses,
             startedAtMillis = obj.optLong("startedAt")
-                .coerceAtLeast(0L),
+                .coerceAtLeastDirect(0L),
             updatedAtMillis = obj.optLong("updatedAt")
-                .coerceAtLeast(0L),
+                .coerceAtLeastDirect(0L),
             note = obj.optString("note").trimDirect().takeDirect(200),
         )
     }

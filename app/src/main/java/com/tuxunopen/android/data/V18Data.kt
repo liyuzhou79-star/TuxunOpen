@@ -158,17 +158,17 @@ sb.appendLine("权限差在哪（目录里登记的原始权限名）：")
 sb.appendLine(
 "· 两边都要：" +
 comparison.commonPermissions
-.joinDirect("、").ifBlank { "无"},
+.joinDirect("、").ifBlankDirect { "无"},
 )
 sb.appendLine(
 "· 只有 ${left.name} 要：" +
 comparison.onlyLeftPermissions
-.joinDirect("、").ifBlank { "无"},
+.joinDirect("、").ifBlankDirect { "无"},
 )
 sb.appendLine(
 "· 只有 ${right.name} 要：" +
 comparison.onlyRightPermissions
-.joinDirect("、").ifBlank { "无"},
+.joinDirect("、").ifBlankDirect { "无"},
 )
 } else if (left.permissions.isEmptyDirect() ||
 right.permissions.isEmptyDirect()
@@ -242,17 +242,17 @@ sb.appendLine("## 权限差在哪")
 sb.appendLine()
 sb.appendLine(
 "- 两边都要：" + comparison.commonPermissions
-.joinDirect("、").ifBlank { "无"},
+.joinDirect("、").ifBlankDirect { "无"},
 )
 sb.appendLine(
 "- 只有 ${left.name} 要：" +
 comparison.onlyLeftPermissions
-.joinDirect("、").ifBlank { "无"},
+.joinDirect("、").ifBlankDirect { "无"},
 )
 sb.appendLine(
 "- 只有 ${right.name} 要：" +
 comparison.onlyRightPermissions
-.joinDirect("、").ifBlank { "无"},
+.joinDirect("、").ifBlankDirect { "无"},
 )
 }
 sb.appendLine()
@@ -540,9 +540,9 @@ object MonthlyStorageSnapshotStore {
         if (arr == null) return emptyList()
         val cap = 64L * 1024 * 1024 * 1024
         fun bytes(obj: JSONObject, key: String): Long =
-            obj.optLong(key).coerceIn(0L, cap)
+            obj.optLong(key).coerceInDirect(0L, cap)
         val byMonth = LinkedHashMap<String, MonthlyStorageSnapshot>()
-        for (i in 0 until minOf(arr.length(), MAX_IMPORT)) {
+        for (i in 0 until minDirect(arr.length(), MAX_IMPORT)) {
             val obj = arr.optJSONObject(i) ?: continue
             val monthKey = obj.optString("monthKey").trimDirect()
             val recordedAt = obj.optLong("recordedAtMillis")
@@ -560,15 +560,15 @@ object MonthlyStorageSnapshotStore {
                 recordsBytes = bytes(obj, "recordsBytes"),
                 cleanableBytes = bytes(obj, "cleanableBytes"),
                 iconCacheCount = obj.optInt("iconCacheCount")
-                    .coerceIn(0, 1_000_000),
+                    .coerceInDirect(0, 1_000_000),
                 offlinePackageCount =
                     obj.optInt("offlinePackageCount")
-                        .coerceIn(0, 1_000_000),
+                        .coerceInDirect(0, 1_000_000),
                 partialCount = obj.optInt("partialCount")
-                    .coerceIn(0, 1_000_000),
+                    .coerceInDirect(0, 1_000_000),
                 downloadRecordCount =
                     obj.optInt("downloadRecordCount")
-                        .coerceIn(0, 1_000_000),
+                        .coerceInDirect(0, 1_000_000),
             )
             val existing = byMonth[monthKey]
             if (existing == null ||
@@ -652,10 +652,10 @@ fun storageSlices(usage: StorageUsage): List<StorageSlice> {
     ): StorageSlice = StorageSlice(
         key = key,
         label = label,
-        bytes = bytes.coerceAtLeast(0L),
+        bytes = bytes.coerceAtLeastDirect(0L),
         count = count,
         percent = if (total > 0) {
-            bytes.coerceAtLeast(0L) * 100.0 / total
+            bytes.coerceAtLeastDirect(0L) * 100.0 / total
         } else {
             0.0
         },
@@ -830,7 +830,7 @@ object MonthlyUsageReports {
         val cal = Calendar.getInstance()
         cal.timeInMillis = nowMillis
         cal.set(Calendar.DAY_OF_MONTH, 1)
-        cal.add(Calendar.MONTH, -monthsAgo.coerceAtLeast(0))
+        cal.add(Calendar.MONTH, -monthsAgo.coerceAtLeastDirect(0))
         return monthKeyOf(cal.timeInMillis)
     }
 
@@ -909,7 +909,7 @@ object MonthlyUsageReports {
             networkBytes[entry.networkKind.ordinal] +=
                 entry.bytes
             networkCounts[entry.networkKind.ordinal]++
-            val appName = entry.appName.ifBlank { entry.appId }
+            val appName = entry.appName.ifBlankDirect { entry.appId }
             val appBucket = appBuckets[appName]
             appBuckets[appName] = TrafficBucket(
                 appName,
@@ -1003,7 +1003,7 @@ object MonthlyUsageReports {
                         it.bytes
                     }.thenBy { it.label },
                 )
-                val cap = topApps.coerceAtLeast(0)
+                val cap = topApps.coerceAtLeastDirect(0)
                 if (buckets.size > cap) {
                     buckets.subList(cap, buckets.size).clear()
                 }
@@ -1060,7 +1060,7 @@ object MonthlyUsageReports {
         months: Int = 6,
         nowMillis: Long = System.currentTimeMillis(),
     ): List<MonthlyUsageReport> {
-        val count = months.coerceIn(1, 24)
+        val count = months.coerceInDirect(1, 24)
         val live = StorageManager.usage(context)
         MonthlyStorageSnapshotStore.recordNow(context, nowMillis)
         val traffic = DownloadTrafficStore.list(context)
@@ -1379,7 +1379,7 @@ data class WidgetSnapshot(
     /** Age of this snapshot at [nowMillis], never negative. */
     fun ageMillis(
         nowMillis: Long = System.currentTimeMillis(),
-    ): Long = (nowMillis - generatedAtMillis).coerceAtLeast(0L)
+    ): Long = (nowMillis - generatedAtMillis).coerceAtLeastDirect(0L)
 
     /**
      * True when the snapshot is older than [maxAgeMillis]
@@ -1497,7 +1497,7 @@ object WidgetSnapshotStore {
         val updates = ArrayList<WidgetUpdateItem>()
         val updatesArr = root.optJSONArray("updates")
         if (updatesArr != null) {
-            for (i in 0 until minOf(updatesArr.length(), 50)) {
+            for (i in 0 until minDirect(updatesArr.length(), 50)) {
                 val obj = updatesArr.optJSONObject(i) ?: continue
                 val appId = obj.optString("appId").trimDirect()
                 if (appId.isBlankDirect()) continue
@@ -1514,7 +1514,7 @@ object WidgetSnapshotStore {
                             obj.optString("catalogVersion")
                                 .takeDirect(64),
                         apkSize = obj.optLong("apkSize")
-                            .coerceAtLeast(0L),
+                            .coerceAtLeastDirect(0L),
                         iconUrl = obj.optString("iconUrl")
                             .takeIf { it.isNotBlankDirect() },
                         subscribed = obj.optBoolean("subscribed"),
@@ -1525,7 +1525,7 @@ object WidgetSnapshotStore {
         val recommendations = ArrayList<WidgetRecommendedItem>()
         val recArr = root.optJSONArray("recommendations")
         if (recArr != null) {
-            for (i in 0 until minOf(recArr.length(), 50)) {
+            for (i in 0 until minDirect(recArr.length(), 50)) {
                 val obj = recArr.optJSONObject(i) ?: continue
                 val appId = obj.optString("appId").trimDirect()
                 if (appId.isBlankDirect()) continue
@@ -1539,7 +1539,7 @@ object WidgetSnapshotStore {
                         versionName = obj.optString("versionName")
                             .takeDirect(64),
                         apkSize = obj.optLong("apkSize")
-                            .coerceAtLeast(0L),
+                            .coerceAtLeastDirect(0L),
                         iconUrl = obj.optString("iconUrl")
                             .takeIf { it.isNotBlankDirect() },
                         reason = obj.optString("reason").takeDirect(300),
@@ -1551,23 +1551,23 @@ object WidgetSnapshotStore {
         return WidgetSnapshot(
             generatedAtMillis = generatedAt,
             catalogCount = root.optInt("catalogCount")
-                .coerceAtLeast(0),
+                .coerceAtLeastDirect(0),
             catalogFetchedAtMillis =
                 root.optLong("catalogFetchedAtMillis")
-                    .coerceAtLeast(0L),
+                    .coerceAtLeastDirect(0L),
             catalogOriginLabel =
                 root.optString("catalogOriginLabel").takeDirect(100),
             installedCount = root.optInt("installedCount")
-                .coerceAtLeast(0),
+                .coerceAtLeastDirect(0),
             updateCount = root.optInt("updateCount")
-                .coerceAtLeast(0),
+                .coerceAtLeastDirect(0),
             ignoredUpdateCount = root.optInt("ignoredUpdateCount")
-                .coerceAtLeast(0),
+                .coerceAtLeastDirect(0),
             externalUpdateCount =
                 root.optInt("externalUpdateCount")
-                    .coerceAtLeast(0),
+                    .coerceAtLeastDirect(0),
             updateTotalBytes = root.optLong("updateTotalBytes")
-                .coerceAtLeast(0L),
+                .coerceAtLeastDirect(0L),
             updates = updates,
             recommendations = recommendations,
         )
@@ -1642,7 +1642,7 @@ object WidgetDataProvider {
                 var total = 0L
                 for (pair in waiting) {
                     total += pair.first.apkSize
-                        .coerceAtLeast(0L)
+                        .coerceAtLeastDirect(0L)
                 }
                 total
             },
@@ -1650,7 +1650,7 @@ object WidgetDataProvider {
             // widget rows; build capped rows directly.
             updates = run {
                 val rows = ArrayList<WidgetUpdateItem>()
-                val cap = updateLimit.coerceAtLeast(0)
+                val cap = updateLimit.coerceAtLeastDirect(0)
                 for ((app, info) in waiting) {
                     if (rows.size >= cap) break
                     rows.add(
@@ -1673,7 +1673,7 @@ object WidgetDataProvider {
             },
             recommendations = run {
                 val rows = ArrayList<WidgetRecommendedItem>()
-                val cap = recommendationLimit.coerceAtLeast(0)
+                val cap = recommendationLimit.coerceAtLeastDirect(0)
                 for (item in recommendations) {
                     if (rows.size >= cap) break
                     rows.add(
@@ -1732,7 +1732,7 @@ object WidgetDataProvider {
         val recommendations = LocalRecommendationEngine.recommend(
             apps = apps,
             signals = signals,
-            limit = recommendationLimit.coerceAtLeast(0),
+            limit = recommendationLimit.coerceAtLeastDirect(0),
             nowMillis = nowMillis,
         ).items
         return build(

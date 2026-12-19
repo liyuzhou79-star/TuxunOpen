@@ -23,6 +23,8 @@ import com.tuxunopen.android.data.removePrefixDirect
 import com.tuxunopen.android.data.removeSuffixDirect
 import com.tuxunopen.android.data.substringAfterLastDirect
 import com.tuxunopen.android.data.toLongOrNullDirect
+import com.tuxunopen.android.data.coerceInDirect
+import com.tuxunopen.android.data.coerceAtLeastDirect
 
 /**
  * UI-local persistence for v0.7.0 features that the data layer does not
@@ -43,7 +45,7 @@ object FontScaleStore {
 
     val labels = listOf("标准", "大", "特大", "超大", "巨无霸")
 
-    fun factor(level: Int): Float = when (level.coerceIn(0, 4)) {
+    fun factor(level: Int): Float = when (level.coerceInDirect(0, 4)) {
         1 -> 1.18f
         2 -> 1.35f
         3 -> 1.55f
@@ -55,12 +57,12 @@ object FontScaleStore {
     fun load(context: Context, legacyLargeFont: Boolean): Int {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (!p.contains(KEY)) return if (legacyLargeFont) 1 else 0
-        return p.getInt(KEY, 0).coerceIn(0, 4)
+        return p.getInt(KEY, 0).coerceInDirect(0, 4)
     }
 
     fun save(context: Context, level: Int) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putInt(KEY, level.coerceIn(0, 4))
+            .putInt(KEY, level.coerceInDirect(0, 4))
             .apply()
     }
 }
@@ -846,8 +848,8 @@ data class DownloadPlan(
 ) {
     /** True when [hour] (0-23) is inside the window; wraps midnight. */
     fun inWindow(hour: Int): Boolean {
-        val start = startHour.coerceIn(0, 23)
-        val end = endHour.coerceIn(0, 23)
+        val start = startHour.coerceInDirect(0, 23)
+        val end = endHour.coerceInDirect(0, 23)
         if (start == end) return true
         return if (start < end) {
             hour in start until end
@@ -882,8 +884,8 @@ data class DownloadPlan(
         }
         if (windowEnabled && !inWindow(hourOfDay)) {
             return "下载计划开着：$sizeText 只在每天 " +
-                "${startHour.coerceIn(0, 23)}:00–" +
-                "${endHour.coerceIn(0, 23)}:00 下载。" +
+                "${startHour.coerceInDirect(0, 23)}:00–" +
+                "${endHour.coerceInDirect(0, 23)}:00 下载。" +
                 "等到了时段再下，或去「我的 → 设置 → 下载计划」改规则。"
         }
         return null
@@ -904,20 +906,20 @@ object DownloadPlanStore {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         return DownloadPlan(
             enabled = p.getBoolean(KEY_ENABLED, false),
-            thresholdMb = p.getInt(KEY_THRESHOLD, 50).coerceAtLeast(0),
+            thresholdMb = p.getInt(KEY_THRESHOLD, 50).coerceAtLeastDirect(0),
             windowEnabled = p.getBoolean(KEY_WINDOW, false),
-            startHour = p.getInt(KEY_START, 0).coerceIn(0, 23),
-            endHour = p.getInt(KEY_END, 7).coerceIn(0, 23),
+            startHour = p.getInt(KEY_START, 0).coerceInDirect(0, 23),
+            endHour = p.getInt(KEY_END, 7).coerceInDirect(0, 23),
         )
     }
 
     fun save(context: Context, plan: DownloadPlan) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putBoolean(KEY_ENABLED, plan.enabled)
-            .putInt(KEY_THRESHOLD, plan.thresholdMb.coerceAtLeast(0))
+            .putInt(KEY_THRESHOLD, plan.thresholdMb.coerceAtLeastDirect(0))
             .putBoolean(KEY_WINDOW, plan.windowEnabled)
-            .putInt(KEY_START, plan.startHour.coerceIn(0, 23))
-            .putInt(KEY_END, plan.endHour.coerceIn(0, 23))
+            .putInt(KEY_START, plan.startHour.coerceInDirect(0, 23))
+            .putInt(KEY_END, plan.endHour.coerceInDirect(0, 23))
             .apply()
     }
 }

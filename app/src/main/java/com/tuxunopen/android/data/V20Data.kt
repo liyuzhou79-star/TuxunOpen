@@ -1311,7 +1311,7 @@ data class CoverageMetric(
             0f
         } else {
             (coveredCount.toFloat() / applicableCount.toFloat())
-                .coerceIn(0f, 1f)
+                .coerceInDirect(0f, 1f)
         }
 }
 
@@ -1428,7 +1428,7 @@ data class CatalogCoverageReport(
                 }
             }
             if (count == 0) return -1
-            return (sum / count).toInt().coerceIn(0, 100)
+            return (sum / count).toInt().coerceInDirect(0, 100)
         }
 
     /**
@@ -1450,7 +1450,7 @@ data class CatalogCoverageReport(
                 }
             }
             if (count == 0) return -1
-            return (sum / count).toInt().coerceIn(0, 100)
+            return (sum / count).toInt().coerceInDirect(0, 100)
         }
 
     /** Core metrics with gaps, worst coverage first. */

@@ -75,6 +75,8 @@ import com.tuxunopen.android.data.isNotBlankDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.isNotEmptyDirect
 import com.tuxunopen.android.data.containsDirect
+import com.tuxunopen.android.data.ifBlankDirect
+import com.tuxunopen.android.data.trimCharsDirect
 
 
 /**
@@ -497,7 +499,7 @@ private fun CompareTable(
                                 }
                             }
                             return sb.toString()
-                                .ifBlank { "无" }
+                                .ifBlankDirect { "无" }
                         }
                         Text(
                             "两边都要的：" +
@@ -606,7 +608,7 @@ private fun CompareExportCard(
     fun fileName(ext: String): String {
         val safe = { name: String ->
             name.replaceCompareUnsafeDirect()
-                .trim('-').ifBlank { "app" }
+                .trimCharsDirect('-').ifBlankDirect { "app" }
         }
         return "对比-" + safe(a.name) + "-vs-" + safe(b.name) + ext
     }

@@ -97,6 +97,7 @@ import com.tuxunopen.android.data.lowercaseDirect
 import com.tuxunopen.android.data.isNotBlankDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.isNotEmptyDirect
+import com.tuxunopen.android.data.coerceAtLeastDirect
 
 /**
  * v1.5.0 screens: batch management for installed apps,
@@ -838,7 +839,7 @@ exit = androidx.compose.animation.fadeOut(),
             var bytes = 0L
             var ignored = 0
             for (app in selectedUpdatable) {
-                bytes += app.apkSize.coerceAtLeast(0L)
+                bytes += app.apkSize.coerceAtLeastDirect(0L)
                 if (app.id in state.ignoredUpdates) ignored++
             }
             bytes to ignored

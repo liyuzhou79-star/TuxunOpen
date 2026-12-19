@@ -83,6 +83,8 @@ import com.tuxunopen.android.data.sortByDescendingDirect
 import com.tuxunopen.android.data.isNotBlankDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.isNotEmptyDirect
+import com.tuxunopen.android.data.ifBlankDirect
+import com.tuxunopen.android.data.coerceInDirect
 
 /**
  * Storage & traffic monthly report (v1.8.0).
@@ -122,7 +124,7 @@ private fun ReportBar(label: String, bytes: Long, maxBytes: Long) {
                     0f
                 } else {
                     (bytes.toFloat() / maxBytes.toFloat())
-                        .coerceIn(0f, 1f)
+                        .coerceInDirect(0f, 1f)
                 }
             },
             modifier = Modifier.fillMaxWidth()
@@ -746,7 +748,7 @@ fun MonthlyReportScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    entry.appName.ifBlank { entry.appId },
+                                    entry.appName.ifBlankDirect { entry.appId },
                                     style = MaterialTheme.typography
                                         .titleMedium,
                                     fontWeight = FontWeight.SemiBold,

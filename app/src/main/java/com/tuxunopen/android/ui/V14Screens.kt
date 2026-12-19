@@ -98,6 +98,8 @@ import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.isNotEmptyDirect
 import com.tuxunopen.android.data.isNullOrEmptyDirect
 import com.tuxunopen.android.data.repeatDirect
+import com.tuxunopen.android.data.coerceInDirect
+import com.tuxunopen.android.data.coerceAtLeastDirect
 
 /**
  * v1.4.0 screens: personal rating notes (detail card + list),
@@ -112,8 +114,8 @@ import com.tuxunopen.android.data.repeatDirect
 private const val MAX_NOTE_LENGTH = 2000
 
 fun starsText(stars: Int): String =
-    "★".repeatDirect(stars.coerceIn(0, 5)) +
-        "☆".repeatDirect(5 - stars.coerceIn(0, 5))
+    "★".repeatDirect(stars.coerceInDirect(0, 5)) +
+        "☆".repeatDirect(5 - stars.coerceInDirect(0, 5))
 
 /**
  * Detail-page rating + note card. Stars apply on save together
@@ -1331,7 +1333,7 @@ fun CatalogChangesScreen(
                     }
                     val maxTotal = remember(points) {
                         points.maxOfDirect { it.count }
-                            .coerceAtLeast(1)
+                            .coerceAtLeastDirect(1)
                     }
                     GroupCard {
                         Column(

@@ -131,6 +131,9 @@ import com.tuxunopen.android.data.isNotBlankDirect
 import com.tuxunopen.android.data.isNullOrBlankDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.isNotEmptyDirect
+import com.tuxunopen.android.data.ifBlankDirect
+import com.tuxunopen.android.data.coerceInDirect
+import com.tuxunopen.android.data.containsDirect
 
 /**
 * v2.0.0 milestone pages: expanded help centre, catalog scale /
@@ -334,7 +337,7 @@ private fun V20Bar(
     val fraction = if (total <= 0) {
         0f
     } else {
-        (count.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+        (count.toFloat() / total.toFloat()).coerceInDirect(0f, 1f)
     }
     Column(
         modifier = Modifier.fillMaxWidth()
@@ -1915,6 +1918,16 @@ private val HELP_FAQS: List<FaqItem> = listOf(
     "不变。",
     "打开我的", V20Action.TAB_MY,
 ),
+    FaqItem(
+    "顺滑",
+    "兜底和钳制怎么更顺了？",
+    "v6.72.0 继续删重复活：空白" +
+    "兜底、上下限钳制和大小比对" +
+    "改直判直比，剩下包含查找和" +
+    "字符修剪逐字直扫。内容、" +
+    "顺序和样子不变。",
+    "打开我的", V20Action.TAB_MY,
+),
 )
 
 @Composable
@@ -1953,13 +1966,13 @@ fun HelpCenterScreen(
         for (faq in HELP_FAQS) {
             if (!((group == null || faq.group == group) &&
                 (q.isEmptyDirect() ||
-                    faq.question.contains(
+                    faq.question.containsDirect(
                         q, ignoreCase = true,
                     ) ||
-                    faq.answer.contains(
+                    faq.answer.containsDirect(
                         q, ignoreCase = true,
                     ) ||
-                    faq.group.contains(
+                    faq.group.containsDirect(
                         q, ignoreCase = true,
                     )))
             ) continue
@@ -2749,9 +2762,9 @@ fun CatalogCoverageScreen(
                             for (slice in distribution.byLicense
                                 .foldOtherSlices(8)) {
                                 V20Bar(
-                                    slice.label.ifBlank { "未标注" },
+                                    slice.label.ifBlankDirect { "未标注" },
                                     slice.count, total,
-                                    note = slice.subLabel.ifBlank { null },
+                                    note = slice.subLabel.ifBlankDirect { null },
                                     valueLabel = slice.countLabel,
                                 )
                             }

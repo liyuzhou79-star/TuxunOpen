@@ -342,8 +342,8 @@ object StorageManager {
             }
         }
         val otherCache = (cacheBytes -
-            iconBytes - downloadDirBytes).coerceAtLeast(0L) +
-            (downloadDirBytes - packageBytes).coerceAtLeast(0L)
+            iconBytes - downloadDirBytes).coerceAtLeastDirect(0L) +
+            (downloadDirBytes - packageBytes).coerceAtLeastDirect(0L)
         return StorageUsage(
             iconCacheBytes = iconBytes,
             iconCacheCount = iconCount,
@@ -770,7 +770,7 @@ object Downloader {
         val slotMs = chunkBytes * 1000L / limitBytesPerSecond
         val waitMs = synchronized(paceLock) {
             val now = System.nanoTime() / 1_000_000L
-            val start = maxOf(now, nextPaceSlotMs)
+            val start = maxDirect(now, nextPaceSlotMs)
             nextPaceSlotMs = start + slotMs
             start - now
         }
@@ -780,7 +780,7 @@ object Downloader {
                 throw java.util.concurrent.CancellationException("cancelled")
             }
             try {
-                Thread.sleep(minOf(remaining, 100L))
+                Thread.sleep(minDirect(remaining, 100L))
             } catch (_: InterruptedException) {
                 Thread.currentThread().interrupt()
                 throw java.util.concurrent.CancellationException("cancelled")
@@ -841,7 +841,7 @@ object Downloader {
     }
 
     private fun percentOf(done: Long, total: Long): Int =
-        if (total > 0) (done * 100 / total).toInt().coerceIn(0, 100) else 0
+        if (total > 0) (done * 100 / total).toInt().coerceInDirect(0, 100) else 0
 
     /** Transient trouble worth an auto-retry: IO errors, 408/429, 5xx. */
     private fun isTransient(e: Exception): Boolean = when (e) {
@@ -862,7 +862,7 @@ object Downloader {
         // "release/1.0" or "../" must never escape the
         // downloads dir or break FileProvider.
         fun clean(s: String) = s.replaceFileUnsafeDirect('_')
-            .takeDirect(80).ifBlank { "app" }
+            .takeDirect(80).ifBlankDirect { "app" }
         return File(
             downloadDir(context),
             "${clean(app.id)}-${clean(app.version)}.apk",
@@ -908,7 +908,7 @@ object Downloader {
         if (app.apkSize > 0) {
             val keptBytes = if (part.exists()) part.length() else 0L
             val needed = (app.apkSize - keptBytes)
-                .coerceAtLeast(0L) + 8L * 1024 * 1024
+                .coerceAtLeastDirect(0L) + 8L * 1024 * 1024
             val usable = try {
                 android.os.StatFs(
                     target.parentFile?.absolutePath
@@ -1041,7 +1041,7 @@ object Downloader {
                             )
                         }
                         val elapsed = (System.currentTimeMillis() -
-                            startedAt - pausedMillis).coerceAtLeast(1L)
+                            startedAt - pausedMillis).coerceAtLeastDirect(1L)
                         // Speed counts only bytes fetched in this try, so
                         // resumed bytes never fake a huge instant speed.
                         val speed = sessionBytes * 1000L / elapsed
@@ -1319,9 +1319,9 @@ object Downloader {
                             // (~2 per second per download) so pacing
                             // is smooth instead of 64 KB bursts.
                             val want = if (limit > 0) {
-                                (limit / (2L * maxOf(
+                                (limit / (2L * maxDirect(
                                     1, activeDownloads.get(),
-                                ))).coerceIn(4096L, buffer.size.toLong())
+                                ))).coerceInDirect(4096L, buffer.size.toLong())
                                     .toInt()
                             } else {
                                 buffer.size
@@ -1508,7 +1508,7 @@ object OfflinePackages {
         if (known != null) {
             return known to baseName
                 .substring(known.length + 1)
-                .ifBlank { null }
+                .ifBlankDirect { null }
         }
         val cut = baseName.lastIndexOfDirect('-')
         if (cut > 0) {
@@ -1521,7 +1521,7 @@ object OfflinePackages {
                 return baseName.substring(0, cut) to tail
             }
         }
-        return baseName.ifBlank { null } to null
+        return baseName.ifBlankDirect { null } to null
     }
 
     /**
@@ -1908,12 +1908,12 @@ data class DownloadQueueSnapshot(
     val hasActive: Boolean get() = activeCount > 0
 
     val remainingBytes: Long
-        get() = (totalBytes - doneBytes).coerceAtLeast(0L)
+        get() = (totalBytes - doneBytes).coerceAtLeastDirect(0L)
 
     /** Whole-queue percent, 0..100; 0 when no sizes are known. */
     val percent: Int
         get() = if (totalBytes > 0) {
-            (doneBytes * 100 / totalBytes).toInt().coerceIn(0, 100)
+            (doneBytes * 100 / totalBytes).toInt().coerceInDirect(0, 100)
         } else {
             0
         }
@@ -1959,15 +1959,15 @@ fun downloadQueueSnapshot(
             DownloadState.Idle -> idle++
             DownloadState.Queued -> {
                 queued += id
-                totalBytes += (queuedSizes[id] ?: 0L).coerceAtLeast(0L)
+                totalBytes += (queuedSizes[id] ?: 0L).coerceAtLeastDirect(0L)
             }
             is DownloadState.Downloading -> {
                 downloading += id
                 if (state.attempt > 1) retrying++
-                doneBytes += state.doneBytes.coerceAtLeast(0L)
-                totalBytes += maxOf(state.totalBytes, state.doneBytes)
-                    .coerceAtLeast(0L)
-                speed += state.bytesPerSecond.coerceAtLeast(0L)
+                doneBytes += state.doneBytes.coerceAtLeastDirect(0L)
+                totalBytes += maxDirect(state.totalBytes, state.doneBytes)
+                    .coerceAtLeastDirect(0L)
+                speed += state.bytesPerSecond.coerceAtLeastDirect(0L)
             }
             DownloadState.Verifying -> verifying += id
             is DownloadState.ReadyToInstall -> ready += id

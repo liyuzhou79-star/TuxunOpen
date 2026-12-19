@@ -376,7 +376,7 @@ object AutoUpdatePolicy {
             BatteryManager.EXTRA_SCALE, -1,
         ) ?: -1
         val percent = if (level >= 0 && scale > 0) {
-            (level * 100 / scale).coerceIn(0, 100)
+            (level * 100 / scale).coerceInDirect(0, 100)
         } else {
             -1
         }
@@ -761,7 +761,7 @@ cleanIds.add(id)
 }
 val grouped = HashSet<String>()
 val sb = StringBuilder()
-sb.appendLine("${title.trimDirect().ifBlank { "我的收藏"}}")
+sb.appendLine("${title.trimDirect().ifBlankDirect { "我的收藏"}}")
 if (note.isNotBlankDirect()) sb.appendLine(note.trimDirect())
 sb.appendLine("共 ${cleanIds.size} 个开源 App：")
 fun line(id: String): String {
@@ -846,7 +846,7 @@ if (groupId == null) {
 return shareText(
 ids = FavoriteGroups.ungroupedIds(context).sortedDirect(),
 catalog = catalog,
-title = title.ifBlank { "未分组收藏"},
+title = title.ifBlankDirect { "未分组收藏"},
 note = note,
 )
 }
@@ -861,7 +861,7 @@ return shareText(
 ids = memberList,
 groups = listOf(group),
 catalog = catalog,
-title = title.ifBlank { group.name},
+title = title.ifBlankDirect { group.name},
 note = note,
 )
 }
@@ -902,7 +902,7 @@ throw IllegalArgumentException(
 
 private fun parseRaw(text: String): ParsedShare {
 val compactAt = text.indexOfDirect(COMPACT_PREFIX)
-if (compactAt >= 0 && !text.contains(SHARE_DATA_MARKER)) {
+if (compactAt >= 0 && !text.containsDirect(SHARE_DATA_MARKER)) {
 val tail = text.substring(compactAt + COMPACT_PREFIX.length)
 // Perf (v6.55.0): split + map + filter + distinct +
 // take was five passes; collect once, dedupe inline,
@@ -1008,7 +1008,7 @@ return ParsedShare(
 title = title.takeDirect(60),
 note = note.takeDirect(300),
 exportedAtMillis = exportedAt,
-sourceType = type.ifBlank { "favorites"},
+sourceType = type.ifBlankDirect { "favorites"},
 entries = parseEntries(array),
 groups = groups,
 )
@@ -1356,7 +1356,7 @@ fun List<DistributionSlice>.foldOtherSlices(
     limit: Int,
     otherLabel: String = "其他",
 ): List<DistributionSlice> {
-    val cap = limit.coerceAtLeast(1)
+    val cap = limit.coerceAtLeastDirect(1)
     if (size <= cap) return this
     // Perf (v6.64.0): take/drop copied both halves
     // and three sumOf passes walked the tail; one
@@ -1563,7 +1563,7 @@ private fun distributionSlices(
         }
         counts[key] = (counts[key] ?: 0) + 1
         byteSums[key] = (byteSums[key] ?: 0L) +
-            app.apkSize.coerceAtLeast(0L)
+            app.apkSize.coerceAtLeastDirect(0L)
     }
     // Perf (v6.61.0): map + sortedWith copied the
     // slices; build once, sort in place. Same slices.
@@ -1596,7 +1596,7 @@ private fun distributionSlices(
 private fun percentileOf(sorted: List<Long>, percent: Int): Long {
     if (sorted.isEmptyDirect()) return 0L
     val rank = ((percent * sorted.size + 99) / 100)
-        .coerceIn(1, sorted.size)
+        .coerceInDirect(1, sorted.size)
     return sorted[rank - 1]
 }
 
@@ -1652,10 +1652,10 @@ fun catalogDistributionStats(
     )
     val bySource = distributionSlices(
         apps,
-        keyOf = { it.sourceType.trimDirect().lowercaseDirect().ifBlank { "unknown" } },
+        keyOf = { it.sourceType.trimDirect().lowercaseDirect().ifBlankDirect { "unknown" } },
         labelOf = { key, first ->
             val label = first.sourceLabel
-                .ifBlank { "未知来源" }
+                .ifBlankDirect { "未知来源" }
             val sub = when (key) {
                 "github" -> "从作者的 GitHub 发布页下载"
                 "fdroid" -> "从 F-Droid 官方仓库下载"
@@ -1668,7 +1668,7 @@ fun catalogDistributionStats(
     )
     val byOrigin = distributionSlices(
         apps,
-        keyOf = { it.origin.trimDirect().lowercaseDirect().ifBlank { "curated" } },
+        keyOf = { it.origin.trimDirect().lowercaseDirect().ifBlankDirect { "curated" } },
         labelOf = { key, _ ->
             when (key) {
                 "curated" -> "精选收录" to "人工核过来源再上架"
@@ -1681,7 +1681,7 @@ fun catalogDistributionStats(
         apps,
         keyOf = {
             it.downloadPolicy.trimDirect().lowercaseDirect()
-                .ifBlank { "in-store" }
+                .ifBlankDirect { "in-store" }
         },
         labelOf = { key, _ ->
             when (key) {
@@ -1693,7 +1693,7 @@ fun catalogDistributionStats(
     )
     val byCategory = distributionSlices(
         apps,
-        keyOf = { it.category.trimDirect().ifBlank { "未分类" } },
+        keyOf = { it.category.trimDirect().ifBlankDirect { "未分类" } },
         labelOf = { key, _ -> key to "" },
     )
     // Perf (v6.64.0): every bucket filtered the
@@ -1716,7 +1716,7 @@ fun catalogDistributionStats(
             if (hit) {
                 bucketCounts[index]++
                 bucketBytes[index] +=
-                    app.apkSize.coerceAtLeast(0L)
+                    app.apkSize.coerceAtLeastDirect(0L)
                 break
             }
         }

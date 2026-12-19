@@ -35,7 +35,7 @@ fun publishedAgeDays(
     val localMidnight = parseCatalogDateMillis(iso)
         ?: return null
     return ((nowMillis - localMidnight) / 86_400_000L)
-        .coerceAtLeast(0L)
+        .coerceAtLeastDirect(0L)
 }
 
 /** Median of positive values, 0 when there is nothing to measure. */
@@ -602,7 +602,7 @@ object AppHealthCheck {
         }
         highRisk.sort()
         if (highRisk.isNotEmptyDirect()) {
-            score -= minOf(24, 6 + highRisk.size * 4)
+            score -= minDirect(24, 6 + highRisk.size * 4)
             issues.add(
                 AppHealthIssue(
                     kind = AppHealthIssueKind.HIGH_RISK_PERMISSIONS,
@@ -711,7 +711,7 @@ object AppHealthCheck {
         return AppHealthEntry(
             app = app,
             installed = info,
-            score = score.coerceIn(0, 100),
+            score = score.coerceInDirect(0, 100),
             issues = sortedIssues,
             highRiskPermissions = highRisk,
             catalogAgeDays = ageDays,
@@ -1055,7 +1055,7 @@ object LocalRecommendationEngine {
         val ranked = scored
 
         // Diversity cap, then fill from the leftovers in rank order.
-        val perCategoryCap = maxOf(2, (limit + 2) / 3)
+        val perCategoryCap = maxDirect(2, (limit + 2) / 3)
         val picked = ArrayList<AppRecommendation>()
         val perCategory = HashMap<String, Int>()
         for (item in ranked) {
@@ -1279,7 +1279,7 @@ fun downloadTrafficStats(
     // instead of a groupBy over every entry afterwards.
     val appBuckets = LinkedHashMap<String, TrafficBucket>()
     for (entry in entries) {
-        val appName = entry.appName.ifBlank { entry.appId }
+        val appName = entry.appName.ifBlankDirect { entry.appId }
         val appBucket = appBuckets[appName]
         appBuckets[appName] = TrafficBucket(
             appName,
@@ -1324,7 +1324,7 @@ fun downloadTrafficStats(
         compareByDescending<TrafficBucket> { it.bytes }
             .thenBy { it.label },
     )
-    val byAppLimit = topApps.coerceAtLeast(0)
+    val byAppLimit = topApps.coerceAtLeastDirect(0)
     if (byApp.size > byAppLimit) {
         byApp.subList(byAppLimit, byApp.size).clear()
     }
@@ -1512,7 +1512,7 @@ object DownloadTrafficStore {
     fun parseJsonArray(arr: JSONArray?): List<DownloadTrafficEntry> {
         if (arr == null) return emptyList()
         val result = ArrayList<DownloadTrafficEntry>()
-        for (i in 0 until minOf(arr.length(), MAX_IMPORT)) {
+        for (i in 0 until minDirect(arr.length(), MAX_IMPORT)) {
             val obj = arr.optJSONObject(i) ?: continue
             val appId = obj.optString("appId").trimDirect()
             val bytes = obj.optLong("bytes")
@@ -1524,7 +1524,7 @@ object DownloadTrafficStore {
                     appName = obj.optString("appName").takeDirect(200),
                     version = obj.optString("version").takeDirect(64),
                     timeMillis = time,
-                    bytes = bytes.coerceAtMost(64L * 1024 * 1024 * 1024),
+                    bytes = bytes.coerceAtMostDirect(64L * 1024 * 1024 * 1024),
                     networkKind = TrafficNetworkKind
                         .fromId(obj.optString("network")),
                     ok = obj.optBoolean("ok"),
@@ -1899,7 +1899,7 @@ fun categoryBoard(
         out
     }
     if (group.isEmptyDirect()) return null
-    val limit = limitPerBoard.coerceAtLeast(0)
+    val limit = limitPerBoard.coerceAtLeastDirect(0)
     // Slim (v6.9.0): the scored filter, total bytes, the
     // stale/featured/external counts and the newest date
     // each rescanned the group; one pass now, same numbers.
@@ -1911,7 +1911,7 @@ fun categoryBoard(
     var newestPublishedAt: String? = null
     for (app in group) {
         if (app.quality >= 0) scored.add(app)
-        totalBytes += app.apkSize.coerceAtLeast(0L)
+        totalBytes += app.apkSize.coerceAtLeastDirect(0L)
         if (app.stale) staleCount++
         if (app.featured) featuredCount++
         if (app.isExternal) externalCount++
@@ -2004,7 +2004,7 @@ fun categoryBoard(
                 }
                 board
             },
-            scoreOf = { (it.stars ?: 0L).coerceAtMost(Int.MAX_VALUE.toLong()).toInt() },
+            scoreOf = { (it.stars ?: 0L).coerceAtMostDirect(Int.MAX_VALUE.toLong()).toInt() },
             labelOf = { "${formatStars(it.stars ?: 0L)} 星" },
         ),
         smallestBoard = rankingEntries(
@@ -2023,7 +2023,7 @@ fun categoryBoard(
                 board
             },
             scoreOf = {
-                (it.apkSize / 1024L).coerceAtMost(Int.MAX_VALUE.toLong())
+                (it.apkSize / 1024L).coerceAtMostDirect(Int.MAX_VALUE.toLong())
                     .toInt()
             },
             labelOf = { formatSize(it.apkSize) },

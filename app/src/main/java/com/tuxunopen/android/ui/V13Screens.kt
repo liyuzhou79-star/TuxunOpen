@@ -72,6 +72,7 @@ import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.isBlankDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.isNotEmptyDirect
+import com.tuxunopen.android.data.coerceInDirect
 
 /**
  * v1.3.0 screens: catalog mirror source picker, storage usage
@@ -458,7 +459,7 @@ exit = androidx.compose.animation.fadeOut(),
                                 if (usage.totalBytes > 0) {
                                     (row.bytes.toFloat() /
                                         usage.totalBytes.toFloat())
-                                        .coerceIn(0f, 1f)
+                                        .coerceInDirect(0f, 1f)
                                 } else {
                                     0f
                                 }

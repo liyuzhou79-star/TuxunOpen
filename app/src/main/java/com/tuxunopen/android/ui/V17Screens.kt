@@ -101,6 +101,8 @@ import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.isNotEmptyDirect
 import com.tuxunopen.android.data.startsWithDirect
 import com.tuxunopen.android.data.equalsIgnoreCaseDirect
+import com.tuxunopen.android.data.ifBlankDirect
+import com.tuxunopen.android.data.coerceAtLeastDirect
 
 /**
  * v1.7.0 UI: favorites share page with import preview,
@@ -371,7 +373,7 @@ fun FavoritesShareScreen(
                                         context,
                                         state.apps,
                                         title = shareTitle
-                                            .ifBlank { "我的收藏" },
+                                            .ifBlankDirect { "我的收藏" },
                                         note = shareNote,
                                     ),
                                 )
@@ -392,7 +394,7 @@ fun FavoritesShareScreen(
                                             context,
                                             state.apps,
                                             title = shareTitle
-                                                .ifBlank { "我的收藏" },
+                                                .ifBlankDirect { "我的收藏" },
                                             note = shareNote,
                                         ),
                                     ),
@@ -655,7 +657,7 @@ fun FavoritesShareScreen(
                 item(key = "fav-import-preview") {
                     V17Card {
                         Text(
-                            currentPreview.title.ifBlank { "导入预览" },
+                            currentPreview.title.ifBlankDirect { "导入预览" },
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
@@ -983,7 +985,7 @@ fun UpdatePolicyScreen(
         // directly. Same total.
         var total = 0L
         for (app in pending) {
-            total += app.apkSize.coerceAtLeast(0L)
+            total += app.apkSize.coerceAtLeastDirect(0L)
         }
         total
     }
@@ -1378,13 +1380,13 @@ private fun appsForSlice(
             }
             1 -> licenseFamilyKey(app) == slice.key
             2 -> app.sourceType.trimDirect().lowercaseDirect()
-                .ifBlank { "unknown" } == slice.key
+                .ifBlankDirect { "unknown" } == slice.key
             3 -> app.origin.trimDirect().lowercaseDirect()
-                .ifBlank { "curated" } == slice.key
+                .ifBlankDirect { "curated" } == slice.key
             4 -> app.downloadPolicy.trimDirect().lowercaseDirect()
-                .ifBlank { "in-store" } == slice.key
+                .ifBlankDirect { "in-store" } == slice.key
             5 -> app.category.trimDirect()
-                .ifBlank { "未分类" } == slice.key
+                .ifBlankDirect { "未分类" } == slice.key
             6 -> bucket != null &&
                 if (bucket.key == "unknown") {
                     app.apkSize <= 0
@@ -1474,7 +1476,7 @@ private fun localSlices(
         val label = labelOf(app)
         counts[label] = (counts[label] ?: 0) + 1
         byteSums[label] = (byteSums[label] ?: 0L) +
-            app.apkSize.coerceAtLeast(0L)
+            app.apkSize.coerceAtLeastDirect(0L)
     }
     // Perf (v6.62.0): mapNotNull copied the slices;
     // build them directly. Same slices, same order.

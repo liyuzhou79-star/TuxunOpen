@@ -138,6 +138,9 @@ import com.tuxunopen.android.data.isNotBlankDirect
 import com.tuxunopen.android.data.isNullOrBlankDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.isNotEmptyDirect
+import com.tuxunopen.android.data.coerceInDirect
+import com.tuxunopen.android.data.coerceAtLeastDirect
+import com.tuxunopen.android.data.maxDirect
 
 /** Curated （精选） apps pinned first; input order kept inside each
  *  group, so the chosen sort mode still applies within both groups. */
@@ -3215,7 +3218,7 @@ fun BatchProgressCard(state: StoreState) {
             is DownloadState.Downloading -> {
                 downloading.add(id to download)
                 doneBytes += download.doneBytes
-                downloadingTotalBytes += maxOf(
+                downloadingTotalBytes += maxDirect(
                     download.totalBytes, download.doneBytes,
                 )
                 speed += download.bytesPerSecond
@@ -3233,7 +3236,7 @@ fun BatchProgressCard(state: StoreState) {
     if (active == 0 && ready == 0) return
     val totalBytes = downloadingTotalBytes + queuedBytes
     val fraction = if (totalBytes > 0) {
-        (doneBytes.toFloat() / totalBytes).coerceIn(0f, 1f)
+        (doneBytes.toFloat() / totalBytes).coerceInDirect(0f, 1f)
     } else {
         0f
     }
@@ -3244,7 +3247,7 @@ fun BatchProgressCard(state: StoreState) {
         speed <= 0L -> "正在连接，速度出来后会显示还要多久"
         else -> {
             val remainSec = (totalBytes - doneBytes)
-                .coerceAtLeast(0L) / speed
+                .coerceAtLeastDirect(0L) / speed
             when {
                 remainSec < 60 -> "不到 1 分钟下完"
                 remainSec < 3600 -> "大约还要 ${remainSec / 60} 分钟"

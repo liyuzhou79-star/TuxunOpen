@@ -131,6 +131,10 @@ import com.tuxunopen.android.data.isNotBlankDirect
 import com.tuxunopen.android.data.isNullOrBlankDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.isNotEmptyDirect
+import com.tuxunopen.android.data.coerceInDirect
+import com.tuxunopen.android.data.coerceAtLeastDirect
+import com.tuxunopen.android.data.maxDirect
+import com.tuxunopen.android.data.containsDirect
 
 /**
  * v1.9.0 screens: catalog subscription management (category /
@@ -314,7 +318,7 @@ fun SubscriptionManageScreen(
             val out = ArrayList<
                 Triple<String, List<CatalogApp>, String>>()
             for (author in authors) {
-                if (author.first.contains(
+                if (author.first.containsDirect(
                         needle, ignoreCase = true,
                     )
                 ) {
@@ -1206,7 +1210,7 @@ private fun PerfBar(
         }
         Spacer(Modifier.height(4.dp))
         LinearProgressIndicator(
-            progress = { fraction.coerceIn(0f, 1f) },
+            progress = { fraction.coerceInDirect(0f, 1f) },
             modifier = Modifier.fillMaxWidth()
                 .height(6.dp)
                 .clip(MaterialTheme.shapes.extraSmall),
@@ -2030,7 +2034,7 @@ private fun wrappedLayout(
     widthPx: Int,
     maxLines: Int,
 ): StaticLayout = StaticLayout.Builder
-    .obtain(text, 0, text.length, paint, widthPx.coerceAtLeast(1))
+    .obtain(text, 0, text.length, paint, widthPx.coerceAtLeastDirect(1))
     .setAlignment(Layout.Alignment.ALIGN_NORMAL)
     .setLineSpacing(0f, 1.18f)
     .setMaxLines(maxLines)
@@ -2066,14 +2070,14 @@ private fun drawRoundedBitmap(
     canvas.save()
     canvas.clipPath(path)
     // Center-crop the source into dest.
-    val scale = maxOf(
+    val scale = maxDirect(
         dest.width() / bitmap.width.toFloat(),
         dest.height() / bitmap.height.toFloat(),
     )
-    val srcW = (dest.width() / scale).toInt().coerceIn(1, bitmap.width)
-    val srcH = (dest.height() / scale).toInt().coerceIn(1, bitmap.height)
-    val srcX = ((bitmap.width - srcW) / 2).coerceAtLeast(0)
-    val srcY = ((bitmap.height - srcH) / 2).coerceAtLeast(0)
+    val srcW = (dest.width() / scale).toInt().coerceInDirect(1, bitmap.width)
+    val srcH = (dest.height() / scale).toInt().coerceInDirect(1, bitmap.height)
+    val srcX = ((bitmap.width - srcW) / 2).coerceAtLeastDirect(0)
+    val srcY = ((bitmap.height - srcH) / 2).coerceAtLeastDirect(0)
     canvas.drawBitmap(
         bitmap,
         Rect(srcX, srcY, srcX + srcW, srcY + srcH),
@@ -2118,7 +2122,7 @@ private fun renderShareCardBitmap(
     val authorHeight = wrappedLayout(
         authorText, authorPaint, titleWidth, 2,
     ).height
-    val headerHeight = margin + maxOf(
+    val headerHeight = margin + maxDirect(
         iconSize, titleHeight + 14f + authorHeight,
     ) + 56f
     val introHeight = if (card.intro.isBlankDirect()) {
@@ -2140,7 +2144,7 @@ private fun renderShareCardBitmap(
         val valueHeight = wrappedLayout(
             fact.value, factValuePaint, 600, 2,
         ).height
-        factsHeight += maxOf(58f, valueHeight + 14f)
+        factsHeight += maxDirect(58f, valueHeight + 14f)
     }
     val linkHeight = if (card.officialUrl.isNullOrBlankDirect()) {
         0
@@ -2158,7 +2162,7 @@ private fun renderShareCardBitmap(
             (if (screenshotHeight > 0) screenshotHeight + 36f else 0f) +
             (if (personalHeight > 0) personalHeight + 36f else 0f) +
             factsHeight + 36f + linkHeight + footerHeight + margin
-        ).toInt().coerceAtLeast(900)
+        ).toInt().coerceAtLeastDirect(900)
 
     val bitmap = Bitmap.createBitmap(
         width, totalHeight, Bitmap.Config.ARGB_8888,
@@ -2235,7 +2239,7 @@ private fun renderShareCardBitmap(
         )
         badgeX += pillWidth + 18f
     }
-    y = maxOf(y, badgeRowTop) + 60f + 36f
+    y = maxDirect(y, badgeRowTop) + 60f + 36f
 
     if (card.intro.isNotBlankDirect()) {
         y = drawWrapped(
@@ -2280,7 +2284,7 @@ private fun renderShareCardBitmap(
             canvas, fact.value, factValuePaint,
             margin + 300f, y, 600, 2,
         )
-        y += maxOf(58f, valueHeight + 14f)
+        y += maxDirect(58f, valueHeight + 14f)
     }
     y += 36f
     if (!card.officialUrl.isNullOrBlankDirect()) {
@@ -2298,7 +2302,7 @@ private fun renderShareCardBitmap(
 
 private fun shareCardCaption(card: AppShareCard): String {
     val text = card.shareText()
-    return if (text.contains(card.title)) {
+    return if (text.containsDirect(card.title)) {
         text
     } else {
         "【" + card.title + "】\n" + text

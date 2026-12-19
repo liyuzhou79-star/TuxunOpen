@@ -138,7 +138,7 @@ data class CatalogSubscriptionAlert(
         // Perf (v6.64.0): concat + map + take copied
         // the names three times; collect only the
         // shown names and count the rest. Same line.
-        val cap = limit.coerceAtLeast(1)
+        val cap = limit.coerceAtLeastDirect(1)
         val shown = ArrayList<String>()
         var total = 0
         for (app in newApps) {
@@ -322,10 +322,10 @@ object CatalogSubscriptionStore {
             kind = kind,
             value = value,
             createdAtMillis = obj.optLong("createdAtMillis")
-                .coerceAtLeast(0L),
+                .coerceAtLeastDirect(0L),
             notifyUpdates = obj.optBoolean("notifyUpdates"),
             lastAlertAtMillis = obj.optLong("lastAlertAtMillis")
-                .coerceAtLeast(0L),
+                .coerceAtLeastDirect(0L),
         )
     }
 
@@ -364,7 +364,7 @@ object CatalogSubscriptionStore {
                         val a = existing.createdAtMillis
                         val b = sub.createdAtMillis
                         when {
-                            a > 0 && b > 0 -> minOf(a, b)
+                            a > 0 && b > 0 -> minDirect(a, b)
                             a > 0 -> a
                             b > 0 -> b
                             else -> 0L
@@ -372,7 +372,7 @@ object CatalogSubscriptionStore {
                     },
                     notifyUpdates = existing.notifyUpdates ||
                         sub.notifyUpdates,
-                    lastAlertAtMillis = maxOf(
+                    lastAlertAtMillis = maxDirect(
                         existing.lastAlertAtMillis,
                         sub.lastAlertAtMillis,
                     ),
@@ -623,7 +623,7 @@ object CatalogSubscriptionStore {
     ): List<CatalogSubscription> {
         if (arr == null) return emptyList()
         val parsed = ArrayList<CatalogSubscription>()
-        for (i in 0 until minOf(arr.length(), MAX_IMPORT)) {
+        for (i in 0 until minDirect(arr.length(), MAX_IMPORT)) {
             val obj = arr.optJSONObject(i) ?: continue
             subscriptionFromJson(obj)?.let { parsed.add(it) }
         }
@@ -925,7 +925,7 @@ durationMillis = duration,
 timeMillis = time,
 detail = obj.optString("detail").trimDirect().takeDirect(MAX_DETAIL),
 appCount = obj.optInt("appCount", -1)
-.coerceIn(-1, 1_000_000),
+.coerceInDirect(-1, 1_000_000),
 ok = obj.optBoolean("ok", true),
 )
 }
@@ -989,7 +989,7 @@ kind = kind,
 durationMillis = durationMillis,
 timeMillis = nowMillis,
 detail = detail.trimDirect().takeDirect(MAX_DETAIL),
-appCount = appCount.coerceIn(-1, 1_000_000),
+appCount = appCount.coerceInDirect(-1, 1_000_000),
 ok = ok,
 )
 return try {
@@ -1067,7 +1067,7 @@ ok = ok,
 
 private fun percentile(sortedAsc: List<Long>, fraction: Double): Long {
 val rank = ceil(fraction * sortedAsc.size).toInt()
-.coerceIn(1, sortedAsc.size)
+.coerceInDirect(1, sortedAsc.size)
 return sortedAsc[rank - 1]
 }
 
@@ -1096,8 +1096,8 @@ durations.add(sample.durationMillis)
 }
 durations.sort()
 // Trend: newest half (at most 10) vs the half before it.
-val recentSize = minOf(10, okSamples.size)
-val earlierSize = minOf(10, okSamples.size - recentSize)
+val recentSize = minDirect(10, okSamples.size)
+val earlierSize = minDirect(10, okSamples.size - recentSize)
 val trend = if (recentSize >= 3 && earlierSize >= 3) {
 var recentSum = 0.0
 for (i in 0 until recentSize) {
@@ -1176,7 +1176,7 @@ out.add(summarize(kind, samples))
 }
 out
 },
-recentSamples = samples.takeDirect(recentLimit.coerceAtLeast(0)),
+recentSamples = samples.takeDirect(recentLimit.coerceAtLeastDirect(0)),
 )
 }
 }
@@ -1379,7 +1379,7 @@ app: CatalogApp,
 installed: InstalledInfo?,
 ): List<ShareCardFact> {
 val result = ArrayList<ShareCardFact>()
-val version = app.versionName.ifBlank { app.version}
+val version = app.versionName.ifBlankDirect { app.version}
 if (version.isNotBlankDirect()) {
 result.add(ShareCardFact("版本", version))
 }
@@ -1447,7 +1447,7 @@ parts.add(
 if (note.hasNote) {
 parts.add("我的笔记：${note.note.trimDirect().takeDirect(120)}")
 }
-return parts.joinDirect(" · ").ifBlank { null}
+return parts.joinDirect(" · ").ifBlankDirect { null}
 }
 
 /**
@@ -1464,7 +1464,7 @@ includePersonal: Boolean = false,
 ): AppShareCard = AppShareCard(
 appId = app.id,
 title = app.name,
-intro = app.intro.ifBlank { app.description}
+intro = app.intro.ifBlankDirect { app.description}
 .trimDirect().takeDirect(200),
 author = app.author,
 category = app.category,

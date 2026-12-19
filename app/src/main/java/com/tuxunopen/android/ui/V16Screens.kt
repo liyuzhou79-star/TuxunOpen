@@ -98,6 +98,7 @@ import com.tuxunopen.android.data.firstDirectOrNull
 import com.tuxunopen.android.data.isNotBlankDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.isNotEmptyDirect
+import com.tuxunopen.android.data.coerceInDirect
 
 /**
  * v1.6.0 UI: installed-app health check, local smart
@@ -140,7 +141,7 @@ private fun StatBar(label: String, valueText: String, fraction: Float) {
         }
         Spacer(Modifier.height(4.dp))
         LinearProgressIndicator(
-            progress = { fraction.coerceIn(0f, 1f) },
+            progress = { fraction.coerceInDirect(0f, 1f) },
             modifier = Modifier.fillMaxWidth().height(8.dp)
                 .clip(MaterialTheme.shapes.extraSmall),
         )
