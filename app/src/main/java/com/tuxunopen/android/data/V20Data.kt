@@ -1908,7 +1908,41 @@ object CatalogCoverageReports {
         var fresh365 = 0
         var older = 0
         var unknownDate = 0
+        // Slim (v6.9.0): category/author/license distinct,
+        // curated/auto/featured/stale counts and the
+        // screenshot/history totals each rescanned the
+        // catalog after this pass; they now ride along in
+        // it, with the same trimming/casing rules.
+        val categories = HashSet<String>()
+        val authors = HashSet<String>()
+        val licenses = HashSet<String>()
+        var curatedCount = 0
+        var autoCount = 0
+        var featuredCount = 0
+        var staleCount = 0
+        var screenshotTotal = 0
+        var historyEntryTotal = 0
         for (app in apps) {
+            val category = app.category.trim()
+            if (category.isNotEmpty()) categories.add(category)
+            val author = app.author.trim().lowercase(Locale.ROOT)
+            if (author.isNotEmpty()) authors.add(author)
+            val license = app.license.trim()
+            if (license.isNotEmpty() &&
+                !license.equals("NOASSERTION", ignoreCase = true)
+            ) {
+                licenses.add(license)
+            }
+            // Blank origin = curated (the parser's default);
+            // an unknown origin counts as neither, honestly.
+            when (app.origin.trim().lowercase(Locale.ROOT)) {
+                "", "curated" -> curatedCount++
+                "auto" -> autoCount++
+            }
+            if (app.featured) featuredCount++
+            if (app.stale) staleCount++
+            screenshotTotal += app.screenshots.size
+            historyEntryTotal += app.history.size
             if (app.quality >= 0) {
                 qualityScored++
                 qualitySum += app.quality
@@ -1931,34 +1965,17 @@ object CatalogCoverageReports {
             totalCount = apps.size,
             distribution = catalogDistributionStats(apps),
             metrics = metrics,
-            categoryCount = apps
-                .map { it.category.trim()}
-                .filter { it.isNotEmpty()}.distinct().size,
-            authorCount = apps
-                .map { it.author.trim().lowercase(Locale.ROOT)}
-                .filter { it.isNotEmpty()}.distinct().size,
-            licenseCount = apps
-                .map { it.license.trim()}
-                .filter {
-                it.isNotEmpty() &&
-                !it.equals("NOASSERTION", ignoreCase = true)
-            }
-                .distinct().size,
+            categoryCount = categories.size,
+            authorCount = authors.size,
+            licenseCount = licenses.size,
             inStoreCount = inStore.size,
             externalCount = apps.size - inStore.size,
-            // Blank origin = curated (the parser's default); an
-            // unknown origin string counts as neither, honestly.
-            curatedCount = apps.count {
-                val origin = it.origin.trim().lowercase(Locale.ROOT)
-                origin.isEmpty() || origin == "curated"
-            },
-            autoCount = apps.count {
-                it.origin.trim().lowercase(Locale.ROOT) == "auto"
-            },
-            featuredCount = apps.count { it.featured },
-            staleCount = apps.count { it.stale },
-            screenshotTotal = apps.sumOf { it.screenshots.size },
-            historyEntryTotal = apps.sumOf { it.history.size },
+            curatedCount = curatedCount,
+            autoCount = autoCount,
+            featuredCount = featuredCount,
+            staleCount = staleCount,
+            screenshotTotal = screenshotTotal,
+            historyEntryTotal = historyEntryTotal,
             duplicateGroups =
             duplicates("packageName") { it.packageName} +
             duplicates("id") { it.id},

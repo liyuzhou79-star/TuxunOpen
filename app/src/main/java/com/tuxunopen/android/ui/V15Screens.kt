@@ -135,12 +135,16 @@ data class PermissionRiskReport(
     val verdict: String,
     val combos: List<String>,
 ) {
-    val highCount: Int
-        get() = items.count { it.risk == PermissionRisk.HIGH }
-    val mediumCount: Int
-        get() = items.count { it.risk == PermissionRisk.MEDIUM }
-    val lowCount: Int
-        get() = items.count { it.risk == PermissionRisk.LOW }
+    // Slim (v6.9.0): each count getter rescanned the items;
+    // one lazy pass now serves all three, numbers unchanged.
+    private val counts: IntArray by lazy {
+        val out = IntArray(3)
+        for (item in items) out[item.risk.ordinal]++
+        out
+    }
+    val highCount: Int get() = counts[PermissionRisk.HIGH.ordinal]
+    val mediumCount: Int get() = counts[PermissionRisk.MEDIUM.ordinal]
+    val lowCount: Int get() = counts[PermissionRisk.LOW.ordinal]
 }
 
 /**

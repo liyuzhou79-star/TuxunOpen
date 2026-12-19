@@ -2405,16 +2405,27 @@ data class BatchOperationState(
     val total: Int get() = appIds.size
     fun statusOf(appId: String): BatchItemStatus =
         statuses[appId] ?: BatchItemStatus.PENDING
-    val doneCount: Int
-        get() = appIds.count { statusOf(it) == BatchItemStatus.DONE }
-    val failedCount: Int
-        get() = appIds.count { statusOf(it) == BatchItemStatus.FAILED }
-    val skippedCount: Int
-        get() = appIds.count { statusOf(it) == BatchItemStatus.SKIPPED }
-    val pendingCount: Int
-        get() = appIds.count { statusOf(it) == BatchItemStatus.PENDING }
-    val finishedCount: Int
-        get() = appIds.count { statusOf(it).isTerminal }
+    // Slim (v6.9.0): each count getter rescanned the ids
+    // (summaryText read five of them); one lazy pass now
+    // serves them all, numbers unchanged.
+    private val counts: IntArray by lazy {
+        val out = IntArray(5)
+        for (id in appIds) {
+            when (statusOf(id)) {
+                BatchItemStatus.DONE -> { out[0]++; out[4]++ }
+                BatchItemStatus.FAILED -> { out[1]++; out[4]++ }
+                BatchItemStatus.SKIPPED -> { out[2]++; out[4]++ }
+                BatchItemStatus.PENDING -> out[3]++
+                BatchItemStatus.RUNNING -> Unit
+            }
+        }
+        out
+    }
+    val doneCount: Int get() = counts[0]
+    val failedCount: Int get() = counts[1]
+    val skippedCount: Int get() = counts[2]
+    val pendingCount: Int get() = counts[3]
+    val finishedCount: Int get() = counts[4]
     val isFinished: Boolean
         get() = total > 0 && finishedCount == total
     val progressPercent: Int

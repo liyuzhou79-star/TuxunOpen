@@ -118,41 +118,67 @@ data class AppHealthReport(
     val checkedAtMillis: Long,
 ) {
     val checkedCount: Int get() = entries.size
-    val healthyCount: Int get() = entries.count { it.isHealthy }
+    // Slim (v6.9.0): nine getters each rescanned the entries
+    // (the verdict line alone read four of them); one lazy
+    // pass now serves them all, numbers unchanged.
+    private class Totals {
+        var healthy = 0
+        var issues = 0
+        var urgent = 0
+        var update = 0
+        var stale = 0
+        var permissionRisk = 0
+        var oversized = 0
+        var scoreSum = 0
+        var installedBytes = 0L
+    }
+    private val totals: Totals by lazy {
+        val out = Totals()
+        for (entry in entries) {
+            if (entry.isHealthy) out.healthy++
+            out.issues += entry.issues.size
+            if (entry.worstSeverity == AppHealthSeverity.URGENT) {
+                out.urgent++
+            }
+            var hasUpdate = false
+            var hasStale = false
+            var hasOversized = false
+            for (issue in entry.issues) {
+                when (issue.kind) {
+                    AppHealthIssueKind.UPDATE_AVAILABLE,
+                    AppHealthIssueKind.UPDATE_OVERDUE -> hasUpdate = true
+                    AppHealthIssueKind.SOURCE_STALE,
+                    AppHealthIssueKind.LONG_UNUPDATED -> hasStale = true
+                    AppHealthIssueKind.OVERSIZED -> hasOversized = true
+                    else -> Unit
+                }
+            }
+            if (hasUpdate) out.update++
+            if (hasStale) out.stale++
+            if (hasOversized) out.oversized++
+            if (entry.highRiskPermissions.isNotEmpty()) {
+                out.permissionRisk++
+            }
+            out.scoreSum += entry.score
+            out.installedBytes += entry.installed.apkBytes
+        }
+        out
+    }
+    val healthyCount: Int get() = totals.healthy
     val problemCount: Int get() = checkedCount - healthyCount
-    val issueCount: Int get() = entries.sumOf { it.issues.size }
-    val urgentCount: Int
-        get() = entries.count {
-            it.worstSeverity == AppHealthSeverity.URGENT
-        }
-    val updateCount: Int
-        get() = entries.count { entry ->
-            entry.issues.any {
-                it.kind == AppHealthIssueKind.UPDATE_AVAILABLE ||
-                    it.kind == AppHealthIssueKind.UPDATE_OVERDUE
-            }
-        }
-    val staleCount: Int
-        get() = entries.count { entry ->
-            entry.issues.any {
-                it.kind == AppHealthIssueKind.SOURCE_STALE ||
-                    it.kind == AppHealthIssueKind.LONG_UNUPDATED
-            }
-        }
-    val permissionRiskCount: Int
-        get() = entries.count { it.highRiskPermissions.isNotEmpty() }
-    val oversizedCount: Int
-        get() = entries.count { entry ->
-            entry.issues.any { it.kind == AppHealthIssueKind.OVERSIZED }
-        }
+    val issueCount: Int get() = totals.issues
+    val urgentCount: Int get() = totals.urgent
+    val updateCount: Int get() = totals.update
+    val staleCount: Int get() = totals.stale
+    val permissionRiskCount: Int get() = totals.permissionRisk
+    val oversizedCount: Int get() = totals.oversized
     val averageScore: Int
         get() = if (entries.isEmpty()) {
             100
         } else {
-            entries.sumOf { it.score } / entries.size
+            totals.scoreSum / entries.size
         }
-    val totalInstalledBytes: Long
-        get() = entries.sumOf { it.installed.apkBytes }
+    val totalInstalledBytes: Long get() = totals.installedBytes
 
     /** One plain-language verdict line for the report header. */
     val verdict: String
@@ -1630,14 +1656,35 @@ fun categoryBoard(
     val group = apps.filter { it.category == category }
     if (group.isEmpty()) return null
     val limit = limitPerBoard.coerceAtLeast(0)
-    val scored = group.filter { it.quality >= 0 }
+    // Slim (v6.9.0): the scored filter, total bytes, the
+    // stale/featured/external counts and the newest date
+    // each rescanned the group; one pass now, same numbers.
+    val scored = ArrayList<CatalogApp>()
+    var totalBytes = 0L
+    var staleCount = 0
+    var featuredCount = 0
+    var externalCount = 0
+    var newestPublishedAt: String? = null
+    for (app in group) {
+        if (app.quality >= 0) scored.add(app)
+        totalBytes += app.apkSize.coerceAtLeast(0L)
+        if (app.stale) staleCount++
+        if (app.featured) featuredCount++
+        if (app.isExternal) externalCount++
+        val published = app.publishedAt
+        if (published != null &&
+            (newestPublishedAt == null || published > newestPublishedAt)
+        ) {
+            newestPublishedAt = published
+        }
+    }
     val tail = compareBy<CatalogApp, String>(
         String.CASE_INSENSITIVE_ORDER,
     ) { it.name }.thenBy { it.id }
     return CategoryBoard(
         category = category,
         appCount = group.size,
-        totalBytes = group.sumOf { it.apkSize.coerceAtLeast(0L) },
+        totalBytes = totalBytes,
         medianBytes = medianPositive(group.map { it.apkSize }),
         averageQuality = if (scored.isEmpty()) {
             null
@@ -1645,11 +1692,10 @@ fun categoryBoard(
             scored.sumOf { it.quality } / scored.size
         },
         scoredCount = scored.size,
-        staleCount = group.count { it.stale },
-        featuredCount = group.count { it.featured },
-        externalCount = group.count { it.isExternal },
-        newestPublishedAt = group.mapNotNull { it.publishedAt }
-            .maxOrNull(),
+        staleCount = staleCount,
+        featuredCount = featuredCount,
+        externalCount = externalCount,
+        newestPublishedAt = newestPublishedAt,
         trend = categoryTrend(group, nowMillis, trendMonths),
         activityBoard = rankingEntries(
             group.sortedWith(

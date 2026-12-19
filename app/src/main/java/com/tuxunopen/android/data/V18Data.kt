@@ -53,9 +53,17 @@ const val CAVEAT: String =
 "质量分看的是资料齐不齐，不代表哪个更好用。"
 
 /** Rows where the left / right side plainly wins. */
-fun winCounts(comparison: AppComparison): Pair<Int, Int> =
-comparison.rows.count { it.better == 1} to
-comparison.rows.count { it.better == -1}
+fun winCounts(comparison: AppComparison): Pair<Int, Int> {
+// Slim (v6.9.0): two count passes over the rows; one
+// pass now, numbers unchanged.
+var left = 0
+var right = 0
+for (row in comparison.rows) {
+if (row.better == 1) left++
+else if (row.better == -1) right++
+}
+return left to right
+}
 
 /** One plain verdict line, same wording as the compare page. */
 fun verdict(comparison: AppComparison): String {

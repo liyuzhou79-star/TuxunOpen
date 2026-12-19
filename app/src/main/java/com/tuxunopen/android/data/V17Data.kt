@@ -487,18 +487,22 @@ val items: List<FavoriteImportPreviewItem>,
 val groups: List<FavoriteImportGroupPreview>,
 ) {
 val totalCount: Int get() = items.size
-val newCount: Int
-get() = items.count {
-it.status == FavoriteImportItemStatus.NEW
+// Slim (v6.9.0): each count getter rescanned the items;
+// one lazy pass now serves all three, numbers unchanged.
+private val counts: IntArray by lazy {
+val out = IntArray(3)
+for (item in items) {
+when (item.status) {
+FavoriteImportItemStatus.NEW -> out[0]++
+FavoriteImportItemStatus.ALREADY_FAVORITE -> out[1]++
+FavoriteImportItemStatus.UNKNOWN_IN_CATALOG -> out[2]++
 }
-val alreadyCount: Int
-get() = items.count {
-it.status == FavoriteImportItemStatus.ALREADY_FAVORITE
 }
-val unknownCount: Int
-get() = items.count {
-it.status == FavoriteImportItemStatus.UNKNOWN_IN_CATALOG
+out
 }
+val newCount: Int get() = counts[0]
+val alreadyCount: Int get() = counts[1]
+val unknownCount: Int get() = counts[2]
 val isEmpty: Boolean get() = items.isEmpty()
 
 /** Ids the import would newly favorite, in preview order. */
@@ -1018,20 +1022,24 @@ val groupPreviews = parsed.groups.map { group ->
 val members = group.appIds
 .filter { groupOf[it] == group.name}
 .mapNotNull { itemById[it]}
+// Slim (v6.9.0): three count passes over the members;
+// one pass now, numbers unchanged.
+var newMembers = 0
+var alreadyMembers = 0
+var unknownMembers = 0
+for (member in members) {
+when (member.status) {
+FavoriteImportItemStatus.NEW -> newMembers++
+FavoriteImportItemStatus.ALREADY_FAVORITE -> alreadyMembers++
+FavoriteImportItemStatus.UNKNOWN_IN_CATALOG -> unknownMembers++
+}
+}
 FavoriteImportGroupPreview(
 name = group.name,
 memberCount = members.size,
-newCount = members.count {
-it.status == FavoriteImportItemStatus.NEW
-},
-alreadyCount = members.count {
-it.status ==
-FavoriteImportItemStatus.ALREADY_FAVORITE
-},
-unknownCount = members.count {
-it.status ==
-FavoriteImportItemStatus.UNKNOWN_IN_CATALOG
-},
+newCount = newMembers,
+alreadyCount = alreadyMembers,
+unknownCount = unknownMembers,
 existsLocally =
 group.name.lowercase() in localNames,
 )
@@ -1143,9 +1151,16 @@ groupsMerged = result.groupsMerged
 groupMembersAdded = result.membersAdded
 }
 val after = FavoritesStore.load(context)
+// Slim (v6.9.0): two count passes over the importable
+// ids; one pass now, numbers unchanged.
+var added = 0
+var already = 0
+for (id in importableIds) {
+if (id in before) already++ else added++
+}
 return FavoriteImportApplyResult(
-addedCount = importableIds.count { it!in before},
-alreadyCount = importableIds.count { it in before},
+addedCount = added,
+alreadyCount = already,
 skippedUnknownCount = selected.size - importable.size,
 skippedUnselectedCount =
 preview.totalCount - selected.size,
