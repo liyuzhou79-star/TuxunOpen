@@ -188,10 +188,20 @@ fun FavoritesShareScreen(
     val clipboard = LocalClipboardManager.current
     val favoriteApps = remember(state.apps, state.favorites) {
         // Slim (v6.12.0): lowercase precomputed once.
-        state.apps.filter { it.id in state.favorites }
-            .map { it.name.lowercase() to it }
-            .sortedBy { it.first }
-            .map { it.second }
+        // Perf (v6.52.0): filter + map + sorted + map
+        // was four passes; collect (lowercase name to
+        // app) in one, sort in place (stable), then
+        // take the apps. Same list and order.
+        val rows = ArrayList<Pair<String, CatalogApp>>()
+        for (app in state.apps) {
+            if (app.id in state.favorites) {
+                rows.add(app.name.lowercase() to app)
+            }
+        }
+        rows.sortBy { it.first }
+        val sorted = ArrayList<CatalogApp>(rows.size)
+        for (row in rows) sorted.add(row.second)
+        sorted
     }
     var shareTitle by remember { mutableStateOf("我的收藏") }
     var shareNote by remember { mutableStateOf("") }
@@ -1347,10 +1357,19 @@ private fun appsForSlice(
         else -> apps.filter { ageBucketLabel(it) == slice.key }
     }
     // Slim (v6.12.0): lowercase precomputed once.
-    return matched
-        .map { it.name.lowercase() to it }
-        .sortedBy { it.first }
-        .map { it.second }
+    // Perf (v6.52.0): map + sorted + map was three
+    // passes; collect once, sort in place (stable),
+    // then take the apps. Same list and order.
+    val rows = ArrayList<Pair<String, CatalogApp>>(
+        matched.size,
+    )
+    for (app in matched) {
+        rows.add(app.name.lowercase() to app)
+    }
+    rows.sortBy { it.first }
+    val sorted = ArrayList<CatalogApp>(rows.size)
+    for (row in rows) sorted.add(row.second)
+    return sorted
 }
 
 private fun licenseFamilyKey(app: CatalogApp): String {

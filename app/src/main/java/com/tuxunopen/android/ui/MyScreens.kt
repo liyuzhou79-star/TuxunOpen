@@ -1280,15 +1280,23 @@ private fun DownloadQueueScreen(
     // recomposition (progress ticks are frequent);
     // remembered on the catalog and download table.
     val entries = remember(state.apps, state.downloads) {
-        state.apps.mapNotNull { app ->
+        // Perf (v6.52.0): mapNotNull built one list and
+        // sortedBy copied it again on every progress
+        // tick; collect once and sort in place
+        // (stable). Same queue order.
+        val rows = ArrayList<
+            Pair<CatalogApp, DownloadState>,
+        >()
+        for (app in state.apps) {
             val download = state.downloads[app.id]
-                ?: DownloadState.Idle
-            if (download is DownloadState.Idle) {
-                null
-            } else {
-                app to download
+            if (download != null &&
+                download !is DownloadState.Idle
+            ) {
+                rows.add(app to download)
             }
-        }.sortedBy { queueRank(it.second) }
+        }
+        rows.sortBy { queueRank(it.second) }
+        rows
     }
     // Slim (v5.4.0): queue defaults to first 15; pause-all
     // and clear-finished still cover the whole queue.
@@ -1882,17 +1890,34 @@ private fun InstalledScreen(
     val (installed, total, updateCount) = remember(
         state.apps, state.installedTick, state.ignoredUpdates,
     ) {
-        val rows = state.apps.mapNotNull { app ->
-            state.installed(app)?.let { app to it }
-        }.sortedByDescending { it.second.apkBytes }
-        Triple(
-            rows.map { it.first },
-            rows.sumOf { it.second.apkBytes },
-            rows.count { (app, info) ->
-                hasUpdate(app, info) &&
-                    app.id !in state.ignoredUpdates
-            },
-        )
+        // Perf (v6.52.0): mapNotNull + sorted copy,
+        // then map + sumOf + count was five passes;
+        // collect once, sort in place (stable), then
+        // one pass for list, total and update count.
+        // Same order and numbers.
+        val rows = ArrayList<
+            Pair<
+                CatalogApp,
+                com.tuxunopen.android.data.InstalledInfo,
+            >,
+        >()
+        for (app in state.apps) {
+            state.installed(app)?.let { rows.add(app to it) }
+        }
+        rows.sortByDescending { it.second.apkBytes }
+        val installedApps = ArrayList<CatalogApp>(rows.size)
+        var totalBytes = 0L
+        var updates = 0
+        for ((app, info) in rows) {
+            installedApps.add(app)
+            totalBytes += info.apkBytes
+            if (hasUpdate(app, info) &&
+                app.id !in state.ignoredUpdates
+            ) {
+                updates++
+            }
+        }
+        Triple(installedApps, totalBytes, updates)
     }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("已装清单", onBack)
@@ -3104,6 +3129,10 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.52.0" to "更顺：" +
+                            "队列原地" +
+                            "排，已装" +
+                            "一趟算。",
                         "v6.51.0" to "更顺：" +
                             "历史一趟" +
                             "截，尾数" +
