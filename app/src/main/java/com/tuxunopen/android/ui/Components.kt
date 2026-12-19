@@ -122,6 +122,7 @@ import com.tuxunopen.android.data.getOrPutDirect
 import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.applyDirect
 import com.tuxunopen.android.data.buildListDirect
+import com.tuxunopen.android.data.isSafeHttpsAuthority
 
 /**
  * In-memory image cache (v2.1.0 performance pass). Before this,
@@ -279,22 +280,12 @@ private suspend fun loadImageFromDiskOrNetwork(
     if (!url.startsWithDirect("https://", true)) {
         return@withContext null
     }
-    // Guard (v9.6.0): absurd lengths and a
-    // userinfo @ disguising the real image
-    // host never reach the loader; catalog
-    // icon/shot URLs are <= 2048 and plain.
-    if (url.length > 8192) {
-        return@withContext null
-    }
-    val imgAuthorityEnd = url.indexOf('/', 8)
-    val imgAuthority = if (imgAuthorityEnd < 0) {
-        url.substring(8)
-    } else {
-        url.substring(8, imgAuthorityEnd)
-    }
-    if ('@' in imgAuthority ||
-        imgAuthority.isEmptyDirect()
-    ) {
+    // Guard (v9.6.0, host rules v9.8.0): absurd
+    // lengths, a userinfo @ disguising the real
+    // image host, and private/reserved hosts
+    // never reach the loader; catalog icon/shot
+    // URLs are <= 2048 and plain public domains.
+    if (!isSafeHttpsAuthority(url)) {
         return@withContext null
     }
     try {
@@ -327,7 +318,17 @@ private suspend fun loadImageFromDiskOrNetwork(
                     out.toByteArray()
                 } ?: return@withContext null
                 if (!dir.exists()) dir.mkdirs()
-                file.writeBytes(bytes)
+                // Atomic-ish write (v9.8.0): beside
+                // then rename, so a killed load never
+                // leaves a truncated image in cache.
+                val tmpFile = java.io.File(
+                    dir, file.name + ".tmp",
+                )
+                tmpFile.writeBytes(bytes)
+                if (!tmpFile.renameTo(file)) {
+                    tmpFile.copyTo(file, overwrite = true)
+                    tmpFile.delete()
+                }
                 decodeSampled(bytes, null, maxDimensionPx)
             } else {
                 null

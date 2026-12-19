@@ -82,6 +82,7 @@ import com.tuxunopen.android.data.orEmptyDirect
 import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.applyDirect
 import com.tuxunopen.android.data.buildStringDirect
+import com.tuxunopen.android.data.takeDirect
 
 
 /**
@@ -231,7 +232,9 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                 Spacer(Modifier.height(12.dp))
                 OutlinedTextField(
                     value = query,
-                    onValueChange = { query = it },
+                    // Query cap (v9.8.0): 100 chars,
+                    // same as the main search field.
+                    onValueChange = { query = it.takeDirect(100) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     label = { Text("搜 App 名、作者或分类") },

@@ -3443,6 +3443,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v9.8.0 · 2919" to "下载/图片主机守卫补绕过口、目录生成时间防毒、粘贴导入封顶。",
                         "v9.6.0 · 2919" to "目录剩余字段封顶、数字钳制、下载 8GB 绝对上限、内网主机拦截。",
                         "v9.5.0 · 2919" to "精简性能：分类计数不再随顶栏重算、批量卡不建全目录映射、更新尾巴缓存、删死函数",
                         "v9.4.0 · 2919" to "设置类型损坏不崩、登录坏数据拦截、日志崩溃封顶、设置极端值钳制。",
@@ -4628,10 +4629,16 @@ exit = androidx.compose.animation.fadeOut(),
                         OutlinedTextField(
                             value = importText,
                             onValueChange = {
-                                importText = it
+                                // Paste cap (v9.8.0): a
+                                // multi-MB paste froze the
+                                // field layout and the
+                                // import parse; a full
+                                // export is ~90k chars.
+                                importText = it.takeDirect(1_000_000)
                                 importError = null
                             },
                             placeholder = { Text("粘贴导出的收藏文本") },
+                            // Paste cap (v9.8.0) below.
                             minLines = 4,
                             maxLines = 8,
                             shape = MaterialTheme.shapes.large,
@@ -4641,6 +4648,8 @@ exit = androidx.compose.animation.fadeOut(),
                             val clip = favClipboard.getText()?.text
                             if (clip.isNullOrBlankDirect()) {
                                 importError = "剪贴板里没有文字，先复制导出的文本再来。"
+                            } else if (clip.length > 1_000_000) {
+                                importError = "剪贴板里的内容太长了，不像导出的收藏文本，先确认复制对了。"
                             } else {
                                 importText = clip
                                 importError = null
@@ -7094,7 +7103,9 @@ exit = androidx.compose.animation.fadeOut(),
                     OutlinedTextField(
                         value = importText,
                         onValueChange = {
-                            importText = it
+                            // Paste cap (v9.8.0): same
+                            // one-million-char ceiling.
+                            importText = it.takeDirect(1_000_000)
                             importError = null
                         },
                         placeholder = { Text("粘贴导出的备份文本") },
@@ -7108,6 +7119,9 @@ exit = androidx.compose.animation.fadeOut(),
                         if (clip.isNullOrBlankDirect()) {
                             importError =
                                 "剪贴板里没有文字，先复制备份文本再来。"
+                        } else if (clip.length > 1_000_000) {
+                            importError =
+                                "剪贴板里的内容太长了，不像导出的备份文本，先确认复制对了。"
                         } else {
                             importText = clip
                             importError = null

@@ -592,7 +592,10 @@ fun FavoritesShareScreen(
                     OutlinedTextField(
                         value = importText,
                         onValueChange = {
-                            importText = it
+                            // Paste cap (v9.8.0): same
+                            // one-million-char ceiling as
+                            // the other import fields.
+                            importText = it.takeDirect(1_000_000)
                             preview = null
                             error = null
                         },
@@ -608,6 +611,9 @@ fun FavoritesShareScreen(
                                 if (pasted.isNullOrBlankDirect()) {
                                     error = "剪贴板里没有文字，" +
                                         "先复制朋友分享的清单再回来。"
+                                } else if (pasted.length > 1_000_000) {
+                                    error = "剪贴板里的内容太长了，" +
+                                        "不像分享的收藏清单，先确认复制对了。"
                                 } else {
                                     importText = pasted
                                     preview = null

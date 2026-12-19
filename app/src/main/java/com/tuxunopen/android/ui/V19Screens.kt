@@ -681,7 +681,11 @@ fun SubscriptionManageScreen(
                 Column {
                     OutlinedTextField(
                         value = authorQuery,
-                        onValueChange = { authorQuery = it },
+                        // Query cap (v9.8.0): 100 chars,
+                        // same as the main search field.
+                        onValueChange = {
+                            authorQuery = it.takeDirect(100)
+                        },
                         label = { Text("搜作者名") },
                         placeholder = { Text("比如作者的 GitHub 名") },
                         leadingIcon = {

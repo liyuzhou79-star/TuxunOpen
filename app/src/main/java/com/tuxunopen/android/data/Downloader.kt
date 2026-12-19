@@ -827,6 +827,156 @@ object StorageCleaner {
     }
 }
 
+/**
+ * True when [url] is an https URL whose authority is a
+ * plain public host (v9.8.0). One guard for package
+ * downloads (every redirect hop), image loads and icon
+ * preload: the download-only check before it cut the
+ * authority at the first '/', so 127.0.0.1?x, a trailing
+ * dot, 127.1, a leading-zero (octal) octet, a fake
+ * numeric TLD, junk ports and %-encoded or underscore
+ * hosts all slipped past the private-host block, and
+ * image/preload fetches had no host check at all. Every
+ * catalog download/icon/screenshot host is a normal
+ * domain (f-droid.org, github.com, ...), so real links
+ * are untouched.
+ */
+internal fun isSafeHttpsAuthority(url: String): Boolean {
+    if (url.length !in 9..8192) return false
+    if (!url.startsWithDirect("https://", true)) return false
+    for (ch in url) {
+        if (ch.isWhitespace() || ch.isISOControl() ||
+            ch == '\\'
+        ) {
+            return false
+        }
+    }
+    var authorityEnd = url.length
+    for (i in 8 until url.length) {
+        val ch = url[i]
+        if (ch == '/' || ch == '?' || ch == '#') {
+            authorityEnd = i
+            break
+        }
+    }
+    if (authorityEnd <= 8) return false
+    val authority = url.substring(8, authorityEnd)
+    var hostEnd = authority.length
+    var seenColon = false
+    for (i in authority.indices) {
+        if (authority[i] == ':') {
+            if (seenColon) return false
+            seenColon = true
+            hostEnd = i
+            if (i + 1 >= authority.length) return false
+            var port = 0
+            for (j in i + 1 until authority.length) {
+                val d = authority[j]
+                if (d !in '0'..'9') return false
+                port = port * 10 + (d - '0')
+                if (port > 65535) return false
+            }
+            if (port == 0) return false
+        }
+    }
+    val host = authority.substring(0, hostEnd)
+        .lowercaseDirect()
+    if (host.length !in 4..253 || '.' !in host) return false
+    if (host.startsWithDirect(".") ||
+        host.endsWithDirect(".") ||
+        host.containsDirect("..") ||
+        host.endsWithDirect(".local") ||
+        host.endsWithDirect(".internal") ||
+        host.endsWithDirect(".home.arpa")
+    ) {
+        return false
+    }
+    var labels = 0
+    var allNumeric = true
+    var lastNumeric = false
+    var octet1 = -1
+    var octet2 = -1
+    var numericOver255 = false
+    var numericLeadingZero = false
+    var labelStart = 0
+    var i = 0
+    while (i <= host.length) {
+        if (i == host.length || host[i] == '.') {
+            val labelLen = i - labelStart
+            if (labelLen !in 1..63) return false
+            if (host[labelStart] == '-' ||
+                host[i - 1] == '-'
+            ) {
+                return false
+            }
+            var numeric = true
+            var value = 0
+            for (j in labelStart until i) {
+                val ch = host[j]
+                if (ch in '0'..'9') {
+                    if (value < 10000) {
+                        value = value * 10 + (ch - '0')
+                    }
+                } else if (ch in 'a'..'z' || ch == '-') {
+                    numeric = false
+                } else {
+                    // '@', '%', '_', '[', ']' and friends
+                    // disguise the real host; never fetch.
+                    return false
+                }
+            }
+            // A leading-zero numeric label is read as
+            // octal by some resolvers (0177 = 127);
+            // only matters for numeric-IP-shaped hosts,
+            // a plain numeric subdomain stays legal.
+            if (numeric && labelLen > 1 &&
+                host[labelStart] == '0'
+            ) {
+                numericLeadingZero = true
+            }
+            if (!numeric) {
+                allNumeric = false
+            } else {
+                if (value > 255) numericOver255 = true
+                if (labels == 0) {
+                    octet1 = value
+                } else if (labels == 1) {
+                    octet2 = value
+                }
+            }
+            lastNumeric = numeric
+            labels++
+            labelStart = i + 1
+        }
+        i++
+    }
+    // example.123 / 0x7f.0.0.1 style fake hosts.
+    if (lastNumeric && !allNumeric) return false
+    if (allNumeric) {
+        // 127.1 and friends are still loopback to
+        // inet_aton-style resolvers; only a plain
+        // four-octet public IPv4 may pass.
+        if (labels != 4 || numericOver255 ||
+            numericLeadingZero
+        ) {
+            return false
+        }
+        if (octet1 == 0 || octet1 == 10 ||
+            octet1 == 127 ||
+            (octet1 == 172 && octet2 in 16..31) ||
+            (octet1 == 192 && octet2 == 168) ||
+            (octet1 == 192 && octet2 == 0) ||
+            (octet1 == 169 && octet2 == 254) ||
+            (octet1 == 100 && octet2 in 64..127) ||
+            (octet1 == 198 && octet2 in 18..19) ||
+            octet1 >= 224
+        ) {
+            return false
+        }
+    }
+    return true
+}
+
 object Downloader {
 
     // Retry policy comes from settings (StoreSettings
@@ -1362,85 +1512,13 @@ object Downloader {
                         "手动下载，或等目录更新链接。",
                 )
             }
-            val authorityEnd = current.indexOf('/', 8)
-            val authority = if (authorityEnd < 0) {
-                current.substring(8)
-            } else {
-                current.substring(8, authorityEnd)
-            }
-            if ('@' in authority) {
-                throw IllegalStateException(
-                    "下载地址的主机写法不对，" +
-                        "已拦下不下。去详情页的官方页面" +
-                        "手动下载。",
-                )
-            }
-            // Host guard (v9.6.0): a single-label
-            // host, localhost, or a private/reserved
-            // IPv4 is never an official package
-            // source (real hosts are f-droid.org /
-            // github.com style domains); a hostile
-            // catalog or redirect must not make the
-            // store fetch from the LAN. Checked on
-            // every hop like the https test above.
-            val dlHost = authority
-                .substringBeforeDirect(':')
-                .lowercaseDirect()
-            var dlBadHost = dlHost.isEmptyDirect() ||
-                '.' !in dlHost
-            if (!dlBadHost) {
-                var labels = 0
-                var allNumeric = true
-                var octet1 = -1
-                var octet2 = -1
-                var labelStart = 0
-                var i = 0
-                while (i <= dlHost.length) {
-                    if (i == dlHost.length ||
-                        dlHost[i] == '.'
-                    ) {
-                        var value = 0
-                        var numeric = i > labelStart
-                        for (j in labelStart until i) {
-                            val ch = dlHost[j]
-                            if (ch in '0'..'9') {
-                                if (value < 10000) {
-                                    value = value * 10 +
-                                        (ch - '0')
-                                }
-                            } else {
-                                numeric = false
-                            }
-                        }
-                        if (!numeric) {
-                            allNumeric = false
-                        } else if (labels == 0) {
-                            octet1 = value
-                        } else if (labels == 1) {
-                            octet2 = value
-                        }
-                        labels++
-                        labelStart = i + 1
-                    }
-                    i++
-                }
-                if (allNumeric && labels == 4 &&
-                    (octet1 == 0 || octet1 == 10 ||
-                        octet1 == 127 ||
-                        (octet1 == 172 &&
-                            octet2 in 16..31) ||
-                        (octet1 == 192 &&
-                            octet2 == 168) ||
-                        (octet1 == 169 &&
-                            octet2 == 254) ||
-                        (octet1 == 100 &&
-                            octet2 in 64..127) ||
-                        octet1 >= 224)
-                ) {
-                    dlBadHost = true
-                }
-            }
-            if (dlBadHost) {
+            // Host guard (v9.6.0, bypasses closed
+            // v9.8.0): authority cut at /?#, numeric
+            // IP forms, fake TLDs, junk ports and
+            // disguised hosts are all checked by the
+            // shared guard, on every hop like the
+            // https test above.
+            if (!isSafeHttpsAuthority(current)) {
                 throw IllegalStateException(
                     "下载地址的主机不是官方来源，" +
                         "已拦下不下。去详情页的官方页面" +
@@ -2104,6 +2182,10 @@ object IconPreloader {
         if (!lower.startsWithDirect("https://")) {
             return false
         }
+        // Host guard (v9.8.0): preload had no host
+        // check at all; a catalog icon pointing at
+        // the LAN must never be fetched.
+        if (!isSafeHttpsAuthority(url)) return false
         var conn: HttpURLConnection? = null
         try {
             conn = (URL(url).openConnection() as HttpURLConnection).applyDirect {

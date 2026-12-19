@@ -121,8 +121,22 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
+        // Guard (v9.8.0): MainActivity is exported, so
+        // any app can send an explicit intent here.
+        // Only a known shortcut target re-runs
+        // StoreRoot; anything else must not recreate
+        // the activity and throw away scroll/state.
+        val target = try {
+            intent.getStringExtra(EXTRA_SHORTCUT)
+        } catch (_: Exception) {
+            null
+        }
+        if (target != "updates" && target != "favorites" &&
+            target != "recommend" && target != "fav-share"
+        ) {
+            return
+        }
         setIntent(intent)
-        // Re-run StoreRoot with the new shortcut target.
         recreate()
     }
 

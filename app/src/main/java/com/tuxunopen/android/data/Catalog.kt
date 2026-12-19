@@ -2916,7 +2916,8 @@ object CatalogRepository {
             // header disables HttpURLConnection's implicit
             // decompression, so fetchFrom unwraps below.
             setRequestProperty("Accept-Encoding", "gzip")
-            if (!etag.isNullOrBlankDirect() && cacheIsFromSource &&
+            if (!etag.isNullOrBlankDirect() &&
+                etag.length <= 512 && cacheIsFromSource &&
                 hasCatalogCache(context)
             ) {
                 setRequestProperty("If-None-Match", etag)
@@ -2924,6 +2925,19 @@ object CatalogRepository {
         }
         try {
             val code = conn.responseCode
+            // Redirect guard (v9.8.0): a mirror 302 to
+            // another host (or down to http) is not the
+            // source the user picked; count it as a
+            // fetch failure so mirrors fall back to
+            // official instead of trusting a stranger.
+            val finalUrl = conn.url
+            if (finalUrl.protocol != "https" ||
+                finalUrl.host != URL(source.url).host
+            ) {
+                throw IllegalStateException(
+                    "${source.label}跳转到了别的地址，已不用它",
+                )
+            }
             if (code == 304) {
                 // Catalog unchanged: reuse cache, save the traffic.
                 val cached = loadCached(context)
@@ -2998,8 +3012,29 @@ object CatalogRepository {
             }
             val freshGen = catalog.generatedAt.trimDirect()
             val oldGen = existing.generatedAt.trimDirect()
+            // Generated-at poison guard (v9.8.0): the
+            // anti-stale test below is a string compare,
+            // so one mirror serving generatedAt=9999-...
+            // (or junk that sorts high) would park in
+            // the cache and make every real catalog
+            // look "older" forever. A generated time
+            // that is not a real date, or more than two
+            // days in the future, is a fetch failure;
+            // an already-poisoned local value no longer
+            // blocks a sane fresh catalog.
+            val todayDay =
+                System.currentTimeMillis() / 86_400_000L
+            val freshDay = catalogEpochDay(freshGen)
+            val oldDay = catalogEpochDay(oldGen)
             if (freshGen.isNotBlankDirect() &&
-                oldGen.isNotBlankDirect() &&
+                (freshDay == null || freshDay > todayDay + 2)
+            ) {
+                throw IllegalStateException(
+                    "${source.label}给的目录生成时间不对，已不用它覆盖",
+                )
+            }
+            if (freshDay != null && oldDay != null &&
+                oldDay <= todayDay + 2 &&
                 freshGen < oldGen
             ) {
                 throw IllegalStateException(
@@ -3015,7 +3050,12 @@ object CatalogRepository {
             val now = System.currentTimeMillis()
             cacheMetaFile(context).writeText(now.toString())
             prefs.edit().applyDirect {
-                conn.getHeaderField("ETag")?.letDirect { putString(etagKey, it) }
+                // ETag cap (v9.8.0): a hostile mirror
+                // must not park a megabyte header in
+                // prefs and echo it back every refresh.
+                conn.getHeaderField("ETag")
+                    ?.takeIfDirect { it.length <= 512 }
+                    ?.letDirect { putString(etagKey, it) }
                 putString("lastSource", source.id)
                 putBoolean("lastFellBack", fellBack)
             }.apply()
@@ -3659,9 +3699,13 @@ object AppLog {
                         thread.name.takeDirect(200) +
                         "\n$trace",
                 )
+                // Message cap (v9.8.0): this append
+                // bypassed AppLog.log's 4000-char cap,
+                // so one pathological exception message
+                // could blow past the whole log budget.
                 file(appContext).appendText(
                     "[$stamp] 崩溃：${error.javaClass.name}" +
-                        " ${error.message}\n$trace\n",
+                        " ${error.message?.takeDirect(4000)}\n$trace\n",
                 )
             } catch (_: Throwable) {
             }
