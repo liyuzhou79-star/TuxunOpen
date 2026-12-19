@@ -2444,17 +2444,34 @@ object CatalogSnapshotStore {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     /** App ids from the last recorded catalog; empty before the first. */
-    fun lastSeenIds(context: Context): Set<String> =
-        (prefs(context).getString("lastSeenIds", "") ?: "")
-            .split("\n").filter { it.isNotBlank() }.toSet()
+    fun lastSeenIds(context: Context): Set<String> {
+        // Perf (v6.54.0): split + filter + toSet was
+        // three passes; fill the set directly.
+        val out = LinkedHashSet<String>()
+        val raw = prefs(context).getString("lastSeenIds", "") ?: ""
+        for (id in raw.split("\n")) {
+            if (id.isNotBlank()) out.add(id)
+        }
+        return out
+    }
 
     /** Most recent batch of newly added ids, newest catalog order. */
     fun lastNewlyAddedIds(context: Context): List<String> =
         // distinct (v6.29.0): a restored/corrupt prefs value
         // with a repeated id crashed the newly-added list
         // on duplicate LazyColumn keys.
-        (prefs(context).getString("lastNewlyAddedIds", "") ?: "")
-            .split("\n").filter { it.isNotBlank() }.distinct()
+        // Perf (v6.54.0): one pass, dedupe inline;
+        // the distinct guard above still holds.
+        run {
+            val seen = HashSet<String>()
+            val out = ArrayList<String>()
+            val raw = prefs(context)
+                .getString("lastNewlyAddedIds", "") ?: ""
+            for (id in raw.split("\n")) {
+                if (id.isNotBlank() && seen.add(id)) out.add(id)
+            }
+            out
+        }
 
     /** Count trend points, oldest first, at most 60. */
     fun countSnapshots(context: Context): List<CatalogCountSnapshot> =

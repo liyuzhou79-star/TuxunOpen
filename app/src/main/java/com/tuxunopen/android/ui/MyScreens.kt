@@ -3129,6 +3129,9 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.54.0" to "更顺：" +
+                            "标签导入一" +
+                            "趟。",
                         "v6.53.0" to "更顺：" +
                             "搜索词预" +
                             "备一次。",
@@ -4936,26 +4939,45 @@ private fun parseFavoritesImport(
     raw: String,
     apps: List<CatalogApp>,
 ): FavoritesImportResult {
-    val byId = apps.associateBy { it.id }
-    val byPackage = apps.associateBy { it.packageName }
-    val jsonIds = IMPORT_ID_REGEX
-        .findAll(raw).map { it.groupValues[1].trim() }
-        .filter { it.isNotEmpty() }.toList()
+    // Perf (v6.54.0): two associateBy passes over the
+    // catalog plus map/filter/distinct chains over the
+    // pasted entries. One pass builds both maps
+    // (duplicate id/package still last-wins), entries
+    // collect once and dedupe inline. Found, unknown
+    // and total counts are unchanged.
+    val byId = LinkedHashMap<String, CatalogApp>(apps.size)
+    val byPackage = LinkedHashMap<String, CatalogApp>(apps.size)
+    for (app in apps) {
+        byId[app.id] = app
+        byPackage[app.packageName] = app
+    }
+    val jsonIds = ArrayList<String>()
+    for (match in IMPORT_ID_REGEX.findAll(raw)) {
+        val id = match.groupValues[1].trim()
+        if (id.isNotEmpty()) jsonIds.add(id)
+    }
     val entries: List<String> = if (jsonIds.isNotEmpty()) {
         jsonIds
     } else {
-        raw.split(IMPORT_SPLIT_REGEX)
-            .map { it.trim().trim('-', '·', '•', '"', '\'') }
-            .filter { it.isNotEmpty() }
+        val out = ArrayList<String>()
+        for (part in raw.split(IMPORT_SPLIT_REGEX)) {
+            val entry = part.trim()
+                .trim('-', '·', '•', '"', '\'')
+            if (entry.isNotEmpty()) out.add(entry)
+        }
+        out
     }
-    val distinctEntries = entries.distinct()
+    val seen = HashSet<String>()
     val found = LinkedHashSet<String>()
     var unknown = 0
-    for (entry in distinctEntries) {
+    var distinctCount = 0
+    for (entry in entries) {
+        if (!seen.add(entry)) continue
+        distinctCount++
         val app = byId[entry] ?: byPackage[entry]
         if (app != null) found.add(app.id) else unknown++
     }
-    return FavoritesImportResult(found, unknown, distinctEntries.size)
+    return FavoritesImportResult(found, unknown, distinctCount)
 }
 
 // Slim (v6.1.0): every stats header/distribution number in

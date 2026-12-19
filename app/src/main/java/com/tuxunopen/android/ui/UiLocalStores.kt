@@ -610,12 +610,20 @@ object FavoriteTagsStore {
     const val MAX_TAGS_PER_APP = 6
     const val MAX_TAG_LENGTH = 12
 
-    fun clean(tags: Collection<String>): List<String> =
-        tags.map { it.trim() }
-            .filter { it.isNotEmpty() }
-            .map { it.take(MAX_TAG_LENGTH) }
-            .distinct()
-            .take(MAX_TAGS_PER_APP)
+    fun clean(tags: Collection<String>): List<String> {
+        // Perf (v6.54.0): map + filter + map + distinct
+        // + take was five passes; collect once, dedupe
+        // after truncating, stop at the cap. Same tags.
+        val out = ArrayList<String>(MAX_TAGS_PER_APP)
+        val seen = HashSet<String>()
+        for (raw in tags) {
+            val tag = raw.trim().take(MAX_TAG_LENGTH)
+            if (tag.isEmpty() || !seen.add(tag)) continue
+            out.add(tag)
+            if (out.size >= MAX_TAGS_PER_APP) break
+        }
+        return out
+    }
 
     fun load(context: Context): Map<String, List<String>> {
         val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -665,19 +673,34 @@ object V12Prefs {
     private const val PREFS = "tuxunopen-ui"
     private const val KEY_COMPARE_IDS = "compareIds"
 
-    fun compareIds(context: Context): List<String> =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString(KEY_COMPARE_IDS, "")
-            ?.split("\n")?.filter { it.isNotBlank() }
-            ?.distinct()?.take(2)
-            ?: emptyList()
+    fun compareIds(context: Context): List<String> {
+        // Perf (v6.54.0): split + filter + distinct +
+        // take was four passes; collect once, stop at
+        // two. Same ids in the same order.
+        val raw = context
+            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_COMPARE_IDS, "") ?: return emptyList()
+        val out = ArrayList<String>(2)
+        for (id in raw.split("\n")) {
+            if (id.isBlank() || id in out) continue
+            out.add(id)
+            if (out.size >= 2) break
+        }
+        return out
+    }
 
     fun saveCompareIds(context: Context, ids: List<String>) {
+        // Perf (v6.54.0): distinct + take + join was
+        // three passes; collect the first two distinct
+        // ids once. Same stored value.
+        val out = ArrayList<String>(2)
+        for (id in ids) {
+            if (id in out) continue
+            out.add(id)
+            if (out.size >= 2) break
+        }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString(
-                KEY_COMPARE_IDS,
-                ids.distinct().take(2).joinToString("\n"),
-            )
+            .putString(KEY_COMPARE_IDS, out.joinToString("\n"))
             .apply()
     }
 }
