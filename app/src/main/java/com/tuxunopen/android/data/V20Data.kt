@@ -1466,7 +1466,7 @@ data class CatalogCoverageReport(
                     core.add(metric)
                 }
             }
-            core.sortBy { it.percent }
+            core.sortByDirect { it.percent }
             return core
         }
 
@@ -1845,7 +1845,7 @@ object CatalogCoverageReports {
                     )
                 }
             }
-            missingPairs.sortBy { it.first }
+            missingPairs.sortByDirect { it.first }
             // Perf (v6.65.0): map copied the missing
             // apps; collect directly. Same list/order.
             val missing = ArrayList<CatalogApp>(
@@ -2000,7 +2000,7 @@ object CatalogCoverageReports {
                     CatalogDuplicateGroup(kind, key, group),
                 )
             }
-            groups.sortBy { it.key }
+            groups.sortByDirect { it.key }
             return groups
         }
         // Score averages + freshness in one pass. Unscored

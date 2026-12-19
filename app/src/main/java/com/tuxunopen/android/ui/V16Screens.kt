@@ -93,6 +93,7 @@ import com.tuxunopen.android.data.formatTrafficSize
 import kotlin.math.max
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.maxOfDirectOrNull
+import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.firstDirectOrNull
 
 /**
@@ -1296,7 +1297,7 @@ fun CategoryDepthScreen(
     var selected by remember {
         mutableStateOf(
             initialCategory?.takeIf { it in present }
-                ?: present.firstDirectOrNull() ?: CATEGORIES.first(),
+                ?: present.firstDirectOrNull() ?: CATEGORIES.firstDirect(),
         )
     }
     Column(modifier = Modifier.fillMaxSize()) {

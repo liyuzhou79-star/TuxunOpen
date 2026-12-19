@@ -92,6 +92,7 @@ import com.tuxunopen.android.data.publishedAgeDays
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.joinDirect
 import com.tuxunopen.android.data.maxOfDirectOrNull
+import com.tuxunopen.android.data.sortByDirect
 
 /**
  * v1.7.0 UI: favorites share page with import preview,
@@ -202,7 +203,7 @@ fun FavoritesShareScreen(
                 rows.add(app.name.lowercase() to app)
             }
         }
-        rows.sortBy { it.first }
+        rows.sortByDirect { it.first }
         val sorted = ArrayList<CatalogApp>(rows.size)
         for (row in rows) sorted.add(row.second)
         sorted
@@ -271,7 +272,7 @@ fun FavoritesShareScreen(
                 context, importText, state.apps,
             )
             preview = result
-            selectedIds = result.newIds.toSet()
+            selectedIds = LinkedHashSet(result.newIds)
             Haptics.tick()
         } catch (e: IllegalArgumentException) {
             preview = null
@@ -1229,7 +1230,7 @@ fun UpdatePolicyScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        (0..23).forEach { hour ->
+                        for (hour in 0..23) {
                             FilterChip(
                                 selected =
                                     settings.autoUpdateWindowStart == hour,
@@ -1254,7 +1255,7 @@ fun UpdatePolicyScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        (0..23).forEach { hour ->
+                        for (hour in 0..23) {
                             FilterChip(
                                 selected =
                                     settings.autoUpdateWindowEnd == hour,
@@ -1391,7 +1392,7 @@ private fun appsForSlice(
         }
         if (ok) rows.add(app.name.lowercase() to app)
     }
-    rows.sortBy { it.first }
+    rows.sortByDirect { it.first }
     val sorted = ArrayList<CatalogApp>(rows.size)
     for (row in rows) sorted.add(row.second)
     return sorted

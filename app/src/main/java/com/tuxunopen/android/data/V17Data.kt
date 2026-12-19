@@ -626,7 +626,7 @@ fun compactCode(ids: Collection<String>): String {
     for (raw in ids) {
         val id = raw.trim()
         if (id.length in 1..128 &&
-            ID_PATTERN.matches(id) && seen.add(id)
+            isValidIdDirect(id) && seen.add(id)
         ) {
             if (out.length > COMPACT_PREFIX.length) {
                 out.append(',')
@@ -667,7 +667,7 @@ val cleanIds = ArrayList<String>()
 val idSet = LinkedHashSet<String>()
 for (raw in ids) {
 val id = raw.trim()
-if (id.length in 1..128 && ID_PATTERN.matches(id) &&
+if (id.length in 1..128 && isValidIdDirect(id) &&
 idSet.add(id)) {
 cleanIds.add(id)
 }
@@ -755,7 +755,7 @@ val cleanIds = ArrayList<String>()
 val idSet = LinkedHashSet<String>()
 for (raw in ids) {
 val id = raw.trim()
-if (id.length in 1..128 && ID_PATTERN.matches(id) &&
+if (id.length in 1..128 && isValidIdDirect(id) &&
 idSet.add(id)) {
 cleanIds.add(id)
 }
@@ -913,7 +913,7 @@ val seen = HashSet<String>()
 val out = ArrayList<String>()
 for (part in tail.split(',', ' ', '\n', '\t', ';')) {
 val id = part.trim()
-if (id.length in 1..128 && ID_PATTERN.matches(id) &&
+if (id.length in 1..128 && isValidIdDirect(id) &&
 seen.add(id)) {
 out.add(id)
 if (out.size >= MAX_IMPORT) break
@@ -1043,7 +1043,7 @@ else -> throw IllegalArgumentException(
 )
 }
 if (id.isBlank()) continue
-if (id.length > 128 ||!ID_PATTERN.matches(id)) {
+if (id.length > 128 ||!isValidIdDirect(id)) {
 throw IllegalArgumentException(
 "第 ${i + 1} 条收藏的 id 不合法：$id",
 )

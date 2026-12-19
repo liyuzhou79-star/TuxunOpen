@@ -863,9 +863,8 @@ object Downloader {
         // Sanitize id/version (v2.7.1): a tag like
         // "release/1.0" or "../" must never escape the
         // downloads dir or break FileProvider.
-        fun clean(s: String) = s.replace(
-            FILE_NAME_UNSAFE, "_",
-        ).takeDirect(80).ifBlank { "app" }
+        fun clean(s: String) = s.replaceFileUnsafeDirect('_')
+            .takeDirect(80).ifBlank { "app" }
         return File(
             downloadDir(context),
             "${clean(app.id)}-${clean(app.version)}.apk",
@@ -1571,7 +1570,7 @@ object OfflinePackages {
                 ),
             )
         }
-        out.sortByDescending { it.modifiedMillis }
+        out.sortByDescendingDirect { it.modifiedMillis }
         return out
     }
 

@@ -84,7 +84,7 @@ object FavoriteGroups {
             for (i in 0 until rawIds.length()) {
                 val id = rawIds.optString(i).trim()
                 if (id.length !in 1..128 ||
-                    !ID_PATTERN.matches(id)
+                    !isValidIdDirect(id)
                 ) continue
                 if (!seen.add(id)) continue
                 out.add(id)
@@ -178,7 +178,7 @@ object FavoriteGroups {
 
     private fun checkAppId(appId: String): String {
         val clean = appId.trim()
-        if (clean.length !in 1..128 || !ID_PATTERN.matches(clean)) {
+        if (clean.length !in 1..128 || !isValidIdDirect(clean)) {
             throw IllegalArgumentException("这个 App 的 id 不合法：$appId")
         }
         return clean
@@ -692,7 +692,7 @@ object FavoriteGroups {
             for (raw in group.appIds) {
                 val id = raw.trim()
                 if (id.length in 1..128 &&
-                    ID_PATTERN.matches(id) &&
+                    isValidIdDirect(id) &&
                     (validIds == null || id in validIds) &&
                     claimed.add(id)
                 ) {
@@ -1403,7 +1403,7 @@ object PersonalNotesStore {
 
     private fun checkAppId(appId: String): String {
         val clean = appId.trim()
-        require(clean.length in 1..128 && ID_PATTERN.matches(clean)) {
+        require(clean.length in 1..128 && isValidIdDirect(clean)) {
             "这个应用的编号不对，没法存评分。"
         }
         return clean
@@ -1426,7 +1426,7 @@ object PersonalNotesStore {
 
     private fun noteFromJson(obj: JSONObject): PersonalAppNote? {
         val appId = obj.optString("appId").trim()
-        if (appId.length !in 1..128 || !ID_PATTERN.matches(appId)) {
+        if (appId.length !in 1..128 || !isValidIdDirect(appId)) {
             return null
         }
         val entry = PersonalAppNote(
@@ -1593,7 +1593,7 @@ object PersonalNotesStore {
             )
             if (!clean.isEmpty &&
                 clean.appId.length in 1..128 &&
-                ID_PATTERN.matches(clean.appId) &&
+                isValidIdDirect(clean.appId) &&
                 seen.add(clean.appId)
             ) {
                 next.add(clean)
@@ -1625,7 +1625,7 @@ object PersonalNotesStore {
             )
             if (incoming.isEmpty ||
                 incoming.appId.length !in 1..128 ||
-                !ID_PATTERN.matches(incoming.appId) ||
+                !isValidIdDirect(incoming.appId) ||
                 (validIds != null && incoming.appId !in validIds) ||
                 !seen.add(incoming.appId)
             ) {
@@ -2187,7 +2187,7 @@ object NotificationInboxStore {
         val title = obj.optString("title").trim()
         if (title.isBlank()) return null
         val appId = obj.optString("appId").trim()
-            .takeIf { it.length in 1..128 && ID_PATTERN.matches(it) }
+            .takeIf { it.length in 1..128 && isValidIdDirect(it) }
         return InboxEntry(
             id = obj.optString("id").trim()
                 .ifBlank { UUID.randomUUID().toString() },
@@ -2214,7 +2214,7 @@ object NotificationInboxStore {
                     ?.let { entryFromJson(it) }
                 if (entry != null) list.add(entry)
             }
-            list.sortByDescending { it.timeMillis }
+            list.sortByDescendingDirect { it.timeMillis }
             if (list.size > MAX_ENTRIES) {
                 list.subList(MAX_ENTRIES, list.size).clear()
             }
@@ -2230,7 +2230,7 @@ object NotificationInboxStore {
         // Perf (v6.61.0): one copy, sorted in place,
         // trimmed; the caller's list is untouched.
         val capped = ArrayList(entries)
-        capped.sortByDescending { it.timeMillis }
+        capped.sortByDescendingDirect { it.timeMillis }
         if (capped.size > MAX_ENTRIES) {
             capped.subList(MAX_ENTRIES, capped.size).clear()
         }
@@ -2310,7 +2310,7 @@ object NotificationInboxStore {
         if (cleanTitle.isBlank()) return null
         val cleanBody = body.trim().takeDirect(MAX_BODY)
         val cleanAppId = appId?.trim()
-            ?.takeIf { it.length in 1..128 && ID_PATTERN.matches(it) }
+            ?.takeIf { it.length in 1..128 && isValidIdDirect(it) }
         val key = dedupeKey.trim().takeDirect(200)
         val entries = ArrayList(loadRaw(context))
         val existing = if (key.isBlank()) {
@@ -2939,7 +2939,7 @@ object BatchSelectionStore {
         val out = LinkedHashSet<String>()
         for (raw in ids) {
             val id = raw.trim()
-            if (id.length in 1..128 && ID_PATTERN.matches(id)) {
+            if (id.length in 1..128 && isValidIdDirect(id)) {
                 out.add(id)
             }
         }
@@ -3055,7 +3055,7 @@ object BatchOperationStore {
         for (i in 0 until rawIds.length()) {
             val id = rawIds.optString(i).trim()
             if (id.length in 1..128 &&
-                ID_PATTERN.matches(id) && seenIds.add(id)
+                isValidIdDirect(id) && seenIds.add(id)
             ) {
                 appIds.add(id)
             }
@@ -3111,7 +3111,7 @@ object BatchOperationStore {
         for (raw in appIds) {
             val id = raw.trim()
             if (id.length in 1..128 &&
-                ID_PATTERN.matches(id) && seenStartIds.add(id)
+                isValidIdDirect(id) && seenStartIds.add(id)
             ) {
                 ids.add(id)
             }

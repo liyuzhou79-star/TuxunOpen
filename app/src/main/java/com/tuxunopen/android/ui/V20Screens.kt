@@ -1879,6 +1879,16 @@ private val HELP_FAQS: List<FaqItem> = listOf(
     "样子不变。",
     "打开我的", V20Action.TAB_MY,
 ),
+    FaqItem(
+    "顺滑",
+    "排序和校验怎么更顺了？",
+    "v6.69.0 继续删重复活：排序" +
+    "键以前每次比较都重算，编号" +
+    "和外链校验以前走正则，现在" +
+    "只算一遍、逐字直扫。内容、" +
+    "顺序和样子不变。",
+    "打开我的", V20Action.TAB_MY,
+),
 )
 
 @Composable

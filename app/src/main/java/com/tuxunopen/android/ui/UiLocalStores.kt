@@ -10,6 +10,7 @@ import com.tuxunopen.android.data.takeLastDirect
 import com.tuxunopen.android.data.dropLastDirect
 import com.tuxunopen.android.data.joinDirect
 import com.tuxunopen.android.data.lastDirectOrNull
+import com.tuxunopen.android.data.sortByDescendingDirect
 
 /**
  * UI-local persistence for v0.7.0 features that the data layer does not
@@ -300,7 +301,7 @@ object OfflinePackages {
                 ),
             )
         }
-        out.sortByDescending { it.modifiedMillis }
+        out.sortByDescendingDirect { it.modifiedMillis }
         return out
     }
 }

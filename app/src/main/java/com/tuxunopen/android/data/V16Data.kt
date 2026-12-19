@@ -1039,7 +1039,7 @@ object LocalRecommendationEngine {
                     ),
                 )
             }
-            reasons.sortByDescending { it.weight }
+            reasons.sortByDescendingDirect { it.weight }
             scored.add(AppRecommendation(app, score, reasons))
         }
 
@@ -1344,7 +1344,7 @@ fun downloadTrafficStats(
             )
         }
     }
-    byNetwork.sortByDescending { it.bytes }
+    byNetwork.sortByDescendingDirect { it.bytes }
     return DownloadTrafficStats(
         totalBytes = totalBytes,
         totalCount = entries.size,
@@ -1533,7 +1533,7 @@ object DownloadTrafficStore {
         }
         // Perf (v6.61.0): result is our own list;
         // sort it in place. Same order.
-        result.sortByDescending { it.timeMillis }
+        result.sortByDescendingDirect { it.timeMillis }
         return result
     }
 
@@ -1567,7 +1567,7 @@ object DownloadTrafficStore {
         )
         merged.addAll(fresh)
         merged.addAll(current)
-        merged.sortByDescending { it.timeMillis }
+        merged.sortByDescendingDirect { it.timeMillis }
         if (merged.size > MAX_ENTRIES) {
             merged.subList(MAX_ENTRIES, merged.size).clear()
         }

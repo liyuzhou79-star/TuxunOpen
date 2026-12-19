@@ -89,6 +89,9 @@ import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.takeLastDirect
 import com.tuxunopen.android.data.joinDirect
 import com.tuxunopen.android.data.maxOfDirect
+import com.tuxunopen.android.data.firstDirect
+import com.tuxunopen.android.data.lastDirect
+import com.tuxunopen.android.data.indexOfDirect
 
 /**
  * v1.4.0 screens: personal rating notes (detail card + list),
@@ -1332,8 +1335,8 @@ fun CatalogChangesScreen(
                         ) {
                             Text(
                                 "最近 ${points.size} 个记录点，" +
-                                    "目录从 ${points.first().count} 个" +
-                                    "变到 ${points.last().count} 个 App。",
+                                    "目录从 ${points.firstDirect().count} 个" +
+                                    "变到 ${points.lastDirect().count} 个 App。",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme
                                     .onSurfaceVariant,
@@ -1496,7 +1499,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                 key = { "home-section-" + it.section.id },
             ) { setting ->
                 val section = setting.section
-                val index = layout.indexOf(setting)
+                val index = layout.indexOfDirect(setting)
                 val hidden = !setting.visible
                 Card(
                     modifier = Modifier.fillMaxWidth().animateItem(),

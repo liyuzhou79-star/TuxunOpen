@@ -79,6 +79,7 @@ import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.joinDirect
 import com.tuxunopen.android.data.maxOfDirectOrNull
 import com.tuxunopen.android.data.firstDirectOrNull
+import com.tuxunopen.android.data.sortByDescendingDirect
 
 /**
  * Storage & traffic monthly report (v1.8.0).
@@ -182,7 +183,7 @@ fun MonthlyReportScreen(
         mutableStateOf(reports.firstDirectOrNull()?.monthKey ?: "")
     }
     val report = reports.firstDirect { it.monthKey == selectedKey }
-        ?: reports.first()
+        ?: reports.firstDirect()
     val entries = remember(state.apps, report.monthKey) {
         // Perf (v6.63.0): filter copied; collect directly.
         val out = ArrayList<
@@ -231,7 +232,7 @@ fun MonthlyReportScreen(
         // days and sort in place, trim to five. Same days.
         val days = ArrayList(report.byDay)
         days.removeAll { it.bytes <= 0L }
-        days.sortByDescending { it.bytes }
+        days.sortByDescendingDirect { it.bytes }
         if (days.size > 5) days.subList(5, days.size).clear()
         days
     }

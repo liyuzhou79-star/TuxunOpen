@@ -92,6 +92,7 @@ import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.imagePreloadCountPresets
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.firstDirectOrNull
+import com.tuxunopen.android.data.sortByDirect
 
 /**
  * v1.5.0 screens: batch management for installed apps,
@@ -163,7 +164,7 @@ fun BatchManageScreen(
             val info = state.installed(app) ?: continue
             keyed.add(app.name.lowercase() to (app to info))
         }
-        keyed.sortBy { it.first }
+        keyed.sortByDirect { it.first }
         // Perf (v6.65.0): map copied the pairs;
         // collect directly. Same pairs, same order.
         val pairs =

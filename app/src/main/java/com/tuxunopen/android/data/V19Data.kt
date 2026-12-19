@@ -945,7 +945,7 @@ val sample = arr.optJSONObject(i)
 ?.let { sampleFromJson(it)}
 if (sample != null) list.add(sample)
 }
-list.sortByDescending { it.timeMillis}
+list.sortByDescendingDirect { it.timeMillis}
 if (list.size > MAX_SAMPLES) {
 list.subList(MAX_SAMPLES, list.size).clear()
 }
@@ -959,7 +959,7 @@ private fun persist(context: Context, samples: List<PerfSample>) {
 // Perf (v6.61.0): one copy, sorted in place,
 // trimmed; caller's list untouched.
 val capped = ArrayList(samples)
-capped.sortByDescending { it.timeMillis}
+capped.sortByDescendingDirect { it.timeMillis}
 if (capped.size > MAX_SAMPLES) {
 capped.subList(MAX_SAMPLES, capped.size).clear()
 }
@@ -1087,7 +1087,7 @@ val mine = ArrayList<PerfSample>()
 for (sample in samples) {
 if (sample.kind == kind) mine.add(sample)
 }
-mine.sortByDescending { it.timeMillis}
+mine.sortByDescendingDirect { it.timeMillis}
 val okSamples = ArrayList<PerfSample>()
 val durations = ArrayList<Long>()
 for (sample in mine) {
@@ -1272,7 +1272,7 @@ val footer: String = AppShareCards.FOOTER,
 /** Suggested PNG file name, filesystem-safe, e.g. share-foo.png. */
 val imageFileName: String
 get() = "tuxunopen-share-" +
-appId.replace(SHARE_FILE_UNSAFE, "-") + ".png"
+appId.replaceFileUnsafeDirect('-') + ".png"
 
 /**
 * Caption text to send alongside the card image: the same

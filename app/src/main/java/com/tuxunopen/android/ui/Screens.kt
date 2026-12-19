@@ -130,6 +130,8 @@ import com.tuxunopen.android.data.isDescriptionRich
 import kotlinx.coroutines.launch
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.joinDirect
+import com.tuxunopen.android.data.sortByDescendingDirect
+import com.tuxunopen.android.data.firstDirect
 
 /** Curated （精选） apps pinned first; input order kept inside each
  *  group, so the chosen sort mode still applies within both groups. */
@@ -738,7 +740,7 @@ fun HomeScreen(
                                 unknown.add(name to list)
                             }
                         }
-                        unknown.sortByDescending {
+                        unknown.sortByDescendingDirect {
                             it.second.size
                         }
                         groups.addAll(unknown)
@@ -2113,7 +2115,7 @@ fun CategoryScreen(
     var selected by remember {
         mutableStateOf(
             initialCategory?.takeIf { it.isNotBlank() }
-                ?: CATEGORIES.first(),
+                ?: CATEGORIES.firstDirect(),
         )
     }
     // Home shortcut grid jump: honor a changed target even if this
@@ -2167,7 +2169,7 @@ fun CategoryScreen(
                             (categoryCounts[category] ?: 0),
                     )
                 }
-                pairs.sortByDescending { it.second }
+                pairs.sortByDescendingDirect { it.second }
                 val out = ArrayList<String>(pairs.size)
                 for (pair in pairs) out.add(pair.first)
                 out

@@ -481,7 +481,7 @@ object MonthlyStorageSnapshotStore {
                 next.add(old)
             }
         }
-        next.sortByDescending { it.monthKey }
+        next.sortByDescendingDirect { it.monthKey }
         if (next.size > MAX_MONTHS) {
             next.subList(MAX_MONTHS, next.size).clear()
         }
@@ -547,7 +547,7 @@ object MonthlyStorageSnapshotStore {
             val obj = arr.optJSONObject(i) ?: continue
             val monthKey = obj.optString("monthKey").trim()
             val recordedAt = obj.optLong("recordedAtMillis")
-            if (!MONTH_KEY.matches(monthKey) || recordedAt <= 0) {
+            if (!isMonthKeyDirect(monthKey) || recordedAt <= 0) {
                 continue
             }
             val snapshot = MonthlyStorageSnapshot(
@@ -581,7 +581,7 @@ object MonthlyStorageSnapshotStore {
         }
         // Perf (v6.61.0): collect, sort in place, trim.
         val months = ArrayList(byMonth.values)
-        months.sortByDescending { it.monthKey }
+        months.sortByDescendingDirect { it.monthKey }
         if (months.size > MAX_MONTHS) {
             months.subList(MAX_MONTHS, months.size).clear()
         }
@@ -620,7 +620,7 @@ object MonthlyStorageSnapshotStore {
         if (changed == 0) return 0
         // Perf (v6.61.0): collect, sort in place, trim.
         val months = ArrayList(byMonth.values)
-        months.sortByDescending { it.monthKey }
+        months.sortByDescendingDirect { it.monthKey }
         if (months.size > MAX_MONTHS) {
             months.subList(MAX_MONTHS, months.size).clear()
         }
@@ -690,7 +690,7 @@ fun storageSlices(usage: StorageUsage): List<StorageSlice> {
             usage.recordsBytes, usage.downloadRecordCount,
         ),
     )
-    slices.sortByDescending { it.bytes }
+    slices.sortByDescendingDirect { it.bytes }
     return slices
 }
 
@@ -992,7 +992,7 @@ object MonthlyUsageReports {
                         )
                     }
                 }
-                buckets.sortByDescending { it.bytes }
+                buckets.sortByDescendingDirect { it.bytes }
                 buckets
             },
             // Perf (v6.61.0): collect, sort in place,

@@ -146,6 +146,9 @@ import com.tuxunopen.android.data.formatMonthDay
 import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.maxOfDirect
 import com.tuxunopen.android.data.firstDirectOrNull
+import com.tuxunopen.android.data.sortByDirect
+import com.tuxunopen.android.data.sortByDescendingDirect
+import com.tuxunopen.android.data.lastDirect
 
 // Perf (v6.34.0): compiled once, not per recomposition.
 private val TAG_SPLIT_REGEX = Regex("[,，、\\s]+")
@@ -194,7 +197,7 @@ private fun <T> countDesc(
         counts[label] = (counts[label] ?: 0) + 1
     }
     val out = ArrayList(counts.entries)
-    out.sortByDescending { it.value }
+    out.sortByDescendingDirect { it.value }
     if (limit in 1 until out.size) {
         out.subList(limit, out.size).clear()
     }
@@ -493,7 +496,7 @@ private fun MyRoot(
                         "目录新增、更新、下架了什么，一页看清"
                     } else {
                         "最近一次：" +
-                            state.changeHistory.first().summary() +
+                            state.changeHistory.firstDirect().summary() +
                             "，共记了 ${state.changeHistory.size} 次"
                     },
                 ) {
@@ -1344,7 +1347,7 @@ private fun DownloadQueueScreen(
                 rows.add(app to download)
             }
         }
-        rows.sortBy { queueRank(it.second) }
+        rows.sortByDirect { queueRank(it.second) }
         rows
     }
     // Slim (v5.4.0): queue defaults to first 15; pause-all
@@ -1966,7 +1969,7 @@ private fun InstalledScreen(
         for (app in state.apps) {
             state.installed(app)?.let { rows.add(app to it) }
         }
-        rows.sortByDescending { it.second.apkBytes }
+        rows.sortByDescendingDirect { it.second.apkBytes }
         val installedApps = ArrayList<CatalogApp>(rows.size)
         var totalBytes = 0L
         var updates = 0
@@ -3230,6 +3233,9 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.69.0" to "更顺：" +
+                            "排序校验一" +
+                            "趟。",
                         "v6.68.0" to "更顺：" +
                             "上限名单一" +
                             "趟。",
@@ -5749,8 +5755,8 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 .onSurfaceVariant,
                         )
                     } else {
-                        val first = points.first()
-                        val last = points.last()
+                        val first = points.firstDirect()
+                        val last = points.lastDirect()
                         val delta = last.total - first.total
                         Text(
                             text = "从 ${first.total} 个到 ${last.total} 个" +
@@ -5923,7 +5929,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 ),
                             )
                         }
-                        groups.sortByDescending { it.count }
+                        groups.sortByDescendingDirect { it.count }
                         groups
                     }
                     // Perf (v6.51.0): take(5) copied on
@@ -6052,8 +6058,8 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         "共 ${authorGroups.size} 位作者/团队。" +
                             if (authorGroups.isNotEmpty()) {
                                 "收录最多的是 " +
-                                    authorGroups.first().label + "（" +
-                                    authorGroups.first().count +
+                                    authorGroups.firstDirect().label + "（" +
+                                    authorGroups.firstDirect().count +
                                     " 个）。"
                             } else {
                                 ""

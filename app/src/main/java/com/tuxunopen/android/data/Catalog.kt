@@ -210,6 +210,173 @@ internal fun <T> List<T>.lastDirectOrNull(): T? =
 internal fun String.firstDirectOrNull(): Char? =
     if (isEmpty()) null else this[0]
 
+// Perf (v6.69.0): sortBy/sortByDescending re-ran the
+// selector on every comparison; id/month/scheme/file-name
+// checks and search whitespace collapsing went through
+// the regex engine; remaining first()/last()/indexOf
+// took stdlib lambda passes. These direct helpers scan
+// once and return the same values in the same order.
+internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByDirect(
+    selector: (T) -> R,
+) {
+    if (size < 2) return
+    val keys = ArrayList<R>(size)
+    for (item in this) keys.add(selector(item))
+    val order = ArrayList<Int>(size)
+    for (index in indices) order.add(index)
+    order.sortWith { a, b -> keys[a].compareTo(keys[b]) }
+    val copy = ArrayList(this)
+    for (index in indices) this[index] = copy[order[index]]
+}
+
+internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByDescendingDirect(
+    selector: (T) -> R,
+) {
+    if (size < 2) return
+    val keys = ArrayList<R>(size)
+    for (item in this) keys.add(selector(item))
+    val order = ArrayList<Int>(size)
+    for (index in indices) order.add(index)
+    order.sortWith { a, b -> keys[b].compareTo(keys[a]) }
+    val copy = ArrayList(this)
+    for (index in indices) this[index] = copy[order[index]]
+}
+
+internal fun <T> List<T>.firstDirect(): T {
+    if (isEmpty()) throw NoSuchElementException()
+    return this[0]
+}
+
+internal fun <T> List<T>.lastDirect(): T {
+    if (isEmpty()) throw NoSuchElementException()
+    return this[size - 1]
+}
+
+internal fun String.firstDirect(): Char {
+    if (isEmpty()) throw NoSuchElementException()
+    return this[0]
+}
+
+internal fun <T> List<T>.indexOfDirect(element: T): Int {
+    for (index in indices) {
+        if (this[index] == element) return index
+    }
+    return -1
+}
+
+// Same verdict as ^[A-Za-z0-9][A-Za-z0-9._-]*$ scanned
+// directly, no regex engine per id.
+internal fun isValidIdDirect(id: String): Boolean {
+    if (id.isEmpty()) return false
+    for (index in id.indices) {
+        val ch = id[index]
+        val ok = ch in 'A'..'Z' || ch in 'a'..'z' ||
+            ch in '0'..'9' ||
+            (index > 0 && (ch == '.' || ch == '_' || ch == '-'))
+        if (!ok) return false
+    }
+    return true
+}
+
+// Same verdict as ^\d{4}-(0[1-9]|1[0-2])$ scanned
+// directly.
+internal fun isMonthKeyDirect(key: String): Boolean {
+    if (key.length != 7 || key[4] != '-') return false
+    for (index in 0..3) {
+        if (key[index] !in '0'..'9') return false
+    }
+    return (key[5] == '0' && key[6] in '1'..'9') ||
+        (key[5] == '1' && key[6] in '0'..'2')
+}
+
+// Same result as replace(Regex("\\s+"), " "): every run
+// of Java whitespace becomes one space.
+internal fun String.collapseWhitespaceDirect(): String {
+    var out: StringBuilder? = null
+    var inRun = false
+    for (index in indices) {
+        val ch = this[index]
+        val space = ch == ' ' || ch == '\t' || ch == '\n' ||
+            ch == '\u000B' || ch == '\u000C' || ch == '\r'
+        if (space) {
+            if (out == null) {
+                out = StringBuilder(length)
+                out.append(this, 0, index)
+            }
+            if (!inRun) out.append(' ')
+            inRun = true
+        } else {
+            out?.append(ch)
+            inRun = false
+        }
+    }
+    return out?.toString() ?: this
+}
+
+// Same verdict as Regex("^[a-z][a-z0-9+.-]*:")
+// .containsMatchIn(lower) scanned directly; the
+// external-link guard still only lets http/https out.
+internal fun hasSchemePrefixDirect(lower: String): Boolean {
+    if (lower.isEmpty() || lower[0] !in 'a'..'z') return false
+    for (index in 1 until lower.length) {
+        val ch = lower[index]
+        if (ch == ':') return true
+        val ok = ch in 'a'..'z' || ch in '0'..'9' ||
+            ch == '+' || ch == '.' || ch == '-'
+        if (!ok) return false
+    }
+    return false
+}
+
+// Same result as replace(Regex("[^A-Za-z0-9._-]"), repl)
+// scanned directly, one replacement per unsafe char.
+internal fun String.replaceFileUnsafeDirect(repl: Char): String {
+    var out: StringBuilder? = null
+    for (index in indices) {
+        val ch = this[index]
+        val ok = ch in 'A'..'Z' || ch in 'a'..'z' ||
+            ch in '0'..'9' || ch == '.' || ch == '_' || ch == '-'
+        if (ok) {
+            out?.append(ch)
+        } else {
+            if (out == null) {
+                out = StringBuilder(length)
+                out.append(this, 0, index)
+            }
+            out.append(repl)
+        }
+    }
+    return out?.toString() ?: this
+}
+
+// Same result as the compare-export unsafe regex:
+// every run of path separators, wildcards, quotes,
+// angle brackets, pipe or whitespace becomes one '-'.
+internal fun String.replaceCompareUnsafeDirect(): String {
+    var out: StringBuilder? = null
+    var inRun = false
+    for (index in indices) {
+        val ch = this[index]
+        val unsafe = ch == '\\' || ch == '/' || ch == ':' ||
+            ch == '*' || ch == '?' || ch == '"' || ch == '<' ||
+            ch == '>' || ch == '|' || ch == ' ' || ch == '\t' ||
+            ch == '\n' || ch == '\u000B' || ch == '\u000C' ||
+            ch == '\r'
+        if (unsafe) {
+            if (out == null) {
+                out = StringBuilder(length)
+                out.append(this, 0, index)
+            }
+            if (!inRun) out.append('-')
+            inRun = true
+        } else {
+            out?.append(ch)
+            inRun = false
+        }
+    }
+    return out?.toString() ?: this
+}
+
 data class HistoryEntry(
     val version: String,
     val publishedAt: String?,
@@ -2023,7 +2190,7 @@ object FavoritesStore {
                 )
             }
             if (id.isBlank()) continue
-            if (id.length > 128 || !ID_PATTERN.matches(id)) {
+            if (id.length > 128 || !isValidIdDirect(id)) {
                 throw IllegalArgumentException(
                     "第 ${i + 1} 条收藏的 id 不合法：$id",
                 )
@@ -2296,7 +2463,7 @@ object UpdateSubscriptionStore {
         // Perf (v6.61.0): sortedBy copied the entries;
         // collect and sort in place. Same stored text.
         val sorted = ArrayList(entries.entries)
-        sorted.sortBy { it.key }
+        sorted.sortByDirect { it.key }
         prefs(context).edit().putString(
             "entries",
             // Perf (v6.66.0): joinToString lambda
@@ -2828,7 +2995,7 @@ object CatalogSnapshotStore {
             for (i in 0 until arr.length()) {
                 val id = arr.optString(i).trim()
                 if (id.length in 1..128 &&
-                    ID_PATTERN.matches(id) && seen.add(id)
+                    isValidIdDirect(id) && seen.add(id)
                 ) {
                     out.add(id)
                 }
@@ -2873,7 +3040,7 @@ object CatalogSnapshotStore {
                     ?.let { entryFromJson(it) }
                 if (entry != null) list.add(entry)
             }
-            list.sortByDescending { it.timeMillis }
+            list.sortByDescendingDirect { it.timeMillis }
             if (list.size > limit) {
                 list.subList(limit, list.size).clear()
             }
@@ -2956,7 +3123,7 @@ object CatalogSnapshotStore {
         )
         merged.addAll(fresh)
         merged.addAll(current)
-        merged.sortByDescending { it.timeMillis }
+        merged.sortByDescendingDirect { it.timeMillis }
         if (merged.size > MAX_HISTORY) {
             merged.subList(MAX_HISTORY, merged.size).clear()
         }
@@ -3370,7 +3537,7 @@ object SettingsBackup {
         for (i in 0 until arr.length()) {
             val id = arr.optString(i).trim()
             if (id.length in 1..128 &&
-                ID_PATTERN.matches(id) &&
+                isValidIdDirect(id) &&
                 (validIds == null || id in validIds) &&
                 seen.add(id)
             ) {
@@ -4391,7 +4558,7 @@ object SearchMatch {
             if (ch == ' ') {
                 if (prevSpace) {
                     return text.trim().lowercase()
-                        .replace(WHITESPACE, " ")
+                        .collapseWhitespaceDirect()
                 }
                 prevSpace = true
             } else if (ch.isWhitespace() ||
@@ -4399,14 +4566,14 @@ object SearchMatch {
                 ch.lowercaseChar() != ch
             ) {
                 return text.trim().lowercase()
-                    .replace(WHITESPACE, " ")
+                    .collapseWhitespaceDirect()
             } else {
                 prevSpace = false
             }
         }
         if (prevSpace && text.isNotEmpty()) {
             return text.trim().lowercase()
-                .replace(WHITESPACE, " ")
+                .collapseWhitespaceDirect()
         }
         return text
     }
@@ -4720,7 +4887,7 @@ object SearchMatch {
             // Anchored subsequence: "tx" -> TuxunOpen (t..x..),
             // the way people abbreviate a pinyin-ish name.
             if (qc.length >= 2 && compactName.isNotEmpty() &&
-                qc.first() == compactName.first() &&
+                qc.firstDirect() == compactName.firstDirect() &&
                 isSubsequence(qc, compactName)
             ) {
                 return 58

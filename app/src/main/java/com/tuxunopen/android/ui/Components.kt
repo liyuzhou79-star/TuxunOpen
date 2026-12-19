@@ -105,6 +105,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URL
+import com.tuxunopen.android.data.hasSchemePrefixDirect
 
 /**
  * In-memory image cache (v2.1.0 performance pass). Before this,
@@ -755,7 +756,7 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
     // (intent:..., file:..., javascript:...), whitespace or
     // control characters inside, and absurdly long URLs —
     // catalog data must never reach startActivity raw.
-    val schemeLike = SCHEME_LIKE_REGEX.containsMatchIn(lower)
+    val schemeLike = hasSchemePrefixDirect(lower)
     // Perf (v6.66.0): any{} lambda pass; scan
     // directly to the hit. Same verdict.
     var dirty = url.length > 8192
