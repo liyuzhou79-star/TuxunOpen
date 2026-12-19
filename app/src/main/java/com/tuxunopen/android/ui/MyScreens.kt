@@ -47,7 +47,6 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Queue
-import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Favorite
@@ -76,6 +75,8 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.CreateNewFolder
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.Vibration
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -130,6 +131,7 @@ import com.tuxunopen.android.data.hasUpdate
 enum class MyPage {
     ROOT, QUEUE, RECORDS, INSTALLED, FAVORITES, OFFLINE, NEWLY,
     STATS, HEALTH, LICENSES, SETTINGS, ABOUT, STORAGE, CHANGELOG,
+    RATINGS, CHANGES, HOME_LAYOUT,
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -162,6 +164,15 @@ fun MyScreen(
         MyPage.ABOUT -> AboutScreen(state) { onPage(MyPage.ROOT) }
         MyPage.STORAGE -> StorageScreen(state) { onPage(MyPage.ROOT) }
         MyPage.CHANGELOG -> ChangelogScreen(state, onApp) {
+            onPage(MyPage.ROOT)
+        }
+        MyPage.RATINGS -> RatingsScreen(state, onApp) {
+            onPage(MyPage.ROOT)
+        }
+        MyPage.CHANGES -> CatalogChangesScreen(state, onApp) {
+            onPage(MyPage.ROOT)
+        }
+        MyPage.HOME_LAYOUT -> HomeLayoutScreen(state) {
             onPage(MyPage.ROOT)
         }
     }
@@ -219,6 +230,18 @@ private fun MyRoot(
                     onPage(MyPage.FAVORITES)
                 }
                 MenuRow(
+                    Icons.Filled.Star,
+                    "我的评分",
+                    if (state.ratingNotes.isEmpty()) {
+                        "给 App 打星、写笔记，只存在这台手机上"
+                    } else {
+                        "已记录 ${state.ratingNotes.size} 个，" +
+                            "可按评分排序看"
+                    },
+                ) {
+                    onPage(MyPage.RATINGS)
+                }
+                MenuRow(
                     Icons.Filled.CompareArrows,
                     "应用对比",
                     if (state.compareIds.isEmpty()) {
@@ -258,6 +281,26 @@ private fun MyRoot(
                     "所有可更新 App 的更新说明，一页看完",
                 ) {
                     onPage(MyPage.CHANGELOG)
+                }
+                MenuRow(
+                    Icons.Filled.History,
+                    "目录变更中心",
+                    if (state.changeHistory.isEmpty()) {
+                        "目录新增、更新、下架了什么，一页看清"
+                    } else {
+                        "最近一次：" +
+                            state.changeHistory.first().summary() +
+                            "，共记了 ${state.changeHistory.size} 次"
+                    },
+                ) {
+                    onPage(MyPage.CHANGES)
+                }
+                MenuRow(
+                    Icons.Filled.Tune,
+                    "首页区块",
+                    "首页显示哪些区块、按什么顺序，自己排",
+                ) {
+                    onPage(MyPage.HOME_LAYOUT)
                 }
                 MenuRow(
                     Icons.Filled.NewReleases,
@@ -1800,6 +1843,8 @@ private fun SettingsScreen(
                     "没连 Wi-Fi 时不下载，省流量",
                     s.wifiOnly,
                 ) { state.updateSettings(s.copy(wifiOnly = it)) }
+                DownloadPlanCard(state)
+                DownloadRetryCard(state)
                 SwitchRow(
                     Icons.Filled.SystemUpdate, "下载完成自动安装",
                     "下完校验通过就直接打开系统安装界面，不用再点待安装",
@@ -2047,52 +2092,7 @@ private fun SettingsScreen(
                     "点按和切换时轻轻震一下",
                     s.haptics,
                 ) { state.updateSettings(s.copy(haptics = it)) }
-                Column(
-                    modifier = Modifier.padding(
-                        horizontal = 18.dp, vertical = 10.dp,
-                    ),
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            Icons.Filled.FormatSize,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                        Spacer(Modifier.width(16.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                "字体大小",
-                                style = MaterialTheme.typography
-                                    .titleMedium,
-                            )
-                            Text(
-                                "整个商店的字一起变大，立即生效",
-                                style = MaterialTheme.typography
-                                    .bodyMedium,
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        for ((level, label) in
-                            FontScaleStore.labels.withIndex()) {
-                            FilterChip(
-                                selected = state.fontScaleLevel == level,
-                                onClick = {
-                                    state.updateFontScaleLevel(level)
-                                },
-                                label = { Text(label) },
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        "预览：开源 App 精选，下载直连官方渠道。",
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                }
+                AccessibilityFontCard(state)
                 Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.DarkMode, contentDescription = null)
@@ -4615,6 +4615,11 @@ private fun settingsBackupText(
         .put("catalogSource", s.catalogSourceOption.id)
         .put("autoCleanAfterDownload", s.autoCleanAfterDownload)
         .put("offlineRetentionDays", s.offlineRetentionDays)
+        .put("downloadRetryCount", s.downloadRetryCount)
+        .put(
+            "downloadRetryBackoffSeconds",
+            s.downloadRetryBackoffSeconds,
+        )
     val favorites = JSONArray()
     state.favorites.sorted().forEach { favorites.put(it) }
     val tags = JSONObject()
@@ -4645,6 +4650,21 @@ private fun settingsBackupText(
             "savedSearches",
             com.tuxunopen.android.data.SavedSearches
                 .exportJsonArray(context),
+        )
+        .put(
+            "personalNotes",
+            com.tuxunopen.android.data.PersonalNotesStore
+                .exportJsonArray(context),
+        )
+        .put(
+            "homeSections",
+            com.tuxunopen.android.data.HomeSectionsStore
+                .exportJsonArray(context),
+        )
+        .put(
+            "catalogChangeHistory",
+            com.tuxunopen.android.data.CatalogSnapshotStore
+                .exportHistoryJsonArray(context),
         )
         .toString()
 }
@@ -4725,11 +4745,29 @@ private fun applySettingsBackup(
                     } else {
                         cur.offlineRetentionDays
                     },
+                downloadRetryCount =
+                    if (settings.has("downloadRetryCount")) {
+                        settings.optInt(
+                            "downloadRetryCount",
+                            cur.downloadRetryCount,
+                        ).coerceIn(0, 5)
+                    } else {
+                        cur.downloadRetryCount
+                    },
+                downloadRetryBackoffSeconds =
+                    if (settings.has("downloadRetryBackoffSeconds")) {
+                        settings.optInt(
+                            "downloadRetryBackoffSeconds",
+                            cur.downloadRetryBackoffSeconds,
+                        ).coerceIn(1, 30)
+                    } else {
+                        cur.downloadRetryBackoffSeconds
+                    },
             ),
         )
         if (settings.has("fontScaleLevel")) {
             state.updateFontScaleLevel(
-                settings.optInt("fontScaleLevel", 0).coerceIn(0, 2),
+                settings.optInt("fontScaleLevel", 0).coerceIn(0, 4),
             )
         }
         if (settings.has("autoInstall")) {
@@ -4821,11 +4859,52 @@ private fun applySettingsBackup(
         state.refreshSavedSearches()
         applied++
     }
+    val personalNotes = com.tuxunopen.android.data.PersonalNotesStore
+        .parseJsonArray(root.optJSONArray("personalNotes"))
+    var addedNotes = 0
+    if (personalNotes.isNotEmpty()) {
+        val result = com.tuxunopen.android.data.PersonalNotesStore
+            .mergeImported(
+                context, personalNotes,
+                // Catalog not loaded yet: keep everything
+                // rather than dropping notes as "unknown".
+                state.apps.map { it.id }.toSet()
+                    .takeIf { it.isNotEmpty() },
+            )
+        addedNotes = result.added + result.updated
+        state.refreshRatingNotes()
+        applied++
+    }
+    val homeSections = com.tuxunopen.android.data.HomeSectionsStore
+        .parseJsonArray(root.optJSONArray("homeSections"))
+    if (homeSections.isNotEmpty() &&
+        com.tuxunopen.android.data.HomeSectionsStore
+            .replaceAll(context, homeSections)
+    ) {
+        state.refreshHomeLayout()
+        applied++
+    }
+    val changeHistory = com.tuxunopen.android.data
+        .CatalogSnapshotStore
+        .parseHistoryJsonArray(
+            root.optJSONArray("catalogChangeHistory"),
+        )
+    if (changeHistory.isNotEmpty()) {
+        com.tuxunopen.android.data.CatalogSnapshotStore
+            .mergeImportedHistory(context, changeHistory)
+        state.refreshChangeHistory()
+        applied++
+    }
     if (applied == 0) return null
     return "备份导入完成：设置已恢复" +
         (if (addedGroups > 0) "，合并了 $addedGroups 个收藏分组" else "") +
         (if (addedSearches > 0) {
             "，新增 $addedSearches 个保存的搜索"
+        } else {
+            ""
+        }) +
+        (if (addedNotes > 0) {
+            "，合并了 $addedNotes 条评分笔记"
         } else {
             ""
         }) +

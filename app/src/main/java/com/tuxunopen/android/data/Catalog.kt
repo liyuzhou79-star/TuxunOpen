@@ -405,6 +405,9 @@ object CatalogRepository {
                         .putBoolean("lastFellBack", fellBack)
                         .apply()
                     AppLog.log(context, "目录没变，沿用缓存（${source.label}）")
+                    // Baseline for change history on installs that
+                    // predate it; an unchanged catalog adds no entry.
+                    recordSnapshotQuietly(context, cached.catalog)
                     return CatalogState(
                         cached.catalog, CatalogOrigin.NETWORK, now,
                         source = source, sourceFellBack = fellBack,
@@ -434,12 +437,25 @@ object CatalogRepository {
                 context,
                 "目录刷新成功：${catalog.apps.size} 个 App（${source.label}）",
             )
+            // Local change history: diff this catalog against the
+            // previous snapshot (added/removed/updated). A snapshot
+            // failure must never fail the refresh itself.
+            recordSnapshotQuietly(context, catalog)
             return CatalogState(
                 catalog, CatalogOrigin.NETWORK, now,
                 source = source, sourceFellBack = fellBack,
             )
         } finally {
             conn.disconnect()
+        }
+    }
+
+    /** Snapshot bookkeeping that can never break a catalog load. */
+    private fun recordSnapshotQuietly(context: Context, catalog: Catalog) {
+        try {
+            CatalogSnapshotStore.record(context, catalog)
+        } catch (e: Exception) {
+            AppLog.log(context, "目录变更记录失败：${e.message}")
         }
     }
 
@@ -528,6 +544,17 @@ data class StoreSettings(
     // cleanup may delete it; 0 = keep forever. See
     // offlineRetentionDayPresets and StorageManager.
     val offlineRetentionDays: Int = 7,
+    // Automatic retries after a transient download failure
+    // (network drop, 408/429, 5xx); 0 = never retry on its own,
+    // the user taps retry. Total tries = 1 + this. Default 2
+    // keeps the old fixed behaviour of 3 tries. Enforced by
+    // Downloader; changing it applies to the next retry decision,
+    // including downloads already in flight.
+    // Appended fields keep existing positional construction compiling.
+    val downloadRetryCount: Int = 2,
+    // First retry wait in seconds; each further retry doubles it,
+    // capped at 60s (see downloadRetryBackoffMillis).
+    val downloadRetryBackoffSeconds: Int = 1,
 ) {
     /** [catalogSource] resolved; unknown ids read as official. */
     val catalogSourceOption: CatalogSource
@@ -535,6 +562,9 @@ data class StoreSettings(
     /** Speed cap in bytes/s; 0 = unlimited. */
     val downloadSpeedLimitBytesPerSecond: Long
         get() = downloadSpeedLimitKbps.coerceAtLeast(0) * 1024L
+    /** Total download tries including the first attempt. */
+    val downloadMaxAttempts: Int
+        get() = 1 + downloadRetryCount.coerceIn(0, 5)
     /** Multiplier the theme applies on top of the system font scale. */
     val fontScaleFactor: Float
         get() = when (fontScale.coerceIn(0, 2)) {
@@ -542,6 +572,37 @@ data class StoreSettings(
             2 -> 1.36f
             else -> 1f
         }
+}
+
+/** Retry-count choices for the settings picker (0 = manual only). */
+val downloadRetryCountPresets: List<Int> = listOf(0, 1, 2, 3, 5)
+
+/** First-retry wait choices in seconds for the settings picker. */
+val downloadRetryBackoffSecondPresets: List<Int> = listOf(1, 3, 5, 10)
+
+/**
+ * Wait before retry number [retryIndex] (1 = first retry): the
+ * base wait doubled per retry, capped at 60 seconds so a long
+ * retry chain never parks a download for minutes. Pure.
+ */
+fun downloadRetryBackoffMillis(
+    baseSeconds: Int,
+    retryIndex: Int,
+): Long {
+    val base = baseSeconds.coerceIn(1, 30) * 1000L
+    val shift = (retryIndex - 1).coerceIn(0, 6)
+    return minOf(base shl shift, 60_000L)
+}
+
+/** One plain-language line describing the retry policy in effect. */
+fun downloadRetrySummary(settings: StoreSettings): String {
+    val retries = settings.downloadRetryCount.coerceIn(0, 5)
+    if (retries == 0) {
+        return "下载失败不自动重试，保留进度等你手动点重试。"
+    }
+    val base = settings.downloadRetryBackoffSeconds.coerceIn(1, 30)
+    return "网络中断时自动重试 $retries 次接着下，" +
+        "第一次等 $base 秒，之后每次翻倍（最多等 60 秒）。"
 }
 
 object SettingsStore {
@@ -590,6 +651,11 @@ object SettingsStore {
                 p.getBoolean("autoCleanAfterDownload", false),
             offlineRetentionDays =
                 p.getInt("offlineRetentionDays", 7).coerceAtLeast(0),
+            downloadRetryCount =
+                p.getInt("downloadRetryCount", 2).coerceIn(0, 5),
+            downloadRetryBackoffSeconds =
+                p.getInt("downloadRetryBackoffSeconds", 1)
+                    .coerceIn(1, 30),
         )
     }
 
@@ -614,6 +680,21 @@ object SettingsStore {
     fun autoCleanAfterDownload(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getBoolean("autoCleanAfterDownload", false)
+
+    /** Live Wi-Fi-only flag without loading all settings. */
+    fun wifiOnlyEnabled(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean("wifiOnly", false)
+
+    /** Live auto-retry count (0 = manual only) without loading all. */
+    fun downloadRetryCount(context: Context): Int =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getInt("downloadRetryCount", 2).coerceIn(0, 5)
+
+    /** Live first-retry wait in seconds without loading all. */
+    fun downloadRetryBackoffSeconds(context: Context): Int =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getInt("downloadRetryBackoffSeconds", 1).coerceIn(1, 30)
 
     /** Live retention days (0 = keep forever) without loading all. */
     fun offlineRetentionDays(context: Context): Int =
@@ -655,6 +736,14 @@ object SettingsStore {
             .putInt(
                 "offlineRetentionDays",
                 s.offlineRetentionDays.coerceAtLeast(0),
+            )
+            .putInt(
+                "downloadRetryCount",
+                s.downloadRetryCount.coerceIn(0, 5),
+            )
+            .putInt(
+                "downloadRetryBackoffSeconds",
+                s.downloadRetryBackoffSeconds.coerceIn(1, 30),
             )
             .apply()
         // Mirror autoInstall to the v0.8 UI prefs file so any reader
@@ -1556,17 +1645,86 @@ data class CatalogDiff(
     val previousCount: Int,
     val currentCount: Int,
     val isFirstSnapshot: Boolean,
-)
+    // Same id, newer release than the previous snapshot.
+    // Appended fields keep existing positional construction compiling.
+    val updatedIds: List<String> = emptyList(),
+    // The history entry this diff was stored as; null on the first
+    // snapshot and when nothing actually changed.
+    val historyEntry: CatalogChangeEntry? = null,
+) {
+    val isEmpty: Boolean
+        get() = newlyAddedIds.isEmpty() && removedIds.isEmpty() &&
+            updatedIds.isEmpty()
+}
 
 /**
- * Local catalog snapshots powering the "新收录" section and the
- * catalog-size trend chart. Stores the last seen app ids, the most
- * recent non-empty batch of newly added ids (so the section survives
- * restarts and no-change refreshes), and up to 60 daily count points.
+ * One stored catalog change: what a refresh found different from
+ * the snapshot before it. This is local observation history — it
+ * only covers catalogs this phone actually fetched, so a gap in
+ * the timeline means "not fetched then", never "nothing changed
+ * upstream". [generatedAt]/[previousGeneratedAt] are the catalog
+ * timestamps when known; null means not stated, never guessed.
+ */
+data class CatalogChangeEntry(
+    val timeMillis: Long,
+    val addedIds: List<String> = emptyList(),
+    val removedIds: List<String> = emptyList(),
+    val updatedIds: List<String> = emptyList(),
+    val previousCount: Int = 0,
+    val currentCount: Int = 0,
+    val generatedAt: String? = null,
+    val previousGeneratedAt: String? = null,
+) {
+    val isEmpty: Boolean
+        get() = addedIds.isEmpty() && removedIds.isEmpty() &&
+            updatedIds.isEmpty()
+    val totalCount: Int
+        get() = addedIds.size + removedIds.size + updatedIds.size
+
+    /** True when [appId] appears in any of the three lists. */
+    fun involves(appId: String): Boolean =
+        appId in addedIds || appId in removedIds || appId in updatedIds
+
+    /** One plain-language line, e.g. "新收录 2 个，更新 5 个". */
+    fun summary(): String {
+        val parts = ArrayList<String>()
+        if (addedIds.isNotEmpty()) parts.add("新收录 ${addedIds.size} 个")
+        if (updatedIds.isNotEmpty()) parts.add("更新 ${updatedIds.size} 个")
+        if (removedIds.isNotEmpty()) parts.add("下架 ${removedIds.size} 个")
+        return if (parts.isEmpty()) "目录没有变化" else parts.joinToString("，")
+    }
+}
+
+/**
+ * Release fingerprint of one catalog app for change detection:
+ * versionCode, normalized version name and digest. Metadata-only
+ * edits (intro, stars, screenshots) deliberately do not count as
+ * an update. Pure.
+ */
+fun catalogReleaseSignature(app: CatalogApp): String {
+    val version = app.version.trim().lowercase()
+        .removePrefix("v")
+    val digest = app.digest?.trim()?.lowercase().orEmpty()
+    return "${app.versionCode ?: ""}|$version|$digest"
+}
+
+/**
+ * Local catalog snapshots powering the "新收录" section, the
+ * catalog-size trend chart and the catalog change history. Stores
+ * the last seen app ids plus their release signatures, the most
+ * recent non-empty batch of newly added ids (so the section
+ * survives restarts and no-change refreshes), up to 60 daily count
+ * points, and up to 50 change-history entries (newest first).
+ * CatalogRepository records every successful fetch here, so the
+ * history accumulates without any UI wiring; a refresh that finds
+ * no difference adds no entry, and the very first snapshot only
+ * sets the baseline.
  */
 object CatalogSnapshotStore {
     private const val PREFS = "tuxunopen-catalog-snapshots"
     private const val MAX_SNAPSHOTS = 60
+    private const val MAX_HISTORY = 50
+    private val ID_PATTERN = Regex("^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -1603,6 +1761,156 @@ object CatalogSnapshotStore {
                 }
             }
 
+    /** Release signatures from the last recorded catalog, by id. */
+    fun lastSeenReleases(context: Context): Map<String, String> {
+        val raw = prefs(context).getString("lastSeenReleases", "") ?: ""
+        if (raw.isBlank()) return emptyMap()
+        return try {
+            val obj = JSONObject(raw)
+            val result = LinkedHashMap<String, String>()
+            val keys = obj.keys()
+            while (keys.hasNext()) {
+                val id = keys.next()
+                if (id.isNotBlank()) result[id] = obj.optString(id)
+            }
+            result
+        } catch (_: Exception) {
+            emptyMap()
+        }
+    }
+
+    /** Catalog timestamp of the last recorded snapshot, if stated. */
+    fun lastSeenGeneratedAt(context: Context): String? =
+        prefs(context).getString("lastSeenGeneratedAt", null)
+            ?.ifBlank { null }
+
+    private fun entryToJson(entry: CatalogChangeEntry): JSONObject =
+        JSONObject()
+            .put("timeMillis", entry.timeMillis)
+            .put("addedIds", JSONArray(entry.addedIds))
+            .put("removedIds", JSONArray(entry.removedIds))
+            .put("updatedIds", JSONArray(entry.updatedIds))
+            .put("previousCount", entry.previousCount)
+            .put("currentCount", entry.currentCount)
+            .put("generatedAt", entry.generatedAt ?: JSONObject.NULL)
+            .put(
+                "previousGeneratedAt",
+                entry.previousGeneratedAt ?: JSONObject.NULL,
+            )
+
+    private fun entryFromJson(obj: JSONObject): CatalogChangeEntry? {
+        fun ids(key: String): List<String> {
+            val arr = obj.optJSONArray(key) ?: return emptyList()
+            return (0 until arr.length())
+                .map { arr.optString(it).trim() }
+                .filter {
+                    it.length in 1..128 && ID_PATTERN.matches(it)
+                }
+                .distinct()
+        }
+        val time = obj.optLong("timeMillis")
+        if (time <= 0) return null
+        val entry = CatalogChangeEntry(
+            timeMillis = time,
+            addedIds = ids("addedIds"),
+            removedIds = ids("removedIds"),
+            updatedIds = ids("updatedIds"),
+            previousCount = obj.optInt("previousCount").coerceAtLeast(0),
+            currentCount = obj.optInt("currentCount").coerceAtLeast(0),
+            generatedAt = obj.optString("generatedAt").ifBlank { null },
+            previousGeneratedAt = obj.optString("previousGeneratedAt")
+                .ifBlank { null },
+        )
+        return if (entry.isEmpty) null else entry
+    }
+
+    /**
+     * Stored change history, newest first, at most [limit] entries
+     * (the store itself keeps the newest 50).
+     */
+    fun history(
+        context: Context,
+        limit: Int = MAX_HISTORY,
+    ): List<CatalogChangeEntry> {
+        val raw = prefs(context).getString("changeHistory", "") ?: ""
+        if (raw.isBlank() || limit <= 0) return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            (0 until arr.length()).mapNotNull { i ->
+                arr.optJSONObject(i)?.let { entryFromJson(it) }
+            }.sortedByDescending { it.timeMillis }.take(limit)
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    /** Most recent stored change, or null when none was observed. */
+    fun latestChange(context: Context): CatalogChangeEntry? =
+        history(context, limit = 1).firstOrNull()
+
+    /** History entries involving one app, newest first. */
+    fun changesForApp(
+        context: Context,
+        appId: String,
+    ): List<CatalogChangeEntry> =
+        history(context).filter { it.involves(appId.trim()) }
+
+    /**
+     * Forget the history but keep the baseline snapshot, so the
+     * next refresh still diffs against the last seen catalog
+     * instead of treating everything as newly arrived.
+     */
+    fun clearHistory(context: Context) {
+        prefs(context).edit().remove("changeHistory").apply()
+    }
+
+    /** History as a JSON array, for backup export. */
+    fun exportHistoryJsonArray(context: Context): JSONArray {
+        val arr = JSONArray()
+        for (entry in history(context)) arr.put(entryToJson(entry))
+        return arr
+    }
+
+    /** Parse a change-history JSON array (backup import). */
+    fun parseHistoryJsonArray(
+        arr: JSONArray?,
+    ): List<CatalogChangeEntry> {
+        if (arr == null) return emptyList()
+        return (0 until arr.length()).mapNotNull { i ->
+            arr.optJSONObject(i)?.let { entryFromJson(it) }
+        }
+    }
+
+    /**
+     * Merge imported history into the local one, deduplicated by
+     * (time, added, removed, updated) so re-importing the same
+     * backup adds nothing. Returns how many entries were new.
+     * The baseline snapshot is not touched.
+     */
+    fun mergeImportedHistory(
+        context: Context,
+        imported: List<CatalogChangeEntry>,
+    ): Int {
+        if (imported.isEmpty()) return 0
+        fun key(e: CatalogChangeEntry): String =
+            "${e.timeMillis}|${e.addedIds.joinToString(",")}" +
+                "|${e.removedIds.joinToString(",")}" +
+                "|${e.updatedIds.joinToString(",")}"
+        val current = history(context)
+        val known = current.map { key(it) }.toMutableSet()
+        val fresh = imported.filter { !it.isEmpty && known.add(key(it)) }
+        if (fresh.isEmpty()) return 0
+        val merged = (fresh + current)
+            .sortedByDescending { it.timeMillis }
+            .take(MAX_HISTORY)
+        val arr = JSONArray()
+        for (entry in merged) arr.put(entryToJson(entry))
+        prefs(context).edit()
+            .putString("changeHistory", arr.toString())
+            .apply()
+        return fresh.count { it in merged }
+    }
+
     /**
      * Ids in [catalog] that the previous snapshot did not have,
      * without persisting anything. Empty before the first snapshot.
@@ -1617,9 +1925,12 @@ object CatalogSnapshotStore {
 
     /**
      * Record [catalog] as the latest seen catalog and report the diff
-     * against the previous one. Call once per catalog load/refresh,
-     * not per recomposition. Same-day count points coalesce into one
-     * (the latest), so a day of refreshes cannot flush the trend.
+     * against the previous one, storing a [CatalogChangeEntry] when
+     * something actually changed. CatalogRepository calls this on
+     * every successful fetch; other callers should call once per
+     * catalog load/refresh, not per recomposition. Same-day count
+     * points coalesce into one (the latest), so a day of refreshes
+     * cannot flush the trend.
      */
     fun record(
         context: Context,
@@ -1641,6 +1952,24 @@ object CatalogSnapshotStore {
         } else {
             previous.filter { it !in current }.sorted()
         }
+        val previousReleases = lastSeenReleases(context)
+        val currentReleases = LinkedHashMap<String, String>()
+        for (app in catalog.apps) {
+            if (app.id.isNotBlank() && app.id !in currentReleases) {
+                currentReleases[app.id] = catalogReleaseSignature(app)
+            }
+        }
+        // Updated = same id, different release fingerprint. When
+        // the previous snapshot predates signature storage the map
+        // is empty and nothing is claimed as updated.
+        val updated = if (isFirst || previousReleases.isEmpty()) {
+            emptyList()
+        } else {
+            currentIds.filter { id ->
+                val before = previousReleases[id]
+                before != null && before != currentReleases[id]
+            }
+        }
         val dayFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
         val today = dayFormat.format(Date(nowMillis))
         val snapshots = countSnapshots(context).toMutableList()
@@ -1653,8 +1982,46 @@ object CatalogSnapshotStore {
         } else {
             snapshots.add(CatalogCountSnapshot(nowMillis, catalog.apps.size))
         }
+        val releasesJson = JSONObject()
+        for ((id, signature) in currentReleases) {
+            releasesJson.put(id, signature)
+        }
+        // Store a history entry only for a real, observed change:
+        // never for the baseline, never for a no-change refresh,
+        // and never twice for the same catalog timestamp + diff
+        // (mirror/official double-fetch of one catalog).
+        val historyEntry = if (isFirst ||
+            (newlyAdded.isEmpty() && removed.isEmpty() &&
+                updated.isEmpty())
+        ) {
+            null
+        } else {
+            val candidate = CatalogChangeEntry(
+                timeMillis = nowMillis,
+                addedIds = newlyAdded,
+                removedIds = removed,
+                updatedIds = updated,
+                previousCount = previous.size,
+                currentCount = catalog.apps.size,
+                generatedAt = catalog.generatedAt.ifBlank { null },
+                previousGeneratedAt = lastSeenGeneratedAt(context),
+            )
+            val latest = latestChange(context)
+            val duplicate = latest != null &&
+                latest.generatedAt != null &&
+                latest.generatedAt == candidate.generatedAt &&
+                latest.addedIds == candidate.addedIds &&
+                latest.removedIds == candidate.removedIds &&
+                latest.updatedIds == candidate.updatedIds
+            if (duplicate) null else candidate
+        }
         val editor = prefs(context).edit()
             .putString("lastSeenIds", currentIds.joinToString("\n"))
+            .putString("lastSeenReleases", releasesJson.toString())
+            .putString(
+                "lastSeenGeneratedAt",
+                catalog.generatedAt.ifBlank { null },
+            )
             .putString(
                 "countSnapshots",
                 snapshots.takeLast(MAX_SNAPSHOTS)
@@ -1665,6 +2032,13 @@ object CatalogSnapshotStore {
                 "lastNewlyAddedIds", newlyAdded.joinToString("\n"),
             ).putLong("lastNewlyAddedAt", nowMillis)
         }
+        if (historyEntry != null) {
+            val entries = (listOf(historyEntry) + history(context))
+                .take(MAX_HISTORY)
+            val arr = JSONArray()
+            for (entry in entries) arr.put(entryToJson(entry))
+            editor.putString("changeHistory", arr.toString())
+        }
         editor.apply()
         return CatalogDiff(
             newlyAddedIds = newlyAdded,
@@ -1672,6 +2046,8 @@ object CatalogSnapshotStore {
             previousCount = previous.size,
             currentCount = catalog.apps.size,
             isFirstSnapshot = isFirst,
+            updatedIds = updated,
+            historyEntry = historyEntry,
         )
     }
 
@@ -1694,12 +2070,20 @@ data class BackupImportResult(
     val favoriteGroupsAdded: Int = 0,
     val favoriteGroupsMerged: Int = 0,
     val savedSearchesAdded: Int = 0,
+    // v1.4.0 sections, also appended with defaults.
+    val personalNotesAdded: Int = 0,
+    val personalNotesUpdated: Int = 0,
+    val homeSectionsApplied: Boolean = false,
+    val catalogChangesAdded: Int = 0,
 )
 
 /**
  * Whole-store backup as one JSON text: settings + favorites +
- * favorite groups + saved searches + ignored updates + history
- * (search, recently viewed, downloads).
+ * favorite groups + saved searches + personal ratings/notes +
+ * home section layout + catalog change history + ignored updates
+ * + history (search, recently viewed, downloads). Personal notes
+ * only ever leave the phone inside a backup the user exports
+ * themselves; nothing here uploads anything.
  * Same envelope as the v0.8 UI backup (type "settings-backup"), so
  * v1 backups import here (newer sections simply absent). The
  * version stays 2 and every newer field is additive, so a backup
@@ -1739,6 +2123,11 @@ object SettingsBackup {
             .put("catalogSource", s.catalogSourceOption.id)
             .put("autoCleanAfterDownload", s.autoCleanAfterDownload)
             .put("offlineRetentionDays", s.offlineRetentionDays)
+            .put("downloadRetryCount", s.downloadRetryCount)
+            .put(
+                "downloadRetryBackoffSeconds",
+                s.downloadRetryBackoffSeconds,
+            )
         val downloads = JSONArray()
         for (r in DownloadRecords.list(context)) {
             downloads.put(
@@ -1770,6 +2159,15 @@ object SettingsBackup {
                 FavoriteGroups.exportJsonArray(context),
             )
             .put("savedSearches", SavedSearches.exportJsonArray(context))
+            .put(
+                "personalNotes",
+                PersonalNotesStore.exportJsonArray(context),
+            )
+            .put("homeSections", HomeSectionsStore.exportJsonArray(context))
+            .put(
+                "catalogChangeHistory",
+                CatalogSnapshotStore.exportHistoryJsonArray(context),
+            )
             .put("history", history)
             .toString(2)
     }
@@ -1830,6 +2228,16 @@ object SettingsBackup {
         val savedSearches = SavedSearches.parseJsonArray(
             root.optJSONArray("savedSearches"),
         )
+        val personalNotes = PersonalNotesStore.parseJsonArray(
+            root.optJSONArray("personalNotes"),
+        )
+        val homeSections = HomeSectionsStore.parseJsonArray(
+            root.optJSONArray("homeSections"),
+        )
+        val catalogChanges =
+            CatalogSnapshotStore.parseHistoryJsonArray(
+                root.optJSONArray("catalogChangeHistory"),
+            )
         val history = root.optJSONObject("history")
         val search = stringList(history?.optJSONArray("search"))
         val recent = history?.optJSONArray("recentlyViewed")
@@ -1854,7 +2262,8 @@ object SettingsBackup {
         }
         if (settingsObj == null && favorites.isEmpty() && ignored.isEmpty() &&
             subscriptions.isEmpty() && favoriteGroups.isEmpty() &&
-            savedSearches.isEmpty() &&
+            savedSearches.isEmpty() && personalNotes.isEmpty() &&
+            homeSections.isEmpty() && catalogChanges.isEmpty() &&
             search == null && recent == null && downloads == null
         ) {
             throw IllegalArgumentException("备份里没有可导入的内容。")
@@ -1944,6 +2353,27 @@ object SettingsBackup {
                         } else {
                             cur.offlineRetentionDays
                         },
+                    downloadRetryCount =
+                        if (settingsObj.has("downloadRetryCount")) {
+                            settingsObj.optInt(
+                                "downloadRetryCount",
+                                cur.downloadRetryCount,
+                            ).coerceIn(0, 5)
+                        } else {
+                            cur.downloadRetryCount
+                        },
+                    downloadRetryBackoffSeconds =
+                        if (settingsObj.has(
+                                "downloadRetryBackoffSeconds",
+                            )
+                        ) {
+                            settingsObj.optInt(
+                                "downloadRetryBackoffSeconds",
+                                cur.downloadRetryBackoffSeconds,
+                            ).coerceIn(1, 30)
+                        } else {
+                            cur.downloadRetryBackoffSeconds
+                        },
                 ),
             )
             settingsApplied = true
@@ -1964,6 +2394,15 @@ object SettingsBackup {
         val savedAdded = SavedSearches.mergeImported(
             context, savedSearches,
         )
+        val notesResult = PersonalNotesStore.mergeImported(
+            context, personalNotes, validIds,
+        )
+        val homeApplied = HomeSectionsStore.replaceAll(
+            context, homeSections,
+        )
+        val changesAdded = CatalogSnapshotStore.mergeImportedHistory(
+            context, catalogChanges,
+        )
         return BackupImportResult(
             settingsApplied = settingsApplied,
             favoritesAdded =
@@ -1980,6 +2419,10 @@ object SettingsBackup {
             favoriteGroupsAdded = groupResult.groupsAdded,
             favoriteGroupsMerged = groupResult.groupsMerged,
             savedSearchesAdded = savedAdded,
+            personalNotesAdded = notesResult.added,
+            personalNotesUpdated = notesResult.updated,
+            homeSectionsApplied = homeApplied,
+            catalogChangesAdded = changesAdded,
         )
     }
 }

@@ -610,8 +610,11 @@ object StorageCleaner {
 }
 
 object Downloader {
-    private const val MAX_ATTEMPTS = 3
-    private const val RETRY_BACKOFF_MS = 1_000L
+    // Retry policy comes from settings (StoreSettings
+    // .downloadRetryCount / .downloadRetryBackoffSeconds), read
+    // live at each retry decision so changing it in settings
+    // applies to downloads already in flight. Defaults (2 retries,
+    // 1s base) reproduce the old fixed 3-try behaviour.
 
     private val cancelledIds =
         java.util.Collections.synchronizedSet(mutableSetOf<String>())
@@ -775,10 +778,13 @@ object Downloader {
         activeDownloads.incrementAndGet()
         try {
             cancelledIds.remove(app.id)
-            // Up to 3 tries on transient network trouble. The .part file
-            // survives between tries (and after a final failure), so each
-            // retry resumes with a Range request instead of starting over.
-            // Only an explicit cancel deletes it.
+            // Transient network trouble retries per the user's retry
+            // policy. The .part file survives between tries (and
+            // after a final failure), so each retry resumes with a
+            // Range request instead of starting over. Only an
+            // explicit cancel deletes it.
+            fun maxAttempts(): Int =
+                1 + SettingsStore.downloadRetryCount(context)
             var attempt = 1
             while (true) {
                 // Paused before this attempt even starts (pause-all,
@@ -804,6 +810,26 @@ object Downloader {
                         delay(200L)
                     }
                 }
+                // Re-check the network rules before every try, not
+                // just the first: Wi-Fi can drop to mobile data
+                // during a retry wait or a long pause, and
+                // "仅 Wi-Fi 下载" must still mean it then. The
+                // .part file is kept, so reconnecting and tapping
+                // retry resumes instead of starting over.
+                if (SettingsStore.offlineModeEnabled(context)) {
+                    throw IllegalStateException(
+                        "离线模式已开启，不能下载。关掉离线模式后再下，" +
+                            "已下载的安装包在离线包里还能装。",
+                    )
+                }
+                if (SettingsStore.wifiOnlyEnabled(context) &&
+                    !NetworkCheck.isWifi(context)
+                ) {
+                    throw IllegalStateException(
+                        "你开了「仅 Wi-Fi 下载」，现在不是 Wi-Fi。" +
+                            "连上 Wi-Fi，或去设置里关掉这个开关。",
+                    )
+                }
                 val kept = if (part.exists()) part.length() else 0L
                 onState(
                     DownloadState.Downloading(
@@ -811,7 +837,7 @@ object Downloader {
                         bytesPerSecond = 0L,
                         attempt = attempt,
                         note = if (attempt > 1) {
-                            "正在重试（第 $attempt/$MAX_ATTEMPTS 次）…"
+                            "正在重试（第 $attempt/${maxAttempts()} 次）…"
                         } else {
                             null
                         },
@@ -865,7 +891,12 @@ object Downloader {
                 } catch (e: java.util.concurrent.CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    if (attempt >= MAX_ATTEMPTS || !isTransient(e)) throw e
+                    // Retry count 0 in settings means this throw is
+                    // immediate: no automatic retry at all, the
+                    // .part file waits for a manual retry.
+                    if (attempt >= maxAttempts() || !isTransient(e)) {
+                        throw e
+                    }
                     AppLog.log(
                         context,
                         "下载第 $attempt 次失败，准备重试 ${app.name}：${e.message}",
@@ -878,10 +909,16 @@ object Downloader {
                             bytesPerSecond = 0L,
                             attempt = attempt + 1,
                             note = "网络中断，正在重试" +
-                                "（第 ${attempt + 1}/$MAX_ATTEMPTS 次）…",
+                                "（第 ${attempt + 1}/${maxAttempts()} 次）…",
                         ),
                     )
-                    delay(RETRY_BACKOFF_MS shl (attempt - 1))
+                    delay(
+                        downloadRetryBackoffMillis(
+                            SettingsStore
+                                .downloadRetryBackoffSeconds(context),
+                            retryIndex = attempt,
+                        ),
+                    )
                     if (isCancelled(app.id)) {
                         throw java.util.concurrent.CancellationException(
                             "cancelled",

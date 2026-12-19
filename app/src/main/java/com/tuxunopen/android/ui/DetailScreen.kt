@@ -592,6 +592,9 @@ fun DetailScreen(
                 }
             }
 
+            // Personal rating + note (v1.4.0, data store).
+            RatingNoteCard(state, app)
+
             val ageDays = try {
                 val d = java.text.SimpleDateFormat(
                     "yyyy-MM-dd", java.util.Locale.US,

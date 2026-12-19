@@ -479,7 +479,9 @@ fun AppRow(
                         text = app.name,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
+                        // Large-font a11y (v1.4.0): names wrap to
+                        // two lines instead of truncating at 1.
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
@@ -514,7 +516,9 @@ fun AppRow(
                     text = app.intro,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
+                    // Intro wraps further at large font sizes
+                    // instead of cutting off mid-sentence.
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(4.dp))

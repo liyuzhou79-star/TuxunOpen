@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
@@ -62,6 +63,7 @@ import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Storefront
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -97,6 +99,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.HomeSection
 import com.tuxunopen.android.data.CatalogSearchFilter
 import com.tuxunopen.android.data.SavedSearch
 import com.tuxunopen.android.data.DownloadState
@@ -281,6 +284,7 @@ fun HomeScreen(
     onApp: (CatalogApp) -> Unit,
     onCategory: (String) -> Unit = {},
     onQuick: (QuickEntry) -> Unit = {},
+    onCustomizeHome: () -> Unit = {},
     onSearch: () -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -297,6 +301,12 @@ fun HomeScreen(
                 }
             },
             actions = {
+                IconButton(onClick = onCustomizeHome) {
+                    Icon(
+                        Icons.Filled.Tune,
+                        contentDescription = "排首页区块",
+                    )
+                }
                 IconButton(onClick = onSearch) {
                     Icon(Icons.Filled.Search, contentDescription = "搜索")
                 }
@@ -439,6 +449,31 @@ fun HomeScreen(
                             }
                         }
                     }
+                    item(key = "icon-preload") {
+                        // Warm the icon cache for the cards below so
+                        // the first scroll does not pop icons in.
+                        val preloadContext =
+                            androidx.compose.ui.platform.LocalContext.current
+                        val preloadUrls = apps.filter { !it.isExternal }
+                            .sortedByDescending { it.stars ?: 0 }
+                            .mapNotNull { it.iconUrl }.take(12)
+                        androidx.compose.runtime.LaunchedEffect(
+                            preloadUrls,
+                        ) {
+                            for (url in preloadUrls) {
+                                loadImageCached(preloadContext, url)
+                            }
+                        }
+                    }
+                    // Home sections dispatch (v1.4.0): order and
+                    // visibility come from HomeSectionsStore via
+                    // state.visibleHomeSections; each block below
+                    // is the pre-v1.4.0 section unchanged. Fixed
+                    // welcome/freshness/offline/footer stay put.
+                    val homeSections:
+                        Map<HomeSection, LazyListScope.() -> Unit> =
+                        mapOf(
+                            HomeSection.QUICK_ENTRIES to {
                     // Quick entries row (v1.2.0): widget-style
                     // shortcuts with live counts, horizontally
                     // scrollable so small screens never squeeze.
@@ -600,6 +635,8 @@ fun HomeScreen(
                             }
                         }
                     }
+                            },
+                            HomeSection.CATEGORY_GRID to {
                     // Category shortcut grid (v0.8.0): two columns,
                     // tap jumps to the category tab pre-selected.
                     val gridCategories = CATEGORIES.filter { cat ->
@@ -685,22 +722,8 @@ fun HomeScreen(
                             }
                         }
                     }
-                    item(key = "icon-preload") {
-                        // Warm the icon cache for the cards below so
-                        // the first scroll does not pop icons in.
-                        val preloadContext =
-                            androidx.compose.ui.platform.LocalContext.current
-                        val preloadUrls = apps.filter { !it.isExternal }
-                            .sortedByDescending { it.stars ?: 0 }
-                            .mapNotNull { it.iconUrl }.take(12)
-                        androidx.compose.runtime.LaunchedEffect(
-                            preloadUrls,
-                        ) {
-                            for (url in preloadUrls) {
-                                loadImageCached(preloadContext, url)
-                            }
-                        }
-                    }
+                            },
+                            HomeSection.FEATURED_CARDS to {
                     // Editorial featured picks first (v1.1.0);
                     // featuredOrTop falls back to top quality on
                     // catalogs that predate the featured flag.
@@ -798,6 +821,8 @@ fun HomeScreen(
                             }
                         }
                     }
+                            },
+                            HomeSection.NEWLY_ADDED to {
                     val newlyAdded = state.newlyAddedLog
                         .mapNotNull { entry ->
                             apps.firstOrNull { it.id == entry.appId }
@@ -847,6 +872,8 @@ fun HomeScreen(
                             }
                         }
                     }
+                            },
+                            HomeSection.TODAY_PICK to {
                     val featuredPool = apps.filter { !it.isExternal }
                         .featuredOrTop(8)
                     if (featuredPool.isNotEmpty()) {
@@ -911,6 +938,8 @@ fun HomeScreen(
                             }
                         }
                     }
+                            },
+                            HomeSection.RECENTLY_VIEWED to {
                     val recentViewed = state.recentlyViewed
                         .mapNotNull { id -> apps.firstOrNull { it.id == id } }
                         .take(5)
@@ -946,6 +975,8 @@ fun HomeScreen(
                             )
                         }
                     }
+                            },
+                            HomeSection.CURATED to {
                     val featuredPicks = apps.filter { !it.isExternal }
                         .featuredApps()
                     val curatedTop = if (featuredPicks.isNotEmpty()) {
@@ -977,6 +1008,8 @@ fun HomeScreen(
                             )
                         }
                     }
+                            },
+                            HomeSection.EXTERNAL to {
                     val externalApps = apps.filter { it.isExternal }.take(5)
                     if (externalApps.isNotEmpty()) {
                         item(key = "title-external") {
@@ -1000,6 +1033,8 @@ fun HomeScreen(
                             )
                         }
                     }
+                            },
+                            HomeSection.RANDOM_PICK to {
                     item(key = "random-pick") {
                         androidx.compose.material3.OutlinedButton(
                             onClick = { apps.randomOrNull()?.let(onApp) },
@@ -1008,6 +1043,8 @@ fun HomeScreen(
                             modifier = Modifier.fillMaxWidth(),
                         ) { Text("随便逛逛：随机看一个 App") }
                     }
+                            },
+                            HomeSection.AUTO_NEW to {
                     val newAuto = apps.filter {
                         it.origin == "auto" && !it.isExternal
                     }.take(5)
@@ -1033,8 +1070,8 @@ fun HomeScreen(
                             )
                         }
                     }
-                    val recent = sortApps(apps, SortMode.UPDATED).take(5)
-                    if (recent.isNotEmpty()) {
+                            },
+                            HomeSection.SMALL_APPS to {
                         val smallApps = apps.filter {
                             !it.isExternal &&
                                 it.apkSize in 1 until 10_485_760L
@@ -1064,6 +1101,10 @@ fun HomeScreen(
                                 )
                             }
                         }
+                            },
+                            HomeSection.RECENTLY_UPDATED to {
+                    val recent = sortApps(apps, SortMode.UPDATED).take(5)
+                    if (recent.isNotEmpty()) {
                         item(key = "title-recent") { SectionTitle("最近更新") }
                         items(recent, key = { "recent-" + it.id }) { app ->
                             AppRow(
@@ -1083,6 +1124,8 @@ fun HomeScreen(
                             )
                         }
                     }
+                            },
+                            HomeSection.POPULAR to {
                     val popular = sortApps(
                         apps.filter { it.stars != null }, SortMode.STARS,
                     ).take(5)
@@ -1106,6 +1149,8 @@ fun HomeScreen(
                             )
                         }
                     }
+                            },
+                            HomeSection.CATEGORY_LISTS to {
                     for (category in CATEGORIES) {
                         val group = apps.filter { it.category == category }
                         if (group.isEmpty()) continue
@@ -1124,6 +1169,23 @@ fun HomeScreen(
                                 onInstall = { state.install(app) },
                                 onOpen = { state.open(app) },
                                 onCancel = { state.cancelDownload(app) },
+                            )
+                        }
+                    }
+                            },
+                        )
+                    for (section in state.visibleHomeSections) {
+                        homeSections[section]?.invoke(this)
+                    }
+                    if (state.visibleHomeSections.isEmpty()) {
+                        item(key = "home-sections-empty") {
+                            EmptyState(
+                                icon = Icons.Filled.Tune,
+                                title = "首页区块全藏起来了",
+                                subtitle = "目录状态还在上面。" +
+                                    "打开任意一个区块，首页就回来了。",
+                                actionLabel = "去排首页区块",
+                                onAction = onCustomizeHome,
                             )
                         }
                     }

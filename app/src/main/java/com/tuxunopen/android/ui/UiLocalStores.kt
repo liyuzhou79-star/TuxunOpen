@@ -14,16 +14,22 @@ import java.io.File
  * SharedPreferences patterns already present in the UI layer.
  */
 
-/** Three-step accessibility font scale: 标准 / 大 / 特大. */
+/**
+ * Five-step accessibility font scale (v1.4.0 大字体专项):
+ * 标准 / 大 / 特大 / 超大 / 巨无霸. Levels 0-2 keep their old
+ * factors so existing users see no change; 3-4 are new.
+ */
 object FontScaleStore {
     private const val PREFS = "tuxunopen-ui"
     private const val KEY = "fontScaleLevel"
 
-    val labels = listOf("标准", "大", "特大")
+    val labels = listOf("标准", "大", "特大", "超大", "巨无霸")
 
-    fun factor(level: Int): Float = when (level.coerceIn(0, 2)) {
+    fun factor(level: Int): Float = when (level.coerceIn(0, 4)) {
         1 -> 1.18f
         2 -> 1.35f
+        3 -> 1.55f
+        4 -> 1.8f
         else -> 1f
     }
 
@@ -31,12 +37,12 @@ object FontScaleStore {
     fun load(context: Context, legacyLargeFont: Boolean): Int {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (!p.contains(KEY)) return if (legacyLargeFont) 1 else 0
-        return p.getInt(KEY, 0).coerceIn(0, 2)
+        return p.getInt(KEY, 0).coerceIn(0, 4)
     }
 
     fun save(context: Context, level: Int) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putInt(KEY, level.coerceIn(0, 2))
+            .putInt(KEY, level.coerceIn(0, 4))
             .apply()
     }
 }
@@ -638,3 +644,105 @@ object V12Prefs {
             .apply()
     }
 }
+
+/**
+ * v1.4.0 download plan, the one v1.4.0 store the data layer
+ * does not carry: rating notes, home sections and catalog
+ * change history live in the data layer (PersonalNotesStore /
+ * HomeSectionsStore / CatalogSnapshotStore.history) and are
+ * NOT duplicated here. Same "tuxunopen-ui" prefs file.
+ */
+
+/**
+ * Download plan （下载计划）: big packages only on Wi-Fi, optionally
+ * only inside a daily time window. Enforced in
+ * [StoreState.download] before any transfer starts, so a blocked
+ * download says why instead of silently eating mobile data.
+ * thresholdMb 0 = every download counts as "big". An unknown
+ * package size also counts as big (never guess it is small).
+ */
+data class DownloadPlan(
+    val enabled: Boolean = false,
+    val thresholdMb: Int = 50,
+    val windowEnabled: Boolean = false,
+    val startHour: Int = 0,
+    val endHour: Int = 7,
+) {
+    /** True when [hour] (0-23) is inside the window; wraps midnight. */
+    fun inWindow(hour: Int): Boolean {
+        val start = startHour.coerceIn(0, 23)
+        val end = endHour.coerceIn(0, 23)
+        if (start == end) return true
+        return if (start < end) {
+            hour in start until end
+        } else {
+            hour >= start || hour < end
+        }
+    }
+
+    fun isBig(apkSizeBytes: Long): Boolean =
+        thresholdMb <= 0 || apkSizeBytes <= 0 ||
+            apkSizeBytes >= thresholdMb.toLong() * 1024L * 1024L
+
+    /**
+     * Plain-language reason this download must wait, or null when
+     * it may start now.
+     */
+    fun blockReason(
+        apkSizeBytes: Long,
+        isWifi: Boolean,
+        hourOfDay: Int,
+    ): String? {
+        if (!enabled || !isBig(apkSizeBytes)) return null
+        val sizeText = if (thresholdMb <= 0) {
+            "所有下载"
+        } else {
+            "${thresholdMb}MB 以上的下载"
+        }
+        if (!isWifi) {
+            return "下载计划开着：$sizeText 只在 Wi-Fi 下。" +
+                "现在不是 Wi-Fi，连上 Wi-Fi 再下，" +
+                "或去「我的 → 设置 → 下载计划」改规则。"
+        }
+        if (windowEnabled && !inWindow(hourOfDay)) {
+            return "下载计划开着：$sizeText 只在每天 " +
+                "${startHour.coerceIn(0, 23)}:00–" +
+                "${endHour.coerceIn(0, 23)}:00 下载。" +
+                "等到了时段再下，或去「我的 → 设置 → 下载计划」改规则。"
+        }
+        return null
+    }
+}
+
+object DownloadPlanStore {
+    private const val PREFS = "tuxunopen-ui"
+    private const val KEY_ENABLED = "downloadPlanEnabled"
+    private const val KEY_THRESHOLD = "downloadPlanThresholdMb"
+    private const val KEY_WINDOW = "downloadPlanWindow"
+    private const val KEY_START = "downloadPlanStartHour"
+    private const val KEY_END = "downloadPlanEndHour"
+
+    val thresholdPresetsMb = listOf(0, 10, 50, 100, 200)
+
+    fun load(context: Context): DownloadPlan {
+        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        return DownloadPlan(
+            enabled = p.getBoolean(KEY_ENABLED, false),
+            thresholdMb = p.getInt(KEY_THRESHOLD, 50).coerceAtLeast(0),
+            windowEnabled = p.getBoolean(KEY_WINDOW, false),
+            startHour = p.getInt(KEY_START, 0).coerceIn(0, 23),
+            endHour = p.getInt(KEY_END, 7).coerceIn(0, 23),
+        )
+    }
+
+    fun save(context: Context, plan: DownloadPlan) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_ENABLED, plan.enabled)
+            .putInt(KEY_THRESHOLD, plan.thresholdMb.coerceAtLeast(0))
+            .putBoolean(KEY_WINDOW, plan.windowEnabled)
+            .putInt(KEY_START, plan.startHour.coerceIn(0, 23))
+            .putInt(KEY_END, plan.endHour.coerceIn(0, 23))
+            .apply()
+    }
+}
+

@@ -1,0 +1,1575 @@
+@file:OptIn(
+    androidx.compose.material3.ExperimentalMaterial3Api::class,
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+)
+
+package com.tuxunopen.android.ui
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.FormatSize
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.NewReleases
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.NetworkCheck
+import com.tuxunopen.android.data.PersonalAppNote
+import com.tuxunopen.android.data.PersonalNotesStore
+import com.tuxunopen.android.data.downloadRetryBackoffSecondPresets
+import com.tuxunopen.android.data.downloadRetryCountPresets
+import com.tuxunopen.android.data.downloadRetrySummary
+import com.tuxunopen.android.data.personalRatingLabel
+import com.tuxunopen.android.data.formatDate
+import com.tuxunopen.android.data.formatDateTime
+import com.tuxunopen.android.data.formatSize
+
+/**
+ * v1.4.0 screens: personal rating notes (detail card + list),
+ * download plan settings, catalog change center, home-section
+ * customization and the accessibility large-font card. Rating
+ * notes / home sections / change history / retry policy use the
+ * data layer's real stores; only the download plan is UI-local.
+ * Every control writes through StoreState, no look-alike rows.
+ */
+
+/** Data store caps notes at 2000 chars; mirror it in the UI. */
+private const val MAX_NOTE_LENGTH = 2000
+
+fun starsText(stars: Int): String =
+    "★".repeat(stars.coerceIn(0, 5)) +
+        "☆".repeat(5 - stars.coerceIn(0, 5))
+
+/**
+ * Detail-page rating + note card. Stars apply on save together
+ * with the note, so half-typed text is never silently stored;
+ * clearing asks first because the note text would be lost.
+ */
+@Composable
+fun RatingNoteCard(state: StoreState, app: CatalogApp) {
+    val saved = state.ratingNoteOf(app)
+    var stars by remember(app.id, saved?.updatedAtMillis) {
+        mutableIntStateOf(saved?.rating ?: 0)
+    }
+    var draft by remember(app.id, saved?.updatedAtMillis) {
+        mutableStateOf(saved?.note ?: "")
+    }
+    var confirmClear by remember { mutableStateOf(false) }
+    var justSaved by remember(app.id) { mutableStateOf(false) }
+    var saveError by remember(app.id) { mutableStateOf<String?>(null) }
+    val dirty = stars != (saved?.rating ?: 0) ||
+        draft.trim() != (saved?.note ?: "")
+
+    GroupCard {
+        Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    Icons.Filled.EditNote,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+                Spacer(Modifier.width(16.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        "我的评分和笔记",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        PersonalNotesStore.LOCAL_ONLY_NOTICE +
+                            "在「我的 → 我的评分」里能一起看和排序。",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                for (value in 1..5) {
+                    IconButton(
+                        onClick = {
+                            stars = if (stars == value) 0 else value
+                            justSaved = false
+                            Haptics.tick()
+                        },
+                        modifier = Modifier.size(48.dp).semantics {
+                            contentDescription =
+                                "给 ${app.name} 打 $value 星" +
+                                    if (stars == value) {
+                                        "，再点一次取消评分"
+                                    } else {
+                                        ""
+                                    }
+                            selected = stars >= value
+                        },
+                    ) {
+                        Icon(
+                            if (stars >= value) {
+                                Icons.Filled.Star
+                            } else {
+                                Icons.Filled.StarBorder
+                            },
+                            contentDescription = null,
+                            tint = if (stars >= value) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            modifier = Modifier.size(32.dp),
+                        )
+                    }
+                }
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    if (stars > 0) {
+                        "$stars 星 · " + personalRatingLabel(stars)
+                    } else {
+                        "还没打分"
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+            OutlinedTextField(
+                value = draft,
+                onValueChange = {
+                    draft = it.take(MAX_NOTE_LENGTH)
+                    justSaved = false
+                },
+                label = { Text("笔记（比如：好用在哪、有什么坑）") },
+                supportingText = {
+                    Text(
+                        "${draft.length} / $MAX_NOTE_LENGTH 字",
+                    )
+                },
+                minLines = 2,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(10.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Button(
+                    onClick = {
+                        saveError =
+                            state.saveRatingNote(app, stars, draft)
+                        justSaved = saveError == null
+                    },
+                    enabled = dirty,
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text("保存评分和笔记") }
+                if (saved != null) {
+                    OutlinedButton(
+                        onClick = { confirmClear = true },
+                        shapes = ButtonDefaults.shapes(),
+                    ) { Text("删掉") }
+                }
+                AnimatedContent(
+                    targetState = when {
+                        justSaved && !dirty -> "已保存"
+                        dirty -> "还没保存"
+                        saved != null ->
+                            "上次编辑 " +
+                                formatDateTime(saved.updatedAtMillis)
+                        else -> ""
+                    },
+                    label = "rating-note-status",
+                ) { status ->
+                    if (status.isNotEmpty()) {
+                        Text(
+                            status,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+            if (saveError != null) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    saveError ?: "",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        }
+    }
+    if (confirmClear) {
+        AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            title = { Text("删掉评分和笔记？") },
+            text = {
+                Text(
+                    "「${app.name}」的 ${saved?.rating ?: 0} 星评分和" +
+                        "笔记会被删掉，删了找不回来。",
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        state.clearRatingNote(app.id)
+                        stars = 0
+                        draft = ""
+                        justSaved = false
+                        confirmClear = false
+                    },
+                ) { Text("删掉") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmClear = false }) {
+                    Text("先留着")
+                }
+            },
+        )
+    }
+}
+
+private enum class RatingSort(val label: String) {
+    STARS_DESC("评分最高"),
+    STARS_ASC("评分最低"),
+    RECENT("最近编辑"),
+    NAME("按名称"),
+}
+
+/** All personal ratings/notes, sortable, tap through to detail. */
+@Composable
+fun RatingsScreen(
+    state: StoreState,
+    onApp: (CatalogApp) -> Unit,
+    onBack: () -> Unit,
+) {
+    var sort by remember { mutableStateOf(RatingSort.STARS_DESC) }
+    var notesOnly by remember { mutableStateOf(false) }
+    var deleteTarget by remember { mutableStateOf<PersonalAppNote?>(null) }
+    val entries = state.ratingNotes
+        .filter { !notesOnly || it.note.isNotBlank() }
+    val sorted = when (sort) {
+        RatingSort.STARS_DESC -> entries.sortedWith(
+            compareByDescending<PersonalAppNote> { it.rating }
+                .thenByDescending { it.updatedAtMillis },
+        )
+        RatingSort.STARS_ASC -> entries.sortedWith(
+            compareBy<PersonalAppNote> { it.rating }
+                .thenByDescending { it.updatedAtMillis },
+        )
+        RatingSort.RECENT ->
+            entries.sortedByDescending { it.updatedAtMillis }
+        RatingSort.NAME -> entries.sortedBy { entry ->
+            state.apps.firstOrNull { it.id == entry.appId }?.name
+                ?: entry.appId
+        }
+    }
+    val rated = state.ratingNotes.filter { it.hasRating }
+    val noted = state.ratingNotes.count { it.hasNote }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        SubTopBar("我的评分", onBack)
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item(key = "summary") {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.extraLarge,
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme
+                            .primaryContainer,
+                    ),
+                ) {
+                    Column(modifier = Modifier.padding(18.dp)) {
+                        Text(
+                            if (state.ratingNotes.isEmpty()) {
+                                "还没给任何 App 打过分"
+                            } else {
+                                "打过分 ${rated.size} 个 · " +
+                                    "写了笔记 $noted 个"
+                            },
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme
+                                .onPrimaryContainer,
+                        )
+                        Text(
+                            if (rated.isEmpty()) {
+                                "打开任意 App 的详情页，" +
+                                    "在「我的评分和笔记」里打星写字，" +
+                                    "就会出现在这里。"
+                            } else {
+                                "平均 " +
+                                    String.format(
+                                        java.util.Locale.US,
+                                        "%.1f",
+                                        rated.sumOf { it.rating }
+                                            .toDouble() / rated.size,
+                                    ) +
+                                    " 星。评分和笔记只存在这台手机上。"
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onPrimaryContainer,
+                        )
+                    }
+                }
+            }
+            if (state.ratingNotes.isNotEmpty()) {
+                item(key = "sort-row") {
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        for (mode in RatingSort.entries) {
+                            FilterChip(
+                                selected = sort == mode,
+                                onClick = {
+                                    sort = mode
+                                    Haptics.tick()
+                                },
+                                label = { Text(mode.label) },
+                            )
+                        }
+                        FilterChip(
+                            selected = notesOnly,
+                            onClick = {
+                                notesOnly = !notesOnly
+                                Haptics.tick()
+                            },
+                            label = { Text("只看有笔记的") },
+                        )
+                    }
+                }
+            }
+            if (sorted.isEmpty()) {
+                item(key = "empty") {
+                    EmptyState(
+                        icon = Icons.Filled.StarBorder,
+                        title = if (notesOnly) {
+                            "还没有写过笔记"
+                        } else {
+                            "这里还空着"
+                        },
+                        subtitle = if (notesOnly) {
+                            "关掉「只看有笔记的」，或去详情页补一篇笔记。"
+                        } else {
+                            "去任意 App 详情页打个分、写句笔记，" +
+                                "回来就能按评分排序看。"
+                        },
+                    )
+                }
+            }
+            items(sorted, key = { "rating-" + it.appId }) { entry ->
+                val app = state.apps.firstOrNull { it.id == entry.appId }
+                Card(
+                    onClick = { app?.let(onApp) },
+                    enabled = app != null,
+                    modifier = Modifier.fillMaxWidth().animateItem(),
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme
+                            .surfaceContainerLow,
+                    ),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (app != null) {
+                            AppIcon(app, size = 48)
+                            Spacer(Modifier.width(14.dp))
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                app?.name
+                                    ?: (entry.appId + "（已不在目录里）"),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            Text(
+                                if (entry.hasRating) {
+                                    starsText(entry.rating) +
+                                        " ${entry.rating} 星 · " +
+                                        personalRatingLabel(entry.rating)
+                                } else {
+                                    "没打分，只写了笔记"
+                                } + " · " +
+                                    formatDateTime(entry.updatedAtMillis),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.semantics {
+                                    contentDescription =
+                                        if (entry.hasRating) {
+                                            "评分 ${entry.rating} 星"
+                                        } else {
+                                            "没有评分"
+                                        }
+                                },
+                            )
+                            if (entry.note.isNotBlank()) {
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    entry.note,
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                )
+                            }
+                            if (app == null) {
+                                Text(
+                                    "这个 App 已经不在当前目录里了，" +
+                                        "笔记还留着，可以删掉。",
+                                    style = MaterialTheme.typography
+                                        .bodySmall,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                )
+                            }
+                        }
+                        IconButton(
+                            onClick = { deleteTarget = entry },
+                            modifier = Modifier.size(48.dp),
+                        ) {
+                            Icon(
+                                Icons.Filled.Delete,
+                                contentDescription =
+                                    "删掉 ${app?.name ?: entry.appId} " +
+                                        "的评分和笔记",
+                                tint = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+            item(key = "footer") { Spacer(Modifier.height(24.dp)) }
+        }
+    }
+    val target = deleteTarget
+    if (target != null) {
+        val targetName = state.apps
+            .firstOrNull { it.id == target.appId }?.name ?: target.appId
+        AlertDialog(
+            onDismissRequest = { deleteTarget = null },
+            title = { Text("删掉评分和笔记？") },
+            text = {
+                Text("「$targetName」的评分和笔记会被删掉，删了找不回来。")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        state.clearRatingNote(target.appId)
+                        deleteTarget = null
+                    },
+                ) { Text("删掉") }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteTarget = null }) {
+                    Text("先留着")
+                }
+            },
+        )
+    }
+}
+
+/**
+ * Download plan settings card （下载计划） for the settings page.
+ * The gate itself lives in StoreState.download; this card only
+ * edits the plan and reports the current network honestly.
+ */
+@Composable
+fun DownloadPlanCard(state: StoreState) {
+    val plan = state.downloadPlan
+    val context = LocalContext.current
+    var networkTick by remember { mutableIntStateOf(0) }
+    @Suppress("UNUSED_EXPRESSION")
+    networkTick
+    val isWifi = NetworkCheck.isWifi(context)
+    val isOnline = NetworkCheck.isOnline(context)
+    Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                Icons.Filled.Schedule,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Spacer(Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    "下载计划",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    "大安装包只在 Wi-Fi 下，还可以限定每天的时段。" +
+                        "被计划拦下的下载会写明原因，不会偷偷用流量。",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(
+                checked = plan.enabled,
+                onCheckedChange = {
+                    state.updateDownloadPlan(plan.copy(enabled = it))
+                },
+                modifier = Modifier.semantics {
+                    contentDescription = "下载计划开关"
+                },
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Icon(
+                Icons.Filled.Wifi,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                when {
+                    isWifi -> "现在连的是 Wi-Fi，大包可以下。"
+                    isOnline -> "现在用的是移动数据（或非 Wi-Fi 网络）。"
+                    else -> "现在没网。"
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(
+                onClick = {
+                    networkTick++
+                    Haptics.tick()
+                },
+            ) { Text("重新检测") }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "多大的包算大包（大小不明的也按大包算）",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(6.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            for (mb in DownloadPlanStore.thresholdPresetsMb) {
+                FilterChip(
+                    selected = plan.thresholdMb == mb,
+                    enabled = plan.enabled,
+                    onClick = {
+                        state.updateDownloadPlan(
+                            plan.copy(thresholdMb = mb),
+                        )
+                    },
+                    label = {
+                        Text(if (mb <= 0) "全部下载" else "${mb}MB 以上")
+                    },
+                )
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    "只在每天某个时段下载大包",
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    if (plan.windowEnabled) {
+                        "时段 ${plan.startHour}:00–${plan.endHour}:00，" +
+                            "时段外点下载会被拦下并写明原因。" +
+                            "开始和结束选同一个点 = 全天不限。"
+                    } else {
+                        "比如夜里流量便宜时再下大包。"
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(
+                checked = plan.windowEnabled,
+                enabled = plan.enabled,
+                onCheckedChange = {
+                    state.updateDownloadPlan(
+                        plan.copy(windowEnabled = it),
+                    )
+                },
+                modifier = Modifier.semantics {
+                    contentDescription = "下载时段开关"
+                },
+            )
+        }
+        if (plan.windowEnabled) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "开始时间",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                for (hour in 0..23) {
+                    FilterChip(
+                        selected = plan.startHour == hour,
+                        enabled = plan.enabled,
+                        onClick = {
+                            state.updateDownloadPlan(
+                                plan.copy(startHour = hour),
+                            )
+                        },
+                        label = { Text("$hour 点") },
+                    )
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "结束时间",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                for (hour in 0..23) {
+                    FilterChip(
+                        selected = plan.endHour == hour,
+                        enabled = plan.enabled,
+                        onClick = {
+                            state.updateDownloadPlan(
+                                plan.copy(endHour = hour),
+                            )
+                        },
+                        label = { Text("$hour 点") },
+                    )
+                }
+            }
+        }
+        if (plan.enabled) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "当前规则：" +
+                    (if (plan.thresholdMb <= 0) {
+                        "所有下载"
+                    } else {
+                        "${plan.thresholdMb}MB 以上的下载"
+                    }) +
+                    "只在 Wi-Fi 下" +
+                    if (plan.windowEnabled) {
+                        "，且只在每天 ${plan.startHour}:00–" +
+                            "${plan.endHour}:00。"
+                    } else {
+                        "。"
+                    } +
+                    "小包和已经下好的安装包不受影响。",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+    }
+}
+
+/** One mini app row inside the change center. */
+@Composable
+private fun ChangeAppRow(
+    app: CatalogApp,
+    badge: String,
+    onApp: (CatalogApp) -> Unit,
+) {
+    Card(
+        onClick = { onApp(app) },
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AppIcon(app, size = 44)
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    app.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    "${app.versionName} · ${formatSize(app.apkSize)} · " +
+                        app.category,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Text(
+                badge,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+    }
+}
+
+/**
+ * Catalog change center （目录变更中心）: the latest embedded
+ * changelog, remembered change history, newly-added log and the
+ * catalog-size trend, all from real local records. When the
+ * catalog carries no changelog it says so instead of inventing
+ * one.
+ */
+@Composable
+fun CatalogChangesScreen(
+    state: StoreState,
+    onApp: (CatalogApp) -> Unit,
+    onBack: () -> Unit,
+) {
+    val catalog = state.catalogState?.catalog
+    val changelog = catalog?.changelog
+    var expandedHistory by remember { mutableStateOf<String?>(null) }
+    var confirmClearHistory by remember { mutableStateOf(false) }
+    fun appOf(id: String): CatalogApp? =
+        state.apps.firstOrNull { it.id == id }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        SubTopBar("目录变更中心", onBack)
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item(key = "summary") {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.extraLarge,
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme
+                            .primaryContainer,
+                    ),
+                ) {
+                    Column(modifier = Modifier.padding(18.dp)) {
+                        Text(
+                            "目录里现在有 ${state.apps.size} 个 App",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme
+                                .onPrimaryContainer,
+                        )
+                        Text(
+                            when {
+                                catalog == null ->
+                                    "目录还没加载出来，联网刷新后这里" +
+                                        "会显示最近的增删和更新。"
+                                changelog == null ->
+                                    "当前目录生成于 " +
+                                        formatDate(catalog.generatedAt) +
+                                        "，但没带变更清单，" +
+                                        "所以说不清这次具体变了什么。" +
+                                        "下面的新收录日志和规模趋势" +
+                                        "是这台手机自己记的。"
+                                changelog.isEmpty ->
+                                    "当前目录生成于 " +
+                                        formatDate(catalog.generatedAt) +
+                                        "，和上一版比没有增删，" +
+                                        "也没有 App 发新版。"
+                                else ->
+                                    "当前目录生成于 " +
+                                        formatDate(catalog.generatedAt) +
+                                        "：新增 ${changelog.addedIds.size} 个" +
+                                        " · 更新 ${changelog.updatedIds.size} 个" +
+                                        " · 下架 ${changelog.removedIds.size} 个。"
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onPrimaryContainer,
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        Button(
+                            onClick = { state.refresh() },
+                            enabled = !state.refreshing,
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Icon(
+                                Icons.Filled.Refresh,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                if (state.refreshing) {
+                                    "正在刷新…"
+                                } else {
+                                    "刷新目录"
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+            if (changelog != null && !changelog.isEmpty) {
+                if (changelog.addedIds.isNotEmpty()) {
+                    item(key = "title-added") {
+                        SectionTitle("这次新增（${changelog.addedIds.size}）")
+                    }
+                    items(
+                        changelog.addedIds,
+                        key = { "chg-add-$it" },
+                    ) { id ->
+                        val app = appOf(id)
+                        if (app != null) {
+                            ChangeAppRow(app, "新增", onApp)
+                        } else {
+                            Text(
+                                "$id（新增，但当前目录里找不到它）",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                                modifier = Modifier.padding(
+                                    horizontal = 4.dp, vertical = 6.dp,
+                                ),
+                            )
+                        }
+                    }
+                }
+                if (changelog.updatedIds.isNotEmpty()) {
+                    item(key = "title-updated") {
+                        SectionTitle("这次更新（${changelog.updatedIds.size}）")
+                    }
+                    items(
+                        changelog.updatedIds,
+                        key = { "chg-upd-$it" },
+                    ) { id ->
+                        val app = appOf(id)
+                        if (app != null) {
+                            ChangeAppRow(app, "已更新", onApp)
+                        } else {
+                            Text(
+                                "$id（已更新，但当前目录里找不到它）",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                                modifier = Modifier.padding(
+                                    horizontal = 4.dp, vertical = 6.dp,
+                                ),
+                            )
+                        }
+                    }
+                }
+                if (changelog.removedIds.isNotEmpty()) {
+                    item(key = "title-removed") {
+                        SectionTitle("这次下架（${changelog.removedIds.size}）")
+                    }
+                    item(key = "removed-list") {
+                        GroupCard {
+                            Column(
+                                modifier = Modifier.padding(
+                                    horizontal = 18.dp, vertical = 12.dp,
+                                ),
+                                verticalArrangement =
+                                    Arrangement.spacedBy(6.dp),
+                            ) {
+                                Text(
+                                    "下架的 App 已经不在目录里，" +
+                                        "点不进去；已经装在手机上的" +
+                                        "不受影响，只是商店里不再更新它。",
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                )
+                                for (id in changelog.removedIds) {
+                                    Text(
+                                        "· $id",
+                                        style = MaterialTheme.typography
+                                            .bodyMedium,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            item(key = "title-history") {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        SectionTitle(
+                            "变更历史（记了 ${state.changeHistory.size} 次）",
+                        )
+                    }
+                    if (state.changeHistory.isNotEmpty()) {
+                        TextButton(
+                            onClick = { confirmClearHistory = true },
+                        ) { Text("清空历史") }
+                    }
+                }
+            }
+            if (state.changeHistory.isEmpty()) {
+                item(key = "history-empty") {
+                    EmptyState(
+                        icon = Icons.Filled.History,
+                        title = "还没有记下变更",
+                        subtitle = "以后每次目录刷新带出增删或更新，" +
+                            "都会按时间记在这里，最多留最近 50 次。",
+                    )
+                }
+            }
+            items(
+                state.changeHistory,
+                key = { "hist-" + it.timeMillis + "-" + it.totalCount },
+            ) { record ->
+                val recordKey = record.timeMillis.toString() +
+                    "-" + record.addedIds.joinToString(",") +
+                    "-" + record.updatedIds.joinToString(",") +
+                    "-" + record.removedIds.joinToString(",")
+                val expanded = expandedHistory == recordKey
+                Card(
+                    modifier = Modifier.fillMaxWidth().animateItem(),
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme
+                            .surfaceContainerLow,
+                    ),
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                                .clickable(role = Role.Button) {
+                                    expandedHistory =
+                                        if (expanded) null else recordKey
+                                    Haptics.tick()
+                                }
+                                .semantics {
+                                    contentDescription =
+                                        "目录变更记录，" +
+                                            "新增 ${record.addedIds.size}，" +
+                                            "更新 ${record.updatedIds.size}，" +
+                                            "下架 ${record.removedIds.size}，" +
+                                            if (expanded) {
+                                                "点按收起"
+                                            } else {
+                                                "点按展开"
+                                            }
+                                },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                Icons.Filled.NewReleases,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    record.summary(),
+                                    style = MaterialTheme.typography
+                                        .titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                                Text(
+                                    "记于 " +
+                                        formatDateTime(record.timeMillis) +
+                                        (if (record.currentCount > 0) {
+                                            " · 当时目录 " +
+                                                "${record.currentCount} 个"
+                                        } else {
+                                            ""
+                                        }) +
+                                        (record.generatedAt?.let {
+                                            " · 目录生成于 " + formatDate(it)
+                                        } ?: ""),
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                )
+                            }
+                            Icon(
+                                if (expanded) {
+                                    Icons.Filled.ExpandLess
+                                } else {
+                                    Icons.Filled.ExpandMore
+                                },
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                            )
+                        }
+                        if (expanded) {
+                            Spacer(Modifier.height(10.dp))
+                            fun nameLine(prefix: String, ids: List<String>) =
+                                prefix + ids.joinToString("、") { id ->
+                                    appOf(id)?.name ?: id
+                                }
+                            if (record.addedIds.isNotEmpty()) {
+                                Text(
+                                    nameLine("新增：", record.addedIds),
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                )
+                            }
+                            if (record.updatedIds.isNotEmpty()) {
+                                Text(
+                                    nameLine("更新：", record.updatedIds),
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                )
+                            }
+                            if (record.removedIds.isNotEmpty()) {
+                                Text(
+                                    nameLine("下架：", record.removedIds),
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            if (state.dataNewlyAddedIds.isNotEmpty()) {
+                item(key = "title-newly-log") {
+                    SectionTitle("这台手机见证的新收录")
+                }
+                items(
+                    state.dataNewlyAddedIds.take(10),
+                    key = { "newlog-$it" },
+                ) { id ->
+                    val app = appOf(id)
+                    if (app != null) {
+                        ChangeAppRow(app, "新收录", onApp)
+                    } else {
+                        Text(
+                            "$id（已不在目录里）",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                            modifier = Modifier.padding(
+                                horizontal = 4.dp, vertical = 6.dp,
+                            ),
+                        )
+                    }
+                }
+            }
+            if (state.catalogCountSnapshots.size >= 2) {
+                item(key = "title-trend") { SectionTitle("目录规模趋势") }
+                item(key = "trend") {
+                    val points = state.catalogCountSnapshots.takeLast(14)
+                    val maxTotal = points.maxOf { it.count }
+                        .coerceAtLeast(1)
+                    GroupCard {
+                        Column(
+                            modifier = Modifier.padding(
+                                horizontal = 18.dp, vertical = 14.dp,
+                            ),
+                        ) {
+                            Text(
+                                "最近 ${points.size} 个记录点，" +
+                                    "目录从 ${points.first().count} 个" +
+                                    "变到 ${points.last().count} 个 App。",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                            )
+                            Spacer(Modifier.height(12.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState()),
+                                horizontalArrangement =
+                                    Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.Bottom,
+                            ) {
+                                for (point in points) {
+                                    Column(
+                                        horizontalAlignment =
+                                            Alignment.CenterHorizontally,
+                                        modifier = Modifier.semantics {
+                                            contentDescription =
+                                                formatDateTime(
+                                                    point.dateMillis,
+                                                ) + "，目录共 " +
+                                                "${point.count} 个 App"
+                                        },
+                                    ) {
+                                        Text(
+                                            point.count.toString(),
+                                            style = MaterialTheme.typography
+                                                .labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                        )
+                                        Spacer(Modifier.height(4.dp))
+                                        Box(
+                                            modifier = Modifier.width(22.dp)
+                                                .height(
+                                                    (24 + 72 * point.count /
+                                                        maxTotal).dp,
+                                                )
+                                                .clip(
+                                                    MaterialTheme.shapes
+                                                        .small,
+                                                )
+                                                .background(
+                                                    MaterialTheme
+                                                        .colorScheme.primary,
+                                                ),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            item(key = "footer") { Spacer(Modifier.height(24.dp)) }
+        }
+    }
+    if (confirmClearHistory) {
+        AlertDialog(
+            onDismissRequest = { confirmClearHistory = false },
+            title = { Text("清空变更历史？") },
+            text = {
+                Text(
+                    "记下的 ${state.changeHistory.size} 次目录变更" +
+                        "会被删掉，当前目录本身不受影响。",
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        state.clearChangeHistory()
+                        confirmClearHistory = false
+                    },
+                ) { Text("清空") }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { confirmClearHistory = false },
+                ) { Text("先留着") }
+            },
+        )
+    }
+}
+
+/**
+ * Home-section customization （首页区块自定义）: reorder with
+ * up/down buttons (works with large fonts and screen readers,
+ * unlike drag handles) and hide sections, backed by the data
+ * layer's HomeSectionsStore. Welcome, freshness, the offline
+ * banner and the footer are fixed on purpose.
+ */
+@Composable
+fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
+    val layout = state.homeLayout
+    val visibleCount = layout.count { it.visible }
+    Column(modifier = Modifier.fillMaxSize()) {
+        SubTopBar("首页区块", onBack)
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item(key = "intro") {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.extraLarge,
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme
+                            .primaryContainer,
+                    ),
+                ) {
+                    Column(modifier = Modifier.padding(18.dp)) {
+                        Text(
+                            "首页现在显示 $visibleCount / " +
+                                "${layout.size} 个区块",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme
+                                .onPrimaryContainer,
+                        )
+                        Text(
+                            "用上下箭头排顺序，用开关藏起不看的区块，" +
+                                "改完回首页立刻生效。欢迎卡、目录状态、" +
+                                "离线提示和页脚是固定项，藏不掉，" +
+                                "免得把重要状态藏没了。",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onPrimaryContainer,
+                        )
+                        if (visibleCount == 0) {
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                "注意：区块全藏起来了，首页只剩目录状态。" +
+                                    "打开任意一个开关就能恢复。",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        OutlinedButton(
+                            onClick = { state.resetHomeLayout() },
+                            shapes = ButtonDefaults.shapes(),
+                        ) { Text("恢复默认顺序和显示") }
+                    }
+                }
+            }
+            items(
+                layout,
+                key = { "home-section-" + it.section.id },
+            ) { setting ->
+                val section = setting.section
+                val index = layout.indexOf(setting)
+                val hidden = !setting.visible
+                Card(
+                    modifier = Modifier.fillMaxWidth().animateItem(),
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (hidden) {
+                            MaterialTheme.colorScheme.surfaceContainerLowest
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerLow
+                        },
+                    ),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            "${index + 1}",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.width(28.dp),
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                section.label +
+                                    if (hidden) "（已隐藏）" else "",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (hidden) {
+                                    MaterialTheme.colorScheme
+                                        .onSurfaceVariant
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                            )
+                            Text(
+                                section.description,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                            )
+                        }
+                        Column {
+                            IconButton(
+                                onClick = {
+                                    state.moveHomeSection(section, -1)
+                                },
+                                enabled = index > 0,
+                                modifier = Modifier.size(48.dp),
+                            ) {
+                                Icon(
+                                    Icons.Filled.KeyboardArrowUp,
+                                    contentDescription =
+                                        "把「${section.label}」往上移",
+                                )
+                            }
+                            IconButton(
+                                onClick = {
+                                    state.moveHomeSection(section, 1)
+                                },
+                                enabled = index < layout.lastIndex,
+                                modifier = Modifier.size(48.dp),
+                            ) {
+                                Icon(
+                                    Icons.Filled.KeyboardArrowDown,
+                                    contentDescription =
+                                        "把「${section.label}」往下移",
+                                )
+                            }
+                        }
+                        Switch(
+                            checked = !hidden,
+                            onCheckedChange = {
+                                state.toggleHomeSection(section)
+                            },
+                            modifier = Modifier.semantics {
+                                contentDescription =
+                                    "在首页显示「${section.label}」"
+                            },
+                        )
+                    }
+                }
+            }
+            item(key = "footer") { Spacer(Modifier.height(24.dp)) }
+        }
+    }
+}
+
+/**
+ * Accessibility large-font card （无障碍大字体专项）: five steps
+ * up to 1.8x on top of the system font scale, with a live
+ * multi-size preview. Replaces the old three-step picker.
+ */
+@Composable
+fun AccessibilityFontCard(state: StoreState) {
+    val factor = FontScaleStore.factor(state.fontScaleLevel)
+    val systemScale = LocalDensity.current.fontScale / factor
+    Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                Icons.Filled.FormatSize,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Spacer(Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    "字体大小",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    "整个商店的字一起变大，立即生效。" +
+                        "现在是「${FontScaleStore.labels[state.fontScaleLevel]}」" +
+                        "（商店内放大到 " +
+                        "${(factor * 100).toInt()}%），" +
+                        "叠加在系统字体（约 " +
+                        "${(systemScale * 100).toInt()}%）之上。",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            for ((level, label) in FontScaleStore.labels.withIndex()) {
+                FilterChip(
+                    selected = state.fontScaleLevel == level,
+                    onClick = { state.updateFontScaleLevel(level) },
+                    label = { Text(label) },
+                    modifier = Modifier.semantics {
+                        contentDescription = "字体大小 $label"
+                    },
+                )
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme
+                    .surfaceContainerLow,
+            ),
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    "预览标题：开源 App 精选",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    "预览正文：下载直连作者官方渠道，安装前核对" +
+                        "包名和校验值。长文字会自动换行，" +
+                        "不会被截断，也不用横着滑才能读完。",
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Text(
+                    "预览小字：版本、大小、更新时间这类信息" +
+                        "也会跟着一起变大。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "字调到最大时，列表名称和介绍会换行显示，" +
+                "按钮和开关保持至少 48dp 的可点范围；" +
+                "如果某一页还是挤，把字调小一档或横屏看。",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/**
+ * Download retry policy card （下载重试） for the settings page,
+ * backed by data settings the Downloader enforces: retry count
+ * and first backoff (doubling, capped at 60s). Changing it
+ * applies to the next retry decision, even mid-download.
+ */
+@Composable
+fun DownloadRetryCard(state: StoreState) {
+    val settings = state.settings
+    Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                Icons.Filled.Refresh,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Spacer(Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    "下载失败自动重试",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    downloadRetrySummary(settings) +
+                        "已下载的部分会保留，重试是接着下，不是重头来。",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "自动重试几次",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(6.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            for (count in downloadRetryCountPresets) {
+                FilterChip(
+                    selected = settings.downloadRetryCount == count,
+                    onClick = {
+                        state.updateDownloadRetry(
+                            count,
+                            settings.downloadRetryBackoffSeconds,
+                        )
+                    },
+                    label = {
+                        Text(if (count == 0) "不自动重试" else "$count 次")
+                    },
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "第一次重试前等多久（之后每次翻倍，最多 60 秒）",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(6.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            for (seconds in downloadRetryBackoffSecondPresets) {
+                FilterChip(
+                    selected =
+                        settings.downloadRetryBackoffSeconds == seconds,
+                    enabled = settings.downloadRetryCount > 0,
+                    onClick = {
+                        state.updateDownloadRetry(
+                            settings.downloadRetryCount,
+                            seconds,
+                        )
+                    },
+                    label = { Text("$seconds 秒") },
+                )
+            }
+        }
+    }
+}

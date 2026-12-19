@@ -67,7 +67,16 @@ source/version/date/history, or license-now-allowed = promotable
 candidate; crawl.py only flags, discover.py does the promotion check
 against the real release/APK) plus a top-level `externalHealth`
 summary, and `changelogSummary` condenses the changelog into counts
-plus one plain-text line for the app's refresh prompt.
+plus one plain-text line for the app's refresh prompt. Every entry
+also carries an `activity` signal (releases in the last 90 days,
+days since the latest release, and a plain activity level; dateless
+sources report unknown, never a guessed zero) with a top-level
+`activity` level tally, and a top-level `duplicates` report: dropped
+same-package copies plus same-name-different-source groups that stay
+listed for a human to judge. Screenshots are quality-filtered at
+intake: an image whose provable dimensions are too small or whose
+aspect ratio is not screenshot-like (square icon, banner, panorama)
+is dropped; unknown dimensions never drop a verified screenshot.
 
 Icons and screenshots come only from official sources (the project's own
 fastlane/metadata image trees in en-US/zh-CN/zh-Hans, its .github
@@ -574,6 +583,146 @@ def mark_stale(results, now=None):
     return count
 
 
+ACTIVITY_WINDOW_DAYS = 90
+ACTIVITY_LEVELS = ("very-active", "active", "quiet", "dormant",
+                   "stale", "unknown")
+ACTIVITY_LEVEL_LABELS = {
+    "very-active": "非常活跃", "active": "活跃", "quiet": "较少更新",
+    "dormant": "久未更新", "stale": "长期未更新", "unknown": "未知",
+}
+
+
+def _release_dates(entry):
+    """Provable release instants, newest first, deduplicated (the
+    latest release appears as both publishedAt and history[0])."""
+    dates = {parse_published_at(entry.get("publishedAt"))}
+    dates.update(parse_published_at(h.get("publishedAt"))
+                 for h in _history_entries(entry))
+    return sorted((d for d in dates if d is not None), reverse=True)
+
+
+def activity_signal(entry, now=None):
+    """Activity signal from provable release dates only.
+
+    releases90d counts dated releases (publishedAt + history) inside
+    the last ACTIVITY_WINDOW_DAYS; history is capped, so when the
+    whole dated sample sits inside the window the count is a floor,
+    flagged releases90dIsMinimum. No dated release at all (F-Droid /
+    Tor report no dates) means releases90d/daysSinceRelease are None
+    and the level is "unknown" — never a guessed zero. Future-dated
+    releases prove nothing yet and are ignored."""
+    now = now or datetime.now(timezone.utc)
+    dates = [d for d in _release_dates(entry) if d <= now]
+    if not dates:
+        level = "unknown"
+        return {"releases90d": None, "releases90dIsMinimum": False,
+                "daysSinceRelease": None, "level": level,
+                "levelLabel": ACTIVITY_LEVEL_LABELS[level],
+                "windowDays": ACTIVITY_WINDOW_DAYS,
+                "datedReleases": 0}
+    days_since = (now - dates[0]).days
+    in_window = sum(1 for d in dates
+                    if now - d <= timedelta(days=ACTIVITY_WINDOW_DAYS))
+    if in_window >= 4:
+        level = "very-active"
+    elif in_window >= 2 or days_since <= 30:
+        level = "active"
+    elif days_since <= 180:
+        level = "quiet"
+    elif days_since <= STALE_DAYS:
+        level = "dormant"
+    else:
+        level = "stale"
+    return {
+        "releases90d": in_window,
+        # Sample may be truncated by the history cap: every dated
+        # release we can see is in-window and the sample is full.
+        "releases90dIsMinimum": bool(
+            in_window == len(dates)
+            and len(_history_entries(entry)) >= HISTORY_LIMIT),
+        "daysSinceRelease": days_since,
+        "level": level,
+        "levelLabel": ACTIVITY_LEVEL_LABELS[level],
+        "windowDays": ACTIVITY_WINDOW_DAYS,
+        "datedReleases": len(dates),
+    }
+
+
+def mark_activity(results, now=None):
+    """Stamp entry["activity"] on every entry; return the top-level
+    `activity` tally (every level present, 0 included)."""
+    now = now or datetime.now(timezone.utc)
+    counts = {level: 0 for level in ACTIVITY_LEVELS}
+    for entry in results:
+        entry["activity"] = activity_signal(entry, now)
+        counts[entry["activity"]["level"]] += 1
+    return {"windowDays": ACTIVITY_WINDOW_DAYS, "levels": counts,
+            "unknownCount": counts["unknown"]}
+
+
+def _normalized_name(entry):
+    """Name key for duplicate detection: case/punctuation/space
+    differences do not make two listings different apps."""
+    name = entry.get("name")
+    if not isinstance(name, str):
+        return ""
+    return re.sub(r"[^0-9a-z\u4e00-\u9fff]+", "", name.casefold())
+
+
+def _duplicate_ref(entry):
+    source = entry.get("source") or {}
+    return {
+        "id": entry.get("id"), "name": entry.get("name"),
+        "packageName": entry.get("packageName"),
+        "origin": entry.get("origin"),
+        "downloadPolicy": entry.get("downloadPolicy"),
+        "sourceType": source.get("type"),
+        "source": source.get("repo") or source.get("package"),
+    }
+
+
+def duplicate_report(kept, dropped):
+    """Top-level `duplicates` report. samePackage: copies dropped by
+    dedupe_results, grouped by packageName with the survivor named.
+    sameNameDifferentSource: kept entries sharing a normalized name
+    but differing in packageName or source — possible forks/renames
+    a human should judge; report only, never auto-dropped (same-name
+    different apps are legitimate)."""
+    by_package = {}
+    for entry, kept_entry in dropped:
+        pkg = (entry.get("packageName") or "").strip()
+        group = by_package.setdefault(pkg, {
+            "packageName": pkg, "kept": _duplicate_ref(kept_entry),
+            "dropped": []})
+        group["dropped"].append(_duplicate_ref(entry))
+    by_name = {}
+    for entry in kept:
+        key = _normalized_name(entry)
+        if key:
+            by_name.setdefault(key, []).append(entry)
+    same_name = []
+    for key in sorted(by_name):
+        entries = by_name[key]
+        if len(entries) < 2:
+            continue
+        packages = {(e.get("packageName") or "").strip()
+                    for e in entries}
+        sources = {(_duplicate_ref(e)["sourceType"],
+                    _duplicate_ref(e)["source"]) for e in entries}
+        if len(packages) > 1 or len(sources) > 1:
+            same_name.append({
+                "normalizedName": key,
+                "name": entries[0].get("name"),
+                "entries": [_duplicate_ref(e) for e in entries],
+            })
+    return {
+        "samePackage": [by_package[pkg] for pkg in sorted(by_package)],
+        "samePackageDroppedCount": len(dropped),
+        "sameNameDifferentSource": same_name,
+        "sameNameGroupCount": len(same_name),
+    }
+
+
 def _entry_stars(entry):
     stars = entry.get("stars")
     return stars if isinstance(stars, int) \
@@ -995,6 +1144,122 @@ def verify_image(url):
     return image_url_status(url) == "ok"
 
 
+# Screenshot quality gate. A phone/tablet screenshot is at least
+# 240px on its short side and 480px on its long side, with a
+# long/short ratio between 1.15 (near-square icons/feature graphics
+# out) and 3.0 (banners/panoramas out; tall 21:9 phones are ~2.4).
+# Only provable dimensions drop a screenshot: an unparseable header
+# or a failed probe is "unknown" and the verified URL stays.
+SCREENSHOT_MIN_SHORT_SIDE = 240
+SCREENSHOT_MIN_LONG_SIDE = 480
+SCREENSHOT_MIN_RATIO = 1.15
+SCREENSHOT_MAX_RATIO = 3.0
+
+
+def image_dimensions_from_bytes(data):
+    """(width, height) from PNG/JPEG/GIF/WebP header bytes, or None
+    when the header is truncated/foreign. Pure; never raises."""
+    try:
+        if not isinstance(data, (bytes, bytearray)) or len(data) < 10:
+            return None
+        data = bytes(data)
+        if data.startswith(b"\x89PNG") and len(data) >= 24 \
+                and data[12:16] == b"IHDR":
+            return (int.from_bytes(data[16:20], "big"),
+                    int.from_bytes(data[20:24], "big"))
+        if data.startswith(b"GIF8"):
+            return (int.from_bytes(data[6:8], "little"),
+                    int.from_bytes(data[8:10], "little"))
+        if data[:4] == b"RIFF" and data[8:12] == b"WEBP" \
+                and len(data) >= 25:
+            kind = data[12:16]
+            if kind == b"VP8X" and len(data) >= 30:
+                return (1 + int.from_bytes(data[24:27], "little"),
+                        1 + int.from_bytes(data[27:30], "little"))
+            if kind == b"VP8L" and data[20] == 0x2F:
+                bits = int.from_bytes(data[21:25], "little")
+                return ((bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1)
+            if kind == b"VP8 " and len(data) >= 30 \
+                    and data[23:26] == b"\x9d\x01\x2a":
+                return (int.from_bytes(data[26:28], "little") & 0x3FFF,
+                        int.from_bytes(data[28:30], "little") & 0x3FFF)
+            return None
+        if data.startswith(b"\xff\xd8"):
+            i = 2
+            while i + 9 < len(data):
+                if data[i] != 0xFF:
+                    return None
+                marker = data[i + 1]
+                if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7:
+                    i += 2
+                    continue
+                length = int.from_bytes(data[i + 2:i + 4], "big")
+                if length < 2:
+                    return None
+                # SOF0-SOF15 except DHT/JPG/DAC carry the frame size.
+                if 0xC0 <= marker <= 0xCF \
+                        and marker not in (0xC4, 0xC8, 0xCC):
+                    return (int.from_bytes(data[i + 7:i + 9], "big"),
+                            int.from_bytes(data[i + 5:i + 7], "big"))
+                i += 2 + length
+            return None
+    except Exception:
+        return None
+    return None
+
+
+def screenshot_dimensions_ok(width, height):
+    """True when (width, height) is plausibly a phone/tablet
+    screenshot; garbage/non-positive sizes are not ok."""
+    if not isinstance(width, (int, float)) \
+            or not isinstance(height, (int, float)) \
+            or isinstance(width, bool) or isinstance(height, bool):
+        return False
+    short, long = min(width, height), max(width, height)
+    return short >= SCREENSHOT_MIN_SHORT_SIDE \
+        and long >= SCREENSHOT_MIN_LONG_SIDE \
+        and SCREENSHOT_MIN_RATIO <= long / short <= SCREENSHOT_MAX_RATIO
+
+
+def screenshot_dimensions_status(url):
+    """"ok" / "bad" / "unknown" for a screenshot URL's dimensions,
+    from one ranged GET of the header. "bad" only on proof (parsed
+    dimensions outside the gate); network errors, refusals and
+    unparseable headers are "unknown" and must not drop the URL."""
+    if not isinstance(url, str) or not url.strip():
+        return "bad"
+    try:
+        req = urllib.request.Request(url)
+        req.add_header("User-Agent", USER_AGENT)
+        req.add_header("Range", "bytes=0-65535")
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            if resp.status not in (200, 206):
+                return "unknown"
+            data = resp.read(65536)
+    except Exception:
+        return "unknown"
+    dims = image_dimensions_from_bytes(data)
+    if dims is None:
+        return "unknown"
+    return "ok" if screenshot_dimensions_ok(*dims) else "bad"
+
+
+def verify_screenshot(url):
+    """Verified image AND not provably a non-screenshot: the usual
+    reachability check, then the dimension gate (unknown passes)."""
+    return verify_image(url) \
+        and screenshot_dimensions_status(url) != "bad"
+
+
+def filter_screenshots(urls, checker=None):
+    """Drop provably bad-dimension screenshots, keep order, dedupe.
+    Checker injectable for tests; unknown dimensions stay."""
+    checker = checker or screenshot_dimensions_status
+    return [u for u in _dedupe(
+        [u for u in urls or [] if isinstance(u, str) and u.strip()])
+        if checker(u) != "bad"]
+
+
 # Official image trees, most-likely first. Locales: en-US is the
 # canonical fastlane/F-Droid locale; zh-CN and zh-Hans cover projects
 # that only publish Chinese store metadata. Roots: the standard
@@ -1134,7 +1399,7 @@ def list_repo_screenshots(repo, token):
             url = f.get("download_url") or (
                 f"https://raw.githubusercontent.com/{repo}/HEAD/{path}/"
                 f"{f['name']}")
-            if verify_image(url):
+            if verify_screenshot(url):
                 urls.append(url)
             if len(urls) >= 6:
                 break
@@ -1151,7 +1416,7 @@ def probe_numeric_screenshots(bases):
         for i in range(1, 7):
             for ext in exts:
                 url = f"{base}/{i}.{ext}"
-                if verify_image(url):
+                if verify_screenshot(url):
                     urls.append(url)
                     exts = (ext,)  # one naming scheme per folder
                     break
@@ -1189,8 +1454,16 @@ def probe_screenshots(app, previous_entry, token=None):
     contents listing definitively found nothing in the repo, numeric
     probing skips the repo trees instead of re-asking the same paths."""
     if app.get("screenshots"):
-        return app["screenshots"][:6]
+        # List-supplied (curated/discovered) screenshots face the
+        # dimension gate every run; if every one is provably bad,
+        # fall through and probe the official trees afresh.
+        kept = filter_screenshots(app["screenshots"])[:6]
+        if kept:
+            return kept
     if previous_entry and previous_entry.get("screenshots"):
+        # Previously verified list kept as-is (no per-run re-probe);
+        # backfill_image_gaps purges bad dimensions when the
+        # version moves, same as dead URLs.
         return previous_entry["screenshots"][:6]
     repo = app["source"].get("repo") \
         if app["source"]["type"] == "github" else None
@@ -1304,7 +1577,7 @@ def probe_expanded_screenshots(app, token=None):
                 furl = f.get("download_url") or (
                     f"https://raw.githubusercontent.com/{repo}/HEAD/"
                     f"{path}/{f['name']}")
-                if verify_image(furl):
+                if verify_screenshot(furl):
                     urls.append(furl)
                 if len(urls) >= 6:
                     break
@@ -1327,7 +1600,8 @@ def probe_expanded_screenshots(app, token=None):
 
 def backfill_image_gaps(results, apps_by_id, previous, token=None,
                         cap=GAP_BACKFILL_CAP, icon_prober=None,
-                        screenshot_prober=None, image_status=None):
+                        screenshot_prober=None, image_status=None,
+                        screenshot_status=None):
     """Gap-targeted icon/screenshot backfill over final entries.
 
     Only entries whose completeness_gaps name icon/screenshots are
@@ -1343,6 +1617,8 @@ def backfill_image_gaps(results, apps_by_id, previous, token=None,
     `gapBackfill` summary; still-missing lists cover every gap
     entry, attempted or capped out, so nothing is hidden."""
     image_status = image_status or image_url_status
+    screenshot_status = screenshot_status \
+        or screenshot_dimensions_status
 
     def default_icon(app, include_standard):
         if include_standard:
@@ -1360,7 +1636,8 @@ def backfill_image_gaps(results, apps_by_id, previous, token=None,
 
     icon_prober = icon_prober or default_icon
     screenshot_prober = screenshot_prober or default_shots
-    dead_icon, dead_shots, retry_standard = [], [], {}
+    dead_icon, dead_shots, bad_shots = [], [], []
+    retry_standard = {}
     for entry in results:
         prev = previous.get(entry.get("id")) or {}
         if not prev or (entry.get("version") or "") == \
@@ -1375,9 +1652,17 @@ def backfill_image_gaps(results, apps_by_id, previous, token=None,
         if shots and shots == _valid_screenshots(prev):
             alive = [u for u in shots if image_status(u) != "dead"]
             if len(alive) < len(shots):
-                entry["screenshots"] = alive
                 dead_shots.append(entry.get("id"))
-                if not alive:
+            # Dimension gate on the same re-verify: provably
+            # non-screenshot images (icon/banner/tiny) are purged
+            # like dead URLs; unknown dimensions stay.
+            sized = [u for u in alive
+                     if screenshot_status(u) != "bad"]
+            if len(sized) < len(alive):
+                bad_shots.append(entry.get("id"))
+            if len(sized) < len(shots):
+                entry["screenshots"] = sized
+                if not sized:
                     retry_standard.setdefault(
                         id(entry), set()).add("screenshots")
     queue = []
@@ -1431,6 +1716,7 @@ def backfill_image_gaps(results, apps_by_id, previous, token=None,
         "stillMissingScreenshotsCount": len(still_shots),
         "deadIconRemoved": dead_icon,
         "deadScreenshotsRemoved": dead_shots,
+        "badDimensionScreenshotsRemoved": bad_shots,
     }
 
 
@@ -1950,14 +2236,25 @@ def main():
     gap_counts = mark_gaps(results)
     # Stale first (featured eligibility depends on it), then the
     # quality+stars featured row, capped at FEATURED_LIMIT.
-    stale_count = mark_stale(results)
+    now = datetime.now(timezone.utc)
+    stale_count = mark_stale(results, now)
+    activity = mark_activity(results, now)
+    duplicates = duplicate_report(results, dropped)
+    for group in duplicates["sameNameDifferentSource"]:
+        failures.append(
+            f"same-name different-source {group['name']}: "
+            + ", ".join(
+                f"{e['id']} ({e['packageName']}/"
+                f"{e['sourceType']}:{e['source']})"
+                for e in group["entries"])
+            + " — kept all, needs a human look")
     featured_count = mark_featured(results)
     # Changelog versus the previous catalog and download health over
     # the final (deduped) list, so both describe what actually ships.
     changelog = catalog_changelog(
         results, previous, previous_generated_at)
     download_health = mark_download_health(results)
-    external_health = mark_external_health(results)
+    external_health = mark_external_health(results, now)
     summary = changelog_summary(changelog, results, previous)
     for entry in results:
         for flag in entry["downloadFlags"]:
@@ -1979,6 +2276,8 @@ def main():
         "changelog": changelog,
         "changelogSummary": summary,
         "gapBackfill": gap_backfill,
+        "activity": activity,
+        "duplicates": duplicates,
         "externalHealth": external_health,
         "downloadHealth": download_health,
         "apps": results,
@@ -2006,6 +2305,12 @@ def main():
           f"{external_health['externalCount']} "
           f"(healthy {external_health['healthyCount']}, promotable "
           f"{external_health['promotableCount']})")
+    print("activity: " + ", ".join(
+        f"{level}={activity['levels'][level]}"
+        for level in ACTIVITY_LEVELS)
+        + f"; duplicates: same-package dropped "
+        f"{duplicates['samePackageDroppedCount']}, same-name groups "
+        f"{duplicates['sameNameGroupCount']}")
     print(f"changelog: +{changelog['addedCount']} "
           f"-{changelog['removedCount']} ~{changelog['updatedCount']} "
           f"({summary['text']}); "

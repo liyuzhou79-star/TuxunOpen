@@ -91,6 +91,15 @@ beats F-Droid/external copies — whether the duplicate was already in
 discovered.json or two repos pass in the same run. Every dropped copy
 is reported in candidates.json with the reason; a package merely
 already listed (the normal F-Droid skip) is not a candidate.
+Same-name-different-source groups (possible forks/renames) are also
+reported in candidates.json (`duplicateReport`) but never dropped —
+same-name different apps are legitimate. Screenshots face a
+dimension gate at intake (too small / square / banner-ratio images
+dropped, unknown dimensions kept), and discovered entries carry an
+`activity` signal (releases in 90 days / days since latest / level)
+from whatever release dates are provable; dateless entries report
+unknown. License gates, the no-mirror rule and the continuous-mode
+deadline are unchanged by all of this.
 """
 
 import base64
@@ -464,6 +473,143 @@ def is_stale_release(published, now):
         days=MAX_RELEASE_AGE_DAYS)
 
 
+ACTIVITY_WINDOW_DAYS = 90
+ACTIVITY_LEVELS = ("very-active", "active", "quiet", "dormant",
+                   "stale", "unknown")
+ACTIVITY_LEVEL_LABELS = {
+    "very-active": "非常活跃", "active": "活跃", "quiet": "较少更新",
+    "dormant": "久未更新", "stale": "长期未更新", "unknown": "未知",
+}
+
+
+def _entry_release_dates(entry):
+    """Provable release instants, newest first, deduplicated.
+    Accepts the GitHub `...Z` form and bare dates; anything else is
+    unknown, never guessed. Mirrors crawl.py activity_signal."""
+    raw = [entry.get("publishedAt")]
+    history = entry.get("history")
+    if isinstance(history, (list, tuple)):
+        raw += [h.get("publishedAt") for h in history
+                if isinstance(h, dict)]
+    dates = set()
+    for value in raw:
+        parsed = parse_time(value) if isinstance(value, str) else None
+        if parsed is None and isinstance(value, str):
+            try:
+                parsed = datetime.fromisoformat(
+                    value.strip().replace("Z", "+00:00"))
+                if parsed.tzinfo is None:
+                    parsed = parsed.replace(tzinfo=timezone.utc)
+            except ValueError:
+                parsed = None
+        if parsed is not None:
+            dates.add(parsed)
+    return sorted(dates, reverse=True)
+
+
+def activity_signal(entry, now=None):
+    """Activity signal from provable release dates only: releases
+    in the last 90 days, days since the latest, plain level. No
+    dated release => None counts and level "unknown", never a
+    guessed zero. Future dates are ignored."""
+    now = now or datetime.now(timezone.utc)
+    dates = [d for d in _entry_release_dates(entry) if d <= now]
+    if not dates:
+        level = "unknown"
+        return {"releases90d": None, "releases90dIsMinimum": False,
+                "daysSinceRelease": None, "level": level,
+                "levelLabel": ACTIVITY_LEVEL_LABELS[level],
+                "windowDays": ACTIVITY_WINDOW_DAYS,
+                "datedReleases": 0}
+    days_since = (now - dates[0]).days
+    in_window = sum(1 for d in dates
+                    if now - d <= timedelta(days=ACTIVITY_WINDOW_DAYS))
+    if in_window >= 4:
+        level = "very-active"
+    elif in_window >= 2 or days_since <= 30:
+        level = "active"
+    elif days_since <= 180:
+        level = "quiet"
+    elif days_since <= MAX_RELEASE_AGE_DAYS:
+        level = "dormant"
+    else:
+        level = "stale"
+    history = entry.get("history")
+    return {
+        "releases90d": in_window,
+        "releases90dIsMinimum": bool(
+            in_window == len(dates)
+            and isinstance(history, (list, tuple))
+            and len(history) >= 5),
+        "daysSinceRelease": days_since,
+        "level": level,
+        "levelLabel": ACTIVITY_LEVEL_LABELS[level],
+        "windowDays": ACTIVITY_WINDOW_DAYS,
+        "datedReleases": len(dates),
+    }
+
+
+def mark_activity(entries, now=None):
+    """Stamp entry["activity"] on every entry; return level counts
+    (every level present, 0 included). crawl.py recomputes the
+    signal over the final catalog; this keeps discovered.json and
+    candidates.json honest between crawls."""
+    now = now or datetime.now(timezone.utc)
+    counts = {level: 0 for level in ACTIVITY_LEVELS}
+    for entry in entries:
+        entry["activity"] = activity_signal(entry, now)
+        counts[entry["activity"]["level"]] += 1
+    return counts
+
+
+def _normalized_name(entry):
+    """Name key for duplicate detection: case/punctuation/space
+    differences do not make two listings different apps."""
+    name = entry.get("name")
+    if not isinstance(name, str):
+        return ""
+    return re.sub(r"[^0-9a-z\u4e00-\u9fff]+", "", name.casefold())
+
+
+def _duplicate_ref(entry):
+    source = entry.get("source") or {}
+    return {
+        "id": entry.get("id"), "name": entry.get("name"),
+        "packageName": entry.get("packageName"),
+        "origin": entry.get("origin"),
+        "downloadPolicy": entry.get("downloadPolicy"),
+        "sourceType": source.get("type"),
+        "source": source.get("repo") or source.get("package"),
+    }
+
+
+def same_name_report(entries):
+    """Same-normalized-name groups whose packageName or source
+    differs — possible forks/renames for a human to judge. Report
+    only; nothing is dropped on a name match alone."""
+    by_name = {}
+    for entry in entries:
+        key = _normalized_name(entry)
+        if key:
+            by_name.setdefault(key, []).append(entry)
+    groups = []
+    for key in sorted(by_name):
+        group = by_name[key]
+        if len(group) < 2:
+            continue
+        packages = {(e.get("packageName") or "").strip()
+                    for e in group}
+        sources = {(_duplicate_ref(e)["sourceType"],
+                    _duplicate_ref(e)["source"]) for e in group}
+        if len(packages) > 1 or len(sources) > 1:
+            groups.append({
+                "normalizedName": key,
+                "name": group[0].get("name"),
+                "entries": [_duplicate_ref(e) for e in group],
+            })
+    return groups
+
+
 def discovery_bucket(reasons, package):
     """Where a checked repo lands: "passed" (no reasons), "external"
     (the license is the ONLY blocker and the package is known — the
@@ -500,9 +646,10 @@ def _entry_label(entry):
         else entry.get("id") or "?")
 
 
-def duplicate_record(entry, kept_label, now):
-    """Candidates-file record for a dropped duplicate copy."""
-    return {
+def duplicate_record(entry, kept_label, now, kept_entry=None):
+    """Candidates-file record for a dropped duplicate copy, with
+    machine-readable duplicate fields next to the plain reason."""
+    record = {
         "repo": _entry_label(entry),
         "name": entry.get("name"),
         "author": entry.get("author"),
@@ -511,10 +658,15 @@ def duplicate_record(entry, kept_label, now):
         "stars": entry.get("stars") or 0,
         "packageName": entry.get("packageName"),
         "checkedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "duplicateKind": "same-package",
+        "duplicateOf": kept_label,
         "reasons": [
             f"duplicate package {entry.get('packageName')}: "
             f"kept {kept_label}"],
     }
+    if kept_entry is not None:
+        record["kept"] = _duplicate_ref(kept_entry)
+    return record
 
 
 def dedupe_discovered(curated, discovered, now):
@@ -539,7 +691,8 @@ def dedupe_discovered(curated, discovered, now):
         if pkg in curated_by_pkg:
             records.append(duplicate_record(
                 entry,
-                f"curated {_entry_label(curated_by_pkg[pkg])}", now))
+                f"curated {_entry_label(curated_by_pkg[pkg])}", now,
+                kept_entry=curated_by_pkg[pkg]))
             continue
         if pkg not in slot:
             slot[pkg] = len(kept)
@@ -549,10 +702,12 @@ def dedupe_discovered(curated, discovered, now):
         if _listing_rank(entry) > _listing_rank(incumbent):
             kept[slot[pkg]] = entry
             records.append(duplicate_record(
-                incumbent, _entry_label(entry), now))
+                incumbent, _entry_label(entry), now,
+                kept_entry=entry))
         else:
             records.append(duplicate_record(
-                entry, _entry_label(incumbent), now))
+                entry, _entry_label(incumbent), now,
+                kept_entry=incumbent))
     return kept, records
 
 
@@ -799,6 +954,122 @@ def verify_image(url):
         return False
 
 
+# Screenshot quality gate. A phone/tablet screenshot is at least
+# 240px on its short side and 480px on its long side, with a
+# long/short ratio between 1.15 (near-square icons/feature graphics
+# out) and 3.0 (banners/panoramas out; tall 21:9 phones are ~2.4).
+# Only provable dimensions drop a screenshot: an unparseable header
+# or a failed probe is "unknown" and the verified URL stays.
+SCREENSHOT_MIN_SHORT_SIDE = 240
+SCREENSHOT_MIN_LONG_SIDE = 480
+SCREENSHOT_MIN_RATIO = 1.15
+SCREENSHOT_MAX_RATIO = 3.0
+
+
+def image_dimensions_from_bytes(data):
+    """(width, height) from PNG/JPEG/GIF/WebP header bytes, or None
+    when the header is truncated/foreign. Pure; never raises."""
+    try:
+        if not isinstance(data, (bytes, bytearray)) or len(data) < 10:
+            return None
+        data = bytes(data)
+        if data.startswith(b"\x89PNG") and len(data) >= 24 \
+                and data[12:16] == b"IHDR":
+            return (int.from_bytes(data[16:20], "big"),
+                    int.from_bytes(data[20:24], "big"))
+        if data.startswith(b"GIF8"):
+            return (int.from_bytes(data[6:8], "little"),
+                    int.from_bytes(data[8:10], "little"))
+        if data[:4] == b"RIFF" and data[8:12] == b"WEBP" \
+                and len(data) >= 25:
+            kind = data[12:16]
+            if kind == b"VP8X" and len(data) >= 30:
+                return (1 + int.from_bytes(data[24:27], "little"),
+                        1 + int.from_bytes(data[27:30], "little"))
+            if kind == b"VP8L" and data[20] == 0x2F:
+                bits = int.from_bytes(data[21:25], "little")
+                return ((bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1)
+            if kind == b"VP8 " and len(data) >= 30 \
+                    and data[23:26] == b"\x9d\x01\x2a":
+                return (int.from_bytes(data[26:28], "little") & 0x3FFF,
+                        int.from_bytes(data[28:30], "little") & 0x3FFF)
+            return None
+        if data.startswith(b"\xff\xd8"):
+            i = 2
+            while i + 9 < len(data):
+                if data[i] != 0xFF:
+                    return None
+                marker = data[i + 1]
+                if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7:
+                    i += 2
+                    continue
+                length = int.from_bytes(data[i + 2:i + 4], "big")
+                if length < 2:
+                    return None
+                # SOF0-SOF15 except DHT/JPG/DAC carry the frame size.
+                if 0xC0 <= marker <= 0xCF \
+                        and marker not in (0xC4, 0xC8, 0xCC):
+                    return (int.from_bytes(data[i + 7:i + 9], "big"),
+                            int.from_bytes(data[i + 5:i + 7], "big"))
+                i += 2 + length
+            return None
+    except Exception:
+        return None
+    return None
+
+
+def screenshot_dimensions_ok(width, height):
+    """True when (width, height) is plausibly a phone/tablet
+    screenshot; garbage/non-positive sizes are not ok."""
+    if not isinstance(width, (int, float)) \
+            or not isinstance(height, (int, float)) \
+            or isinstance(width, bool) or isinstance(height, bool):
+        return False
+    short, long = min(width, height), max(width, height)
+    return short >= SCREENSHOT_MIN_SHORT_SIDE \
+        and long >= SCREENSHOT_MIN_LONG_SIDE \
+        and SCREENSHOT_MIN_RATIO <= long / short <= SCREENSHOT_MAX_RATIO
+
+
+def screenshot_dimensions_status(url):
+    """"ok" / "bad" / "unknown" for a screenshot URL's dimensions,
+    from one ranged GET of the header. "bad" only on proof (parsed
+    dimensions outside the gate); network errors, refusals and
+    unparseable headers are "unknown" and must not drop the URL."""
+    if not isinstance(url, str) or not url.strip():
+        return "bad"
+    try:
+        req = urllib.request.Request(url)
+        req.add_header("User-Agent", USER_AGENT)
+        req.add_header("Range", "bytes=0-65535")
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            if resp.status not in (200, 206):
+                return "unknown"
+            data = resp.read(65536)
+    except Exception:
+        return "unknown"
+    dims = image_dimensions_from_bytes(data)
+    if dims is None:
+        return "unknown"
+    return "ok" if screenshot_dimensions_ok(*dims) else "bad"
+
+
+def verify_screenshot(url):
+    """Verified image AND not provably a non-screenshot: the usual
+    reachability check, then the dimension gate (unknown passes)."""
+    return verify_image(url) \
+        and screenshot_dimensions_status(url) != "bad"
+
+
+def filter_screenshots(urls, checker=None):
+    """Drop provably bad-dimension screenshots, keep order, dedupe.
+    Checker injectable for tests; unknown dimensions stay."""
+    checker = checker or screenshot_dimensions_status
+    return [u for u in _dedupe(
+        [u for u in urls or [] if isinstance(u, str) and u.strip()])
+        if checker(u) != "bad"]
+
+
 # Official image trees, most-likely first. Locales: en-US is the
 # canonical fastlane/F-Droid locale; zh-CN and zh-Hans cover projects
 # that only publish Chinese store metadata. Roots: the standard
@@ -928,7 +1199,7 @@ def list_repo_screenshots(repo):
             url = f.get("download_url") or (
                 f"https://raw.githubusercontent.com/{repo}/HEAD/"
                 f"{path}/{f['name']}")
-            if verify_image(url):
+            if verify_screenshot(url):
                 urls.append(url)
             if len(urls) >= 6:
                 break
@@ -973,7 +1244,7 @@ def probe_screenshots(repo, package):
         for i in range(1, 7):
             for ext in exts:
                 url = f"{base}/{i}.{ext}"
-                if verify_image(url):
+                if verify_screenshot(url):
                     urls.append(url)
                     exts = (ext,)  # one naming scheme per folder
                     break
@@ -1381,7 +1652,8 @@ IMAGE_GAP_BACKFILL_CAP = 10
 
 def backfill_discovered_image_gaps(discovered, cap=IMAGE_GAP_BACKFILL_CAP,
                                    icon_prober=None,
-                                   screenshot_prober=None):
+                                   screenshot_prober=None,
+                                   screenshot_status=None):
     """Gap-targeted icon/screenshot backfill for already-discovered
     entries: only entries actually missing a component are probed
     (both-missing first, then stars), at most `cap` entries per run,
@@ -1408,6 +1680,15 @@ def backfill_discovered_image_gaps(discovered, cap=IMAGE_GAP_BACKFILL_CAP,
             need.append("screenshots")
         return need
 
+    # Dimension gate on already-listed screenshots: provably
+    # non-screenshot images are purged (entry then joins the gap
+    # queue below); unknown dimensions stay. Checker injectable
+    # via screenshot_status for tests.
+    for entry in discovered:
+        shots = entry.get("screenshots")
+        if isinstance(shots, list) and shots:
+            entry["screenshots"] = filter_screenshots(
+                shots, checker=screenshot_status)
     queue = [(e, missing(e)) for e in discovered]
     queue = [(e, need) for e, need in queue if need]
     queue.sort(key=lambda item: (
@@ -1803,9 +2084,12 @@ def main():
     def claim_or_report(record):
         pkg = record.get("packageName")
         if pkg and pkg in known_packages:
+            record["duplicateKind"] = "same-package"
+            record["duplicateOf"] = package_labels.get(
+                pkg, "already listed")
             record["reasons"] = [
                 f"duplicate package {pkg}: kept "
-                f"{package_labels.get(pkg, 'already listed')}"]
+                f"{record['duplicateOf']}"]
             candidates.append(record)
             return False
         return True
@@ -1903,6 +2187,15 @@ def main():
             "reasons": [f"passed gates; held by per-run cap {MAX_ADD_PER_RUN}"],
         })
 
+    activity_counts = mark_activity(discovered, now)
+    same_name = same_name_report(curated + discovered)
+    for group in same_name:
+        print(f"WARN same-name different-source {group['name']}: "
+              + ", ".join(
+                  f"{e['id']} ({e['packageName']}/"
+                  f"{e['sourceType']}:{e['source']})"
+                  for e in group["entries"])
+              + " — kept all, needs a human look")
     DISCOVERED_FILE.write_text(json.dumps(
         {"apps": discovered}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8")
@@ -1916,6 +2209,14 @@ def main():
         "promotedExternalThisRun": promoted_external,
         "externalHealth": external_health,
         "imageGapBackfill": image_gap_backfill,
+        "activityCounts": activity_counts,
+        "duplicateReport": {
+            "samePackageDroppedCount": sum(
+                1 for c in candidates
+                if c.get("duplicateKind") == "same-package"),
+            "sameNameDifferentSource": same_name,
+            "sameNameGroupCount": len(same_name),
+        },
         "candidates": candidates,
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 

@@ -100,15 +100,15 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         Haptics.tick()
     }
 
-    /** Three-step font scale level (0 标准 / 1 大 / 2 特大), UI-local
-     *  pref; migrates the old large-font switch on first read. */
+    /** Five-step font scale level (0 标准 … 4 巨无霸, v1.4.0),
+     *  UI-local pref; migrates the old large-font switch. */
     var fontScaleLevel by mutableStateOf(
         FontScaleStore.load(context, settings.largeFont),
     )
         private set
 
     fun updateFontScaleLevel(level: Int) {
-        val clamped = level.coerceIn(0, 2)
+        val clamped = level.coerceIn(0, 4)
         fontScaleLevel = clamped
         FontScaleStore.save(context, clamped)
         // Keep the data-layer switch in sync so nothing disagrees.
@@ -425,6 +425,151 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         FavoriteTagsStore.save(context, favoriteTags)
     }
 
+    /** Personal rating notes (v1.4.0, data store): stars 1-5
+     *  plus a free-text note per app, only on this phone. */
+    var ratingNotes by mutableStateOf(
+        com.tuxunopen.android.data.PersonalNotesStore.list(context),
+    )
+        private set
+
+    fun ratingNoteOf(
+        app: CatalogApp,
+    ): com.tuxunopen.android.data.PersonalAppNote? =
+        ratingNotes.firstOrNull { it.appId == app.id }
+
+    fun refreshRatingNotes() {
+        ratingNotes =
+            com.tuxunopen.android.data.PersonalNotesStore.list(context)
+    }
+
+    /** Save stars+note together; both empty removes the entry.
+     *  Returns a plain-language error, or null on success. */
+    fun saveRatingNote(
+        app: CatalogApp,
+        stars: Int,
+        note: String,
+    ): String? = try {
+        com.tuxunopen.android.data.PersonalNotesStore.save(
+            context, app.id, stars, note,
+        )
+        refreshRatingNotes()
+        Haptics.doubleClick()
+        null
+    } catch (e: Exception) {
+        e.message ?: "评分没存上，再试一次。"
+    }
+
+    fun clearRatingNote(appId: String) {
+        com.tuxunopen.android.data.PersonalNotesStore
+            .remove(context, appId)
+        refreshRatingNotes()
+        Haptics.tick()
+    }
+
+    /** Download plan (v1.4.0, UI-local store): big packages
+     *  only on Wi-Fi, optionally only in a daily window.
+     *  Enforced at the top of download(); the data layer's
+     *  wifiOnly switch is separate and also re-checked by
+     *  Downloader before every retry. */
+    var downloadPlan by mutableStateOf(DownloadPlanStore.load(context))
+        private set
+
+    fun updateDownloadPlan(plan: DownloadPlan) {
+        downloadPlan = plan
+        DownloadPlanStore.save(context, plan)
+        Haptics.tick()
+    }
+
+    /** Download retry policy (v1.4.0, data settings enforced
+     *  by Downloader; applies to the next retry decision). */
+    fun updateDownloadRetry(count: Int, backoffSeconds: Int) {
+        updateSettings(
+            settings.copy(
+                downloadRetryCount = count.coerceIn(0, 5),
+                downloadRetryBackoffSeconds =
+                    backoffSeconds.coerceIn(1, 30),
+            ),
+        )
+    }
+
+    /** Home section layout (v1.4.0, data store): complete
+     *  ordered layout, hidden sections included. */
+    var homeLayout by mutableStateOf(
+        com.tuxunopen.android.data.HomeSectionsStore.load(context),
+    )
+        private set
+
+    val visibleHomeSections:
+        List<com.tuxunopen.android.data.HomeSection>
+        get() = homeLayout.filter { it.visible }.map { it.section }
+
+    fun refreshHomeLayout() {
+        homeLayout =
+            com.tuxunopen.android.data.HomeSectionsStore.load(context)
+    }
+
+    fun moveHomeSection(
+        section: com.tuxunopen.android.data.HomeSection,
+        delta: Int,
+    ) {
+        homeLayout = com.tuxunopen.android.data.HomeSectionsStore
+            .move(context, section, delta)
+        Haptics.tick()
+    }
+
+    fun toggleHomeSection(
+        section: com.tuxunopen.android.data.HomeSection,
+    ) {
+        val visible = homeLayout
+            .firstOrNull { it.section == section }?.visible ?: true
+        homeLayout = com.tuxunopen.android.data.HomeSectionsStore
+            .setVisible(context, section, !visible)
+        Haptics.tick()
+    }
+
+    fun resetHomeLayout() {
+        com.tuxunopen.android.data.HomeSectionsStore.reset(context)
+        refreshHomeLayout()
+        Haptics.doubleClick()
+    }
+
+    /** Catalog change history (v1.4.0, data store): local
+     *  observation history recorded by CatalogRepository on
+     *  every successful fetch, newest first. */
+    var changeHistory by mutableStateOf(
+        com.tuxunopen.android.data.CatalogSnapshotStore
+            .history(context),
+    )
+        private set
+
+    /** Catalog-size trend points from the data store. */
+    var catalogCountSnapshots by mutableStateOf(
+        com.tuxunopen.android.data.CatalogSnapshotStore
+            .countSnapshots(context),
+    )
+        private set
+
+    /** Most recent batch of newly added ids (data store). */
+    var dataNewlyAddedIds by mutableStateOf(
+        com.tuxunopen.android.data.CatalogSnapshotStore
+            .lastNewlyAddedIds(context),
+    )
+        private set
+
+    fun refreshChangeHistory() {
+        val store = com.tuxunopen.android.data.CatalogSnapshotStore
+        changeHistory = store.history(context)
+        catalogCountSnapshots = store.countSnapshots(context)
+        dataNewlyAddedIds = store.lastNewlyAddedIds(context)
+    }
+
+    fun clearChangeHistory() {
+        com.tuxunopen.android.data.CatalogSnapshotStore
+            .clearHistory(context)
+        refreshChangeHistory()
+        Haptics.tick()
+    }
+
     /** Newly-added catalog log + size trend, from local snapshots. */
     var newlyAddedLog by mutableStateOf(CatalogSnapshotStore.log(context))
         private set
@@ -434,11 +579,18 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         private set
 
     /** Record a catalog sighting (IO thread): updates the
-     *  newly-added log and the trend points. */
-    private fun recordCatalog(apps: List<CatalogApp>) {
-        val (log, points) = CatalogSnapshotStore.record(context, apps)
+     *  newly-added log, the trend points and the change
+     *  history (embedded changelog, deduped). */
+    private fun recordCatalog(
+        catalog: com.tuxunopen.android.data.Catalog,
+    ) {
+        val (log, points) =
+            CatalogSnapshotStore.record(context, catalog.apps)
         newlyAddedLog = log
         snapshotPoints = points
+        // CatalogRepository already recorded this catalog in
+        // the data snapshot store; mirror its history/trend.
+        refreshChangeHistory()
     }
 
     fun clearRecentlyViewed() {
@@ -608,7 +760,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         scope.launch(Dispatchers.IO) {
             com.tuxunopen.android.data.StorageCleaner.cleanOldDownloads(context)
             val local = CatalogRepository.loadLocal(context)
-            if (local != null) recordCatalog(local.catalog.apps)
+            if (local != null) recordCatalog(local.catalog)
             withContext(Dispatchers.Main) { catalogState = local }
             if (settings.autoRefresh && !offlineMode) refresh()
         }
@@ -641,7 +793,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 val oldVersions = catalogState?.catalog?.apps
                     ?.associate { it.id to it.version } ?: emptyMap()
                 val fresh = CatalogRepository.fetchRemote(context)
-                recordCatalog(fresh.catalog.apps)
+                recordCatalog(fresh.catalog)
                 notifyNewUpdates(fresh.catalog.apps)
                 // Diff banner (v1.1.0): 新增 X / 更新 Y / 下架 Z,
                 // counted against the catalog on screen before
@@ -841,6 +993,20 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 "离线模式开着，没有开始下载。" +
                     "去「我的 → 设置」关掉离线模式再下。",
             )
+            Haptics.tick()
+            return
+        }
+        // Download plan gate (v1.4.0): big packages wait for
+        // Wi-Fi / the chosen window. External entries never
+        // reach here (they jump to the official page instead).
+        val planReason = downloadPlan.blockReason(
+            apkSizeBytes = app.apkSize,
+            isWifi = NetworkCheck.isWifi(context),
+            hourOfDay = java.util.Calendar.getInstance()
+                .get(java.util.Calendar.HOUR_OF_DAY),
+        )
+        if (planReason != null && !app.isExternal) {
+            downloads[app.id] = DownloadState.Failed(planReason)
             Haptics.tick()
             return
         }

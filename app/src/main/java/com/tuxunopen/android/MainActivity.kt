@@ -276,6 +276,10 @@ private fun StoreRoot() {
                                     }
                                 }
                             },
+                            onCustomizeHome = {
+                                myPage = MyPage.HOME_LAYOUT
+                                tab = Tab.MY
+                            },
                             onSearch = { searching = true },
                         )
                         currentTab == Tab.CATEGORY -> CategoryScreen(

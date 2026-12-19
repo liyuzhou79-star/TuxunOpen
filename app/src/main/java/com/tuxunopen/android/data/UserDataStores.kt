@@ -1083,3 +1083,663 @@ object SavedSearches {
         }
     }
 }
+
+/**
+ * The user's own rating + note for one app. [rating] is 0..5 where
+ * 0 means "not rated yet" (never a zero-star verdict); [note] is
+ * free text the user wrote for themselves. An entry with rating 0
+ * and a blank note carries nothing and is never persisted.
+ */
+data class PersonalAppNote(
+    val appId: String,
+    val rating: Int = 0,
+    val note: String = "",
+    val createdAtMillis: Long = 0L,
+    val updatedAtMillis: Long = 0L,
+) {
+    val hasRating: Boolean get() = rating in 1..5
+    val hasNote: Boolean get() = note.isNotBlank()
+    val isEmpty: Boolean get() = !hasRating && !hasNote
+}
+
+/** Outcome of merging imported personal notes; see the store. */
+data class PersonalNoteImportResult(
+    val added: Int,
+    val updated: Int,
+)
+
+/** Plain words for a personal rating; 0 reads as unrated, not bad. */
+fun personalRatingLabel(rating: Int): String = when (rating) {
+    1 -> "不喜欢"
+    2 -> "一般"
+    3 -> "还行"
+    4 -> "喜欢"
+    5 -> "非常喜欢"
+    else -> "未评分"
+}
+
+/**
+ * Personal ratings and notes, stored ONLY on this phone.
+ *
+ * There is no server behind this store and nothing here is ever
+ * uploaded, shared with the app author, or folded into the catalog
+ * quality score: [LOCAL_ONLY_NOTICE] is the exact sentence the UI
+ * shows next to the stars so nobody mistakes this for a public
+ * review. The only way a note leaves the phone is inside a backup
+ * the user exports themselves (SettingsBackup).
+ *
+ * Rules the UI can rely on:
+ * - One entry per app id; rating 0..5, note trimmed and capped.
+ * - Clearing both the rating and the note deletes the entry.
+ * - [list] is most-recently-edited first.
+ */
+object PersonalNotesStore {
+    private const val PREFS = "tuxunopen-personal-notes"
+    private const val KEY = "notes"
+    private const val MAX_ENTRIES = 2000
+    private const val MAX_NOTE = 2000
+    private val ID_PATTERN = Regex("^[A-Za-z0-9][A-Za-z0-9._-]*$")
+
+    /** Show this wherever the stars/note box appear. It is true. */
+    const val LOCAL_ONLY_NOTICE: String =
+        "评分和笔记只存在这台手机上，不会上传，也不会发给作者。"
+
+    private fun prefs(context: Context) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    private fun checkAppId(appId: String): String {
+        val clean = appId.trim()
+        require(clean.length in 1..128 && ID_PATTERN.matches(clean)) {
+            "这个应用的编号不对，没法存评分。"
+        }
+        return clean
+    }
+
+    private fun cleanRating(rating: Int): Int {
+        require(rating in 0..5) { "评分只能是 0 到 5 星。" }
+        return rating
+    }
+
+    private fun cleanNote(note: String): String = note.trim().take(MAX_NOTE)
+
+    private fun noteToJson(entry: PersonalAppNote): JSONObject =
+        JSONObject()
+            .put("appId", entry.appId)
+            .put("rating", entry.rating)
+            .put("note", entry.note)
+            .put("createdAtMillis", entry.createdAtMillis)
+            .put("updatedAtMillis", entry.updatedAtMillis)
+
+    private fun noteFromJson(obj: JSONObject): PersonalAppNote? {
+        val appId = obj.optString("appId").trim()
+        if (appId.length !in 1..128 || !ID_PATTERN.matches(appId)) {
+            return null
+        }
+        val entry = PersonalAppNote(
+            appId = appId,
+            rating = obj.optInt("rating", 0).coerceIn(0, 5),
+            note = cleanNote(obj.optString("note")),
+            createdAtMillis = obj.optLong("createdAtMillis")
+                .coerceAtLeast(0L),
+            updatedAtMillis = obj.optLong("updatedAtMillis")
+                .coerceAtLeast(0L),
+        )
+        return if (entry.isEmpty) null else entry
+    }
+
+    private fun loadRaw(context: Context): List<PersonalAppNote> {
+        val raw = prefs(context).getString(KEY, "") ?: ""
+        if (raw.isBlank()) return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            val seen = HashSet<String>()
+            (0 until arr.length()).mapNotNull { i ->
+                arr.optJSONObject(i)?.let { noteFromJson(it) }
+            }.filter { seen.add(it.appId) }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun persist(context: Context, entries: List<PersonalAppNote>) {
+        val arr = JSONArray()
+        for (entry in entries.take(MAX_ENTRIES)) {
+            if (!entry.isEmpty) arr.put(noteToJson(entry))
+        }
+        prefs(context).edit().putString(KEY, arr.toString()).apply()
+    }
+
+    private fun sorted(entries: List<PersonalAppNote>) =
+        entries.sortedWith(
+            compareByDescending<PersonalAppNote> { it.updatedAtMillis }
+                .thenBy { it.appId },
+        )
+
+    /** Every stored entry, most recently edited first. */
+    fun list(context: Context): List<PersonalAppNote> =
+        sorted(loadRaw(context))
+
+    /** The entry for [appId], or null when never rated/noted. */
+    fun get(context: Context, appId: String): PersonalAppNote? =
+        loadRaw(context).firstOrNull { it.appId == appId.trim() }
+
+    /** 0..5; 0 means this user has not rated the app. */
+    fun ratingOf(context: Context, appId: String): Int =
+        get(context, appId)?.rating ?: 0
+
+    /** The user's note text, "" when there is none. */
+    fun noteOf(context: Context, appId: String): String =
+        get(context, appId)?.note ?: ""
+
+    fun count(context: Context): Int = loadRaw(context).size
+
+    fun ratedCount(context: Context): Int =
+        loadRaw(context).count { it.hasRating }
+
+    /** Mean of the user's own ratings, null when nothing is rated. */
+    fun averageRating(context: Context): Double? {
+        val rated = loadRaw(context).filter { it.hasRating }
+        if (rated.isEmpty()) return null
+        return rated.sumOf { it.rating }.toDouble() / rated.size
+    }
+
+    /**
+     * Set both fields at once. Rating 0 plus a blank note deletes
+     * the entry and returns null; otherwise returns what was stored.
+     */
+    fun save(
+        context: Context,
+        appId: String,
+        rating: Int,
+        note: String,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): PersonalAppNote? {
+        val cleanId = checkAppId(appId)
+        val entries = loadRaw(context).toMutableList()
+        val index = entries.indexOfFirst { it.appId == cleanId }
+        val current = entries.getOrNull(index)
+        val next = PersonalAppNote(
+            appId = cleanId,
+            rating = cleanRating(rating),
+            note = cleanNote(note),
+            createdAtMillis = current?.createdAtMillis
+                ?.takeIf { it > 0 } ?: nowMillis,
+            updatedAtMillis = nowMillis,
+        )
+        if (next.isEmpty) {
+            if (index >= 0) {
+                entries.removeAt(index)
+                persist(context, entries)
+            }
+            return null
+        }
+        if (index >= 0) {
+            entries[index] = next
+        } else {
+            require(entries.size < MAX_ENTRIES) {
+                "本机评分和笔记存得太多了，先删掉一些旧的。"
+            }
+            entries.add(next)
+        }
+        persist(context, entries)
+        return next
+    }
+
+    /** Set/clear only the stars; the note is kept as it was. */
+    fun setRating(
+        context: Context,
+        appId: String,
+        rating: Int,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): PersonalAppNote? = save(
+        context, appId, rating, noteOf(context, appId), nowMillis,
+    )
+
+    /** Set/clear only the note text; the stars are kept as they were. */
+    fun setNote(
+        context: Context,
+        appId: String,
+        note: String,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): PersonalAppNote? = save(
+        context, appId, ratingOf(context, appId), note, nowMillis,
+    )
+
+    /** Delete one entry outright; true when something was removed. */
+    fun remove(context: Context, appId: String): Boolean {
+        val cleanId = appId.trim()
+        val entries = loadRaw(context)
+        val next = entries.filter { it.appId != cleanId }
+        if (next.size == entries.size) return false
+        persist(context, next)
+        return true
+    }
+
+    fun clear(context: Context) {
+        prefs(context).edit().clear().apply()
+    }
+
+    /** Drop entries for apps the catalog no longer knows. */
+    fun prune(context: Context, validIds: Set<String>): Int {
+        val entries = loadRaw(context)
+        val next = entries.filter { it.appId in validIds }
+        val dropped = entries.size - next.size
+        if (dropped > 0) persist(context, next)
+        return dropped
+    }
+
+    /**
+     * Catalog apps this user rated, best personal rating first
+     * (ties: most recently edited), paired with their entry. Apps
+     * missing from [catalog] are skipped, never invented.
+     */
+    fun ratedApps(
+        context: Context,
+        catalog: List<CatalogApp>,
+    ): List<Pair<CatalogApp, PersonalAppNote>> {
+        val byId = catalog.associateBy { it.id }
+        return loadRaw(context)
+            .filter { it.hasRating }
+            .sortedWith(
+                compareByDescending<PersonalAppNote> { it.rating }
+                    .thenByDescending { it.updatedAtMillis }
+                    .thenBy { it.appId },
+            )
+            .mapNotNull { entry ->
+                byId[entry.appId]?.let { app -> app to entry }
+            }
+    }
+
+    /** Replace everything (backup restore / tests). */
+    fun replaceAll(context: Context, entries: List<PersonalAppNote>) {
+        val seen = HashSet<String>()
+        persist(
+            context,
+            entries.mapNotNull { entry ->
+                val clean = entry.copy(
+                    appId = entry.appId.trim(),
+                    rating = entry.rating.coerceIn(0, 5),
+                    note = cleanNote(entry.note),
+                )
+                if (clean.isEmpty ||
+                    clean.appId.length !in 1..128 ||
+                    !ID_PATTERN.matches(clean.appId) ||
+                    !seen.add(clean.appId)
+                ) {
+                    null
+                } else {
+                    clean
+                }
+            },
+        )
+    }
+
+    /**
+     * Merge imported entries: unknown apps are added, known apps
+     * keep whichever side was edited later (a tie keeps the local
+     * copy, so re-importing the same backup changes nothing).
+     * [validIds], when given, drops entries the catalog lost.
+     */
+    fun mergeImported(
+        context: Context,
+        imported: List<PersonalAppNote>,
+        validIds: Set<String>? = null,
+    ): PersonalNoteImportResult {
+        val entries = loadRaw(context).toMutableList()
+        var added = 0
+        var updated = 0
+        val seen = HashSet<String>()
+        for (raw in imported) {
+            val incoming = raw.copy(
+                appId = raw.appId.trim(),
+                rating = raw.rating.coerceIn(0, 5),
+                note = cleanNote(raw.note),
+            )
+            if (incoming.isEmpty ||
+                incoming.appId.length !in 1..128 ||
+                !ID_PATTERN.matches(incoming.appId) ||
+                (validIds != null && incoming.appId !in validIds) ||
+                !seen.add(incoming.appId)
+            ) {
+                continue
+            }
+            val index = entries.indexOfFirst { it.appId == incoming.appId }
+            if (index < 0) {
+                if (entries.size < MAX_ENTRIES) {
+                    entries.add(incoming)
+                    added++
+                }
+            } else if (incoming.updatedAtMillis >
+                entries[index].updatedAtMillis
+            ) {
+                entries[index] = incoming.copy(
+                    createdAtMillis = minOf(
+                        entries[index].createdAtMillis
+                            .takeIf { it > 0 } ?: incoming.createdAtMillis,
+                        incoming.createdAtMillis
+                            .takeIf { it > 0 } ?: entries[index].createdAtMillis,
+                    ),
+                )
+                updated++
+            }
+        }
+        if (added > 0 || updated > 0) persist(context, entries)
+        return PersonalNoteImportResult(added = added, updated = updated)
+    }
+
+    /** Entries as a JSON array, for backup export. */
+    fun exportJsonArray(context: Context): JSONArray {
+        val arr = JSONArray()
+        for (entry in list(context)) arr.put(noteToJson(entry))
+        return arr
+    }
+
+    /** Parse a personal-notes JSON array (backup import). */
+    fun parseJsonArray(arr: JSONArray?): List<PersonalAppNote> {
+        if (arr == null) return emptyList()
+        val seen = HashSet<String>()
+        return (0 until arr.length()).mapNotNull { i ->
+            arr.optJSONObject(i)?.let { noteFromJson(it) }
+        }.filter { seen.add(it.appId) }
+    }
+}
+
+/**
+ * One reorderable/hideable block on the home page. Declaration
+ * order is the default home order and matches how Screens.kt lays
+ * the page out today; the fixed header, freshness line and footer
+ * are not sections and cannot be moved or hidden. [id] is the
+ * stable storage/backup key — never rename one.
+ */
+enum class HomeSection(
+    val id: String,
+    val label: String,
+    val description: String,
+) {
+    QUICK_ENTRIES(
+        "quick-entries", "快捷入口",
+        "首页顶部的快捷入口按钮。",
+    ),
+    CATEGORY_GRID(
+        "category-grid", "分类宫格",
+        "按分类找应用的宫格入口。",
+    ),
+    FEATURED_CARDS(
+        "featured-cards", "精选大卡",
+        "横向滑动的精选大卡片。",
+    ),
+    NEWLY_ADDED(
+        "newly-added", "新收录",
+        "目录里最近新收录的应用。",
+    ),
+    TODAY_PICK(
+        "today-pick", "今日推荐",
+        "每天轮换推荐的一个应用。",
+    ),
+    RECENTLY_VIEWED(
+        "recently-viewed", "最近看过",
+        "你最近打开看过的应用。",
+    ),
+    CURATED(
+        "curated", "精选推荐",
+        "编辑精选的应用列表。",
+    ),
+    EXTERNAL(
+        "external", "官方外链专区",
+        "只能去官方页面下载的应用。",
+    ),
+    RANDOM_PICK(
+        "random-pick", "随便逛逛",
+        "随机打开一个应用的按钮。",
+    ),
+    AUTO_NEW(
+        "auto-new", "自动发现新货",
+        "自动发现收录的新应用。",
+    ),
+    SMALL_APPS(
+        "small-apps", "轻量小应用",
+        "体积小的应用列表。",
+    ),
+    RECENTLY_UPDATED(
+        "recently-updated", "最近更新",
+        "最近发布新版的应用。",
+    ),
+    POPULAR(
+        "popular", "大家都在用",
+        "星标多的热门应用。",
+    ),
+    CATEGORY_LISTS(
+        "category-lists", "各分类列表",
+        "首页底部按分类排的应用列表。",
+    ),
+    ;
+
+    companion object {
+        /** Unknown/blank ids (old backups, future sections) = null. */
+        fun fromId(id: String?): HomeSection? =
+            entries.firstOrNull { it.id == id?.trim()?.lowercase() }
+
+        /** The factory home order. */
+        val defaultOrder: List<HomeSection> get() = entries
+    }
+}
+
+/** Where one home section sits and whether it shows. */
+data class HomeSectionSetting(
+    val section: HomeSection,
+    val visible: Boolean = true,
+    val sortOrder: Int = 0,
+)
+
+/**
+ * Normalize stored home-section settings into a complete layout:
+ * stored order wins (first mention of a section counts, unknown
+ * sections never reach here), sections the stored list does not
+ * mention — new ones from an app update, or a partial backup —
+ * are appended visible in default order, and sort orders are
+ * rewritten 0..n-1. Pure, so the UI and tests share one rule.
+ */
+fun normalizeHomeSections(
+    stored: List<HomeSectionSetting>,
+): List<HomeSectionSetting> {
+    val seen = HashSet<HomeSection>()
+    val result = ArrayList<HomeSectionSetting>()
+    for (setting in stored) {
+        if (seen.add(setting.section)) result.add(setting)
+    }
+    for (section in HomeSection.defaultOrder) {
+        if (seen.add(section)) {
+            result.add(HomeSectionSetting(section, visible = true))
+        }
+    }
+    return result.mapIndexed { index, setting ->
+        setting.copy(sortOrder = index)
+    }
+}
+
+/**
+ * Home section order/visibility, persisted as one JSON string.
+ * Hiding every section is allowed (the settings page stays
+ * reachable from 我的 and [reset] restores the factory layout);
+ * the home page must show its own empty state in that case
+ * instead of a blank screen.
+ */
+object HomeSectionsStore {
+    private const val PREFS = "tuxunopen-home-sections"
+    private const val KEY = "sections"
+
+    private fun prefs(context: Context) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    private fun settingToJson(setting: HomeSectionSetting): JSONObject =
+        JSONObject()
+            .put("id", setting.section.id)
+            .put("visible", setting.visible)
+
+    private fun loadStored(context: Context): List<HomeSectionSetting> {
+        val raw = prefs(context).getString(KEY, "") ?: ""
+        if (raw.isBlank()) return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            (0 until arr.length()).mapNotNull { i ->
+                val obj = arr.optJSONObject(i) ?: return@mapNotNull null
+                val section = HomeSection.fromId(obj.optString("id"))
+                    ?: return@mapNotNull null
+                HomeSectionSetting(
+                    section = section,
+                    visible = obj.optBoolean("visible", true),
+                )
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun persist(
+        context: Context,
+        settings: List<HomeSectionSetting>,
+    ) {
+        val arr = JSONArray()
+        for (setting in normalizeHomeSections(settings)) {
+            arr.put(settingToJson(setting))
+        }
+        prefs(context).edit().putString(KEY, arr.toString()).apply()
+    }
+
+    /** Complete layout in display order, hidden sections included. */
+    fun load(context: Context): List<HomeSectionSetting> =
+        normalizeHomeSections(loadStored(context))
+
+    /** Sections to actually render, in display order. */
+    fun visibleSections(context: Context): List<HomeSection> =
+        load(context).filter { it.visible }.map { it.section }
+
+    fun isVisible(context: Context, section: HomeSection): Boolean =
+        load(context).first { it.section == section }.visible
+
+    fun visibleCount(context: Context): Int =
+        load(context).count { it.visible }
+
+    /** True when the layout differs from the factory one. */
+    fun isCustomized(context: Context): Boolean =
+        loadStored(context).isNotEmpty() &&
+            load(context) != normalizeHomeSections(emptyList())
+
+    fun save(context: Context, settings: List<HomeSectionSetting>) {
+        persist(context, settings)
+    }
+
+    /** Show/hide one section; order is untouched. */
+    fun setVisible(
+        context: Context,
+        section: HomeSection,
+        visible: Boolean,
+    ): List<HomeSectionSetting> {
+        val next = load(context).map { setting ->
+            if (setting.section == section) {
+                setting.copy(visible = visible)
+            } else {
+                setting
+            }
+        }
+        persist(context, next)
+        return load(context)
+    }
+
+    /**
+     * Move one section by [delta] places (negative = up), clamped
+     * at both ends. Returns the new layout; moving past an end is
+     * a no-op, never an error.
+     */
+    fun move(
+        context: Context,
+        section: HomeSection,
+        delta: Int,
+    ): List<HomeSectionSetting> {
+        val current = load(context).toMutableList()
+        val from = current.indexOfFirst { it.section == section }
+        if (from < 0 || delta == 0) return current
+        val to = (from + delta).coerceIn(0, current.lastIndex)
+        if (to == from) return current
+        val moved = current.removeAt(from)
+        current.add(to, moved)
+        persist(context, current)
+        return load(context)
+    }
+
+    fun moveUp(
+        context: Context,
+        section: HomeSection,
+    ): List<HomeSectionSetting> = move(context, section, -1)
+
+    fun moveDown(
+        context: Context,
+        section: HomeSection,
+    ): List<HomeSectionSetting> = move(context, section, 1)
+
+    /**
+     * Apply a full order (drag-and-drop result). Sections missing
+     * from [orderedIds] keep their visibility and follow in their
+     * previous relative order; unknown ids are ignored.
+     */
+    fun reorder(
+        context: Context,
+        orderedIds: List<String>,
+    ): List<HomeSectionSetting> {
+        val current = load(context)
+        val bySection = current.associateBy { it.section }
+        val seen = HashSet<HomeSection>()
+        val next = ArrayList<HomeSectionSetting>()
+        for (id in orderedIds) {
+            val section = HomeSection.fromId(id) ?: continue
+            if (seen.add(section)) {
+                bySection[section]?.let { next.add(it) }
+            }
+        }
+        for (setting in current) {
+            if (seen.add(setting.section)) next.add(setting)
+        }
+        persist(context, next)
+        return load(context)
+    }
+
+    /** Back to the factory order with everything visible. */
+    fun reset(context: Context) {
+        prefs(context).edit().clear().apply()
+    }
+
+    /** Layout as a JSON array, for backup export. */
+    fun exportJsonArray(context: Context): JSONArray {
+        val arr = JSONArray()
+        for (setting in load(context)) arr.put(settingToJson(setting))
+        return arr
+    }
+
+    /** Parse a home-sections JSON array (backup import). */
+    fun parseJsonArray(arr: JSONArray?): List<HomeSectionSetting> {
+        if (arr == null) return emptyList()
+        return (0 until arr.length()).mapNotNull { i ->
+            val obj = arr.optJSONObject(i) ?: return@mapNotNull null
+            val section = HomeSection.fromId(obj.optString("id"))
+                ?: return@mapNotNull null
+            HomeSectionSetting(
+                section = section,
+                visible = obj.optBoolean("visible", true),
+            )
+        }
+    }
+
+    /**
+     * Replace the layout with an imported one. An empty/unreadable
+     * import changes nothing and returns false, so a backup from
+     * before this feature cannot wipe a customized home page.
+     */
+    fun replaceAll(
+        context: Context,
+        imported: List<HomeSectionSetting>,
+    ): Boolean {
+        if (imported.isEmpty()) return false
+        persist(context, imported)
+        return true
+    }
+}
