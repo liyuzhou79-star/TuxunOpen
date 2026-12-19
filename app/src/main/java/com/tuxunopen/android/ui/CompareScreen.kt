@@ -87,12 +87,11 @@ fun CompareScreen(
 ) {
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
-    // Slim (v6.13.0): remembered; the picked ids used to
-    // scan the whole catalog on every recomposition.
+    // Slim (v6.14.0): index lookup; the remembered picks
+    // still scanned the catalog once per picked id.
     val picked = remember(state.apps, state.compareIds) {
-        state.compareIds.mapNotNull { id ->
-            state.apps.firstOrNull { it.id == id }
-        }
+        val byId = state.apps.associateBy { it.id }
+        state.compareIds.mapNotNull { id -> byId[id] }
     }
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
@@ -859,12 +858,10 @@ private fun CompareCell(
  */
 @Composable
 fun CompareTray(state: StoreState, onOpen: () -> Unit) {
-    // Slim (v6.13.0): remembered; the tray overlays every
-    // tab and used to rescan the catalog per recomposition.
+    // Slim (v6.14.0): index lookup inside the remember.
     val picked = remember(state.apps, state.compareIds) {
-        state.compareIds.mapNotNull { id ->
-            state.apps.firstOrNull { it.id == id }
-        }
+        val byId = state.apps.associateBy { it.id }
+        state.compareIds.mapNotNull { id -> byId[id] }
     }
     if (picked.isEmpty()) return
     Card(

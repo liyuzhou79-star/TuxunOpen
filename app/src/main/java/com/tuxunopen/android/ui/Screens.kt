@@ -519,13 +519,15 @@ fun HomeScreen(
                 val homeRecent = homeLists.recent
                 val homePopular = homeLists.popular
                 val homeGridCategories = homeLists.gridCategories
+                // Slim (v6.14.0): index lookup instead of a
+                // catalog scan per remembered id.
                 val homeRecentViewed = remember(
                     apps, state.recentlyViewed,
                 ) {
+                    val byId = apps.associateBy { it.id }
                     state.recentlyViewed
-                        .mapNotNull { id ->
-                            apps.firstOrNull { it.id == id }
-                        }.take(5)
+                        .mapNotNull { id -> byId[id] }
+                        .take(5)
                 }
                 // Slim (v6.13.0): remembered; the newly-added
                 // log used to scan the catalog per entry and
@@ -533,11 +535,12 @@ fun HomeScreen(
                 val homeNewlyAdded = remember(
                     apps, state.newlyAddedLog,
                 ) {
+                    val byId = apps.associateBy { it.id }
                     state.newlyAddedLog
                         .mapNotNull { entry ->
-                            apps.firstOrNull {
-                                it.id == entry.appId
-                            }?.let { entry to it }
+                            byId[entry.appId]?.let {
+                                entry to it
+                            }
                         }
                         .distinctBy { it.second.id }
                         .take(5)

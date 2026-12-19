@@ -1023,6 +1023,11 @@ fun BatchManageScreen(
     var showUpdateConfirm by remember { mutableStateOf(false) }
     var showUninstallConfirm by remember { mutableStateOf(false) }
     var showExport by remember { mutableStateOf(false) }
+    // Slim (v6.14.0): operation progress rows scanned the
+    // whole catalog per id on every progress tick.
+    val appsById = remember(state.apps) {
+        state.apps.associateBy { it.id }
+    }
 
     // Slim (v5.5.0): filter+sort re-ran over the whole
     // catalog on every recomposition; cache it. The list
@@ -1375,8 +1380,7 @@ exit = androidx.compose.animation.fadeOut(),
                                     ),
                             )
                             for (id in operation.appIds) {
-                                val app = state.apps
-                                    .firstOrNull { it.id == id }
+                                val app = appsById[id]
                                 Spacer(Modifier.height(6.dp))
                                 Row(
                                     verticalAlignment =
@@ -1940,6 +1944,11 @@ fun NotificationCenterScreen(
     LaunchedEffect(Unit) { state.refreshInbox() }
 
     val all = state.inbox
+    // Slim (v6.14.0): each inbox row scanned the whole
+    // catalog by id; one remembered index serves them.
+    val appsById = remember(state.apps) {
+        state.apps.associateBy { it.id }
+    }
     // Slim (v5.5.0): inbox keeps up to 100 entries and all
     // were listed; default to first 15, mark-all-read and
     // clear still cover everything.
@@ -2170,7 +2179,7 @@ exit = androidx.compose.animation.fadeOut(),
             }
             items(shownInbox, key = { it.id }, contentType = { "app" }) { entry ->
                 val app = entry.appId?.let { id ->
-                    state.apps.firstOrNull { it.id == id }
+                    appsById[id]
                 }
                 Card(
                     onClick = {

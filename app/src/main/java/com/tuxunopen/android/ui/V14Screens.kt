@@ -898,8 +898,12 @@ fun CatalogChangesScreen(
     var showAllUpdated by remember { mutableStateOf(false) }
     var showAllRemoved by remember { mutableStateOf(false) }
     var showAllHistory by remember { mutableStateOf(false) }
-    fun appOf(id: String): CatalogApp? =
-        state.apps.firstOrNull { it.id == id }
+    // Slim (v6.14.0): every row scanned the whole catalog
+    // by id; one remembered index serves them all.
+    val appsById = remember(state.apps) {
+        state.apps.associateBy { it.id }
+    }
+    fun appOf(id: String): CatalogApp? = appsById[id]
 
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("目录变更中心", onBack)

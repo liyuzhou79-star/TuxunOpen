@@ -222,15 +222,20 @@ fun SubscriptionManageScreen(
             (CATEGORIES + seenCategories)
                 .filter { it.isNotBlank() }
                 .distinct(),
+            // Slim (v6.14.0): lowercase author precomputed
+            // once instead of per sort comparison.
             byAuthor.filterKeys { it.isNotBlank() }
-                .map { (author, apps) -> author to apps }
+                .map { (author, apps) ->
+                    Triple(author, apps, author.lowercase())
+                }
                 .sortedWith(
                     compareByDescending<
-                        Pair<String, List<CatalogApp>>,
+                        Triple<String, List<CatalogApp>, String>,
                         > {
                         it.second.size
-                    }.thenBy { it.first.lowercase() },
-                ),
+                    }.thenBy { it.third },
+                )
+                .map { it.first to it.second },
         )
     }
     val categoryCounts = subIndex.first
