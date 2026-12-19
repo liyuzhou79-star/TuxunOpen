@@ -926,11 +926,17 @@ fun UpdatePolicyScreen(
     val pending = remember(state.apps, state.installedTick, checkTick) {
         state.pendingUpdateApps()
     }
-    val pendingBytes = pending.sumOf { it.apkSize.coerceAtLeast(0L) }
+    // Perf (v6.51.0): re-summed on every recomposition;
+    // pending is already remembered, cache on it.
+    val pendingBytes = remember(pending) {
+        pending.sumOf { it.apkSize.coerceAtLeast(0L) }
+    }
     // Slim (v5.4.0): pending list defaults to first 15;
     // count and total size still cover every pending app.
     var showAllPending by remember { mutableStateOf(false) }
-    val matchingPreset = AutoUpdatePolicy.matchingPreset(settings)
+    val matchingPreset = remember(settings) {
+        AutoUpdatePolicy.matchingPreset(settings)
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("更新策略", onBack)

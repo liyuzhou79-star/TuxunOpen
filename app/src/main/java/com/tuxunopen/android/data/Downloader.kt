@@ -95,7 +95,15 @@ object DownloadRecords {
     }
 
     fun add(context: Context, record: DownloadRecord) {
-        persist(context, (listOf(record) + list(context)).take(50))
+        // Perf (v6.51.0): plus + take copied the whole
+        // history twice; collect once, stop at 50.
+        val next = ArrayList<DownloadRecord>(50)
+        next.add(record)
+        for (old in list(context)) {
+            next.add(old)
+            if (next.size >= 50) break
+        }
+        persist(context, next)
     }
 
     /**

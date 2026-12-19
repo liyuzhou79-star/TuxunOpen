@@ -3104,6 +3104,10 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.51.0" to "更顺：" +
+                            "历史一趟" +
+                            "截，尾数" +
+                            "免复制。",
                         "v6.50.0" to "更顺：" +
                             "首页分类" +
                             "一趟拼，覆" +
@@ -5626,10 +5630,13 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             )
                         }.sortedByDescending { it.count }
                     }
-                    val shownLicenses = if (licensesExpanded) {
-                        licenseGroups
-                    } else {
-                        licenseGroups.take(5)
+                    // Perf (v6.51.0): take(5) copied on
+                    // every recomposition; cache it.
+                    val shownLicenses = remember(
+                        licenseGroups, licensesExpanded,
+                    ) {
+                        if (licensesExpanded) licenseGroups
+                        else licenseGroups.take(5)
                     }
                     for (summary in shownLicenses) {
                         StatRow(
@@ -5651,8 +5658,15 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         if (licensesExpanded) {
                             0
                         } else {
-                            licenseGroups.drop(5)
-                                .sumOf { it.count }
+                            // Perf (v6.51.0): drop(5)
+                            // copied the tail; sum by
+                            // index instead. Same number.
+                            var tail = 0
+                            for (i in 5 until
+                                licenseGroups.size) {
+                                tail += licenseGroups[i].count
+                            }
+                            tail
                         }
                     }
                     if (otherLicenses > 0) {
@@ -5742,10 +5756,11 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             .onSurfaceVariant,
                     )
                     Spacer(Modifier.height(8.dp))
-                    val shownAuthors = if (authorsExpanded) {
-                        authorGroups
-                    } else {
-                        authorGroups.take(5)
+                    val shownAuthors = remember(
+                        authorGroups, authorsExpanded,
+                    ) {
+                        if (authorsExpanded) authorGroups
+                        else authorGroups.take(5)
                     }
                     // Perf (v6.41.0): stars and representative
                     // names ride along in the summary; no
@@ -5775,8 +5790,12 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         if (authorsExpanded) {
                             0
                         } else {
-                            authorGroups.drop(5)
-                                .sumOf { it.count }
+                            var tail = 0
+                            for (i in 5 until
+                                authorGroups.size) {
+                                tail += authorGroups[i].count
+                            }
+                            tail
                         }
                     }
                     if (otherAuthors > 0) {

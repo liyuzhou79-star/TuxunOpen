@@ -1899,7 +1899,17 @@ object SearchHistoryStore {
     fun add(context: Context, query: String): List<String> {
         val q = query.trim()
         if (q.isEmpty()) return load(context)
-        val next = (listOf(q) + load(context).filter { it != q }).take(12)
+        // Perf (v6.51.0): listOf + filter + take built
+        // three lists; collect once, stop at the cap.
+        // Same newest-first 12.
+        val next = ArrayList<String>(12)
+        next.add(q)
+        for (old in load(context)) {
+            if (old != q) {
+                next.add(old)
+                if (next.size >= 12) break
+            }
+        }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putString("queries", next.joinToString("\n")).apply()
         return next
@@ -1941,7 +1951,15 @@ object RecentlyViewedStore {
             .getString("ids", "") ?: "").split(",").filter { it.isNotBlank() }
 
     fun add(context: Context, id: String): List<String> {
-        val next = (listOf(id) + list(context).filter { it != id }).take(10)
+        // Perf (v6.51.0): one pass, cap-stopped, as above.
+        val next = ArrayList<String>(10)
+        next.add(id)
+        for (old in list(context)) {
+            if (old != id) {
+                next.add(old)
+                if (next.size >= 10) break
+            }
+        }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putString("ids", next.joinToString(",")).apply()
         return next
