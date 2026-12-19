@@ -202,6 +202,31 @@ private fun StoreRoot(shortcut: String? = null) {
         Haptics.enabled = state.settings.haptics
         state.start()
     }
+    // v1.8.0 widget data: keep the stored snapshot (update
+    // count + recommendations) fresh whenever the catalog,
+    // installed set or favorites change, so the home-screen
+    // widget provider only ever reads a ready snapshot.
+    // Local catalog only, no network, off the main thread.
+    LaunchedEffect(
+        state.catalogState?.fetchedAtMillis,
+        state.installedTick,
+        state.favorites,
+    ) {
+        if (state.apps.isEmpty()) return@LaunchedEffect
+        try {
+            kotlinx.coroutines.withContext(
+                kotlinx.coroutines.Dispatchers.IO,
+            ) {
+                com.tuxunopen.android.data.WidgetDataProvider
+                    .refreshAndStore(context.applicationContext)
+            }
+        } catch (e: Exception) {
+            com.tuxunopen.android.data.AppLog.log(
+                context,
+                "小部件数据刷新失败：${e.message}",
+            )
+        }
+    }
     // Coming back from the system installer: re-read what's installed.
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     androidx.compose.runtime.DisposableEffect(lifecycleOwner) {

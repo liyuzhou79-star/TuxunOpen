@@ -7,6 +7,8 @@
 package com.tuxunopen.android.ui
 
 import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,8 +29,12 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DataUsage
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -43,6 +49,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,66 +61,32 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.data.CatalogApp
-import com.tuxunopen.android.data.DownloadTrafficEntry
 import com.tuxunopen.android.data.DownloadTrafficStore
+import com.tuxunopen.android.data.MonthlyUsageReports
 import com.tuxunopen.android.data.OfflinePackages
-import com.tuxunopen.android.data.StorageManager
-import com.tuxunopen.android.data.TrafficNetworkKind
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.formatTrafficSize
+import com.tuxunopen.android.data.monthKeyOf
+import com.tuxunopen.android.data.WidgetDataProvider
+import com.tuxunopen.android.data.WidgetSnapshot
+import com.tuxunopen.android.data.WidgetSnapshotStore
+import com.tuxunopen.android.data.formatDateTime
+import com.tuxunopen.android.data.storageSlices
 import java.text.SimpleDateFormat
-import java.util.Calendar
+import kotlinx.coroutines.launch
 import java.util.Date
 import java.util.Locale
 
 /**
  * Storage & traffic monthly report (v1.8.0).
  *
- * Traffic numbers come from the real persisted download log
- * ([DownloadTrafficStore.list]) grouped by calendar month;
- * storage numbers are the live itemized usage
- * ([StorageManager.usage]) plus the real offline-package files.
- * Nothing is estimated beyond the per-network split, and that
- * caveat is shown verbatim from the data layer.
+ * All figures come from the data layer's MonthlyUsageReports
+ * (traffic log + download records + monthly storage snapshots;
+ * opening this page samples the current month's storage so
+ * later months have a base). Export uses its exportText /
+ * exportJson verbatim. The per-network split is an estimate
+ * and the data layer's caveat is shown next to it.
  */
-
-private fun monthKey(timeMillis: Long): String =
-    SimpleDateFormat("yyyy-MM", Locale.US).format(Date(timeMillis))
-
-private fun monthLabel(key: String): String {
-    val parts = key.split("-")
-    if (parts.size != 2) return key
-    return "${parts[0]} 年 ${parts[1].trimStart('0')} 月"
-}
-
-private fun previousMonthKey(key: String): String {
-    val parts = key.split("-")
-    if (parts.size != 2) return key
-    val cal = Calendar.getInstance()
-    cal.set(Calendar.YEAR, parts[0].toIntOrNull() ?: 1970)
-    cal.set(Calendar.MONTH, (parts[1].toIntOrNull() ?: 1) - 1)
-    cal.set(Calendar.DAY_OF_MONTH, 1)
-    cal.add(Calendar.MONTH, -1)
-    return monthKey(cal.timeInMillis)
-}
-
-private data class MonthSummary(
-    val key: String,
-    val entries: List<DownloadTrafficEntry>,
-) {
-    val totalBytes: Long get() = entries.sumOf { it.bytes }
-    val successCount: Int get() = entries.count { it.ok }
-    val failedBytes: Long
-        get() = entries.filter { !it.ok }.sumOf { it.bytes }
-    val mobileBytes: Long
-        get() = entries
-            .filter { it.networkKind == TrafficNetworkKind.MOBILE }
-            .sumOf { it.bytes }
-    val wifiBytes: Long
-        get() = entries
-            .filter { it.networkKind == TrafficNetworkKind.WIFI }
-            .sumOf { it.bytes }
-}
 
 @Composable
 private fun ReportBar(label: String, bytes: Long, maxBytes: Long) {
@@ -175,77 +148,46 @@ fun MonthlyReportScreen(
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     var note by remember { mutableStateOf<String?>(null) }
-    val entries = remember(state.apps) {
+    var pendingSave by remember { mutableStateOf("") }
+    val saveLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("*/*"),
+    ) { uri ->
+        if (uri == null) {
+            note = "没选保存位置，文件没导出。"
+            return@rememberLauncherForActivityResult
+        }
+        val ok = try {
+            context.contentResolver.openOutputStream(uri)
+                ?.use { out ->
+                    out.write(pendingSave.toByteArray(Charsets.UTF_8))
+                } != null
+        } catch (_: Exception) {
+            false
+        }
+        note = if (ok) {
+            "月报已存成文件。"
+        } else {
+            "保存失败，换个位置再试，或先复制文本。"
+        }
+    }
+    // Last 12 months, newest first; sampling the current
+    // month's storage snapshot is part of the data call.
+    val reports = remember(state.apps) {
+        MonthlyUsageReports.reports(context, months = 12)
+    }
+    var selectedKey by remember {
+        mutableStateOf(reports.firstOrNull()?.monthKey ?: "")
+    }
+    val report = reports.firstOrNull { it.monthKey == selectedKey }
+        ?: reports.first()
+    val entries = remember(state.apps, report.monthKey) {
         DownloadTrafficStore.list(context)
+            .filter { monthKeyOf(it.timeMillis) == report.monthKey }
     }
-    val currentKey = monthKey(System.currentTimeMillis())
-    val months = remember(entries) {
-        (entries.map { monthKey(it.timeMillis) } + currentKey)
-            .distinct().sortedDescending()
-    }
-    var selected by remember { mutableStateOf(currentKey) }
-    if (selected !in months) selected = currentKey
-    val summary = MonthSummary(
-        selected,
-        entries.filter { monthKey(it.timeMillis) == selected },
-    )
-    val prevKey = previousMonthKey(selected)
-    val prevBytes = entries
-        .filter { monthKey(it.timeMillis) == prevKey }
-        .sumOf { it.bytes }
-    val usage = remember(state.apps) { StorageManager.usage(context) }
     val packages = remember(state.apps) {
         OfflinePackages.list(context, state.apps)
     }
-    val byNetwork = TrafficNetworkKind.entries.map { kind ->
-        kind to summary.entries
-            .filter { it.networkKind == kind }
-            .sumOf { it.bytes }
-    }.filter { it.second > 0L }.sortedByDescending { it.second }
-    val topApps = summary.entries
-        .groupBy { it.appName.ifBlank { it.appId } }
-        .map { (name, group) ->
-            Triple(name, group.sumOf { it.bytes }, group.size)
-        }
-        .sortedByDescending { it.second }
-        .take(5)
-    val storageRows = listOf(
-        "离线安装包（含未下完的）" to usage.offlineBytes,
-        "图标和其他缓存" to usage.cacheBytes,
-        "目录缓存" to usage.catalogCacheBytes,
-        "记录（设置、收藏、历史等）" to usage.recordsBytes,
-        "日志" to usage.logBytes,
-    ).filter { it.second > 0L }
-    val reportText = buildString {
-        appendLine("TuxunOpen 存储与流量月报 · ${monthLabel(selected)}")
-        appendLine(
-            "本月下载 ${summary.entries.size} 次，共 " +
-                formatTrafficSize(summary.totalBytes) +
-                "（成功 ${summary.successCount} 次）。",
-        )
-        appendLine(
-            "其中 Wi-Fi " + formatTrafficSize(summary.wifiBytes) +
-                "，移动数据 " +
-                formatTrafficSize(summary.mobileBytes) + "。",
-        )
-        if (topApps.isNotEmpty()) {
-            appendLine("最费流量的 App：")
-            for ((name, bytes, count) in topApps) {
-                appendLine(
-                    "· $name：" + formatTrafficSize(bytes) +
-                        "（$count 次）",
-                )
-            }
-        }
-        appendLine(
-            "商店现在共占 " + formatSize(usage.totalBytes) +
-                "，其中离线安装包 " +
-                formatSize(usage.offlineBytes) +
-                "（${usage.offlinePackageCount} 个完整的、" +
-                "${usage.partialCount} 个未下完的）。",
-        )
-        appendLine(DownloadTrafficStore.ESTIMATE_NOTICE)
-    }
+    val exportText = MonthlyUsageReports.exportText(report)
 
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("存储与流量月报", onBack)
@@ -260,7 +202,9 @@ fun MonthlyReportScreen(
             item(key = "month-picker") {
                 Column {
                     Text(
-                        "按月看下载流量，再看商店现在占多少存储。",
+                        "按月看下载流量和商店占用。" +
+                            "打开这页会自动给本月留一份" +
+                            "存储快照，以后回看才有数。",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,
@@ -272,15 +216,16 @@ fun MonthlyReportScreen(
                         verticalArrangement =
                             Arrangement.spacedBy(8.dp),
                     ) {
-                        for (key in months) {
+                        for (item in reports) {
                             FilterChip(
-                                selected = key == selected,
+                                selected =
+                                    item.monthKey == report.monthKey,
                                 onClick = {
-                                    selected = key
+                                    selectedKey = item.monthKey
                                     note = null
                                     Haptics.tick()
                                 },
-                                label = { Text(monthLabel(key)) },
+                                label = { Text(item.label) },
                                 leadingIcon = {
                                     Icon(
                                         Icons.Filled.CalendarMonth,
@@ -315,9 +260,9 @@ fun MonthlyReportScreen(
                             )
                             Spacer(Modifier.width(10.dp))
                             Text(
-                                monthLabel(selected) + "下载了 " +
+                                report.label + "下载了 " +
                                     formatTrafficSize(
-                                        summary.totalBytes,
+                                        report.trafficBytes,
                                     ),
                                 style = MaterialTheme.typography
                                     .titleLarge,
@@ -328,49 +273,17 @@ fun MonthlyReportScreen(
                         }
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            if (summary.entries.isEmpty()) {
-                                "这个月还没有下载记录。" +
-                                    "在商店里下完一个 App，" +
-                                    "这里就会有统计。"
-                            } else {
-                                "共 ${summary.entries.size} 次，" +
-                                    "成功 ${summary.successCount} 次" +
-                                    if (summary.failedBytes > 0L) {
-                                        "，失败的传输占了 " +
-                                            formatTrafficSize(
-                                                summary.failedBytes,
-                                            )
-                                    } else {
-                                        ""
-                                    } + "。" +
-                                    when {
-                                        prevBytes <= 0L ->
-                                            "上个月没有记录，没法比。"
-                                        summary.totalBytes > prevBytes ->
-                                            "比上个月多 " +
-                                                formatTrafficSize(
-                                                    summary.totalBytes -
-                                                        prevBytes,
-                                                ) + "。"
-                                        summary.totalBytes < prevBytes ->
-                                            "比上个月少 " +
-                                                formatTrafficSize(
-                                                    prevBytes -
-                                                        summary.totalBytes,
-                                                ) + "。"
-                                        else -> "和上个月一样多。"
-                                    }
-                            },
+                            report.summary,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme
                                 .onPrimaryContainer,
                         )
-                        if (summary.mobileBytes > 0L) {
+                        if (report.mobileBytes > 0L) {
                             Spacer(Modifier.height(6.dp))
                             Text(
                                 "其中移动数据 " +
                                     formatTrafficSize(
-                                        summary.mobileBytes,
+                                        report.mobileBytes,
                                     ) +
                                     "，想省流量可以在设置里开" +
                                     "「仅 Wi-Fi 下载」。",
@@ -383,13 +296,57 @@ fun MonthlyReportScreen(
                     }
                 }
             }
-            if (summary.entries.isEmpty()) {
+            item(key = "month-trend") {
+                ReportCard {
+                    Text(
+                        "近 12 个月流量趋势",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "点任意一个月看它的月报。",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    val maxBytes = reports
+                        .maxOfOrNull { it.trafficBytes } ?: 0L
+                    for (item in reports.reversed()) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth()
+                                .clickable(role = Role.Button) {
+                                    selectedKey = item.monthKey
+                                    note = null
+                                    Haptics.tick()
+                                }
+                                .padding(vertical = 4.dp),
+                        ) {
+                            ReportBar(
+                                item.label +
+                                    if (item.monthKey ==
+                                        report.monthKey
+                                    ) {
+                                        "（正在看）"
+                                    } else {
+                                        ""
+                                    },
+                                item.trafficBytes,
+                                maxBytes,
+                            )
+                        }
+                    }
+                }
+            }
+            if (report.trafficCount == 0) {
                 item(key = "month-empty") {
                     EmptyState(
                         icon = Icons.Filled.Download,
                         title = "这个月还没下过东西",
                         subtitle = "换个有记录的月份看看，" +
-                            "或者去首页下载一个 App 再回来。",
+                            "或者去首页下载一个 App 再回来。" +
+                            "存储占用在下面照样能看。",
                     )
                 }
             } else {
@@ -402,12 +359,30 @@ fun MonthlyReportScreen(
                             fontWeight = FontWeight.Bold,
                         )
                         Spacer(Modifier.height(10.dp))
-                        val maxBytes =
-                            byNetwork.maxOfOrNull { it.second } ?: 0L
-                        for ((kind, bytes) in byNetwork) {
-                            ReportBar(kind.label, bytes, maxBytes)
+                        val maxBytes = report.byNetwork
+                            .maxOfOrNull { it.bytes } ?: 0L
+                        for (bucket in report.byNetwork) {
+                            ReportBar(
+                                bucket.label +
+                                    "（${bucket.count} 次）",
+                                bucket.bytes,
+                                maxBytes,
+                            )
                             Spacer(Modifier.height(10.dp))
                         }
+                        Text(
+                            "有下载的日子 ${report.activeDays} 天，" +
+                                "平均每次 " +
+                                formatTrafficSize(
+                                    report.averageTrafficBytes,
+                                ) +
+                                (report.largestDownload?.let {
+                                    "，最大的一次是 ${it.appName} " +
+                                        formatTrafficSize(it.bytes)
+                                } ?: "") + "。",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Spacer(Modifier.height(6.dp))
                         Text(
                             DownloadTrafficStore.ESTIMATE_NOTICE,
                             style = MaterialTheme.typography.bodySmall,
@@ -416,24 +391,55 @@ fun MonthlyReportScreen(
                         )
                     }
                 }
-                item(key = "month-top") {
-                    ReportCard {
-                        Text(
-                            "这个月最费流量的 App",
-                            style = MaterialTheme.typography
-                                .titleMedium,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Spacer(Modifier.height(10.dp))
-                        val maxBytes =
-                            topApps.maxOfOrNull { it.second } ?: 0L
-                        for ((name, bytes, count) in topApps) {
-                            ReportBar(
-                                "$name（$count 次）",
-                                bytes,
-                                maxBytes,
+                if (report.byApp.isNotEmpty()) {
+                    item(key = "month-top") {
+                        ReportCard {
+                            Text(
+                                "这个月最费流量的 App",
+                                style = MaterialTheme.typography
+                                    .titleMedium,
+                                fontWeight = FontWeight.Bold,
                             )
                             Spacer(Modifier.height(10.dp))
+                            val maxBytes = report.byApp
+                                .maxOfOrNull { it.bytes } ?: 0L
+                            for (bucket in report.byApp.take(5)) {
+                                ReportBar(
+                                    bucket.label +
+                                        "（${bucket.count} 次）",
+                                    bucket.bytes,
+                                    maxBytes,
+                                )
+                                Spacer(Modifier.height(10.dp))
+                            }
+                        }
+                    }
+                }
+                val activeDays = report.byDay
+                    .filter { it.bytes > 0L }
+                    .sortedByDescending { it.bytes }
+                    .take(5)
+                if (activeDays.isNotEmpty()) {
+                    item(key = "month-days") {
+                        ReportCard {
+                            Text(
+                                "下得最多的日子",
+                                style = MaterialTheme.typography
+                                    .titleMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Spacer(Modifier.height(10.dp))
+                            val maxBytes = activeDays
+                                .maxOfOrNull { it.bytes } ?: 0L
+                            for (bucket in activeDays) {
+                                ReportBar(
+                                    bucket.label +
+                                        "（${bucket.count} 次）",
+                                    bucket.bytes,
+                                    maxBytes,
+                                )
+                                Spacer(Modifier.height(10.dp))
+                            }
                         }
                     }
                 }
@@ -448,42 +454,120 @@ fun MonthlyReportScreen(
                         )
                         Spacer(Modifier.width(10.dp))
                         Text(
-                            "商店现在占 " +
-                                formatSize(usage.totalBytes),
+                            when {
+                                report.liveStorage != null ->
+                                    "商店现在占 " +
+                                        formatSize(
+                                            report.liveStorage
+                                                .totalBytes,
+                                        )
+                                report.storageSnapshot != null ->
+                                    report.label + "商店占了 " +
+                                        formatSize(
+                                            report.storageSnapshot
+                                                .totalBytes,
+                                        )
+                                else -> "这个月没留存储快照"
+                            },
                             style = MaterialTheme.typography
                                 .titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
                     }
                     Spacer(Modifier.height(10.dp))
-                    if (storageRows.isEmpty()) {
-                        Text(
-                            "现在几乎不占地方，缓存和记录都是空的。",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
-                        )
-                    } else {
-                        val maxBytes =
-                            storageRows.maxOfOrNull { it.second } ?: 0L
-                        for ((label, bytes) in storageRows) {
-                            ReportBar(label, bytes, maxBytes)
-                            Spacer(Modifier.height(10.dp))
+                    val live = report.liveStorage
+                    val snapshot = report.storageSnapshot
+                    when {
+                        live != null -> {
+                            val slices = storageSlices(live)
+                                .filter { it.bytes > 0L }
+                            if (slices.isEmpty()) {
+                                Text(
+                                    "现在几乎不占地方，" +
+                                        "缓存和记录都是空的。",
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                )
+                            } else {
+                                val maxBytes = slices
+                                    .maxOfOrNull { it.bytes } ?: 0L
+                                for (slice in slices) {
+                                    ReportBar(
+                                        slice.label + " · " +
+                                            slice.percentLabel,
+                                        slice.bytes,
+                                        maxBytes,
+                                    )
+                                    Spacer(Modifier.height(10.dp))
+                                }
+                            }
+                            Text(
+                                "一键能清 " +
+                                    formatSize(live.cleanableBytes) +
+                                    "；离线安装包 " +
+                                    "${live.offlinePackageCount} 个" +
+                                    "完整的、${live.partialCount} 个" +
+                                    "未下完的。想清理去" +
+                                    "「存储占用管理」，那里能分项删。",
+                                style = MaterialTheme.typography
+                                    .bodySmall,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                            )
+                        }
+                        snapshot != null -> {
+                            val rows = listOf(
+                                "缓存" to snapshot.cacheBytes,
+                                "离线安装包" to
+                                    snapshot.offlineBytes,
+                                "目录缓存" to
+                                    snapshot.catalogCacheBytes,
+                                "记录" to snapshot.recordsBytes,
+                                "日志" to snapshot.logBytes,
+                            ).filter { it.second > 0L }
+                            val maxBytes = rows
+                                .maxOfOrNull { it.second } ?: 0L
+                            for ((label, bytes) in rows) {
+                                ReportBar(label, bytes, maxBytes)
+                                Spacer(Modifier.height(10.dp))
+                            }
+                            Text(
+                                "这是 " +
+                                    SimpleDateFormat(
+                                        "M月d日 HH:mm",
+                                        Locale.CHINA,
+                                    ).format(
+                                        Date(
+                                            snapshot
+                                                .recordedAtMillis,
+                                        ),
+                                    ) +
+                                    " 采的样，是那个月最后一次" +
+                                    "打开月报时的占用。",
+                                style = MaterialTheme.typography
+                                    .bodySmall,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                            )
+                        }
+                        else -> {
+                            Text(
+                                "那个月没打开过月报，没采到样，" +
+                                    "占多少没法回看，不拿今天的数" +
+                                    "冒充。从这个月起打开月报" +
+                                    "就会自动留快照。",
+                                style = MaterialTheme.typography
+                                    .bodyMedium,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                            )
                         }
                     }
-                    Text(
-                        "离线安装包 ${usage.offlinePackageCount} 个完整的、" +
-                            "${usage.partialCount} 个未下完的；" +
-                            "下载记录 ${usage.downloadRecordCount} 条。" +
-                            "想清理去「存储占用管理」，" +
-                            "那里能分项删。",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme
-                            .onSurfaceVariant,
-                    )
                 }
             }
-            if (packages.isNotEmpty()) {
+            if (report.isCurrentMonth && packages.isNotEmpty()) {
                 item(key = "storage-largest-title") {
                     SectionTitle("占地方的离线包")
                 }
@@ -542,12 +626,12 @@ fun MonthlyReportScreen(
                     }
                 }
             }
-            if (summary.entries.isNotEmpty()) {
+            if (entries.isNotEmpty()) {
                 item(key = "month-detail-title") {
                     SectionTitle("这个月的下载明细")
                 }
                 items(
-                    summary.entries,
+                    entries,
                     key = {
                         "entry-" + it.timeMillis + "-" + it.appId +
                             "-" + it.bytes
@@ -621,9 +705,9 @@ fun MonthlyReportScreen(
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "把 " + monthLabel(selected) +
-                            " 的流量和现在的存储占用" +
-                            "发给朋友或复制成文本。",
+                        "把 " + report.label +
+                            " 的流量和存储占用发给朋友、" +
+                            "复制成文本，或存成文件。",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,
@@ -644,13 +728,11 @@ fun MonthlyReportScreen(
                                                 putExtra(
                                                     Intent.EXTRA_SUBJECT,
                                                     "存储与流量月报 · " +
-                                                        monthLabel(
-                                                            selected,
-                                                        ),
+                                                        report.label,
                                                 )
                                                 putExtra(
                                                     Intent.EXTRA_TEXT,
-                                                    reportText,
+                                                    exportText,
                                                 )
                                             },
                                         "分享月报",
@@ -666,12 +748,12 @@ fun MonthlyReportScreen(
                                 modifier = Modifier.size(18.dp),
                             )
                             Spacer(Modifier.width(6.dp))
-                            Text("分享月报")
+                            Text("分享")
                         }
                         OutlinedButton(
                             onClick = {
                                 clipboard.setText(
-                                    AnnotatedString(reportText),
+                                    AnnotatedString(exportText),
                                 )
                                 note = "月报已复制，" +
                                     "粘贴到聊天或笔记里就行。"
@@ -685,7 +767,52 @@ fun MonthlyReportScreen(
                                 modifier = Modifier.size(18.dp),
                             )
                             Spacer(Modifier.width(6.dp))
-                            Text("复制月报")
+                            Text("复制")
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement =
+                            Arrangement.spacedBy(10.dp),
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                pendingSave = exportText
+                                saveLauncher.launch(
+                                    "月报-" + report.monthKey + ".txt",
+                                )
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Icon(
+                                Icons.Filled.Save,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text("存文本")
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                pendingSave =
+                                    MonthlyUsageReports
+                                        .exportJson(report)
+                                saveLauncher.launch(
+                                    "月报-" + report.monthKey + ".json",
+                                )
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Icon(
+                                Icons.Filled.Save,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text("存 JSON")
                         }
                     }
                     if (note != null) {
@@ -701,8 +828,7 @@ fun MonthlyReportScreen(
             item(key = "month-foot") {
                 Text(
                     "流量只统计这个商店里的下载字节，" +
-                        "其他 App 用的不算。存储占用是此刻" +
-                        "的真实文件大小，不是这个月的平均值。",
+                        "其他 App 用的不算。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 8.dp),
@@ -713,13 +839,14 @@ fun MonthlyReportScreen(
     }
 }
 
-// ---------------------------------------------------------------------
-// 桌面小部件 (v1.8.0): preview of the exact snapshot the widget
-// renders, manual rebuild, and pin-to-home when the launcher
-// supports it. The widget itself is StoreWidgetProvider +
-// RemoteViews; this page never fakes a placed widget.
-// ---------------------------------------------------------------------
-
+/**
+ * Home-screen widget page (v1.8.0): live preview of exactly
+ * what the widget renders (the stored WidgetSnapshot), a real
+ * rebuild+refresh, pin-to-home where the launcher supports it,
+ * and tappable update/recommendation rows. The widget itself
+ * (StoreWidgetProvider + res) is integrated by the main
+ * controller; this page only reads/drives the same snapshot.
+ */
 @Composable
 fun WidgetScreen(
     state: StoreState,
@@ -727,36 +854,39 @@ fun WidgetScreen(
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
-    var snapshot by remember {
-        mutableStateOf(
-            com.tuxunopen.android.data.WidgetSnapshotStore
-                .load(context),
-        )
-    }
+    val scope = rememberCoroutineScope()
+    var tick by remember { mutableStateOf(0) }
     var note by remember { mutableStateOf<String?>(null) }
-    val manager = remember {
-        android.appwidget.AppWidgetManager.getInstance(context)
+    var refreshing by remember { mutableStateOf(false) }
+    @Suppress("UNUSED_EXPRESSION")
+    tick
+    val snapshot = remember(state.apps, tick) {
+        WidgetSnapshotStore.load(context)
+            ?: WidgetSnapshot.empty()
     }
-    val provider = remember {
-        android.content.ComponentName(
-            context,
-            com.tuxunopen.android.StoreWidgetProvider::class.java,
-        )
+    val placedCount = remember(tick) {
+        try {
+            android.appwidget.AppWidgetManager
+                .getInstance(context)
+                .getAppWidgetIds(
+                    android.content.ComponentName(
+                        context,
+                        com.tuxunopen.android
+                            .StoreWidgetProvider::class.java,
+                    ),
+                ).size
+        } catch (_: Exception) {
+            0
+        }
     }
-    var placedCount by remember {
-        mutableStateOf(manager.getAppWidgetIds(provider).size)
-    }
-    val pinSupported = manager.isRequestPinAppWidgetSupported
-
-    fun rebuild() {
-        val fresh = com.tuxunopen.android.data.WidgetDataProvider
-            .refreshAndStore(context)
-        snapshot = fresh
-        com.tuxunopen.android.StoreWidgetProvider
-            .refreshAll(context)
-        placedCount = manager.getAppWidgetIds(provider).size
-        note = "小部件数据已刷新：" + fresh.headline + "。"
-        Haptics.doubleClick()
+    val pinSupported = remember {
+        try {
+            android.appwidget.AppWidgetManager
+                .getInstance(context)
+                .isRequestPinAppWidgetSupported
+        } catch (_: Exception) {
+            false
+        }
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -764,283 +894,392 @@ fun WidgetScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
-                horizontal = 16.dp, vertical = 12.dp,
+                horizontal = 16.dp,
+                vertical = 12.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            item(key = "widget-head") {
-                ReportCard {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            Icons.Filled.CalendarMonth,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(28.dp),
-                        )
-                        Spacer(Modifier.width(10.dp))
-                        Column(modifier = Modifier.weight(1f)) {
+            item(key = "widget-preview") {
+                Column {
+                    Text(
+                        "把更新数和推荐放到桌面上，" +
+                            "不用打开商店就知道有没有新版。" +
+                            "下面是小部件现在显示的样子。",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.extraLarge,
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme
+                                .colorScheme.primaryContainer,
+                        ),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(20.dp),
+                        ) {
+                            Row(
+                                verticalAlignment =
+                                    Alignment.CenterVertically,
+                            ) {
+                                Icon(
+                                    Icons.Filled.Widgets,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme
+                                        .onPrimaryContainer,
+                                )
+                                Spacer(Modifier.width(10.dp))
+                                Text(
+                                    snapshot.headline,
+                                    style = MaterialTheme.typography
+                                        .headlineSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme
+                                        .onPrimaryContainer,
+                                )
+                            }
+                            Spacer(Modifier.height(4.dp))
                             Text(
-                                "更新与推荐小部件",
+                                snapshot.subHeadline,
                                 style = MaterialTheme.typography
-                                    .titleLarge,
-                                fontWeight = FontWeight.Bold,
+                                    .bodyLarge,
+                                color = MaterialTheme.colorScheme
+                                    .onPrimaryContainer,
                             )
+                            val lines = if (
+                                snapshot.updates.isNotEmpty()
+                            ) {
+                                snapshot.updates.take(3).map {
+                                    "↑ " + it.name + "  " +
+                                        it.subLabel
+                                }
+                            } else {
+                                snapshot.recommendations.take(3)
+                                    .map {
+                                        "★ " + it.name + "  " +
+                                            it.subLabel
+                                    }
+                            }
+                            Spacer(Modifier.height(10.dp))
                             Text(
-                                if (placedCount > 0) {
-                                    "桌面上已经放了 $placedCount 个"
+                                if (lines.isEmpty()) {
+                                    "打开 TuxunOpen 看看开源应用"
                                 } else {
-                                    "桌面上还没放"
+                                    lines.joinToString("\n")
                                 },
                                 style = MaterialTheme.typography
                                     .bodyMedium,
                                 color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
+                                    .onPrimaryContainer,
+                            )
+                            Spacer(Modifier.height(10.dp))
+                            Text(
+                                if (snapshot.catalogCount > 0) {
+                                    "更新于 " +
+                                        formatDateTime(
+                                            snapshot
+                                                .generatedAtMillis,
+                                        ) +
+                                        if (snapshot.isStale()) {
+                                            "（有点旧，点下面刷新）"
+                                        } else {
+                                            ""
+                                        }
+                                } else {
+                                    "还没生成过，点下面刷新生成。"
+                                },
+                                style = MaterialTheme.typography
+                                    .bodySmall,
+                                color = MaterialTheme.colorScheme
+                                    .onPrimaryContainer,
                             )
                         }
                     }
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(10.dp))
                     Text(
-                        "小部件显示几个应用有新版、前几个待更新，" +
-                            "没有更新时显示为你推荐。点它进更新页，" +
-                            "点推荐行进推荐页，点刷新立刻重算。" +
-                            "数据只读本地目录，不联网、不花流量。",
+                        when {
+                            placedCount > 0 ->
+                                "桌面上已经放了 $placedCount 个" +
+                                    "这个小部件。"
+                            pinSupported ->
+                                "桌面上还没放。点「添加到桌面」" +
+                                    "就能放一个。"
+                            else ->
+                                "桌面上还没放。这个启动器不支持" +
+                                    "一键添加：长按桌面空白处，" +
+                                    "选「小部件」，找到 TuxunOpen " +
+                                    "拖出来就行。"
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,
                     )
                 }
             }
-            item(key = "widget-preview") {
-                ReportCard {
+            item(key = "widget-actions") {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement =
+                        Arrangement.spacedBy(10.dp),
+                ) {
+                    Button(
+                        onClick = {
+                            if (refreshing) {
+                                return@Button
+                            }
+                            refreshing = true
+                            note = null
+                            scope.launch {
+                                try {
+                                    kotlinx.coroutines.withContext(
+                                        kotlinx.coroutines
+                                            .Dispatchers.IO,
+                                    ) {
+                                        com.tuxunopen.android
+                                            .StoreWidgetProvider
+                                            .rebuildAndRefresh(context)
+                                    }
+                                    note = "小部件已刷新，" +
+                                        "桌面上显示的就是最新数。"
+                                } catch (e: Exception) {
+                                    note = "刷新没成功：" +
+                                        (e.message ?: "再试一次。")
+                                } finally {
+                                    refreshing = false
+                                    tick++
+                                }
+                            }
+                        },
+                        enabled = !refreshing,
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(
+                            Icons.Filled.Refresh,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            if (refreshing) {
+                                "刷新中…"
+                            } else {
+                                "立即刷新"
+                            },
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            val ok = try {
+                                android.appwidget
+                                    .AppWidgetManager
+                                    .getInstance(context)
+                                    .requestPinAppWidget(
+                                        android.content
+                                            .ComponentName(
+                                                context,
+                                                com.tuxunopen
+                                                    .android
+                                                    .StoreWidgetProvider
+                                                    ::class.java,
+                                            ),
+                                        null,
+                                        null,
+                                    )
+                            } catch (_: Exception) {
+                                false
+                            }
+                            note = if (ok) {
+                                "已请启动器添加，" +
+                                    "按它弹的确认放好就行。"
+                            } else {
+                                "这个启动器不支持一键添加：" +
+                                    "长按桌面空白处，选「小部件」，" +
+                                    "找到 TuxunOpen 拖出来。"
+                            }
+                            tick++
+                        },
+                        enabled = pinSupported,
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(
+                            Icons.Filled.Widgets,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text("添加到桌面")
+                    }
+                }
+                if (note != null) {
+                    Spacer(Modifier.height(8.dp))
                     Text(
-                        "现在会显示成这样",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        note.orEmpty(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
                     )
-                    Spacer(Modifier.height(10.dp))
-                    val snap = snapshot
-                    if (snap == null) {
-                        Text(
-                            "还没生成过数据，点下面「立即刷新」" +
-                                "生成一次，小部件就有内容了。",
-                            style = MaterialTheme.typography
-                                .bodyMedium,
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
-                        )
-                    } else {
-                        Text(
-                            snap.headline,
-                            style = MaterialTheme.typography
-                                .headlineSmall,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Text(
-                            snap.subHeadline,
-                            style = MaterialTheme.typography
-                                .bodyMedium,
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        if (snap.updates.isNotEmpty()) {
-                            snap.updates.take(5).forEach { item ->
-                                val app = state.apps.firstOrNull {
-                                    it.id == item.appId
-                                }
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable(
+                }
+            }
+            if (snapshot.updates.isNotEmpty()) {
+                item(key = "widget-updates-title") {
+                    SectionTitle("小部件里的待更新")
+                }
+                items(
+                    snapshot.updates,
+                    key = { "wu-" + it.appId },
+                ) { item ->
+                    val app = state.apps.firstOrNull {
+                        it.id == item.appId
+                    }
+                    ReportCard {
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                                .then(
+                                    if (app != null) {
+                                        Modifier.clickable(
                                             role = Role.Button,
-                                            enabled = app != null,
-                                        ) {
-                                            if (app != null) {
-                                                onApp(app)
-                                            }
-                                        }
-                                        .padding(vertical = 6.dp),
-                                    verticalAlignment =
-                                        Alignment.CenterVertically,
-                                ) {
-                                    Column(
-                                        modifier = Modifier
-                                            .weight(1f),
-                                    ) {
-                                        Text(
-                                            item.name,
-                                            style = MaterialTheme
-                                                .typography
-                                                .titleSmall,
-                                        )
-                                        Text(
-                                            item.subLabel,
-                                            style = MaterialTheme
-                                                .typography
-                                                .bodySmall,
-                                            color = MaterialTheme
-                                                .colorScheme
-                                                .onSurfaceVariant,
-                                        )
-                                    }
-                                    if (item.subscribed) {
-                                        Text(
-                                            "盯着它",
-                                            style = MaterialTheme
-                                                .typography
-                                                .bodySmall,
-                                            color = MaterialTheme
-                                                .colorScheme.primary,
-                                        )
-                                    }
-                                }
-                            }
-                        } else if (
-                            snap.recommendations.isNotEmpty()
+                                        ) { onApp(app) }
+                                    } else {
+                                        Modifier
+                                    },
+                                ),
+                            verticalAlignment =
+                                Alignment.CenterVertically,
                         ) {
-                            snap.recommendations.forEach { item ->
-                                val app = state.apps.firstOrNull {
-                                    it.id == item.appId
-                                }
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable(
-                                            role = Role.Button,
-                                            enabled = app != null,
-                                        ) {
-                                            if (app != null) {
-                                                onApp(app)
-                                            }
-                                        }
-                                        .padding(vertical = 6.dp),
-                                ) {
-                                    Column(
-                                        modifier = Modifier
-                                            .weight(1f),
-                                    ) {
-                                        Text(
-                                            item.name,
-                                            style = MaterialTheme
-                                                .typography
-                                                .titleSmall,
-                                        )
-                                        Text(
-                                            item.reason + " · " +
-                                                item.subLabel,
-                                            style = MaterialTheme
-                                                .typography
-                                                .bodySmall,
-                                            color = MaterialTheme
-                                                .colorScheme
-                                                .onSurfaceVariant,
-                                        )
-                                    }
-                                }
+                            Icon(
+                                Icons.Filled.SystemUpdate,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme
+                                    .primary,
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            Column(
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text(
+                                    item.name,
+                                    style = MaterialTheme.typography
+                                        .titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                                Text(
+                                    item.subLabel +
+                                        if (item.subscribed) {
+                                            " · 已订阅提醒"
+                                        } else {
+                                            ""
+                                        },
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                )
                             }
+                            Spacer(Modifier.width(12.dp))
+                            Text(
+                                formatSize(item.apkSize),
+                                style = MaterialTheme.typography
+                                    .bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                            )
                         }
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            "数据生成于 " +
-                                com.tuxunopen.android.data
-                                    .formatDateTime(
-                                        snap.generatedAtMillis,
-                                    ) +
-                                if (snap.isStale()) {
-                                    "，有点旧，刷新一下更准。"
-                                } else {
-                                    "。"
-                                } +
-                                "目录共 ${snap.catalogCount} 个应用，" +
-                                "已装 ${snap.installedCount} 个" +
-                                if (snap.ignoredUpdateCount > 0) {
-                                    "，忽略了 " +
-                                        "${snap.ignoredUpdateCount} " +
-                                        "个更新（不算进数字）"
-                                } else {
-                                    ""
-                                } +
-                                if (snap.externalUpdateCount > 0) {
-                                    "，官方外链有 " +
-                                        "${snap.externalUpdateCount} " +
-                                        "个新版（去官方页更新）"
-                                } else {
-                                    ""
-                                } + "。",
-                            style = MaterialTheme.typography
-                                .bodySmall,
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
-                        )
                     }
                 }
             }
-            item(key = "widget-actions") {
-                ReportCard {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement =
-                            Arrangement.spacedBy(10.dp),
-                    ) {
-                        Button(
-                            onClick = { rebuild() },
-                            shapes = ButtonDefaults.shapes(),
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Text("立即刷新")
-                        }
-                        OutlinedButton(
-                            onClick = {
-                                if (pinSupported) {
-                                    val ok = manager
-                                        .requestPinAppWidget(
-                                            provider, null, null,
-                                        )
-                                    note = if (ok) {
-                                        "已请桌面添加，看看桌面" +
-                                            "有没有弹出确认。"
+            if (snapshot.recommendations.isNotEmpty()) {
+                item(key = "widget-rec-title") {
+                    SectionTitle("小部件里的推荐")
+                }
+                items(
+                    snapshot.recommendations,
+                    key = { "wr-" + it.appId },
+                ) { item ->
+                    val app = state.apps.firstOrNull {
+                        it.id == item.appId
+                    }
+                    ReportCard {
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                                .then(
+                                    if (app != null) {
+                                        Modifier.clickable(
+                                            role = Role.Button,
+                                        ) { onApp(app) }
                                     } else {
-                                        "桌面没接受这次添加，" +
-                                            "长按桌面空白处，" +
-                                            "在小部件里找 TuxunOpen。"
-                                    }
-                                } else {
-                                    note = "这个桌面不支持一键添加。" +
-                                        "长按桌面空白处 → 小部件 → " +
-                                        "找 TuxunOpen 的" +
-                                        "「更新与推荐」拖出来。"
-                                }
-                                Haptics.tick()
-                            },
-                            shapes = ButtonDefaults.shapes(),
-                            modifier = Modifier.weight(1f),
+                                        Modifier
+                                    },
+                                ),
+                            verticalAlignment =
+                                Alignment.CenterVertically,
                         ) {
-                            Text("添加到桌面")
+                            Column(
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text(
+                                    item.name,
+                                    style = MaterialTheme.typography
+                                        .titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                                Text(
+                                    item.intro,
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                )
+                                Text(
+                                    item.subLabel + " · " +
+                                        item.reason,
+                                    style = MaterialTheme.typography
+                                        .bodySmall,
+                                    color = MaterialTheme.colorScheme
+                                        .primary,
+                                )
+                            }
                         }
                     }
-                    if (note != null) {
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            note.orEmpty(),
-                            style = MaterialTheme.typography
-                                .bodyMedium,
-                            color = MaterialTheme.colorScheme
-                                .primary,
-                        )
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        "目录刷新、装完应用回来、收藏变化后，" +
-                            "小部件会自动重算；系统也会每 6 小时" +
-                            "让它刷新一次。数字旧了会写明生成" +
-                            "时间，不装新。",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme
-                            .onSurfaceVariant,
+                }
+            }
+            if (snapshot.updates.isEmpty() &&
+                snapshot.recommendations.isEmpty()
+            ) {
+                item(key = "widget-empty") {
+                    EmptyState(
+                        icon = Icons.Filled.Widgets,
+                        title = "暂时没什么可放桌面的",
+                        subtitle = "目录加载好、收藏几个 App " +
+                            "之后，这里会有更新数和推荐。" +
+                            "点上面「立即刷新」再看看。",
                     )
                 }
             }
             item(key = "widget-foot") {
+                Text(
+                    "小部件只读本机目录和已装清单，不联网、" +
+                        "不费流量。忽略掉的更新不算进更新数" +
+                        if (snapshot.ignoredUpdateCount > 0) {
+                            "（你忽略了 " +
+                                "${snapshot.ignoredUpdateCount} 个）"
+                        } else {
+                            ""
+                        } +
+                        "；官方外链的更新在别处更新，" +
+                        "也不算" +
+                        if (snapshot.externalUpdateCount > 0) {
+                            "（有 " +
+                                "${snapshot.externalUpdateCount} 个）"
+                        } else {
+                            ""
+                        } + "。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(vertical = 8.dp),
+                )
                 Spacer(Modifier.height(24.dp))
             }
         }

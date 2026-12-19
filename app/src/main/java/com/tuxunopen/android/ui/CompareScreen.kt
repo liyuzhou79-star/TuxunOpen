@@ -9,6 +9,7 @@ import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -43,6 +44,7 @@ import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -419,7 +421,7 @@ private fun CompareTable(
             }
         }
         item(key = "compare-export") {
-            CompareExportCard(state, a, b, rows)
+            CompareExportCard(state, a, b)
         }
         item(key = "compare-actions") {
             Row(
@@ -447,93 +449,25 @@ private fun CompareTable(
 
 
 /**
- * Export text for the compare table (v1.8.0): the same rows the
- * screen shows, winner marked with ✓, permission difference and
- * the honest disclaimer included. Markdown for files, plain
- * lines for share/clipboard so chat apps render it cleanly.
+ * Share / copy / save-as-file for the compare table (v1.8.0).
+ * Text comes from the data layer's AppCompareExport so the
+ * export always matches compareApps; the installed-state row
+ * is opt-in because sharing usually should not carry your own
+ * installed versions.
  */
-private fun compareExportText(
-    state: StoreState,
-    a: CatalogApp,
-    b: CatalogApp,
-    rows: List<CompareRow>,
-    markdown: Boolean,
-): String {
-    fun cell(text: String, winner: Boolean): String =
-        (if (winner) "✓ " else "") + text.replace("|", "｜")
-            .replace("\n", " ")
-    val comparison = compareApps(a, b)
-    fun plainNames(raw: List<String>): String =
-        groupPermissions(raw).flatMap { it.items }
-            .joinToString("、").ifBlank { "无" }
-    val date = java.text.SimpleDateFormat(
-        "yyyy-MM-dd", java.util.Locale.US,
-    ).format(java.util.Date())
-    return buildString {
-        if (markdown) {
-            appendLine("# 应用对比：${a.name} vs ${b.name}")
-            appendLine()
-            appendLine("导出于 $date · TuxunOpen 图寻开源商店")
-            appendLine()
-            appendLine("| 项目 | ${a.name} | ${b.name} |")
-            appendLine("| --- | --- | --- |")
-            for (row in rows) {
-                appendLine(
-                    "| ${row.label} | " +
-                        cell(row.left, row.winner == -1) + " | " +
-                        cell(row.right, row.winner == 1) + " |",
-                )
-            }
-        } else {
-            appendLine("应用对比：${a.name} vs ${b.name}")
-            appendLine("导出于 $date · TuxunOpen 图寻开源商店")
-            appendLine()
-            for (row in rows) {
-                appendLine("【${row.label}】")
-                appendLine(
-                    "· ${a.name}：" + cell(row.left, row.winner == -1),
-                )
-                appendLine(
-                    "· ${b.name}：" + cell(row.right, row.winner == 1),
-                )
-            }
-        }
-        appendLine()
-        appendLine(
-            "权限：两边都要的：" +
-                plainNames(comparison.commonPermissions),
-        )
-        appendLine(
-            "只有 ${a.name} 要的：" +
-                plainNames(comparison.onlyLeftPermissions),
-        )
-        appendLine(
-            "只有 ${b.name} 要的：" +
-                plainNames(comparison.onlyRightPermissions),
-        )
-        appendLine()
-        appendLine(
-            "✓ 是这一项占优。比的是目录资料（体积、星标、" +
-                "更新新旧这些），质量分看的是资料齐不齐，" +
-                "不代表哪个更好用。商店不托管安装包，" +
-                "全部直连作者官方渠道。",
-        )
-    }
-}
-
-/** Share / copy / save-as-file for the compare table (v1.8.0). */
 @Composable
 private fun CompareExportCard(
     state: StoreState,
     a: CatalogApp,
     b: CatalogApp,
-    rows: List<CompareRow>,
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     var note by remember { mutableStateOf<String?>(null) }
+    var includeInstalled by remember { mutableStateOf(false) }
+    var pendingSave by remember { mutableStateOf("") }
     val saveLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("text/markdown"),
+        ActivityResultContracts.CreateDocument("*/*"),
     ) { uri ->
         if (uri == null) {
             note = "没选保存位置，文件没导出。"
@@ -542,19 +476,30 @@ private fun CompareExportCard(
         val ok = try {
             context.contentResolver.openOutputStream(uri)
                 ?.use { out ->
-                    out.write(
-                        compareExportText(state, a, b, rows, true)
-                            .toByteArray(Charsets.UTF_8),
-                    )
+                    out.write(pendingSave.toByteArray(Charsets.UTF_8))
                 } != null
         } catch (_: Exception) {
             false
         }
         note = if (ok) {
-            "对比表已存成 Markdown 文件。"
+            "对比表已存成文件。"
         } else {
             "保存失败，换个位置再试，或先复制文本。"
         }
+    }
+    fun shareText(): String =
+        com.tuxunopen.android.data.AppCompareExport.shareText(
+            a, b,
+            installedLeft = state.installed(a),
+            installedRight = state.installed(b),
+            includeInstalled = includeInstalled,
+        )
+    fun fileName(ext: String): String {
+        val safe = { name: String ->
+            name.replace(Regex("[\\/:*?\"<>|\\s]+"), "-")
+                .trim('-').ifBlank { "app" }
+        }
+        return "对比-" + safe(a.name) + "-vs-" + safe(b.name) + ext
     }
     GroupCard {
         Column(modifier = Modifier.padding(18.dp)) {
@@ -566,11 +511,39 @@ private fun CompareExportCard(
             Spacer(Modifier.height(4.dp))
             Text(
                 "把这张对比表发给朋友、复制成文本，" +
-                    "或存成 Markdown 文件慢慢看。",
+                    "或存成 Markdown / JSON 文件慢慢看。",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .toggleable(
+                        value = includeInstalled,
+                        role = Role.Switch,
+                    ) { includeInstalled = it }
+                    .padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        "带上我手机里的版本",
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Text(
+                        "默认不带，免得把你装了什么发给别人。",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Switch(
+                    checked = includeInstalled,
+                    onCheckedChange = null,
+                )
+            }
+            Spacer(Modifier.height(8.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -587,9 +560,7 @@ private fun CompareExportCard(
                                     )
                                     putExtra(
                                         Intent.EXTRA_TEXT,
-                                        compareExportText(
-                                            state, a, b, rows, false,
-                                        ),
+                                        shareText(),
                                     )
                                 },
                                 "分享对比表",
@@ -610,11 +581,7 @@ private fun CompareExportCard(
                 OutlinedButton(
                     onClick = {
                         clipboard.setText(
-                            AnnotatedString(
-                                compareExportText(
-                                    state, a, b, rows, false,
-                                ),
-                            ),
+                            AnnotatedString(shareText()),
                         )
                         note = "对比表已复制，粘贴到聊天或笔记里就行。"
                     },
@@ -629,17 +596,26 @@ private fun CompareExportCard(
                     Spacer(Modifier.width(6.dp))
                     Text("复制")
                 }
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 OutlinedButton(
                     onClick = {
-                        val safe = { name: String ->
-                            name.replace(
-                                Regex("[\\/:*?\"<>|\\s]+"), "-",
-                            ).trim('-').ifBlank { "app" }
-                        }
-                        saveLauncher.launch(
-                            "对比-" + safe(a.name) + "-vs-" +
-                                safe(b.name) + ".md",
-                        )
+                        pendingSave =
+                            com.tuxunopen.android.data
+                                .AppCompareExport.markdown(
+                                    a, b,
+                                    installedLeft =
+                                        state.installed(a),
+                                    installedRight =
+                                        state.installed(b),
+                                    includeInstalled =
+                                        includeInstalled,
+                                )
+                        saveLauncher.launch(fileName(".md"))
                     },
                     shapes = ButtonDefaults.shapes(),
                     modifier = Modifier.weight(1f),
@@ -650,7 +626,33 @@ private fun CompareExportCard(
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(6.dp))
-                    Text("存文件")
+                    Text("存 Markdown")
+                }
+                OutlinedButton(
+                    onClick = {
+                        pendingSave =
+                            com.tuxunopen.android.data
+                                .AppCompareExport.json(
+                                    a, b,
+                                    installedLeft =
+                                        state.installed(a),
+                                    installedRight =
+                                        state.installed(b),
+                                    includeInstalled =
+                                        includeInstalled,
+                                )
+                        saveLauncher.launch(fileName(".json"))
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Icon(
+                        Icons.Filled.Save,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text("存 JSON")
                 }
             }
             if (note != null) {
