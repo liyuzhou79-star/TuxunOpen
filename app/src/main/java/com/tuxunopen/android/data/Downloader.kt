@@ -1285,11 +1285,9 @@ object Downloader {
         var redirects = 0
         var restartClean = false
         while (true) {
-            val existing = if (restartClean || !tmp.exists()) {
-                0L
-            } else {
-                tmp.length()
-            }
+            // Perf (v6.77.0): length() alone is 0 for a
+            // missing .part; no separate exists() stat.
+            val existing = if (restartClean) 0L else tmp.length()
             if (expectedTotal > 0 && existing > expectedTotal) {
                 // Kept bytes cannot belong to this APK; start over.
                 tmp.delete()
@@ -1413,7 +1411,7 @@ object Downloader {
 
     /** Returns a plain-language problem, or null when the APK checks out. */
     fun verify(context: Context, app: CatalogApp, file: File): String? {
-        if (!file.exists() || file.length() == 0L) return "下载下来的文件是空的，已拦下。"
+        if (file.length() == 0L) return "下载下来的文件是空的，已拦下。"
         val pm = context.packageManager
         val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             PackageManager.GET_SIGNING_CERTIFICATES
@@ -1717,8 +1715,12 @@ object IconPreloader {
         File(cacheDir(context), cacheName(url))
 
     fun isCached(context: Context, url: String): Boolean {
-        val file = cacheFile(context, url)
-        return file.exists() && file.length() > 0
+        // Perf (v6.77.0): this runs per list row / preload
+        // candidate; do not stat-or-create the icons dir
+        // (cacheFile does) just to answer a read question,
+        // and length() alone covers missing-or-empty.
+        val file = File(File(context.cacheDir, "icons"), cacheName(url))
+        return file.length() > 0
     }
 
     /**
@@ -1808,7 +1810,7 @@ object IconPreloader {
 
     private fun downloadOne(context: Context, url: String): Boolean {
         val target = cacheFile(context, url)
-        if (target.exists() && target.length() > 0) return false
+        if (target.length() > 0) return false
         // Bad iconUrl (relative/data:/ftp:) must not crash
         // preload at startup (v2.7.1): scheme gate + conn
         // creation inside the try.
@@ -1827,7 +1829,13 @@ object IconPreloader {
             }
             if (conn.responseCode !in 200..299) return false
             val bytes = conn.inputStream.use { input ->
-                val out = java.io.ByteArrayOutputStream()
+                // Perf (v6.77.0): presize from the reported
+                // length, clamped to the icon cap so a lying
+                // header cannot force a huge allocation.
+                val hint = conn.contentLengthLong
+                    .coerceInDirect(16L * 1024, MAX_ICON_BYTES)
+                    .toInt()
+                val out = java.io.ByteArrayOutputStream(hint)
                 val buffer = ByteArray(16 * 1024)
                 while (true) {
                     val read = input.read(buffer)

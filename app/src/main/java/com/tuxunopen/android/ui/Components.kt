@@ -258,7 +258,7 @@ private suspend fun loadImageFromDiskOrNetwork(
     // disk key comes from the bounded cache above.
     val dir = java.io.File(context.cacheDir, "icons")
     val file = java.io.File(dir, imageDiskKey(url))
-    if (file.exists() && file.length() > 0) {
+    if (file.length() > 0) {
         decodeSampled(null, file, maxDimensionPx)
             ?.letDirect { return@withContext it }
     }
@@ -283,7 +283,13 @@ private suspend fun loadImageFromDiskOrNetwork(
                 // Bounded read: a huge/hostile image response
                 // must not OOM the store (v2.7.0 crash fix).
                 val bytes = conn.inputStream.use { input ->
-                    val out = java.io.ByteArrayOutputStream()
+                    // Perf (v6.77.0): presize from the
+                    // reported length, clamped to the same
+                    // 16MB cap enforced while reading.
+                    val hint = conn.contentLengthLong
+                        .coerceInDirect(64L * 1024, 16L * 1024 * 1024)
+                        .toInt()
+                    val out = java.io.ByteArrayOutputStream(hint)
                     val buf = ByteArray(64 * 1024)
                     while (true) {
                         val n = input.read(buf)

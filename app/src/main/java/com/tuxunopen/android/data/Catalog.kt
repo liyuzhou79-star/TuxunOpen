@@ -2094,7 +2094,10 @@ object CatalogRepository {
     /** Bounded read (v2.7.0): catalog text over 8MB is not a
      *  catalog we can trust; refuse instead of OOM. */
     private fun readBounded(input: java.io.InputStream): String {
-        val out = java.io.ByteArrayOutputStream()
+        // Perf (v6.77.0): presize near catalog scale; the
+        // default 32-byte buffer doubled-and-copied its way
+        // up to a 3MB+ catalog on every cold read.
+        val out = java.io.ByteArrayOutputStream(512 * 1024)
         val buf = ByteArray(64 * 1024)
         input.use { stream ->
             while (true) {
@@ -2126,9 +2129,13 @@ object CatalogRepository {
     private fun writeCacheText(context: Context, text: String) {
         val target = cacheGzFile(context)
         val tmp = File(context.filesDir, "catalog-cache.json.gz.tmp")
-        GZIPOutputStream(tmp.outputStream().buffered()).use { gz ->
-            gz.write(text.toByteArray(Charsets.UTF_8))
-        }
+        // Perf (v6.77.0): stream chars into the gzip sink
+        // instead of materializing a second full-catalog
+        // byte array just to compress it. Same UTF-8 bytes.
+        java.io.OutputStreamWriter(
+            GZIPOutputStream(tmp.outputStream().buffered()),
+            Charsets.UTF_8,
+        ).use { writer -> writer.write(text) }
         if (!tmp.renameTo(target)) {
             tmp.copyTo(target, overwrite = true)
             tmp.delete()
@@ -2659,6 +2666,16 @@ object SettingsStore {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getInt("downloadSpeedLimitKbps", 0).coerceAtLeastDirect(0)
 
+    /** Live save-log switch without loading all settings. */
+    fun saveLogEnabled(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean("saveLog", true)
+
+    /** Live update-notify switch without loading all settings. */
+    fun notifyUpdatesEnabled(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean("notifyUpdates", true)
+
     /** Live offline-mode flag without loading all settings. */
     fun offlineModeEnabled(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -2822,7 +2839,7 @@ object AppLog {
 
     fun log(context: Context, message: String) {
         try {
-            if (!SettingsStore.load(context).saveLog) return
+            if (!SettingsStore.saveLogEnabled(context)) return
             val stamp = LOG_STAMP_FORMAT.get().format(Date())
             file(context).appendText("[$stamp] $message\n")
             // Keep the log bounded.
@@ -3763,7 +3780,7 @@ object UpdateSubscriptionStore {
     fun shouldNotifyUpdate(context: Context, appId: String): Boolean {
         if (appId in IgnoredUpdatesStore.list(context)) return false
         if (isSubscribed(context, appId)) return true
-        return SettingsStore.load(context).notifyUpdates
+        return SettingsStore.notifyUpdatesEnabled(context)
     }
 
 }

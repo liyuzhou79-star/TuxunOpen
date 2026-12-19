@@ -1973,6 +1973,15 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "容、顺序和样子不变。",
     "打开我的", V20Action.TAB_MY,
 ),
+    FaqItem(
+    "顺滑",
+    "目录和图片加载怎么更顺了？",
+    "v6.77.0 目录涨到 425 个，读" +
+    "写改流式少拷贝，图片按大小" +
+    "预分配，设置只读单键。内容" +
+    "和样子不变。",
+    "打开我的", V20Action.TAB_MY,
+),
 )
 
 @Composable
