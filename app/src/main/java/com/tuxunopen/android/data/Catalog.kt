@@ -2054,8 +2054,11 @@ object CatalogRepository {
 
     /** The cache file actually on disk (gz preferred), or null. */
     private fun activeCacheFile(context: Context): File? =
-        cacheGzFile(context).takeIfDirect { it.exists() }
-            ?: cacheFile(context).takeIfDirect { it.exists() }
+        // Perf (v6.79.0): length() one-stat (0 when absent);
+        // an empty cache file no longer shadows the bundled
+        // catalog only to fail parsing.
+        cacheGzFile(context).takeIfDirect { it.length() > 0 }
+            ?: cacheFile(context).takeIfDirect { it.length() > 0 }
 
     fun hasCatalogCache(context: Context): Boolean =
         activeCacheFile(context) != null
@@ -2093,11 +2096,17 @@ object CatalogRepository {
 
     /** Bounded read (v2.7.0): catalog text over 8MB is not a
      *  catalog we can trust; refuse instead of OOM. */
-    private fun readBounded(input: java.io.InputStream): String {
-        // Perf (v6.77.0): presize near catalog scale; the
-        // default 32-byte buffer doubled-and-copied its way
-        // up to a 3MB+ catalog on every cold read.
-        val out = java.io.ByteArrayOutputStream(512 * 1024)
+    private fun readBounded(
+        input: java.io.InputStream,
+        expectedBytes: Int = 1024 * 1024,
+    ): String {
+        // Perf (v6.77.0/v6.79.0): presize to the expected
+        // catalog size (cache file length / Content-Length)
+        // instead of doubling-and-copying up from a small
+        // buffer on every cold read.
+        val out = java.io.ByteArrayOutputStream(
+            expectedBytes.coerceInDirect(64 * 1024, 8 * 1024 * 1024),
+        )
         val buf = ByteArray(64 * 1024)
         input.use { stream ->
             while (true) {
@@ -2116,9 +2125,16 @@ object CatalogRepository {
         if (file.name.endsWithDirect(".gz")) {
             readBounded(
                 GZIPInputStream(file.inputStream().buffered()),
+                // Gzipped catalog inflates roughly 4x.
+                (file.length() * 4)
+                    .coerceAtMostDirect(8L * 1024 * 1024).toInt(),
             )
         } else {
-            readBounded(file.inputStream().buffered())
+            readBounded(
+                file.inputStream().buffered(),
+                file.length()
+                    .coerceAtMostDirect(8L * 1024 * 1024).toInt(),
+            )
         }
 
     /**
@@ -2239,7 +2255,8 @@ object CatalogRepository {
                 parsed
             }
             val fetchedAt = cacheMetaFile(context)
-                .takeIfDirect { it.exists() }?.readText()?.trimDirect()?.toLongOrNullDirect() ?: 0L
+                .takeIfDirect { it.length() in 1..64 }
+                ?.readText()?.trimDirect()?.toLongOrNullDirect() ?: 0L
             CatalogState(
                 catalog, CatalogOrigin.CACHE,
                 fetchedAt,
@@ -2252,7 +2269,7 @@ object CatalogRepository {
             // cache forever (v2.7.0): try the plain file once.
             if (f.name.endsWithDirect(".gz")) {
                 val plain = cacheFile(context)
-                if (plain.exists()) {
+                if (plain.length() > 0) {
                     try {
                         val parsed = CatalogParser.parse(
                             readCacheText(plain),
@@ -2340,7 +2357,11 @@ object CatalogRepository {
             if (code !in 200..299) {
                 throw IllegalStateException("${source.label}返回 $code")
             }
-            val text = readBounded(conn.inputStream)
+            val text = readBounded(
+                conn.inputStream,
+                conn.contentLengthLong
+                    .coerceAtMostDirect(8L * 1024 * 1024).toInt(),
+            )
             // A mirror answering 200 with an error page fails here,
             // exactly like a network failure: caller falls back.
             val catalog = CatalogParser.parse(text)
@@ -2879,9 +2900,16 @@ object AppLog {
         // OOM the export path.
         return try {
             val f = file(context)
-            if (!f.exists()) {
-                "（暂无日志）"
-            } else if (f.length() <= 512 * 1024) {
+            val length = f.length()
+            if (length == 0L) {
+                // Missing file (length 0, read throws) keeps
+                // the no-log copy; an empty log stays empty.
+                try {
+                    f.readText()
+                } catch (_: Exception) {
+                    "（暂无日志）"
+                }
+            } else if (length <= 512 * 1024) {
                 f.readText()
             } else {
                 // Perf (v6.76.0): seek to the tail; the old
@@ -2936,7 +2964,7 @@ object AppLog {
     /** Last crash text, or null. Reading does not clear it. */
     fun lastCrash(context: Context): String? = try {
         crashFile(context)
-            .takeIfDirect { it.exists() && it.length() in 1..262_144 }
+            .takeIfDirect { it.length() in 1..262_144 }
             ?.readText()
     } catch (_: Exception) {
         null

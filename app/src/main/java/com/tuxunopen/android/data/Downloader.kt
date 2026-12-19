@@ -326,18 +326,18 @@ object StorageManager {
         var iconBytes = 0L
         var iconCount = 0
         var downloadDirBytes = 0L
-        if (context.cacheDir.exists()) {
-            walkFilesDirect(context.cacheDir) { file ->
-                val size = file.length()
-                cacheBytes += size
-                when {
-                    file.path.startsWithDirect(iconsPrefix) -> {
-                        iconBytes += size
-                        iconCount++
-                    }
-                    file.path.startsWithDirect(downloadsPrefix) ->
-                        downloadDirBytes += size
+        // Perf (v6.79.0): the walk is a no-op on a missing
+        // dir; no separate exists() stat before it.
+        walkFilesDirect(context.cacheDir) { file ->
+            val size = file.length()
+            cacheBytes += size
+            when {
+                file.path.startsWithDirect(iconsPrefix) -> {
+                    iconBytes += size
+                    iconCount++
                 }
+                file.path.startsWithDirect(downloadsPrefix) ->
+                    downloadDirBytes += size
             }
         }
         val otherCache = (cacheBytes -
@@ -401,7 +401,6 @@ object StorageManager {
     }
 
     private fun deleteDirContents(dir: File): Pair<Long, Int> {
-        if (!dir.exists()) return 0L to 0
         // Perf (v6.65.0): filter + toList copied the
         // walk; collect the files directly.
         val files = ArrayList<File>()
@@ -521,21 +520,19 @@ object StorageManager {
         val downloadsPrefix =
             downloadsDir.path + File.separator
         val targets = ArrayList<File>()
-        if (context.cacheDir.exists()) {
-            walkFilesDirect(context.cacheDir) { file ->
-                val path = file.path
-                when {
-                    path.startsWithDirect(iconsPrefix) -> Unit
-                    path.startsWithDirect(downloadsPrefix) -> {
-                        if (file.parent == downloadsDir.path &&
-                            !file.name.endsWithDirect(".apk") &&
-                            !file.name.endsWithDirect(".apk.part")
-                        ) {
-                            targets.add(file)
-                        }
+        walkFilesDirect(context.cacheDir) { file ->
+            val path = file.path
+            when {
+                path.startsWithDirect(iconsPrefix) -> Unit
+                path.startsWithDirect(downloadsPrefix) -> {
+                    if (file.parent == downloadsDir.path &&
+                        !file.name.endsWithDirect(".apk") &&
+                        !file.name.endsWithDirect(".apk.part")
+                    ) {
+                        targets.add(file)
                     }
-                    else -> targets.add(file)
                 }
+                else -> targets.add(file)
             }
         }
         val (freed, _) = deleteFiles(targets)
@@ -1398,7 +1395,7 @@ object Downloader {
                 if (total > 0 && done > total) {
                     throw IOException("下载数据对不上，多收了字节")
                 }
-                if (target.exists()) target.delete()
+                target.delete()
                 if (!tmp.renameTo(target)) {
                     tmp.copyTo(target, overwrite = true)
                     tmp.delete()

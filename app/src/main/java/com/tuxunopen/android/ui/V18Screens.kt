@@ -173,7 +173,10 @@ fun MonthlyReportScreen(
         val ok = try {
             context.contentResolver.openOutputStream(uri)
                 ?.use { out ->
-                    out.write(pendingSave.toByteArray(Charsets.UTF_8))
+                    // Perf (v6.79.0): stream instead of copying
+                    // the whole export into a byte array.
+                    java.io.OutputStreamWriter(out, Charsets.UTF_8)
+                        .use { writer -> writer.write(pendingSave) }
                 } != null
         } catch (_: Exception) {
             false

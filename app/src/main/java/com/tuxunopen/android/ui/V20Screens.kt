@@ -1990,6 +1990,14 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "建目录一查，继续删重复活。" +
     "内容和样子不变。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "目录",
+    "离线目录有多少个？",
+    "v6.79.0 离线目录同步到 960" +
+    "个，断网打开也能看。查文件" +
+    "一查到底，目录读入按大小预" +
+    "分配。样子不变。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
