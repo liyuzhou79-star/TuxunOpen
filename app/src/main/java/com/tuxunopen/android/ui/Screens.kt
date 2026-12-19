@@ -232,6 +232,24 @@ val CATEGORIES = listOf("工具系统", "浏览器隐私", "影音阅读", "生�
  * entry and only reachable via 全部/search. With no unknown
  * category the list is exactly what it was before.
  */
+/**
+ * Category -> app count, plus 全部 = catalog size.
+ * Slim (v6.49.0): the category page, search page and
+ * category-depth page each carried a copy of this
+ * one-pass count; they share it now, numbers identical.
+ */
+fun countCategories(
+    apps: List<com.tuxunopen.android.data.CatalogApp>,
+): Map<String, Int> {
+    val counts = HashMap<String, Int>()
+    for (app in apps) {
+        counts[app.category] =
+            (counts[app.category] ?: 0) + 1
+    }
+    counts["全部"] = apps.size
+    return counts
+}
+
 fun orderedCategories(
     counts: Map<String, Int>,
     includeEmptyKnown: Boolean,
@@ -241,13 +259,27 @@ fun orderedCategories(
     } else {
         CATEGORIES.filter { (counts[it] ?: 0) > 0 }
     }
-    val unknown = counts.keys
-        .filter { it !in CATEGORIES && (counts[it] ?: 0) > 0 }
-        .sortedWith(
-            compareByDescending<String> { counts[it] ?: 0 }
-                .thenBy { it },
-        )
-    return known + unknown
+    // Perf (v6.49.0): unknown categories were a filter
+    // copy plus a comparator doing two map lookups per
+    // comparison. Collect (name, count) in one pass
+    // and sort in place; same order (count desc, then
+    // name), same chips.
+    val unknownPairs = ArrayList<Pair<String, Int>>()
+    for ((name, count) in counts) {
+        if (name !in CATEGORIES && count > 0) {
+            unknownPairs.add(name to count)
+        }
+    }
+    unknownPairs.sortWith(
+        compareByDescending<Pair<String, Int>> { it.second }
+            .thenBy { it.first },
+    )
+    val out = ArrayList<String>(
+        known.size + unknownPairs.size,
+    )
+    out.addAll(known)
+    for (pair in unknownPairs) out.add(pair.first)
+    return out
 }
 
 val CATEGORY_INTROS = mapOf(
@@ -1993,19 +2025,18 @@ fun CategoryScreen(
             // computed once per category, not per
             // comparison. Chip order and counts unchanged.
             val categoryCounts = remember(state.apps) {
-                val counts = HashMap<String, Int>()
-                for (app in state.apps) {
-                    counts[app.category] =
-                        (counts[app.category] ?: 0) + 1
-                }
-                counts["全部"] = state.apps.size
-                counts
+                countCategories(state.apps)
             }
             val orderedCategories = remember(categoryCounts) {
-                orderedCategories(categoryCounts, true)
-                    .map { it to (categoryCounts[it] ?: 0) }
-                    .sortedByDescending { it.second }
-                    .map { it.first }
+                // Perf (v6.49.0): map + sorted copy + map
+                // was three passes over the chips; pair
+                // once, sort in place (stable), read off.
+                val pairs = orderedCategories(
+                    categoryCounts, true,
+                ).map { it to (categoryCounts[it] ?: 0) }
+                    .toMutableList()
+                pairs.sortByDescending { it.second }
+                pairs.map { it.first }
             }
             for (category in orderedCategories) {
                 FilterChip(
@@ -2717,13 +2748,9 @@ exit = androidx.compose.animation.fadeOut(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             val searchCategories = remember(state.apps) {
-                val counts = HashMap<String, Int>()
-                for (app in state.apps) {
-                    counts[app.category] =
-                        (counts[app.category] ?: 0) + 1
-                }
-                counts["全部"] = state.apps.size
-                orderedCategories(counts, true)
+                orderedCategories(
+                    countCategories(state.apps), true,
+                )
             }
             for (cat in searchCategories) {
                 FilterChip(

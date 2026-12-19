@@ -1141,9 +1141,21 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         }
     }
 
-    private fun pausableCount(): Int = apps.count { app ->
-        val d = downloads[app.id]
-        d is DownloadState.Downloading || d == DownloadState.Queued
+    private fun pausableCount(): Int {
+        // Perf (v6.49.0): this scanned all 342 catalog
+        // apps to look each one up in the downloads
+        // table, which only holds apps actually
+        // downloaded (keys are catalog ids, same basis
+        // as the home badge count). Count the table.
+        var count = 0
+        for (d in downloads.values) {
+            if (d is DownloadState.Downloading ||
+                d == DownloadState.Queued
+            ) {
+                count++
+            }
+        }
+        return count
     }
 
     /** Pause every downloading/queued app in place.
@@ -1172,12 +1184,12 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // Cancelling the last active download while paused must
         // not leave the gate shut for the next download.
         if (pausedAll) {
-            val othersActive = apps.any { other ->
-                other.id != app.id && run {
-                    val d = downloads[other.id]
-                    d is DownloadState.Downloading ||
-                        d == DownloadState.Queued
-                }
+            // Perf (v6.49.0): scan the downloads table
+            // (see pausableCount), not the whole catalog.
+            val othersActive = downloads.any { (id, d) ->
+                id != app.id &&
+                    (d is DownloadState.Downloading ||
+                        d == DownloadState.Queued)
             }
             if (!othersActive) {
                 Downloader.resumeAll()

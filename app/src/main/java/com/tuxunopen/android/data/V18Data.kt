@@ -936,14 +936,28 @@ object MonthlyUsageReports {
             unknownNetworkBytes = networkBytes[
                 TrafficNetworkKind.UNKNOWN.ordinal
             ],
-            byNetwork = TrafficNetworkKind.entries.map { kind ->
-                TrafficBucket(
-                    label = kind.label,
-                    bytes = networkBytes[kind.ordinal],
-                    count = networkCounts[kind.ordinal],
-                )
-            }.filter { it.count > 0 }
-                .sortedByDescending { it.bytes },
+            // Perf (v6.49.0): only used kinds are
+            // collected, sorted in place (stable);
+            // same buckets, same order.
+            byNetwork = run {
+                val buckets = ArrayList<TrafficBucket>()
+                for (kind in TrafficNetworkKind.entries) {
+                    val count = networkCounts[kind.ordinal]
+                    if (count > 0) {
+                        buckets.add(
+                            TrafficBucket(
+                                label = kind.label,
+                                bytes = networkBytes[
+                                    kind.ordinal
+                                ],
+                                count = count,
+                            ),
+                        )
+                    }
+                }
+                buckets.sortByDescending { it.bytes }
+                buckets
+            },
             byApp = appBuckets.values
                 .sortedWith(
                     compareByDescending<TrafficBucket> { it.bytes }

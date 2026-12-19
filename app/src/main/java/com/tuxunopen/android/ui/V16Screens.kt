@@ -1259,13 +1259,7 @@ fun CategoryDepthScreen(
     // on every recomposition; one remembered count table
     // now serves both.
     val categoryCounts = remember(state.apps) {
-        val counts = HashMap<String, Int>()
-        for (app in state.apps) {
-            counts[app.category] =
-                (counts[app.category] ?: 0) + 1
-        }
-        counts["全部"] = state.apps.size
-        counts
+        countCategories(state.apps)
     }
     // Slim (v6.11.0): remembered on the count table.
     val present = remember(categoryCounts) {

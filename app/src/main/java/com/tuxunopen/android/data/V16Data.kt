@@ -1001,8 +1001,14 @@ object LocalRecommendationEngine {
         fun bump(map: HashMap<String, Int>, key: String, by: Int) {
             if (key.isNotBlank()) map[key] = (map[key] ?: 0) + by
         }
+        // Perf (v6.49.0): favorite/installed counts
+        // used to rescan both id lists after these
+        // loops; they ride along now (duplicate ids
+        // still count per occurrence, as before).
+        var favoriteCount = 0
         for (id in signals.favoriteIds) {
             val app = byId[id] ?: continue
+            favoriteCount++
             bump(categoryScore, app.category, 3)
             bump(authorScore, app.author, 2)
         }
@@ -1012,9 +1018,19 @@ object LocalRecommendationEngine {
             bump(categoryScore, app.category, rating - 2)
             bump(authorScore, app.author, rating - 3)
         }
+        var installedCount = 0
         for (id in signals.installedIds) {
             val app = byId[id] ?: continue
+            installedCount++
             bump(categoryScore, app.category, 1)
+        }
+        // Perf (v6.49.0): rated and high-rated counts
+        // each scanned the ratings table; one pass now.
+        var ratedCount = 0
+        var highRatedCount = 0
+        for (rating in signals.ratings.values) {
+            if (rating in 1..5) ratedCount++
+            if (rating >= 4) highRatedCount++
         }
         val tail = compareByDescending<Pair<String, Int>> { it.second }
             .thenBy { it.first }
@@ -1023,11 +1039,10 @@ object LocalRecommendationEngine {
                 .map { it.key to it.value }.sortedWith(tail),
             topAuthors = authorScore.entries
                 .map { it.key to it.value }.sortedWith(tail),
-            favoriteCount = signals.favoriteIds
-                .count { it in byId },
-            ratedCount = signals.ratings.values.count { it in 1..5 },
-            highRatedCount = signals.ratings.values.count { it >= 4 },
-            installedCount = signals.installedIds.count { it in byId },
+            favoriteCount = favoriteCount,
+            ratedCount = ratedCount,
+            highRatedCount = highRatedCount,
+            installedCount = installedCount,
             isColdStart = signals.isColdStart,
         )
     }
@@ -1207,14 +1222,23 @@ fun downloadTrafficStats(
                 .thenBy { it.label },
         )
         .take(topApps.coerceAtLeast(0))
-    val byNetwork = TrafficNetworkKind.entries.map { kind ->
-        TrafficBucket(
-            label = kind.label,
-            bytes = networkBytes[kind.ordinal],
-            count = networkCounts[kind.ordinal],
-        )
-    }.filter { it.count > 0 }
-        .sortedByDescending { it.bytes }
+    // Perf (v6.49.0): map built all five buckets,
+    // filter and sorted copied again. Collect only
+    // the used kinds and sort in place (stable).
+    val byNetwork = ArrayList<TrafficBucket>()
+    for (kind in TrafficNetworkKind.entries) {
+        val count = networkCounts[kind.ordinal]
+        if (count > 0) {
+            byNetwork.add(
+                TrafficBucket(
+                    label = kind.label,
+                    bytes = networkBytes[kind.ordinal],
+                    count = count,
+                ),
+            )
+        }
+    }
+    byNetwork.sortByDescending { it.bytes }
     return DownloadTrafficStats(
         totalBytes = totalBytes,
         totalCount = entries.size,
