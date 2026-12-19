@@ -376,18 +376,14 @@ private fun MyRoot(
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                     )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement =
-                            Arrangement.SpaceBetween,
-                    ) {
-                        MyStat("${state.apps.size}", "已收录")
-                        MyStat("${state.favorites.size}", "我的收藏")
-                        MyStat(
-                            "${state.inboxUnread}",
-                            "未读通知",
-                        )
-                    }
+                    // Simpler (v7.8.0): counts live on
+                    // their own rows below (收藏/通知/
+                    // 记录) and in the freshness card;
+                    // hero no longer repeats them.
+                    Text(
+                        "收藏、下载、记录和设置都在这里。",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
                 }
             }
             Text(
@@ -833,21 +829,6 @@ private fun MyRoot(
             }
             Spacer(Modifier.height(24.dp))
         }
-    }
-}
-
-@Composable
-private fun MyStat(value: String, label: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            value,
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-        )
-        Text(
-            label,
-            style = MaterialTheme.typography.labelMedium,
-        )
     }
 }
 
@@ -3461,6 +3442,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v7.8.0 · 2829" to "我的页更简去重复。",
                         "v7.7.0 · 2690" to "详情展开状态保留。",
                         "v7.6.0 · 2690" to "分类头卡去重复数。",
                         "v7.5.0 · 2690" to "首页更简去重复。",
