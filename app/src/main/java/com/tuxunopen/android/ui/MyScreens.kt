@@ -1261,10 +1261,20 @@ private fun DownloadQueueScreen(
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
 ) {
-    val entries = state.apps.mapNotNull { app ->
-        val download = state.downloads[app.id] ?: DownloadState.Idle
-        if (download is DownloadState.Idle) null else app to download
-    }.sortedBy { queueRank(it.second) }
+    // Slim (v6.12.0): filter+sort reran on every
+    // recomposition (progress ticks are frequent);
+    // remembered on the catalog and download table.
+    val entries = remember(state.apps, state.downloads) {
+        state.apps.mapNotNull { app ->
+            val download = state.downloads[app.id]
+                ?: DownloadState.Idle
+            if (download is DownloadState.Idle) {
+                null
+            } else {
+                app to download
+            }
+        }.sortedBy { queueRank(it.second) }
+    }
     // Slim (v5.4.0): queue defaults to first 15; pause-all
     // and clear-finished still cover the whole queue.
     var showAllQueue by remember { mutableStateOf(false) }
@@ -3077,6 +3087,12 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.12.0" to "继续精简：" +
+                            "下载队列、目" +
+                            "录分布、按名" +
+                            "排序与趋势图" +
+                            "合并重复计算，" +
+                            "样子不变。",
                         "v6.11.0" to "继续精简：" +
                             "离线目录同步" +
                             "136 个，我的" +
@@ -3695,7 +3711,13 @@ private fun FavoritesScreen(
     val favoritesSorted = remember(favoritesRaw, favSort) {
         when (favSort) {
             1 -> favoritesRaw.sortedByDescending { it.stars ?: 0L }
-            2 -> favoritesRaw.sortedBy { it.name.lowercase() }
+            // Slim (v6.12.0): lowercase name precomputed
+            // once per app instead of per comparison;
+            // stable sort keeps the same order.
+            2 -> favoritesRaw
+                .map { it.name.lowercase() to it }
+                .sortedBy { it.first }
+                .map { it.second }
             else -> favoritesRaw
         }
     }
@@ -5093,8 +5115,11 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 start to counts[13 - back]
                             }
                         }
-                        val maxPerDay = perDay.maxOf { it.second }
-                            .coerceAtLeast(1)
+                        // Slim (v6.12.0): remembered.
+                        val maxPerDay = remember(perDay) {
+                            perDay.maxOf { it.second }
+                                .coerceAtLeast(1)
+                        }
                         Row(
                             modifier = Modifier.fillMaxWidth()
                                 .horizontalScrollWithScrollbar(),
@@ -5297,8 +5322,11 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             fontWeight = FontWeight.SemiBold,
                         )
                         Spacer(Modifier.height(12.dp))
-                        val maxTotal = points.maxOf { it.total }
-                            .coerceAtLeast(1)
+                        // Slim (v6.12.0): remembered.
+                        val maxTotal = remember(points) {
+                            points.maxOf { it.total }
+                                .coerceAtLeast(1)
+                        }
                         Row(
                             modifier = Modifier.fillMaxWidth()
                                 .horizontalScrollWithScrollbar(),

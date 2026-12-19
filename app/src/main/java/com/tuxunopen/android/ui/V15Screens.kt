@@ -1035,7 +1035,11 @@ fun BatchManageScreen(
     ) {
         state.apps.filter {
             state.installed(it) != null
-        }.sortedBy { it.name.lowercase() }
+        // Slim (v6.12.0): lowercase precomputed once
+        // instead of per comparison; order unchanged.
+        }.map { it.name.lowercase() to it }
+            .sortedBy { it.first }
+            .map { it.second }
     }
     val installedById = remember(installedApps) {
         installedApps.associateWith {

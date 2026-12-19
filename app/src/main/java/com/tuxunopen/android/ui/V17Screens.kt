@@ -186,8 +186,11 @@ fun FavoritesShareScreen(
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val favoriteApps = remember(state.apps, state.favorites) {
+        // Slim (v6.12.0): lowercase precomputed once.
         state.apps.filter { it.id in state.favorites }
-            .sortedBy { it.name.lowercase() }
+            .map { it.name.lowercase() to it }
+            .sortedBy { it.first }
+            .map { it.second }
     }
     var shareTitle by remember { mutableStateOf("我的收藏") }
     var shareNote by remember { mutableStateOf("") }
@@ -1336,7 +1339,11 @@ private fun appsForSlice(
         7 -> apps.filter { qualityBucketLabel(it.quality) == slice.key }
         else -> apps.filter { ageBucketLabel(it) == slice.key }
     }
-    return matched.sortedBy { it.name.lowercase() }
+    // Slim (v6.12.0): lowercase precomputed once.
+    return matched
+        .map { it.name.lowercase() to it }
+        .sortedBy { it.first }
+        .map { it.second }
 }
 
 private fun licenseFamilyKey(app: CatalogApp): String {
@@ -1550,10 +1557,13 @@ fun CatalogVizScreen(
     val apps = state.apps
     var dimension by remember { mutableStateOf(0) }
     var expandedKey by remember { mutableStateOf<String?>(null) }
-    val dimensions = listOf(
-        "许可证", "许可证家族", "来源", "收录方式", "下载方式",
-        "分类", "体积", "质量分", "活跃度",
-    )
+    // Slim (v6.12.0): constant list, remembered.
+    val dimensions = remember {
+        listOf(
+            "许可证", "许可证家族", "来源", "收录方式",
+            "下载方式", "分类", "体积", "质量分", "活跃度",
+        )
+    }
     val stats = remember(apps) { catalogDistributionStats(apps) }
     val slices = remember(apps, dimension, stats) {
         when (dimension) {
@@ -1578,6 +1588,23 @@ fun CatalogVizScreen(
                     "一到两年没更新", "两年以上没更新", "时间未知",
                 ),
             ) { ageBucketLabel(it) }
+        }
+    }
+
+    // Slim (v6.12.0): max count remembered, and the
+    // expanded slice's apps were re-filtered from the
+    // whole catalog on every recomposition.
+    val maxCount = remember(slices) {
+        slices.maxOfOrNull { it.count } ?: 0
+    }
+    val expandedApps = remember(
+        apps, dimension, expandedKey, slices,
+    ) {
+        val slice = slices.firstOrNull { it.key == expandedKey }
+        if (slice == null) {
+            emptyList()
+        } else {
+            appsForSlice(apps, dimension, slice)
         }
     }
 
@@ -1724,7 +1751,6 @@ fun CatalogVizScreen(
                     )
                 }
             }
-            val maxCount = slices.maxOfOrNull { it.count } ?: 0
             items(
                 slices,
                 key = { "viz-" + dimension + "-" + it.key },
@@ -1732,7 +1758,7 @@ fun CatalogVizScreen(
                 VizSliceCard(
                     slice = slice,
                     apps = if (expandedKey == slice.key) {
-                        appsForSlice(apps, dimension, slice)
+                        expandedApps
                     } else {
                         emptyList()
                     },

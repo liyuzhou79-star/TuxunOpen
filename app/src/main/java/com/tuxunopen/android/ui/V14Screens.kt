@@ -1329,9 +1329,16 @@ fun CatalogChangesScreen(
             if (state.catalogCountSnapshots.size >= 2) {
                 item(key = "title-trend") { SectionTitle("目录规模趋势") }
                 item(key = "trend") {
-                    val points = state.catalogCountSnapshots.takeLast(14)
-                    val maxTotal = points.maxOf { it.count }
-                        .coerceAtLeast(1)
+                    // Slim (v6.12.0): remembered.
+                    val points = remember(
+                        state.catalogCountSnapshots,
+                    ) {
+                        state.catalogCountSnapshots.takeLast(14)
+                    }
+                    val maxTotal = remember(points) {
+                        points.maxOf { it.count }
+                            .coerceAtLeast(1)
+                    }
                     GroupCard {
                         Column(
                             modifier = Modifier.padding(
