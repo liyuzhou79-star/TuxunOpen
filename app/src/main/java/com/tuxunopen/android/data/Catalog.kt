@@ -1164,12 +1164,23 @@ object SettingsStore {
 
 /** Debug log shared by the About page export. Honors the save-log switch. */
 object AppLog {
+    // Perf (v6.35.0): one formatter per thread, not per
+    // log line (log() is called from several threads).
+    private val LOG_STAMP_FORMAT =
+        ThreadLocal.withInitial {
+            SimpleDateFormat("MM-dd HH:mm:ss", Locale.US)
+        }
+    private val CRASH_STAMP_FORMAT =
+        ThreadLocal.withInitial {
+            SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
+        }
+
     private fun file(context: Context) = File(context.filesDir, "tuxunopen.log")
 
     fun log(context: Context, message: String) {
         try {
             if (!SettingsStore.load(context).saveLog) return
-            val stamp = SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(Date())
+            val stamp = LOG_STAMP_FORMAT.get().format(Date())
             file(context).appendText("[$stamp] $message\n")
             // Keep the log bounded.
             val f = file(context)
@@ -1223,9 +1234,8 @@ object AppLog {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             try {
-                val stamp = SimpleDateFormat(
-                    "yyyy-MM-dd HH:mm:ss", Locale.US,
-                ).format(Date())
+                val stamp = CRASH_STAMP_FORMAT.get()
+                    .format(Date())
                 val trace = java.io.StringWriter().also { sw ->
                     error.printStackTrace(java.io.PrintWriter(sw))
                 }.toString()
@@ -1496,10 +1506,36 @@ fun isFreshThisWeek(
     return days in 0..7
 }
 
+// Perf (v6.35.0): SimpleDateFormat construction parses
+// the pattern and loads calendar data, and it is not
+// thread-safe, so one per thread is reused instead of
+// building one per row/bar/call. Patterns and locales
+// are exactly as before; output is identical.
+private val DATE_TIME_FORMAT =
+    ThreadLocal.withInitial {
+        SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
+    }
+private val MONTH_DAY_TIME_FORMAT =
+    ThreadLocal.withInitial {
+        SimpleDateFormat("M月d日 HH:mm", Locale.CHINA)
+    }
+private val MONTH_DAY_FORMAT =
+    ThreadLocal.withInitial {
+        SimpleDateFormat("MM-dd", Locale.US)
+    }
+
 fun formatDateTime(millis: Long): String {
     if (millis <= 0) return "未知"
-    return SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date(millis))
+    return DATE_TIME_FORMAT.get().format(Date(millis))
 }
+
+/** "12月19日 20:35" for report rows. */
+fun formatMonthDayTime(millis: Long): String =
+    MONTH_DAY_TIME_FORMAT.get().format(Date(millis))
+
+/** "12-19" for chart bar labels. */
+fun formatMonthDay(millis: Long): String =
+    MONTH_DAY_FORMAT.get().format(Date(millis))
 
 /** 12345 -> "1.2万", 999 -> "999". */
 fun formatStars(stars: Long): String =

@@ -138,6 +138,7 @@ import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.DownloadRecords
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.formatDateTime
+import com.tuxunopen.android.data.formatMonthDay
 import com.tuxunopen.android.data.hasUpdate
 
 // Perf (v6.34.0): compiled once, not per recomposition.
@@ -3090,6 +3091,11 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.35.0" to "更顺：" +
+                            "日期格式" +
+                            "化器复用，" +
+                            "月报统计" +
+                            "刷得更快。",
                         "v6.34.0" to "更顺：" +
                             "更新说明" +
                             "只洗前六" +
@@ -5252,12 +5258,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                     )
                                     Spacer(Modifier.height(4.dp))
                                     Text(
-                                        java.text.SimpleDateFormat(
-                                            "MM-dd",
-                                            java.util.Locale.US,
-                                        ).format(
-                                            java.util.Date(dayStart),
-                                        ),
+                                        formatMonthDay(dayStart),
                                         style = MaterialTheme
                                             .typography.labelSmall,
                                         color = MaterialTheme
@@ -5450,13 +5451,8 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                     )
                                     Spacer(Modifier.height(4.dp))
                                     Text(
-                                        java.text.SimpleDateFormat(
-                                            "MM-dd",
-                                            java.util.Locale.US,
-                                        ).format(
-                                            java.util.Date(
-                                                point.timeMillis,
-                                            ),
+                                        formatMonthDay(
+                                            point.timeMillis,
                                         ),
                                         style = MaterialTheme.typography
                                             .labelSmall,

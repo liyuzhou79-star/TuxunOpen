@@ -71,11 +71,9 @@ import com.tuxunopen.android.data.monthKeyOf
 import com.tuxunopen.android.data.WidgetSnapshot
 import com.tuxunopen.android.data.WidgetSnapshotStore
 import com.tuxunopen.android.data.formatDateTime
+import com.tuxunopen.android.data.formatMonthDayTime
 import com.tuxunopen.android.data.storageSlices
-import java.text.SimpleDateFormat
 import kotlinx.coroutines.launch
-import java.util.Date
-import java.util.Locale
 
 /**
  * Storage & traffic monthly report (v1.8.0).
@@ -568,14 +566,8 @@ fun MonthlyReportScreen(
                             }
                             Text(
                                 "这是 " +
-                                    SimpleDateFormat(
-                                        "M月d日 HH:mm",
-                                        Locale.CHINA,
-                                    ).format(
-                                        Date(
-                                            snapshot
-                                                .recordedAtMillis,
-                                        ),
+                                    formatMonthDayTime(
+                                        snapshot.recordedAtMillis,
                                     ) +
                                     " 采的样，是那个月最后一次" +
                                     "打开月报时的占用。",
@@ -704,10 +696,9 @@ fun MonthlyReportScreen(
                                     fontWeight = FontWeight.SemiBold,
                                 )
                                 Text(
-                                    SimpleDateFormat(
-                                        "M月d日 HH:mm",
-                                        Locale.CHINA,
-                                    ).format(Date(entry.timeMillis)) +
+                                    formatMonthDayTime(
+                                        entry.timeMillis,
+                                    ) +
                                         " · " + entry.networkKind.label +
                                         " · " +
                                         if (entry.ok) {
