@@ -88,8 +88,17 @@ object CatalogSnapshotStore {
         if (apps.isEmpty()) return log(context) to points(context)
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val knownRaw = p.getString(KEY_IDS, null)
-        val known = knownRaw?.split("\n")?.filter { it.isNotBlank() }
-            ?.toSet() ?: emptySet()
+        // Perf (v6.55.0): split + filter + toSet was
+        // three passes; fill the set directly.
+        val known: Set<String> = if (knownRaw == null) {
+            emptySet()
+        } else {
+            val out = LinkedHashSet<String>()
+            for (id in knownRaw.split("\n")) {
+                if (id.isNotBlank()) out.add(id)
+            }
+            out
+        }
         val now = System.currentTimeMillis()
         val editor = p.edit()
         if (knownRaw != null && known.isNotEmpty()) {
@@ -426,11 +435,17 @@ object UiPrefsStore {
 
     /** "appId@version" keys already notified about, so a refresh
      *  that finds the same updates again stays quiet. */
-    fun notifiedUpdates(context: Context): Set<String> =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString(KEY_NOTIFIED_UPDATES, "")
-            ?.split("\n")?.filter { it.isNotBlank() }?.toSet()
-            ?: emptySet()
+    fun notifiedUpdates(context: Context): Set<String> {
+        // Perf (v6.55.0): one pass, as above.
+        val raw = context
+            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_NOTIFIED_UPDATES, "") ?: return emptySet()
+        val out = LinkedHashSet<String>()
+        for (key in raw.split("\n")) {
+            if (key.isNotBlank()) out.add(key)
+        }
+        return out
+    }
 
     /** First-launch onboarding (v1.0.0). Existing users who
      *  already dismissed the old welcome card count as done, so

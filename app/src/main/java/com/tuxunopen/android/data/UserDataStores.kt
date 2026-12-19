@@ -2502,14 +2502,27 @@ object BatchSelectionStore {
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    private fun clean(ids: Collection<String>): Set<String> =
-        ids.map { it.trim() }
-            .filter { it.length in 1..128 && ID_PATTERN.matches(it) }
-            .toSet()
+    private fun clean(ids: Collection<String>): Set<String> {
+        // Perf (v6.55.0): map + filter + toSet was three
+        // passes; fill the set directly, same ids.
+        val out = LinkedHashSet<String>()
+        for (raw in ids) {
+            val id = raw.trim()
+            if (id.length in 1..128 && ID_PATTERN.matches(id)) {
+                out.add(id)
+            }
+        }
+        return out
+    }
 
-    fun load(context: Context): Set<String> =
-        (prefs(context).getString(KEY, "") ?: "")
-            .split("\n").filter { it.isNotBlank() }.toSet()
+    fun load(context: Context): Set<String> {
+        val out = LinkedHashSet<String>()
+        val raw = prefs(context).getString(KEY, "") ?: ""
+        for (id in raw.split("\n")) {
+            if (id.isNotBlank()) out.add(id)
+        }
+        return out
+    }
 
     fun save(context: Context, ids: Set<String>) {
         val cleaned = clean(ids)

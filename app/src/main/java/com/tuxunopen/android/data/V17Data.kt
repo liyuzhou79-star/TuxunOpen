@@ -837,10 +837,22 @@ private fun parseRaw(text: String): ParsedShare {
 val compactAt = text.indexOf(COMPACT_PREFIX)
 if (compactAt >= 0 && !text.contains(SHARE_DATA_MARKER)) {
 val tail = text.substring(compactAt + COMPACT_PREFIX.length)
-val ids = tail.split(',', ' ', '\n', '\t', ';')
-.map { it.trim() }
-.filter { it.length in 1..128 && ID_PATTERN.matches(it) }
-.distinct().take(MAX_IMPORT)
+// Perf (v6.55.0): split + map + filter + distinct +
+// take was five passes; collect once, dedupe inline,
+// stop at the cap. Same ids in the same order.
+val ids = run {
+val seen = HashSet<String>()
+val out = ArrayList<String>()
+for (part in tail.split(',', ' ', '\n', '\t', ';')) {
+val id = part.trim()
+if (id.length in 1..128 && ID_PATTERN.matches(id) &&
+seen.add(id)) {
+out.add(id)
+if (out.size >= MAX_IMPORT) break
+}
+}
+out
+}
 if (ids.isEmpty()) {
 throw IllegalArgumentException("短码里没有读到收藏名单。")
 }

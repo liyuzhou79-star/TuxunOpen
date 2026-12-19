@@ -1892,10 +1892,18 @@ object FavoritesStore {
 /** Recent search queries, newest first, capped. */
 object SearchHistoryStore {
     private const val PREFS = "tuxunopen-search"
-    fun load(context: Context): List<String> =
-        (context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString("queries", "") ?: "")
-            .split("\n").filter { it.isNotBlank() }
+    fun load(context: Context): List<String> {
+        // Perf (v6.55.0): split + filter was two passes;
+        // collect once. Same queries in the same order.
+        val out = ArrayList<String>()
+        val raw = context
+            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString("queries", "") ?: ""
+        for (q in raw.split("\n")) {
+            if (q.isNotBlank()) out.add(q)
+        }
+        return out
+    }
     fun add(context: Context, query: String): List<String> {
         val q = query.trim()
         if (q.isEmpty()) return load(context)
@@ -1946,9 +1954,17 @@ object SearchHistoryStore {
 
 object RecentlyViewedStore {
     private const val PREFS = "tuxunopen-recent"
-    fun list(context: Context): List<String> =
-        (context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString("ids", "") ?: "").split(",").filter { it.isNotBlank() }
+    fun list(context: Context): List<String> {
+        // Perf (v6.55.0): one pass, as above.
+        val out = ArrayList<String>()
+        val raw = context
+            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString("ids", "") ?: ""
+        for (id in raw.split(",")) {
+            if (id.isNotBlank()) out.add(id)
+        }
+        return out
+    }
 
     fun add(context: Context, id: String): List<String> {
         // Perf (v6.51.0): one pass, cap-stopped, as above.
@@ -1989,9 +2005,19 @@ object RecentlyViewedStore {
 
 object IgnoredUpdatesStore {
     private const val PREFS = "tuxunopen-ignored"
-    fun list(context: Context): Set<String> =
-        (context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString("ids", "") ?: "").split(",").filter { it.isNotBlank() }.toSet()
+    fun list(context: Context): Set<String> {
+        // Perf (v6.55.0): split + filter + toSet was
+        // three passes; fill the set directly (same
+        // insertion order as toSet produced).
+        val out = LinkedHashSet<String>()
+        val raw = context
+            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString("ids", "") ?: ""
+        for (id in raw.split(",")) {
+            if (id.isNotBlank()) out.add(id)
+        }
+        return out
+    }
 
     fun save(context: Context, ids: Set<String>) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -2019,17 +2045,22 @@ object UpdateSubscriptionStore {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     /** Subscribed id -> subscribe time millis (0 = unknown, old data). */
-    fun entries(context: Context): Map<String, Long> =
-        (prefs(context).getString("entries", "") ?: "")
-            .split("\n").filter { it.isNotBlank() }.mapNotNull { row ->
-                val parts = row.split("\t")
-                val id = parts[0].trim()
-                if (id.isEmpty()) {
-                    null
-                } else {
-                    id to (parts.getOrNull(1)?.toLongOrNull() ?: 0L)
-                }
-            }.toMap()
+    fun entries(context: Context): Map<String, Long> {
+        // Perf (v6.55.0): split + filter + mapNotNull +
+        // toMap was four passes; fill the map directly
+        // (duplicate id still last-wins, order kept).
+        val out = LinkedHashMap<String, Long>()
+        val raw = prefs(context).getString("entries", "") ?: ""
+        for (row in raw.split("\n")) {
+            if (row.isBlank()) continue
+            val parts = row.split("\t")
+            val id = parts[0].trim()
+            if (id.isNotEmpty()) {
+                out[id] = parts.getOrNull(1)?.toLongOrNull() ?: 0L
+            }
+        }
+        return out
+    }
 
     fun list(context: Context): Set<String> = entries(context).keys
 
@@ -2474,22 +2505,22 @@ object CatalogSnapshotStore {
         }
 
     /** Count trend points, oldest first, at most 60. */
-    fun countSnapshots(context: Context): List<CatalogCountSnapshot> =
-        (prefs(context).getString("countSnapshots", "") ?: "")
-            .split("\n").filter { it.isNotBlank() }.mapNotNull { row ->
-                val parts = row.split(":")
-                if (parts.size != 2) {
-                    null
-                } else {
-                    val date = parts[0].toLongOrNull()
-                    val count = parts[1].toIntOrNull()
-                    if (date == null || count == null) {
-                        null
-                    } else {
-                        CatalogCountSnapshot(date, count)
-                    }
-                }
-            }
+    fun countSnapshots(context: Context): List<CatalogCountSnapshot> {
+        // Perf (v6.55.0): one pass, as above; same
+        // points in the same order.
+        val out = ArrayList<CatalogCountSnapshot>()
+        val raw = prefs(context)
+            .getString("countSnapshots", "") ?: ""
+        for (row in raw.split("\n")) {
+            if (row.isBlank()) continue
+            val parts = row.split(":")
+            if (parts.size != 2) continue
+            val date = parts[0].toLongOrNull() ?: continue
+            val count = parts[1].toIntOrNull() ?: continue
+            out.add(CatalogCountSnapshot(date, count))
+        }
+        return out
+    }
 
     /** Release signatures from the last recorded catalog, by id. */
     fun lastSeenReleases(context: Context): Map<String, String> {

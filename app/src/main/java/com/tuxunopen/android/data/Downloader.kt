@@ -66,17 +66,25 @@ object DownloadRecords {
         val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY, "") ?: ""
         if (raw.isBlank()) return emptyList()
-        return raw.split(ROW).filter { it.isNotBlank() }.mapNotNull { row ->
+        // Perf (v6.55.0): split + filter + mapNotNull was
+        // three passes; collect once. Same records.
+        val out = ArrayList<DownloadRecord>()
+        for (row in raw.split(ROW)) {
+            if (row.isBlank()) continue
             val p = row.split(SEP)
-            if (p.size < 6) null else DownloadRecord(
-                appId = p[0],
-                appName = p[1],
-                version = p[2],
-                timeMillis = p[3].toLongOrNull() ?: 0L,
-                ok = p[4] == "1",
-                note = p[5],
+            if (p.size < 6) continue
+            out.add(
+                DownloadRecord(
+                    appId = p[0],
+                    appName = p[1],
+                    version = p[2],
+                    timeMillis = p[3].toLongOrNull() ?: 0L,
+                    ok = p[4] == "1",
+                    note = p[5],
+                ),
             )
         }
+        return out
     }
 
     fun clear(context: Context) {
