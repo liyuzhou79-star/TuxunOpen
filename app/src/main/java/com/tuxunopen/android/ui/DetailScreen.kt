@@ -13,6 +13,12 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.rememberTransformableState
+import androidx.compose.foundation.gestures.transformable
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -1193,8 +1199,30 @@ private fun ScreenshotGallery(
             ),
             pageCount = { screenshots.size },
         )
+    // Zoom (v8.2.0): pinch or double-tap to read small
+    // text in a screenshot; pan while zoomed, pager locks
+    // until back at 1x, zoom resets on page change.
+    var zoomScale by remember { mutableStateOf(1f) }
+    var zoomOffset by remember { mutableStateOf(Offset.Zero) }
+    val transformState = rememberTransformableState {
+        zoomChange, panChange, _ ->
+        zoomScale = (zoomScale * zoomChange)
+            .coerceInDirect(1f, 4f)
+        zoomOffset = if (zoomScale <= 1f) {
+            Offset.Zero
+        } else {
+            Offset(
+                (zoomOffset.x + panChange.x)
+                    .coerceInDirect(-1200f, 1200f),
+                (zoomOffset.y + panChange.y)
+                    .coerceInDirect(-1200f, 1200f),
+            )
+        }
+    }
     androidx.compose.runtime.LaunchedEffect(pagerState.currentPage) {
         Haptics.tick()
+        zoomScale = 1f
+        zoomOffset = Offset.Zero
     }
     val galleryScope = androidx.compose.runtime.rememberCoroutineScope()
     androidx.compose.ui.window.Dialog(
@@ -1210,11 +1238,45 @@ private fun ScreenshotGallery(
             androidx.compose.foundation.pager.HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.fillMaxSize(),
+                userScrollEnabled = zoomScale <= 1.01f,
             ) { page ->
+                val pageScale = if (
+                    page == pagerState.currentPage
+                ) {
+                    zoomScale
+                } else {
+                    1f
+                }
+                val pageOffset = if (
+                    page == pagerState.currentPage
+                ) {
+                    zoomOffset
+                } else {
+                    Offset.Zero
+                }
                 RemoteImage(
                     url = screenshots[page],
                     modifier = Modifier.fillMaxSize()
-                        .padding(horizontal = 8.dp, vertical = 64.dp),
+                        .padding(horizontal = 8.dp, vertical = 64.dp)
+                        .graphicsLayer {
+                            scaleX = pageScale
+                            scaleY = pageScale
+                            translationX = pageOffset.x
+                            translationY = pageOffset.y
+                        }
+                        .transformable(transformState)
+                        .pointerInput(page) {
+                            detectTapGestures(
+                                onDoubleTap = {
+                                    if (zoomScale > 1.01f) {
+                                        zoomScale = 1f
+                                        zoomOffset = Offset.Zero
+                                    } else {
+                                        zoomScale = 2.5f
+                                    }
+                                },
+                            )
+                        },
                     contentScale = androidx.compose.ui.layout
                         .ContentScale.Fit,
                     contentDescription = appName +
@@ -1320,7 +1382,7 @@ private fun ScreenshotGallery(
                             )
                         }
                         Text(
-                            "左右滑或点圆点换图",
+                            "左右滑换图 · 双指或双击放大",
                             style = MaterialTheme.typography
                                 .bodySmall,
                             color = MaterialTheme.colorScheme

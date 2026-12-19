@@ -3442,6 +3442,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v8.2.0 · 2829" to "截图画廊双指/双击放大+拖动。",
                         "v8.1.0 · 2829" to "重复 id 不闪退+状态保留打包。",
                         "v8.0.0 · 2829" to "数字排序不装箱+预分配。",
                         "v7.9.0 · 2829" to "搜索状态保留、分类计数、图标不裁切、外链更严。",
