@@ -12,7 +12,9 @@ on:
     # 2026-12-19: no scheduled run fired for hours). discover.py
     # skips a scheduled run only when the previous report is
     # <20min old, so a delayed duplicate cannot double-run.
+    - cron: "8 * * * *"
     - cron: "23 * * * *"
+    - cron: "38 * * * *"
     - cron: "53 * * * *"
   workflow_dispatch:
     inputs:

@@ -302,7 +302,7 @@ ALLOWED_LICENSES = {
 MIN_STARS = 200
 MAX_PUSH_AGE_DAYS = 180
 MAX_RELEASE_AGE_DAYS = 365
-MAX_ADD_PER_RUN = 200
+MAX_ADD_PER_RUN = 260
 # Manual dispatch may raise the per-run add cap via the
 # workflow_dispatch max_add input (env DISCOVERY_MAX_ADD);
 # scheduled runs never set it and stay at MAX_ADD_PER_RUN.
@@ -331,7 +331,7 @@ MAX_EXTERNAL_PER_RUN = 40
 # to an ISO instant re-arms a stop time if ever wanted. Manual
 # dispatch always runs either way.
 DEADLINE_UTC = os.environ.get("DISCOVERY_DEADLINE_UTC", "")
-MAX_CHECK_PER_RUN = 900
+MAX_CHECK_PER_RUN = 1100
 OWNER_EXCLUDE = {"liyuzhou79-star"}
 BAD_WORDS = re.compile(
     r"\b(modded|mod apk|cracked|crack|premium unlocked|unlocked premium|"
@@ -3873,7 +3873,7 @@ def main():
             return ("external", repo, record, None)
         record["reasons"] = reasons
         return ("candidate", repo, record, None)
-    with ThreadPoolExecutor(max_workers=12) as pool:
+    with ThreadPoolExecutor(max_workers=16) as pool:
         outcomes = list(pool.map(_check_repo, to_check))
     for bucket, repo, record, asset in outcomes:
         if bucket == "passed":

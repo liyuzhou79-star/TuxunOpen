@@ -2152,6 +2152,15 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "个的规模预分配，不再边装边扩容。" +
     "名单、顺序和文字不变。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "目录",
+    "爬虫按什么规则收录？",
+    "v7.0.0：15 分钟一轮。规则：正规开源" +
+    "许可证、有 APK 发布、半年内有更新、" +
+    "星标够或精选、非归档非 fork、包名能" +
+    "提取、去重、黑名单拦 mod/crack。目录" +
+    " 2690 个。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
