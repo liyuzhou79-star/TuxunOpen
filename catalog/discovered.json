@@ -4,7 +4,7 @@
       "id": "auto-morphe-manager",
       "name": "morphe-manager",
       "author": "MorpheApp",
-      "category": "自动发现",
+      "category": "工具系统",
       "description": "Morphe app patcher for Android",
       "packageName": "app.morphe.manager",
       "license": "GPL-3.0",
@@ -69,13 +69,48 @@
         }
       ],
       "linkRepairAutoQueuedCount": 2,
-      "linkRepairManualCount": 0
+      "linkRepairManualCount": 0,
+      "categorySource": "keyword",
+      "linkRepairClosure": [
+        {
+          "id": "auto-morphe-manager",
+          "name": "morphe-manager",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-morphe-manager",
+          "name": "morphe-manager",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "auto-rtranslator",
       "name": "RTranslator",
       "author": "niedev",
-      "category": "自动发现",
+      "category": "生活安全",
       "description": "Open source real-time translation app for Android that runs locally",
       "packageName": "nie.translator.rtranslator",
       "license": "Apache-2.0",
@@ -122,13 +157,33 @@
         }
       ],
       "linkRepairAutoQueuedCount": 1,
-      "linkRepairManualCount": 0
+      "linkRepairManualCount": 0,
+      "categorySource": "keyword",
+      "linkRepairClosure": [
+        {
+          "id": "auto-rtranslator",
+          "name": "RTranslator",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-materialfiles",
       "name": "MaterialFiles",
       "author": "zhanghai",
-      "category": "自动发现",
+      "category": "工具系统",
       "description": "Material Design file manager for Android",
       "packageName": "me.zhanghai.android.files",
       "license": "GPL-3.0",
@@ -164,13 +219,17 @@
       "healthFlags": [],
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
-      "linkRepairManualCount": 0
+      "linkRepairManualCount": 0,
+      "categorySource": "keyword",
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
     },
     {
       "id": "auto-archivetune",
       "name": "ArchiveTune",
       "author": "rukamori",
-      "category": "自动发现",
+      "category": "影音阅读",
       "description": "🌸 The Cutest Music Player With Support Local File and Youtube Music for Android!",
       "packageName": "moe.rukamori.archivetune",
       "license": "GPL-3.0",
@@ -217,7 +276,27 @@
         }
       ],
       "linkRepairAutoQueuedCount": 1,
-      "linkRepairManualCount": 0
+      "linkRepairManualCount": 0,
+      "categorySource": "keyword",
+      "linkRepairClosure": [
+        {
+          "id": "auto-archivetune",
+          "name": "ArchiveTune",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-pixiv-shaft",
@@ -270,7 +349,26 @@
         }
       ],
       "linkRepairAutoQueuedCount": 1,
-      "linkRepairManualCount": 0
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [
+        {
+          "id": "auto-pixiv-shaft",
+          "name": "Pixiv-Shaft",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "ext-ehviewer-cn-sxj",
@@ -293,8 +391,8 @@
       "screenshots": [
         "https://raw.githubusercontent.com/xiaojieonly/Ehviewer_CN_SXJ/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png"
       ],
-      "stars": 30670,
-      "forks": 820,
+      "stars": 30684,
+      "forks": 821,
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
@@ -313,7 +411,10 @@
       "healthFlags": [],
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
-      "linkRepairManualCount": 0
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
     },
     {
       "id": "ext-markor",
@@ -372,7 +473,26 @@
         }
       ],
       "linkRepairAutoQueuedCount": 1,
-      "linkRepairManualCount": 0
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [
+        {
+          "id": "ext-markor",
+          "name": "markor",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-installerx-revived",
@@ -445,13 +565,47 @@
         }
       ],
       "linkRepairAutoQueuedCount": 2,
-      "linkRepairManualCount": 0
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [
+        {
+          "id": "auto-installerx-revived",
+          "name": "InstallerX-Revived",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        },
+        {
+          "id": "auto-installerx-revived",
+          "name": "InstallerX-Revived",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 2
     },
     {
       "id": "auto-client",
       "name": "client",
       "author": "Droid-ify",
-      "category": "自动发现",
+      "category": "工具系统",
       "description": "Clutterfree F-Droid client, [mirror] https://codeberg.org/droidify/client",
       "packageName": "com.looker.droidify",
       "license": "GPL-3.0",
@@ -487,13 +641,17 @@
       "healthFlags": [],
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
-      "linkRepairManualCount": 0
+      "linkRepairManualCount": 0,
+      "categorySource": "keyword",
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
     },
     {
       "id": "auto-moonlight-android",
       "name": "moonlight-android",
       "author": "moonlight-stream",
-      "category": "自动发现",
+      "category": "游戏",
       "description": "GameStream client for Android",
       "packageName": "com.limelight",
       "license": "GPL-3.0",
@@ -527,7 +685,11 @@
       "healthFlags": [],
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
-      "linkRepairManualCount": 0
+      "linkRepairManualCount": 0,
+      "categorySource": "keyword",
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
     },
     {
       "id": "auto-hail",
@@ -569,13 +731,16 @@
       "healthFlags": [],
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
-      "linkRepairManualCount": 0
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
     },
     {
       "id": "auto-plain-app",
       "name": "plain-app",
       "author": "plainhub",
-      "category": "自动发现",
+      "category": "浏览器隐私",
       "description": "🔥 PlainApp is an open-source app that lets you securely manage your phone from a web browser. Access files, media, contacts, SMS, calls, and more through a simple, easy-to-use interface on your deskto",
       "packageName": "com.ismartcoding.plain",
       "license": "AGPL-3.0",
@@ -613,7 +778,11 @@
       "healthFlags": [],
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
-      "linkRepairManualCount": 0
+      "linkRepairManualCount": 0,
+      "categorySource": "keyword",
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
     },
     {
       "id": "ext-urlcheck",
@@ -651,28 +820,36 @@
       "healthPenalty": 0,
       "healthScore": 100,
       "healthFlags": [],
-      "linkRepairSuggestions": [
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0,
+      "screenshots": [
+        "https://raw.githubusercontent.com/TrianguloY/URLCheck/master/fastlane/metadata/android/en-US/images/phoneScreenshots/1-title.png",
+        "https://raw.githubusercontent.com/TrianguloY/URLCheck/master/fastlane/metadata/android/en-US/images/phoneScreenshots/2-dialog.png",
+        "https://raw.githubusercontent.com/TrianguloY/URLCheck/master/fastlane/metadata/android/en-US/images/phoneScreenshots/3-dialog.png",
+        "https://raw.githubusercontent.com/TrianguloY/URLCheck/master/fastlane/metadata/android/en-US/images/phoneScreenshots/4-modules.png",
+        "https://raw.githubusercontent.com/TrianguloY/URLCheck/master/fastlane/metadata/android/en-US/images/phoneScreenshots/5-modules.png",
+        "https://raw.githubusercontent.com/TrianguloY/URLCheck/master/fastlane/metadata/android/en-US/images/phoneScreenshots/6-modules.png"
+      ],
+      "linkRepairClosure": [
         {
+          "id": "ext-urlcheck",
+          "name": "URLCheck",
           "kind": "screenshot",
-          "status": "missing",
-          "reason": null,
-          "action": "backfill-official-screenshots",
-          "priority": "medium",
-          "text": "从官方 GitHub 仓库 TrianguloY/URLCheck的官方图片目录补抓截图",
-          "autoFixable": true,
-          "targetField": "screenshots",
-          "autoExecution": {
-            "eligible": true,
-            "status": "queued-next-run",
-            "executor": "image-gap-backfill",
-            "officialSourceOnly": true,
-            "mirrorAllowed": false,
-            "requiresHumanConfirmation": false
-          }
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "resolved",
+          "currentStatus": null,
+          "currentAction": null,
+          "url": null,
+          "detail": "已修复：链接已恢复或已从官方源补回"
         }
       ],
-      "linkRepairAutoQueuedCount": 1,
-      "linkRepairManualCount": 0
+      "linkRepairResolvedCount": 1,
+      "linkRepairStillOpenCount": 0
     },
     {
       "id": "auto-bangumi",
@@ -727,13 +904,32 @@
         }
       ],
       "linkRepairAutoQueuedCount": 1,
-      "linkRepairManualCount": 0
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [
+        {
+          "id": "auto-bangumi",
+          "name": "Bangumi",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-rethink-app",
       "name": "rethink-app",
       "author": "celzero",
-      "category": "自动发现",
+      "category": "浏览器隐私",
       "description": "DNS over HTTPS / DNS over Tor / DNSCrypt client, WireGuard proxifier, firewall, and connection tracker for Android.",
       "packageName": "com.celzero.bravedns",
       "license": "Apache-2.0",
@@ -771,7 +967,11 @@
       "healthFlags": [],
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
-      "linkRepairManualCount": 0
+      "linkRepairManualCount": 0,
+      "categorySource": "keyword",
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
     },
     {
       "id": "auto-android",
@@ -826,17 +1026,36 @@
         }
       ],
       "linkRepairAutoQueuedCount": 1,
-      "linkRepairManualCount": 0
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [
+        {
+          "id": "auto-android",
+          "name": "android",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-streetcomplete",
       "name": "StreetComplete",
       "author": "streetcomplete",
-      "category": "自动发现",
+      "category": "生活安全",
       "description": "Easy to use OpenStreetMap editor for Android and iOS",
       "packageName": "de.westnordost.streetcomplete",
       "license": "GPL-3.0",
-      "iconUrl": null,
+      "iconUrl": "https://raw.githubusercontent.com/streetcomplete/StreetComplete/HEAD/metadata/en/images/icon.png",
       "origin": "auto",
       "stars": 5203,
       "forks": 485,
@@ -860,46 +1079,52 @@
       "healthPenalty": 0,
       "healthScore": 100,
       "healthFlags": [],
-      "linkRepairSuggestions": [
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0,
+      "categorySource": "keyword",
+      "screenshots": [
+        "https://raw.githubusercontent.com/streetcomplete/StreetComplete/master/metadata/en/images/phoneScreenshots/1_quests.png",
+        "https://raw.githubusercontent.com/streetcomplete/StreetComplete/master/metadata/en/images/phoneScreenshots/2_cycleway.png",
+        "https://raw.githubusercontent.com/streetcomplete/StreetComplete/master/metadata/en/images/phoneScreenshots/3_surface.png",
+        "https://raw.githubusercontent.com/streetcomplete/StreetComplete/master/metadata/en/images/phoneScreenshots/4_places.png",
+        "https://raw.githubusercontent.com/streetcomplete/StreetComplete/master/metadata/en/images/phoneScreenshots/5_note.png",
+        "https://raw.githubusercontent.com/streetcomplete/StreetComplete/master/metadata/en/images/phoneScreenshots/6_collection_times.png"
+      ],
+      "linkRepairClosure": [
         {
+          "id": "auto-streetcomplete",
+          "name": "StreetComplete",
           "kind": "icon",
-          "status": "missing",
-          "reason": null,
-          "action": "backfill-official-icon",
-          "priority": "medium",
-          "text": "从官方 GitHub 仓库 streetcomplete/StreetComplete的官方图片目录补抓图标",
-          "autoFixable": true,
-          "targetField": "iconUrl",
-          "autoExecution": {
-            "eligible": true,
-            "status": "queued-next-run",
-            "executor": "image-gap-backfill",
-            "officialSourceOnly": true,
-            "mirrorAllowed": false,
-            "requiresHumanConfirmation": false
-          }
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "resolved",
+          "currentStatus": null,
+          "currentAction": null,
+          "url": null,
+          "detail": "已修复：链接已恢复或已从官方源补回"
         },
         {
+          "id": "auto-streetcomplete",
+          "name": "StreetComplete",
           "kind": "screenshot",
-          "status": "missing",
-          "reason": null,
-          "action": "backfill-official-screenshots",
-          "priority": "medium",
-          "text": "从官方 GitHub 仓库 streetcomplete/StreetComplete的官方图片目录补抓截图",
-          "autoFixable": true,
-          "targetField": "screenshots",
-          "autoExecution": {
-            "eligible": true,
-            "status": "queued-next-run",
-            "executor": "image-gap-backfill",
-            "officialSourceOnly": true,
-            "mirrorAllowed": false,
-            "requiresHumanConfirmation": false
-          }
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "resolved",
+          "currentStatus": null,
+          "currentAction": null,
+          "url": null,
+          "detail": "已修复：链接已恢复或已从官方源补回"
         }
       ],
-      "linkRepairAutoQueuedCount": 2,
-      "linkRepairManualCount": 0
+      "linkRepairResolvedCount": 2,
+      "linkRepairStillOpenCount": 0
     },
     {
       "id": "auto-musify",
@@ -941,7 +1166,10 @@
       "healthFlags": [],
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
-      "linkRepairManualCount": 0
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
     },
     {
       "id": "ext-seriesguide",
@@ -997,34 +1225,53 @@
             "mirrorAllowed": false,
             "requiresHumanConfirmation": false
           }
-        },
-        {
-          "kind": "screenshot",
-          "status": "missing",
-          "reason": null,
-          "action": "backfill-official-screenshots",
-          "priority": "medium",
-          "text": "从官方 GitHub 仓库 UweTrottmann/SeriesGuide的官方图片目录补抓截图",
-          "autoFixable": true,
-          "targetField": "screenshots",
-          "autoExecution": {
-            "eligible": true,
-            "status": "queued-next-run",
-            "executor": "image-gap-backfill",
-            "officialSourceOnly": true,
-            "mirrorAllowed": false,
-            "requiresHumanConfirmation": false
-          }
         }
       ],
-      "linkRepairAutoQueuedCount": 2,
-      "linkRepairManualCount": 0
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "screenshots": [
+        "https://raw.githubusercontent.com/UweTrottmann/SeriesGuide/dev/screenshots/phone.png"
+      ],
+      "linkRepairClosure": [
+        {
+          "id": "ext-seriesguide",
+          "name": "SeriesGuide",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "resolved",
+          "currentStatus": null,
+          "currentAction": null,
+          "url": null,
+          "detail": "已修复：链接已恢复或已从官方源补回"
+        },
+        {
+          "id": "ext-seriesguide",
+          "name": "SeriesGuide",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
+      "linkRepairResolvedCount": 1,
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-copymanga",
       "name": "copymanga",
       "author": "fumiama",
-      "category": "自动发现",
+      "category": "影音阅读",
       "description": "拷贝漫画的第三方APP，仅提供基础功能，更多丰富功能请移步官方版本",
       "packageName": "top.fumiama.copymanga",
       "license": "GPL-3.0",
@@ -1062,13 +1309,17 @@
       "healthFlags": [],
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
-      "linkRepairManualCount": 0
+      "linkRepairManualCount": 0,
+      "categorySource": "keyword",
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
     },
     {
       "id": "auto-vivi-music",
       "name": "vivi-music",
       "author": "vivizzz007",
-      "category": "自动发现",
+      "category": "影音阅读",
       "description": "Vivi-Music is an expressive Material 3–based YouTube Music client for Android.",
       "packageName": "com.music.vivi",
       "license": "GPL-3.0",
@@ -1106,13 +1357,17 @@
       "healthFlags": [],
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
-      "linkRepairManualCount": 0
+      "linkRepairManualCount": 0,
+      "categorySource": "keyword",
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
     },
     {
       "id": "auto-easybangumi",
       "name": "EasyBangumi",
       "author": "easybangumiorg",
-      "category": "自动发现",
+      "category": "影音阅读",
       "description": "纯纯看番，使用 Compose 开发的 Android 看番软件，支持多番剧源",
       "packageName": "com.heyanle.easybangumi4",
       "license": "GPL-3.0",
@@ -1158,34 +1413,59 @@
             "mirrorAllowed": false,
             "requiresHumanConfirmation": false
           }
-        },
-        {
-          "kind": "screenshot",
-          "status": "missing",
-          "reason": null,
-          "action": "backfill-official-screenshots",
-          "priority": "medium",
-          "text": "从官方 GitHub 仓库 easybangumiorg/EasyBangumi的官方图片目录补抓截图",
-          "autoFixable": true,
-          "targetField": "screenshots",
-          "autoExecution": {
-            "eligible": true,
-            "status": "queued-next-run",
-            "executor": "image-gap-backfill",
-            "officialSourceOnly": true,
-            "mirrorAllowed": false,
-            "requiresHumanConfirmation": false
-          }
         }
       ],
-      "linkRepairAutoQueuedCount": 2,
-      "linkRepairManualCount": 0
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "categorySource": "keyword",
+      "screenshots": [
+        "https://raw.githubusercontent.com/easybangumiorg/EasyBangumi/main/screenshots/1.jpg",
+        "https://raw.githubusercontent.com/easybangumiorg/EasyBangumi/main/screenshots/2.jpg",
+        "https://raw.githubusercontent.com/easybangumiorg/EasyBangumi/main/screenshots/3.jpg",
+        "https://raw.githubusercontent.com/easybangumiorg/EasyBangumi/main/screenshots/4.jpg",
+        "https://raw.githubusercontent.com/easybangumiorg/EasyBangumi/main/screenshots/5.jpg",
+        "https://raw.githubusercontent.com/easybangumiorg/EasyBangumi/main/screenshots/6.jpg"
+      ],
+      "linkRepairClosure": [
+        {
+          "id": "auto-easybangumi",
+          "name": "EasyBangumi",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "resolved",
+          "currentStatus": null,
+          "currentAction": null,
+          "url": null,
+          "detail": "已修复：链接已恢复或已从官方源补回"
+        },
+        {
+          "id": "auto-easybangumi",
+          "name": "EasyBangumi",
+          "kind": "icon",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-icon",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-icon",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
+      "linkRepairResolvedCount": 1,
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-textbee",
       "name": "textbee",
       "author": "textbee",
-      "category": "自动发现",
+      "category": "生活安全",
       "description": "Open-source SMS gateway. Turn your Android phone into an SMS API: send and receive SMS from your apps over REST and webhooks. Self-hostable, with a free hosted plan.",
       "packageName": "com.vernu.sms.dev",
       "license": "AGPL-3.0",
@@ -1234,7 +1514,27 @@
         }
       ],
       "linkRepairAutoQueuedCount": 1,
-      "linkRepairManualCount": 0
+      "linkRepairManualCount": 0,
+      "categorySource": "keyword",
+      "linkRepairClosure": [
+        {
+          "id": "auto-textbee",
+          "name": "textbee",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 1
     },
     {
       "id": "auto-amarok-hider",
@@ -1277,7 +1577,10 @@
       "healthFlags": [],
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
-      "linkRepairManualCount": 0
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
     },
     {
       "screenshots": [],
@@ -1357,7 +1660,26 @@
         }
       ],
       "linkRepairAutoQueuedCount": 1,
-      "linkRepairManualCount": 0
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [
+        {
+          "id": "auto-fd-ac-mdiq-podcini-a",
+          "name": "Podcini.A - Extensible media instrument",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 1
     },
     {
       "screenshots": [],
@@ -1424,7 +1746,26 @@
         }
       ],
       "linkRepairAutoQueuedCount": 1,
-      "linkRepairManualCount": 0
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [
+        {
+          "id": "auto-fd-app-atrium",
+          "name": "Atrium",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 1
     },
     {
       "screenshots": [],
@@ -1524,7 +1865,26 @@
         }
       ],
       "linkRepairAutoQueuedCount": 1,
-      "linkRepairManualCount": 0
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [
+        {
+          "id": "auto-fd-app-chompass",
+          "name": "Chompass - Calorie Tracker",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 1
     },
     {
       "screenshots": [],
@@ -1627,7 +1987,26 @@
         }
       ],
       "linkRepairAutoQueuedCount": 1,
-      "linkRepairManualCount": 0
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [
+        {
+          "id": "auto-fd-app-fedilab-castlab",
+          "name": "CastLab",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 1
     },
     {
       "screenshots": [],
@@ -1720,7 +2099,3094 @@
         }
       ],
       "linkRepairAutoQueuedCount": 1,
-      "linkRepairManualCount": 0
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [
+        {
+          "id": "auto-fd-app-getknit-knit",
+          "name": "Knit",
+          "kind": "screenshot",
+          "previousStatus": "missing",
+          "previousAction": "backfill-official-screenshots",
+          "previousPriority": "medium",
+          "previousExecutionStatus": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "outcome": "still-open",
+          "currentStatus": "missing",
+          "currentAction": "backfill-official-screenshots",
+          "url": null,
+          "detail": "仍未修复：同一位置还是失效或缺失"
+        }
+      ],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 1
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-app-keyholm",
+      "name": "Keyholm",
+      "author": "michaelbeaumont",
+      "category": "浏览器隐私",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Password & 2FA",
+        "Security"
+      ],
+      "description": "Single-device passkeys on secure hardware",
+      "intro": "Single-device passkeys on secure hardware",
+      "packageName": "app.keyholm",
+      "license": "GPL-3.0-only",
+      "iconUrl": "https://f-droid.org/repo/app.keyholm/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.QUERY_ALL_PACKAGES",
+        "android.permission.HIDE_OVERLAY_WINDOWS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.BLUETOOTH_ADVERTISE",
+        "android.permission.BLUETOOTH_CONNECT"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "app.keyholm"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（app.keyholm）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-app-linkclear",
+      "name": "Link Clear",
+      "author": "KissT",
+      "category": "浏览器隐私",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Internet",
+        "Security"
+      ],
+      "description": "Strip tracking parameters from links. Offline, private, no permissions.",
+      "intro": "Strip tracking parameters from links.",
+      "packageName": "app.linkclear",
+      "license": "GPL-3.0-only",
+      "iconUrl": "https://f-droid.org/repo/app.linkclear/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.WAKE_LOCK",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.FOREGROUND_SERVICE",
+        "app.linkclear.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "app.linkclear"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（app.linkclear）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-app-omnitext",
+      "name": "Omnitext",
+      "author": "hikashop-nicolas",
+      "category": "影音阅读",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Local Media Player",
+        "Reading",
+        "Text Editor"
+      ],
+      "description": "Private, offline editor for text, code, PDF, Word, spreadsheets and more.",
+      "intro": "Private, offline editor for text, code, PDF, Word, spreadsheets and more.",
+      "packageName": "app.omnitext",
+      "license": "MIT",
+      "iconUrl": "https://f-droid.org/repo/app.omnitext/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.WAKE_LOCK",
+        "app.omnitext.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "app.omnitext"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（app.omnitext）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-app-simple-peri",
+      "name": "Peristyle",
+      "author": "Hamza Rizwan",
+      "category": "自动发现",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Wallpaper"
+      ],
+      "description": "简单的壁纸管理器应用程序，支持自动切换壁纸和多文件夹功能。",
+      "intro": "简单的壁纸管理器应用程序，支持自动切换壁纸和多文件夹功能。",
+      "packageName": "app.simple.peri",
+      "license": "Apache-2.0",
+      "iconUrl": "https://f-droid.org/repo/app.simple.peri/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.SET_WALLPAPER",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.REQUEST_DELETE_PACKAGES",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "android.permission.MANAGE_EXTERNAL_STORAGE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.INTERNET",
+        "app.simple.peri.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "app.simple.peri"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（app.simple.peri）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-app-sinceus",
+      "name": "Since Us",
+      "author": "DerDieDasLian",
+      "category": "自动发现",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Calendar & Agenda"
+      ],
+      "description": "Count your days together. Private, ad-free and made for every kind of love.",
+      "intro": "Count your days together.",
+      "packageName": "app.sinceus",
+      "license": "GPL-3.0-or-later",
+      "iconUrl": "https://f-droid.org/repo/app.sinceus/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.WAKE_LOCK",
+        "app.sinceus.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "android.permission.CAMERA"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "app.sinceus"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（app.sinceus）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-app-tally-expenses",
+      "name": "Tally",
+      "author": "IamAndelib",
+      "category": "自动发现",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Finance Manager"
+      ],
+      "description": "一键记一笔支出。多账户、多币种。私密、离线、无广告。",
+      "intro": "一键记一笔支出。多账户、多币种。",
+      "packageName": "app.tally.expenses",
+      "license": "MIT",
+      "iconUrl": "https://f-droid.org/repo/app.tally.expenses/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "android.permission.VIBRATE",
+        "android.permission.USE_BIOMETRIC"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "app.tally.expenses"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（app.tally.expenses）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-arrowloop-halleluja-design",
+      "name": "ArrowLoop",
+      "author": "junkerderprovinz",
+      "category": "自动发现",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Cloud Storage & File Sync"
+      ],
+      "description": "Two-way sync between your phone and your own storage. No account, no ads.",
+      "intro": "Two-way sync between your phone and your own storage.",
+      "packageName": "arrowloop.halleluja.design",
+      "license": "AGPL-3.0-only",
+      "iconUrl": "https://f-droid.org/repo/arrowloop.halleluja.design/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.INTERNET",
+        "android.permission.MANAGE_EXTERNAL_STORAGE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "arrowloop.halleluja.design.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "moe.shizuku.manager.permission.API_V23"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "arrowloop.halleluja.design"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（arrowloop.halleluja.design）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-at-tomtasche-reader",
+      "name": "OpenDocument Reader",
+      "author": "Thomas Taschauer",
+      "category": "影音阅读",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Ebook Reader",
+        "Reading",
+        "Text Editor"
+      ],
+      "description": "Android 平台首个 OpenOffice 和 LibreOffice 文档查看器！阅读 OpenDocument 开放文档格式的最佳选择。",
+      "intro": "Android 平台首个 OpenOffice 和 LibreOffice 文档查看器！",
+      "packageName": "at.tomtasche.reader",
+      "license": "GPL-3.0-or-later",
+      "iconUrl": "https://f-droid.org/repo/at.tomtasche.reader/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.INTERNET",
+        "at.tomtasche.reader.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "at.tomtasche.reader"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（at.tomtasche.reader）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-chat-simplex-app",
+      "name": "SimpleX Chat",
+      "author": "F-Droid",
+      "category": "浏览器隐私",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Connectivity",
+        "Messaging",
+        "Phone & SMS",
+        "Voice & Video Chat"
+      ],
+      "description": "SimpleX Chat - e2e encrypted messenger without any user IDs - private by design!",
+      "intro": "SimpleX Chat - e2e encrypted messenger without any user IDs - private by design!",
+      "packageName": "chat.simplex.app",
+      "license": "AGPL-3.0-or-later",
+      "iconUrl": "https://f-droid.org/repo/chat.simplex.app/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.VIDEO_CAPTURE",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.WAKE_LOCK",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.VIBRATE",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "android.permission.USE_FULL_SCREEN_INTENT",
+        "android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING",
+        "android.permission.FOREGROUND_SERVICE_MICROPHONE",
+        "android.permission.FOREGROUND_SERVICE_CAMERA",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
+        "chat.simplex.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "android.permission.READ_EXTERNAL_STORAGE"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "chat.simplex.app"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（chat.simplex.app）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-codes-swistak-batterymonitor",
+      "name": "Battery Monitor",
+      "author": "Tomasz Świstak",
+      "category": "工具系统",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Battery",
+        "System"
+      ],
+      "description": "Monitor your device's battery status in detail in real time",
+      "intro": "Monitor your device's battery status in detail in real time",
+      "packageName": "codes.swistak.batterymonitor",
+      "license": "GPL-3.0-or-later",
+      "iconUrl": "https://f-droid.org/repo/codes.swistak.batterymonitor/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.POST_PROMOTED_NOTIFICATIONS",
+        "android.permission.VIBRATE",
+        "android.permission.WAKE_LOCK",
+        "android.permission.BATTERY_STATS",
+        "android.permission.DUMP",
+        "android.permission.ACCESS_FINE_POWER_MONITORS",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "codes.swistak.batterymonitor.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "moe.shizuku.manager.permission.API_V23"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "codes.swistak.batterymonitor"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（codes.swistak.batterymonitor）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-activitymanager",
+      "name": "Activity Manager",
+      "author": "Yuriy Mysochenko",
+      "category": "工具系统",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "App Manager",
+        "Development",
+        "System"
+      ],
+      "description": "高级的 Activity 和快捷方式启动器",
+      "intro": "高级的 Activity 和快捷方式启动器",
+      "packageName": "com.activitymanager",
+      "license": "Apache-2.0",
+      "iconUrl": "https://f-droid.org/repo/com.activitymanager/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "com.android.launcher.permission.INSTALL_SHORTCUT",
+        "android.permission.QUERY_ALL_PACKAGES",
+        "com.android.permission.GET_INSTALLED_APPS",
+        "android.permission.WRITE_SECURE_SETTINGS",
+        "android.permission.REORDER_TASKS",
+        "com.activitymanager.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "moe.shizuku.manager.permission.API_V23"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.activitymanager"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.activitymanager）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-acutis-firewall",
+      "name": "Acutis: Parental Control",
+      "author": "phasnox",
+      "category": "自动发现",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Firewall"
+      ],
+      "description": "Free parental control for Android: block adult sites, set time limits.",
+      "intro": "Free parental control for Android: block adult sites, set time limits.",
+      "packageName": "com.acutis.firewall",
+      "license": "MIT",
+      "iconUrl": "https://f-droid.org/repo/com.acutis.firewall/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.WAKE_LOCK",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "com.acutis.firewall.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.acutis.firewall"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.acutis.firewall）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-aipos-aipospm",
+      "name": "AIPOS Password Manager",
+      "author": "Gin Inaba",
+      "category": "自动发现",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Password & 2FA"
+      ],
+      "description": "100% offline Android password, passkey, API key & 2FA manager with Autofill.",
+      "intro": "100% offline Android password, passkey, API key & 2FA manager with Autofill.",
+      "packageName": "com.aipos.aipospm",
+      "license": "Apache-2.0",
+      "iconUrl": "https://f-droid.org/repo/com.aipos.aipospm/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.CAMERA",
+        "android.permission.HIDE_OVERLAY_WINDOWS",
+        "android.permission.USE_FINGERPRINT",
+        "com.aipos.aipospm.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.aipos.aipospm"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.aipos.aipospm）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-anant-fitbuddy",
+      "name": "FitBuddy",
+      "author": "Anant Patel",
+      "category": "自动发现",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Diet",
+        "Workout"
+      ],
+      "description": "AI calorie & workout tracker with region-aware diets — log by photo or text",
+      "intro": "AI calorie & workout tracker with region-aware diets — log by photo or text",
+      "packageName": "com.anant.fitbuddy",
+      "license": "GPL-3.0-only",
+      "iconUrl": "https://f-droid.org/repo/com.anant.fitbuddy/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.CAMERA",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.VIBRATE",
+        "android.permission.health.WRITE_NUTRITION",
+        "android.permission.health.READ_WEIGHT",
+        "android.permission.health.WRITE_WEIGHT",
+        "android.permission.health.READ_HEIGHT",
+        "android.permission.health.WRITE_HEIGHT",
+        "android.permission.health.READ_BODY_FAT",
+        "android.permission.health.WRITE_BODY_FAT",
+        "android.permission.health.READ_LEAN_BODY_MASS",
+        "android.permission.health.WRITE_LEAN_BODY_MASS",
+        "android.permission.health.READ_EXERCISE",
+        "android.permission.health.WRITE_EXERCISE",
+        "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
+        "android.permission.health.WRITE_ACTIVE_CALORIES_BURNED",
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_HYDRATION",
+        "android.permission.health.WRITE_HYDRATION",
+        "android.permission.health.READ_SLEEP",
+        "android.permission.WAKE_LOCK",
+        "android.permission.FOREGROUND_SERVICE",
+        "com.anant.fitbuddy.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.anant.fitbuddy"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.anant.fitbuddy）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-antivocale-app",
+      "name": "Anti-Vocale",
+      "author": "Paolo Antinori",
+      "category": "自动发现",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Speech Recognizer"
+      ],
+      "description": "在设备本地转写语音消息与通话",
+      "intro": "在设备本地转写语音消息与通话",
+      "packageName": "com.antivocale.app",
+      "license": "Apache-2.0",
+      "iconUrl": "https://f-droid.org/repo/com.antivocale.app/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "android.permission.INTERNET",
+        "android.permission.WAKE_LOCK",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "com.antivocale.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.antivocale.app"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.antivocale.app）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-app-equran",
+      "name": "eQuran",
+      "author": "F-Droid",
+      "category": "影音阅读",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Internet",
+        "Reading",
+        "Religion"
+      ],
+      "description": "Read, listen, choose from 5 reciters, and track your Quran journey.",
+      "intro": "Read, listen, choose from 5 reciters, and track your Quran journey.",
+      "packageName": "com.app.equran",
+      "license": "MIT",
+      "iconUrl": "https://f-droid.org/repo/com.app.equran/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.WAKE_LOCK",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.VIBRATE",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "com.app.equran.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.app.equran"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.app.equran）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-appaparilla-manholer",
+      "name": "Manholer",
+      "author": "Appaparilla",
+      "category": "生活安全",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Navigation",
+        "System"
+      ],
+      "description": "Field logging for manholes, pipes, and field measurements.",
+      "intro": "Field logging for manholes, pipes, and field measurements.",
+      "packageName": "com.appaparilla.manholer",
+      "license": "AGPL-3.0-or-later",
+      "iconUrl": null,
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.CAMERA",
+        "com.appaparilla.manholer.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.appaparilla.manholer"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "icon",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-icon",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.appaparilla.manholer）的官方图片目录补抓图标",
+          "autoFixable": true,
+          "targetField": "iconUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        },
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.appaparilla.manholer）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 2,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-aryan-reader-oss",
+      "name": "Episteme Reader",
+      "author": "Aryan",
+      "category": "自动发现",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Ebook Reader"
+      ],
+      "description": "A document reader for PDF and E-Books",
+      "intro": "A document reader for PDF and E-Books",
+      "packageName": "com.aryan.reader.oss",
+      "license": "AGPL-3.0-only",
+      "iconUrl": "https://f-droid.org/repo/com.aryan.reader.oss/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.WAKE_LOCK",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
+        "com.aryan.reader.oss.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.aryan.reader.oss"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.aryan.reader.oss）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-ashkanrafiee-librecontactsbackup",
+      "name": "Libre Contacts Backup",
+      "author": "Ashkan Rafiee",
+      "category": "自动发现",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Contact"
+      ],
+      "description": "离线联系人备份，可选加密",
+      "intro": "离线联系人备份，可选加密",
+      "packageName": "com.ashkanrafiee.librecontactsbackup",
+      "license": "GPL-3.0-only",
+      "iconUrl": "https://f-droid.org/repo/com.ashkanrafiee.librecontactsbackup/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.READ_CONTACTS",
+        "android.permission.WRITE_CONTACTS",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "android.permission.WAKE_LOCK",
+        "android.permission.SCHEDULE_EXACT_ALARM"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.ashkanrafiee.librecontactsbackup"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.ashkanrafiee.librecontactsbackup）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-ashkanrafiee-libresmsbackup",
+      "name": "Libre SMS Backup",
+      "author": "Ashkan Rafiee",
+      "category": "生活安全",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Phone & SMS"
+      ],
+      "description": "Private backups of SMS, MMS, and call logs with optional encryption.",
+      "intro": "Private backups of SMS, MMS, and call logs with optional encryption.",
+      "packageName": "com.ashkanrafiee.libresmsbackup",
+      "license": "GPL-3.0-only",
+      "iconUrl": "https://f-droid.org/repo/com.ashkanrafiee.libresmsbackup/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.READ_SMS",
+        "android.permission.RECEIVE_SMS",
+        "android.permission.SEND_SMS",
+        "android.permission.RECEIVE_MMS",
+        "android.permission.RECEIVE_WAP_PUSH",
+        "android.permission.READ_CALL_LOG",
+        "android.permission.WRITE_CALL_LOG",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "android.permission.WAKE_LOCK",
+        "android.permission.SCHEDULE_EXACT_ALARM"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.ashkanrafiee.libresmsbackup"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.ashkanrafiee.libresmsbackup）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-atharok-btremote",
+      "name": "蓝牙遥控器",
+      "author": "Atharok",
+      "category": "影音阅读",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Multimedia",
+        "Remote Controller"
+      ],
+      "description": "适用于 Android TV 的蓝牙遥控器。",
+      "intro": "适用于 Android TV 的蓝牙遥控器。",
+      "packageName": "com.atharok.btremote",
+      "license": "GPL-3.0-or-later",
+      "iconUrl": "https://f-droid.org/repo/com.atharok.btremote/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.BLUETOOTH_SCAN",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.WAKE_LOCK",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "com.atharok.btremote.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.atharok.btremote"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.atharok.btremote）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-ausha-receiver",
+      "name": "Ausha",
+      "author": "Aaxis-em",
+      "category": "影音阅读",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Connectivity",
+        "Multimedia"
+      ],
+      "description": "Listen to your computer's audio on your phone over Wi-Fi",
+      "intro": "Listen to your computer's audio on your phone over Wi-Fi",
+      "packageName": "com.ausha.receiver",
+      "license": "GPL-3.0-or-later",
+      "iconUrl": "https://f-droid.org/repo/com.ausha.receiver/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.CHANGE_WIFI_MULTICAST_STATE",
+        "android.permission.WAKE_LOCK",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.FOREGROUND_SERVICE_MICROPHONE",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.CAMERA",
+        "com.ausha.receiver.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.ausha.receiver"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.ausha.receiver）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-barghest-mesh",
+      "name": "MESH",
+      "author": "F-Droid",
+      "category": "浏览器隐私",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Connectivity",
+        "Security",
+        "VPN & Proxy"
+      ],
+      "description": "Censorship-resisting overlay network for digital forensics",
+      "intro": "Censorship-resisting overlay network for digital forensics",
+      "packageName": "com.barghest.mesh",
+      "license": "AGPL-3.0-or-later",
+      "iconUrl": "https://f-droid.org/repo/com.barghest.mesh/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.INTERNET",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.CHANGE_NETWORK_STATE",
+        "android.permission.CAMERA",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED",
+        "android.permission.QUERY_ALL_PACKAGES",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.WAKE_LOCK",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "com.barghest.mesh.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "android.permission.READ_EXTERNAL_STORAGE"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.barghest.mesh"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.barghest.mesh）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-binaryunit-aodled",
+      "name": "AODLed",
+      "author": "BinaryUnit",
+      "category": "工具系统",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Notification",
+        "System",
+        "Theming"
+      ],
+      "description": "A notification LED for phones without one, drawn on the always-on display",
+      "intro": "A notification LED for phones without one, drawn on the always-on display",
+      "packageName": "com.binaryunit.aodled",
+      "license": "GPL-3.0-or-later",
+      "iconUrl": "https://f-droid.org/repo/com.binaryunit.aodled/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.WAKE_LOCK",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "com.binaryunit.aodled.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.binaryunit.aodled"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.binaryunit.aodled）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-bnyro-clock",
+      "name": "Clock You",
+      "author": "You Apps",
+      "category": "生活安全",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Alarm Clock",
+        "Clock",
+        "Stopwatch",
+        "Timer"
+      ],
+      "description": "Privacy focused clock app build with MD3",
+      "intro": "Privacy focused clock app build with MD3",
+      "packageName": "com.bnyro.clock",
+      "license": "GPL-3.0-only",
+      "iconUrl": "https://f-droid.org/repo/com.bnyro.clock/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.VIBRATE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.USE_FULL_SCREEN_INTENT",
+        "android.permission.DISABLE_KEYGUARD",
+        "android.permission.WAKE_LOCK",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "com.bnyro.clock.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.bnyro.clock"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.bnyro.clock）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-bnyro-contacts",
+      "name": "Connect You",
+      "author": "You Apps",
+      "category": "工具系统",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "System"
+      ],
+      "description": "Privacy focused contacts and SMS messenger app build with MD3",
+      "intro": "Privacy focused contacts and SMS messenger app build with MD3",
+      "packageName": "com.bnyro.contacts",
+      "license": "GPL-3.0-only",
+      "iconUrl": "https://f-droid.org/repo/com.bnyro.contacts/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.READ_CONTACTS",
+        "android.permission.WRITE_CONTACTS",
+        "android.permission.GET_ACCOUNTS",
+        "android.permission.READ_SYNC_SETTINGS",
+        "com.android.launcher.permission.INSTALL_SHORTCUT",
+        "android.permission.READ_SMS",
+        "android.permission.RECEIVE_SMS",
+        "android.permission.SEND_SMS",
+        "android.permission.READ_PHONE_STATE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.WAKE_LOCK",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.FOREGROUND_SERVICE",
+        "com.bnyro.contacts.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.bnyro.contacts"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.bnyro.contacts）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-borodutch-meshplus",
+      "name": "Mesh+ for Meshtastic",
+      "author": "borodutch",
+      "category": "浏览器隐私",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Connectivity",
+        "Messaging"
+      ],
+      "description": "没网没信号也能用 Meshtastic 电台离线聊天，手机收到的短信也能通过 Mesh 读到。",
+      "intro": "没网没信号也能用 Meshtastic 电台离线聊天，手机收到的短信也能通过 Mesh 读到。",
+      "packageName": "com.borodutch.meshplus",
+      "license": "MIT",
+      "iconUrl": "https://f-droid.org/repo/com.borodutch.meshplus/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.BLUETOOTH_SCAN",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.INTERNET",
+        "android.permission.CHANGE_NETWORK_STATE",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECEIVE_SMS",
+        "android.permission.SEND_SMS",
+        "android.permission.READ_PHONE_STATE",
+        "android.permission.READ_CALL_LOG",
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "com.borodutch.meshplus.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "android.permission.CAMERA"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.borodutch.meshplus"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.borodutch.meshplus）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-breakthebarriers-unbar",
+      "name": "Unbar",
+      "author": "Break The Barriers",
+      "category": "自动发现",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "VPN & Proxy"
+      ],
+      "description": "DNS-tunnel VPN for internet blackouts, when DNS is the only way out",
+      "intro": "DNS-tunnel VPN for internet blackouts, when DNS is the only way out",
+      "packageName": "com.breakthebarriers.unbar",
+      "license": "GPL-3.0-only",
+      "iconUrl": "https://f-droid.org/repo/com.breakthebarriers.unbar/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.CAMERA",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "android.permission.WAKE_LOCK",
+        "android.permission.QUERY_ALL_PACKAGES",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "com.breakthebarriers.unbar.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.breakthebarriers.unbar"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.breakthebarriers.unbar）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-buge-appmanager",
+      "name": "Buge App Manager",
+      "author": "Buge Studio",
+      "category": "自动发现",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "App Manager"
+      ],
+      "description": "A powerful app manager for efficiently managing various apps and permissions",
+      "intro": "A powerful app manager for efficiently managing various apps and permissions",
+      "packageName": "com.buge.appmanager",
+      "license": "GPL-3.0-only",
+      "iconUrl": "https://f-droid.org/repo/com.buge.appmanager/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.GET_PACKAGE_SIZE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.INTERNET",
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.WRITE_SECURE_SETTINGS",
+        "android.permission.QUERY_ALL_PACKAGES",
+        "com.buge.appmanager.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "moe.shizuku.manager.permission.API_V23",
+        "com.rosan.dhizuku.permission.API"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.buge.appmanager"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.buge.appmanager）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-chiller3-rsaf",
+      "name": "RSAF",
+      "author": "Andrew Gunnerson",
+      "category": "浏览器隐私",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Cloud Storage & File Sync",
+        "Internet"
+      ],
+      "description": "适用于 rclone 的 Android 存储访问框架文件提供程序",
+      "intro": "适用于 rclone 的 Android 存储访问框架文件提供程序",
+      "packageName": "com.chiller3.rsaf",
+      "license": "GPL-3.0-only",
+      "iconUrl": "https://f-droid.org/repo/com.chiller3.rsaf/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.ACCESS_LOCAL_NETWORK",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.INTERNET",
+        "android.permission.MANAGE_EXTERNAL_STORAGE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
+        "com.chiller3.rsaf.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.chiller3.rsaf"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.chiller3.rsaf）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-churan-shizako",
+      "name": "Shizako",
+      "author": "初然 (Churan)",
+      "category": "工具系统",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Development",
+        "System"
+      ],
+      "description": "不 Root 也能借用系统特权 API，兼容 Shizuku 生态",
+      "intro": "不 Root 也能借用系统特权 API，兼容 Shizuku 生态",
+      "packageName": "com.churan.shizako",
+      "license": "Apache-2.0",
+      "iconUrl": "https://f-droid.org/repo/com.churan.shizako/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "android.permission.WRITE_SECURE_SETTINGS",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.QUERY_ALL_PACKAGES",
+        "com.churan.shizako.permission.MANAGER",
+        "com.churan.shizako.permission.API_V23",
+        "android.permission.READ_EXTERNAL_STORAGE"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.churan.shizako"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.churan.shizako）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-dash1971-maia-chess",
+      "name": "Mobile Maia",
+      "author": "Dash1971",
+      "category": "自动发现",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Board Game"
+      ],
+      "description": "Offline Maia-3 79M model chess with electronic-board play",
+      "intro": "Offline Maia-3 79M model chess with electronic-board play",
+      "packageName": "com.dash1971.maia_chess",
+      "license": "AGPL-3.0-only",
+      "iconUrl": "https://f-droid.org/repo/com.dash1971.maia_chess/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.BLUETOOTH_SCAN",
+        "android.permission.BLUETOOTH_CONNECT",
+        "com.dash1971.maia_chess.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.dash1971.maia_chess"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.dash1971.maia_chess）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-dataespresso-squarechess",
+      "name": "Square Chess",
+      "author": "Christopher Ottesen",
+      "category": "自动发现",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Board Game",
+        "Strategy Game"
+      ],
+      "description": "Chess built for square screens, compact devices, e-ink and physical keyboards.",
+      "intro": "Chess built for square screens, compact devices, e-ink and physical keyboards.",
+      "packageName": "com.dataespresso.squarechess",
+      "license": "GPL-3.0-or-later",
+      "iconUrl": "https://f-droid.org/repo/com.dataespresso.squarechess/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "com.dataespresso.squarechess.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.dataespresso.squarechess"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.dataespresso.squarechess）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-dede-android-eggs",
+      "name": "Easter Eggs",
+      "author": "Hu Shenghao",
+      "category": "影音阅读",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Casual Game",
+        "Graphics",
+        "System"
+      ],
+      "description": "收集了Android系统各正式版的彩蛋",
+      "intro": "收集了Android系统各正式版的彩蛋",
+      "packageName": "com.dede.android_eggs",
+      "license": "Apache-2.0",
+      "iconUrl": "https://f-droid.org/repo/com.dede.android_eggs/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.INTERNET",
+        "com.android.launcher.permission.INSTALL_SHORTCUT",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.VIBRATE",
+        "android.permission.POST_PROMOTED_NOTIFICATIONS",
+        "com.dede.android_eggs.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "android.permission.READ_EXTERNAL_STORAGE"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.dede.android_eggs"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.dede.android_eggs）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-deepanjanxyz-notepad",
+      "name": "Elite Memo Pro",
+      "author": "Deepanjan Biswas",
+      "category": "工具系统",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Draw",
+        "Note",
+        "Task",
+        "Writing"
+      ],
+      "description": "Write, draw, and keep notes with labels, checklists, and home-screen widgets.",
+      "intro": "Write, draw, and keep notes with labels, checklists, and home-screen widgets.",
+      "packageName": "com.deepanjanxyz.notepad",
+      "license": "MIT",
+      "iconUrl": "https://f-droid.org/repo/com.deepanjanxyz.notepad/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.VIBRATE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.WAKE_LOCK",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.FOREGROUND_SERVICE",
+        "com.deepanjanxyz.notepad.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "android.permission.READ_EXTERNAL_STORAGE"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.deepanjanxyz.notepad"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.deepanjanxyz.notepad）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-dimowner-audiorecorder",
+      "name": "Audio Recorder",
+      "author": "Dmytro Ponomarenko",
+      "category": "影音阅读",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Multimedia",
+        "Recorder"
+      ],
+      "description": "提供简单的录音体验",
+      "intro": "提供简单的录音体验",
+      "packageName": "com.dimowner.audiorecorder",
+      "license": "Apache-2.0",
+      "iconUrl": "https://f-droid.org/repo/com.dimowner.audiorecorder/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MICROPHONE",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION",
+        "android.permission.VIBRATE",
+        "com.dimowner.audiorecorder.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.WAKE_LOCK"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.dimowner.audiorecorder"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.dimowner.audiorecorder）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-eddyizm-degoogled-tempus",
+      "name": "Tempus",
+      "author": "eddyizm",
+      "category": "自动发现",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Online Media Player",
+        "Podcast",
+        "Radio"
+      ],
+      "description": "An open-source and privacy focused music client for Subsonic",
+      "intro": "An open-source and privacy focused music client for Subsonic",
+      "packageName": "com.eddyizm.degoogled.tempus",
+      "license": "GPL-3.0-only",
+      "iconUrl": "https://f-droid.org/repo/com.eddyizm.degoogled.tempus/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.WAKE_LOCK",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.ACCESS_LOCAL_NETWORK",
+        "android.permission.NEARBY_WIFI_DEVICES",
+        "android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE",
+        "android.permission.CHANGE_NETWORK_STATE",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "com.eddyizm.degoogled.tempus.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.eddyizm.degoogled.tempus"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.eddyizm.degoogled.tempus）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-eden-alarmplus",
+      "name": "Alarm Plus",
+      "author": "Eden Wong",
+      "category": "自动发现",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Alarm Clock"
+      ],
+      "description": "An app all about alarms",
+      "intro": "An app all about alarms",
+      "packageName": "com.eden.alarmplus",
+      "license": "Apache-2.0",
+      "iconUrl": "https://f-droid.org/repo/com.eden.alarmplus/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.USE_EXACT_ALARM",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.VIBRATE",
+        "android.permission.USE_FULL_SCREEN_INTENT",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_SYSTEM_EXEMPTED",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.WAKE_LOCK",
+        "com.eden.alarmplus.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.eden.alarmplus"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.eden.alarmplus）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-emberspark-wallet",
+      "name": "EmberSpark",
+      "author": "Trepnick Solutions",
+      "category": "自动发现",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Wallet"
+      ],
+      "description": "Bitcoin Lightning client for your own self-hosted LNbits server. Open source.",
+      "intro": "Bitcoin Lightning client for your own self-hosted LNbits server.",
+      "packageName": "com.emberspark.wallet",
+      "license": "AGPL-3.0-only",
+      "iconUrl": "https://f-droid.org/repo/com.emberspark.wallet/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.CAMERA",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.NFC",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.WAKE_LOCK",
+        "android.permission.VIBRATE",
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "com.emberspark.wallet.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.emberspark.wallet"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.emberspark.wallet）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-com-exner-tools-fototimer",
+      "name": "Foto Timer",
+      "author": "Jan Exner",
+      "category": "生活安全",
+      "categorySource": "fdroid",
+      "fdroidCategories": [
+        "Sports & Health",
+        "Timer"
+      ],
+      "description": "App that counts, beeps, and helps with repeating tasks, such as at the gym.",
+      "intro": "App that counts, beeps, and helps with repeating tasks, such as at the gym.",
+      "packageName": "com.exner.tools.fototimer",
+      "license": "EUPL-1.2",
+      "iconUrl": "https://f-droid.org/repo/com.exner.tools.fototimer/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.VIBRATE"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "com.exner.tools.fototimer"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（com.exner.tools.fototimer）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
+      "linkRepairStillOpenCount": 0
     }
   ]
 }
