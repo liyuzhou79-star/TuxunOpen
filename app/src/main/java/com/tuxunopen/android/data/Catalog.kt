@@ -194,9 +194,9 @@ object CatalogParser {
             apps.add(
                 CatalogApp(
                     id = entryId,
-                    name = a.optString("name"),
+                    name = a.optString("name").ifBlank { entryId },
                     author = intern(a.optString("author")),
-                    category = intern(a.optString("category")),
+                    category = intern(a.optString("category").ifBlank { "自动发现" }),
                     description = description,
                     packageName = a.optString("packageName"),
                     license = license,
@@ -229,10 +229,18 @@ object CatalogParser {
                     ),
                     stars = optLongOrNull(a, "stars"),
                     forks = optLongOrNull(a, "forks"),
+                    // Cap + dedupe + http(s)-only (v2.8.1):
+                    // the detail strip composes every shot
+                    // at once, so an unbounded/hostile list
+                    // is a card-tap OOM vector.
                     screenshots = stringList(
                         a.optJSONArray("screenshots"),
-                        trim = false,
-                    ),
+                        trim = true,
+                        cap = 12,
+                    ).filter {
+                        it.startsWith("https://", true) ||
+                            it.startsWith("http://", true)
+                    }.distinct(),
                     history = historyList(a.optJSONArray("history")),
                     // Tolerate both plain strings and {"name": "..."}
                     // objects, whichever shape the crawler emits.
@@ -256,6 +264,7 @@ object CatalogParser {
                     healthFlags = stringList(
                         a.optJSONArray("healthFlags"),
                         trim = true,
+                        cap = 50,
                     ),
                 ),
             )
@@ -268,10 +277,14 @@ object CatalogParser {
     }
 
     /** Non-blank strings of [arr], one pass, no intermediates. */
-    private fun stringList(arr: JSONArray?, trim: Boolean): List<String> {
+    private fun stringList(
+        arr: JSONArray?,
+        trim: Boolean,
+        cap: Int = 200,
+    ): List<String> {
         if (arr == null || arr.length() == 0) return emptyList()
-        val out = ArrayList<String>(arr.length())
-        for (i in 0 until arr.length()) {
+        val out = ArrayList<String>(minOf(arr.length(), cap))
+        for (i in 0 until minOf(arr.length(), cap)) {
             val raw = arr.optString(i)
             val value = if (trim) raw.trim() else raw
             if (value.isNotBlank()) out.add(value)
@@ -282,7 +295,7 @@ object CatalogParser {
     private fun historyList(arr: JSONArray?): List<HistoryEntry> {
         if (arr == null || arr.length() == 0) return emptyList()
         val out = ArrayList<HistoryEntry>(arr.length())
-        for (i in 0 until arr.length()) {
+        for (i in 0 until minOf(arr.length(), 50)) {
             val h = arr.optJSONObject(i) ?: continue
             val version = h.optString("version")
             if (version.isBlank()) continue
@@ -302,9 +315,9 @@ object CatalogParser {
 
     private fun permissionList(arr: JSONArray?): List<String> {
         if (arr == null || arr.length() == 0) return emptyList()
-        val out = ArrayList<String>(arr.length())
+        val out = ArrayList<String>(minOf(arr.length(), 200))
         val seen = HashSet<String>()
-        for (i in 0 until arr.length()) {
+        for (i in 0 until minOf(arr.length(), 200)) {
             val raw = when (val entry = arr.opt(i)) {
                 is String -> entry
                 is JSONObject -> entry.optString("name")
@@ -1179,8 +1192,23 @@ object AppLog {
     }
 
     fun read(context: Context): String {
-        val f = file(context)
-        return if (f.exists()) f.readText() else "（暂无日志）"
+        // Bounded tail read (v2.8.1): a runaway log must not
+        // OOM the export path.
+        return try {
+            val f = file(context)
+            if (!f.exists()) {
+                "（暂无日志）"
+            } else if (f.length() <= 512 * 1024) {
+                f.readText()
+            } else {
+                f.inputStream().use { input ->
+                    input.skip(f.length() - 512 * 1024)
+                    input.readBytes().decodeToString()
+                }
+            }
+        } catch (_: Exception) {
+            "（日志读取失败）"
+        }
     }
 
     fun clear(context: Context) {
@@ -1225,7 +1253,8 @@ object AppLog {
 
     /** Last crash text, or null. Reading does not clear it. */
     fun lastCrash(context: Context): String? = try {
-        crashFile(context).takeIf { it.exists() && it.length() > 0 }
+        crashFile(context)
+            .takeIf { it.exists() && it.length() in 1..262_144 }
             ?.readText()
     } catch (_: Exception) {
         null

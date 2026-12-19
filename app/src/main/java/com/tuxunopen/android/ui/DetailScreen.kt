@@ -113,7 +113,7 @@ fun DetailScreen(
     state.installedTick
     val installed = state.installed(app)
     val download = state.downloads[app.id] ?: DownloadState.Idle
-    var techExpanded by remember { mutableStateOf(false) }
+    var techExpanded by remember(app.id) { mutableStateOf(false) }
     var showShareCard by remember(app.id) { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -1066,7 +1066,7 @@ fun DetailScreen(
 
             if (app.screenshots.isNotEmpty()) {
                 SectionTitle("长什么样（" + app.screenshots.size + " 张）")
-                var viewerIndex by remember {
+                var viewerIndex by remember(app.id) {
                     mutableStateOf<Int?>(null)
                 }
                 Row(

@@ -106,6 +106,10 @@ private fun decodeSampled(
     file: java.io.File?,
     maxDimensionPx: Int,
 ): ImageBitmap? {
+    // v2.8.1: a zero/negative cap from any future caller must
+    // not spin the sampling loop or overflow sample.
+    val capPx = maxDimensionPx.coerceIn(64, 4096)
+    if (bytes == null && file == null) return null
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     if (bytes != null) {
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
@@ -121,11 +125,12 @@ private fun decodeSampled(
     // catch(Exception)) when a card was tapped.
     var sample = 1
     val longEdge = maxOf(bounds.outWidth, bounds.outHeight)
-    while (longEdge / (sample * 2) >= maxDimensionPx) {
+    while (sample <= 32768 && longEdge / (sample * 2) >= capPx) {
         sample *= 2
     }
     // Total-pixel cap as a second belt: ~1MP per image.
-    while ((bounds.outWidth / sample).toLong() *
+    while (sample <= 32768 &&
+        (bounds.outWidth / sample).toLong() *
         (bounds.outHeight / sample).toLong() > 1_048_576L
     ) {
         sample *= 2
@@ -135,11 +140,16 @@ private fun decodeSampled(
         val bitmap = if (bytes != null) {
             BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
         } else {
-            BitmapFactory.decodeFile(file!!.absolutePath, options)
+            file?.let {
+                BitmapFactory.decodeFile(it.absolutePath, options)
+            }
         }
         bitmap?.asImageBitmap()
     } catch (_: OutOfMemoryError) {
         imageMemoryCache.evictAll()
+        null
+    } catch (_: Exception) {
+        // Corrupt/hostile image bytes: placeholder, never crash.
         null
     }
 }
@@ -190,6 +200,13 @@ private suspend fun loadImageFromDiskOrNetwork(
     // Offline mode (v1.2.0): cache hits above still show, but
     // nothing new is fetched over the network.
     if (com.tuxunopen.android.data.SettingsStore.offlineModeEnabled(context)) return@withContext null
+    // Catalog image URLs are remote data: http/https only, so a
+    // file:/ftp: URL can never make the store read local files.
+    if (!url.startsWith("https://", true) &&
+        !url.startsWith("http://", true)
+    ) {
+        return@withContext null
+    }
     try {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 10_000

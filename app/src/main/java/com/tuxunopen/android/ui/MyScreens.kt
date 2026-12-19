@@ -2609,6 +2609,8 @@ private fun AboutScreen(
 ) {
     val context = LocalContext.current
     val s = state.settings
+    var showCrash by remember { mutableStateOf(false) }
+    var crashTick by remember { mutableStateOf(0) }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("关于", onBack)
         Column(
@@ -2724,6 +2726,11 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v2.8.1" to "点卡片闪退家族审计：页面" +
+                            "切换不再双开详情、截图列表限量" +
+                            "去重、异常图片链接拦下、日志有界" +
+                            "读取；关于页可看上次崩溃记录；" +
+                            "目录爬虫改多路并行收集。",
                         "v2.8.0" to "首页权限克制精选、分类与" +
                             "搜索权限克制筛选、更新只看" +
                             "权限克制、详情权限克制吗、" +
@@ -2893,6 +2900,73 @@ private fun AboutScreen(
                 MenuRow(Icons.Filled.Refresh, "清空日志", "删掉已保存的日志") {
                     AppLog.clear(context)
                     Haptics.tick()
+                }
+                // Crash record viewer (v2.8.1): the uncaught-
+                // exception capture is only useful if the user
+                // can see/copy it without a computer.
+                @Suppress("UNUSED_EXPRESSION")
+                crashTick
+                val crashText = remember(crashTick) {
+                    AppLog.lastCrash(context)
+                }
+                MenuRow(
+                    Icons.Filled.BugReport, "上次崩溃记录",
+                    if (crashText == null) {
+                        "没有记录，说明上次是正常退出的"
+                    } else {
+                        "点开看原因，可复制发出来定位"
+                    },
+                ) {
+                    if (crashText != null) showCrash = true
+                }
+                if (showCrash && crashText != null) {
+                    androidx.compose.material3.AlertDialog(
+                        onDismissRequest = { showCrash = false },
+                        title = { Text("上次崩溃记录") },
+                        text = {
+                            Column(
+                                modifier = Modifier
+                                    .verticalScroll(
+                                        rememberScrollState(),
+                                    ),
+                            ) {
+                                Text(
+                                    crashText.take(4000),
+                                    style = MaterialTheme
+                                        .typography.bodySmall,
+                                )
+                            }
+                        },
+                        confirmButton = {
+                            androidx.compose.material3.TextButton(
+                                onClick = {
+                                    val cm = context
+                                        .getSystemService(
+                                            android.content.Context
+                                                .CLIPBOARD_SERVICE,
+                                        ) as? android.content
+                                            .ClipboardManager
+                                    cm?.setPrimaryClip(
+                                        android.content.ClipData
+                                            .newPlainText(
+                                                "崩溃记录",
+                                                crashText,
+                                            ),
+                                    )
+                                    showCrash = false
+                                },
+                            ) { Text("复制") }
+                        },
+                        dismissButton = {
+                            androidx.compose.material3.TextButton(
+                                onClick = {
+                                    AppLog.clearLastCrash(context)
+                                    crashTick += 1
+                                    showCrash = false
+                                },
+                            ) { Text("清除") }
+                        },
+                    )
                 }
             }
             Spacer(Modifier.height(24.dp))

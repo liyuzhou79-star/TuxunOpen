@@ -418,42 +418,48 @@ private fun StoreRoot(shortcut: String? = null) {
                 modifier = Modifier.fillMaxSize().padding(padding),
             ) {
                 AnimatedContent(
-                    // Target carries the detail app itself
-                    // (v2.7.0 crash fix): reading the live
-                    // detailApp inside made old+new slots both
-                    // compose the new detail page during the
-                    // transition, doubling screenshot decode.
-                    targetState = Triple(
-                        tab,
-                        when {
-                            depthOpen -> "category-depth"
-                            recommendOpen -> "smart-recommend"
-                            comparing -> "compare"
-                            else -> detailApp?.id ?: "none"
-                        },
-                        searching,
+                    // Target carries the WHOLE nav state
+                    // (v2.8.1 crash audit): v2.7.0 keyed the
+                    // transition by app id but the content
+                    // lambda still read live detailApp /
+                    // depthOpen / comparing, so during the
+                    // fade the outgoing slot recomposed as
+                    // the incoming detail page too — two
+                    // detail pages, double screenshot decode,
+                    // exactly on card tap. Captured values
+                    // below make each slot compose only its
+                    // own page.
+                    targetState = listOf<Any?>(
+                        tab, detailApp, searching, comparing,
+                        depthOpen, recommendOpen, depthInitial,
                     ),
                     label = "store-nav",
                 transitionSpec = { fadeIn() togetherWith fadeOut() },
-                ) { (currentTab, _, isSearching) ->
-                    val app = detailApp
+                ) { nav ->
+                    val currentTab = nav[0] as Tab
+                    val app = nav[1] as CatalogApp?
+                    val isSearching = nav[2] as Boolean
+                    val isComparing = nav[3] as Boolean
+                    val isDepth = nav[4] as Boolean
+                    val isRecommend = nav[5] as Boolean
+                    val capturedDepthInitial = nav[6] as String?
                     when {
-                        depthOpen -> CategoryDepthScreen(
+                        isDepth -> CategoryDepthScreen(
                             state,
-                            initialCategory = depthInitial,
+                            initialCategory = capturedDepthInitial,
                             onApp = {
                                 detailApp = it
                                 depthOpen = false
                             },
                         ) { depthOpen = false }
-                        recommendOpen -> SmartRecommendScreen(
+                        isRecommend -> SmartRecommendScreen(
                             state,
                             onApp = {
                                 detailApp = it
                                 recommendOpen = false
                             },
                         ) { recommendOpen = false }
-                        comparing -> CompareScreen(
+                        isComparing -> CompareScreen(
                             state,
                             onApp = {
                                 detailApp = it

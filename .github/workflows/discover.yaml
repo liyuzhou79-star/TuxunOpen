@@ -52,6 +52,13 @@ jobs:
             echo "discovery unchanged"
           else
             git commit -m "discovery: refresh auto-discovered apps and candidates"
-            git pull --rebase origin main || true
-            git push || (git pull --rebase origin main && git push)
+            # Single merge/commit job: parallel workers live
+            # inside discover.py, only this step commits.
+            # Rebase-retry absorbs concurrent crawl bot pushes.
+            for attempt in 1 2 3; do
+              git pull --rebase origin main || true
+              if git push; then break; fi
+              if [ "$attempt" = "3" ]; then exit 1; fi
+              sleep $((attempt * 10))
+            done
           fi

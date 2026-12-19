@@ -355,6 +355,20 @@ object FeatureChecklist {
             iconId = "verified", action = null,
         ),
         FeatureChecklistItem(
+            id = "crash-record", group = FeatureGroup.SETTINGS,
+            title = "上次崩溃记录",
+            description = "闪退原因自动记下来，关于页可看、可复制、可清除",
+            entry = "我的 → 关于 → 侦错", sinceVersion = "2.8.1",
+            iconId = "verified", action = FeatureAction.ABOUT,
+        ),
+        FeatureChecklistItem(
+            id = "parallel-crawler", group = FeatureGroup.DISCOVER,
+            title = "多路并行收集新 App",
+            description = "目录每小时多路并行扫 GitHub 与 F-Droid，限流预算全局共享不超速",
+            entry = "目录自动更新", sinceVersion = "2.8.1",
+            iconId = "search", action = null,
+        ),
+        FeatureChecklistItem(
             id = "pinyin-search", group = FeatureGroup.DISCOVER,
             title = "拼音与模糊搜索",
             description = "打拼音首字母也能搜到，拼错一点也能纠回来",

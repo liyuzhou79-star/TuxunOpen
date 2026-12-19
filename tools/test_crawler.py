@@ -156,6 +156,23 @@ class GateAndGuardTest(unittest.TestCase):
             self.assertFalse(discover.recent_run_skip(
                 now, "2026-12-19T05:50:00Z"))
 
+    def test_parallel_shards_and_shared_budget(self):
+        # v2.8.1: queries shard distinctly across workers and
+        # every worker draws from ONE shared budget under the
+        # official caps (search 30/min, core 5000/hr total).
+        queries = [f"q{i}" for i in range(12)]
+        shards = discover.shard_queries(queries, workers=6)
+        self.assertEqual(len(shards), 6)
+        flat = [q for shard in shards for q in shard]
+        self.assertEqual(sorted(flat), sorted(queries))
+        self.assertEqual(len(set(flat)), 12)
+        self.assertLessEqual(
+            discover.SEARCH_LIMITER.refill * 60, 30)
+        self.assertLessEqual(
+            discover.CORE_LIMITER.refill * 3600, 5000)
+        bucket = discover.TokenBucket(2, 1000.0)
+        bucket.acquire(); bucket.acquire(); bucket.acquire()
+
     def test_fdroid_gates(self):
         good = {"metadata": {
                     "license": "MIT",
