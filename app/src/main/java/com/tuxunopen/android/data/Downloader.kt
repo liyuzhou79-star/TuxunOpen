@@ -1709,7 +1709,10 @@ object IconPreloader {
     // Perf (v6.16.0): dead icon URLs are remembered for
     // this process so automatic preload does not re-wait
     // their timeouts every refresh. Manual force retries.
-    private val failedUrls = HashSet<String>()
+    // Perf (v6.86.0): presized and capped below;
+    // clearing only lets auto-preload retry a dead
+    // URL once, cached icons unaffected.
+    private val failedUrls = HashSet<String>(256)
 
     fun cacheDir(context: Context): File =
         File(context.cacheDir, "icons").applyDirect {
@@ -1927,6 +1930,9 @@ object IconPreloader {
                     downloaded++
                     failedUrls.remove(clean)
                 } else if (!isCached(context, clean)) {
+                    if (failedUrls.size > 4096) {
+                        failedUrls.clear()
+                    }
                     failedUrls.add(clean)
                 }
             }

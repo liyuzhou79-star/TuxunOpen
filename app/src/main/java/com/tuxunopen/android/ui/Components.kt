@@ -139,7 +139,7 @@ private val imageMemoryCache =
 
 /** One in-flight load per cache key; concurrent callers queue. */
 private val imageLoadMutexes =
-    java.util.concurrent.ConcurrentHashMap<String, Mutex>()
+    java.util.concurrent.ConcurrentHashMap<String, Mutex>(256)
 
 /**
  * URL -> on-disk cache file name (SHA-256 hex).

@@ -823,7 +823,9 @@ fun TrafficStatsScreen(
         // Perf (v6.66.0): associateBy lambda pass;
         // fill the name index directly (later
         // duplicate name still wins).
-        val byName = LinkedHashMap<String, CatalogApp>()
+        val byName = LinkedHashMap<String, CatalogApp>(
+            state.apps.size * 2,
+        )
         for (app in state.apps) byName[app.name] = app
         byName
     }

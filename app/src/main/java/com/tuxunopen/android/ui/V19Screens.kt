@@ -252,10 +252,14 @@ fun SubscriptionManageScreen(
     // first-appearance order is kept exactly as groupBy /
     // distinct produced it.
     val subIndex = remember(state.apps) {
-        val counts = HashMap<String, Int>()
-        val seenCategories = LinkedHashSet<String>()
+        // Perf (v6.86.0): author table presized
+        // (authors near catalog size); order same.
+        val counts = HashMap<String, Int>(16)
+        val seenCategories = LinkedHashSet<String>(16)
         val byAuthor =
-            LinkedHashMap<String, ArrayList<CatalogApp>>()
+            LinkedHashMap<String, ArrayList<CatalogApp>>(
+                state.apps.size,
+            )
         for (app in state.apps) {
             counts[app.category] =
                 (counts[app.category] ?: 0) + 1
@@ -288,7 +292,9 @@ fun SubscriptionManageScreen(
             }
         }
         val authorList =
-            ArrayList<Triple<String, List<CatalogApp>, String>>()
+            ArrayList<Triple<String, List<CatalogApp>, String>>(
+                byAuthor.size,
+            )
         for ((author, apps) in byAuthor) {
             if (author.isBlankDirect()) continue
             authorList.add(

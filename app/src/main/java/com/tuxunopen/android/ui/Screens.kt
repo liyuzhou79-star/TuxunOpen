@@ -638,8 +638,12 @@ fun HomeScreen(
                         }
                         return top
                     }
-                    val byId = HashMap<String, CatalogApp>()
-                    val nonExternal = ArrayList<CatalogApp>()
+                    // Perf (v6.86.0): presized for a
+                    // 1000+ catalog; contents/order same.
+                    val byId =
+                        HashMap<String, CatalogApp>(apps.size * 2)
+                    val nonExternal =
+                        ArrayList<CatalogApp>(apps.size)
                     val popular = ArrayList<CatalogApp>()
                     val shotRich = ArrayList<CatalogApp>()
                     val descRich = ArrayList<CatalogApp>()
@@ -654,7 +658,7 @@ fun HomeScreen(
                     val external = ArrayList<CatalogApp>()
                     val newAuto = ArrayList<CatalogApp>()
                     val byCategory =
-                        HashMap<String, ArrayList<CatalogApp>>()
+                        HashMap<String, ArrayList<CatalogApp>>(16)
                     for (app in apps) {
                         if (needById) byId[app.id] = app
                         if (app.isExternal) {
