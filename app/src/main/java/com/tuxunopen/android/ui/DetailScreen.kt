@@ -85,6 +85,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.joinDirect
+import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.CatalogSubscriptionKind
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.formatAge
@@ -1293,9 +1295,9 @@ private fun PermissionGroupRow(group: PermissionGroup) {
     var itemsExpanded by remember(group) { mutableStateOf(false) }
     val itemsText = remember(group, itemsExpanded) {
         if (itemsExpanded || group.items.size <= 6) {
-            group.items.joinToString("、")
+            group.items.joinDirect("、")
         } else {
-            group.items.take(6).joinToString("、") +
+            group.items.takeDirect(6).joinDirect("、") +
                 " 等 ${group.items.size} 项"
         }
     }

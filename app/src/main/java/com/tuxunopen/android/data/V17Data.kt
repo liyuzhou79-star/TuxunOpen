@@ -65,7 +65,7 @@ enum class AutoUpdateBlockReason(
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
             val wanted = id?.trim()?.lowercase()
-            return entries.firstOrNull {
+            return entries.firstDirect {
                 it.id == wanted
             }
         }
@@ -139,7 +139,7 @@ data class AutoUpdateDecision(
             "现在符合自动更新条件（$windowLabel），有新版会自动下载。"
         } else {
             "现在不会自动更新：" +
-                blockReasons.joinToString("、") { it.label } + "。"
+                blockReasons.joinDirect("、") { it.label } + "。"
         }
 }
 
@@ -254,7 +254,7 @@ object AutoUpdatePolicy {
     /** The preset matching the settings window, if any. */
     fun matchingPreset(
         settings: StoreSettings,
-    ): AutoUpdateWindowPreset? = autoUpdateWindowPresets.firstOrNull {
+    ): AutoUpdateWindowPreset? = autoUpdateWindowPresets.firstDirect {
         it.startHour == settings.autoUpdateWindowStart &&
             it.endHour == settings.autoUpdateWindowEnd
     }
@@ -272,7 +272,7 @@ object AutoUpdatePolicy {
         if (settings.autoUpdateChargingOnly) parts.add("仅充电")
         if (settings.autoUpdateWifiOnly) parts.add("仅 Wi-Fi")
         if (parts.size == 1) parts.add("不挑充电和网络")
-        return parts.joinToString(" · ")
+        return parts.joinDirect(" · ")
     }
 
     /**
@@ -432,7 +432,7 @@ fun fromId(id: String?): FavoriteImportItemStatus? {
     // Perf (v6.43.0): normalize once,
     // not once per enum entry.
     val wanted = id?.trim()?.lowercase()
-    return entries.firstOrNull {
+    return entries.firstDirect {
         it.id == wanted
     }
 }
@@ -546,7 +546,7 @@ parts.add("$unknownCount 个目录里没有、会跳过")
 if (groups.isNotEmpty()) {
 parts.add("${groups.size} 个分组")
 }
-return parts.joinToString("，") + "。"
+return parts.joinDirect("，") + "。"
 }
 }
 
@@ -583,7 +583,7 @@ if (groupsAdded > 0) parts.add("新建 $groupsAdded 个分组")
 if (groupsMerged > 0) {
 parts.add("$groupsMerged 个分组合并进同名分组")
 }
-return parts.joinToString("，") +
+return parts.joinDirect("，") +
 "。现在一共 $totalFavoritesAfter 个收藏。"
 }
 }

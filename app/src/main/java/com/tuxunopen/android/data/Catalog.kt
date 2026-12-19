@@ -39,6 +39,76 @@ internal fun ByteArray.hexString(
     return sb.toString()
 }
 
+// Perf (v6.67.0): remaining firstOrNull/joinToString/
+// take/drop/toSet call sites went through stdlib lambda
+// passes and intermediate copies. These direct helpers
+// scan/build once, stop at the hit/cap, and return the
+// same values in the same order.
+internal inline fun <T> Iterable<T>.firstDirect(
+    predicate: (T) -> Boolean,
+): T? {
+    for (item in this) if (predicate(item)) return item
+    return null
+}
+
+internal fun Iterable<String>.joinDirect(
+    separator: String,
+): String {
+    val sb = StringBuilder()
+    var first = true
+    for (part in this) {
+        if (!first) sb.append(separator)
+        first = false
+        sb.append(part)
+    }
+    return sb.toString()
+}
+
+internal inline fun <T> Iterable<T>.joinDirect(
+    separator: String,
+    transform: (T) -> CharSequence,
+): String {
+    val sb = StringBuilder()
+    var first = true
+    for (item in this) {
+        if (!first) sb.append(separator)
+        first = false
+        sb.append(transform(item))
+    }
+    return sb.toString()
+}
+
+internal fun Iterable<String>.sortedJoinDirect(
+    separator: String,
+): String {
+    val copy = ArrayList<String>()
+    for (part in this) copy.add(part)
+    copy.sort()
+    return copy.joinDirect(separator)
+}
+
+internal fun <T> List<T>.takeDirect(n: Int): List<T> {
+    if (n <= 0) return emptyList()
+    if (n >= size) return ArrayList(this)
+    val out = ArrayList<T>(n)
+    for (index in 0 until n) out.add(this[index])
+    return out
+}
+
+internal fun <T> List<T>.dropDirect(n: Int): List<T> {
+    if (n <= 0) return ArrayList(this)
+    if (n >= size) return emptyList()
+    val out = ArrayList<T>(size - n)
+    for (index in n until size) out.add(this[index])
+    return out
+}
+
+internal fun <T> Collection<T>.toSetDirect(): Set<T> {
+    val out = LinkedHashSet<T>(size)
+    for (item in this) out.add(item)
+    return out
+}
+
 data class HistoryEntry(
     val version: String,
     val publishedAt: String?,
@@ -1893,7 +1963,7 @@ object FavoritesStore {
         if (parsed.isEmpty() && groups.isEmpty()) return 0
         val current = load(context)
         val result = if (replace) {
-            save(context, parsed.toSet())
+            save(context, parsed.toSetDirect())
             parsed.size
         } else {
             val merged = current + parsed
@@ -2299,12 +2369,12 @@ fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
     // only-right, common). Build each once, and only
     // when both sides are known.
     val leftPerms = if (permsKnown) {
-        left.permissions.toSet()
+        left.permissions.toSetDirect()
     } else {
         emptySet()
     }
     val rightPerms = if (permsKnown) {
-        right.permissions.toSet()
+        right.permissions.toSetDirect()
     } else {
         emptySet()
     }
@@ -2524,7 +2594,7 @@ data class CatalogChangeEntry(
         if (addedIds.isNotEmpty()) parts.add("新收录 ${addedIds.size} 个")
         if (updatedIds.isNotEmpty()) parts.add("更新 ${updatedIds.size} 个")
         if (removedIds.isNotEmpty()) parts.add("下架 ${removedIds.size} 个")
-        return if (parts.isEmpty()) "目录没有变化" else parts.joinToString("，")
+        return if (parts.isEmpty()) "目录没有变化" else parts.joinDirect("，")
     }
 }
 
@@ -2760,9 +2830,9 @@ object CatalogSnapshotStore {
     ): Int {
         if (imported.isEmpty()) return 0
         fun key(e: CatalogChangeEntry): String =
-            "${e.timeMillis}|${e.addedIds.joinToString(",")}" +
-                "|${e.removedIds.joinToString(",")}" +
-                "|${e.updatedIds.joinToString(",")}"
+            "${e.timeMillis}|${e.addedIds.joinDirect(",")}" +
+                "|${e.removedIds.joinDirect(",")}" +
+                "|${e.updatedIds.joinDirect(",")}"
         val current = history(context)
         // Perf (v6.62.0): map + toMutableSet + filter
         // was three passes; build the known set and
@@ -3812,9 +3882,9 @@ object CatalogChangelogParser {
         updated -= added
         updated -= removed
         return CatalogChangelog(
-            addedIds = added.toList(),
-            removedIds = removed.toList(),
-            updatedIds = updated.toList(),
+            addedIds = ArrayList(added),
+            removedIds = ArrayList(removed),
+            updatedIds = ArrayList(updated),
             generatedAt = generatedAt
                 ?: root.optString("generatedAt").ifBlank { null },
             previousGeneratedAt = previousGeneratedAt,
@@ -4652,7 +4722,7 @@ object SearchMatch {
         limit: Int = Int.MAX_VALUE,
     ): List<CatalogApp> {
         val words = prepareWords(queryWords(query))
-        if (words.isEmpty()) return apps.take(limit)
+        if (words.isEmpty()) return apps.takeDirect(limit)
         // Perf (v6.38.0): one pass collecting only the
         // hits, sorted in place; the old map/filter/
         // sortedWith/map/take chain copied the whole

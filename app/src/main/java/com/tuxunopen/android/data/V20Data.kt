@@ -105,7 +105,7 @@ enum class FeatureAction(val id: String) {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
             val wanted = id?.trim()?.lowercase(Locale.ROOT)
-            return entries.firstOrNull {
+            return entries.firstDirect {
                 it.id == wanted
             }
         }
@@ -1471,7 +1471,7 @@ data class CatalogCoverageReport(
         }
 
     fun metric(id: String): CoverageMetric? =
-        metrics.firstOrNull { it.id == id }
+        metrics.firstDirect { it.id == id }
 
     /** One plain paragraph for the report header. */
     fun summaryLine(): String {
@@ -1485,7 +1485,7 @@ data class CatalogCoverageReport(
         if (completenessScore >= 0) {
             sb.append("核心资料齐全度 $completenessScore 分（满分 100）。")
         }
-        val weakest = weakestCoreMetrics.firstOrNull {
+        val weakest = weakestCoreMetrics.firstDirect {
             !it.isComplete
         }
         if (weakest != null) {
@@ -1577,7 +1577,7 @@ data class CatalogCoverageReport(
         }
         sb.appendLine(
             "更新新鲜度：" + freshness.rows()
-                .joinToString("，") { "${it.first} ${it.second} 个" } + "。",
+                .joinDirect("，") { "${it.first} ${it.second} 个" } + "。",
         )
         for (slice in distribution.byCategory) {
             sb.appendLine("- 分类「${slice.label}」${slice.countLabel}")
@@ -1594,7 +1594,7 @@ data class CatalogCoverageReport(
             )
             if (metric.missingApps.isNotEmpty() && gapLimit > 0) {
                 val names = metric.missingApps
-                    .take(gapLimit).joinToString("、") { it.name }
+                    .takeDirect(gapLimit).joinDirect("、") { it.name }
                 val more = metric.missingApps.size - gapLimit
                 sb.appendLine(
                     "  缺：$names" +
@@ -1608,7 +1608,7 @@ data class CatalogCoverageReport(
             for (group in duplicateGroups) {
                 sb.appendLine(
                     "- ${group.label}：" +
-                    group.apps.joinToString("、") { it.name },
+                    group.apps.joinDirect("、") { it.name },
                 )
             }
         }
@@ -1670,7 +1670,7 @@ data class CatalogCoverageReport(
         }
         sb.appendLine(
             "- 更新新鲜度：" + freshness.rows()
-                .joinToString("，") { "${it.first} ${it.second} 个" },
+                .joinDirect("，") { "${it.first} ${it.second} 个" },
         )
         for (slice in distribution.byCategory) {
             sb.appendLine("- 分类「${slice.label}」${slice.countLabel}")
@@ -1699,7 +1699,7 @@ data class CatalogCoverageReport(
             sb.appendLine("## 缺口名单")
             for (metric in gaps) {
                 val names = metric.missingApps
-                    .take(gapLimit).joinToString("、") { it.name }
+                    .takeDirect(gapLimit).joinDirect("、") { it.name }
                 val more = metric.missingApps.size - gapLimit
                 sb.appendLine(
                     "- ${metric.label}缺：$names" +
@@ -1713,7 +1713,7 @@ data class CatalogCoverageReport(
             for (group in duplicateGroups) {
                 sb.appendLine(
                     "- ${group.label}：" +
-                    group.apps.joinToString("、") { it.name },
+                    group.apps.joinDirect("、") { it.name },
                 )
             }
         }

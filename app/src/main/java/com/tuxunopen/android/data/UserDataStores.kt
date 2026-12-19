@@ -581,7 +581,7 @@ object FavoriteGroups {
             }
             if (byName >= 0) {
                 val current = groups[byName]
-                val before = current.appIds.toSet()
+                val before = current.appIds.toSetDirect()
                 // Imported membership wins over other local groups:
                 // an app still lives in at most one group.
                 for (i in groups.indices) {
@@ -834,7 +834,7 @@ data class SavedSearch(
             parts.add("≥${formatSize(lo)}")
         }
         if (favoritesOnly) parts.add("只看收藏")
-        return if (parts.isEmpty()) "全部应用" else parts.joinToString(" · ")
+        return if (parts.isEmpty()) "全部应用" else parts.joinDirect(" · ")
     }
 }
 
@@ -1031,7 +1031,7 @@ object SavedSearches {
     }
 
     fun get(context: Context, id: String): SavedSearch? =
-        loadRaw(context).firstOrNull { it.id == id }
+        loadRaw(context).firstDirect { it.id == id }
 
     /**
      * Save a condition. A blank [name] gets the condition summary.
@@ -1068,7 +1068,7 @@ object SavedSearches {
             )
         }
         val searches = loadRaw(context)
-        val existing = searches.firstOrNull { sameCondition(it, draft) }
+        val existing = searches.firstDirect { sameCondition(it, draft) }
         if (existing != null) {
             val updated = existing.copy(
                 name = draft.name.ifBlank { existing.name },
@@ -1117,7 +1117,7 @@ object SavedSearches {
         nowMillis: Long = System.currentTimeMillis(),
     ): SavedSearch? {
         val searches = loadRaw(context)
-        val current = searches.firstOrNull { it.id == id } ?: return null
+        val current = searches.firstDirect { it.id == id } ?: return null
         val updated = current.copy(
             name = name?.trim()?.take(MAX_NAME)
                 ?.takeIf { it.isNotEmpty() } ?: current.name,
@@ -1183,7 +1183,7 @@ object SavedSearches {
         nowMillis: Long = System.currentTimeMillis(),
     ): SavedSearch? {
         val searches = loadRaw(context)
-        val current = searches.firstOrNull { it.id == id } ?: return null
+        val current = searches.firstDirect { it.id == id } ?: return null
         val updated = current.copy(
             useCount = current.useCount + 1,
             lastUsedAtMillis = nowMillis,
@@ -1490,7 +1490,7 @@ object PersonalNotesStore {
 
     /** The entry for [appId], or null when never rated/noted. */
     fun get(context: Context, appId: String): PersonalAppNote? =
-        loadRaw(context).firstOrNull { it.appId == appId.trim() }
+        loadRaw(context).firstDirect { it.appId == appId.trim() }
 
     fun count(context: Context): Int = loadRaw(context).size
 
@@ -1787,7 +1787,7 @@ enum class HomeSection(
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
             val wanted = id?.trim()?.lowercase()
-            return entries.firstOrNull {
+            return entries.firstDirect {
                 it.id == wanted
             }
         }
@@ -2104,7 +2104,7 @@ enum class InboxKind(val id: String, val label: String) {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
             val wanted = id?.trim()?.lowercase()
-            return entries.firstOrNull {
+            return entries.firstDirect {
                 it.id == wanted
             }
         }
@@ -2290,7 +2290,7 @@ object NotificationInboxStore {
     }
 
     fun get(context: Context, id: String): InboxEntry? =
-        loadRaw(context).firstOrNull { it.id == id }
+        loadRaw(context).firstDirect { it.id == id }
 
     /**
      * Record one entry and return what is stored. See the store
@@ -2316,7 +2316,7 @@ object NotificationInboxStore {
         val existing = if (key.isBlank()) {
             null
         } else {
-            entries.firstOrNull { it.dedupeKey == key }
+            entries.firstDirect { it.dedupeKey == key }
         }
         if (existing != null) {
             if (existing.title == cleanTitle &&
@@ -2416,9 +2416,9 @@ object NotificationInboxStore {
             appId = null,
             dedupeKey = "catalog:" +
                 (entry.generatedAt ?: entry.timeMillis.toString()) +
-                ":${entry.addedIds.joinToString(",")}" +
-                ":${entry.updatedIds.joinToString(",")}" +
-                ":${entry.removedIds.joinToString(",")}",
+                ":${entry.addedIds.joinDirect(",")}" +
+                ":${entry.updatedIds.joinDirect(",")}" +
+                ":${entry.removedIds.joinDirect(",")}",
             nowMillis = nowMillis,
         )
     }
@@ -2441,7 +2441,7 @@ object NotificationInboxStore {
         return add(
             context = context,
             kind = InboxKind.CATALOG_CHANGE,
-            title = "目录有变化：${parts.joinToString("，")}",
+            title = "目录有变化：${parts.joinDirect("，")}",
             body = "现在目录里一共 $currentCount 个应用。",
             dedupeKey = "catalog:" +
                 (generatedAt ?: nowMillis.toString()) +
@@ -2816,7 +2816,7 @@ enum class BatchOperation(val id: String, val label: String) {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
             val wanted = id?.trim()?.lowercase()
-            return entries.firstOrNull {
+            return entries.firstDirect {
                 it.id == wanted
             }
         }
@@ -2839,7 +2839,7 @@ enum class BatchItemStatus(val id: String, val label: String) {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
             val wanted = id?.trim()?.lowercase()
-            return entries.firstOrNull {
+            return entries.firstDirect {
                 it.id == wanted
             }
         }
@@ -2915,7 +2915,7 @@ data class BatchOperationState(
         return if (extras.isEmpty()) {
             base
         } else {
-            base + "（" + extras.joinToString("，") + "）"
+            base + "（" + extras.joinDirect("，") + "）"
         }
     }
 }
@@ -2961,7 +2961,7 @@ object BatchSelectionStore {
             prefs(context).edit().remove(KEY).apply()
         } else {
             prefs(context).edit()
-                .putString(KEY, cleaned.sorted().joinToString("\n"))
+                .putString(KEY, cleaned.sortedJoinDirect("\n"))
                 .apply()
         }
     }

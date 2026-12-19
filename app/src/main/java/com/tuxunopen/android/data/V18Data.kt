@@ -938,9 +938,9 @@ object MonthlyUsageReports {
             }
         }
         val snapshot = snapshots
-            .firstOrNull { it.monthKey == monthKey }
+            .firstDirect { it.monthKey == monthKey }
         val prevSnapshot = snapshots
-            .firstOrNull { it.monthKey == prevKey }
+            .firstDirect { it.monthKey == prevKey }
         val isCurrent = monthKey == monthKeyOf(nowMillis)
         // Perf (v6.65.0): values.toList() + count{}
         // walked the day buckets twice; build the list

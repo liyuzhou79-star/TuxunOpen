@@ -62,6 +62,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.DownloadTrafficStore
 import com.tuxunopen.android.data.MonthlyUsageReports
 import com.tuxunopen.android.data.OfflinePackages
@@ -176,7 +177,7 @@ fun MonthlyReportScreen(
     var selectedKey by remember {
         mutableStateOf(reports.firstOrNull()?.monthKey ?: "")
     }
-    val report = reports.firstOrNull { it.monthKey == selectedKey }
+    val report = reports.firstDirect { it.monthKey == selectedKey }
         ?: reports.first()
     val entries = remember(state.apps, report.monthKey) {
         // Perf (v6.63.0): filter copied; collect directly.

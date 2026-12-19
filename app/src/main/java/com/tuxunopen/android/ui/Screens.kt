@@ -106,6 +106,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.toSetDirect
 import com.tuxunopen.android.data.HomeSection
 import com.tuxunopen.android.data.CatalogSearchFilter
 import com.tuxunopen.android.data.SavedSearch
@@ -479,7 +480,7 @@ fun HomeScreen(
                 // recomputes. Visible content is unchanged.
                 val visibleSections = state.visibleHomeSections
                 val homeLists = remember(apps, visibleSections) {
-                    val visible = visibleSections.toSet()
+                    val visible = visibleSections.toSetDirect()
                     fun shown(
                         section: com.tuxunopen.android.data
                             .HomeSection,

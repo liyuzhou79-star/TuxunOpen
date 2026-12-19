@@ -115,6 +115,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.BuildConfig
 import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.CatalogCoverageReports
 import com.tuxunopen.android.data.FeatureAction
 import com.tuxunopen.android.data.FeatureChecklist
@@ -1857,6 +1858,16 @@ private val HELP_FAQS: List<FaqItem> = listOf(
     "顺序和样子不变。",
     "打开我的", V20Action.TAB_MY,
 ),
+    FaqItem(
+    "顺滑",
+    "剩下的查找拼串怎么更顺了？",
+    "v6.67.0 继续删重复活：剩下的" +
+    "查找、名单拼串、上限名单和" +
+    "集合复制，以前都要绕几趟，" +
+    "现在直扫直拼。内容、顺序和" +
+    "样子不变。",
+    "打开我的", V20Action.TAB_MY,
+),
 )
 
 @Composable
@@ -2747,7 +2758,7 @@ fun CatalogCoverageScreen(
                             selected = gapMetric?.label,
                         ) { picked ->
                             gapMetricId = report.metrics
-                                .firstOrNull { it.label == picked }?.id
+                                .firstDirect { it.label == picked }?.id
                             showAllGaps = false
                         }
                     }

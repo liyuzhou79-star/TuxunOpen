@@ -612,7 +612,7 @@ object AppHealthCheck {
                         AppHealthSeverity.ATTENTION
                     },
                     title = "有 ${highRisk.size} 项高风险权限",
-                    detail = "包括 ${highRisk.joinToString("、")}。" +
+                    detail = "包括 ${highRisk.joinDirect("、")}。" +
                         "想想这个应用的功能到底需不需要这些权限，" +
                         "不需要的可以在系统设置里关掉。",
                     actionLabel = "看权限解读",
@@ -797,8 +797,8 @@ data class TasteProfile(
             "还不了解你的口味，先按质量和活跃度推荐。" +
                 "收藏或给应用打分后，推荐会越来越对味。"
         } else {
-            val cats = topCategories.take(3)
-                .joinToString("、") { it.first }
+            val cats = topCategories.takeDirect(3)
+                .joinDirect("、") { it.first }
             "根据你的 $favoriteCount 个收藏、$ratedCount 个评分" +
                 "和 $installedCount 个已装应用推算，" +
                 "你偏爱：$cats。全程在本机计算，不上传。"
@@ -925,7 +925,7 @@ object LocalRecommendationEngine {
                             else ->
                                 RecommendationReasonKind.INSTALLED_CATEGORY
                         },
-                        text = "你${parts.joinToString("、")}" +
+                        text = "你${parts.joinDirect("、")}" +
                             "「${app.category}」应用",
                         weight = catWeight,
                     ),
@@ -1175,7 +1175,7 @@ enum class TrafficNetworkKind(val id: String, val label: String) {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
             val wanted = id?.trim()?.lowercase()
-            return entries.firstOrNull {
+            return entries.firstDirect {
                 it.id == wanted
             } ?: UNKNOWN
         }
@@ -1413,7 +1413,15 @@ object DownloadTrafficStore {
 
     fun add(context: Context, entry: DownloadTrafficEntry) {
         if (entry.bytes <= 0) return
-        persist(context, (listOf(entry) + list(context)).take(MAX_ENTRIES))
+        // Perf (v6.67.0): listOf + plus + take copied
+        // twice; collect capped directly. Same entries.
+        val out = ArrayList<DownloadTrafficEntry>()
+        out.add(entry)
+        for (old in list(context)) {
+            if (out.size >= MAX_ENTRIES) break
+            out.add(old)
+        }
+        persist(context, out)
     }
 
     /**

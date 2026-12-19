@@ -78,6 +78,7 @@ import com.tuxunopen.android.data.BatchItemStatus
 import com.tuxunopen.android.data.BatchOperation
 import com.tuxunopen.android.data.BatchSelectionStore
 import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.dropDirect
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.IconPreloader
 import com.tuxunopen.android.data.ImagePreloadPolicy
@@ -263,7 +264,7 @@ fun BatchManageScreen(
         ActivityResultContracts.StartActivityForResult(),
     ) {
         val finished = uninstallQueue.firstOrNull()
-        val rest = uninstallQueue.drop(1)
+        val rest = uninstallQueue.dropDirect(1)
         uninstallQueue = rest
         state.refreshInstalled()
         if (finished != null) {

@@ -97,7 +97,7 @@ object DownloadRecords {
         context: Context,
         records: List<DownloadRecord>,
     ): List<DownloadRecord> {
-        val next = records.take(50)
+        val next = records.takeDirect(50)
         persist(context, next)
         return next
     }
@@ -132,12 +132,12 @@ object DownloadRecords {
         }
         // Imported text must not smuggle in the row/field separators.
         fun clean(v: String) = v.replace(SEP, " ").replace(ROW, " ")
-        val raw = rows.joinToString(ROW) {
+        val raw = rows.joinDirect(ROW) {
             listOf(
                 clean(it.appId), clean(it.appName), clean(it.version),
                 it.timeMillis.toString(), if (it.ok) "1" else "0",
                 clean(it.note),
-            ).joinToString(SEP)
+            ).joinDirect(SEP)
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putString(KEY, raw).apply()

@@ -76,6 +76,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.data.AutoUpdatePolicy
 import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.DistributionSlice
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.FavoriteImportItemStatus
@@ -1343,7 +1344,7 @@ private fun appsForSlice(
     val bucket = if (dimension == 6) {
         com.tuxunopen.android.data
             .catalogSizeBuckets
-            .firstOrNull { it.key == slice.key }
+            .firstDirect { it.key == slice.key }
     } else {
         null
     }
@@ -1668,7 +1669,7 @@ fun CatalogVizScreen(
     val expandedApps = remember(
         apps, dimension, expandedKey, slices,
     ) {
-        val slice = slices.firstOrNull { it.key == expandedKey }
+        val slice = slices.firstDirect { it.key == expandedKey }
         if (slice == null) {
             emptyList()
         } else {

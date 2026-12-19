@@ -135,6 +135,10 @@ import com.tuxunopen.android.BuildConfig
 import com.tuxunopen.android.R
 import com.tuxunopen.android.data.AppLog
 import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.firstDirect
+import com.tuxunopen.android.data.joinDirect
+import com.tuxunopen.android.data.takeDirect
+import com.tuxunopen.android.data.dropDirect
 import com.tuxunopen.android.data.DownloadRecords
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.formatDateTime
@@ -1921,7 +1925,7 @@ private fun InstalledScreen(
     uninstallLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult(),
     ) {
-        val rest = uninstallQueue.drop(1)
+        val rest = uninstallQueue.dropDirect(1)
         uninstallQueue = rest
         state.refreshInstalled()
         val next = rest.firstOrNull()
@@ -3224,6 +3228,9 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.67.0" to "更顺：" +
+                            "剩余查找一" +
+                            "趟。",
                         "v6.66.0" to "更顺：" +
                             "查找批量一" +
                             "趟。",
@@ -4194,10 +4201,10 @@ private fun FavoritesScreen(
     val shownFavorites = if (favoritesExpanded) {
         favorites
     } else {
-        favorites.take(20)
+        favorites.takeDirect(20)
     }
     val selectedGroup = state.favoriteGroups
-        .firstOrNull { it.id == groupFilter }
+        .firstDirect { it.id == groupFilter }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("我的收藏", onBack)
         FlowRow(
@@ -5907,7 +5914,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                     stars = 0L,
                                     representatives =
                                         reps.getValue(key)
-                                            .joinToString("、"),
+                                            .joinDirect("、"),
                                 ),
                             )
                         }
@@ -6025,7 +6032,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                     stars = starSums[key] ?: 0L,
                                     representatives =
                                         reps.getValue(key)
-                                            .joinToString("、"),
+                                            .joinDirect("、"),
                                 ),
                             )
                         }

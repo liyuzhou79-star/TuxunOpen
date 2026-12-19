@@ -48,7 +48,7 @@ enum class CatalogSubscriptionKind(val id: String, val label: String) {
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
             val wanted = id?.trim()?.lowercase()
-            return entries.firstOrNull {
+            return entries.firstDirect {
                 it.id == wanted
             }
         }
@@ -131,7 +131,7 @@ data class CatalogSubscriptionAlert(
         return if (parts.isEmpty()) {
             "${subscription.displayLabel}没有变化"
         } else {
-            "${subscription.displayLabel}${parts.joinToString("，")}"
+            "${subscription.displayLabel}${parts.joinDirect("，")}"
         }
     }
 
@@ -153,7 +153,7 @@ data class CatalogSubscriptionAlert(
         }
         if (total == 0) return ""
         val rest = total - shown.size
-        return shown.joinToString("、") +
+        return shown.joinDirect("、") +
             if (rest > 0) " 等 $total 个" else ""
     }
 }
@@ -278,7 +278,7 @@ object CatalogSubscriptionAlerts {
         val parts = ArrayList<String>()
         if (newCount > 0) parts.add("$newCount 个新应用")
         if (updatedCount > 0) parts.add("$updatedCount 个更新")
-        return "你订阅的分类和作者有${parts.joinToString("、")}"
+        return "你订阅的分类和作者有${parts.joinDirect("、")}"
     }
 }
 
@@ -439,7 +439,7 @@ object CatalogSubscriptionStore {
         value: String,
     ): CatalogSubscription? {
         val key = "${kind.id}:${normalizeSubscriptionValue(value)}"
-        return loadRaw(context).firstOrNull { it.key == key }
+        return loadRaw(context).firstDirect { it.key == key }
     }
 
     fun isSubscribed(
@@ -463,7 +463,7 @@ object CatalogSubscriptionStore {
         val clean = cleanValue(value)
         if (clean.isEmpty()) return null
         val cur = loadRaw(context)
-        val existing = cur.firstOrNull {
+        val existing = cur.firstDirect {
             it.key == "${kind.id}:${normalizeSubscriptionValue(clean)}"
         }
         if (existing == null && cur.size >= MAX_SUBSCRIPTIONS) {
@@ -709,7 +709,7 @@ fun fromId(id: String?): PerfEventKind? {
     // Perf (v6.43.0): normalize once,
     // not once per enum entry.
     val wanted = id?.trim()?.lowercase()
-    return entries.firstOrNull {
+    return entries.firstDirect {
         it.id == wanted
     }
 }
@@ -744,7 +744,7 @@ return "${kind.label} ${formatPerfMillis(durationMillis)}" +
 if (parts.isEmpty()) {
 ""
 } else {
-"（${parts.joinToString("，")}）"
+"（${parts.joinDirect("，")}）"
 }
 }
 }
@@ -1178,7 +1178,7 @@ out.add(summarize(kind, samples))
 }
 out
 },
-recentSamples = samples.take(recentLimit.coerceAtLeast(0)),
+recentSamples = samples.takeDirect(recentLimit.coerceAtLeast(0)),
 )
 }
 }
@@ -1449,7 +1449,7 @@ parts.add(
 if (note.hasNote) {
 parts.add("我的笔记：${note.note.trim().take(120)}")
 }
-return parts.joinToString(" · ").ifBlank { null}
+return parts.joinDirect(" · ").ifBlank { null}
 }
 
 /**
