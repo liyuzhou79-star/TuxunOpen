@@ -334,7 +334,7 @@ const val POPULAR_MIN_STARS: Int = 10_000
  * about quality or safety — it only means many people starred it.
  */
 fun isPopularApp(app: CatalogApp): Boolean =
-    (app.stars ?: 0) >= POPULAR_MIN_STARS
+    (app.stars ?: 0L) >= POPULAR_MIN_STARS
 
 /** True when the catalog recorded no usable license id. */
 fun licenseUnknown(app: CatalogApp): Boolean {

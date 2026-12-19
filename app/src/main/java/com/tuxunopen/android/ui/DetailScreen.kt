@@ -1386,7 +1386,7 @@ fun DetailScreen(
                     compareByDescending<Triple<CatalogApp, Int, List<String>>> {
                         it.second
                     }.thenByDescending { it.first.quality }
-                        .thenByDescending { it.first.stars ?: 0 },
+                        .thenByDescending { it.first.stars ?: 0L },
                 )
                 .take(6)
             if (related.isNotEmpty()) {

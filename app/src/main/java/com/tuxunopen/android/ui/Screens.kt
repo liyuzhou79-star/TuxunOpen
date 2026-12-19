@@ -140,7 +140,7 @@ fun sortApps(apps: List<CatalogApp>, mode: SortMode): List<CatalogApp> =
         SortMode.DEFAULT -> apps
         // Unscored (-1) sinks to the end, never floats up.
         SortMode.QUALITY -> apps.sortedByDescending { it.quality }
-        SortMode.STARS -> apps.sortedByDescending { it.stars ?: -1 }
+        SortMode.STARS -> apps.sortedByDescending { it.stars ?: -1L }
         SortMode.UPDATED -> apps.sortedByDescending { it.publishedAt ?: "" }
         SortMode.SIZE -> apps.sortedBy { if (it.apkSize > 0) it.apkSize else Long.MAX_VALUE }
         SortMode.ACTIVITY ->
@@ -490,7 +490,7 @@ fun HomeScreen(
                             androidx.compose.ui.platform.LocalContext.current
                         val preloadUrls = remember(apps) {
                             apps.filter { !it.isExternal }
-                                .sortedByDescending { it.stars ?: 0 }
+                                .sortedByDescending { it.stars ?: 0L }
                                 .mapNotNull { it.iconUrl }.take(12)
                         }
                         androidx.compose.runtime.LaunchedEffect(
@@ -1028,7 +1028,7 @@ fun HomeScreen(
                     } else {
                         apps.filter {
                             it.origin == "curated" && !it.isExternal
-                        }.sortedByDescending { it.stars ?: 0 }.take(5)
+                        }.sortedByDescending { it.stars ?: 0L }.take(5)
                     }
                     if (curatedTop.isNotEmpty()) {
                         item(key = "title-curated") {
@@ -1118,7 +1118,7 @@ fun HomeScreen(
                             HomeSection.SCREENSHOT_RICH to {
                         val shotRich = apps.filter {
                             it.screenshots.size >= 3
-                        }.sortedByDescending { it.stars ?: 0 }.take(5)
+                        }.sortedByDescending { it.stars ?: 0L }.take(5)
                         if (shotRich.isNotEmpty()) {
                             item(key = "title-shot-rich") {
                                 SectionTitle("截图齐全精选")
@@ -1313,7 +1313,7 @@ fun HomeScreen(
                         val light = apps.filter {
                             isPermissionLight(it)
                         }.sortedByDescending {
-                            it.stars ?: 0
+                            it.stars ?: 0L
                         }.take(5)
                         if (light.isNotEmpty()) {
                             item(key = "title-permission-light") {
@@ -1363,7 +1363,7 @@ fun HomeScreen(
                         val permissive = apps.filter {
                             isPermissiveLicense(it)
                         }.sortedByDescending {
-                            it.stars ?: 0
+                            it.stars ?: 0L
                         }.take(5)
                         if (permissive.isNotEmpty()) {
                             item(key = "title-permissive-picks") {
@@ -1412,7 +1412,7 @@ fun HomeScreen(
                         // size / external never qualifies.
                         val smallApps = apps.filter {
                             isSmallApp(it)
-                        }.sortedByDescending { it.stars ?: 0 }.take(5)
+                        }.sortedByDescending { it.stars ?: 0L }.take(5)
                         if (smallApps.isNotEmpty()) {
                             item(key = "title-small") {
                                 SectionTitle("轻量小应用")
@@ -3010,7 +3010,7 @@ exit = androidx.compose.animation.fadeOut(),
                 )
                 val popular = remember(state.apps) {
                     state.apps.filter { it.stars != null }
-                        .sortedByDescending { it.stars ?: 0 }
+                        .sortedByDescending { it.stars ?: 0L }
                         .take(5)
                 }
                 for (app in popular) {

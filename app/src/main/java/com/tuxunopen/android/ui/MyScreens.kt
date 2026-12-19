@@ -118,6 +118,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -2656,9 +2658,22 @@ private fun AboutScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.extraLarge,
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    containerColor = Color.Transparent,
                 ),
             ) {
+              Box(
+                modifier = Modifier.fillMaxWidth()
+                    .clip(MaterialTheme.shapes.extraLarge)
+                    .background(
+                        Brush.linearGradient(
+                            listOf(
+                                Color(0xFF7C4DFF),
+                                Color(0xFF5E35B1),
+                                Color(0xFF311B92),
+                            ),
+                        ),
+                    ),
+              ) {
                 Row(
                     modifier = Modifier.padding(20.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -2675,20 +2690,22 @@ private fun AboutScreen(
                             "TuxunOpen",
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
+                            color = Color.White,
                         )
                         Text(
                             "图寻开源商店 · 版本 ${BuildConfig.VERSION_NAME}",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = Color.White.copy(alpha = 0.85f),
                         )
                         Text(
                             "GitHub 与 F-Droid 开源 App 精选。本店不托管安装包，" +
                                 "全部直接从作者官方渠道下载。",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = Color.White.copy(alpha = 0.85f),
                         )
                     }
                 }
+              }
             }
             Text(
                 "关于",
@@ -2759,6 +2776,10 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v3.1.1" to "修复点卡片闪退：星标排序" +
+                            "混用整数与长整数比较崩溃，" +
+                            "全站统一长整数；关于页顶部" +
+                            "卡改紫色渐变。",
                         "v3.1.0" to "人气高全站统一口径" +
                             "——首页大家都在用改星标过" +
                             "万门槛并说明、分类与搜索人" +
@@ -3062,7 +3083,7 @@ private fun FavoritesScreen(
     val favClipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     val favoritesRaw = state.apps.filter { it.id in state.favorites }
     val favoritesSorted = when (favSort) {
-        1 -> favoritesRaw.sortedByDescending { it.stars ?: 0 }
+        1 -> favoritesRaw.sortedByDescending { it.stars ?: 0L }
         2 -> favoritesRaw.sortedBy { it.name.lowercase() }
         else -> favoritesRaw
     }
