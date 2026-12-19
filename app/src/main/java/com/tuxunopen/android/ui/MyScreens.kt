@@ -811,8 +811,14 @@ private fun OfflineScreen(
                                 }
                             }
                             Spacer(Modifier.height(10.dp))
-                            Row(
+                            // FlowRow (v2.8.0 squeeze audit):
+                            // three buttons wrap instead of
+                            // squeezing each other on narrow
+                            // screens / large fonts.
+                            FlowRow(
                                 horizontalArrangement =
+                                    Arrangement.spacedBy(8.dp),
+                                verticalArrangement =
                                     Arrangement.spacedBy(8.dp),
                             ) {
                                 if (!pkg.partial) {
@@ -2718,6 +2724,12 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v2.8.0" to "首页权限克制精选、分类与" +
+                            "搜索权限克制筛选、更新只看" +
+                            "权限克制、详情权限克制吗、" +
+                            "异常链接与导出防护再加强。",
+                        "v2.7.1" to "闪退防护加强：图片预加载" +
+                            "坏链接拦下、下载文件名清理。",
                         "v2.7.0" to "首页本周新版、分类与搜索" +
                             "本周更新筛选、更新只看本周发布、" +
                             "详情和同类比大小、快捷入口换行" +
@@ -2848,16 +2860,35 @@ private fun AboutScreen(
                     s.saveLog,
                 ) { state.updateSettings(s.copy(saveLog = it)) }
                 MenuRow(Icons.Filled.Description, "导出日志", "把日志文件发出去") {
-                    val file = state.exportLogFile()
-                    val uri = FileProvider.getUriForFile(
-                        context, "${context.packageName}.fileprovider", file,
-                    )
-                    val intent = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_STREAM, uri)
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    // FileProvider can throw on odd paths
+                    // (v2.8.0 audit): never exit the store.
+                    try {
+                        val file = state.exportLogFile()
+                        val uri = FileProvider.getUriForFile(
+                            context,
+                            "${context.packageName}.fileprovider",
+                            file,
+                        )
+                        val intent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_STREAM, uri)
+                            addFlags(
+                                Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                            )
+                        }
+                        context.safeStartActivity(
+                            Intent.createChooser(intent, "导出日志"),
+                        )
+                    } catch (_: Exception) {
+                        try {
+                            android.widget.Toast.makeText(
+                                context,
+                                "导出日志失败，稍后再试",
+                                android.widget.Toast.LENGTH_SHORT,
+                            ).show()
+                        } catch (_: Exception) {
+                        }
                     }
-                    context.safeStartActivity(Intent.createChooser(intent, "导出日志"))
                 }
                 MenuRow(Icons.Filled.Refresh, "清空日志", "删掉已保存的日志") {
                     AppLog.clear(context)
@@ -2870,14 +2901,8 @@ private fun AboutScreen(
 }
 
 private fun openUrl(context: android.content.Context, url: String) {
-    try {
-        context.safeStartActivity(
-            Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-        )
-    } catch (_: Exception) {
-        // No browser installed: nothing sensible to do.
-    }
+    // One guarded door for every web link (v2.8.0 audit).
+    context.safeOpenUrl(url)
 }
 
 

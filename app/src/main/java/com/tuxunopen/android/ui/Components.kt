@@ -414,9 +414,17 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
     // intent:/file:/javascript: style links from catalog data
     // must not reach startActivity.
     val lower = url.lowercase()
-    if (lower.contains("://") &&
+    // v2.8.0 audit: also block scheme-without-slashes links
+    // (intent:..., file:..., javascript:...), whitespace or
+    // control characters inside, and absurdly long URLs —
+    // catalog data must never reach startActivity raw.
+    val schemeLike = Regex("^[a-z][a-z0-9+.-]*:").containsMatchIn(lower)
+    val dirty = url.length > 8192 || url.any {
+        it.isWhitespace() || it.isISOControl()
+    }
+    if (dirty || (schemeLike &&
         !lower.startsWith("https://") &&
-        !lower.startsWith("http://")
+        !lower.startsWith("http://"))
     ) {
         try {
             android.widget.Toast.makeText(
@@ -489,6 +497,14 @@ fun android.content.Context.safeShareText(
     text: String,
     subject: String? = null,
 ) {
+    // Cap huge payloads (v2.8.0 audit): an oversized
+    // EXTRA_TEXT can kill the chooser transaction and exit
+    // the store instead of sharing.
+    val safeText = if (text.length > 100_000) {
+        text.take(100_000) + "\n（内容太长，后面省略了）"
+    } else {
+        text
+    }
     safeStartActivity(
         android.content.Intent.createChooser(
             android.content.Intent(
@@ -501,7 +517,9 @@ fun android.content.Context.safeShareText(
                         subject,
                     )
                 }
-                putExtra(android.content.Intent.EXTRA_TEXT, text)
+                putExtra(
+                    android.content.Intent.EXTRA_TEXT, safeText,
+                )
             },
             title,
         ),

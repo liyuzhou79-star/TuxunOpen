@@ -287,6 +287,20 @@ val healthHighRiskPermissions: Set<String> = setOf(
     "QUERY_ALL_PACKAGES",
 )
 
+/**
+ * Permission-light (v2.8.0 权限克制): the catalog actually
+ * recorded permissions, there are at most 12, and none is
+ * high-risk. An empty list means "unknown", never light.
+ */
+fun isPermissionLight(app: CatalogApp): Boolean =
+    app.permissions.isNotEmpty() &&
+        app.permissions.size <= 12 &&
+        app.permissions.none { it in healthHighRiskPermissions }
+
+/** High-risk permissions the catalog recorded for [app]. */
+fun highRiskPermissionCount(app: CatalogApp): Int =
+    app.permissions.count { it in healthHighRiskPermissions }
+
 /** Days after which a pending update counts as long overdue. */
 const val HEALTH_UPDATE_OVERDUE_DAYS: Long = 90L
 

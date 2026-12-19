@@ -1432,6 +1432,10 @@ enum class HomeSection(
         "fresh-week", "本周新版",
         "最近七天刚发布新版的应用。",
     ),
+    PERMISSION_LIGHT(
+        "permission-light", "权限克制精选",
+        "权限少且没有高风险权限的应用。",
+    ),
     SMALL_APPS(
         "small-apps", "轻量小应用",
         "体积小的应用列表。",

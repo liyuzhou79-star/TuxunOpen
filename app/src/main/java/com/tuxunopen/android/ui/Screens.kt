@@ -119,6 +119,7 @@ import com.tuxunopen.android.data.CatalogSortMode
 import com.tuxunopen.android.data.SearchMatch
 import com.tuxunopen.android.data.catalogActivityScore
 import com.tuxunopen.android.data.isFreshThisWeek
+import com.tuxunopen.android.data.isPermissionLight
 import com.tuxunopen.android.data.sortedCatalog
 import kotlinx.coroutines.launch
 
@@ -1301,6 +1302,56 @@ fun HomeScreen(
                             }
                         }
                             },
+                            HomeSection.PERMISSION_LIGHT to {
+                        // Permission-light picks (v2.8.0):
+                        // recorded permissions <=12 and none
+                        // high-risk; unknown never qualifies.
+                        val light = apps.filter {
+                            isPermissionLight(it)
+                        }.sortedByDescending {
+                            it.stars ?: 0
+                        }.take(5)
+                        if (light.isNotEmpty()) {
+                            item(key = "title-permission-light") {
+                                SectionTitle("权限克制精选")
+                            }
+                            item(key = "permission-light-note") {
+                                Text(
+                                    "权限不超过 12 项、且没有" +
+                                        "位置相机麦克风这类高风险" +
+                                        "权限的 App。",
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                    modifier = Modifier.padding(
+                                        horizontal = 4.dp,
+                                    ),
+                                )
+                            }
+                            items(
+                                light,
+                                key = { "permlight-" + it.id },
+                                contentType = { "app" },
+                            ) { app ->
+                                AppRow(
+                                    modifier = Modifier.animateItem(),
+                                    app = app,
+                                    favorite = app.id in state.favorites,
+                                    compareSelected = app.id in state.compareIds,
+                                    onToggleCompare = { state.toggleCompare(app) },
+                                    installed = state.installed(app),
+                                    download = state.downloads[app.id]
+                                        ?: DownloadState.Idle,
+                                    onClick = { onApp(app) },
+                                    onDownload = { state.download(app) },
+                                    onInstall = { state.install(app) },
+                                    onOpen = { state.open(app) },
+                                    onCancel = { state.cancelDownload(app) },
+                                )
+                            }
+                        }
+                            },
                             HomeSection.SMALL_APPS to {
                         val smallApps = apps.filter {
                             !it.isExternal &&
@@ -1530,6 +1581,10 @@ fun CategoryScreen(
                     inCategory.count {
                         isFreshThisWeek(it.publishedAt)
                     }),
+                "permlight" to ("权限克制 " +
+                    inCategory.count {
+                        isPermissionLight(it)
+                    }),
             )
             for ((value, label) in options) {
                 FilterChip(
@@ -1570,6 +1625,8 @@ fun CategoryScreen(
                                 app.id in state.favorites
                             "freshweek" ->
                                 isFreshThisWeek(app.publishedAt)
+                            "permlight" ->
+                                isPermissionLight(app)
                             else -> true
                         }
                     },
@@ -1924,6 +1981,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         var onlyNotInstalled by remember { mutableStateOf(false) }
         var onlyHasShots by remember { mutableStateOf(false) }
         var onlyFreshWeek by remember { mutableStateOf(false) }
+        var onlyPermLight by remember { mutableStateOf(false) }
         // Exact license / custom size bounds from an applied saved
         // search that the family/bucket chips cannot express.
         var exactLicenses by remember {
@@ -1946,7 +2004,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         var authorFilter by remember { mutableStateOf<String?>(null) }
         val anyFilter = favoritesOnly || onlyInStore ||
             onlyExternal || onlyNotInstalled || onlyHasShots ||
-            onlyFreshWeek ||
+            onlyFreshWeek || onlyPermLight ||
             sizeFilter != null || licenseFilter != null ||
             sourceFilter != null || categoryFilter != null ||
             authorFilter != null || exactLicenses.isNotEmpty() ||
@@ -2247,8 +2305,10 @@ exit = androidx.compose.animation.fadeOut(),
                                     color = MaterialTheme.colorScheme
                                         .onSurfaceVariant,
                                 )
-                                Row(
+                                FlowRow(
                                     horizontalArrangement =
+                                        Arrangement.spacedBy(8.dp),
+                                    verticalArrangement =
                                         Arrangement.spacedBy(8.dp),
                                 ) {
                                     TextButton(onClick = {
@@ -2371,6 +2431,20 @@ exit = androidx.compose.animation.fadeOut(),
                     )
                 },
             )
+            FilterChip(
+                selected = onlyPermLight,
+                onClick = {
+                    onlyPermLight = !onlyPermLight
+                    Haptics.tick()
+                },
+                label = {
+                    Text(
+                        "只看权限克制 " + state.apps.count {
+                            isPermissionLight(it)
+                        },
+                    )
+                },
+            )
             for (bucket in listOf("<10MB", "10–50MB", ">50MB")) {
                 FilterChip(
                     selected = sizeFilter == bucket,
@@ -2416,6 +2490,7 @@ exit = androidx.compose.animation.fadeOut(),
                         onlyNotInstalled = false
                         onlyHasShots = false
                         onlyFreshWeek = false
+                        onlyPermLight = false
                         sizeFilter = null
                         licenseFilter = null
                         sourceFilter = null
@@ -2498,7 +2573,7 @@ exit = androidx.compose.animation.fadeOut(),
         val baseResults = remember(
             state.apps, query, favoritesOnly, state.favorites,
             onlyInStore, onlyExternal, onlyNotInstalled,
-            onlyHasShots, onlyFreshWeek,
+            onlyHasShots, onlyFreshWeek, onlyPermLight,
             state.installedTick, sizeFilter, licenseFilter,
             exactLicenseFilter,
             customSizeFilter, sourceFilter, categoryFilter,
@@ -2514,6 +2589,8 @@ exit = androidx.compose.animation.fadeOut(),
                     app.screenshots.isNotEmpty()) &&
                 (!onlyFreshWeek ||
                     isFreshThisWeek(app.publishedAt)) &&
+                (!onlyPermLight ||
+                    isPermissionLight(app)) &&
                 (sizeFilter == null || when (sizeFilter) {
                     "<10MB" -> app.apkSize in 1 until 10_485_760L
                     "10–50MB" ->
@@ -2605,6 +2682,7 @@ exit = androidx.compose.animation.fadeOut(),
                     if (onlyNotInstalled) "只看没装过" else null,
                     if (onlyHasShots) "只看有截图" else null,
                     if (onlyFreshWeek) "只看本周更新" else null,
+                    if (onlyPermLight) "只看权限克制" else null,
                     sizeFilter?.let { "体积 $it" },
                     licenseFilter?.let { "许可证 $it" },
                     exactLicenses.takeIf { it.isNotEmpty() }
@@ -2719,6 +2797,7 @@ exit = androidx.compose.animation.fadeOut(),
                             onlyNotInstalled = false
                             onlyHasShots = false
                             onlyFreshWeek = false
+                            onlyPermLight = false
                             sizeFilter = null
                             licenseFilter = null
                             sourceFilter = null
@@ -3055,6 +3134,7 @@ fun UpdatesScreen(
         var updateFilter by remember { mutableStateOf("all") }
         var favUpdatesOnly by remember { mutableStateOf(false) }
         var freshUpdatesOnly by remember { mutableStateOf(false) }
+        var permLightUpdatesOnly by remember { mutableStateOf(false) }
         val sortedUpdates = sortUpdates(updates, updateSort)
         val sortedIgnored = sortUpdates(ignored, updateSort)
         val sortedUpToDate = sortUpdates(upToDate, updateSort)
@@ -3145,6 +3225,22 @@ fun UpdatesScreen(
                         )
                     },
                 )
+                FilterChip(
+                    selected = permLightUpdatesOnly,
+                    onClick = {
+                        permLightUpdatesOnly =
+                            !permLightUpdatesOnly
+                        Haptics.tick()
+                    },
+                    label = {
+                        Text(
+                            "只看权限克制的更新 " +
+                                updates.count {
+                                    isPermissionLight(it)
+                                },
+                        )
+                    },
+                )
                 for ((value, label) in options) {
                     FilterChip(
                         selected = updateFilter == value,
@@ -3161,6 +3257,8 @@ fun UpdatesScreen(
             (!favUpdatesOnly || app.id in state.favorites) &&
             (!freshUpdatesOnly ||
                 isFreshThisWeek(app.publishedAt)) &&
+            (!permLightUpdatesOnly ||
+                isPermissionLight(app)) &&
             when (updateFilter) {
                 "instore" -> !app.isExternal
                 "external" -> app.isExternal
@@ -3240,7 +3338,9 @@ fun UpdatesScreen(
                                         (!freshUpdatesOnly ||
                                             isFreshThisWeek(
                                                 it.publishedAt,
-                                            ))
+                                            )) &&
+                                        (!permLightUpdatesOnly ||
+                                            isPermissionLight(it))
                                 }
                             if (batchUpdates.isNotEmpty()) {
                                 Spacer(Modifier.height(10.dp))
@@ -3255,6 +3355,8 @@ fun UpdatesScreen(
                                 ) {
                                     Text(
                                         (when {
+                                            permLightUpdatesOnly ->
+                                                "更新权限克制的（店内 "
                                             freshUpdatesOnly ->
                                                 "更新本周发布的（店内 "
                                             favUpdatesOnly ->

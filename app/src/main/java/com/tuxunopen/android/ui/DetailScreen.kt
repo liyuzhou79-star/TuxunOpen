@@ -91,6 +91,8 @@ import com.tuxunopen.android.data.formatDate
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.formatStars
 import com.tuxunopen.android.data.hasUpdate
+import com.tuxunopen.android.data.highRiskPermissionCount
+import com.tuxunopen.android.data.isPermissionLight
 
 /**
  * Detail page, written for people who have never heard of GitHub:
@@ -1009,6 +1011,59 @@ fun DetailScreen(
                 }
             }
 
+
+            // Permission-light verdict (v2.8.0): recorded
+            // permissions <=12 and none high-risk counts as
+            // light; unknown is said plainly, never light.
+            SectionTitle("权限克制吗")
+            GroupCard {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    val highCount =
+                        highRiskPermissionCount(app)
+                    val line = when {
+                        app.permissions.isEmpty() ->
+                            "目录里还没记录这个 App 的权限，" +
+                                "所以判断不了克不克制——未知" +
+                                "不等于不要权限。装好后下面" +
+                                "能看真实清单。"
+                        isPermissionLight(app) ->
+                            "克制：目录记录了 " +
+                                app.permissions.size +
+                                " 项权限，没有位置、相机、" +
+                                "麦克风、短信、通讯录这类" +
+                                "高风险权限。"
+                        highCount > 0 ->
+                            "不算克制：目录记录了 " +
+                                app.permissions.size +
+                                " 项权限，其中 " + highCount +
+                                " 项是高风险的（位置/相机/" +
+                                "麦克风/短信/通讯录等）。" +
+                                "功能需要的话可以装，敏感" +
+                                "权限系统会再问你一次。"
+                        else ->
+                            "不算克制：没有高风险权限，但" +
+                                "目录记录了 " +
+                                app.permissions.size +
+                                " 项，超过 12 项的克制线。"
+                    }
+                    Text(
+                        line,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "口径：记录不超过 12 项且无高风险" +
+                            "才算克制；首页「权限克制精选」" +
+                            "和各页筛选用的都是这个口径。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                }
+            }
+
             if (app.screenshots.isNotEmpty()) {
                 SectionTitle("长什么样（" + app.screenshots.size + " 张）")
                 var viewerIndex by remember {
@@ -1432,15 +1487,11 @@ fun DetailScreen(
                         if (releasesUrl != null) {
                             Button(
                                 onClick = {
-                                    try {
-                                        historyContext.safeStartActivity(
-                                            android.content.Intent(
-                                                android.content.Intent.ACTION_VIEW,
-                                                android.net.Uri.parse(releasesUrl),
-                                            ),
-                                        )
-                                    } catch (_: Exception) {
-                                    }
+                                    // safeOpenUrl (v2.8.0 audit):
+                                    // sourceUrl is catalog data,
+                                    // never bare Uri.parse it.
+                                    historyContext
+                                        .safeOpenUrl(releasesUrl)
                                 },
                                 shapes = ButtonDefaults.shapes(),
                             ) {
@@ -1461,15 +1512,8 @@ fun DetailScreen(
                         if (repoUrl != null) {
                             OutlinedButton(
                                 onClick = {
-                                    try {
-                                        historyContext.safeStartActivity(
-                                            android.content.Intent(
-                                                android.content.Intent.ACTION_VIEW,
-                                                android.net.Uri.parse(repoUrl),
-                                            ),
-                                        )
-                                    } catch (_: Exception) {
-                                    }
+                                    historyContext
+                                        .safeOpenUrl(repoUrl)
                                 },
                                 shapes = ButtonDefaults.shapes(),
                             ) { Text("官方仓库") }

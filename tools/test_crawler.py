@@ -727,6 +727,14 @@ class ScreenshotGapStrengtheningTest(unittest.TestCase):
             len(set(common.EXPANDED_SCREENSHOT_DIRS)))
         self.assertTrue(any(
             u.endswith("/docs/icon.png") for u in std_icons))
+        # v2.8: press/landing/storefront screenshot layouts.
+        self.assertIn("press/screenshots",
+                      common.EXPANDED_SCREENSHOT_DIRS)
+        self.assertIn("storefront/screenshots",
+                      common.EXPANDED_SCREENSHOT_DIRS)
+        self.assertEqual(
+            len(common.EXPANDED_SCREENSHOT_DIRS),
+            len(set(common.EXPANDED_SCREENSHOT_DIRS)))
         # v2.7: showcase/gallery/captures screenshot layouts.
         self.assertIn("showcase/screenshots",
                       common.EXPANDED_SCREENSHOT_DIRS)

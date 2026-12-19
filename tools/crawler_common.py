@@ -62,7 +62,11 @@ EXPANDED_SCREENSHOT_DIRS = (
     # v2.7: showcase/gallery/captures layouts.
     "showcase/screenshots", "gallery/screenshots",
     "captures/screenshots", "docs/showcase/screenshots",
-    "marketing/screenshots", "promo/screenshots")
+    "marketing/screenshots", "promo/screenshots",
+    # v2.8: press/landing/storefront screenshot layouts.
+    "press/screenshots", "landing/screenshots",
+    "storefront/screenshots", "docs/press/screenshots",
+    "site/screenshots", "homepage/screenshots")
 # Mixed-content folders: only files actually named like screenshots
 # count there, unlike folders named screenshots (taken as-is minus
 # icon/logo/banner files).
