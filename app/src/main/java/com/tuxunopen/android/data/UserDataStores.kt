@@ -1420,6 +1420,14 @@ enum class HomeSection(
         "screenshot-rich", "截图齐全精选",
         "官方截图至少三张、先看清长什么样再装的应用。",
     ),
+    DESCRIPTION_RICH(
+        "description-rich", "介绍清楚精选",
+        "介绍写得够详细、装之前先了解清楚的应用。",
+    ),
+    PROFILE_COMPLETE(
+        "profile-complete", "资料齐全精选",
+        "图标、截图、许可证和介绍都齐全的应用。",
+    ),
     HEALTHY_PICKS(
         "healthy-picks", "状态健康精选",
         "链接资料齐全、质量靠前且还没装过的应用。",

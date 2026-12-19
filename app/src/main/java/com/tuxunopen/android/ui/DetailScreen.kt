@@ -98,6 +98,9 @@ import com.tuxunopen.android.data.isPermissiveLicense
 import com.tuxunopen.android.data.isSmallApp
 import com.tuxunopen.android.data.isPopularApp
 import com.tuxunopen.android.data.isScreenshotRich
+import com.tuxunopen.android.data.isProfileComplete
+import com.tuxunopen.android.data.profileMissingParts
+import com.tuxunopen.android.data.isDescriptionRich
 import com.tuxunopen.android.data.licenseUnknown
 
 /**
@@ -1240,6 +1243,88 @@ fun DetailScreen(
                             "图齐全；首页「截图齐全精" +
                             "选」和各页筛选用的都是这" +
                             "个口径。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                }
+            }
+
+            // Description-rich verdict (v3.3.0): intro of
+            // at least 60 chars counts as clear; shorter is
+            // said plainly, never dressed up.
+            SectionTitle("介绍清楚吗")
+            GroupCard {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    val chars = app.description.trim().length
+                    val line = when {
+                        isDescriptionRich(app) ->
+                            "介绍清楚：介绍了 " + chars +
+                                " 个字，装之前能先了解" +
+                                "它能干什么。"
+                        chars > 0 ->
+                            "介绍偏短：只有 " + chars +
+                                " 个字，能看个大概，细" +
+                                "节还得装上才知道。介绍" +
+                                "短不代表不好。"
+                        else ->
+                            "还没介绍：作者暂时没写" +
+                                "介绍，装之前了解得少。" +
+                                "介意的话可以先去官方" +
+                                "页面看看。"
+                    }
+                    Text(
+                        line,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "口径：介绍至少六十字算介" +
+                            "绍清楚；首页「介绍清楚" +
+                            "精选」和各页筛选用的都" +
+                            "是这个口径。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                }
+            }
+
+            // Profile-complete verdict (v3.3.0): icon +
+            // screenshot + known license + intro, all four;
+            // missing parts are named plainly.
+            SectionTitle("资料齐全吗")
+            GroupCard {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    val missing = profileMissingParts(app)
+                    val line = if (isProfileComplete(app)) {
+                        "资料齐全：官方图标有、截图 " +
+                            app.screenshots.size +
+                            " 张、许可证是 " +
+                            app.license +
+                            "、介绍也写了，装之前" +
+                            "能看清再决定。"
+                    } else {
+                        "还差" + missing.size + "项：" +
+                            missing.joinToString("、") +
+                            "暂时没有。资料不齐不" +
+                            "代表不好，只是装之前" +
+                            "能确认的少一些。"
+                    }
+                    Text(
+                        line,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "口径：图标、截图、许可证、" +
+                            "介绍四项全有算资料齐全；" +
+                            "首页「资料齐全精选」和各" +
+                            "页筛选用的都是这个口径。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,

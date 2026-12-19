@@ -348,6 +348,41 @@ const val SCREENSHOT_RICH_MIN: Int = 3
 fun isScreenshotRich(app: CatalogApp): Boolean =
     app.screenshots.size >= SCREENSHOT_RICH_MIN
 
+/** Description-rich floor (v3.3.0 介绍清楚): at least 60 chars. */
+const val DESCRIPTION_RICH_MIN_CHARS: Int = 60
+
+/**
+ * Description-rich app (v3.3.0 介绍清楚): the catalog recorded a
+ * description of at least 60 characters after trimming, enough
+ * to know what the app does before installing. A short or empty
+ * intro never counts as rich — the store does not dress up a
+ * thin record, and a short intro says nothing about quality.
+ */
+fun isDescriptionRich(app: CatalogApp): Boolean =
+    app.description.trim().length >= DESCRIPTION_RICH_MIN_CHARS
+
+/**
+ * Profile-complete app (v3.3.0 资料齐全): official icon, at
+ * least one official screenshot, a known license and a
+ * non-blank intro are all recorded. Missing any one of the
+ * four never counts as complete — the store does not dress
+ * up a thin record.
+ */
+fun isProfileComplete(app: CatalogApp): Boolean =
+    !app.iconUrl.isNullOrBlank() &&
+        app.screenshots.isNotEmpty() &&
+        !licenseUnknown(app) &&
+        app.description.isNotBlank()
+
+/** Plain-words list of which profile parts are missing. */
+fun profileMissingParts(app: CatalogApp): List<String> =
+    buildList {
+        if (app.iconUrl.isNullOrBlank()) add("官方图标")
+        if (app.screenshots.isEmpty()) add("官方截图")
+        if (licenseUnknown(app)) add("明确的许可证")
+        if (app.description.isBlank()) add("介绍")
+    }
+
 /** True when the catalog recorded no usable license id. */
 fun licenseUnknown(app: CatalogApp): Boolean {
     val id = app.license.trim()

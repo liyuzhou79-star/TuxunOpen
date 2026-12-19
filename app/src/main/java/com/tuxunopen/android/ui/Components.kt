@@ -426,7 +426,18 @@ fun SourceBadge(app: CatalogApp) {
  */
 fun android.content.Context.safeOpenUrl(rawUrl: String?) {
     val url = rawUrl?.trim().orEmpty()
-    if (url.isEmpty()) return
+    if (url.isEmpty()) {
+        // External-jump audit (v3.3.0): an empty link used to
+        // fail silently; say so plainly instead.
+        try {
+            android.widget.Toast.makeText(
+                this, "这个链接是空的，已拦下",
+                android.widget.Toast.LENGTH_SHORT,
+            ).show()
+        } catch (_: Exception) {
+        }
+        return
+    }
     // Only http/https ever leaves the store (v2.7.0 audit):
     // intent:/file:/javascript: style links from catalog data
     // must not reach startActivity.

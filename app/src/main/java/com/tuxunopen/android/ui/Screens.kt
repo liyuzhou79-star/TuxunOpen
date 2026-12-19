@@ -125,6 +125,8 @@ import com.tuxunopen.android.data.isPermissiveLicense
 import com.tuxunopen.android.data.isSmallApp
 import com.tuxunopen.android.data.isPopularApp
 import com.tuxunopen.android.data.isScreenshotRich
+import com.tuxunopen.android.data.isProfileComplete
+import com.tuxunopen.android.data.isDescriptionRich
 import com.tuxunopen.android.data.sortedCatalog
 import kotlinx.coroutines.launch
 
@@ -1164,6 +1166,103 @@ fun HomeScreen(
                             }
                         }
                             },
+                            HomeSection.DESCRIPTION_RICH to {
+                        // Description-rich (v3.3.0): one shared
+                        // isDescriptionRich rule (intro >=60
+                        // chars) for home/category/search/
+                        // updates/detail.
+                        val descRich = apps.filter {
+                            isDescriptionRich(it)
+                        }.sortedByDescending { it.stars ?: 0L }.take(5)
+                        if (descRich.isNotEmpty()) {
+                            item(key = "title-desc-rich") {
+                                SectionTitle("介绍清楚精选")
+                            }
+                            item(key = "desc-rich-note") {
+                                Text(
+                                    "这些 App 介绍写得够详细，" +
+                                        "装之前先了解清楚再决定。",
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                    modifier = Modifier.padding(
+                                        horizontal = 4.dp,
+                                    ),
+                                )
+                            }
+                            items(
+                                descRich,
+                                key = { "desrich-" + it.id },
+                                contentType = { "app" },
+                            ) { app ->
+                                AppRow(
+                                    modifier = Modifier.animateItem(),
+                                    app = app,
+                                    favorite = app.id in state.favorites,
+                                    compareSelected = app.id in state.compareIds,
+                                    onToggleCompare = { state.toggleCompare(app) },
+                                    installed = state.installed(app),
+                                    download = state.downloads[app.id]
+                                        ?: DownloadState.Idle,
+                                    onClick = { onApp(app) },
+                                    onDownload = { state.download(app) },
+                                    onInstall = { state.install(app) },
+                                    onOpen = { state.open(app) },
+                                    onCancel = { state.cancelDownload(app) },
+                                )
+                            }
+                        }
+                            },
+                            HomeSection.PROFILE_COMPLETE to {
+                        // Profile-complete (v3.3.0): one shared
+                        // isProfileComplete rule (icon + shot +
+                        // known license + intro) for home/
+                        // category/search/updates/detail.
+                        val profileComplete = apps.filter {
+                            isProfileComplete(it)
+                        }.sortedByDescending { it.stars ?: 0L }.take(5)
+                        if (profileComplete.isNotEmpty()) {
+                            item(key = "title-profile-complete") {
+                                SectionTitle("资料齐全精选")
+                            }
+                            item(key = "profile-complete-note") {
+                                Text(
+                                    "这些 App 图标、截图、" +
+                                        "许可证和介绍都齐全，" +
+                                        "装之前能看清再决定。",
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                    modifier = Modifier.padding(
+                                        horizontal = 4.dp,
+                                    ),
+                                )
+                            }
+                            items(
+                                profileComplete,
+                                key = { "profile-" + it.id },
+                                contentType = { "app" },
+                            ) { app ->
+                                AppRow(
+                                    modifier = Modifier.animateItem(),
+                                    app = app,
+                                    favorite = app.id in state.favorites,
+                                    compareSelected = app.id in state.compareIds,
+                                    onToggleCompare = { state.toggleCompare(app) },
+                                    installed = state.installed(app),
+                                    download = state.downloads[app.id]
+                                        ?: DownloadState.Idle,
+                                    onClick = { onApp(app) },
+                                    onDownload = { state.download(app) },
+                                    onInstall = { state.install(app) },
+                                    onOpen = { state.open(app) },
+                                    onCancel = { state.cancelDownload(app) },
+                                )
+                            }
+                        }
+                            },
                             HomeSection.HEALTHY_PICKS to {
                         // Healthy picks (v2.5.0): high catalog
                         // health + quality, not installed yet, so
@@ -1695,6 +1794,14 @@ fun CategoryScreen(
                     inCategory.count {
                         isScreenshotRich(it)
                     }),
+                "profile" to ("资料齐全 " +
+                    inCategory.count {
+                        isProfileComplete(it)
+                    }),
+                "desrich" to ("介绍清楚 " +
+                    inCategory.count {
+                        isDescriptionRich(it)
+                    }),
             )
             for ((value, label) in options) {
                 FilterChip(
@@ -1745,6 +1852,10 @@ fun CategoryScreen(
                                 isPopularApp(app)
                             "shotrich" ->
                                 isScreenshotRich(app)
+                            "profile" ->
+                                isProfileComplete(app)
+                            "desrich" ->
+                                isDescriptionRich(app)
                             else -> true
                         }
                     },
@@ -1935,7 +2046,7 @@ private fun CategoryFeaturedRow(
                         containerColor = MaterialTheme.colorScheme
                             .surfaceContainerLow,
                     ),
-                    modifier = Modifier.width(240.dp),
+                    modifier = Modifier.widthIn(min = 220.dp, max = 280.dp),
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -2102,6 +2213,8 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         var onlyPermLight by remember { mutableStateOf(false) }
         var onlyPopular by remember { mutableStateOf(false) }
         var onlyShotRich by remember { mutableStateOf(false) }
+        var onlyProfile by remember { mutableStateOf(false) }
+        var onlyDescRich by remember { mutableStateOf(false) }
         // Exact license / custom size bounds from an applied saved
         // search that the family/bucket chips cannot express.
         var exactLicenses by remember {
@@ -2125,7 +2238,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         val anyFilter = favoritesOnly || onlyInStore ||
             onlyExternal || onlyNotInstalled || onlyHasShots ||
             onlyFreshWeek || onlyPermLight || onlyPopular ||
-            onlyShotRich ||
+            onlyShotRich || onlyProfile || onlyDescRich ||
             sizeFilter != null || licenseFilter != null ||
             sourceFilter != null || categoryFilter != null ||
             authorFilter != null || exactLicenses.isNotEmpty() ||
@@ -2622,6 +2735,34 @@ exit = androidx.compose.animation.fadeOut(),
                 },
             )
             FilterChip(
+                selected = onlyProfile,
+                onClick = {
+                    onlyProfile = !onlyProfile
+                    Haptics.tick()
+                },
+                label = {
+                    Text(
+                        "只看资料齐全 " + state.apps.count {
+                            isProfileComplete(it)
+                        },
+                    )
+                },
+            )
+            FilterChip(
+                selected = onlyDescRich,
+                onClick = {
+                    onlyDescRich = !onlyDescRich
+                    Haptics.tick()
+                },
+                label = {
+                    Text(
+                        "只看介绍清楚 " + state.apps.count {
+                            isDescriptionRich(it)
+                        },
+                    )
+                },
+            )
+            FilterChip(
                 selected = onlyPopular,
                 onClick = {
                     onlyPopular = !onlyPopular
@@ -2683,6 +2824,8 @@ exit = androidx.compose.animation.fadeOut(),
                         onlyPermLight = false
                         onlyPopular = false
                         onlyShotRich = false
+                        onlyProfile = false
+                        onlyDescRich = false
                         sizeFilter = null
                         licenseFilter = null
                         sourceFilter = null
@@ -2766,7 +2909,7 @@ exit = androidx.compose.animation.fadeOut(),
             state.apps, query, favoritesOnly, state.favorites,
             onlyInStore, onlyExternal, onlyNotInstalled,
             onlyHasShots, onlyFreshWeek, onlyPermLight,
-            onlyPopular, onlyShotRich,
+            onlyPopular, onlyShotRich, onlyProfile, onlyDescRich,
             state.installedTick, sizeFilter, licenseFilter,
             exactLicenseFilter,
             customSizeFilter, sourceFilter, categoryFilter,
@@ -2786,6 +2929,8 @@ exit = androidx.compose.animation.fadeOut(),
                     isPermissionLight(app)) &&
                 (!onlyPopular || isPopularApp(app)) &&
                 (!onlyShotRich || isScreenshotRich(app)) &&
+                (!onlyProfile || isProfileComplete(app)) &&
+                (!onlyDescRich || isDescriptionRich(app)) &&
                 (sizeFilter == null || when (sizeFilter) {
                     "<10MB" -> app.apkSize in 1 until 10_485_760L
                     "10–50MB" ->
@@ -2880,6 +3025,8 @@ exit = androidx.compose.animation.fadeOut(),
                     if (onlyPermLight) "只看权限克制" else null,
                     if (onlyPopular) "只看人气高" else null,
                     if (onlyShotRich) "只看截图齐全" else null,
+                    if (onlyProfile) "只看资料齐全" else null,
+                    if (onlyDescRich) "只看介绍清楚" else null,
                     sizeFilter?.let { "体积 $it" },
                     licenseFilter?.let { "许可证 $it" },
                     exactLicenses.takeIf { it.isNotEmpty() }
@@ -2997,6 +3144,8 @@ exit = androidx.compose.animation.fadeOut(),
                             onlyPermLight = false
                             onlyPopular = false
                             onlyShotRich = false
+                            onlyProfile = false
+                            onlyDescRich = false
                             sizeFilter = null
                             licenseFilter = null
                             sourceFilter = null
@@ -3338,6 +3487,8 @@ fun UpdatesScreen(
         var smallUpdatesOnly by remember { mutableStateOf(false) }
         var popularUpdatesOnly by remember { mutableStateOf(false) }
         var shotRichUpdatesOnly by remember { mutableStateOf(false) }
+        var profileUpdatesOnly by remember { mutableStateOf(false) }
+        var descRichUpdatesOnly by remember { mutableStateOf(false) }
         val sortedUpdates = sortUpdates(updates, updateSort)
         val sortedIgnored = sortUpdates(ignored, updateSort)
         val sortedUpToDate = sortUpdates(upToDate, updateSort)
@@ -3507,6 +3658,38 @@ fun UpdatesScreen(
                         )
                     },
                 )
+                FilterChip(
+                    selected = profileUpdatesOnly,
+                    onClick = {
+                        profileUpdatesOnly =
+                            !profileUpdatesOnly
+                        Haptics.tick()
+                    },
+                    label = {
+                        Text(
+                            "只看资料齐全的更新 " +
+                                updates.count {
+                                    isProfileComplete(it)
+                                },
+                        )
+                    },
+                )
+                FilterChip(
+                    selected = descRichUpdatesOnly,
+                    onClick = {
+                        descRichUpdatesOnly =
+                            !descRichUpdatesOnly
+                        Haptics.tick()
+                    },
+                    label = {
+                        Text(
+                            "只看介绍清楚的更新 " +
+                                updates.count {
+                                    isDescriptionRich(it)
+                                },
+                        )
+                    },
+                )
                 for ((value, label) in options) {
                     FilterChip(
                         selected = updateFilter == value,
@@ -3530,6 +3713,8 @@ fun UpdatesScreen(
             (!smallUpdatesOnly || isSmallApp(app)) &&
             (!popularUpdatesOnly || isPopularApp(app)) &&
             (!shotRichUpdatesOnly || isScreenshotRich(app)) &&
+            (!profileUpdatesOnly || isProfileComplete(app)) &&
+            (!descRichUpdatesOnly || isDescriptionRich(app)) &&
             when (updateFilter) {
                 "instore" -> !app.isExternal
                 "external" -> app.isExternal
@@ -3619,7 +3804,11 @@ fun UpdatesScreen(
                                         (!popularUpdatesOnly ||
                                             isPopularApp(it)) &&
                                         (!shotRichUpdatesOnly ||
-                                            isScreenshotRich(it))
+                                            isScreenshotRich(it)) &&
+                                        (!profileUpdatesOnly ||
+                                            isProfileComplete(it)) &&
+                                        (!descRichUpdatesOnly ||
+                                            isDescriptionRich(it))
                                 }
                             if (batchUpdates.isNotEmpty()) {
                                 Spacer(Modifier.height(10.dp))
@@ -3634,6 +3823,10 @@ fun UpdatesScreen(
                                 ) {
                                     Text(
                                         (when {
+                                            descRichUpdatesOnly ->
+                                                "更新介绍清楚的（店内 "
+                                            profileUpdatesOnly ->
+                                                "更新资料齐全的（店内 "
                                             shotRichUpdatesOnly ->
                                                 "更新截图齐全的（店内 "
                                             popularUpdatesOnly ->
