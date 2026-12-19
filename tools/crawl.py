@@ -2700,7 +2700,9 @@ def main():
             etags = {}
 
     results, failures = [], []
-    for app in apps:
+
+    def process_app(app):
+        failures_local = []
         entry = {k: app[k] for k in (
             "id", "name", "author", "category", "description",
             "packageName", "license", "iconUrl", "origin",
@@ -2804,9 +2806,8 @@ def main():
                             entry["publishedAt"] = latest.get(
                                 "published_at")
                 except Exception as e:
-                    failures.append(f"{app['id']}: history: {e}")
-            results.append(entry)
-            continue
+                    failures_local.append(f"{app['id']}: history: {e}")
+            return entry, failures_local
         try:
             if app["source"]["type"] == "github":
                 fresh = crawl_github(
@@ -2818,26 +2819,36 @@ def main():
                 fresh = crawl_fdroid(
                     app, etags, token, previous.get(app["id"]))
         except Exception as e:  # keep previous entry, report plainly
-            failures.append(f"{app['id']}: {e}")
+            failures_local.append(f"{app['id']}: {e}")
             fresh = None
             if app["id"] in previous:
                 kept = dict(previous[app["id"]])
                 kept.update(entry)  # curated fields (icon etc.) always win
-                results.append(kept)
-                continue
+                return kept, failures_local
         if fresh is None:  # 304 unchanged
             if app["id"] in previous:
                 kept = dict(previous[app["id"]])
                 kept.update(entry)  # curated fields (icon etc.) always win
-                results.append(kept)
-                continue
-            failures.append(f"{app['id']}: unchanged but no previous entry")
-            continue
+                return kept, failures_local
+            failures_local.append(f"{app['id']}: unchanged but no previous entry")
+            return None, failures_local
         entry.update(fresh)
         if not entry.get("history") and app["id"] in previous:
             entry["history"] = previous[app["id"]].get("history", [])
-        results.append(entry)
-        time.sleep(0.3)  # be polite to the APIs
+        return entry, failures_local
+
+    # Parallel per-app crawl (8 workers): icon/screenshot probes and
+    # release fetches are network-bound; sequential took 20+ min.
+    # Order preserved; etags keys are per-URL distinct.
+    done_count = 0
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for entry, app_failures in pool.map(process_app, apps):
+            done_count += 1
+            failures.extend(app_failures)
+            if entry is not None:
+                results.append(entry)
+            if done_count % 10 == 0 or done_count == len(apps):
+                print(f"catalog refresh: {done_count}/{len(apps)} apps", flush=True)
 
     # Final pass over every entry, kept-previous ones included, so
     # legacy catalog rows get the same treatment as fresh crawls:
