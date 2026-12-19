@@ -1,0 +1,74 @@
+"""Regression guard: catalog parse must not die on ifBlank-null.
+
+Device crash 2026-12-20 (v6.72.0+): catalog showed 0 apps,
+log "String cannot be cast to Void" on cache/bundled/refresh
+parse. Root cause: `String.ifBlankDirect { null }` inferred
+R = Void because the helper lacked stdlib ifBlank's
+`C : CharSequence, C : R` constraint, and `this as R` cast
+every non-blank value to Void.
+
+This guard (1) parses the real bundled catalog and checks the
+fields the parser reads through ifBlankDirect { null } are
+present and non-blank for real entries (the exact crash
+input), and (2) pins the helper signature so the constraint
+cannot be dropped again. Run: python3 tools/test_catalog_parse.py
+"""
+import json
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+FALLBACK = ROOT / "app/src/main/assets/catalog-fallback.json"
+CATALOG_KT = ROOT / "app/src/main/java/com/tuxunopen/android/data/Catalog.kt"
+
+# Fields CatalogParser reads via ifBlankDirect { null }.
+NULLABLE_FIELDS = ["iconUrl", "sourceUrl", "publishedAt"]
+
+
+def main():
+    data = json.loads(FALLBACK.read_text())
+    apps = data.get("apps") or []
+    if len(apps) < 100:
+        print(f"FAIL: bundled catalog only {len(apps)} apps")
+        return 1
+    # Parser skips blank/duplicate ids; mirror that and require
+    # the surviving catalog to still be large.
+    seen = set()
+    kept = []
+    for a in apps:
+        i = str(a.get("id") or "").strip()
+        if i and i not in seen:
+            seen.add(i)
+            kept.append(a)
+    if len(kept) < 100:
+        print(f"FAIL: only {len(kept)} apps survive id dedupe")
+        return 1
+    apps = kept
+    # The crash input: non-blank values through ifBlank { null }.
+    hits = {
+        f: sum(1 for a in apps if str(a.get(f) or "").strip())
+        for f in NULLABLE_FIELDS
+    }
+    if not any(hits.values()):
+        print(f"FAIL: no non-blank nullable fields exercised: {hits}")
+        return 1
+
+    src = CATALOG_KT.read_text()
+    if "where C : CharSequence, C : R" not in src:
+        print("FAIL: ifBlankDirect lost its C : R constraint")
+        return 1
+    if "return this as R" in src:
+        print("FAIL: ifBlankDirect unchecked `as R` cast is back")
+        return 1
+    if "<reified T> arrayOfDirect" not in src:
+        print("FAIL: arrayOfDirect lost reified typed array")
+        return 1
+    print(
+        f"catalog-parse guard OK: {len(apps)} apps, "
+        f"non-blank nullable fields {hits}, signature pinned"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

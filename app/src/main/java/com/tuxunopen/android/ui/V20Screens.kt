@@ -1954,6 +1954,15 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "内容、顺序和样子不变。",
     "打开我的", V20Action.TAB_MY,
 ),
+    FaqItem(
+    "修复",
+    "目录显示 0 个怎么办？",
+    "v6.75.0 已修复目录读取失" +
+    "败：打开商店会自动重新拉" +
+    "取目录，缓存和包内目录都" +
+    "能正常读出，不用清数据。",
+    "打开我的", V20Action.TAB_MY,
+),
 )
 
 @Composable

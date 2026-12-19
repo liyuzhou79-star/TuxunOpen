@@ -1138,9 +1138,12 @@ internal fun <K, V> mapOfDirect(
     return out
 }
 
-@Suppress("UNCHECKED_CAST")
-internal fun <T> arrayOfDirect(vararg elements: T): Array<T> =
-    elements as Array<T>
+// Hotfix v6.75.0: reified so callers needing a typed
+// array (e.g. requestPermissions Array<String>) get one,
+// not an Object[] behind an unchecked cast.
+internal inline fun <reified T> arrayOfDirect(
+    vararg elements: T,
+): Array<T> = elements
 
 internal inline fun buildStringDirect(
     builderAction: StringBuilder.() -> Unit,
@@ -1428,11 +1431,16 @@ internal fun String.replaceDirect(
 // compare directly per numeric type instead of through
 // the generic stdlib helpers; same bounds, same NaN and
 // illegal-range behaviour, same values.
-@Suppress("UNCHECKED_CAST")
-internal inline fun <R> String.ifBlankDirect(
+// Hotfix v6.75.0: the v6.72.0 shape (<R> String.ifBlankDirect
+// with `this as R`) let `ifBlankDirect { null }` infer
+// R = Void, so every non-blank value crashed with
+// "String cannot be cast to Void" and the catalog parsed
+// to 0 apps on device. Same constraint as stdlib ifBlank:
+// R must be a supertype of the receiver.
+internal inline fun <C, R> C.ifBlankDirect(
     defaultValue: () -> R,
-): R {
-    if (!isBlankDirect()) return this as R
+): R where C : CharSequence, C : R {
+    if (!isBlankDirect()) return this
     return defaultValue()
 }
 
