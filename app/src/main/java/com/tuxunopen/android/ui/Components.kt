@@ -310,15 +310,6 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
     }
 }
 
-/** Plain tier for a 0-100 quality score; null when unscored (-1). */
-fun qualityTier(quality: Int): String? = when {
-    quality < 0 -> null
-    quality >= 80 -> "优秀"
-    quality >= 60 -> "良好"
-    quality >= 40 -> "一般"
-    else -> "待提升"
-}
-
 /** Days since the catalog release date; null when unknown.
  *  No stale field in the catalog yet, so this is computed
  *  UI-side from publishedAt, through the one shared parser
@@ -659,31 +650,26 @@ fun InfoChip(label: String, icon: ImageVector? = null) {
 
 @Composable
 fun SourceBadge(app: CatalogApp) {
+    // Slim (v4.2.0): no source-name chip (the info card has an
+    // official-source row), no external chip (the hero button
+    // and license note already say it), no quality-score chip
+    // (score narration, same as the v3.9.0 row cleanup).
+    // Nothing left = no row and no gap at all.
+    val labels = buildList {
+        if (app.origin == "curated") add("精选")
+        if (app.origin == "auto") add("自动发现")
+        if (isStale(app)) add("久未更新")
+    }
+    if (labels.isEmpty()) return
     // FlowRow, not a horizontal scroll: long labels wrap to the
     // next line instead of hiding off the right edge (v1.8.0).
     FlowRow(
+        modifier = Modifier.padding(top = 8.dp, bottom = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        InfoChip(app.sourceLabel)
-        if (app.origin == "curated") {
-            InfoChip("精选")
-        }
-        if (app.origin == "auto") {
-            InfoChip("自动发现")
-        }
-        if (app.isExternal) {
-            InfoChip("官方外链")
-        }
-        if (app.quality >= 0) {
-            InfoChip(
-                "质量分 ${app.quality}" +
-                    (qualityTier(app.quality)
-                        ?.let { " · $it" } ?: ""),
-            )
-        }
-        if (isStale(app)) {
-            InfoChip("久未更新")
+        for (label in labels) {
+            InfoChip(label)
         }
     }
 }

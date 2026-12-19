@@ -181,9 +181,7 @@ fun DetailScreen(
                                     color = MaterialTheme.colorScheme
                                         .onSurface,
                                 )
-                                Spacer(Modifier.height(8.dp))
                                 SourceBadge(app)
-                                Spacer(Modifier.height(14.dp))
                                 Text(
                                     app.intro.ifBlank {
                                         app.description
@@ -309,7 +307,6 @@ fun DetailScreen(
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
-                            Spacer(Modifier.height(8.dp))
                             SourceBadge(app)
                         }
                     }
@@ -758,13 +755,51 @@ exit = androidx.compose.animation.fadeOut(),
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                     ),
                 ) {
-                    Text(
-                        text = remember(app.releaseNotes) {
-                            cleanReleaseNotes(app.releaseNotes)
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(18.dp),
-                    )
+                    // Long notes fold (v4.2.0): up to ~1500 chars
+                    // used to stretch the whole detail page.
+                    val notes = remember(app.releaseNotes) {
+                        cleanReleaseNotes(app.releaseNotes)
+                    }
+                    var notesExpanded by remember(app.id) {
+                        mutableStateOf(false)
+                    }
+                    Column(modifier = Modifier.padding(18.dp)) {
+                        Text(
+                            text = if (notesExpanded ||
+                                notes.length <= 600
+                            ) {
+                                notes
+                            } else {
+                                notes.take(600).trimEnd() + "…"
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        if (notes.length > 600) {
+                            TextButton(
+                                onClick = {
+                                    notesExpanded = !notesExpanded
+                                    Haptics.tick()
+                                },
+                                shapes = ButtonDefaults.shapes(),
+                            ) {
+                                Text(
+                                    if (notesExpanded) {
+                                        "收起更新说明"
+                                    } else {
+                                        "展开全文"
+                                    },
+                                )
+                                Icon(
+                                    if (notesExpanded) {
+                                        Icons.Filled.ExpandLess
+                                    } else {
+                                        Icons.Filled.ExpandMore
+                                    },
+                                    contentDescription = null,
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
@@ -772,14 +807,25 @@ exit = androidx.compose.animation.fadeOut(),
             // already live in the info card above, so this section only
             // appears when the catalog really has older entries, and
             // lists just those plus one official releases button.
-            if (app.history.isNotEmpty()) {
+            // History dedupe (v4.2.0): for most apps the first
+            // history entry IS the current version, already
+            // shown in the info chips and release notes above.
+            val olderHistory = remember(app.history, app.versionName) {
+                val current = app.versionName.trim()
+                    .removePrefix("v").removePrefix("V")
+                app.history.filter {
+                    it.version.trim().removePrefix("v")
+                        .removePrefix("V") != current
+                }
+            }
+            if (olderHistory.isNotEmpty()) {
                 SectionTitle("版本历史")
                 val historyContext =
                     androidx.compose.ui.platform.LocalContext.current
                 GroupCard {
                     Column(modifier = Modifier.padding(18.dp)) {
                         for ((index, entry) in
-                            app.history.withIndex()) {
+                            olderHistory.withIndex()) {
                             if (index > 0) {
                                 Spacer(Modifier.height(10.dp))
                             }
@@ -795,7 +841,11 @@ exit = androidx.compose.animation.fadeOut(),
                                     .bodyMedium,
                                 fontWeight = FontWeight.Medium,
                             )
-                            if (entry.notes.isNotBlank()) {
+                            if (entry.notes.isNotBlank() &&
+                                !app.releaseNotes.contains(
+                                    entry.notes.take(80),
+                                )
+                            ) {
                                 Text(
                                     cleanReleaseNotes(entry.notes)
                                         .take(300),

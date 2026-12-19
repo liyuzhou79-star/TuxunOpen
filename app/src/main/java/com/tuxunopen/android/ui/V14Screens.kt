@@ -135,8 +135,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
-                        PersonalNotesStore.LOCAL_ONLY_NOTICE +
-                            "在「我的 → 我的评分」里能一起看和排序。",
+                        PersonalNotesStore.LOCAL_ONLY_NOTICE,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
