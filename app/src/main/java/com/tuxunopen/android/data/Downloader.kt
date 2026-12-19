@@ -595,6 +595,9 @@ object StorageCleaner {
 }
 
 object Downloader {
+    // Perf (v6.34.0): compiled once, not per download.
+    private val FILE_NAME_UNSAFE = Regex("[^A-Za-z0-9._-]")
+
     // Retry policy comes from settings (StoreSettings
     // .downloadRetryCount / .downloadRetryBackoffSeconds), read
     // live at each retry decision so changing it in settings
@@ -724,7 +727,7 @@ object Downloader {
         // "release/1.0" or "../" must never escape the
         // downloads dir or break FileProvider.
         fun clean(s: String) = s.replace(
-            Regex("[^A-Za-z0-9._-]"), "_",
+            FILE_NAME_UNSAFE, "_",
         ).take(80).ifBlank { "app" }
         return File(
             downloadDir(context),

@@ -4,7 +4,6 @@
 )
 
 package com.tuxunopen.android.ui
-
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -119,6 +118,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -139,6 +139,11 @@ import com.tuxunopen.android.data.DownloadRecords
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.hasUpdate
+
+// Perf (v6.34.0): compiled once, not per recomposition.
+private val TAG_SPLIT_REGEX = Regex("[,，、\\s]+")
+private val IMPORT_ID_REGEX = Regex("\"id\"\\s*:\\s*\"([^\"]+)\"")
+private val IMPORT_SPLIT_REGEX = Regex("[\\s,;，；]+")
 
 enum class MyPage {
     ROOT, QUEUE, RECORDS, INSTALLED, FAVORITES, OFFLINE, NEWLY,
@@ -3085,6 +3090,12 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.34.0" to "更顺：" +
+                            "更新说明" +
+                            "只洗前六" +
+                            "十行，正" +
+                            "则只编一" +
+                            "次。",
                         "v6.33.0" to "更顺：" +
                             "搜索切词" +
                             "只切一次，" +
@@ -4562,19 +4573,19 @@ exit = androidx.compose.animation.fadeOut(),
                             verticalArrangement =
                                 Arrangement.spacedBy(8.dp),
                         ) {
+                            // Perf (v6.34.0): split once per
+                            // text change, not per preset
+                            // chip per recomposition.
+                            val tagParts = remember(tagEditText) {
+                                tagEditText.split(TAG_SPLIT_REGEX)
+                            }
                             for (preset in listOf(
                                 "常用", "待试", "工具", "影音", "游戏",
                             )) {
                                 FilterChip(
-                                    selected = preset in tagEditText
-                                        .split(
-                                            Regex("[,，、\\s]+"),
-                                        ),
+                                    selected = preset in tagParts,
                                     onClick = {
-                                        val current = tagEditText
-                                            .split(
-                                                Regex("[,，、\\s]+"),
-                                            )
+                                        val current = tagParts
                                             .filter { it.isNotBlank() }
                                         tagEditText = if (
                                             preset in current
@@ -4598,9 +4609,7 @@ exit = androidx.compose.animation.fadeOut(),
                         onClick = {
                             state.setFavoriteTags(
                                 editApp,
-                                tagEditText.split(
-                                    Regex("[,，、\\s]+"),
-                                ),
+                                tagEditText.split(TAG_SPLIT_REGEX),
                             )
                             tagEditApp = null
                         },
@@ -4808,13 +4817,13 @@ private fun parseFavoritesImport(
 ): FavoritesImportResult {
     val byId = apps.associateBy { it.id }
     val byPackage = apps.associateBy { it.packageName }
-    val jsonIds = Regex("\"id\"\\s*:\\s*\"([^\"]+)\"")
+    val jsonIds = IMPORT_ID_REGEX
         .findAll(raw).map { it.groupValues[1].trim() }
         .filter { it.isNotEmpty() }.toList()
     val entries: List<String> = if (jsonIds.isNotEmpty()) {
         jsonIds
     } else {
-        raw.split(Regex("[\\s,;，；]+"))
+        raw.split(IMPORT_SPLIT_REGEX)
             .map { it.trim().trim('-', '·', '•', '"', '\'') }
             .filter { it.isNotEmpty() }
     }

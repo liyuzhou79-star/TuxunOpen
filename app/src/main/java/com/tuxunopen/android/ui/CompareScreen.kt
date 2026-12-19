@@ -4,7 +4,6 @@
 )
 
 package com.tuxunopen.android.ui
-
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -70,6 +69,9 @@ import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.formatStars
 import com.tuxunopen.android.data.compareApps
 import com.tuxunopen.android.data.hasUpdate
+
+// Perf (v6.34.0): compiled once, not per export.
+private val COMPARE_FILE_UNSAFE = Regex("[\\/:*?\"<>|\\s]+")
 
 /**
  * Two-app compare (v1.2.0). Selection comes from the compare
@@ -547,7 +549,7 @@ private fun CompareExportCard(
         )
     fun fileName(ext: String): String {
         val safe = { name: String ->
-            name.replace(Regex("[\\/:*?\"<>|\\s]+"), "-")
+            name.replace(COMPARE_FILE_UNSAFE, "-")
                 .trim('-').ifBlank { "app" }
         }
         return "对比-" + safe(a.name) + "-vs-" + safe(b.name) + ext

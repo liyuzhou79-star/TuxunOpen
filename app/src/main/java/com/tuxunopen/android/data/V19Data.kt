@@ -1,11 +1,13 @@
 package com.tuxunopen.android.data
-
 import android.content.Context
 import android.os.SystemClock
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
 import kotlin.math.ceil
+
+// Perf (v6.34.0): compiled once, not per share card.
+private val SHARE_FILE_UNSAFE = Regex("[^A-Za-z0-9._-]")
 
 /**
  * v1.9.0 data layer: catalog subscriptions (category / author
@@ -1074,7 +1076,7 @@ val footer: String = AppShareCards.FOOTER,
 /** Suggested PNG file name, filesystem-safe, e.g. share-foo.png. */
 val imageFileName: String
 get() = "tuxunopen-share-" +
-appId.replace(Regex("[^A-Za-z0-9._-]"), "-") + ".png"
+appId.replace(SHARE_FILE_UNSAFE, "-") + ".png"
 
 /**
 * Caption text to send alongside the card image: the same

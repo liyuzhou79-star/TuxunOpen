@@ -694,6 +694,9 @@ fun SourceBadge(app: CatalogApp) {
  * Missing scheme gets https://; anything unopenable is swallowed
  * with a plain toast instead of an ActivityNotFound crash.
  */
+// Perf (v6.34.0): compiled once, not per link tap.
+private val SCHEME_LIKE_REGEX = Regex("^[a-z][a-z0-9+.-]*:")
+
 fun android.content.Context.safeOpenUrl(rawUrl: String?) {
     val url = rawUrl?.trim().orEmpty()
     if (url.isEmpty()) {
@@ -716,7 +719,7 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
     // (intent:..., file:..., javascript:...), whitespace or
     // control characters inside, and absurdly long URLs —
     // catalog data must never reach startActivity raw.
-    val schemeLike = Regex("^[a-z][a-z0-9+.-]*:").containsMatchIn(lower)
+    val schemeLike = SCHEME_LIKE_REGEX.containsMatchIn(lower)
     val dirty = url.length > 8192 || url.any {
         it.isWhitespace() || it.isISOControl()
     }

@@ -1531,14 +1531,21 @@ fun licenseExplanation(spdx: String): String {
     }
 }
 
+// Perf (v6.34.0): compiled once, not per line.
+private val MD_LINK_REGEX = Regex("\\[(.*?)\\]\\(.*?\\)")
+private val MD_BULLET_REGEX = Regex("^[-*]\\s+")
+
 /** Strip markdown noise so release notes read like plain text. */
 fun cleanReleaseNotes(raw: String): String =
-    raw.lines().map { line ->
+    // Perf (v6.34.0): lazy line sequence stops after the
+    // 60 shown lines instead of cleaning the whole notes
+    // text first. Same output.
+    raw.lineSequence().map { line ->
         line.trim()
             .removePrefix("##").removePrefix("#").trim()
-            .replace(Regex("\\[(.*?)\\]\\(.*?\\)"), "$1")
+            .replace(MD_LINK_REGEX, "$1")
             .replace("**", "").replace("`", "")
-            .replace(Regex("^[-*]\\s+"), "· ")
+            .replace(MD_BULLET_REGEX, "· ")
     }.filter { it.isNotBlank() }
         .take(60)
         .joinToString("\n")
