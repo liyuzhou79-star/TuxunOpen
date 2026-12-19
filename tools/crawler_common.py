@@ -159,7 +159,7 @@ PROBE_CACHE = {}
 _PROBE_CACHE_LOCK = threading.Lock()
 PROBE_CACHE_TTL = {"ok": 6 * 3600, "dead": 2 * 3600,
                    "bad": 2 * 3600, "unknown": 15 * 60}
-PROBE_CACHE_MAX = 8000
+PROBE_CACHE_MAX = 5000
 
 
 def probe_cache_load(data):
@@ -205,7 +205,7 @@ def probe_cache_put(key, value, status):
     if status not in PROBE_CACHE_TTL or not isinstance(key, str):
         return
     with _PROBE_CACHE_LOCK:
-        PROBE_CACHE[key] = [value, time.time(), status]
+        PROBE_CACHE[key] = [value, int(time.time()), status]
 
 
 def probe_cache_dump():
