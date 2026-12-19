@@ -225,6 +225,12 @@ private data class HomeLists(
     val newAuto: List<CatalogApp>,
     val categoryGroups: List<Pair<String, List<CatalogApp>>>,
     val byId: Map<String, CatalogApp>,
+    // Perf (v9.2.0): counted in the one home
+    // bucketing pass; the hero card and the
+    // category grid each used to rescan all
+    // 2919 apps for these two numbers.
+    val externalCount: Int,
+    val categoryCounts: Map<String, Int>,
 )
 
 /**
@@ -707,37 +713,99 @@ fun HomeScreen(
                         }
                         return top
                     }
-                    // Perf (v6.86.0): presized for a
-                    // 1000+ catalog; contents/order same.
-                    val byId =
-                        HashMap<String, CatalogApp>(apps.size * 2)
-                    val nonExternal =
-                        ArrayList<CatalogApp>(apps.size)
-                    // Perf (v6.91.0): presized for a
-                    // 2000+ catalog; contents/order same.
-                    val popular = ArrayList<CatalogApp>(256)
-                    val shotRich = ArrayList<CatalogApp>(256)
-                    val descRich = ArrayList<CatalogApp>(256)
+                    // Perf (v9.2.0): the id index is
+                    // only filled when a section needs
+                    // it; do not size it for the whole
+                    // catalog otherwise. Same lookups.
+                    val byId = HashMap<String, CatalogApp>(
+                        if (needById) apps.size * 2 else 0,
+                    )
+                    // Perf (v9.2.0): icon preload only
+                    // ever wanted the top 12 non-external
+                    // apps by stars, but a full 2919-slot
+                    // non-external table was built and
+                    // kept for it (and the featured
+                    // fallback). Bounded insertion in
+                    // the main pass instead; strict
+                    // comparison keeps catalog order on
+                    // ties, exactly like topByStars did.
+                    val preloadTop = ArrayList<CatalogApp>(12)
+                    var externalCount = 0
+                    // Perf (v9.2.0): hidden sections
+                    // never collect, so their buckets
+                    // must not presize a 256-slot
+                    // backing array each (nine of them
+                    // on the default four-section home).
+                    // Shown sections keep the presize.
+                    val popular = ArrayList<CatalogApp>(
+                        if (showPopular) 256 else 0,
+                    )
+                    val shotRich = ArrayList<CatalogApp>(
+                        if (showShotRich) 256 else 0,
+                    )
+                    val descRich = ArrayList<CatalogApp>(
+                        if (showDescRich) 256 else 0,
+                    )
                     val profileComplete =
-                        ArrayList<CatalogApp>(256)
+                        ArrayList<CatalogApp>(
+                            if (showProfileComplete) {
+                                256
+                            } else {
+                                0
+                            },
+                        )
                     val active =
-                        ArrayList<Pair<CatalogApp, Int>>(256)
-                    val fresh = ArrayList<CatalogApp>(256)
-                    val light = ArrayList<CatalogApp>(256)
-                    val permissive = ArrayList<CatalogApp>(256)
-                    val smallApps = ArrayList<CatalogApp>(256)
-                    val curated = ArrayList<CatalogApp>(64)
-                    val featuredApps = ArrayList<CatalogApp>(64)
+                        ArrayList<Pair<CatalogApp, Int>>(
+                            if (showActive) 256 else 0,
+                        )
+                    val fresh = ArrayList<CatalogApp>(
+                        if (showFresh) 256 else 0,
+                    )
+                    val light = ArrayList<CatalogApp>(
+                        if (showLight) 256 else 0,
+                    )
+                    val permissive = ArrayList<CatalogApp>(
+                        if (showPermissive) 256 else 0,
+                    )
+                    val smallApps = ArrayList<CatalogApp>(
+                        if (showSmallApps) 256 else 0,
+                    )
+                    val curated = ArrayList<CatalogApp>(
+                        if (showCurated) 64 else 0,
+                    )
+                    val featuredApps = ArrayList<CatalogApp>(
+                        if (needPicks) 64 else 0,
+                    )
                     val external = ArrayList<CatalogApp>(8)
-                    val newAuto = ArrayList<CatalogApp>(8)
+                    val newAuto = ArrayList<CatalogApp>(
+                        if (showAutoNew) 8 else 0,
+                    )
                     val byCategory =
-                        HashMap<String, ArrayList<CatalogApp>>(16)
+                        HashMap<String, ArrayList<CatalogApp>>(
+                            if (needCategories) 16 else 0,
+                        )
                     for (app in apps) {
                         if (needById) byId[app.id] = app
                         if (app.isExternal) {
+                            externalCount++
                             if (external.size < 5) external.add(app)
                         } else {
-                            nonExternal.add(app)
+                            val preloadStars = app.stars ?: 0L
+                            var preloadPos = preloadTop.size
+                            while (preloadPos > 0 &&
+                                (preloadTop[preloadPos - 1]
+                                    .stars ?: 0L) < preloadStars
+                            ) {
+                                preloadPos--
+                            }
+                            if (preloadPos < 12) {
+                                preloadTop.add(preloadPos, app)
+                                if (preloadTop.size > 12) {
+                                    preloadTop.removeAtDirect(
+                                        preloadTop.lastIndex,
+                                    )
+                                }
+                            }
                             if (needPicks && app.featured) {
                                 featuredApps.add(app)
                             }
@@ -857,9 +925,7 @@ fun HomeScreen(
                         // collect directly. Same urls.
                         preloadUrls = run {
                             val out = ArrayList<String>()
-                            for (app in topByStars(
-                                nonExternal, 12,
-                            )) {
+                            for (app in preloadTop) {
                                 val url = app.iconUrl
                                 if (url != null) out.add(url)
                             }
@@ -874,10 +940,18 @@ fun HomeScreen(
                             // copied the fresh pool;
                             // collect directly first.
                             run {
+                                // Perf (v9.2.0): same pool
+                                // (non-external, not stale,
+                                // catalog order), collected
+                                // only in this no-picks
+                                // branch instead of keeping
+                                // the whole table around.
                                 val fresh =
                                     ArrayList<CatalogApp>()
-                                for (app in nonExternal) {
-                                    if (!app.stale) {
+                                for (app in apps) {
+                                    if (!app.isExternal &&
+                                        !app.stale
+                                    ) {
                                         fresh.add(app)
                                     }
                                 }
@@ -953,6 +1027,17 @@ fun HomeScreen(
                         newAuto = newAuto,
                         categoryGroups = categoryGroups,
                         byId = byId,
+                        externalCount = externalCount,
+                        categoryCounts = if (!needCategories) {
+                            mapOfDirect()
+                        } else {
+                            val counts =
+                                HashMap<String, Int>(16)
+                            for ((name, list) in byCategory) {
+                                counts[name] = list.size
+                            }
+                            counts
+                        },
                     )
                 }
                 val preloadUrls = homeLists.preloadUrls
@@ -1073,13 +1158,11 @@ fun HomeScreen(
                     // search entry; official M3E tokens only,
                     // same look family as the My-page hero.
                     item(key = "home-hero") {
-                        val externalCount = remember(apps) {
-                            var n = 0
-                            for (app in apps) {
-                                if (app.isExternal) n++
-                            }
-                            n
-                        }
+                        // Perf (v9.2.0): counted in the
+                        // home bucketing pass; was a
+                        // separate full-catalog scan.
+                        val externalCount =
+                            homeLists.externalCount
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = MaterialTheme.shapes.extraLarge,
@@ -1443,19 +1526,11 @@ fun HomeScreen(
                             SectionTitle("按分类逛")
                         }
                         item(key = "category-grid") {
-                            val gridCounts = remember(apps) {
-                                // Perf (v6.61.0): groupingBy
-                                // + eachCount built extra
-                                // tables; count in one pass.
-                                val counts =
-                                    HashMap<String, Int>(16)
-                                for (app in apps) {
-                                    counts[app.category] =
-                                        (counts[app.category]
-                                            ?: 0) + 1
-                                }
-                                counts
-                            }
+                            // Perf (v9.2.0): bucket sizes
+                            // from the home pass; was a
+                            // separate full-catalog scan.
+                            val gridCounts =
+                                homeLists.categoryCounts
                             Column(
                                 verticalArrangement =
                                     Arrangement.spacedBy(10.dp),

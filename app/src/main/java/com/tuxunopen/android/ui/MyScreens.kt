@@ -3443,6 +3443,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v9.2.0 · 2919" to "首页计数并入分桶，隐藏区块不占地方。",
                         "v9.1.0 · 2919" to "星标路径严格检查，令牌只走 https，本地记录有上限。",
                         "v9.0.0 · 2919" to "刷新失败能重试，下载只认 https，长文有上限。",
                         "v8.9.0 · 2919" to "搜索判定存好复用，分桶预先开好。",
