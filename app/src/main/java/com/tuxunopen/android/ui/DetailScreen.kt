@@ -188,13 +188,13 @@ fun DetailScreen(
                             shape = MaterialTheme.shapes.extraLarge,
                             colors = CardDefaults.cardColors(
                                 containerColor = MaterialTheme
-                                    .colorScheme.surfaceContainerLow,
+                                    .colorScheme.surfaceContainer,
                             ),
                         ) {
                             Column(
                                 modifier = Modifier.padding(22.dp),
                             ) {
-                                AppIcon(app, size = 88)
+                                AppIcon(app, size = 96)
                                 Spacer(Modifier.height(14.dp))
                                 Text(
                                     app.name,
@@ -317,12 +317,12 @@ fun DetailScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.extraLarge,
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 ),
             ) {
                 Column(modifier = Modifier.padding(22.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        AppIcon(app, size = 88)
+                        AppIcon(app, size = 96)
                         Spacer(Modifier.width(18.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
@@ -622,7 +622,7 @@ fun DetailScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 ),
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {

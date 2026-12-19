@@ -2148,10 +2148,21 @@ object CatalogRepository {
     /** Delete every catalog-cache file; returns bytes freed. */
     fun clearCatalogCacheFiles(context: Context): Long {
         var freed = 0L
-        for (f in listOfDirect(
-            cacheGzFile(context), cacheFile(context), cacheMetaFile(context),
-            File(context.filesDir, "catalog-cache.json.gz.tmp"),
-        )) {
+        val files = ArrayList<File>()
+        files.add(cacheGzFile(context))
+        files.add(cacheFile(context))
+        files.add(cacheMetaFile(context))
+        context.filesDir.listFiles()?.letDirect { listed ->
+            for (f in listed) {
+                if (f.name.startsWithDirect(
+                        "catalog-cache.json.gz.",
+                    ) && f.name.endsWithDirect(".tmp")
+                ) {
+                    files.add(f)
+                }
+            }
+        }
+        for (f in files) {
             val size = f.length()
             if (f.delete()) freed += size
         }
@@ -2223,18 +2234,41 @@ object CatalogRepository {
      * a kill mid-write can never leave a truncated cache that
      * parses as garbage), then drop the legacy plain file.
      */
-    private fun writeCacheText(context: Context, text: String) {
+    // Fix (v6.92.0): concurrent refreshes shared one
+    // fixed tmp name; one rename made the other's
+    // copyTo fail with "source doesn't exist" (user
+    // log 2026-12-20). Writes are serialized and each
+    // uses a unique tmp name, cleaned up in finally.
+    private val cacheWriteLock = Any()
+
+    private fun writeCacheText(context: Context, text: String) =
+        synchronized(cacheWriteLock) {
+            writeCacheTextLocked(context, text)
+        }
+
+    private fun writeCacheTextLocked(
+        context: Context,
+        text: String,
+    ) {
         val target = cacheGzFile(context)
-        val tmp = File(context.filesDir, "catalog-cache.json.gz.tmp")
+        val tmp = File(
+            context.filesDir,
+            "catalog-cache.json.gz." +
+                Thread.currentThread().id + "-" +
+                System.nanoTime() + ".tmp",
+        )
         // Perf (v6.77.0): stream chars into the gzip sink
         // instead of materializing a second full-catalog
         // byte array just to compress it. Same UTF-8 bytes.
-        java.io.OutputStreamWriter(
-            GZIPOutputStream(tmp.outputStream().buffered()),
-            Charsets.UTF_8,
-        ).use { writer -> writer.write(text) }
-        if (!tmp.renameTo(target)) {
-            tmp.copyTo(target, overwrite = true)
+        try {
+            java.io.OutputStreamWriter(
+                GZIPOutputStream(tmp.outputStream().buffered()),
+                Charsets.UTF_8,
+            ).use { writer -> writer.write(text) }
+            if (!tmp.renameTo(target)) {
+                tmp.copyTo(target, overwrite = true)
+            }
+        } finally {
             tmp.delete()
         }
         cacheFile(context).delete()
@@ -2510,7 +2544,18 @@ object CatalogRepository {
                 "连不上目录服务器，检查网络或代理后再试"
             is javax.net.ssl.SSLException ->
                 "安全连接失败，可能是网络拦截，换个网络再试"
-            else -> e.message ?: "网络出错"
+            else -> {
+                val msg = e.message
+                if (msg.isNullOrBlankDirect() ||
+                    msg.containsDirect("/") ||
+                    msg.containsDirect(".tmp") ||
+                    msg.containsDirect("catalog-cache")
+                ) {
+                    "本地缓存写入撞车或网络中断，再刷新一次就好"
+                } else {
+                    msg
+                }
+            }
         }
 
     /**
@@ -2525,7 +2570,19 @@ object CatalogRepository {
      * The mirror choice affects the catalog JSON only; APK
      * downloads always use the URLs inside the catalog.
      */
-    fun fetchRemote(context: Context): CatalogState {
+    // Fix (v6.92.0): single-flight. A manual refresh
+    // racing the silent auto-refresh used to run two
+    // fetches and two cache writes at once; now the
+    // second caller waits, then reuses the fresh cache
+    // (ETag 304) instead of colliding on disk.
+    private val fetchLock = Any()
+
+    fun fetchRemote(context: Context): CatalogState =
+        synchronized(fetchLock) { fetchRemoteLocked(context) }
+
+    private fun fetchRemoteLocked(
+        context: Context,
+    ): CatalogState {
         if (SettingsStore.offlineModeEnabled(context)) {
             throw IllegalStateException(
                 "离线模式已开启，不联网刷新目录。关掉离线模式后再刷新。",

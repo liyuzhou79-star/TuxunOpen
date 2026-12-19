@@ -82,6 +82,7 @@ import com.tuxunopen.android.data.mutableListOfDirect
 import com.tuxunopen.android.data.mutableMapOfDirect
 import com.tuxunopen.android.data.listOfDirect
 import com.tuxunopen.android.data.buildStringDirect
+import com.tuxunopen.android.data.containsDirect
 
 /** Single UI state holder for the whole store. */
 class StoreState(private val context: Context, private val scope: CoroutineScope) {
@@ -90,6 +91,11 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         private set
     var refreshing by mutableStateOf(false)
         private set
+    // Fix (v6.92.0): in-flight guard separate from the
+    // spinner flag; silent auto-refresh never set
+    // refreshing, so manual+silent ran concurrently.
+    private val refreshInFlight =
+        java.util.concurrent.atomic.AtomicBoolean(false)
     var settings by mutableStateOf(SettingsStore.load(context))
         private set
     var installedTick by mutableStateOf(0)
@@ -1460,8 +1466,8 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 "关掉离线模式（设置里）就能拉最新目录。"
             return
         }
+        if (!refreshInFlight.compareAndSet(false, true)) return
         lastRefreshMillis = System.currentTimeMillis()
-        if (refreshing) return
         // v6.11.0: auto refresh is silent background work;
         // only a manual pull/button shows the spinner, so
         // entering the store never covers content with a
@@ -1575,7 +1581,17 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     // Perf (v6.16.0): unchanged catalog keeps
                     // the on-screen instance, so home lists
                     // and icons do not recompute for nothing.
-                    if (!unchanged) catalogState = fresh
+                    if (!unchanged) {
+                        catalogState = fresh
+                    } else if (catalogState?.refreshError != null) {
+                        // Fix (v6.92.0): unchanged success kept
+                        // the old instance WITH its error
+                        // banner ("显示旧目录" over a fresh
+                        // 2168 catalog). Clear it on success.
+                        catalogState = catalogState?.copy(
+                            refreshError = null,
+                        )
+                    }
                     if (freshInbox != null) inbox = freshInbox
                     // Update policy auto-download (v1.7.0):
                     // no-op unless enabled + conditions hold.
@@ -1637,12 +1653,15 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                             refreshError = if (!NetworkCheck.isOnline(context)) {
                                 "现在没网，显示的是${originText(current.origin)}目录。"
                             } else {
-                                "目录刷新失败：${e.message ?: "网络出错"}，显示的是旧目录。"
+                                "目录刷新失败：" +
+                                    plainRefreshReason(e) +
+                                    "，显示的是旧目录。"
                             },
                         )
                     }
                 }
             } finally {
+                refreshInFlight.set(false)
                 withContext(Dispatchers.Main) { refreshing = false }
             }
         }
@@ -1656,6 +1675,20 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      * to the current update set, so an update that disappears and
      * comes back notifies again, and repeats stay quiet.
      */
+    /** Plain reason, never a raw path/exception dump. */
+    private fun plainRefreshReason(e: Exception): String {
+        val msg = e.message ?: return "网络出错"
+        return if (msg.containsDirect("/") ||
+            msg.containsDirect(".tmp") ||
+            msg.containsDirect("catalog-cache") ||
+            msg.containsDirect("Exception")
+        ) {
+            "本地缓存写入撞车或网络中断，再刷新一次就好"
+        } else {
+            msg
+        }
+    }
+
     private fun notifyNewUpdates(apps: List<CatalogApp>) {
         if (!updateNotify && subscriptions.isEmptyDirect()) return
         // Filter: ignored wins over everything, a subscription
