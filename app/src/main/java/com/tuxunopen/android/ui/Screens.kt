@@ -1318,7 +1318,7 @@ fun HomeScreen(
                                                 }
                                             }
                                         }
-                                        if (pair.size == 1) {
+                                        if (pairStart + 1 >= gridCategories.size) {
                                             Spacer(Modifier.weight(1f))
                                         }
                                     }
