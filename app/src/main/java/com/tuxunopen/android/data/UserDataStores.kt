@@ -110,6 +110,9 @@ object FavoriteGroups {
             // intermediate list; collect directly.
             val list = ArrayList<FavoriteGroup>()
             for (i in 0 until arr.length()) {
+                // Cap (v9.7.0): groups cap at MAX_GROUPS;
+                // stop scanning a corrupt giant array.
+                if (list.size >= MAX_GROUPS) break
                 val group = arr.optJSONObject(i)
                     ?.letDirect { groupFromJson(it) }
                 if (group != null) list.add(group)
@@ -734,6 +737,7 @@ object FavoriteGroups {
         // the groups; collect directly. Same groups.
         val out = ArrayList<FavoriteGroup>()
         for (i in 0 until arr.length()) {
+            if (out.size >= MAX_GROUPS) break
             arr.optJSONObject(i)?.letDirect { groupFromJson(it) }?.letDirect { out.add(it) }
         }
         return out
@@ -986,6 +990,7 @@ object SavedSearches {
             // Perf (v6.61.0): collect directly.
             val list = ArrayList<SavedSearch>()
             for (i in 0 until arr.length()) {
+                if (list.size >= MAX_SAVED) break
                 val search = arr.optJSONObject(i)
                     ?.letDirect { searchFromJson(it) }
                 if (search != null) list.add(search)
@@ -1331,6 +1336,7 @@ object SavedSearches {
         // the searches; collect directly.
         val out = ArrayList<SavedSearch>()
         for (i in 0 until arr.length()) {
+            if (out.size >= MAX_SAVED) break
             arr.optJSONObject(i)?.letDirect { searchFromJson(it) }?.letDirect { out.add(it) }
         }
         return out
@@ -1449,6 +1455,7 @@ object PersonalNotesStore {
             // two lists; collect with the dedupe inline.
             val list = ArrayList<PersonalAppNote>()
             for (i in 0 until arr.length()) {
+                if (list.size >= MAX_ENTRIES) break
                 val note = arr.optJSONObject(i)
                     ?.letDirect { noteFromJson(it) }
                 if (note != null && seen.add(note.appId)) {
@@ -1669,6 +1676,7 @@ object PersonalNotesStore {
         // dedupes. Same notes, same order.
         val out = ArrayList<PersonalAppNote>()
         for (i in 0 until arr.length()) {
+            if (out.size >= MAX_ENTRIES) break
             val note = arr.optJSONObject(i)
                 ?.letDirect { noteFromJson(it) } ?: continue
             if (seen.add(note.appId)) out.add(note)
@@ -1894,11 +1902,16 @@ object HomeSectionsStore {
             // Perf (v6.64.0): range + mapNotNull copied
             // the settings; collect directly.
             val out = ArrayList<HomeSectionSetting>()
+            val seen = HashSet<HomeSection>()
             for (i in 0 until arr.length()) {
+                // Cap+dedupe (v9.7.0): one entry per section,
+                // first wins (normalizeHomeSections order).
+                if (out.size >= HomeSection.entries.size) break
                 val obj = arr.optJSONObject(i) ?: continue
                 val section =
                     HomeSection.fromId(obj.optString("id"))
                         ?: continue
+                if (!seen.add(section)) continue
                 out.add(HomeSectionSetting(
                     section = section,
                     visible = obj.optBoolean("visible", true),
@@ -2063,10 +2076,13 @@ object HomeSectionsStore {
         // Perf (v6.64.0): range + mapNotNull copied
         // the settings; collect directly.
         val out = ArrayList<HomeSectionSetting>()
+        val seen = HashSet<HomeSection>()
         for (i in 0 until arr.length()) {
+            if (out.size >= HomeSection.entries.size) break
             val obj = arr.optJSONObject(i) ?: continue
             val section = HomeSection.fromId(obj.optString("id"))
                 ?: continue
+            if (!seen.add(section)) continue
             out.add(HomeSectionSetting(
                 section = section,
                 visible = obj.optBoolean("visible", true),
@@ -2207,6 +2223,10 @@ object NotificationInboxStore {
             // place (stable), trim. Same inbox.
             val list = ArrayList<InboxEntry>()
             for (i in 0 until arr.length()) {
+                // Cap (v9.7.0): stored inbox is newest-first
+                // and trims to MAX_ENTRIES; scanning 1000 is
+                // generous and bounds the sort below.
+                if (list.size >= 1000) break
                 val entry = arr.optJSONObject(i)
                     ?.letDirect { entryFromJson(it) }
                 if (entry != null) list.add(entry)
@@ -2554,6 +2574,7 @@ object NotificationInboxStore {
         // the entries; collect directly.
         val out = ArrayList<InboxEntry>()
         for (i in 0 until arr.length()) {
+            if (out.size >= MAX_ENTRIES) break
             arr.optJSONObject(i)?.letDirect { entryFromJson(it) }?.letDirect { out.add(it) }
         }
         return out
