@@ -85,9 +85,20 @@ fun catalogEpochDay(raw: String?): Long? {
 fun parseCatalogDateMillis(raw: String?): Long? {
     val epochDay = catalogEpochDay(raw) ?: return null
     val utcMidnight = epochDay * 86_400_000L
-    val offset = TimeZone.getDefault()
-        .getOffset(utcMidnight).toLong()
-    return utcMidnight - offset
+    // DST (v8.8.0): the offset at UTC midnight is not
+    // always the offset at local midnight (the switch
+    // happens in between on transition days), which
+    // landed the result an hour off. Re-read the
+    // offset at the first estimate and correct once.
+    val zone = TimeZone.getDefault()
+    val offset = zone.getOffset(utcMidnight).toLong()
+    var localMidnight = utcMidnight - offset
+    val offsetAtLocal = zone.getOffset(localMidnight)
+        .toLong()
+    if (offsetAtLocal != offset) {
+        localMidnight = utcMidnight - offsetAtLocal
+    }
+    return localMidnight
 }
 
 /** "2026-12" month key of a catalog date; null when invalid. */
@@ -104,6 +115,17 @@ fun catalogMonthKey(raw: String?): String? {
 private val LABEL_CALENDAR =
     ThreadLocal.withInitial { Calendar.getInstance() }
 
+// Zone refresh (v8.8.0): the thread-local calendar
+// kept the time zone from its first use, so day/month
+// labels stayed in the old zone after a zone change
+// while parseCatalogDateMillis already read the fresh
+// zone. Re-stamp the zone on every label.
+private fun labelCalendar(): Calendar {
+    val cal = LABEL_CALENDAR.get()
+    cal.timeZone = TimeZone.getDefault()
+    return cal
+}
+
 // Perf (v6.37.0): String.format re-parses its pattern on
 // every call and these labels are built per entry/bar in
 // stats loops. Manual zero-padding produces the identical
@@ -115,7 +137,7 @@ private fun pad2(value: Int): String =
 
 /** Local `yyyy-MM-dd` label for [millis] (a day-bucket key). */
 fun formatCatalogDay(millis: Long): String {
-    val cal = LABEL_CALENDAR.get()
+    val cal = labelCalendar()
     cal.timeInMillis = millis
     val year = cal.get(Calendar.YEAR)
     val month = cal.get(Calendar.MONTH) + 1
@@ -131,7 +153,7 @@ fun formatCatalogDay(millis: Long): String {
 
 /** Local `yyyy-MM` label for [millis] (a month-bucket key). */
 fun formatCatalogMonth(millis: Long): String {
-    val cal = LABEL_CALENDAR.get()
+    val cal = labelCalendar()
     cal.timeInMillis = millis
     val year = cal.get(Calendar.YEAR)
     val month = cal.get(Calendar.MONTH) + 1

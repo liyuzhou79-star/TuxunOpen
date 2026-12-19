@@ -229,8 +229,10 @@ fun FavoritesShareScreen(
         for (row in rows) sorted.add(row.second)
         sorted
     }
-    var shareTitle by remember { mutableStateOf("我的收藏") }
-    var shareNote by remember { mutableStateOf("") }
+    var shareTitle by rememberSaveable {
+        mutableStateOf("我的收藏")
+    }
+    var shareNote by rememberSaveable { mutableStateOf("") }
     var importText by remember { mutableStateOf("") }
     var preview by remember {
         mutableStateOf<FavoriteImportPreview?>(null)

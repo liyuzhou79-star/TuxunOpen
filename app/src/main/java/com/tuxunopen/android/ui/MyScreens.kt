@@ -3443,6 +3443,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v8.8.0 · 2919" to "旧目录、残缺目录不再覆盖本地，校验值必查。",
                         "v8.7.0 · 2919" to "分类与下载方式认错时往安全侧归。",
                         "v8.6.0 · 2919" to "列表钥匙只算一次，查表预先开好。",
                         "v8.5.0 · 2919" to "版本比较认测试后缀，不再误报更新。",
@@ -4384,7 +4385,9 @@ private fun FavoritesScreen(
     // Group filter (v1.3.0): null = all, "" = ungrouped, else group id.
     var groupFilter by rememberSaveable { mutableStateOf<String?>(null) }
     var showCreateGroup by remember { mutableStateOf(false) }
-    var groupNameText by remember { mutableStateOf("") }
+    var groupNameText by rememberSaveable {
+        mutableStateOf("")
+    }
     var groupError by remember { mutableStateOf<String?>(null) }
     var renameGroupTarget by remember {
         mutableStateOf<com.tuxunopen.android.data.FavoriteGroup?>(null)
@@ -4394,7 +4397,9 @@ private fun FavoritesScreen(
     }
     var moveGroupApp by remember { mutableStateOf<CatalogApp?>(null) }
     var tagEditApp by remember { mutableStateOf<CatalogApp?>(null) }
-    var tagEditText by remember { mutableStateOf("") }
+    var tagEditText by rememberSaveable {
+        mutableStateOf("")
+    }
     var showImport by remember { mutableStateOf(false) }
     var importText by remember { mutableStateOf("") }
     var importError by remember { mutableStateOf<String?>(null) }

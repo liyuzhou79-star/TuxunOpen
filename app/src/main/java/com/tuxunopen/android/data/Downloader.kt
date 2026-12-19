@@ -1443,10 +1443,44 @@ object Downloader {
             return "包名对不上：目录里是 ${app.packageName}，下载下来的是 " +
                 "${archive.packageName}。已拦下不装，可能是来源换了包。"
         }
-        val expected = app.digest
-        if (expected != null && expected.startsWithDirect("sha256:")) {
+        // Digest fail-safe (v8.8.0): every spelling of
+        // a sha256 digest is checked (sha256:/sha-256:/
+        // sha_256:, any case, or bare 64-hex); a digest
+        // that is present but unreadable, or names an
+        // algorithm we cannot check, blocks the install
+        // instead of being silently skipped like the
+        // old exact-lowercase-prefix test did.
+        val expected = app.digest?.trimDirect()
+            ?.lowercaseDirect()
+        if (!expected.isNullOrBlankDirect()) {
+            var hex = expected
+            for (prefix in arrayOfDirect(
+                "sha256:", "sha-256:", "sha_256:",
+            )) {
+                if (hex.startsWithDirect(prefix)) {
+                    hex = hex.removePrefixDirect(prefix)
+                        .trimDirect()
+                    break
+                }
+            }
+            var hexOk = hex.length == 64
+            if (hexOk) {
+                for (ch in hex) {
+                    if (ch !in '0'..'9' && ch !in 'a'..'f') {
+                        hexOk = false
+                        break
+                    }
+                }
+            }
+            if (!hexOk) {
+                return "目录给的校验值格式看不懂，没法确认" +
+                    "这个包没被换过。已拦下不装。"
+            }
             val actual = sha256(file)
-            if (!actual.equalsIgnoreCaseDirect(expected.removePrefixDirect("sha256:"), ignoreCase = true)) {
+            if (!actual.equalsIgnoreCaseDirect(
+                    hex, ignoreCase = true,
+                )
+            ) {
                 return "文件校验值对不上，下载可能损坏或被换过。已拦下不装，点重试重新下。"
             }
         }

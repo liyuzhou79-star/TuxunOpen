@@ -1902,7 +1902,10 @@ object CatalogParser {
     private fun optLongOrNull(a: JSONObject, key: String): Long? =
         // Only real numbers count; "abc"/true/objects in auto
         // entries must read as unknown, not 0 (v2.7.0).
+        // Negatives too (v8.8.0): versionCode/stars/forks
+        // are never negative, so -1 is a glitch, not data.
         (a.opt(key) as? Number)?.toLong()
+            ?.takeIfDirect { it >= 0L }
 
     /**
      * Parse one catalog document. This is the startup hot path
@@ -2054,7 +2057,12 @@ object CatalogParser {
                         .coerceAtLeastDirect(0L),
                     downloadUrl = (apk?.optString("downloadUrl") ?: "")
                         .trimDirect(),
-                    digest = apk?.optString("digest")?.trimDirect()
+                    // Normalize (v8.8.0): algorithm
+                    // name and hex are case-insensitive;
+                    // one lowercase form so verify()
+                    // can never skip a "SHA256:" digest.
+                    digest = apk?.optString("digest")
+                        ?.trimDirect()?.lowercaseDirect()
                         ?.ifBlankOrNullDirect(),
                     origin = intern(
                         a.optString("origin").trimDirect()
@@ -2137,7 +2145,8 @@ object CatalogParser {
             )
         }
         return Catalog(
-            generatedAt = root.optString("generatedAt"),
+            generatedAt = root.optString("generatedAt")
+                .trimDirect(),
             apps = apps,
             changelog = CatalogChangelogParser.parse(root),
         )
@@ -2222,8 +2231,9 @@ object CatalogParser {
                     } else {
                         notesRaw
                     },
-                    apkSize = h.optJSONObject("apk")
-                        ?.optLong("size") ?: 0L,
+                    apkSize = (h.optJSONObject("apk")
+                        ?.optLong("size") ?: 0L)
+                        .coerceAtLeastDirect(0L),
                 ),
             )
         }
@@ -2759,6 +2769,38 @@ object CatalogRepository {
             val catalog = CatalogParser.parse(text)
             if (catalog.apps.isEmptyDirect()) {
                 throw IllegalStateException("${source.label}给的目录是空的")
+            }
+            // Anti-stale / anti-shrink (v8.8.0): a
+            // lagging mirror must not roll the store
+            // back to an older catalog, and a
+            // truncated-but-valid tiny catalog must
+            // not overwrite the cache and shrink the
+            // store to a handful of apps. Either one
+            // is a fetch failure, so mirrors fall
+            // back to official and an official
+            // failure keeps the old catalog on screen.
+            val existing = loadCached(context)?.catalog
+                ?: loadBundled(context)
+            if (existing.apps.size >= 100 &&
+                catalog.apps.size * 2 < existing.apps.size
+            ) {
+                throw IllegalStateException(
+                    "${source.label}给的目录只有 " +
+                        "${catalog.apps.size} 个 App，" +
+                        "比本地 ${existing.apps.size} 个少太多，" +
+                        "已不用它覆盖",
+                )
+            }
+            val freshGen = catalog.generatedAt.trimDirect()
+            val oldGen = existing.generatedAt.trimDirect()
+            if (freshGen.isNotBlankDirect() &&
+                oldGen.isNotBlankDirect() &&
+                freshGen < oldGen
+            ) {
+                throw IllegalStateException(
+                    "${source.label}给的目录比本地旧，" +
+                        "已不用它覆盖",
+                )
             }
             writeCacheText(context, text)
             // The parse we just did IS the new cache file's
