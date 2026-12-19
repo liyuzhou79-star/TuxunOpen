@@ -4098,8 +4098,35 @@ object SearchMatch {
         return i == query.length
     }
 
+    // Perf (v6.53.0): compact(word) and the latin scan
+    // used to run again for every app scored (342x per
+    // word per keystroke). Each word is prepared once;
+    // scores and order are unchanged.
+    private class PreparedWord(
+        val word: String,
+        val compact: String,
+        val latin: Boolean,
+    )
+
+    private fun prepareWords(
+        words: List<String>,
+    ): List<PreparedWord> = words.map { word ->
+        val qc = compact(word)
+        PreparedWord(
+            word,
+            qc,
+            qc.isNotEmpty() && qc.all {
+                it in 'a'..'z' || it.isDigit()
+            },
+        )
+    }
+
     /** Score of one query word against one app; 0 = no match. */
-    private fun wordScore(word: String, app: CatalogApp): Int {
+    private fun wordScore(
+        prepared: PreparedWord,
+        app: CatalogApp,
+    ): Int {
+        val word = prepared.word
         // Perf (v6.31.0): score() splits an already-normalized
         // query, so each word is normalized; do not redo it
         // per app. compact(name) is computed once below and
@@ -4110,13 +4137,13 @@ object SearchMatch {
         if (name == q) return 100
         if (name.startsWith(q)) return 90
         if (name.contains(q)) return 80
-        val qc = compact(q)
+        val qc = prepared.compact
         val compactName = compactedText(app.name)
         if (qc.isNotEmpty() && compactName.startsWith(qc)) {
             return 78
         }
         // Initials / pinyin only make sense for latin queries.
-        if (qc.isNotEmpty() && qc.all { it in 'a'..'z' || it.isDigit() }) {
+        if (prepared.latin) {
             val nameInitials = initials(app.name)
             if (nameInitials == qc) return 75
             if (nameInitials.startsWith(qc)) return 70
@@ -4188,7 +4215,7 @@ object SearchMatch {
      * whitespace-separated word must match somewhere.
      */
     fun score(query: String, app: CatalogApp): Int =
-        scoreWords(queryWords(query), app)
+        scoreWords(prepareWords(queryWords(query)), app)
 
     // Perf (v6.33.0): the query used to be normalized and
     // split again for every app scored (176x per
@@ -4199,7 +4226,7 @@ object SearchMatch {
             .filter { it.isNotBlank() }
 
     private fun scoreWords(
-        words: List<String>,
+        words: List<PreparedWord>,
         app: CatalogApp,
     ): Int {
         if (words.isEmpty()) return 0
@@ -4225,7 +4252,7 @@ object SearchMatch {
         query: String,
         limit: Int = Int.MAX_VALUE,
     ): List<CatalogApp> {
-        val words = queryWords(query)
+        val words = prepareWords(queryWords(query))
         if (words.isEmpty()) return apps.take(limit)
         // Perf (v6.38.0): one pass collecting only the
         // hits, sorted in place; the old map/filter/
@@ -4269,7 +4296,7 @@ object SearchMatch {
     ): List<CatalogApp> {
         val q = compact(query)
         if (q.length < 3 || limit <= 0) return emptyList()
-        val words = queryWords(query)
+        val words = prepareWords(queryWords(query))
         if (apps.any { scoreWords(words, it) >= 60 }) {
             return emptyList()
         }

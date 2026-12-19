@@ -812,9 +812,16 @@ fun HomeScreen(
                     homeLists, state.recentlyViewed,
                 ) {
                     val byId = homeLists.byId
-                    state.recentlyViewed
-                        .mapNotNull { id -> byId[id] }
-                        .take(5)
+                    // Perf (v6.53.0): mapNotNull + take
+                    // built two lists; collect once,
+                    // stop at five. Same five apps.
+                    val out = ArrayList<CatalogApp>(5)
+                    for (id in state.recentlyViewed) {
+                        val app = byId[id] ?: continue
+                        out.add(app)
+                        if (out.size >= 5) break
+                    }
+                    out
                 }
                 // Slim (v6.13.0): remembered; the newly-added
                 // log used to scan the catalog per entry and
@@ -823,14 +830,22 @@ fun HomeScreen(
                     homeLists, state.newlyAddedLog,
                 ) {
                     val byId = homeLists.byId
-                    state.newlyAddedLog
-                        .mapNotNull { entry ->
-                            byId[entry.appId]?.let {
-                                entry to it
-                            }
-                        }
-                        .distinctBy { it.second.id }
-                        .take(5)
+                    // Perf (v6.53.0): mapNotNull +
+                    // distinctBy + take built three
+                    // lists; one pass, dedupe inline,
+                    // stop at five. Same entries.
+                    val seen = HashSet<String>()
+                    val out = ArrayList<
+                        Pair<NewlyAddedEntry, CatalogApp>,
+                    >(5)
+                    for (entry in state.newlyAddedLog) {
+                        val app = byId[entry.appId]
+                            ?: continue
+                        if (!seen.add(app.id)) continue
+                        out.add(entry to app)
+                        if (out.size >= 5) break
+                    }
+                    out
                 }
                 val homeShotRich = homeLists.shotRich
                 val homeDescRich = homeLists.descRich
@@ -2051,12 +2066,23 @@ fun CategoryScreen(
                 // Perf (v6.49.0): map + sorted copy + map
                 // was three passes over the chips; pair
                 // once, sort in place (stable), read off.
-                val pairs = orderedCategories(
+                // Perf (v6.53.0): map + toMutableList +
+                // sort + map was four passes; collect
+                // pairs once, sort in place (stable),
+                // read off. Chip order unchanged.
+                val pairs = ArrayList<Pair<String, Int>>()
+                for (category in orderedCategories(
                     categoryCounts, true,
-                ).map { it to (categoryCounts[it] ?: 0) }
-                    .toMutableList()
+                )) {
+                    pairs.add(
+                        category to
+                            (categoryCounts[category] ?: 0),
+                    )
+                }
                 pairs.sortByDescending { it.second }
-                pairs.map { it.first }
+                val out = ArrayList<String>(pairs.size)
+                for (pair in pairs) out.add(pair.first)
+                out
             }
             for (category in orderedCategories) {
                 FilterChip(

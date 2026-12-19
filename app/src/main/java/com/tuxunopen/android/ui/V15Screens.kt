@@ -906,11 +906,18 @@ exit = androidx.compose.animation.fadeOut(),
         } else {
             installedApps
         }
+        // Perf (v6.53.0): as in the health check,
+        // fill the installed map directly instead
+        // of mapNotNull pairs + toMap.
+        val installedById = LinkedHashMap<String,
+            com.tuxunopen.android.data.InstalledInfo>()
+        for (app in exportApps) {
+            val info = state.installed(app) ?: continue
+            installedById[app.id] = info
+        }
         val entries = InstalledListExport.build(
             exportApps,
-            exportApps.mapNotNull { app ->
-                state.installed(app)?.let { app.id to it }
-            }.toMap(),
+            installedById,
         )
         val summary = InstalledListExport.summarize(entries)
         AlertDialog(

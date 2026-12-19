@@ -206,9 +206,15 @@ fun AppHealthScreen(
     val report = remember(
         state.apps, state.installedTick, recheckTick,
     ) {
-        val installed = state.apps.mapNotNull { app ->
-            state.installed(app)?.let { app.id to it }
-        }.toMap()
+        // Perf (v6.53.0): mapNotNull + toMap built a
+        // pair list first; fill the map directly.
+        // Duplicate ids still last-wins, order same.
+        val installed = LinkedHashMap<String,
+            com.tuxunopen.android.data.InstalledInfo>()
+        for (app in state.apps) {
+            val info = state.installed(app) ?: continue
+            installed[app.id] = info
+        }
         AppHealthCheck.check(state.apps, installed)
     }
     val shown = remember(report, filter) {
