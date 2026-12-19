@@ -404,6 +404,11 @@ private fun MyRoot(
                 val offlinePackages = remember(state.apps) {
                     OfflinePackages.list(offlineContext, state.apps)
                 }
+                // Slim (v6.11.0): total bytes re-summed on
+                // every recomposition for the subtitle.
+                val offlineBytes = remember(offlinePackages) {
+                    offlinePackages.sumOf { it.sizeBytes }
+                }
                 MenuRow(
                     Icons.Filled.Download,
                     "离线安装包",
@@ -412,7 +417,7 @@ private fun MyRoot(
                     } else {
                         "缓存了 ${offlinePackages.size} 个安装包，共 " +
                             com.tuxunopen.android.data.formatSize(
-                                offlinePackages.sumOf { it.sizeBytes },
+                                offlineBytes,
                             )
                     },
                 ) {
@@ -499,9 +504,16 @@ private fun MyRoot(
                     onPage(MyPage.LICENSES)
                 }
                 MenuRow(Icons.Filled.Share, "分享我的清单", "收藏和已装的 App 一键分享") {
-                    val favs = state.apps.filter { it.id in state.favorites }
-                    val installed = state.apps.filter {
-                        state.installed(it) != null
+                    // Slim (v6.11.0): two catalog scans (the
+                    // second with an installed lookup each);
+                    // one pass now, lists unchanged.
+                    val favs = mutableListOf<CatalogApp>()
+                    val installed = mutableListOf<CatalogApp>()
+                    for (app in state.apps) {
+                        if (app.id in state.favorites) favs += app
+                        if (state.installed(app) != null) {
+                            installed += app
+                        }
                     }
                     val text = buildString {
                         appendLine("我在 TuxunOpen 的开源 App 清单")
@@ -760,15 +772,19 @@ private fun OfflineScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 item(key = "offline-summary") {
+                    val packagesBytes = remember(packages) {
+                        packages.sumOf { it.sizeBytes }
+                    }
                     GroupCard {
                         Column(modifier = Modifier.padding(18.dp)) {
                             Text(
                                 "共 ${packages.size} 个安装包，占 " +
                                     com.tuxunopen.android.data
                                         .formatSize(
-                                            packages.sumOf {
-                                                it.sizeBytes
-                                            },
+                                            // Slim (v6.11.0):
+                                            // remembered below
+                                            // via packagesBytes.
+                                            packagesBytes,
                                         ),
                                 style = MaterialTheme.typography
                                     .titleMedium,
@@ -2170,7 +2186,10 @@ private fun InstalledScreen(
         }
     }
     if (showBatchConfirm) {
-        val targets = installed.filter { it.id in selectedIds }
+        // Slim (v6.11.0): remembered on its real inputs.
+        val targets = remember(installed, selectedIds) {
+            installed.filter { it.id in selectedIds }
+        }
         AlertDialog(
             onDismissRequest = { showBatchConfirm = false },
             title = { Text("卸载所选 ${targets.size} 个？") },
@@ -2510,9 +2529,18 @@ private fun SettingsScreen(
                             "单应用更新订阅",
                             style = MaterialTheme.typography.titleMedium,
                         )
-                        val subscribedNames = state.apps
-                            .filter { it.id in state.subscriptions }
-                            .map { it.name }
+                        // Slim (v6.11.0): filter+map reran on
+                        // every recomposition; remembered on
+                        // the catalog and subscriptions now.
+                        val subscribedNames = remember(
+                            state.apps, state.subscriptions,
+                        ) {
+                            state.apps
+                                .filter {
+                                    it.id in state.subscriptions
+                                }
+                                .map { it.name }
+                        }
                         Text(
                             if (state.subscriptions.isEmpty()) {
                                 "还没订阅。在任意 App 详情页打开" +
@@ -3049,6 +3077,13 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.11.0" to "继续精简：" +
+                            "离线目录同步" +
+                            "136 个，我的" +
+                            "页、作者排行" +
+                            "与批量确认合" +
+                            "并重复计算，" +
+                            "样子不变。",
                         "v6.10.0" to "继续精简：更" +
                             "新页分拣筛选、" +
                             "统计页尾数星标" +
@@ -5441,19 +5476,25 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val authorGroups = remember(apps) {
-                        apps.filter { it.author.isNotBlank() }
+                        // Slim (v6.11.0): the sort comparator
+                        // re-summed each author's stars on
+                        // every comparison; precomputed once
+                        // now, ranking unchanged.
+                        val grouped = apps
+                            .filter { it.author.isNotBlank() }
                             .groupBy { it.author }
-                            .entries
-                            .sortedWith(
-                                compareByDescending<
-                                    Map.Entry<String, List<CatalogApp>>
-                                    > { it.value.size }
-                                    .thenByDescending { entry ->
-                                        entry.value.sumOf {
-                                            it.stars ?: 0L
-                                        }
-                                    },
-                            )
+                        val starsByAuthor = grouped.mapValues {
+                            (_, group) ->
+                                group.sumOf { it.stars ?: 0L }
+                        }
+                        grouped.entries.sortedWith(
+                            compareByDescending<
+                                Map.Entry<String, List<CatalogApp>>
+                                > { it.value.size }
+                                .thenByDescending { entry ->
+                                    starsByAuthor[entry.key] ?: 0L
+                                },
+                        )
                     }
                     Text(
                         "共 ${authorGroups.size} 位作者/团队。" +

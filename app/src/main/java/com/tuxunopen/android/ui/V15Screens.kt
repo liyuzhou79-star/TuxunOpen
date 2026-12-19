@@ -1664,11 +1664,18 @@ exit = androidx.compose.animation.fadeOut(),
     }
 
     if (showUpdateConfirm) {
-        val totalBytes = selectedUpdatable.sumOf {
-            it.apkSize.coerceAtLeast(0L)
-        }
-        val ignoredCount = selectedUpdatable.count {
-            it.id in state.ignoredUpdates
+        // Slim (v6.11.0): two passes on every recomposition
+        // of the dialog; one remembered pass now.
+        val (totalBytes, ignoredCount) = remember(
+            selectedUpdatable, state.ignoredUpdates,
+        ) {
+            var bytes = 0L
+            var ignored = 0
+            for (app in selectedUpdatable) {
+                bytes += app.apkSize.coerceAtLeast(0L)
+                if (app.id in state.ignoredUpdates) ignored++
+            }
+            bytes to ignored
         }
         AlertDialog(
             onDismissRequest = { showUpdateConfirm = false },

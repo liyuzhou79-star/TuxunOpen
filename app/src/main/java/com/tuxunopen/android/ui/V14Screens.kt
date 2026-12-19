@@ -1437,7 +1437,10 @@ fun CatalogChangesScreen(
 @Composable
 fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
     val layout = state.homeLayout
-    val visibleCount = layout.count { it.visible }
+    // Slim (v6.11.0): counted on every recomposition.
+    val visibleCount = remember(layout) {
+        layout.count { it.visible }
+    }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("首页区块", onBack)
         ScrollbarLazyColumn(
