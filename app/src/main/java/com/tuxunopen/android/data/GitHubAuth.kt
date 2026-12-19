@@ -68,6 +68,13 @@ object GitHubAuth {
     fun token(context: Context): String? {
         val stored = context.cachedPrefs(PREFS)
             .getString(KEY_TOKEN, null) ?: return null
+        // Fail-safe (v9.4.0): a real sealed token
+        // is a few hundred chars; an oversized
+        // stored value is damage, not a token.
+        if (stored.length > 8192) {
+            clear(context)
+            return null
+        }
         return try {
             val raw = Base64.decode(stored, Base64.NO_WRAP)
             if (raw.size <= 12) return null
@@ -89,10 +96,16 @@ object GitHubAuth {
     }
 
     fun saveToken(context: Context, token: String) {
+        // Fail-safe (v9.4.0): never seal a blank
+        // or absurd token over a good one.
+        val clean = token.trimDirect()
+        if (clean.isBlankDirect() || clean.length > 512) {
+            return
+        }
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, secretKey())
         val sealed = cipher.iv + cipher.doFinal(
-            token.toByteArray(Charsets.UTF_8),
+            clean.toByteArray(Charsets.UTF_8),
         )
         context.cachedPrefs(PREFS).edit()
             .putString(
@@ -131,8 +144,10 @@ object GitHubAuth {
     }
 
     fun saveUser(context: Context, user: User) {
+        val login = user.login.trimDirect()
+        if (login.isBlankDirect()) return
         context.cachedPrefs(PREFS).edit()
-            .putString(KEY_LOGIN, user.login.trimDirect())
+            .putString(KEY_LOGIN, login.takeDirect(100))
             .putString(KEY_AVATAR, httpsOrNull(user.avatarUrl))
             .apply()
     }
@@ -215,6 +230,9 @@ object GitHubAuth {
     }
 
     fun pollToken(deviceCode: String): PollResult {
+        if (deviceCode.isBlankDirect()) {
+            return PollResult.Failed("登录没成功，再试一次")
+        }
         val (_, body) = try {
             request(
                 "POST", "https://github.com/login/oauth/access_token",
@@ -235,7 +253,17 @@ object GitHubAuth {
             return PollResult.Failed("GitHub 回了看不懂的东西，再试一次")
         }
         val token = json.optString("access_token")
-        if (token.isNotBlank()) return PollResult.Granted(token)
+            .trimDirect()
+        if (token.isNotBlankDirect()) {
+            // Oversized token (v9.4.0) is a broken
+            // response; fail plainly instead of
+            // storing/using a truncated credential.
+            return if (token.length > 512) {
+                PollResult.Failed("登录没成功，再试一次")
+            } else {
+                PollResult.Granted(token)
+            }
+        }
         return when (json.optString("error")) {
             "authorization_pending" -> PollResult.Pending
             "slow_down" -> PollResult.SlowDown
@@ -253,8 +281,13 @@ object GitHubAuth {
         )
         if (code != 200) throw HttpError(code)
         val json = JSONObject(body)
+        val login = json.optString("login").trimDirect()
+        // Fail-safe (v9.4.0): a 200 with no login
+        // is not a signed-in user; cap the name
+        // (GitHub logins are at most 39 chars).
+        if (login.isBlankDirect()) throw HttpError(code)
         return User(
-            login = json.optString("login").trimDirect(),
+            login = login.takeDirect(100),
             avatarUrl = httpsOrNull(
                 json.optString("avatar_url"),
             ),
@@ -356,6 +389,7 @@ object GitHubAuth {
      */
     fun starredRepos(token: String): List<String> {
         val out = ArrayList<String>()
+        val seen = HashSet<String>()
         var page = 1
         while (page <= 10) {
             val (code, body) = request(
@@ -370,10 +404,16 @@ object GitHubAuth {
                 val name = array.optJSONObject(i)
                     ?.optString("full_name")?.trimDirect()
                     ?.lowercaseDirect()
+                // Dedupe + total cap (v9.4.0): a
+                // shifting page boundary can repeat
+                // a repo; duplicates would double-
+                // count the starred shelf.
                 if (name != null &&
-                    isValidFullName(name)
+                    isValidFullName(name) &&
+                    seen.add(name)
                 ) {
                     out.add(name)
+                    if (out.size >= 1000) return out
                 }
             }
             if (array.length() < 100) break
@@ -422,6 +462,11 @@ object GitHubAuth {
         val conn = URL(url).openConnection() as HttpURLConnection
         try {
             conn.requestMethod = method
+            // Fail-safe (v9.4.0): never let a 302
+            // carry the Authorization header to
+            // another host; GitHub auth endpoints
+            // answer directly.
+            conn.instanceFollowRedirects = false
             conn.connectTimeout = 10_000
             conn.readTimeout = 20_000
             conn.setRequestProperty("User-Agent", USER_AGENT)

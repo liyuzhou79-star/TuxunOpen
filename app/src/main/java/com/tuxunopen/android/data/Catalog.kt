@@ -30,10 +30,76 @@ import java.util.zip.GZIPOutputStream
 private val prefsCache =
     java.util.concurrent.ConcurrentHashMap<String, SharedPreferences>()
 
+// Fail-safe (v9.4.0): one key stored with the
+// wrong type (damaged restore, old migration,
+// corrupt file) made getInt/getBoolean/getString
+// throw ClassCastException on the startup path,
+// which can lock the store out entirely. Typed
+// reads fall back to their default on a type
+// mismatch; every other call delegates as-is,
+// so normal values are byte-identical.
+private class SafePrefs(
+    private val delegate: SharedPreferences,
+) : SharedPreferences by delegate {
+    override fun getString(
+        key: String?,
+        defValue: String?,
+    ): String? = try {
+        delegate.getString(key, defValue)
+    } catch (_: ClassCastException) {
+        defValue
+    }
+
+    override fun getStringSet(
+        key: String?,
+        defValues: MutableSet<String>?,
+    ): MutableSet<String>? = try {
+        delegate.getStringSet(key, defValues)
+    } catch (_: ClassCastException) {
+        defValues
+    }
+
+    override fun getInt(key: String?, defValue: Int): Int =
+        try {
+            delegate.getInt(key, defValue)
+        } catch (_: ClassCastException) {
+            defValue
+        }
+
+    override fun getLong(
+        key: String?,
+        defValue: Long,
+    ): Long = try {
+        delegate.getLong(key, defValue)
+    } catch (_: ClassCastException) {
+        defValue
+    }
+
+    override fun getFloat(
+        key: String?,
+        defValue: Float,
+    ): Float = try {
+        delegate.getFloat(key, defValue)
+    } catch (_: ClassCastException) {
+        defValue
+    }
+
+    override fun getBoolean(
+        key: String?,
+        defValue: Boolean,
+    ): Boolean = try {
+        delegate.getBoolean(key, defValue)
+    } catch (_: ClassCastException) {
+        defValue
+    }
+}
+
 internal fun Context.cachedPrefs(name: String): SharedPreferences {
     prefsCache[name]?.letDirect { return it }
-    val prefs = applicationContext
-        .getSharedPreferences(name, Context.MODE_PRIVATE)
+    val prefs = SafePrefs(
+        applicationContext
+            .getSharedPreferences(name, Context.MODE_PRIVATE),
+    )
     return prefsCache.putIfAbsent(name, prefs) ?: prefs
 }
 
@@ -3190,7 +3256,11 @@ object SettingsStore {
             haptics = p.getBoolean("haptics", true),
             dynamicColor = p.getBoolean("dynamicColor", true),
             largeFont = fontScale > 0,
-            themeMode = p.getInt("themeMode", 0),
+            // Clamp (v9.4.0): only 0/1/2 exist
+            // (system/light/dark); a damaged value
+            // left no chip selected.
+            themeMode = p.getInt("themeMode", 0)
+                .coerceInDirect(0, 2),
             downloadConcurrency = p.getInt("downloadConcurrency", 2)
                 .coerceInDirect(1, 3),
             fontScale = fontScale,
@@ -3205,7 +3275,7 @@ object SettingsStore {
             },
             notifyUpdates = p.getBoolean("notifyUpdates", true),
             downloadSpeedLimitKbps = p.getInt("downloadSpeedLimitKbps", 0)
-                .coerceAtLeastDirect(0),
+                .coerceInDirect(0, 1_000_000),
             offlineMode = p.getBoolean("offlineMode", false),
             catalogSource = CatalogSource.fromId(
                 p.getString("catalogSource", null),
@@ -3213,7 +3283,8 @@ object SettingsStore {
             autoCleanAfterDownload =
                 p.getBoolean("autoCleanAfterDownload", false),
             offlineRetentionDays =
-                p.getInt("offlineRetentionDays", 7).coerceAtLeastDirect(0),
+                p.getInt("offlineRetentionDays", 7)
+                    .coerceInDirect(0, 3650),
             downloadRetryCount =
                 p.getInt("downloadRetryCount", 2).coerceInDirect(0, 5),
             downloadRetryBackoffSeconds =
@@ -3244,7 +3315,8 @@ object SettingsStore {
     /** Live speed cap (KB/s, 0 = unlimited) without loading all settings. */
     fun downloadSpeedLimitKbps(context: Context): Int =
         context.cachedPrefs(PREFS)
-            .getInt("downloadSpeedLimitKbps", 0).coerceAtLeastDirect(0)
+            .getInt("downloadSpeedLimitKbps", 0)
+            .coerceInDirect(0, 1_000_000)
 
     /** Live save-log switch without loading all settings. */
     fun saveLogEnabled(context: Context): Boolean =
@@ -3291,7 +3363,8 @@ object SettingsStore {
     /** Live retention days (0 = keep forever) without loading all. */
     fun offlineRetentionDays(context: Context): Int =
         context.cachedPrefs(PREFS)
-            .getInt("offlineRetentionDays", 7).coerceAtLeastDirect(0)
+            .getInt("offlineRetentionDays", 7)
+            .coerceInDirect(0, 3650)
 
     /** Live image-preload policy without loading all settings. */
     fun imagePreloadPolicy(context: Context): ImagePreloadPolicy =
@@ -3347,14 +3420,14 @@ object SettingsStore {
             .putBoolean("haptics", s.haptics)
             .putBoolean("dynamicColor", s.dynamicColor)
             .putBoolean("largeFont", fontScale > 0)
-            .putInt("themeMode", s.themeMode)
+            .putInt("themeMode", s.themeMode.coerceInDirect(0, 2))
             .putInt("downloadConcurrency", s.downloadConcurrency.coerceInDirect(1, 3))
             .putInt("fontScale", fontScale)
             .putBoolean("autoInstall", s.autoInstall)
             .putBoolean("notifyUpdates", s.notifyUpdates)
             .putInt(
                 "downloadSpeedLimitKbps",
-                s.downloadSpeedLimitKbps.coerceAtLeastDirect(0),
+                s.downloadSpeedLimitKbps.coerceInDirect(0, 1_000_000),
             )
             .putBoolean("offlineMode", s.offlineMode)
             // Normalized on write: an unknown id can never persist.
@@ -3364,7 +3437,7 @@ object SettingsStore {
             )
             .putInt(
                 "offlineRetentionDays",
-                s.offlineRetentionDays.coerceAtLeastDirect(0),
+                s.offlineRetentionDays.coerceInDirect(0, 3650),
             )
             .putInt(
                 "downloadRetryCount",
@@ -3424,7 +3497,18 @@ object AppLog {
             // Perf (v6.78.0): one File for append + bound
             // check instead of building it twice per line.
             val f = file(context)
-            f.appendText("[$stamp] $message\n")
+            // Cap (v9.4.0): one runaway message
+            // (huge exception text) must not blow
+            // past the whole log budget in a
+            // single append. Surrogate-safe cut.
+            val capped = if (message.length <= 4000) {
+                message
+            } else if (message[3999].isHighSurrogate()) {
+                message.substring(0, 3999)
+            } else {
+                message.substring(0, 4000)
+            }
+            f.appendText("[$stamp] $capped\n")
             // Keep the log bounded.
             if (f.length() > 512 * 1024) {
                 // Perf (v6.76.0): seek straight to the tail
@@ -3504,11 +3588,17 @@ object AppLog {
             try {
                 val stamp = CRASH_STAMP_FORMAT.get()
                     .format(Date())
+                // Cap (v9.4.0): a pathological stack
+                // (deep recursion) can be megabytes;
+                // keep the head, which names the
+                // crash, and bound both files.
                 val trace = java.io.StringWriter().alsoDirect { sw ->
                     error.printStackTrace(java.io.PrintWriter(sw))
-                }.toString()
+                }.toString().takeDirect(65_536)
                 crashFile(appContext).writeText(
-                    "[$stamp] thread=${thread.name}\n$trace",
+                    "[$stamp] thread=" +
+                        thread.name.takeDirect(200) +
+                        "\n$trace",
                 )
                 file(appContext).appendText(
                     "[$stamp] 崩溃：${error.javaClass.name}" +
@@ -3522,9 +3612,16 @@ object AppLog {
 
     /** Last crash text, or null. Reading does not clear it. */
     fun lastCrash(context: Context): String? = try {
-        crashFile(context)
-            .takeIfDirect { it.length() in 1..262_144 }
-            ?.readText()
+        val f = crashFile(context)
+        when {
+            f.length() <= 0L -> null
+            // Oversized record (v9.4.0): show the
+            // tail instead of pretending no crash
+            // happened just because it is big.
+            f.length() > 262_144L ->
+                readTailText(f, 262_144)
+            else -> f.readText()
+        }
     } catch (_: Exception) {
         null
     }
