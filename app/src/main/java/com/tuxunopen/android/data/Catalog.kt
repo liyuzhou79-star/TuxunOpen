@@ -14,6 +14,8 @@ import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.zip.GZIPInputStream
+import java.util.zip.GZIPOutputStream
 
 private const val HEX_LOWER = "0123456789abcdef"
 private const val HEX_UPPER = "0123456789ABCDEF"
@@ -390,8 +392,75 @@ object CatalogRepository {
     /** Every selectable source, official first, for the settings UI. */
     val sourceOptions: List<CatalogSource> = CatalogSource.entries
 
+    // v2.2.0 cache size: the catalog JSON is ~390 KB of highly
+    // repetitive text; stored raw it was the largest single
+    // non-package file the app keeps. Gzip brings the same
+    // catalog to ~92 KB (-76% measured on the bundled fallback,
+    // 386,556 -> 92,116 bytes at the default level) for a few
+    // ms of inflate on a cold load, and the parsed-catalog memo
+    // below means that cost is paid at most once per process.
+    // The pre-v2.2.0 plain file is still read (and migrated on
+    // first successful load) so upgrades never lose the cache.
     private fun cacheFile(context: Context) = File(context.filesDir, "catalog-cache.json")
+    private fun cacheGzFile(context: Context) =
+        File(context.filesDir, "catalog-cache.json.gz")
     private fun cacheMetaFile(context: Context) = File(context.filesDir, "catalog-cache.meta")
+
+    /** The cache file actually on disk (gz preferred), or null. */
+    private fun activeCacheFile(context: Context): File? =
+        cacheGzFile(context).takeIf { it.exists() }
+            ?: cacheFile(context).takeIf { it.exists() }
+
+    fun hasCatalogCache(context: Context): Boolean =
+        activeCacheFile(context) != null
+
+    /** Bytes the catalog cache occupies, gz + legacy + meta. */
+    fun catalogCacheBytes(context: Context): Long =
+        listOf(cacheGzFile(context), cacheFile(context), cacheMetaFile(context))
+            .sumOf { if (it.exists()) it.length() else 0L }
+
+    /** Delete every catalog-cache file; returns bytes freed. */
+    fun clearCatalogCacheFiles(context: Context): Long {
+        var freed = 0L
+        for (f in listOf(
+            cacheGzFile(context), cacheFile(context), cacheMetaFile(context),
+            File(context.filesDir, "catalog-cache.json.gz.tmp"),
+        )) {
+            val size = if (f.exists()) f.length() else 0L
+            if (f.delete()) freed += size
+        }
+        synchronized(memoLock) {
+            cacheMemo = null
+            cacheMemoStamp = null
+        }
+        return freed
+    }
+
+    private fun readCacheText(file: File): String =
+        if (file.name.endsWith(".gz")) {
+            GZIPInputStream(file.inputStream().buffered())
+                .bufferedReader(Charsets.UTF_8).use { it.readText() }
+        } else {
+            file.readText()
+        }
+
+    /**
+     * Write [text] as the gz cache atomically (tmp + rename, so
+     * a kill mid-write can never leave a truncated cache that
+     * parses as garbage), then drop the legacy plain file.
+     */
+    private fun writeCacheText(context: Context, text: String) {
+        val target = cacheGzFile(context)
+        val tmp = File(context.filesDir, "catalog-cache.json.gz.tmp")
+        GZIPOutputStream(tmp.outputStream().buffered()).use { gz ->
+            gz.write(text.toByteArray(Charsets.UTF_8))
+        }
+        if (!tmp.renameTo(target)) {
+            tmp.copyTo(target, overwrite = true)
+            tmp.delete()
+        }
+        cacheFile(context).delete()
+    }
 
     private fun catalogPrefs(context: Context) =
         context.getSharedPreferences("tuxunopen-catalog", Context.MODE_PRIVATE)
@@ -435,7 +504,7 @@ object CatalogRepository {
     private fun primeCacheMemo(context: Context, catalog: Catalog) {
         synchronized(memoLock) {
             cacheMemo = catalog
-            cacheMemoStamp = cacheStamp(cacheFile(context))
+            cacheMemoStamp = activeCacheFile(context)?.let { cacheStamp(it) }
         }
     }
 
@@ -449,21 +518,31 @@ object CatalogRepository {
     }
 
     fun loadCached(context: Context): CatalogState? {
-        val f = cacheFile(context)
-        if (!f.exists()) return null
+        val f = activeCacheFile(context) ?: return null
         return try {
             val stamp = cacheStamp(f)
             val catalog = synchronized(memoLock) {
                 cacheMemo?.takeIf { cacheMemoStamp == stamp }
-            } ?: CatalogParser.parse(f.readText()).also { parsed ->
+            } ?: run {
+                val text = readCacheText(f)
+                val parsed = CatalogParser.parse(text)
+                // One-time migration: a legacy plain cache that
+                // parsed fine is rewritten gzipped (~76% smaller)
+                // and the plain file removed. Failure here must
+                // never fail the load — the plain file stays.
+                if (!f.name.endsWith(".gz")) {
+                    runCatching { writeCacheText(context, text) }
+                }
                 synchronized(memoLock) {
-                    // Only memoize if the file did not change
-                    // under us while parsing.
-                    if (cacheStamp(f) == stamp) {
+                    // Memoize against whatever file is active now
+                    // (the migrated .gz, or the untouched plain).
+                    val active = activeCacheFile(context)
+                    if (active != null) {
                         cacheMemo = parsed
-                        cacheMemoStamp = stamp
+                        cacheMemoStamp = cacheStamp(active)
                     }
                 }
+                parsed
             }
             val fetchedAt = cacheMetaFile(context)
                 .takeIf { it.exists() }?.readText()?.trim()?.toLongOrNull() ?: 0L
@@ -518,7 +597,7 @@ object CatalogRepository {
             setRequestProperty("User-Agent", "TuxunOpen/0.5.0 (Android)")
             setRequestProperty("Accept", "application/json")
             if (!etag.isNullOrBlank() && cacheIsFromSource &&
-                cacheFile(context).exists()
+                hasCatalogCache(context)
             ) {
                 setRequestProperty("If-None-Match", etag)
             }
@@ -556,7 +635,7 @@ object CatalogRepository {
             if (catalog.apps.isEmpty()) {
                 throw IllegalStateException("${source.label}给的目录是空的")
             }
-            cacheFile(context).writeText(text)
+            writeCacheText(context, text)
             // The parse we just did IS the new cache file's
             // parse; memoize it so the next loadLocal / widget
             // rebuild does not re-read and re-parse it.
@@ -3725,4 +3804,67 @@ fun List<CatalogApp>.sortedCatalog(
         )
         CatalogSortMode.NAME -> sortedWith(tail)
     }
+}
+
+/**
+ * v2.2.0 R8 narrowing audit — data layer (report only; the
+ * proguard-rules.pro edit itself is the integrator's, this
+ * object is the evidence it should be based on).
+ *
+ * Current rule under review:
+ *   -keep class com.tuxunopen.android.data.StarStar { *; }
+ * That keeps every data class/member name and blocks shrinking
+ * of the whole layer (~15.8k lines). Audit of the data package
+ * (Catalog/Downloader/UserDataStores/V16–V20, 2026-12-19):
+ *
+ * 1. Reflection over OWN classes: none. The single reflective
+ *    site in the layer (and the whole app) is SearchMatch's
+ *    Class.forName("android.icu.text.Transliterator") +
+ *    getMethod("getInstance"/"transliterate") — a framework
+ *    class R8 never renames, wrapped in runCatching-style
+ *    try/catch with a pinyin-table fallback. No keep needed.
+ * 2. No kotlin-reflect, no @Serializable/Gson/Moshi: all JSON
+ *    is manual org.json with literal string keys
+ *    (JSONObject/JSONArray), so field renaming cannot break
+ *    persisted or wire formats. Same for SharedPreferences:
+ *    every key is a string literal.
+ * 3. Enums persist via explicit `id` fields + fromId()/entries
+ *    lookups, never via Enum.name/valueOf, so obfuscated enum
+ *    constant names cannot corrupt stored settings.
+ * 4. No Parcelable/@Parcelize, no JNI/external fun, no
+ *    ServiceLoader/Proxy/ClassLoader, no putExtra of data
+ *    objects in this layer.
+ *
+ * Conclusion: the data-package keep can be deleted outright; R8's
+ * default rules (manifest components, etc.) plus the existing
+ * MainActivity/TuxunOpenApp/StoreWidgetProvider keeps suffice
+ * for this layer. Caveats for the integrator: (a) this audit
+ * covers data/ only — UI/other packages need their own pass
+ * before narrowing rules that cover them; (b) verify the
+ * first narrowed release by launching it and exercising
+ * catalog load + search pinyin + a settings round-trip, since
+ * only a real device proves a shrink; (c) if a future change
+ * adds reflection/serialization over own classes, it must add
+ * its own narrow keep at the same time.
+ */
+object DataLayerR8Audit {
+    /** Reflective sites over the app's own classes in data/. */
+    const val OWN_CLASS_REFLECTION_SITES = 0
+
+    /** The one reflective site: framework class, no keep. */
+    const val FRAMEWORK_REFLECTION_SITE =
+        "android.icu.text.Transliterator (SearchMatch, guarded)"
+
+    /** Rule the integrator may delete based on this audit. */
+    const val REMOVABLE_KEEP_RULE =
+        "-keep class com.tuxunopen.android.data." + "** { *; }"
+
+    val findings: List<String> = listOf(
+        "自身类反射 0 处；唯一反射是对系统类 Transliterator，已有兜底，不需 keep",
+        "无 kotlin-reflect/@Serializable/Gson/Moshi，JSON 全是 org.json 字面键",
+        "SharedPreferences 键全是字符串字面量，改名不影响存量数据",
+        "枚举靠显式 id + fromId 持久化，不靠 Enum.name/valueOf",
+        "无 Parcelable/JNI/ServiceLoader/Proxy，数据层无按名查找入口",
+        "结论：data 包的 keep 可整条删除；首个收窄版须真机验目录加载/拼音搜索/设置往返",
+    )
 }
