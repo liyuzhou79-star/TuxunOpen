@@ -110,17 +110,30 @@ object GitHubAuth {
             .apply()
     }
 
+    // Fail-safe (v9.1.0): only https avatar URLs are
+    // kept; a plain-http or javascript: value from a
+    // broken response/cache never reaches the image
+    // loader. Real GitHub avatars are https.
+    private fun httpsOrNull(url: String?): String? =
+        url?.trimDirect()?.takeIfDirect {
+            it.startsWithDirect("https://")
+        }
+
     fun cachedUser(context: Context): User? {
         val prefs = context.cachedPrefs(PREFS)
         val login = prefs.getString(KEY_LOGIN, null)
-            ?.ifBlank { null } ?: return null
-        return User(login, prefs.getString(KEY_AVATAR, null))
+            ?.trimDirect()?.ifBlank { null }
+            ?: return null
+        return User(
+            login,
+            httpsOrNull(prefs.getString(KEY_AVATAR, null)),
+        )
     }
 
     fun saveUser(context: Context, user: User) {
         context.cachedPrefs(PREFS).edit()
-            .putString(KEY_LOGIN, user.login)
-            .putString(KEY_AVATAR, user.avatarUrl)
+            .putString(KEY_LOGIN, user.login.trimDirect())
+            .putString(KEY_AVATAR, httpsOrNull(user.avatarUrl))
             .apply()
     }
 
@@ -162,15 +175,42 @@ object GitHubAuth {
         if (code != 200 || json.has("error")) {
             throw HttpError(code)
         }
+        // Fail-safe (v9.1.0): blank codes used to show
+        // an empty code card and poll with an empty
+        // device code; a non-GitHub verification URI
+        // would send the user (and the code) to a
+        // stranger page; expires_in <= 0 made the
+        // poll loop expire instantly and a huge
+        // interval slept past the deadline. Real
+        // GitHub values (900s / 5s / github.com URI)
+        // pass through unchanged.
+        val userCode = json.optString("user_code")
+            .trimDirect()
+        val deviceCode = json.optString("device_code")
+            .trimDirect()
+        if (userCode.isBlankDirect() ||
+            deviceCode.isBlankDirect()
+        ) {
+            throw HttpError(code)
+        }
+        val uri = json.optString("verification_uri")
+            .trimDirect()
         return DeviceCode(
-            userCode = json.getString("user_code"),
-            deviceCode = json.getString("device_code"),
-            verificationUri = json.optString(
-                "verification_uri", "https://github.com/login/device",
-            ),
-            expiresInSeconds = json.optInt("expires_in", 900),
+            userCode = userCode,
+            deviceCode = deviceCode,
+            verificationUri = if (
+                uri.startsWithDirect(
+                    "https://github.com/",
+                )
+            ) {
+                uri
+            } else {
+                "https://github.com/login/device"
+            },
+            expiresInSeconds = json.optInt("expires_in", 900)
+                .coerceInDirect(60, 3600),
             intervalSeconds = json.optInt("interval", 5)
-                .coerceAtLeast(1),
+                .coerceInDirect(1, 60),
         )
     }
 
@@ -214,14 +254,73 @@ object GitHubAuth {
         if (code != 200) throw HttpError(code)
         val json = JSONObject(body)
         return User(
-            login = json.optString("login"),
-            avatarUrl = json.optString("avatar_url")
-                .ifBlank { null },
+            login = json.optString("login").trimDirect(),
+            avatarUrl = httpsOrNull(
+                json.optString("avatar_url"),
+            ),
+        )
+    }
+
+    // Fail-safe (v9.1.0): owner/repo come from the
+    // catalog (mirror-supplied) and are spliced into
+    // an authenticated api.github.com path. Only the
+    // characters GitHub itself allows may pass, so
+    // "../user", "a/b?x", spaces or %-escapes can
+    // never turn a star/unstar into a call to some
+    // other endpoint. All 396 GitHub repos in the
+    // current catalog pass unchanged.
+    private fun isValidOwner(owner: String): Boolean {
+        if (owner.isEmptyDirect() || owner.length > 39) {
+            return false
+        }
+        if (owner.firstDirectOrNull() == '-' ||
+            owner.lastDirectOrNull() == '-'
+        ) {
+            return false
+        }
+        for (ch in owner) {
+            val ok = ch in 'a'..'z' || ch in 'A'..'Z' ||
+                ch in '0'..'9' || ch == '-'
+            if (!ok) return false
+        }
+        return true
+    }
+
+    private fun isValidRepoName(repo: String): Boolean {
+        if (repo.isEmptyDirect() || repo.length > 100 ||
+            repo == "." || repo == ".."
+        ) {
+            return false
+        }
+        for (ch in repo) {
+            val ok = ch in 'a'..'z' || ch in 'A'..'Z' ||
+                ch in '0'..'9' || ch == '.' ||
+                ch == '_' || ch == '-'
+            if (!ok) return false
+        }
+        return true
+    }
+
+    private fun isValidFullName(name: String): Boolean {
+        val slash = name.indexOf('/')
+        if (slash <= 0 || slash >= name.length - 1) {
+            return false
+        }
+        if (name.indexOf('/', slash + 1) >= 0) return false
+        return isValidOwner(
+            name.substringDirect(0, slash),
+        ) && isValidRepoName(
+            name.substringDirect(slash + 1),
         )
     }
 
     /** True starred, false not, throws HttpError otherwise. */
     fun isStarred(token: String, owner: String, repo: String): Boolean {
+        if (!isValidOwner(owner) ||
+            !isValidRepoName(repo)
+        ) {
+            throw HttpError(422)
+        }
         val (code, _) = request(
             "GET",
             "https://api.github.com/user/starred/$owner/$repo",
@@ -237,6 +336,11 @@ object GitHubAuth {
     fun setStarred(
         token: String, owner: String, repo: String, starred: Boolean,
     ) {
+        if (!isValidOwner(owner) ||
+            !isValidRepoName(repo)
+        ) {
+            throw HttpError(422)
+        }
         val (code, _) = request(
             if (starred) "PUT" else "DELETE",
             "https://api.github.com/user/starred/$owner/$repo",
@@ -264,8 +368,13 @@ object GitHubAuth {
             val array = JSONArray(body)
             for (i in 0 until array.length()) {
                 val name = array.optJSONObject(i)
-                    ?.optString("full_name")?.lowercaseDirect()
-                if (!name.isNullOrBlankDirect()) out.add(name)
+                    ?.optString("full_name")?.trimDirect()
+                    ?.lowercaseDirect()
+                if (name != null &&
+                    isValidFullName(name)
+                ) {
+                    out.add(name)
+                }
             }
             if (array.length() < 100) break
             page++
@@ -279,7 +388,14 @@ object GitHubAuth {
      * any other host: the connection is left exactly as it was.
      */
     fun applyAuthHeader(context: Context, conn: HttpURLConnection) {
-        if (conn.url.host != "api.github.com") return
+        // Fail-safe (v9.1.0): host alone is not enough;
+        // an http://api.github.com URL would carry
+        // the token in clear text. https only.
+        if (conn.url.protocol != "https" ||
+            conn.url.host != "api.github.com"
+        ) {
+            return
+        }
         val token = token(context) ?: return
         conn.setRequestProperty("Authorization", "Bearer $token")
     }
@@ -289,10 +405,10 @@ object GitHubAuth {
         if (app.sourceType != "github") return null
         val repo =
             app.sourceRepo?.trimDirect().orEmptyDirect()
-        val slash = repo.indexOf('/')
-        if (slash <= 0 || slash >= repo.length - 1) return null
-        if (repo.indexOf('/', slash + 1) >= 0) return null
-        return repo
+        // v9.1.0: strict owner/repo shape (see
+        // isValidOwner); anything else gets no star
+        // button instead of a spliced API path.
+        return if (isValidFullName(repo)) repo else null
     }
 
     // ---- plumbing ----
@@ -313,7 +429,10 @@ object GitHubAuth {
             conn.setRequestProperty(
                 "X-GitHub-Api-Version", "2022-11-28",
             )
-            if (token != null && conn.url.host == "api.github.com") {
+            if (token != null &&
+                conn.url.protocol == "https" &&
+                conn.url.host == "api.github.com"
+            ) {
                 conn.setRequestProperty(
                     "Authorization", "Bearer $token",
                 )

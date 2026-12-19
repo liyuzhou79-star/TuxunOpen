@@ -9,6 +9,7 @@ import org.json.JSONObject
 import java.io.File
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.takeLastDirect
+import com.tuxunopen.android.data.replaceDirect
 import com.tuxunopen.android.data.dropLastDirect
 import com.tuxunopen.android.data.joinDirect
 import com.tuxunopen.android.data.lastDirectOrNull
@@ -133,6 +134,17 @@ object CatalogSnapshotStore {
             out
         }
         val now = System.currentTimeMillis()
+        // Fail-safe (v9.1.0): catalog id/name text is
+        // mirror-supplied; a SEP/ROW/newline inside
+        // would split log rows and known-id lines
+        // apart and corrupt both stores. Flatten on
+        // write and compare flattened, so dedupe
+        // still works. Real ids/names have none.
+        fun flat(v: String): String = v
+            .replaceDirect(SEP, " ")
+            .replaceDirect(ROW, " ")
+            .replaceDirect("\n", " ")
+            .replaceDirect("\r", " ")
         val editor = p.edit()
         if (knownRaw != null && known.isNotEmptyDirect()) {
             // Perf (v6.57.0): filter + map + concat +
@@ -142,8 +154,11 @@ object CatalogSnapshotStore {
             // already fill all 80 slots. Same log.
             val rows = ArrayList<String>()
             for (app in apps) {
-                if (app.id in known) continue
-                rows.add("$now$SEP${app.id}$SEP${app.name}")
+                if (flat(app.id) in known) continue
+                rows.add(
+                    "$now$SEP${flat(app.id)}$SEP" +
+                        flat(app.name),
+                )
                 if (rows.size >= 80) break
             }
             if (rows.isNotEmptyDirect()) {
@@ -166,7 +181,7 @@ object CatalogSnapshotStore {
             for (app in apps) {
                 if (!first) append("\n")
                 first = false
-                append(app.id)
+                append(flat(app.id))
             }
         })
         // Trend point: one per day, or sooner when the total changes.
@@ -220,12 +235,17 @@ object CatalogSnapshotStore {
         // Perf (v6.56.0): split + mapNotNull was two
         // passes; collect once. Same entries, bad rows
         // still skipped.
-        val out = ArrayList<NewlyAddedEntry>()
+        // v9.1.0: same 80 cap writes enforce; negative
+        // times are corrupt rows, skip them.
+        val out = ArrayList<NewlyAddedEntry>(80)
         for (row in raw.splitDirect(ROW)) {
             val parts = row.splitDirect(SEP)
             if (parts.size < 3) continue
-            val time = parts[0].toLongOrNullDirect() ?: continue
+            val time = parts[0].toLongOrNullDirect()
+                ?: continue
+            if (time < 0L) continue
             out.add(NewlyAddedEntry(time, parts[1], parts[2]))
+            if (out.size >= 80) break
         }
         return out
     }
@@ -247,14 +267,24 @@ object CatalogSnapshotStore {
                 count++
             }
             if (count < 5) continue
+            // Fail-safe (v9.1.0): counts were Long->Int
+            // narrowed raw, so a corrupt huge value
+            // wrapped negative and broke the trend
+            // chart; clamp to 0..Int.MAX. Non-positive
+            // times are corrupt rows. Reads keep only
+            // the newest 60, same as writes.
+            if (n[0] <= 0L) continue
+            fun countAt(i: Int): Int = n[i]
+                .coerceInDirect(0L, Int.MAX_VALUE.toLong())
+                .toInt()
             out.add(
                 SnapshotPoint(
-                    n[0], n[1].toInt(), n[2].toInt(),
-                    n[3].toInt(), n[4].toInt(),
+                    n[0], countAt(1), countAt(2),
+                    countAt(3), countAt(4),
                 ),
             )
         }
-        return out
+        return out.takeLastDirect(60)
     }
 }
 

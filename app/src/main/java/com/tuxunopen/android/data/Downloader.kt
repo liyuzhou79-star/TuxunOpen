@@ -78,6 +78,10 @@ object DownloadRecords {
             var seps = 0
             for (ch in row) if (ch == '\u0001') seps++
             if (seps >= 5) total++
+            // v9.1.0: same 50 cap list() applies, so
+            // the count never disagrees with the list
+            // on corrupt/oversized prefs.
+            if (total >= 50) break
         }
         return total
     }
@@ -88,7 +92,11 @@ object DownloadRecords {
         if (raw.isBlankDirect()) return emptyListDirect()
         // Perf (v6.55.0): split + filter + mapNotNull was
         // three passes; collect once. Same records.
-        val out = ArrayList<DownloadRecord>()
+        // Fail-safe (v9.1.0): reads cap at the same 50
+        // writes enforce; corrupt prefs or a hostile
+        // backup with 100k rows must not build a 100k
+        // list for the UI. Negative times read as 0.
+        val out = ArrayList<DownloadRecord>(50)
         for (row in raw.splitDirect(ROW)) {
             if (row.isBlankDirect()) continue
             val p = row.splitDirect(SEP)
@@ -98,11 +106,13 @@ object DownloadRecords {
                     appId = p[0],
                     appName = p[1],
                     version = p[2],
-                    timeMillis = p[3].toLongOrNullDirect() ?: 0L,
+                    timeMillis = (p[3].toLongOrNullDirect()
+                        ?: 0L).coerceAtLeastDirect(0L),
                     ok = p[4] == "1",
                     note = p[5],
                 ),
             )
+            if (out.size >= 50) break
         }
         return out
     }
@@ -151,12 +161,30 @@ object DownloadRecords {
             return
         }
         // Imported text must not smuggle in the row/field separators.
-        fun clean(v: String) = v.replaceDirect(SEP, " ").replaceDirect(ROW, " ")
+        // v9.1.0: fields also cap in length (real ids/
+        // names/versions/notes sit far below), never
+        // splitting a surrogate pair at the cut, so a
+        // hostile backup cannot park megabyte strings
+        // in prefs and every history row.
+        fun clean(v: String, max: Int): String {
+            val flat = v.replaceDirect(SEP, " ")
+                .replaceDirect(ROW, " ")
+            return if (flat.length <= max) {
+                flat
+            } else if (flat[max - 1].isHighSurrogate()) {
+                flat.substringDirect(0, max - 1)
+            } else {
+                flat.substringDirect(0, max)
+            }
+        }
         val raw = rows.joinDirect(ROW) {
             listOfDirect(
-                clean(it.appId), clean(it.appName), clean(it.version),
-                it.timeMillis.toString(), if (it.ok) "1" else "0",
-                clean(it.note),
+                clean(it.appId, 200), clean(it.appName, 200),
+                clean(it.version, 100),
+                it.timeMillis.coerceAtLeastDirect(0L)
+                    .toString(),
+                if (it.ok) "1" else "0",
+                clean(it.note, 500),
             ).joinDirect(SEP)
         }
         context.cachedPrefs(PREFS)
