@@ -113,9 +113,13 @@ fun CompareScreen(
 @Composable
 private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
     var query by remember { mutableStateOf("") }
-    // Slim (v4.8.0): unsearched picker shows first 20 only;
-    // searching shows every match (old hard cap hid the rest).
-    var pickerExpanded by remember { mutableStateOf(false) }
+    // Slim (v5.8.0): first 20 by default whether searching
+    // or not (a common search word used to wall the page
+    // with every match); expand shows all, changing the
+    // query collapses again. Nothing is hidden for good.
+    var pickerExpanded by remember(query) {
+        mutableStateOf(false)
+    }
     val q = query.trim()
     val candidates = remember(state.apps, q) {
         state.apps.filter { app ->
@@ -126,7 +130,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                 app.intro.contains(q)
         }
     }
-    val shownCandidates = if (q.isNotEmpty() || pickerExpanded) {
+    val shownCandidates = if (pickerExpanded) {
         candidates
     } else {
         candidates.take(20)
@@ -261,7 +265,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                 }
             }
         }
-        if (q.isEmpty() && candidates.size > 20) {
+        if (candidates.size > 20) {
             item(key = "picker-expand") {
                 TextButton(
                     onClick = {

@@ -1819,6 +1819,12 @@ fun CategoryScreen(
             } else {
                 group.take(20)
             }
+            // Slim (v5.8.0): featured sort cached on the
+            // group instead of re-sorting on every
+            // recomposition (download ticks included).
+            val featured = remember(group) {
+                categoryFeatured(group)
+            }
             if (group.isEmpty()) {
                 EmptyState(
                     icon = Icons.Filled.SearchOff,
@@ -1856,7 +1862,6 @@ fun CategoryScreen(
                             state, category, group, onOpenDepth,
                         )
                     }
-                    val featured = categoryFeatured(group)
                     if (featured.isNotEmpty()) {
                         item(key = "category-featured-" + category) {
                             CategoryFeaturedRow(
@@ -3562,6 +3567,18 @@ fun UpdatesScreen(
         }
         var ignoredExpanded by remember { mutableStateOf(false) }
         var upToDateExpanded by remember { mutableStateOf(false) }
+        // Slim (v5.8.0): the main updatable list itself was
+        // shown in full (only the ignored / up-to-date tails
+        // were slimmed); default to first 15, reset when the
+        // filter or sort changes. Batch update and ignore-all
+        // still cover everything.
+        var showAllUpdates by remember(
+            updateFilter, updateSort, favUpdatesOnly,
+            freshUpdatesOnly, permLightUpdatesOnly,
+            permissiveUpdatesOnly, smallUpdatesOnly,
+            popularUpdatesOnly, shotRichUpdatesOnly,
+            profileUpdatesOnly, descRichUpdatesOnly,
+        ) { mutableStateOf(false) }
         val sortedUpdates = remember(updates, updateSort) {
             sortUpdates(updates, updateSort)
         }
@@ -3838,8 +3855,19 @@ fun UpdatesScreen(
         } else {
             sortedUpToDate.take(10)
         }
-        val inStoreUpdates = updates.filter { !it.isExternal }
-        val externalUpdates = updates.filter { it.isExternal }
+        // Slim (v5.8.0): counts cached; download ticks
+        // recomposing the page no longer re-filter the list.
+        val inStoreUpdates = remember(updates) {
+            updates.filter { !it.isExternal }
+        }
+        val externalUpdates = remember(updates) {
+            updates.filter { it.isExternal }
+        }
+        val visibleUpdates = if (showAllUpdates) {
+            shownUpdates
+        } else {
+            shownUpdates.take(15)
+        }
         when {
             updates.isEmpty() && onlyUpdatable -> {
                 EmptyState(
@@ -3995,7 +4023,7 @@ fun UpdatesScreen(
                             )
                         }
                     }
-                    items(shownUpdates, key = { it.id }, contentType = { "app" }) { app ->
+                    items(visibleUpdates, key = { it.id }, contentType = { "app" }) { app ->
                         val info = state.installed(app)
                         Column(modifier = Modifier.animateItem()) {
                             AppRow(
@@ -4023,6 +4051,26 @@ fun UpdatesScreen(
                                 onClick = { state.toggleIgnored(app) },
                                 shapes = ButtonDefaults.shapes(),
                             ) { Text("这个先不更新") }
+                        }
+                    }
+                    if (shownUpdates.size > 15) {
+                        item(key = "updates-expand") {
+                            androidx.compose.material3.TextButton(
+                                onClick = {
+                                    showAllUpdates = !showAllUpdates
+                                    Haptics.tick()
+                                },
+                                shapes = ButtonDefaults.shapes(),
+                            ) {
+                                Text(
+                                    if (showAllUpdates) {
+                                        "收起，只看前十五个"
+                                    } else {
+                                        "展开全部 " +
+                                            shownUpdates.size + " 个"
+                                    },
+                                )
+                            }
                         }
                     }
                     if (ignored.isNotEmpty()) {
