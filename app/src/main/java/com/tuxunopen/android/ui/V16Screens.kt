@@ -569,7 +569,7 @@ private fun RecommendCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(8.dp))
-            for (reason in rec.reasons.take(3)) {
+            for (reason in rec.reasons.take(2)) {
                 Row {
                     Icon(
                         Icons.Filled.AutoAwesome,
@@ -627,12 +627,6 @@ fun SmartRecommendSection(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 SectionTitle("为你推荐")
-                Text(
-                    result.profile.summary,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
-                )
             }
             TextButton(
                 onClick = {

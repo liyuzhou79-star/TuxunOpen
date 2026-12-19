@@ -241,7 +241,7 @@ fun CatalogFreshness(state: StoreState) {
             Spacer(Modifier.padding(horizontal = 6.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "GitHub 与 F-Droid 开源 App 精选 · 共 ${cs.catalog.apps.size} 个",
+                    text = "共 ${cs.catalog.apps.size} 个开源 App",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -776,8 +776,6 @@ fun HomeScreen(
                                                 maxLines = 2,
                                                 overflow =
                                                     TextOverflow.Ellipsis,
-                                                modifier = Modifier
-                                                    .heightIn(min = 44.dp),
                                             )
                                             Spacer(Modifier.height(8.dp))
                                             Text(
@@ -791,7 +789,6 @@ fun HomeScreen(
                                                         "★ " +
                                                             formatStars(it)
                                                     },
-                                                    app.licenseName,
                                                     formatSize(app.apkSize),
                                                 ).joinToString(" · "),
                                                 style = MaterialTheme
@@ -2393,6 +2390,50 @@ exit = androidx.compose.animation.fadeOut(),
                 },
             )
         }
+        val searchCounts = remember(
+            state.apps, state.installedTick,
+        ) {
+            mapOf(
+                "external" to state.apps.count { it.isExternal },
+                "notInstalled" to state.apps.count {
+                    state.installed(it) == null
+                },
+                "shots" to state.apps.count {
+                    it.screenshots.isNotEmpty()
+                },
+                "fresh" to state.apps.count {
+                    isFreshThisWeek(it.publishedAt)
+                },
+                "permLight" to state.apps.count {
+                    isPermissionLight(it)
+                },
+                "permissive" to state.apps.count {
+                    isPermissiveLicense(it)
+                },
+                "small" to state.apps.count { isSmallApp(it) },
+                "shotRich" to state.apps.count {
+                    isScreenshotRich(it)
+                },
+                "profile" to state.apps.count {
+                    isProfileComplete(it)
+                },
+                "descRich" to state.apps.count {
+                    isDescriptionRich(it)
+                },
+                "popular" to state.apps.count {
+                    isPopularApp(it)
+                },
+                "GitHub" to state.apps.count {
+                    it.sourceLabel == "GitHub"
+                },
+                "F-Droid" to state.apps.count {
+                    it.sourceLabel == "F-Droid"
+                },
+                "Tor 官方" to state.apps.count {
+                    it.sourceLabel == "Tor 官方"
+                },
+            )
+        }
         FlowRow(
             modifier = Modifier.fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 2.dp),
@@ -2430,7 +2471,7 @@ exit = androidx.compose.animation.fadeOut(),
                 label = {
                     Text(
                         "仅官方外链 " +
-                            state.apps.count { it.isExternal },
+                            (searchCounts["external"] ?: 0),
                     )
                 },
             )
@@ -2460,9 +2501,8 @@ exit = androidx.compose.animation.fadeOut(),
                 },
                 label = {
                     Text(
-                        "只看没装过 " + state.apps.count {
-                            state.installed(it) == null
-                        },
+                        "只看没装过 " +
+                            (searchCounts["notInstalled"] ?: 0),
                     )
                 },
             )
@@ -2474,9 +2514,8 @@ exit = androidx.compose.animation.fadeOut(),
                 },
                 label = {
                     Text(
-                        "只看有截图 " + state.apps.count {
-                            it.screenshots.isNotEmpty()
-                        },
+                        "只看有截图 " +
+                            (searchCounts["shots"] ?: 0),
                     )
                 },
             )
@@ -2488,9 +2527,8 @@ exit = androidx.compose.animation.fadeOut(),
                 },
                 label = {
                     Text(
-                        "只看本周更新 " + state.apps.count {
-                            isFreshThisWeek(it.publishedAt)
-                        },
+                        "只看本周更新 " +
+                            (searchCounts["fresh"] ?: 0),
                     )
                 },
             )
@@ -2502,9 +2540,8 @@ exit = androidx.compose.animation.fadeOut(),
                 },
                 label = {
                     Text(
-                        "只看权限克制 " + state.apps.count {
-                            isPermissionLight(it)
-                        },
+                        "只看权限克制 " +
+                            (searchCounts["permLight"] ?: 0),
                     )
                 },
             )
@@ -2522,9 +2559,8 @@ exit = androidx.compose.animation.fadeOut(),
                 },
                 label = {
                     Text(
-                        "只看许可证宽松 " + state.apps.count {
-                            isPermissiveLicense(it)
-                        },
+                        "只看许可证宽松 " +
+                            (searchCounts["permissive"] ?: 0),
                     )
                 },
             )
@@ -2543,9 +2579,8 @@ exit = androidx.compose.animation.fadeOut(),
                 },
                 label = {
                     Text(
-                        "只看小体积 " + state.apps.count {
-                            isSmallApp(it)
-                        },
+                        "只看小体积 " +
+                            (searchCounts["small"] ?: 0),
                     )
                 },
             )
@@ -2557,9 +2592,8 @@ exit = androidx.compose.animation.fadeOut(),
                 },
                 label = {
                     Text(
-                        "只看截图齐全 " + state.apps.count {
-                            isScreenshotRich(it)
-                        },
+                        "只看截图齐全 " +
+                            (searchCounts["shotRich"] ?: 0),
                     )
                 },
             )
@@ -2571,9 +2605,8 @@ exit = androidx.compose.animation.fadeOut(),
                 },
                 label = {
                     Text(
-                        "只看资料齐全 " + state.apps.count {
-                            isProfileComplete(it)
-                        },
+                        "只看资料齐全 " +
+                            (searchCounts["profile"] ?: 0),
                     )
                 },
             )
@@ -2585,9 +2618,8 @@ exit = androidx.compose.animation.fadeOut(),
                 },
                 label = {
                     Text(
-                        "只看介绍清楚 " + state.apps.count {
-                            isDescriptionRich(it)
-                        },
+                        "只看介绍清楚 " +
+                            (searchCounts["descRich"] ?: 0),
                     )
                 },
             )
@@ -2599,9 +2631,8 @@ exit = androidx.compose.animation.fadeOut(),
                 },
                 label = {
                     Text(
-                        "只看人气高 " + state.apps.count {
-                            isPopularApp(it)
-                        },
+                        "只看人气高 " +
+                            (searchCounts["popular"] ?: 0),
                     )
                 },
             )
@@ -2628,7 +2659,7 @@ exit = androidx.compose.animation.fadeOut(),
                 )
             }
             for (src in listOf("GitHub", "F-Droid", "Tor 官方")) {
-                val count = state.apps.count { it.sourceLabel == src }
+                val count = searchCounts[src] ?: 0
                 if (count == 0) continue
                 FilterChip(
                     selected = sourceFilter == src,

@@ -439,12 +439,15 @@ fun DetailScreen(
             }
 
             }
-            if (app.description.isNotBlank() &&
-                app.description.trim() != app.intro.trim()
-            ) {
+            // Intro already shown at the top; the 介绍 section
+            // only carries what the intro does not repeat.
+            val restDescription = app.description.trim()
+                .removePrefix(app.intro.trim())
+                .trim()
+            if (restDescription.isNotBlank()) {
                 SectionTitle("介绍")
                 Text(
-                    app.description,
+                    restDescription,
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }
@@ -881,7 +884,6 @@ exit = androidx.compose.animation.fadeOut(),
                         app.license.isNotBlank()
                     ) {
                         score += 1
-                            "（${licenseFamily(app.license)}）"
                     }
                     if (app.apkSize > 0 && rel.apkSize > 0) {
                         val ratio = maxOf(app.apkSize, rel.apkSize)
@@ -890,13 +892,9 @@ exit = androidx.compose.animation.fadeOut(),
                         when {
                             ratio <= 1.5 -> {
                                 score += 2
-                                    formatSize(rel.apkSize) +
-                                    "，这个是 " +
-                                    formatSize(app.apkSize) + "）"
                             }
                             ratio <= 3.0 -> {
                                 score += 1
-                                    formatSize(rel.apkSize) + "）"
                             }
                         }
                     }
