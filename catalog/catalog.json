@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T22:23:50Z",
+  "generatedAt": "2026-12-19T22:44:02Z",
   "appCount": 2919,
   "featuredCount": 12,
   "staleCount": 1,
@@ -506,7 +506,7 @@
     {
       "name": "sameerasw",
       "count": 2,
-      "totalStars": 4588
+      "totalStars": 4589
     },
     {
       "name": "GrapheneOS",
@@ -1351,7 +1351,7 @@
     {
       "name": "LocalSend",
       "count": 1,
-      "totalStars": 104917
+      "totalStars": 104918
     },
     {
       "name": "Predidit",
@@ -1361,7 +1361,7 @@
     {
       "name": "Team NewPipe",
       "count": 1,
-      "totalStars": 41502
+      "totalStars": 41504
     },
     {
       "name": "RikkaApps",
@@ -1396,7 +1396,7 @@
     {
       "name": "ImranR98",
       "count": 1,
-      "totalStars": 22829
+      "totalStars": 22832
     },
     {
       "name": "bggRGjQaUbCoE",
@@ -1411,7 +1411,7 @@
     {
       "name": "ersinkoc",
       "count": 1,
-      "totalStars": 18411
+      "totalStars": 18413
     },
     {
       "name": "getlantern",
@@ -1491,7 +1491,7 @@
     {
       "name": "rikkahub",
       "count": 1,
-      "totalStars": 9654
+      "totalStars": 9655
     },
     {
       "name": "rukamori",
@@ -1536,7 +1536,7 @@
     {
       "name": "aistra0528",
       "count": 1,
-      "totalStars": 7823
+      "totalStars": 7824
     },
     {
       "name": "ReadYouApp",
@@ -1671,7 +1671,7 @@
     {
       "name": "sudiptacmd",
       "count": 1,
-      "totalStars": 4166
+      "totalStars": 4167
     },
     {
       "name": "LUC4N3X",
@@ -1691,7 +1691,7 @@
     {
       "name": "researchxxl",
       "count": 1,
-      "totalStars": 3666
+      "totalStars": 3667
     },
     {
       "name": "ukanth",
@@ -1781,7 +1781,7 @@
     {
       "name": "CyrilPeng",
       "count": 1,
-      "totalStars": 2953
+      "totalStars": 2955
     },
     {
       "name": "keymapperorg",
@@ -1946,7 +1946,7 @@
     {
       "name": "Arcticons-Team",
       "count": 1,
-      "totalStars": 1680
+      "totalStars": 1681
     },
     {
       "name": "Livinglist",
@@ -1961,7 +1961,7 @@
     {
       "name": "Aryan-Raj3112",
       "count": 1,
-      "totalStars": 1648
+      "totalStars": 1647
     },
     {
       "name": "dessalines",
@@ -2899,14 +2899,14 @@
       "totalStars": 273
     },
     {
-      "name": "spizganed",
+      "name": "colonelpanic8",
       "count": 1,
       "totalStars": 273
     },
     {
-      "name": "colonelpanic8",
+      "name": "spizganed",
       "count": 1,
-      "totalStars": 272
+      "totalStars": 273
     },
     {
       "name": "ranobe-org",
@@ -10595,131 +10595,40 @@
     }
   ],
   "changelog": {
-    "previousGeneratedAt": "2026-12-19T21:43:57Z",
+    "previousGeneratedAt": "2026-12-19T22:23:50Z",
     "added": [],
     "removed": [],
     "updated": [
       "tuxunopen",
       "tuxunworld",
-      "txmanager",
       "auto-android",
       "auto-android",
-      "auto-android-sms-gateway",
-      "auto-komikku",
-      "auto-nexalloy",
-      "auto-cake-wallet",
-      "auto-yumaplayer",
-      "auto-repostore",
-      "auto-dsh-mobile-apk",
-      "auto-mimi",
-      "auto-animity",
-      "auto-opusetta",
-      "auto-owntv",
-      "auto-dshbox",
-      "auto-smartisland",
-      "auto-zenith",
-      "auto-buddy-android",
-      "auto-aicode",
-      "auto-hyperbridge",
-      "auto-tessera-linux",
-      "auto-triliumdroid",
-      "auto-uhuruphotos-android",
-      "auto-koda",
-      "auto-auraplayer",
-      "auto-moviedb",
-      "auto-bdfun",
-      "auto-photo-widget",
-      "auto-bunnylock",
-      "auto-seedlessds",
-      "auto-kikoflu",
-      "auto-ghostmode",
-      "auto-notallyx",
-      "auto-lumen",
-      "auto-umihi-music",
-      "auto-vanilla",
-      "auto-flick",
-      "auto-miffan",
-      "auto-dropsauce",
-      "auto-beppe2880-opencode-mobile",
-      "auto-agent-vscreen",
-      "auto-blazify",
-      "auto-droidance",
-      "auto-quickbuds",
-      "auto-app",
-      "auto-tiebaapp",
-      "auto-appopsnext",
-      "auto-openscq30",
-      "auto-peel",
-      "auto-internetradio",
-      "auto-trucknav-sim",
-      "auto-notflix",
-      "auto-mobilism-material",
-      "auto-tiviate",
-      "auto-alternate",
-      "auto-rvsystem-monitor",
-      "auto-mixfile",
-      "auto-trustdevice-android",
-      "auto-jmcomicx",
-      "auto-speak-gpt",
-      "auto-exif-eraser",
-      "auto-localmusichelper",
-      "auto-nclientv3",
-      "auto-boundo",
-      "auto-voxsherpa-tts",
-      "auto-solipsism",
-      "auto-ranobe",
-      "auto-onlinego",
-      "auto-kitsune",
-      "auto-outify",
-      "auto-foodexpirationdates",
-      "auto-notification-listener-android",
-      "auto-anitrend-app",
-      "auto-com-wizpizz-reddidnt",
-      "auto-clippy",
-      "auto-qrserv",
-      "auto-alternativeunlockxposed",
-      "auto-farhan",
-      "auto-savr",
-      "auto-familygem",
-      "ext-candy-browser",
-      "ext-taosheng",
-      "ext-zeus",
-      "ext-otter-music",
-      "ext-nightmare-mobile",
-      "ext-photoo",
-      "ext-tvbox",
-      "ext-airsync-android",
-      "ext-danmu-api-android",
-      "ext-thor-wayfinder",
-      "ext-o-status",
-      "ext-tack-android",
-      "ext-yserialport"
+      "auto-appteka-android"
     ],
     "addedCount": 0,
     "removedCount": 0,
-    "updatedCount": 95
+    "updatedCount": 5
   },
   "changelogSummary": {
-    "previousGeneratedAt": "2026-12-19T21:43:57Z",
+    "previousGeneratedAt": "2026-12-19T22:23:50Z",
     "previousAppCount": 2917,
     "appCount": 2919,
     "netChange": 2,
     "addedCount": 0,
     "removedCount": 0,
-    "updatedCount": 95,
-    "unchangedCount": 2824,
-    "text": "新增 0 个，更新 95 个，移除 0 个"
+    "updatedCount": 5,
+    "unchangedCount": 2914,
+    "text": "新增 0 个，更新 5 个，移除 0 个"
   },
   "gapBackfill": {
     "cap": 20,
     "attemptedCount": 20,
     "attemptedScreenshotCount": 20,
     "gapEntryCount": 1802,
-    "screenshotGapCount": 1375,
-    "thinScreenshotCount": 392,
+    "screenshotGapCount": 1374,
+    "thinScreenshotCount": 393,
     "thinScreenshotLimit": 4,
     "cappedOut": [
-      "auto-onexray",
       "auto-dshbox",
       "auto-zyrln",
       "auto-deepseek-harness-local-android",
@@ -11030,6 +10939,7 @@
       "auto-livebridge",
       "auto-animity",
       "auto-pdfviewer",
+      "auto-opusetta",
       "auto-jellyboxplayer",
       "ext-photoo",
       "auto-htv",
@@ -12506,13 +12416,11 @@
     "skippedNoSourceCount": 0,
     "filledIcon": [],
     "filledIconCount": 0,
-    "filledScreenshots": [
-      "auto-opusetta"
-    ],
-    "filledScreenshotsCount": 1,
+    "filledScreenshots": [],
+    "filledScreenshotsCount": 0,
     "toppedUpScreenshots": [],
     "toppedUpScreenshotsCount": 0,
-    "screenshotFillRatePercent": 5.0,
+    "screenshotFillRatePercent": 0.0,
     "stillMissingIcon": [
       "auto-revanced-manager",
       "auto-morphe-manager",
@@ -12532,7 +12440,6 @@
       "auto-mimi",
       "auto-proxy-turn-vk-android",
       "auto-skykeep",
-      "auto-opusetta",
       "auto-owntv",
       "auto-onexray",
       "auto-dshbox",
@@ -12794,6 +12701,7 @@
       "ext-seriesguide",
       "auto-overlay-translator",
       "auto-onebox",
+      "auto-opusetta",
       "auto-hermes-relay",
       "auto-bunnylock",
       "auto-fd-ca-asmat-buzzkill",
@@ -14226,6 +14134,7 @@
     "stillMissingScreenshotsCount": 1374,
     "stillThinScreenshots": [
       "ext-seriesguide",
+      "auto-opusetta",
       "auto-fd-ca-asmat-buzzkill",
       "auto-fd-com-clipvault-app",
       "auto-fd-com-example-notificationalerter",
@@ -14618,12 +14527,12 @@
       "auto-fd-unlicense-launcher",
       "auto-fd-xyz-mordorx-sicmu"
     ],
-    "stillThinScreenshotsCount": 392,
+    "stillThinScreenshotsCount": 393,
     "screenshotCoverageBefore": {
-      "appsWithScreenshots": 1544,
+      "appsWithScreenshots": 1545,
       "totalApps": 2919,
       "percent": 52.9,
-      "totalScreenshots": 7071
+      "totalScreenshots": 7072
     },
     "screenshotCoverageAfter": {
       "appsWithScreenshots": 1545,
@@ -14641,8 +14550,8 @@
     "windowDays": 90,
     "levels": {
       "very-active": 197,
-      "active": 85,
-      "quiet": 85,
+      "active": 86,
+      "quiet": 84,
       "dormant": 25,
       "stale": 1,
       "unknown": 2526
@@ -15122,7 +15031,7 @@
             "sourceType": "github",
             "source": "ImranR98/Obtainium",
             "version": "1.7.6",
-            "stars": 22829,
+            "stars": 22832,
             "activityLevel": "very-active"
           },
           {
@@ -16507,7 +16416,7 @@
             "sourceType": "github",
             "source": "ImranR98/Obtainium",
             "version": "1.7.6",
-            "stars": 22829,
+            "stars": 22832,
             "activityLevel": "very-active"
           },
           {
@@ -100071,34 +99980,34 @@
       "text": "修复建议 1714 条：1714 条已排队下轮自动从官方源修复，0 条需人工确认",
       "closureOfPreviousQueue": {
         "hasPrevious": true,
-        "previousCount": 1792,
-        "resolvedCount": 78,
+        "previousCount": 1714,
+        "resolvedCount": 0,
         "stillOpenCount": 1714,
         "inconclusiveCount": 0,
         "entryRemovedCount": 0,
-        "resolutionRatePercent": 4.4,
-        "autoResolutionRatePercent": 4.4,
-        "text": "修复闭环：上一轮 1792 条建议，已修复 78 条，仍未修复 1714 条；本轮没有新出现的失效链接"
+        "resolutionRatePercent": 0.0,
+        "autoResolutionRatePercent": 0.0,
+        "text": "修复闭环：上一轮 1714 条建议，已修复 0 条，仍未修复 1714 条；本轮没有新出现的失效链接"
       }
     },
     "repairClosure": {
       "hasPrevious": true,
-      "previousGeneratedAt": "2026-12-19T21:43:57Z",
-      "previousCount": 1792,
+      "previousGeneratedAt": "2026-12-19T22:23:50Z",
+      "previousCount": 1714,
       "currentCount": 1714,
       "newCount": 0,
       "newRepairs": [],
-      "resolvedCount": 78,
+      "resolvedCount": 0,
       "stillOpenCount": 1714,
       "inconclusiveCount": 0,
       "entryRemovedCount": 0,
       "noLongerApplicableCount": 0,
-      "resolutionRatePercent": 4.4,
-      "autoResolutionRatePercent": 4.4,
+      "resolutionRatePercent": 0.0,
+      "autoResolutionRatePercent": 0.0,
       "byKind": {
         "download": {
-          "total": 80,
-          "resolved": 77,
+          "total": 3,
+          "resolved": 0,
           "stillOpen": 3,
           "inconclusive": 0,
           "entryRemoved": 0,
@@ -100113,8 +100022,8 @@
           "noLongerApplicable": 0
         },
         "screenshot": {
-          "total": 1381,
-          "resolved": 1,
+          "total": 1380,
+          "resolved": 0,
           "stillOpen": 1380,
           "inconclusive": 0,
           "entryRemoved": 0,
@@ -100123,16 +100032,16 @@
       },
       "byExecutor": {
         "image-gap-backfill": {
-          "total": 1712,
-          "resolved": 1,
+          "total": 1711,
+          "resolved": 0,
           "stillOpen": 1711,
           "inconclusive": 0,
           "entryRemoved": 0,
           "noLongerApplicable": 0
         },
         "official-release-recheck": {
-          "total": 80,
-          "resolved": 77,
+          "total": 3,
+          "resolved": 0,
           "stillOpen": 3,
           "inconclusive": 0,
           "entryRemoved": 0,
@@ -100141,952 +100050,15 @@
       },
       "byPreviousExecutionStatus": {
         "queued-next-run": {
-          "total": 1792,
-          "resolved": 78,
+          "total": 1714,
+          "resolved": 0,
           "stillOpen": 1714,
           "inconclusive": 0,
           "entryRemoved": 0,
           "noLongerApplicable": 0
         }
       },
-      "resolved": [
-        {
-          "id": "auto-android-sms-gateway",
-          "name": "android-sms-gateway",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-komikku",
-          "name": "komikku",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-nexalloy",
-          "name": "NexAlloy",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-cake-wallet",
-          "name": "cake_wallet",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-yumaplayer",
-          "name": "YumaPlayer",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-repostore",
-          "name": "RepoStore",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-dsh-mobile-apk",
-          "name": "dsh-mobile-apk",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-mimi",
-          "name": "Mimi",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-animity",
-          "name": "animity",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-opusetta",
-          "name": "Opusetta",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-owntv",
-          "name": "OwnTV",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-dshbox",
-          "name": "DSHBox",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-smartisland",
-          "name": "SmartIsland",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-zenith",
-          "name": "Zenith",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-buddy-android",
-          "name": "buddy-android",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-aicode",
-          "name": "AiCode",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-hyperbridge",
-          "name": "HyperBridge",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-tessera-linux",
-          "name": "tessera-linux",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-triliumdroid",
-          "name": "TriliumDroid",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-uhuruphotos-android",
-          "name": "uhuruphotos-android",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-koda",
-          "name": "Koda",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-auraplayer",
-          "name": "AuraPlayer",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-moviedb",
-          "name": "MovieDB",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-bdfun",
-          "name": "bdFun",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-photo-widget",
-          "name": "photo-widget",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-bunnylock",
-          "name": "bunnylock",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-seedlessds",
-          "name": "SeedlessDS",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-kikoflu",
-          "name": "KikoFlu",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-ghostmode",
-          "name": "GhostMode",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-notallyx",
-          "name": "NotallyX",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-lumen",
-          "name": "Lumen",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-umihi-music",
-          "name": "umihi-music",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-vanilla",
-          "name": "Vanilla",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-flick",
-          "name": "Flick",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-miffan",
-          "name": "Miffan",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-dropsauce",
-          "name": "DropSauce",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-beppe2880-opencode-mobile",
-          "name": "opencode-mobile",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-agent-vscreen",
-          "name": "agent-vscreen",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-blazify",
-          "name": "blazify",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-droidance",
-          "name": "Droidance",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-quickbuds",
-          "name": "QuickBuds",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-app",
-          "name": "App",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-tiebaapp",
-          "name": "TiebaApp",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-appopsnext",
-          "name": "AppOpsNext",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-openscq30",
-          "name": "OpenSCQ30",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-peel",
-          "name": "peel",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-internetradio",
-          "name": "InternetRadio",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-trucknav-sim",
-          "name": "TruckNav-Sim",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-notflix",
-          "name": "notflix",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-mobilism-material",
-          "name": "Mobilism-Material",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-tiviate",
-          "name": "tiviate",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-alternate",
-          "name": "Alternate",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-rvsystem-monitor",
-          "name": "RvSystem-Monitor",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-mixfile",
-          "name": "MixFile",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-trustdevice-android",
-          "name": "trustdevice-android",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-jmcomicx",
-          "name": "JMComicX",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-speak-gpt",
-          "name": "speak-gpt",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-exif-eraser",
-          "name": "exif-eraser",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-localmusichelper",
-          "name": "LocalMusicHelper",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-nclientv3",
-          "name": "NClientV3",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-boundo",
-          "name": "boundo",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-voxsherpa-tts",
-          "name": "VoxSherpa-TTS",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-solipsism",
-          "name": "Solipsism",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-ranobe",
-          "name": "ranobe",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-onlinego",
-          "name": "OnlineGo",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-kitsune",
-          "name": "Kitsune",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-outify",
-          "name": "Outify",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-foodexpirationdates",
-          "name": "FoodExpirationDates",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-notification-listener-android",
-          "name": "notification-listener-android",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-anitrend-app",
-          "name": "anitrend-app",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-com-wizpizz-reddidnt",
-          "name": "com.wizpizz.reddidnt",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-clippy",
-          "name": "Clippy",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-qrserv",
-          "name": "qrserv",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-alternativeunlockxposed",
-          "name": "AlternativeUnlockXposed",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-farhan",
-          "name": "Farhan",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-savr",
-          "name": "Savr",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-familygem",
-          "name": "FamilyGem",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-opusetta",
-          "name": "Opusetta",
-          "kind": "screenshot",
-          "previousStatus": "missing",
-          "previousAction": "backfill-official-screenshots",
-          "previousPriority": "medium",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "image-gap-backfill",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
+      "resolved": [],
       "stillOpen": [
         {
           "id": "auto-neriplayer",
@@ -125096,7 +124068,7 @@
       "noLongerApplicable": [],
       "officialSourceOnly": true,
       "mirrorAllowed": false,
-      "text": "修复闭环：上一轮 1792 条建议，已修复 78 条，仍未修复 1714 条；本轮没有新出现的失效链接"
+      "text": "修复闭环：上一轮 1714 条建议，已修复 0 条，仍未修复 1714 条；本轮没有新出现的失效链接"
     }
   },
   "healthSort": {
@@ -125173,12 +124145,12 @@
         }
       },
       "freshness": {
-        "score": 83.4,
+        "score": 83.5,
         "weight": 20,
         "levelCounts": {
           "very-active": 197,
-          "active": 85,
-          "quiet": 85,
+          "active": 86,
+          "quiet": 84,
           "dormant": 25,
           "stale": 1,
           "unknown": 2526
@@ -125220,13 +124192,13 @@
     },
     "trend": {
       "current": {
-        "generatedAt": "2026-12-19T22:23:50Z",
+        "generatedAt": "2026-12-19T22:44:02Z",
         "score": 81.3,
         "grade": "good",
         "totalApps": 2919,
         "components": {
           "completeness": 64.0,
-          "freshness": 83.4,
+          "freshness": 83.5,
           "links": 90.0,
           "integrity": 98.7
         },
@@ -125627,31 +124599,49 @@
           "repairSuggestionCount": 1714,
           "averageHealthScore": 100.0,
           "flaggedCount": 5
+        },
+        {
+          "generatedAt": "2026-12-19T22:44:02Z",
+          "score": 81.3,
+          "grade": "good",
+          "totalApps": 2919,
+          "components": {
+            "completeness": 64.0,
+            "freshness": 83.5,
+            "links": 90.0,
+            "integrity": 98.7
+          },
+          "deadCount": 6,
+          "missingCount": 1708,
+          "unknownCount": 0,
+          "repairSuggestionCount": 1714,
+          "averageHealthScore": 100.0,
+          "flaggedCount": 5
         }
       ],
-      "pointCount": 22,
-      "scoredPointCount": 22,
+      "pointCount": 23,
+      "scoredPointCount": 23,
       "limit": 48,
-      "previousScore": 80.0,
-      "previousGeneratedAt": "2026-12-19T21:43:57Z",
-      "deltaFromPrevious": 1.3,
+      "previousScore": 81.3,
+      "previousGeneratedAt": "2026-12-19T22:23:50Z",
+      "deltaFromPrevious": 0.0,
       "deltaFromOldest": -4.9,
-      "direction": "improving",
-      "directionLabel": "在变好",
+      "direction": "stable",
+      "directionLabel": "基本持平",
       "windowDirection": "declining",
       "componentDeltas": {
-        "completeness": 0.8,
-        "freshness": 1.7,
-        "links": 0.5,
-        "integrity": 3.1
+        "completeness": 0.0,
+        "freshness": 0.1,
+        "links": 0.0,
+        "integrity": 0.0
       },
-      "averageScore": 83.1,
+      "averageScore": 83.0,
       "bestScore": 86.2,
       "bestAt": "2026-12-19T02:55:18Z",
       "worstScore": 80.0,
       "worstAt": "2026-12-19T21:28:22Z",
-      "sparkline": "████▅▄▄▆█▇▆▅▄▃▂▂▂▁▂▁▁▂",
-      "text": "目录健康趋势：本轮 81.3 分，较上一轮 +1.3 分（在变好），共记录 22 轮"
+      "sparkline": "████▅▄▄▆█▇▆▅▄▃▂▂▂▁▂▁▁▂▂",
+      "text": "目录健康趋势：本轮 81.3 分，较上一轮 0.0 分（基本持平），共记录 23 轮"
     },
     "weakestComponent": "completeness",
     "text": "目录健康总分 81.3（良好）"
@@ -125787,8 +124777,8 @@
     "apkSize": {
       "knownCount": 2880,
       "unknownInStoreCount": 3,
-      "totalBytes": 63401242710,
-      "averageBytes": 22014320,
+      "totalBytes": 63401432775,
+      "averageBytes": 22014386,
       "medianBytes": 8936716,
       "largest": {
         "id": "auto-cyime",
@@ -125807,22 +124797,22 @@
   },
   "repairClosure": {
     "hasPrevious": true,
-    "previousGeneratedAt": "2026-12-19T21:43:57Z",
-    "previousCount": 1792,
+    "previousGeneratedAt": "2026-12-19T22:23:50Z",
+    "previousCount": 1714,
     "currentCount": 1714,
     "newCount": 0,
     "newRepairs": [],
-    "resolvedCount": 78,
+    "resolvedCount": 0,
     "stillOpenCount": 1714,
     "inconclusiveCount": 0,
     "entryRemovedCount": 0,
     "noLongerApplicableCount": 0,
-    "resolutionRatePercent": 4.4,
-    "autoResolutionRatePercent": 4.4,
+    "resolutionRatePercent": 0.0,
+    "autoResolutionRatePercent": 0.0,
     "byKind": {
       "download": {
-        "total": 80,
-        "resolved": 77,
+        "total": 3,
+        "resolved": 0,
         "stillOpen": 3,
         "inconclusive": 0,
         "entryRemoved": 0,
@@ -125837,8 +124827,8 @@
         "noLongerApplicable": 0
       },
       "screenshot": {
-        "total": 1381,
-        "resolved": 1,
+        "total": 1380,
+        "resolved": 0,
         "stillOpen": 1380,
         "inconclusive": 0,
         "entryRemoved": 0,
@@ -125847,16 +124837,16 @@
     },
     "byExecutor": {
       "image-gap-backfill": {
-        "total": 1712,
-        "resolved": 1,
+        "total": 1711,
+        "resolved": 0,
         "stillOpen": 1711,
         "inconclusive": 0,
         "entryRemoved": 0,
         "noLongerApplicable": 0
       },
       "official-release-recheck": {
-        "total": 80,
-        "resolved": 77,
+        "total": 3,
+        "resolved": 0,
         "stillOpen": 3,
         "inconclusive": 0,
         "entryRemoved": 0,
@@ -125865,952 +124855,15 @@
     },
     "byPreviousExecutionStatus": {
       "queued-next-run": {
-        "total": 1792,
-        "resolved": 78,
+        "total": 1714,
+        "resolved": 0,
         "stillOpen": 1714,
         "inconclusive": 0,
         "entryRemoved": 0,
         "noLongerApplicable": 0
       }
     },
-    "resolved": [
-      {
-        "id": "auto-android-sms-gateway",
-        "name": "android-sms-gateway",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-komikku",
-        "name": "komikku",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-nexalloy",
-        "name": "NexAlloy",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-cake-wallet",
-        "name": "cake_wallet",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-yumaplayer",
-        "name": "YumaPlayer",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-repostore",
-        "name": "RepoStore",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-dsh-mobile-apk",
-        "name": "dsh-mobile-apk",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-mimi",
-        "name": "Mimi",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-animity",
-        "name": "animity",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-opusetta",
-        "name": "Opusetta",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-owntv",
-        "name": "OwnTV",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-dshbox",
-        "name": "DSHBox",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-smartisland",
-        "name": "SmartIsland",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-zenith",
-        "name": "Zenith",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-buddy-android",
-        "name": "buddy-android",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-aicode",
-        "name": "AiCode",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-hyperbridge",
-        "name": "HyperBridge",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-tessera-linux",
-        "name": "tessera-linux",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-triliumdroid",
-        "name": "TriliumDroid",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-uhuruphotos-android",
-        "name": "uhuruphotos-android",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-koda",
-        "name": "Koda",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-auraplayer",
-        "name": "AuraPlayer",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-moviedb",
-        "name": "MovieDB",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-bdfun",
-        "name": "bdFun",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-photo-widget",
-        "name": "photo-widget",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-bunnylock",
-        "name": "bunnylock",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-seedlessds",
-        "name": "SeedlessDS",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-kikoflu",
-        "name": "KikoFlu",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-ghostmode",
-        "name": "GhostMode",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-notallyx",
-        "name": "NotallyX",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-lumen",
-        "name": "Lumen",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-umihi-music",
-        "name": "umihi-music",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-vanilla",
-        "name": "Vanilla",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-flick",
-        "name": "Flick",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-miffan",
-        "name": "Miffan",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-dropsauce",
-        "name": "DropSauce",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-beppe2880-opencode-mobile",
-        "name": "opencode-mobile",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-agent-vscreen",
-        "name": "agent-vscreen",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-blazify",
-        "name": "blazify",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-droidance",
-        "name": "Droidance",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-quickbuds",
-        "name": "QuickBuds",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-app",
-        "name": "App",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-tiebaapp",
-        "name": "TiebaApp",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-appopsnext",
-        "name": "AppOpsNext",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-openscq30",
-        "name": "OpenSCQ30",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-peel",
-        "name": "peel",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-internetradio",
-        "name": "InternetRadio",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-trucknav-sim",
-        "name": "TruckNav-Sim",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-notflix",
-        "name": "notflix",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-mobilism-material",
-        "name": "Mobilism-Material",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-tiviate",
-        "name": "tiviate",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-alternate",
-        "name": "Alternate",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-rvsystem-monitor",
-        "name": "RvSystem-Monitor",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-mixfile",
-        "name": "MixFile",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-trustdevice-android",
-        "name": "trustdevice-android",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-jmcomicx",
-        "name": "JMComicX",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-speak-gpt",
-        "name": "speak-gpt",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-exif-eraser",
-        "name": "exif-eraser",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-localmusichelper",
-        "name": "LocalMusicHelper",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-nclientv3",
-        "name": "NClientV3",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-boundo",
-        "name": "boundo",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-voxsherpa-tts",
-        "name": "VoxSherpa-TTS",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-solipsism",
-        "name": "Solipsism",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-ranobe",
-        "name": "ranobe",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-onlinego",
-        "name": "OnlineGo",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-kitsune",
-        "name": "Kitsune",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-outify",
-        "name": "Outify",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-foodexpirationdates",
-        "name": "FoodExpirationDates",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-notification-listener-android",
-        "name": "notification-listener-android",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-anitrend-app",
-        "name": "anitrend-app",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-com-wizpizz-reddidnt",
-        "name": "com.wizpizz.reddidnt",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-clippy",
-        "name": "Clippy",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-qrserv",
-        "name": "qrserv",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-alternativeunlockxposed",
-        "name": "AlternativeUnlockXposed",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-farhan",
-        "name": "Farhan",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-savr",
-        "name": "Savr",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-familygem",
-        "name": "FamilyGem",
-        "kind": "download",
-        "previousStatus": "missing",
-        "previousAction": "resolve-official-download",
-        "previousPriority": "high",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "official-release-recheck",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      },
-      {
-        "id": "auto-opusetta",
-        "name": "Opusetta",
-        "kind": "screenshot",
-        "previousStatus": "missing",
-        "previousAction": "backfill-official-screenshots",
-        "previousPriority": "medium",
-        "previousExecutionStatus": "queued-next-run",
-        "executor": "image-gap-backfill",
-        "outcome": "resolved",
-        "detail": "已修复：链接已恢复或已从官方源补回"
-      }
-    ],
+    "resolved": [],
     "stillOpen": [
       {
         "id": "auto-neriplayer",
@@ -150820,17 +148873,17 @@
     "noLongerApplicable": [],
     "officialSourceOnly": true,
     "mirrorAllowed": false,
-    "text": "修复闭环：上一轮 1792 条建议，已修复 78 条，仍未修复 1714 条；本轮没有新出现的失效链接"
+    "text": "修复闭环：上一轮 1714 条建议，已修复 0 条，仍未修复 1714 条；本轮没有新出现的失效链接"
   },
   "healthTrend": {
     "current": {
-      "generatedAt": "2026-12-19T22:23:50Z",
+      "generatedAt": "2026-12-19T22:44:02Z",
       "score": 81.3,
       "grade": "good",
       "totalApps": 2919,
       "components": {
         "completeness": 64.0,
-        "freshness": 83.4,
+        "freshness": 83.5,
         "links": 90.0,
         "integrity": 98.7
       },
@@ -151231,31 +149284,49 @@
         "repairSuggestionCount": 1714,
         "averageHealthScore": 100.0,
         "flaggedCount": 5
+      },
+      {
+        "generatedAt": "2026-12-19T22:44:02Z",
+        "score": 81.3,
+        "grade": "good",
+        "totalApps": 2919,
+        "components": {
+          "completeness": 64.0,
+          "freshness": 83.5,
+          "links": 90.0,
+          "integrity": 98.7
+        },
+        "deadCount": 6,
+        "missingCount": 1708,
+        "unknownCount": 0,
+        "repairSuggestionCount": 1714,
+        "averageHealthScore": 100.0,
+        "flaggedCount": 5
       }
     ],
-    "pointCount": 22,
-    "scoredPointCount": 22,
+    "pointCount": 23,
+    "scoredPointCount": 23,
     "limit": 48,
-    "previousScore": 80.0,
-    "previousGeneratedAt": "2026-12-19T21:43:57Z",
-    "deltaFromPrevious": 1.3,
+    "previousScore": 81.3,
+    "previousGeneratedAt": "2026-12-19T22:23:50Z",
+    "deltaFromPrevious": 0.0,
     "deltaFromOldest": -4.9,
-    "direction": "improving",
-    "directionLabel": "在变好",
+    "direction": "stable",
+    "directionLabel": "基本持平",
     "windowDirection": "declining",
     "componentDeltas": {
-      "completeness": 0.8,
-      "freshness": 1.7,
-      "links": 0.5,
-      "integrity": 3.1
+      "completeness": 0.0,
+      "freshness": 0.1,
+      "links": 0.0,
+      "integrity": 0.0
     },
-    "averageScore": 83.1,
+    "averageScore": 83.0,
     "bestScore": 86.2,
     "bestAt": "2026-12-19T02:55:18Z",
     "worstScore": 80.0,
     "worstAt": "2026-12-19T21:28:22Z",
-    "sparkline": "████▅▄▄▆█▇▆▅▄▃▂▂▂▁▂▁▁▂",
-    "text": "目录健康趋势：本轮 81.3 分，较上一轮 +1.3 分（在变好），共记录 22 轮"
+    "sparkline": "████▅▄▄▆█▇▆▅▄▃▂▂▂▁▂▁▁▂▂",
+    "text": "目录健康趋势：本轮 81.3 分，较上一轮 0.0 分（基本持平），共记录 23 轮"
   },
   "apps": [
     {
@@ -151278,8 +149349,8 @@
         "https://raw.githubusercontent.com/ImranR98/Obtainium/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png",
         "https://raw.githubusercontent.com/ImranR98/Obtainium/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
       ],
-      "stars": 22829,
-      "forks": 761,
+      "stars": 22832,
+      "forks": 762,
       "permissions": [
         "android.permission.INTERNET",
         "android.permission.REQUEST_INSTALL_PACKAGES",
@@ -151939,7 +150010,7 @@
       "iconUrl": "https://raw.githubusercontent.com/RikkaApps/Shizuku/master/manager/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
       "screenshots": [],
       "stars": 37230,
-      "forks": 4071,
+      "forks": 4072,
       "permissions": [],
       "downloadPolicy": "in-store",
       "source": {
@@ -152207,7 +150278,7 @@
         "https://raw.githubusercontent.com/localsend/localsend/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.jpg",
         "https://raw.githubusercontent.com/localsend/localsend/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.jpg"
       ],
-      "stars": 104917,
+      "stars": 104918,
       "forks": 6129,
       "permissions": [],
       "downloadPolicy": "in-store",
@@ -152498,7 +150569,7 @@
         "https://f-droid.org/repo/com.github.catfriend1.syncthingfork/en-US/phoneScreenshots/5.png",
         "https://f-droid.org/repo/com.github.catfriend1.syncthingfork/en-US/phoneScreenshots/6.png"
       ],
-      "stars": 3666,
+      "stars": 3667,
       "forks": 161,
       "permissions": [
         "android.permission.WRITE_EXTERNAL_STORAGE",
@@ -153138,7 +151209,7 @@
         "https://raw.githubusercontent.com/TeamNewPipe/NewPipe/dev/fastlane/metadata/android/en-US/images/phoneScreenshots/04.png",
         "https://raw.githubusercontent.com/TeamNewPipe/NewPipe/dev/fastlane/metadata/android/en-US/images/phoneScreenshots/05.png"
       ],
-      "stars": 41502,
+      "stars": 41504,
       "forks": 4126,
       "permissions": [
         "android.permission.INTERNET",
@@ -155937,7 +154008,7 @@
       "activity": {
         "releases90d": 5,
         "releases90dIsMinimum": true,
-        "daysSinceRelease": 6,
+        "daysSinceRelease": 7,
         "level": "very-active",
         "levelLabel": "非常活跃",
         "windowDays": 90,
@@ -156497,18 +154568,51 @@
         "type": "github",
         "repo": "liyuzhou79-star/TuxunOpen"
       },
-      "version": "8.5.0",
-      "versionName": "TuxunOpen v8.5.0",
-      "releaseNotes": "# TuxunOpen v8.5.0\n\n目录 2919 个，离线目录已同步；这一版把「有没有更新」判断准，不再误报。\n\n## 目录\n\n- 目录 2919 个 App（工具系统 1344、浏览器隐私 499、生活安全 497、影音阅读 456、游戏 87、官方外链 36），离线目录同步到最新，断网打开也能看全。爬虫继续全力自动发现新 App，无截止；自家 App 也按普通条目在目录里。\n\n## 这一版\n\n- **不再误报更新**：目录版本带 beta、rc 这类测试后缀时，以前会被算成比你装的正式版还新，天天提示更新。现在测试版排在同号正式版前面，装了正式版就不会再被催。\n- **构建号不算新版**：版本号后面 +一串构建号的，以前也会被当成更新，现在忽略构建号、只看真正的版本号。\n- **日期和大小显示更顺**：发布时间比手机时间还靠前的显示「今天更新」，不再出现负数天；存储占用超过 1 GB 显示 GB，不再是一长串 MB。\n\n商店不存包、不提供镜像，许可证不允许店内下载的只跳官方 GitHub。",
-      "publishedAt": "2026-12-19T22:11:32Z",
+      "version": "8.8.0",
+      "versionName": "TuxunOpen v8.8.0",
+      "releaseNotes": "# TuxunOpen v8.8.0\n\n目录 2919 个，离线目录已同步；这一版守住目录和下载包不被旧的、残缺的顶掉。\n\n## 目录\n\n- 目录 2919 个 App（工具系统 1344、浏览器隐私 499、生活安全 497、影音阅读 456、游戏 87、官方外链 36），离线目录同步到最新，断网打开也能看全。爬虫继续全力自动发现新 App，无截止；自家 App 也按普通条目在目录里。\n\n## 这一版\n\n- **旧目录顶不掉新目录**：镜像滞后或拉到残缺目录时，不再覆盖本地，镜像会自动切回官方源，官方也拉不到就继续用本地目录并说明原因。\n- **校验值写了就一定查**：不管大小写怎么写都会核对下载包的校验值，格式看不懂就拦下不装，不再悄悄跳过。\n- **日期和输入更稳**：换时区后日期标签跟着新时区走，夏令时切换那天也不差一小时；分享标题、备注、分组名和标签切走再回来不丢。\n\n商店不存包、不提供镜像，许可证不允许店内下载的只跳官方 GitHub。",
+      "publishedAt": "2026-12-19T22:32:04Z",
       "apk": {
-        "name": "TuxunOpen-8.5.0.apk",
+        "name": "TuxunOpen-8.8.0.apk",
         "size": 5807302,
-        "downloadUrl": "https://github.com/liyuzhou79-star/TuxunOpen/releases/download/v8.5.0/TuxunOpen-8.5.0.apk",
-        "digest": "sha256:9dc09f076bcae0bacfbb1677db18f4f5b5f58f61371f6b6cafc7d88bf8c1ecf9"
+        "downloadUrl": "https://github.com/liyuzhou79-star/TuxunOpen/releases/download/v8.8.0/TuxunOpen-8.8.0.apk",
+        "digest": "sha256:4f8b12e830516b9a7e49af7e23f161fc90581e5e0c24c37eb0990e079b76dfd0"
       },
-      "sourceUrl": "https://github.com/liyuzhou79-star/TuxunOpen/releases/tag/v8.5.0",
+      "sourceUrl": "https://github.com/liyuzhou79-star/TuxunOpen/releases/tag/v8.8.0",
       "history": [
+        {
+          "version": "8.8.0",
+          "publishedAt": "2026-12-19T22:32:04Z",
+          "notes": "# TuxunOpen v8.8.0\n\n目录 2919 个，离线目录已同步；这一版守住目录和下载包不被旧的、残缺的顶掉。\n\n## 目录\n\n- 目录 2919 个 App（工具系统 1344、浏览器隐私 499、生活安全 497、影音阅读 456、游戏 87、官方外链 36），离线目录同步到最新，断网打开也能看全。爬虫继续全力自动发现新 App，无截止；自家 App 也按普通条目在目录里。\n\n## 这一版\n\n- **旧目录顶不掉新目录**：镜像滞后或拉到残缺目录时，不再覆盖本地，镜像会自动切回官方源，官方也拉不到就继续用本地目录并说明原因。\n-…",
+          "apk": {
+            "name": "TuxunOpen-8.8.0.apk",
+            "size": 5807302,
+            "downloadUrl": "https://github.com/liyuzhou79-star/TuxunOpen/releases/download/v8.8.0/TuxunOpen-8.8.0.apk",
+            "digest": "sha256:4f8b12e830516b9a7e49af7e23f161fc90581e5e0c24c37eb0990e079b76dfd0"
+          }
+        },
+        {
+          "version": "8.7.0",
+          "publishedAt": "2026-12-19T22:22:56Z",
+          "notes": "# TuxunOpen v8.7.0\n\n目录 2919 个，离线目录已同步；这一版把分类和下载方式的容错往安全侧收紧。\n\n## 目录\n\n- 目录 2919 个 App（工具系统 1344、浏览器隐私 499、生活安全 497、影音阅读 456、游戏 87、官方外链 36），离线目录同步到最新，断网打开也能看全。爬虫继续全力自动发现新 App，无截止；自家 App 也按普通条目在目录里。\n\n## 这一版\n\n- **分类不乱长**：目录里写错或没见过的分类会归到「自动发现」，不会冒出只有一个 App 的怪分组，首页和分类页保持六组整齐。\n-…",
+          "apk": {
+            "name": "TuxunOpen-8.7.0.apk",
+            "size": 5807306,
+            "downloadUrl": "https://github.com/liyuzhou79-star/TuxunOpen/releases/download/v8.7.0/TuxunOpen-8.7.0.apk",
+            "digest": "sha256:36faafc8f63aff5db4a5f17a9ac7e12fd83a92ba9e4e08dd4b57b9763b1da0d7"
+          }
+        },
+        {
+          "version": "8.6.0",
+          "publishedAt": "2026-12-19T22:17:55Z",
+          "notes": "# TuxunOpen v8.6.0\n\n精简性能版：界面样子不变，列表和查表少做重复活。\n\n## 目录\n\n- 目录 2919 个 App（工具系统 1344、浏览器隐私 499、生活安全 497、影音阅读 456、游戏 87、官方外链 36），离线目录同步到最新，断网打开也能看全。爬虫继续全力自动发现新 App，无截止；自家 App 也按普通条目在目录里。\n\n## 这一版\n\n- 每个 App 的列表钥匙改成只算一次存好，滑列表时不再每行现拼一遍。\n- 星标对名单、批量进度查包大小的表按目录大小预先开好，不再一边装一边扩容。\n-…",
+          "apk": {
+            "name": "TuxunOpen-8.6.0.apk",
+            "size": 5807306,
+            "downloadUrl": "https://github.com/liyuzhou79-star/TuxunOpen/releases/download/v8.6.0/TuxunOpen-8.6.0.apk",
+            "digest": "sha256:26fe759a042312a5339d8def7ef68bf7c7d8327502770bf9f349d5dba82802f7"
+          }
+        },
         {
           "version": "8.5.0",
           "publishedAt": "2026-12-19T22:11:32Z",
@@ -156529,39 +154633,6 @@
             "size": 5807306,
             "downloadUrl": "https://github.com/liyuzhou79-star/TuxunOpen/releases/download/v8.4.0/TuxunOpen-8.4.0.apk",
             "digest": "sha256:3a0b7a1370a8f55d61fbe255a36496e79bd98c8cc53b1f8680f4bf3557fb9e1b"
-          }
-        },
-        {
-          "version": "8.3.0",
-          "publishedAt": "2026-12-19T21:58:31Z",
-          "notes": "# TuxunOpen v8.3.0\n\n目录 2919 个，离线目录已同步；这一版继续精简提速，界面和名单都不变。\n\n## 目录\n\n- 目录 2919 个 App（工具系统 1344、浏览器隐私 499、生活安全 497、影音阅读 456、游戏 87、官方外链 36），离线目录同步到最新，断网打开也能看全。爬虫继续全力自动发现新 App，无截止；自家 App 也按普通条目在目录里。\n\n## 这一版\n\n- **界面数字排序不装箱**：我的页、分类、下载记录里按个数、包大小、时间排名单时，数字键以前逐个装箱成对象，现在直接放在数字数组里排，顺序和并列次序逐条不变。\n-…",
-          "apk": {
-            "name": "TuxunOpen-8.3.0.apk",
-            "size": 5807302,
-            "downloadUrl": "https://github.com/liyuzhou79-star/TuxunOpen/releases/download/v8.3.0/TuxunOpen-8.3.0.apk",
-            "digest": "sha256:dd839ebbc73b0fcd8dc0e6a4aa244635c32ec2805147dee6329319b88b4ae949"
-          }
-        },
-        {
-          "version": "8.2.0",
-          "publishedAt": "2026-12-19T21:50:38Z",
-          "notes": "# TuxunOpen v8.2.0\n\n目录 2829 个，离线目录已同步；这一版把截图放大补上，小字也能看清了。\n\n## 目录\n\n- 目录 2829 个 App（工具系统 1295、浏览器隐私 491、生活安全 493、影音阅读 440、游戏 87、官方外链 23），离线目录同步到最新，断网打开也能看全。爬虫继续全力自动发现新 App，无截止；自家 App 也按普通条目在目录里。\n\n## 这一版\n\n- **截图能放大了**：点开任意截图，双指捏合或双击就能放大到 4 倍，放大后拖动看细节，再双击回到原样。以前截图只能整张看，小字全糊在一起。\n-…",
-          "apk": {
-            "name": "TuxunOpen-8.2.0.apk",
-            "size": 5757978,
-            "downloadUrl": "https://github.com/liyuzhou79-star/TuxunOpen/releases/download/v8.2.0/TuxunOpen-8.2.0.apk",
-            "digest": "sha256:a8b60c54a6064be0a332ea1e0950d9d5607b6fa46dfb6d0835ce587bd28532d9"
-          }
-        },
-        {
-          "version": "8.1.0",
-          "publishedAt": "2026-12-19T21:43:52Z",
-          "notes": "# TuxunOpen v8.1.0\n\n目录 2829 个，离线目录已同步；这一版是超大打包，修一个真闪退点，再把各页状态保留补齐。\n\n## 目录\n\n- 目录 2829 个 App（工具系统 1295、浏览器隐私 491、生活安全 493、影音阅读 440、游戏 87、官方外链 23），离线目录同步到最新，断网打开也能看全。爬虫继续全力自动发现新 App，无截止；自家 App 也按普通条目在目录里。\n\n## 这一版\n\n- **同 id 不再闪退**：目录里真有三个 id 相同的 App，以前在分类里展开全部或搜到它们挤进同一列表会闪退，现在按 id 加包名区分，三个都能正常看。\n-…",
-          "apk": {
-            "name": "TuxunOpen-8.1.0.apk",
-            "size": 5741598,
-            "downloadUrl": "https://github.com/liyuzhou79-star/TuxunOpen/releases/download/v8.1.0/TuxunOpen-8.1.0.apk",
-            "digest": "sha256:d1fefe4c0dd1c3f14a071267b2e33177fef7e537a781b51ec9558e04bb14ae41"
           }
         }
       ],
@@ -156952,18 +155023,29 @@
         "type": "github",
         "repo": "liyuzhou79-star/TuxunWorld"
       },
-      "version": "6.453.0",
-      "versionName": "v6.453.0 谷地雾更柔",
-      "releaseNotes": "# v6.453.0 谷地雾更柔\n\n## 画面\n- 高度雾随距离改软过渡，中距不再偏厚。\n## 说明\n- 不改雾效开关与生成。等真机验收。",
-      "publishedAt": "2026-12-19T22:03:10Z",
+      "version": "6.454.0",
+      "versionName": "v6.454.0 探索图读档更轻",
+      "releaseNotes": "# v6.454.0 探索图读档更轻\n\n## 帧率\n- 探索区块解码改逐条直读，不再先切整表。\n## 说明\n- 老存档格式不变。等真机验收。",
+      "publishedAt": "2026-12-19T22:27:30Z",
       "apk": {
-        "name": "TuxunWorld-v6.453.0.apk",
+        "name": "TuxunWorld-v6.454.0.apk",
         "size": 20624548,
-        "downloadUrl": "https://github.com/liyuzhou79-star/TuxunWorld/releases/download/v6.453.0/TuxunWorld-v6.453.0.apk",
-        "digest": "sha256:0b8dc28e154801ced23ac857f19a2463434a297af227de7fee8812676a44ec2a"
+        "downloadUrl": "https://github.com/liyuzhou79-star/TuxunWorld/releases/download/v6.454.0/TuxunWorld-v6.454.0.apk",
+        "digest": "sha256:49412bb875cb552d5d8cb8820fffd803adfc6d2beafde974b8670cc0e2547606"
       },
-      "sourceUrl": "https://github.com/liyuzhou79-star/TuxunWorld/releases/tag/v6.453.0",
+      "sourceUrl": "https://github.com/liyuzhou79-star/TuxunWorld/releases/tag/v6.454.0",
       "history": [
+        {
+          "version": "6.454.0",
+          "publishedAt": "2026-12-19T22:27:30Z",
+          "notes": "# v6.454.0 探索图读档更轻\n\n## 帧率\n- 探索区块解码改逐条直读，不再先切整表。\n## 说明\n- 老存档格式不变。等真机验收。",
+          "apk": {
+            "name": "TuxunWorld-v6.454.0.apk",
+            "size": 20624548,
+            "downloadUrl": "https://github.com/liyuzhou79-star/TuxunWorld/releases/download/v6.454.0/TuxunWorld-v6.454.0.apk",
+            "digest": "sha256:49412bb875cb552d5d8cb8820fffd803adfc6d2beafde974b8670cc0e2547606"
+          }
+        },
         {
           "version": "6.453.0",
           "publishedAt": "2026-12-19T22:03:10Z",
@@ -157006,17 +155088,6 @@
             "size": 20624548,
             "downloadUrl": "https://github.com/liyuzhou79-star/TuxunWorld/releases/download/v6.450.0/TuxunWorld-v6.450.0.apk",
             "digest": "sha256:835b0a6d2c53d3024e07a8279867be958c21e79bff31ec1b5de081169d024691"
-          }
-        },
-        {
-          "version": "6.449.0",
-          "publishedAt": "2026-12-19T20:44:30Z",
-          "notes": "# v6.449.0 中距雾面更干净\n\n## 画面\n- 雾渐变抖动随距离改软过渡，中距噪点不再偏显。\n## 说明\n- 不改雾效范围与生成。等真机验收。",
-          "apk": {
-            "name": "TuxunWorld-v6.449.0.apk",
-            "size": 20624548,
-            "downloadUrl": "https://github.com/liyuzhou79-star/TuxunWorld/releases/download/v6.449.0/TuxunWorld-v6.449.0.apk",
-            "digest": "sha256:8a17fb6c6b37eba2811460abb73ea1a0cd5d9e3162fe2e9eeef52a6e761b6868"
           }
         }
       ],
@@ -159141,7 +157212,7 @@
         "https://raw.githubusercontent.com/aistra0528/Hail/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
         "https://raw.githubusercontent.com/aistra0528/Hail/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png"
       ],
-      "stars": 7823,
+      "stars": 7824,
       "forks": 316,
       "permissions": [
         "com.android.launcher.permission.INSTALL_SHORTCUT",
@@ -176983,7 +175054,7 @@
       "licenseName": "GNU Affero General Public License v3.0",
       "iconUrl": "https://raw.githubusercontent.com/rikkahub/rikkahub/HEAD/docs/icon.png",
       "screenshots": [],
-      "stars": 9654,
+      "stars": 9655,
       "forks": 998,
       "permissions": [
         "android.permission.INTERNET",
@@ -178129,7 +176200,7 @@
       "licenseName": "MIT License",
       "iconUrl": "https://raw.githubusercontent.com/sameerasw/essentials/HEAD/fastlane/metadata/android/en-US/images/icon.png",
       "screenshots": [],
-      "stars": 4285,
+      "stars": 4286,
       "forks": 136,
       "permissions": [
         "android.permission.INTERNET",
@@ -180128,7 +178199,7 @@
       "activity": {
         "releases90d": 5,
         "releases90dIsMinimum": true,
-        "daysSinceRelease": 1,
+        "daysSinceRelease": 2,
         "level": "very-active",
         "levelLabel": "非常活跃",
         "windowDays": 90,
@@ -181519,7 +179590,7 @@
       "licenseName": "GNU General Public License v3.0",
       "iconUrl": "https://f-droid.org/repo/com.donnnno.arcticons/en-US/icon.png",
       "screenshots": [],
-      "stars": 1680,
+      "stars": 1681,
       "forks": 488,
       "permissions": [
         "android.permission.ACCESS_WIFI_STATE",
@@ -187582,18 +185653,29 @@
         "type": "github",
         "repo": "solkin/appteka-android"
       },
-      "version": "23.0",
-      "versionName": "v23.0",
-      "releaseNotes": "🎛 Choose what content you see — new content filters in Settings, applied across the store and search\n\n🚫 Blocked apps now explain why they were taken down, in your language\n\n⌨️ The keyboard no longer covers the upload and other input forms\n\n🔙 Back now closes the keyboard first instead of dropping your search\n\n🎨 Themed (monochrome) launcher icon on Android 13+\n\n🇳🇱 Dutch translation added\n\n🛡 Fixed the scan status shown for apps whose file is gone\n\n🐞 Minor fixes and polish",
-      "publishedAt": "2026-08-13T20:18:58Z",
+      "version": "24.0",
+      "versionName": "v24.0",
+      "releaseNotes": "🔄 One-tap updates — update apps right from Installed apps, skip updates you don't want, and spot pending updates at a glance with a new toolbar badge\n\n📦 Smoother app installation — Appteka now installs apps itself with live progress, clear explanations if something goes wrong, and an option to switch back to the system installer in Settings\n\n🔐 Smarter version matching — versions are grouped by publisher signature so updates always match your installed app, with a clear note when another publisher has a newer build\n\n🏷 Original & Mod labels — mark builds as Original or Mod when uploading and spot Mod badges right in app lists\n\n⭐ Better reviews & stats — see which version each review is for (and tap to open it), filter reviews by version, and view a downloads breakdown on app pages\n\n🌍 App languages — app pages now list the languages an app is translated into\n\n✨ Refreshed menus & guest profiles — cleaner toolbar menus with icons, plus you can now view public profiles without signing in\n\n🌐 Automatic mirror failover — seamlessly switches to backup mirrors if the main domain isn't reachable\n\n🐞 Fixes and polish — fixed upload forms losing text while scrolling, nested quotes in translated chats, \"New\" badges on installed apps, catalog retries, and crashes on devices missing system apps",
+      "publishedAt": "2026-12-19T22:29:14Z",
       "apk": {
-        "name": "appteka-23.0-1174.apk",
-        "size": 4069008,
-        "downloadUrl": "https://github.com/solkin/appteka-android/releases/download/v23.0/appteka-23.0-1174.apk",
-        "digest": "sha256:35bceb28943880ad155b157f8c95686c3e6d0c01e9e621d14350c5bee1e0c651"
+        "name": "appteka-24.0-1223.apk",
+        "size": 4259073,
+        "downloadUrl": "https://github.com/solkin/appteka-android/releases/download/v24.0/appteka-24.0-1223.apk",
+        "digest": "sha256:2b1e171a8b5f02522135d2760ce1573fc8e6c2da28a2261203f63b4d0aefa7b5"
       },
-      "sourceUrl": "https://github.com/solkin/appteka-android/releases/tag/v23.0",
+      "sourceUrl": "https://github.com/solkin/appteka-android/releases/tag/v24.0",
       "history": [
+        {
+          "version": "24.0",
+          "publishedAt": "2026-12-19T22:29:14Z",
+          "notes": "🔄 One-tap updates — update apps right from Installed apps, skip updates you don't want, and spot pending updates at a glance with a new toolbar badge\n\n📦 Smoother app installation — Appteka now installs apps itself with live progress, clear explanations if something goes wrong, and an option to…",
+          "apk": {
+            "name": "appteka-24.0-1223.apk",
+            "size": 4259073,
+            "downloadUrl": "https://github.com/solkin/appteka-android/releases/download/v24.0/appteka-24.0-1223.apk",
+            "digest": "sha256:2b1e171a8b5f02522135d2760ce1573fc8e6c2da28a2261203f63b4d0aefa7b5"
+          }
+        },
         {
           "version": "23.0",
           "publishedAt": "2026-08-13T20:18:58Z",
@@ -187637,28 +185719,17 @@
             "downloadUrl": "https://github.com/solkin/appteka-android/releases/download/v21.0/appteka-21.0-1092.apk",
             "digest": "sha256:2e72e89c82ef702ce286f8abfe3985f0beee42c4109d4142f2b184e139f3bb3d"
           }
-        },
-        {
-          "version": "20.0",
-          "publishedAt": "2026-06-01T22:05:18Z",
-          "notes": "🧠 AI notes on apps — open any app and see a quick AI take on what it's about.\n\n👤 Tap any avatar — tap a chat avatar to jump to the profile, tap a profile avatar to see it full-screen.\n\n💬 Smoother chats — topics keep their place when refreshing, chat history loads with a tidy little spinner, and…",
-          "apk": {
-            "name": "appteka-20.0-1074.apk",
-            "size": 3949855,
-            "downloadUrl": "https://github.com/solkin/appteka-android/releases/download/v20.0/appteka-20.0-1074.apk",
-            "digest": "sha256:67fdb2b2ff50ecd759180d888e158813c72b18afe31ebdfd708749d49097f036"
-          }
         }
       ],
       "quality": 100,
       "gaps": [],
       "stale": false,
       "activity": {
-        "releases90d": 0,
+        "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 128,
-        "level": "quiet",
-        "levelLabel": "较少更新",
+        "daysSinceRelease": 0,
+        "level": "active",
+        "levelLabel": "活跃",
         "windowDays": 90,
         "datedReleases": 5
       },
@@ -187674,11 +185745,11 @@
       "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
-      "activityBonus": 3,
-      "baseSortScore": 118.93,
+      "activityBonus": 7,
+      "baseSortScore": 122.93,
       "healthSortPenalty": 0.0,
-      "sortScore": 118.93,
-      "featuredScore": 118.93
+      "sortScore": 122.93,
+      "featuredScore": 122.93
     },
     {
       "id": "auto-flashdim",
@@ -189175,7 +187246,7 @@
       "activity": {
         "releases90d": 2,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 72,
+        "daysSinceRelease": 73,
         "level": "active",
         "levelLabel": "活跃",
         "windowDays": 90,
@@ -191979,7 +190050,7 @@
       },
       "version": "1.14.24",
       "versionName": "1.14.24",
-      "releaseNotes": "**Full Changelog**: https://github.com/zmz125000/LocalViewer/compare/1.14.23...1.14.24",
+      "releaseNotes": "1. media3 screen capture.\n2. media3 screen off playback.\n3. media3 android media controls.\n4. media3 display color mode.\n5. JXL XYB for image conversion and network cache compression.\n\n### Cloud storages\nThere are an alist apk **(unsafe)** and an openList apk\n**Alist was bought by an unknown company, and openlist is the community fork.**\n\n**Use alist/OpenList at your own risk**. and make sure you download the APKs from GitHub.\n\nhttps://github.com/AlistGo/alist\nhttps://github.com/OpenListTeam/OpenList/\n\nPlease provide feedback on Github Issues.\nhttps://github.com/zmz125000/LocalViewer/issues\n\n**Full Changelog**: https://github.com/zmz125000/LocalViewer/compare/1.14.23...1.14.24",
       "publishedAt": "2026-12-19T14:33:09Z",
       "apk": {
         "name": "LocalViewer-1.14.24-alist-unsafe-arm64-v8a.apk",
@@ -191992,7 +190063,7 @@
         {
           "version": "1.14.24",
           "publishedAt": "2026-12-19T14:33:09Z",
-          "notes": "**Full Changelog**: https://github.com/zmz125000/LocalViewer/compare/1.14.23...1.14.24",
+          "notes": "1. media3 screen capture.\n2. media3 screen off playback.\n3. media3 android media controls.\n4. media3 display color mode.\n5. JXL XYB for image conversion and network cache compression.\n\n### Cloud storages\nThere are an alist apk **(unsafe)** and an openList apk\n**Alist was bought by an unknown…",
           "apk": {
             "name": "LocalViewer-1.14.24-alist-unsafe-arm64-v8a.apk",
             "size": 51514436,
@@ -193872,7 +191943,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 143,
+        "daysSinceRelease": 144,
         "level": "quiet",
         "levelLabel": "较少更新",
         "windowDays": 90,
@@ -370897,7 +368968,7 @@
         "https://raw.githubusercontent.com/ersinkoc/phonebox/main/docs/screenshots/dashboard.png",
         "https://raw.githubusercontent.com/ersinkoc/phonebox/main/docs/screenshots/deck.png"
       ],
-      "stars": 18411,
+      "stars": 18413,
       "forks": 1819,
       "permissions": [
         "android.permission.INTERNET",
@@ -372528,7 +370599,7 @@
         "https://raw.githubusercontent.com/sudiptacmd/homedroid/main/docs/screenshots/dashboard-deploys-dark.png",
         "https://raw.githubusercontent.com/sudiptacmd/homedroid/main/docs/screenshots/dashboard-desktop-dark.png"
       ],
-      "stars": 4166,
+      "stars": 4167,
       "forks": 389,
       "permissions": [
         "android.permission.CAMERA",
@@ -373024,7 +371095,7 @@
         "https://raw.githubusercontent.com/CyrilPeng/Venera-Next/main/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png",
         "https://raw.githubusercontent.com/CyrilPeng/Venera-Next/main/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
       ],
-      "stars": 2953,
+      "stars": 2955,
       "forks": 97,
       "permissions": [
         "android.permission.INTERNET",
@@ -373499,7 +371570,7 @@
         "https://raw.githubusercontent.com/Aryan-Raj3112/episteme/main/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
         "https://raw.githubusercontent.com/Aryan-Raj3112/episteme/main/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png"
       ],
-      "stars": 1648,
+      "stars": 1647,
       "forks": 87,
       "permissions": [
         "android.permission.INTERNET",
@@ -373605,10 +371676,10 @@
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 10,
-      "baseSortScore": 126.09,
+      "baseSortScore": 126.08,
       "healthSortPenalty": 0.0,
-      "sortScore": 126.09,
-      "featuredScore": 126.09
+      "sortScore": 126.08,
+      "featuredScore": 126.08
     },
     {
       "id": "auto-anymex",
@@ -374072,7 +372143,7 @@
       "activity": {
         "releases90d": 5,
         "releases90dIsMinimum": true,
-        "daysSinceRelease": 4,
+        "daysSinceRelease": 5,
         "level": "very-active",
         "levelLabel": "非常活跃",
         "windowDays": 90,
@@ -378147,7 +376218,7 @@
       "screenshots": [
         "https://raw.githubusercontent.com/colonelpanic8/freefall/main/fastlane/metadata/android/en-US/images/phoneScreenshots/01-ink.png"
       ],
-      "stars": 272,
+      "stars": 273,
       "forks": 60,
       "permissions": [
         "android.permission.INTERNET",
@@ -378260,10 +376331,10 @@
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 10,
-      "baseSortScore": 107.18,
+      "baseSortScore": 107.19,
       "healthSortPenalty": 0.0,
-      "sortScore": 107.18,
-      "featuredScore": 107.18
+      "sortScore": 107.19,
+      "featuredScore": 107.19
     },
     {
       "id": "auto-clintgecko",
@@ -501340,18 +499411,6 @@
         {
           "id": "auto-android-sms-gateway",
           "name": "android-sms-gateway",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-android-sms-gateway",
-          "name": "android-sms-gateway",
           "kind": "screenshot",
           "previousStatus": "missing",
           "previousAction": "backfill-official-screenshots",
@@ -501364,7 +499423,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 10,
@@ -501543,18 +499602,6 @@
         {
           "id": "auto-komikku",
           "name": "komikku",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-komikku",
-          "name": "komikku",
           "kind": "icon",
           "previousStatus": "missing",
           "previousAction": "backfill-official-icon",
@@ -501581,7 +499628,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 2,
       "featured": false,
       "activityBonus": 7,
@@ -501746,18 +499793,6 @@
         {
           "id": "auto-nexalloy",
           "name": "NexAlloy",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-nexalloy",
-          "name": "NexAlloy",
           "kind": "icon",
           "previousStatus": "missing",
           "previousAction": "backfill-official-icon",
@@ -501784,7 +499819,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 2,
       "featured": false,
       "activityBonus": 10,
@@ -501945,18 +499980,6 @@
         {
           "id": "auto-cake-wallet",
           "name": "cake_wallet",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-cake-wallet",
-          "name": "cake_wallet",
           "kind": "icon",
           "previousStatus": "missing",
           "previousAction": "backfill-official-icon",
@@ -501983,7 +500006,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 2,
       "featured": false,
       "activityBonus": 10,
@@ -502143,18 +500166,6 @@
         {
           "id": "auto-yumaplayer",
           "name": "YumaPlayer",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-yumaplayer",
-          "name": "YumaPlayer",
           "kind": "screenshot",
           "previousStatus": "missing",
           "previousAction": "backfill-official-screenshots",
@@ -502167,7 +500178,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 10,
@@ -502300,21 +500311,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-repostore",
-          "name": "RepoStore",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 7,
@@ -502489,18 +500487,6 @@
         {
           "id": "auto-dsh-mobile-apk",
           "name": "dsh-mobile-apk",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-dsh-mobile-apk",
-          "name": "dsh-mobile-apk",
           "kind": "icon",
           "previousStatus": "missing",
           "previousAction": "backfill-official-icon",
@@ -502527,7 +500513,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 2,
       "featured": false,
       "activityBonus": 10,
@@ -502695,18 +500681,6 @@
         {
           "id": "auto-mimi",
           "name": "Mimi",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-mimi",
-          "name": "Mimi",
           "kind": "icon",
           "previousStatus": "missing",
           "previousAction": "backfill-official-icon",
@@ -502733,7 +500707,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 2,
       "featured": false,
       "activityBonus": 10,
@@ -502841,18 +500815,6 @@
         {
           "id": "auto-animity",
           "name": "animity",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-animity",
-          "name": "animity",
           "kind": "screenshot",
           "previousStatus": "missing",
           "previousAction": "backfill-official-screenshots",
@@ -502865,7 +500827,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 7,
@@ -502972,30 +500934,6 @@
         {
           "id": "auto-opusetta",
           "name": "Opusetta",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-opusetta",
-          "name": "Opusetta",
-          "kind": "screenshot",
-          "previousStatus": "missing",
-          "previousAction": "backfill-official-screenshots",
-          "previousPriority": "medium",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "image-gap-backfill",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-opusetta",
-          "name": "Opusetta",
           "kind": "icon",
           "previousStatus": "missing",
           "previousAction": "backfill-official-icon",
@@ -503008,7 +500946,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 2,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 7,
@@ -503176,18 +501114,6 @@
         {
           "id": "auto-owntv",
           "name": "OwnTV",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-owntv",
-          "name": "OwnTV",
           "kind": "icon",
           "previousStatus": "missing",
           "previousAction": "backfill-official-icon",
@@ -503214,7 +501140,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 2,
       "featured": false,
       "activityBonus": 10,
@@ -503387,18 +501313,6 @@
         {
           "id": "auto-dshbox",
           "name": "DSHBox",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-dshbox",
-          "name": "DSHBox",
           "kind": "icon",
           "previousStatus": "missing",
           "previousAction": "backfill-official-icon",
@@ -503425,7 +501339,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 2,
       "featured": false,
       "activityBonus": 10,
@@ -503594,18 +501508,6 @@
         {
           "id": "auto-smartisland",
           "name": "SmartIsland",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-smartisland",
-          "name": "SmartIsland",
           "kind": "screenshot",
           "previousStatus": "missing",
           "previousAction": "backfill-official-screenshots",
@@ -503618,7 +501520,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 10,
@@ -503768,21 +501670,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-zenith",
-          "name": "Zenith",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 10,
@@ -503928,21 +501817,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-buddy-android",
-          "name": "buddy-android",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 10,
@@ -504098,18 +501974,6 @@
         {
           "id": "auto-aicode",
           "name": "AiCode",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-aicode",
-          "name": "AiCode",
           "kind": "screenshot",
           "previousStatus": "missing",
           "previousAction": "backfill-official-screenshots",
@@ -504122,7 +501986,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 10,
@@ -504275,18 +502139,6 @@
         {
           "id": "auto-hyperbridge",
           "name": "HyperBridge",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-hyperbridge",
-          "name": "HyperBridge",
           "kind": "screenshot",
           "previousStatus": "missing",
           "previousAction": "backfill-official-screenshots",
@@ -504299,7 +502151,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 7,
@@ -504436,21 +502288,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-tessera-linux",
-          "name": "tessera-linux",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 10,
@@ -504582,21 +502421,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-triliumdroid",
-          "name": "TriliumDroid",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 7,
@@ -504759,18 +502585,6 @@
         {
           "id": "auto-uhuruphotos-android",
           "name": "uhuruphotos-android",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-uhuruphotos-android",
-          "name": "uhuruphotos-android",
           "kind": "icon",
           "previousStatus": "missing",
           "previousAction": "backfill-official-icon",
@@ -504797,7 +502611,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 2,
       "featured": false,
       "activityBonus": 10,
@@ -504956,18 +502770,6 @@
         {
           "id": "auto-koda",
           "name": "Koda",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-koda",
-          "name": "Koda",
           "kind": "screenshot",
           "previousStatus": "missing",
           "previousAction": "backfill-official-screenshots",
@@ -504980,7 +502782,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 10,
@@ -505114,18 +502916,6 @@
         {
           "id": "auto-auraplayer",
           "name": "AuraPlayer",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-auraplayer",
-          "name": "AuraPlayer",
           "kind": "screenshot",
           "previousStatus": "missing",
           "previousAction": "backfill-official-screenshots",
@@ -505138,7 +502928,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 7,
@@ -505276,21 +503066,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-moviedb",
-          "name": "MovieDB",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 7,
@@ -505444,18 +503221,6 @@
         {
           "id": "auto-bdfun",
           "name": "bdFun",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-bdfun",
-          "name": "bdFun",
           "kind": "screenshot",
           "previousStatus": "missing",
           "previousAction": "backfill-official-screenshots",
@@ -505468,7 +503233,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 10,
@@ -505600,21 +503365,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-photo-widget",
-          "name": "photo-widget",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 10,
@@ -505764,18 +503516,6 @@
         {
           "id": "auto-bunnylock",
           "name": "bunnylock",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-bunnylock",
-          "name": "bunnylock",
           "kind": "icon",
           "previousStatus": "missing",
           "previousAction": "backfill-official-icon",
@@ -505788,7 +503528,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 10,
@@ -505961,18 +503701,6 @@
         {
           "id": "auto-seedlessds",
           "name": "SeedlessDS",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-seedlessds",
-          "name": "SeedlessDS",
           "kind": "icon",
           "previousStatus": "missing",
           "previousAction": "backfill-official-icon",
@@ -505999,7 +503727,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 2,
       "featured": false,
       "activityBonus": 10,
@@ -506158,18 +503886,6 @@
         {
           "id": "auto-kikoflu",
           "name": "KikoFlu",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-kikoflu",
-          "name": "KikoFlu",
           "kind": "screenshot",
           "previousStatus": "missing",
           "previousAction": "backfill-official-screenshots",
@@ -506182,7 +503898,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 3,
@@ -506317,21 +504033,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-ghostmode",
-          "name": "GhostMode",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 10,
@@ -506468,21 +504171,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-notallyx",
-          "name": "NotallyX",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 7,
@@ -506631,21 +504321,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-lumen",
-          "name": "Lumen",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 10,
@@ -506779,21 +504456,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-umihi-music",
-          "name": "umihi-music",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 10,
@@ -506918,21 +504582,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-vanilla",
-          "name": "Vanilla",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 10,
@@ -507091,18 +504742,6 @@
         {
           "id": "auto-flick",
           "name": "Flick",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-flick",
-          "name": "Flick",
           "kind": "screenshot",
           "previousStatus": "missing",
           "previousAction": "backfill-official-screenshots",
@@ -507115,7 +504754,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 10,
@@ -507277,18 +504916,6 @@
         {
           "id": "auto-miffan",
           "name": "Miffan",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-miffan",
-          "name": "Miffan",
           "kind": "screenshot",
           "previousStatus": "missing",
           "previousAction": "backfill-official-screenshots",
@@ -507301,7 +504928,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 10,
@@ -507444,21 +505071,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-dropsauce",
-          "name": "DropSauce",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 10,
@@ -507628,18 +505242,6 @@
         {
           "id": "auto-beppe2880-opencode-mobile",
           "name": "opencode-mobile",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-beppe2880-opencode-mobile",
-          "name": "opencode-mobile",
           "kind": "icon",
           "previousStatus": "missing",
           "previousAction": "backfill-official-icon",
@@ -507666,7 +505268,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 2,
       "featured": false,
       "activityBonus": 10,
@@ -507843,18 +505445,6 @@
         {
           "id": "auto-agent-vscreen",
           "name": "agent-vscreen",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-agent-vscreen",
-          "name": "agent-vscreen",
           "kind": "icon",
           "previousStatus": "missing",
           "previousAction": "backfill-official-icon",
@@ -507881,7 +505471,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 2,
       "featured": false,
       "activityBonus": 10,
@@ -508023,21 +505613,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-blazify",
-          "name": "blazify",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 10,
@@ -508232,18 +505809,6 @@
         {
           "id": "auto-droidance",
           "name": "Droidance",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-droidance",
-          "name": "Droidance",
           "kind": "icon",
           "previousStatus": "missing",
           "previousAction": "backfill-official-icon",
@@ -508270,7 +505835,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 2,
       "featured": false,
       "activityBonus": 10,
@@ -508448,18 +506013,6 @@
         {
           "id": "auto-quickbuds",
           "name": "QuickBuds",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-quickbuds",
-          "name": "QuickBuds",
           "kind": "icon",
           "previousStatus": "missing",
           "previousAction": "backfill-official-icon",
@@ -508486,7 +506039,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 2,
       "featured": false,
       "activityBonus": 10,
@@ -508607,21 +506160,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-app",
-          "name": "App",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 7,
@@ -508786,18 +506326,6 @@
         {
           "id": "auto-tiebaapp",
           "name": "TiebaApp",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-tiebaapp",
-          "name": "TiebaApp",
           "kind": "screenshot",
           "previousStatus": "missing",
           "previousAction": "backfill-official-screenshots",
@@ -508810,7 +506338,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 10,
@@ -508978,18 +506506,6 @@
         {
           "id": "auto-appopsnext",
           "name": "AppOpsNext",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-appopsnext",
-          "name": "AppOpsNext",
           "kind": "icon",
           "previousStatus": "missing",
           "previousAction": "backfill-official-icon",
@@ -509016,7 +506532,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 2,
       "featured": false,
       "activityBonus": 10,
@@ -509151,21 +506667,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-openscq30",
-          "name": "OpenSCQ30",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 3,
@@ -509306,21 +506809,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-peel",
-          "name": "peel",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 10,
@@ -509458,21 +506948,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-internetradio",
-          "name": "InternetRadio",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 7,
@@ -509619,18 +507096,6 @@
         {
           "id": "auto-trucknav-sim",
           "name": "TruckNav-Sim",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-trucknav-sim",
-          "name": "TruckNav-Sim",
           "kind": "screenshot",
           "previousStatus": "missing",
           "previousAction": "backfill-official-screenshots",
@@ -509643,7 +507108,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 10,
@@ -509797,18 +507262,6 @@
         {
           "id": "auto-notflix",
           "name": "notflix",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-notflix",
-          "name": "notflix",
           "kind": "screenshot",
           "previousStatus": "missing",
           "previousAction": "backfill-official-screenshots",
@@ -509821,7 +507274,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 10,
@@ -509988,18 +507441,6 @@
         {
           "id": "auto-mobilism-material",
           "name": "Mobilism-Material",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-mobilism-material",
-          "name": "Mobilism-Material",
           "kind": "icon",
           "previousStatus": "missing",
           "previousAction": "backfill-official-icon",
@@ -510026,7 +507467,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 2,
       "featured": false,
       "activityBonus": 10,
@@ -510165,21 +507606,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-tiviate",
-          "name": "tiviate",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 10,
@@ -510311,21 +507739,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-alternate",
-          "name": "Alternate",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 10,
@@ -510462,21 +507877,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-rvsystem-monitor",
-          "name": "RvSystem-Monitor",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 7,
@@ -510628,18 +508030,6 @@
         {
           "id": "auto-mixfile",
           "name": "MixFile",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-mixfile",
-          "name": "MixFile",
           "kind": "screenshot",
           "previousStatus": "missing",
           "previousAction": "backfill-official-screenshots",
@@ -510652,7 +508042,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 3,
@@ -510800,18 +508190,6 @@
         {
           "id": "auto-trustdevice-android",
           "name": "trustdevice-android",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-trustdevice-android",
-          "name": "trustdevice-android",
           "kind": "screenshot",
           "previousStatus": "missing",
           "previousAction": "backfill-official-screenshots",
@@ -510824,7 +508202,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 3,
@@ -510989,18 +508367,6 @@
         {
           "id": "auto-jmcomicx",
           "name": "JMComicX",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-jmcomicx",
-          "name": "JMComicX",
           "kind": "icon",
           "previousStatus": "missing",
           "previousAction": "backfill-official-icon",
@@ -511027,7 +508393,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 2,
       "featured": false,
       "activityBonus": 7,
@@ -511192,18 +508558,6 @@
         {
           "id": "auto-speak-gpt",
           "name": "speak-gpt",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-speak-gpt",
-          "name": "speak-gpt",
           "kind": "icon",
           "previousStatus": "missing",
           "previousAction": "backfill-official-icon",
@@ -511230,7 +508584,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 2,
       "featured": false,
       "activityBonus": 3,
@@ -511358,21 +508712,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-exif-eraser",
-          "name": "exif-eraser",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 3,
@@ -511519,18 +508860,6 @@
         {
           "id": "auto-localmusichelper",
           "name": "LocalMusicHelper",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-localmusichelper",
-          "name": "LocalMusicHelper",
           "kind": "screenshot",
           "previousStatus": "missing",
           "previousAction": "backfill-official-screenshots",
@@ -511543,7 +508872,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 3,
@@ -511695,18 +509024,6 @@
         {
           "id": "auto-nclientv3",
           "name": "NClientV3",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-nclientv3",
-          "name": "NClientV3",
           "kind": "screenshot",
           "previousStatus": "missing",
           "previousAction": "backfill-official-screenshots",
@@ -511719,7 +509036,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 0,
@@ -511880,18 +509197,6 @@
         {
           "id": "auto-boundo",
           "name": "boundo",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-boundo",
-          "name": "boundo",
           "kind": "screenshot",
           "previousStatus": "missing",
           "previousAction": "backfill-official-screenshots",
@@ -511904,7 +509209,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 3,
@@ -512026,21 +509331,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-voxsherpa-tts",
-          "name": "VoxSherpa-TTS",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 3,
@@ -512197,18 +509489,6 @@
         {
           "id": "auto-solipsism",
           "name": "Solipsism",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-solipsism",
-          "name": "Solipsism",
           "kind": "screenshot",
           "previousStatus": "missing",
           "previousAction": "backfill-official-screenshots",
@@ -512221,7 +509501,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 10,
@@ -512355,21 +509635,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-ranobe",
-          "name": "ranobe",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 10,
@@ -512518,18 +509785,6 @@
         {
           "id": "auto-onlinego",
           "name": "OnlineGo",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-onlinego",
-          "name": "OnlineGo",
           "kind": "screenshot",
           "previousStatus": "missing",
           "previousAction": "backfill-official-screenshots",
@@ -512542,7 +509797,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 10,
@@ -512673,21 +509928,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-kitsune",
-          "name": "Kitsune",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 3,
@@ -512837,18 +510079,6 @@
         {
           "id": "auto-outify",
           "name": "Outify",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-outify",
-          "name": "Outify",
           "kind": "screenshot",
           "previousStatus": "missing",
           "previousAction": "backfill-official-screenshots",
@@ -512861,7 +510091,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 10,
@@ -512990,21 +510220,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-foodexpirationdates",
-          "name": "FoodExpirationDates",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 7,
@@ -513132,21 +510349,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-notification-listener-android",
-          "name": "notification-listener-android",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 7,
@@ -513295,18 +510499,6 @@
         {
           "id": "auto-anitrend-app",
           "name": "anitrend-app",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-anitrend-app",
-          "name": "anitrend-app",
           "kind": "screenshot",
           "previousStatus": "missing",
           "previousAction": "backfill-official-screenshots",
@@ -513319,7 +510511,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 3,
@@ -513463,18 +510655,6 @@
         {
           "id": "auto-com-wizpizz-reddidnt",
           "name": "com.wizpizz.reddidnt",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-com-wizpizz-reddidnt",
-          "name": "com.wizpizz.reddidnt",
           "kind": "screenshot",
           "previousStatus": "missing",
           "previousAction": "backfill-official-screenshots",
@@ -513487,7 +510667,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 3,
@@ -513649,18 +510829,6 @@
         {
           "id": "auto-clippy",
           "name": "Clippy",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-clippy",
-          "name": "Clippy",
           "kind": "icon",
           "previousStatus": "missing",
           "previousAction": "backfill-official-icon",
@@ -513687,7 +510855,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 2,
       "featured": false,
       "activityBonus": 0,
@@ -513827,21 +510995,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-qrserv",
-          "name": "qrserv",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 10,
@@ -513965,21 +511120,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-alternativeunlockxposed",
-          "name": "AlternativeUnlockXposed",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 10,
@@ -514117,21 +511259,8 @@
       "linkRepairSuggestions": [],
       "linkRepairAutoQueuedCount": 0,
       "linkRepairManualCount": 0,
-      "linkRepairClosure": [
-        {
-          "id": "auto-farhan",
-          "name": "Farhan",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        }
-      ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairClosure": [],
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
       "activityBonus": 3,
@@ -514276,18 +511405,6 @@
         {
           "id": "auto-savr",
           "name": "Savr",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-savr",
-          "name": "Savr",
           "kind": "screenshot",
           "previousStatus": "missing",
           "previousAction": "backfill-official-screenshots",
@@ -514300,7 +511417,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 3,
@@ -514445,18 +511562,6 @@
         {
           "id": "auto-familygem",
           "name": "FamilyGem",
-          "kind": "download",
-          "previousStatus": "missing",
-          "previousAction": "resolve-official-download",
-          "previousPriority": "high",
-          "previousExecutionStatus": "queued-next-run",
-          "executor": "official-release-recheck",
-          "outcome": "resolved",
-          "detail": "已修复：链接已恢复或已从官方源补回"
-        },
-        {
-          "id": "auto-familygem",
-          "name": "FamilyGem",
           "kind": "screenshot",
           "previousStatus": "missing",
           "previousAction": "backfill-official-screenshots",
@@ -514469,7 +511574,7 @@
           "detail": "仍未修复：同一位置还是失效或缺失"
         }
       ],
-      "linkRepairResolvedCount": 1,
+      "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 1,
       "featured": false,
       "activityBonus": 3,
