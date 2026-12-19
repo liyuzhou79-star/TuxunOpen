@@ -116,6 +116,18 @@ official-source only / mirrorAllowed false) and
 linkHealth.repairAutoExecution summarizes the queue; the patrol
 queues, the next run's gap-backfill / official-release re-check
 executes, and nothing is reported as executed before it happens.
+The next run then closes the loop (v1.9): `repairClosure`
+(top-level and linkHealth.repairClosure, summarized in
+repairAutoExecution.closureOfPreviousQueue and stamped per entry
+as linkRepairClosure) judges every previous suggestion resolved /
+still-open / inconclusive (unknown is never repaired) /
+entry-removed / no-longer-applicable, with resolution rates over
+provable outcomes only and newly appeared repairs named. The
+catalog health total is remembered across runs as `healthTrend`
+(top-level and catalogHealth.trend): one point per run carried in
+the previous catalog, capped, with deltas, direction, component
+deltas and a sparkline; a pre-trend catalogHealth score seeds the
+history. Both are report-only and change no gate.
 
 Icons and screenshots come only from official sources (the project's own
 fastlane/metadata image trees in en-US/zh-CN/zh-Hans, its .github
@@ -1843,7 +1855,302 @@ def link_repair_suggestion(entry, kind, status, reason=None):
     }
 
 
-def link_health_report(entries, checker=None):
+# Repair execution closure (v1.9): last run's repair suggestions,
+# judged against this run's patrol. v1.8 queued auto-fixable rows
+# for the next run and left manual rows to a human; this report
+# closes the loop by classifying every previous suggestion as
+# resolved (the link is provably back, or a dead screenshot was
+# dropped/replaced from the official trees), still-open (the same
+# slot is dead/missing again, possibly transformed dead<->missing),
+# inconclusive (the link now answers unknown -- never counted as
+# repaired), entry-removed (the app left the catalog, so the repair
+# is moot, not a success), or no-longer-applicable (the slot no
+# longer exists, e.g. an in-store download repair on a listing that
+# became external-only). Resolution rates only divide by provable
+# outcomes (resolved + still-open). Report only: nothing here
+# rewrites a link, guesses a replacement URL, or mirrors anything.
+REPAIR_CLOSURE_OUTCOMES = ("resolved", "still-open", "inconclusive",
+                           "entry-removed", "no-longer-applicable")
+_REPAIR_CLOSURE_DETAIL = {
+    "resolved": "已修复：链接已恢复或已从官方源补回",
+    "still-open": "仍未修复：同一位置还是失效或缺失",
+    "inconclusive": "查不清：链接这次没有明确答复，不算已修复",
+    "entry-removed": "条目已不在目录里，这条修复不再需要",
+    "no-longer-applicable": "这个位置已不存在（如改为外链），不再需要修复",
+}
+
+
+def _previous_repair_rows(previous_link_health):
+    """Previous run's repair suggestion rows, or None when there is
+    no usable previous patrol report (first run, or a catalog from
+    before repair suggestions existed). Falls back to the v1.8
+    repairAutoExecution queue/manual lists when the flattened
+    repairSuggestions list is absent. Rows are validated and
+    deduplicated by (id, kind, url, status); garbage is dropped,
+    never judged."""
+    if not isinstance(previous_link_health, dict):
+        return None
+    rows = previous_link_health.get("repairSuggestions")
+    if not isinstance(rows, list):
+        execution = previous_link_health.get("repairAutoExecution")
+        if not isinstance(execution, dict):
+            return None
+        rows = []
+        for status, key in (("queued-next-run", "queued"),
+                            ("manual-required", "manualRequired")):
+            for row in execution.get(key) or []:
+                if isinstance(row, dict):
+                    rows.append({
+                        **row,
+                        "autoExecution": {
+                            "status": status,
+                            "executor": row.get("executor")
+                            or ("human" if status
+                                == "manual-required" else None),
+                        },
+                    })
+    cleaned, seen = [], set()
+    for row in rows:
+        if not isinstance(row, dict) \
+                or row.get("kind") not in LINK_KINDS:
+            continue
+        key = (row.get("id"), row.get("kind"),
+               row.get("url") if isinstance(row.get("url"), str)
+               else None,
+               row.get("status") if row.get("status")
+               in ("dead", "missing") else None)
+        if key in seen:
+            continue
+        seen.add(key)
+        cleaned.append(row)
+    return cleaned
+
+
+def _repair_closure_report(previous_link_health,
+                           previous_generated_at, per_entry, probed,
+                           repairs):
+    """Closure report over the previous run's repair suggestions.
+
+    `per_entry` / `probed` / `repairs` are this run's patrol
+    internals (entries with their links, (kind, url) -> (status,
+    reason), and the flattened current repair suggestions), so an
+    unknown answer is known exactly and never misread as repaired
+    the way the truncated unknownLinks list could be."""
+    previous = _previous_repair_rows(previous_link_health)
+    entries_by_id = {}
+    links_by_id = {}
+    for entry, links, _missing in per_entry:
+        if entry.get("id") is not None:
+            entries_by_id[entry["id"]] = entry
+            links_by_id[entry["id"]] = links
+    current_by_slot = {}
+    for row in repairs:
+        current_by_slot.setdefault(
+            (row.get("id"), row.get("kind")), []).append(row)
+
+    def continuing(current):
+        """True when a current repair is the same slot as some
+        previous one (transformed dead<->missing counts; a new dead
+        screenshot URL next to a resolved old one is new)."""
+        for prev in previous or []:
+            if prev.get("id") != current.get("id") \
+                    or prev.get("kind") != current.get("kind"):
+                continue
+            if current.get("kind") != "screenshot" \
+                    or current.get("status") == "missing" \
+                    or prev.get("status") == "missing" \
+                    or prev.get("url") == current.get("url"):
+                return True
+        return False
+
+    new_rows = [{
+        "id": row.get("id"), "name": row.get("name"),
+        "kind": row.get("kind"), "status": row.get("status"),
+        "action": row.get("action"),
+        "priority": row.get("priority"),
+    } for row in repairs if not continuing(row)]
+
+    if previous is None:
+        return {
+            "hasPrevious": False,
+            "previousGeneratedAt": previous_generated_at,
+            "previousCount": 0,
+            "currentCount": len(repairs),
+            "newCount": len(new_rows),
+            "newRepairs": new_rows,
+            "resolvedCount": 0, "stillOpenCount": 0,
+            "inconclusiveCount": 0, "entryRemovedCount": 0,
+            "noLongerApplicableCount": 0,
+            "resolutionRatePercent": None,
+            "autoResolutionRatePercent": None,
+            "manualResolutionRatePercent": None,
+            "byKind": {}, "byExecutor": {},
+            "byPreviousExecutionStatus": {},
+            "resolved": [], "stillOpen": [], "inconclusive": [],
+            "entryRemoved": [], "noLongerApplicable": [],
+            "officialSourceOnly": True, "mirrorAllowed": False,
+            "text": "修复闭环：没有上一轮巡检记录，本轮起记录，"
+                    "下一轮就能看出排队的修复到底修好没有",
+        }
+
+    buckets = {outcome: [] for outcome in REPAIR_CLOSURE_OUTCOMES}
+    by_kind, by_executor, by_status = {}, {}, {}
+
+    def tally(table, key, outcome):
+        slot = table.setdefault(key, {
+            "total": 0, "resolved": 0, "stillOpen": 0,
+            "inconclusive": 0, "entryRemoved": 0,
+            "noLongerApplicable": 0})
+        slot["total"] += 1
+        slot[{"resolved": "resolved", "still-open": "stillOpen",
+              "inconclusive": "inconclusive",
+              "entry-removed": "entryRemoved",
+              "no-longer-applicable": "noLongerApplicable"}[outcome]
+             ] += 1
+
+    for prev in previous:
+        entry_id, kind = prev.get("id"), prev.get("kind")
+        prev_url = prev.get("url") \
+            if isinstance(prev.get("url"), str) else None
+        execution = prev.get("autoExecution")
+        execution = execution if isinstance(execution, dict) else {}
+        executor = execution.get("executor")
+        prev_exec_status = execution.get("status")
+        entry = entries_by_id.get(entry_id) \
+            if entry_id is not None else None
+        current_match = None
+        if entry_id is None:
+            outcome = "inconclusive"
+        elif entry is None:
+            outcome = "entry-removed"
+        elif kind == "screenshot" and prev_url:
+            shot_urls = [url for link_kind, url
+                         in links_by_id.get(entry_id, [])
+                         if link_kind == "screenshot"]
+            if prev_url in shot_urls:
+                status = probed.get(("screenshot", prev_url),
+                                    ("unknown", None))[0]
+                outcome = {"ok": "resolved", "dead": "still-open"}.get(
+                    status, "inconclusive")
+                if outcome == "still-open":
+                    current_match = next(
+                        (r for r in current_by_slot.get(
+                            (entry_id, kind), [])
+                         if r.get("url") == prev_url), None)
+            elif shot_urls:
+                # The dead screenshot is gone and others remain:
+                # dropped/replaced from the official trees, even
+                # if a different screenshot is now dead (that one
+                # is a new repair, counted in newRepairs).
+                outcome = "resolved"
+            else:
+                outcome = "still-open"
+                current_match = next(iter(current_by_slot.get(
+                    (entry_id, kind), [])), None)
+        else:
+            matches = current_by_slot.get((entry_id, kind), [])
+            if matches:
+                outcome = "still-open"
+                current_match = next(
+                    (r for r in matches
+                     if prev_url and r.get("url") == prev_url),
+                    matches[0])
+            else:
+                kind_statuses = [
+                    probed.get((link_kind, url),
+                               ("unknown", None))[0]
+                    for link_kind, url
+                    in links_by_id.get(entry_id, [])
+                    if link_kind == kind]
+                if "ok" in kind_statuses:
+                    outcome = "resolved"
+                elif kind_statuses:
+                    outcome = "inconclusive"
+                else:
+                    outcome = "no-longer-applicable"
+        row = {
+            "id": entry_id,
+            "name": (entry or {}).get("name") or prev.get("name"),
+            "kind": kind,
+            "previousStatus": prev.get("status"),
+            "previousAction": prev.get("action"),
+            "previousPriority": prev.get("priority"),
+            "previousExecutionStatus": prev_exec_status,
+            "executor": executor,
+            "outcome": outcome,
+            "currentStatus": current_match.get("status")
+            if current_match else None,
+            "currentAction": current_match.get("action")
+            if current_match else None,
+            "url": prev_url,
+            "detail": _REPAIR_CLOSURE_DETAIL[outcome],
+        }
+        buckets[outcome].append(row)
+        tally(by_kind, kind, outcome)
+        tally(by_executor, executor or "unknown", outcome)
+        tally(by_status, prev_exec_status or "unknown", outcome)
+
+    def rate(rows):
+        resolved = sum(1 for r in rows if r["outcome"] == "resolved")
+        still = sum(1 for r in rows if r["outcome"] == "still-open")
+        return round(100.0 * resolved / (resolved + still), 1) \
+            if resolved + still else None
+
+    all_rows = [row for outcome in REPAIR_CLOSURE_OUTCOMES
+                for row in buckets[outcome]]
+    queued_rows = [r for r in all_rows
+                   if r["previousExecutionStatus"]
+                   == "queued-next-run"]
+    manual_rows = [r for r in all_rows
+                   if r["previousExecutionStatus"]
+                   == "manual-required"]
+    resolved = len(buckets["resolved"])
+    still_open = len(buckets["still-open"])
+    inconclusive = len(buckets["inconclusive"])
+    removed = len(buckets["entry-removed"])
+    text = (f"修复闭环：上一轮 {len(previous)} 条建议，"
+            f"已修复 {resolved} 条，仍未修复 {still_open} 条"
+            + (f"，查不清 {inconclusive} 条" if inconclusive else "")
+            + (f"，条目已下架 {removed} 条" if removed else "")
+            + (f"；本轮新出现 {len(new_rows)} 条"
+               if new_rows else "；本轮没有新出现的失效链接")
+            if previous else
+            "修复闭环：上一轮没有待修复的链接"
+            + (f"，本轮新出现 {len(new_rows)} 条"
+               if new_rows else "，本轮也没有"))
+    return {
+        "hasPrevious": True,
+        "previousGeneratedAt": previous_generated_at,
+        "previousCount": len(previous),
+        "currentCount": len(repairs),
+        "newCount": len(new_rows),
+        "newRepairs": new_rows,
+        "resolvedCount": resolved,
+        "stillOpenCount": still_open,
+        "inconclusiveCount": inconclusive,
+        "entryRemovedCount": removed,
+        "noLongerApplicableCount":
+            len(buckets["no-longer-applicable"]),
+        "resolutionRatePercent": rate(all_rows),
+        "autoResolutionRatePercent": rate(queued_rows),
+        "manualResolutionRatePercent": rate(manual_rows),
+        "byKind": dict(sorted(by_kind.items())),
+        "byExecutor": dict(sorted(by_executor.items())),
+        "byPreviousExecutionStatus": dict(sorted(by_status.items())),
+        "resolved": buckets["resolved"],
+        "stillOpen": buckets["still-open"],
+        "inconclusive": buckets["inconclusive"],
+        "entryRemoved": buckets["entry-removed"],
+        "noLongerApplicable": buckets["no-longer-applicable"],
+        "officialSourceOnly": True,
+        "mirrorAllowed": False,
+        "text": text,
+    }
+
+
+def link_health_report(entries, checker=None,
+                       previous_link_health=None,
+                       previous_generated_at=None):
     """Top-level `linkHealth` dead-link patrol over the final
     entries: icon / screenshot / in-store download / external source
     links, each unique (kind, url) probed once, concurrently, HEAD
@@ -1859,7 +2166,13 @@ def link_health_report(entries, checker=None):
     queued for the next run's automatic re-check, which need a
     human, and by which executor -- queued is reported as queued,
     never as already executed.
-    `checker` is injectable for tests: (kind, url) -> status string
+    When `previous_link_health` (last run's report) is
+    given, `repairClosure` judges every previous repair
+    suggestion against this patrol (resolved / still-open
+    / inconclusive / entry-removed / no-longer-applicable;
+    see _repair_closure_report) and
+    repairAutoExecution.closureOfPreviousQueue summarizes
+    it. `checker` is injectable for tests: (kind, url) -> status string
     or (status, reason)."""
     per_entry, pairs = [], []
     for entry in entries or []:
@@ -1981,6 +2294,25 @@ def link_health_report(entries, checker=None):
                  f"下轮自动从官方源修复，{len(manual)} 条需人工确认"
                  if repairs else "没有待修复的链接"),
     }
+    repair_closure = _repair_closure_report(
+        previous_link_health, previous_generated_at,
+        per_entry, probed, repairs)
+    repair_auto_execution["closureOfPreviousQueue"] = {
+        "hasPrevious": repair_closure["hasPrevious"],
+        "previousCount": repair_closure["previousCount"],
+        "resolvedCount": repair_closure["resolvedCount"],
+        "stillOpenCount":
+            repair_closure["stillOpenCount"],
+        "inconclusiveCount":
+            repair_closure["inconclusiveCount"],
+        "entryRemovedCount":
+            repair_closure["entryRemovedCount"],
+        "resolutionRatePercent":
+            repair_closure["resolutionRatePercent"],
+        "autoResolutionRatePercent":
+            repair_closure["autoResolutionRatePercent"],
+        "text": repair_closure["text"],
+    }
     return {
         "totalApps": len(per_entry),
         "totalLinks": total,
@@ -2008,6 +2340,7 @@ def link_health_report(entries, checker=None):
         "autoFixableCount": auto_fixable,
         "manualCount": len(repairs) - auto_fixable,
         "repairAutoExecution": repair_auto_execution,
+        "repairClosure": repair_closure,
     }
 
 
@@ -2063,6 +2396,17 @@ def mark_entry_health(entries, link_health=None,
             repairs_by_id.setdefault(row["id"], []).append(
                 {k: v for k, v in row.items()
                  if k not in ("id", "name")})
+    closure_by_id = {}
+    closure_report = link_health.get("repairClosure")
+    if isinstance(closure_report, dict):
+        for outcome_key in ("resolved", "stillOpen",
+                            "inconclusive", "entryRemoved",
+                            "noLongerApplicable"):
+            for row in closure_report.get(outcome_key) or []:
+                if isinstance(row, dict) \
+                        and row.get("id") is not None:
+                    closure_by_id.setdefault(
+                        row["id"], []).append(row)
     bad_shot_ids = {i for i in (screenshot_quality or {}).get(
         "appsNeedingReview") or [] if i is not None}
     rows = [e for e in entries or [] if isinstance(e, dict)]
@@ -2130,6 +2474,17 @@ def mark_entry_health(entries, link_health=None,
             1 for r in entry["linkRepairSuggestions"]
             if (r.get("autoExecution") or {}).get("status")
             == "manual-required")
+        # Last run's repair outcomes for this entry (v1.9
+        # closure); empty on the first recorded run.
+        entry["linkRepairClosure"] = (
+            closure_by_id.get(entry_id, [])
+            if entry_id is not None else [])
+        entry["linkRepairResolvedCount"] = sum(
+            1 for r in entry["linkRepairClosure"]
+            if r.get("outcome") == "resolved")
+        entry["linkRepairStillOpenCount"] = sum(
+            1 for r in entry["linkRepairClosure"]
+            if r.get("outcome") == "still-open")
         scores.append(entry["healthScore"])
         if set(flags) & set(FEATURED_HEALTH_BLOCKERS):
             blocked.append(entry_id)
@@ -2225,6 +2580,291 @@ def _featured_health_summary(rows):
     }
 
 
+# Catalog health trend (v1.9): the health total remembered across
+# runs. Each run appends one point (score, component scores, link
+# fault counts, mean per-entry health) to the history carried in
+# the previous output's healthTrend / catalogHealth.trend, capped
+# at HEALTH_TREND_LIMIT points so the JSON cannot grow forever.
+# A previous catalog that predates the trend but carries a
+# catalogHealth score seeds the history with that point, so the
+# first v1.9 run already compares against last run. Deltas and
+# direction are computed over scored points only; an unscored run
+# (empty catalog) is recorded with score null and never treated
+# as 0. Direction needs a full point of movement -- smaller wiggles
+# are "stable", not a trend. Report only: the trend gates nothing.
+HEALTH_TREND_LIMIT = 48
+HEALTH_TREND_DIRECTION_THRESHOLD = 1.0
+_HEALTH_TREND_COMPONENTS = ("completeness", "freshness", "links",
+                            "integrity")
+_HEALTH_TREND_SPARK = "▁▂▃▄▅▆▇█"
+
+
+def _parse_health_time(value):
+    """Aware datetime from an ISO timestamp, or None (unknown is
+    never guessed)."""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        parsed = datetime.fromisoformat(
+            value.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed
+
+
+def _health_number(value):
+    """Finite float from a JSON number, else None (bool excluded)."""
+    if isinstance(value, bool) \
+            or not isinstance(value, (int, float)):
+        return None
+    number = float(value)
+    return number if math.isfinite(number) else None
+
+
+def _health_count(value):
+    """Non-negative int count, else None."""
+    if isinstance(value, bool) or not isinstance(value, int) \
+            or value < 0:
+        return None
+    return value
+
+
+def _health_trend_point(generated_at, score, grade, total_apps,
+                        components, link_health, entries):
+    """One trend point from this run's reports. Component scores
+    and link counts stay null when unprovable, never 0."""
+    link_health = link_health if isinstance(link_health, dict) \
+        else {}
+    status_counts = link_health.get("statusCounts")
+    status_counts = status_counts if isinstance(
+        status_counts, dict) else {}
+    entry_scores = [
+        _health_number(e.get("healthScore"))
+        for e in entries or [] if isinstance(e, dict)]
+    entry_scores = [s for s in entry_scores if s is not None]
+    return {
+        "generatedAt": generated_at,
+        "score": round(score, 1) if score is not None else None,
+        "grade": grade,
+        "totalApps": _health_count(total_apps),
+        "components": {
+            name: (round(components[name], 1)
+                   if components.get(name) is not None else None)
+            for name in _HEALTH_TREND_COMPONENTS},
+        "deadCount": _health_count(link_health.get("deadCount")),
+        "missingCount": _health_count(
+            link_health.get("missingCount")),
+        "unknownCount": _health_count(status_counts.get("unknown")),
+        "repairSuggestionCount": _health_count(
+            link_health.get("repairSuggestionCount")),
+        "averageHealthScore": round(
+            float(statistics.mean(entry_scores)), 1)
+        if entry_scores else None,
+        "flaggedCount": sum(1 for s in entry_scores if s < 100)
+        if entry_scores else None,
+    }
+
+
+def _clean_health_trend_point(point):
+    """Validated history point from a previous output, or None for
+    garbage. A point needs a parseable timestamp; its score may be
+    null (an unscored run) but never a non-number."""
+    if not isinstance(point, dict) \
+            or _parse_health_time(point.get("generatedAt")) is None:
+        return None
+    score = _health_number(point.get("score"))
+    if point.get("score") is not None and score is None:
+        return None
+    components = point.get("components")
+    components = components if isinstance(components, dict) else {}
+    return {
+        "generatedAt": point["generatedAt"],
+        "score": round(max(0.0, min(100.0, score)), 1)
+        if score is not None else None,
+        "grade": point.get("grade")
+        if isinstance(point.get("grade"), str) else None,
+        "totalApps": _health_count(point.get("totalApps")),
+        "components": {
+            name: (round(max(0.0, min(100.0, value)), 1)
+                   if (value := _health_number(
+                       components.get(name))) is not None else None)
+            for name in _HEALTH_TREND_COMPONENTS},
+        "deadCount": _health_count(point.get("deadCount")),
+        "missingCount": _health_count(point.get("missingCount")),
+        "unknownCount": _health_count(point.get("unknownCount")),
+        "repairSuggestionCount": _health_count(
+            point.get("repairSuggestionCount")),
+        "averageHealthScore": (
+            round(max(0.0, min(100.0, value)), 1)
+            if (value := _health_number(
+                point.get("averageHealthScore"))) is not None
+            else None),
+        "flaggedCount": _health_count(point.get("flaggedCount")),
+    }
+
+
+def _previous_health_trend_points(previous_trend,
+                                  previous_catalog_health,
+                                  previous_generated_at):
+    """History points carried over from the previous output:
+    healthTrend.history when present, else one seed point from a
+    pre-trend catalogHealth score. Sorted oldest first, capped."""
+    history = previous_trend.get("history") \
+        if isinstance(previous_trend, dict) else None
+    points = []
+    if isinstance(history, list):
+        points = [p for p in (_clean_health_trend_point(raw)
+                              for raw in history) if p is not None]
+    if not points and isinstance(previous_catalog_health, dict) \
+            and previous_generated_at:
+        components = previous_catalog_health.get("components")
+        components = components if isinstance(components, dict) \
+            else {}
+        seed = _clean_health_trend_point({
+            "generatedAt": previous_generated_at,
+            "score": previous_catalog_health.get("score"),
+            "grade": previous_catalog_health.get("grade"),
+            "totalApps": previous_catalog_health.get("totalApps"),
+            "components": {
+                name: (components.get(name) or {}).get("score")
+                if isinstance(components.get(name), dict) else None
+                for name in _HEALTH_TREND_COMPONENTS},
+        })
+        if seed is not None and seed["score"] is not None:
+            points = [seed]
+    points.sort(key=lambda p: _parse_health_time(p["generatedAt"]))
+    return points[-HEALTH_TREND_LIMIT:]
+
+
+def _health_trend_direction(delta):
+    """Direction word for a score delta; None stays unknown and a
+    sub-threshold wiggle is stable, not a trend."""
+    if delta is None:
+        return "unknown"
+    if delta >= HEALTH_TREND_DIRECTION_THRESHOLD:
+        return "improving"
+    if delta <= -HEALTH_TREND_DIRECTION_THRESHOLD:
+        return "declining"
+    return "stable"
+
+
+_HEALTH_TREND_DIRECTION_LABELS = {
+    "improving": "在变好", "declining": "在变差",
+    "stable": "基本持平", "unknown": "还看不出趋势",
+}
+
+
+def health_trend_report(catalog_health, link_health=None,
+                        entries=None, previous_trend=None,
+                        previous_catalog_health=None,
+                        previous_generated_at=None,
+                        generated_at=None):
+    """Top-level `healthTrend` (also catalogHealth.trend): this
+    run's health point appended to the carried-over history, with
+    deltas versus the previous scored point and the oldest point
+    in the window, per-component deltas, best/worst, a sparkline
+    string for display, and one plain-text line. Re-running with
+    the same generatedAt replaces that point instead of doubling
+    it. Unknown scores stay null throughout."""
+    catalog_health = catalog_health if isinstance(
+        catalog_health, dict) else {}
+    components = catalog_health.get("components")
+    components = components if isinstance(components, dict) else {}
+    component_scores = {
+        name: _health_number(
+            (components.get(name) or {}).get("score"))
+        if isinstance(components.get(name), dict) else None
+        for name in _HEALTH_TREND_COMPONENTS}
+    score = _health_number(catalog_health.get("score"))
+    current = _health_trend_point(
+        generated_at, score, catalog_health.get("grade"),
+        catalog_health.get("totalApps"), component_scores,
+        link_health, entries)
+    history = _previous_health_trend_points(
+        previous_trend, previous_catalog_health,
+        previous_generated_at)
+    if generated_at and _parse_health_time(generated_at) is not None:
+        history = [p for p in history
+                   if p["generatedAt"] != generated_at]
+        history.append(current)
+        history.sort(
+            key=lambda p: _parse_health_time(p["generatedAt"]))
+        history = history[-HEALTH_TREND_LIMIT:]
+    scored = [p for p in history if p["score"] is not None]
+    current_score = current["score"]
+    previous_scored = next(
+        (p for p in reversed(scored)
+         if p["generatedAt"] != generated_at), None)
+    delta_previous = round(current_score
+                           - previous_scored["score"], 1) \
+        if current_score is not None and previous_scored else None
+    oldest_scored = scored[0] if scored else None
+    delta_window = round(current_score - oldest_scored["score"], 1) \
+        if current_score is not None and oldest_scored \
+        and oldest_scored["generatedAt"] != generated_at else None
+    direction = _health_trend_direction(delta_previous)
+    window_direction = _health_trend_direction(delta_window)
+    component_deltas = {}
+    for name in _HEALTH_TREND_COMPONENTS:
+        now_value = current["components"][name]
+        before = previous_scored["components"][name] \
+            if previous_scored else None
+        component_deltas[name] = round(now_value - before, 1) \
+            if now_value is not None and before is not None else None
+    best = max(scored, key=lambda p: p["score"]) if scored else None
+    worst = min(scored, key=lambda p: p["score"]) if scored else None
+    if scored:
+        low = min(p["score"] for p in scored)
+        high = max(p["score"] for p in scored)
+        sparkline = "".join(
+            _HEALTH_TREND_SPARK[
+                3 if high == low else min(
+                    len(_HEALTH_TREND_SPARK) - 1,
+                    int((p["score"] - low) / (high - low)
+                        * len(_HEALTH_TREND_SPARK)))]
+            for p in scored)
+    else:
+        sparkline = ""
+    if current_score is None:
+        text = "目录健康趋势：本轮健康总分未知，趋势暂不可比"
+    elif delta_previous is None:
+        text = (f"目录健康趋势：首次记录 {current_score} 分，"
+                "下一轮起就能看出涨跌")
+    else:
+        sign = "+" if delta_previous > 0 else ""
+        text = (f"目录健康趋势：本轮 {current_score} 分，"
+                f"较上一轮 {sign}{delta_previous} 分"
+                f"（{_HEALTH_TREND_DIRECTION_LABELS[direction]}），"
+                f"共记录 {len(history)} 轮")
+    return {
+        "current": current,
+        "history": history,
+        "pointCount": len(history),
+        "scoredPointCount": len(scored),
+        "limit": HEALTH_TREND_LIMIT,
+        "previousScore": previous_scored["score"]
+        if previous_scored else None,
+        "previousGeneratedAt": previous_scored["generatedAt"]
+        if previous_scored else None,
+        "deltaFromPrevious": delta_previous,
+        "deltaFromOldest": delta_window,
+        "direction": direction,
+        "directionLabel": _HEALTH_TREND_DIRECTION_LABELS[direction],
+        "windowDirection": window_direction,
+        "componentDeltas": component_deltas,
+        "averageScore": round(float(statistics.mean(
+            [p["score"] for p in scored])), 1) if scored else None,
+        "bestScore": best["score"] if best else None,
+        "bestAt": best["generatedAt"] if best else None,
+        "worstScore": worst["score"] if worst else None,
+        "worstAt": worst["generatedAt"] if worst else None,
+        "sparkline": sparkline,
+        "text": text,
+    }
+
+
 # Catalog health total: one 0-100 score the app can show as-is, built
 # from four components so the weak spot is named, not hidden inside
 # the total. A component with nothing provable to rate (no dated
@@ -2261,7 +2901,11 @@ def _health_grade(score):
 
 def catalog_health_report(entries, link_health=None,
                           duplicate_pending=None,
-                          screenshot_quality=None, now=None):
+                          screenshot_quality=None, now=None,
+                          previous_trend=None,
+                          previous_catalog_health=None,
+                          previous_generated_at=None,
+                          generated_at=None):
     """Top-level `catalogHealth` total score (0-100) over the final
     entries. Components: completeness (mean per-entry record score,
     see _health_completeness), freshness (activity levels, dateless
@@ -2360,6 +3004,17 @@ def catalog_health_report(entries, link_health=None,
     grade, label = _health_grade(total)
     weakest = min(scored, key=lambda n: scored[n]["score"]) \
         if scored else None
+    # Health trend (v1.9): this run's point appended to the
+    # history carried in the previous output; see
+    # health_trend_report. Descriptive only, gates nothing.
+    health_trend = health_trend_report(
+        {"score": total, "grade": grade, "totalApps": total_apps,
+         "components": components},
+        link_health=link_health, entries=rows,
+        previous_trend=previous_trend,
+        previous_catalog_health=previous_catalog_health,
+        previous_generated_at=previous_generated_at,
+        generated_at=generated_at)
     return {
         "score": total,
         "grade": grade,
@@ -2367,6 +3022,7 @@ def catalog_health_report(entries, link_health=None,
         "totalApps": total_apps,
         "components": components,
         "featured": _featured_health_summary(rows),
+        "trend": health_trend,
         "weakestComponent": weakest,
         "text": (f"目录健康总分 {total}（{label}）"
                  if total is not None else "目录健康总分未知"),
@@ -3163,15 +3819,18 @@ def main():
         apps = apps + json.loads(
             DISCOVERED_FILE.read_text(encoding="utf-8")).get("apps", [])
     previous = {}
+    previous_catalog = {}
     previous_generated_at = None
     if CATALOG_FILE.exists():
         try:
             old = json.loads(CATALOG_FILE.read_text(encoding="utf-8"))
+            previous_catalog = old if isinstance(old, dict) else {}
             previous = {a["id"]: a for a in old.get("apps", [])}
             if isinstance(old.get("generatedAt"), str):
                 previous_generated_at = old["generatedAt"]
         except Exception:
             previous = {}
+            previous_catalog = {}
     etags = {}
     if ETAG_FILE.exists():
         try:
@@ -3377,14 +4036,28 @@ def main():
     # featured row. All report/ranking only: a dead link warns in
     # the run log and stays listed until a human (or the next
     # gap-backfill) fixes it.
-    link_health = link_health_report(results)
+    generated_at = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    link_health = link_health_report(
+        results,
+        previous_link_health=previous_catalog.get("linkHealth"),
+        previous_generated_at=previous_generated_at)
     mark_entry_health(results, link_health, screenshot_quality)
     featured_count = mark_featured(results)
     health_sort = health_sort_report(results)
+    previous_catalog_health = previous_catalog.get("catalogHealth")
+    if not isinstance(previous_catalog_health, dict):
+        previous_catalog_health = None
+    previous_trend = previous_catalog.get("healthTrend")
+    if not isinstance(previous_trend, dict):
+        previous_trend = (previous_catalog_health or {}).get("trend")
     catalog_health = catalog_health_report(
         results, link_health,
         duplicate_pending=duplicates["confirmationPendingCount"],
-        screenshot_quality=screenshot_quality, now=now)
+        screenshot_quality=screenshot_quality, now=now,
+        previous_trend=previous_trend,
+        previous_catalog_health=previous_catalog_health,
+        previous_generated_at=previous_generated_at,
+        generated_at=generated_at)
     for row in link_health["deadLinks"]:
         failures.append(
             f"dead link {row['id']}: {row['kind']} {row['url']} "
@@ -3399,7 +4072,7 @@ def main():
                     f"download health {entry.get('id')}: {flag}")
 
     catalog = {
-        "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generatedAt": generated_at,
         "appCount": len(results),
         "featuredCount": featured_count,
         "staleCount": stale_count,
@@ -3417,6 +4090,8 @@ def main():
         "linkHealth": link_health,
         "healthSort": health_sort,
         "catalogHealth": catalog_health,
+        "repairClosure": link_health["repairClosure"],
+        "healthTrend": catalog_health["trend"],
         "apps": results,
     }
     # Null-valued fields are dropped only here, at write time, after
@@ -3474,7 +4149,9 @@ def main():
           f"{health_sort['text']}; repair auto-execution queued "
           f"{link_health['repairAutoExecution']['queuedCount']}, "
           f"manual "
-          f"{link_health['repairAutoExecution']['manualRequiredCount']}")
+          f"{link_health['repairAutoExecution']['manualRequiredCount']}; "
+          f"{link_health['repairClosure']['text']}; "
+          f"{catalog_health['trend']['text']}")
     print(f"changelog: +{changelog['addedCount']} "
           f"-{changelog['removedCount']} ~{changelog['updatedCount']} "
           f"({summary['text']}); "

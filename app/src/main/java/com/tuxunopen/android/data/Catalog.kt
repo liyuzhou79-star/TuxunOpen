@@ -2257,6 +2257,8 @@ data class BackupImportResult(
     val downloadTrafficAdded: Int = 0,
     // v1.8.0 sections, also appended with defaults.
     val monthlyStorageSnapshotsAdded: Int = 0,
+    // v1.9.0 sections, also appended with defaults.
+    val catalogSubscriptionsAdded: Int = 0,
 )
 
 /**
@@ -2266,6 +2268,8 @@ data class BackupImportResult(
  * inbox + batch selection/operation state + download traffic log
  * + monthly storage snapshots (v1.8.0 monthly reports; the
  * widget snapshot is a derived cache and stays out on purpose)
+ * + category/author catalog subscriptions (v1.9.0; performance
+ * samples stay out on purpose, they describe this phone)
  * (settings include the v1.7.0 auto-update policy fields)
  * + ignored updates
  * + history (search, recently viewed, downloads). Personal notes
@@ -2385,6 +2389,10 @@ object SettingsBackup {
                 "monthlyStorageSnapshots",
                 MonthlyStorageSnapshotStore.exportJsonArray(context),
             )
+            .put(
+                "catalogSubscriptions",
+                CatalogSubscriptionStore.exportJsonArray(context),
+            )
             .put("history", history)
             .toString(2)
     }
@@ -2470,6 +2478,10 @@ object SettingsBackup {
             MonthlyStorageSnapshotStore.parseJsonArray(
                 root.optJSONArray("monthlyStorageSnapshots"),
             )
+        val catalogSubscriptions =
+            CatalogSubscriptionStore.parseJsonArray(
+                root.optJSONArray("catalogSubscriptions"),
+            )
         val history = root.optJSONObject("history")
         val search = stringList(history?.optJSONArray("search"))
         val recent = history?.optJSONArray("recentlyViewed")
@@ -2499,6 +2511,7 @@ object SettingsBackup {
             inboxEntries.isEmpty() && batchSelection.isEmpty() &&
             batchOperation == null && downloadTraffic.isEmpty() &&
             monthlyStorageSnapshots.isEmpty() &&
+            catalogSubscriptions.isEmpty() &&
             search == null && recent == null && downloads == null
         ) {
             throw IllegalArgumentException("备份里没有可导入的内容。")
@@ -2722,6 +2735,10 @@ object SettingsBackup {
             MonthlyStorageSnapshotStore.mergeImported(
                 context, monthlyStorageSnapshots,
             )
+        val catalogSubscriptionsAdded =
+            CatalogSubscriptionStore.mergeImported(
+                context, catalogSubscriptions,
+            )
         return BackupImportResult(
             settingsApplied = settingsApplied,
             favoritesAdded =
@@ -2749,6 +2766,7 @@ object SettingsBackup {
             batchOperationApplied = batchApplied,
             downloadTrafficAdded = trafficAdded,
             monthlyStorageSnapshotsAdded = monthlySnapshotsAdded,
+            catalogSubscriptionsAdded = catalogSubscriptionsAdded,
         )
     }
 }

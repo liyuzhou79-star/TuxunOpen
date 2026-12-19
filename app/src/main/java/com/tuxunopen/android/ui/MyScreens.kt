@@ -142,6 +142,7 @@ enum class MyPage {
     RATINGS, CHANGES, HOME_LAYOUT, BATCH, INBOX,
     APP_HEALTH, TRAFFIC, RECOMMEND,
     FAV_SHARE, UPDATE_POLICY, CATALOG_VIZ, MONTHLY, WIDGET,
+    SUBSCRIPTIONS, PERFORMANCE,
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -216,6 +217,12 @@ fun MyScreen(
             onPage(MyPage.ROOT)
         }
         MyPage.WIDGET -> WidgetScreen(state, onApp) {
+            onPage(MyPage.ROOT)
+        }
+        MyPage.SUBSCRIPTIONS -> SubscriptionManageScreen(
+            state, onApp,
+        ) { onPage(MyPage.ROOT) }
+        MyPage.PERFORMANCE -> PerformanceScreen(state) {
             onPage(MyPage.ROOT)
         }
     }
@@ -498,6 +505,30 @@ private fun MyRoot(
                     "更新数和推荐放桌面，预览、刷新、添加",
                 ) {
                     onPage(MyPage.WIDGET)
+                }
+                MenuRow(
+                    Icons.Filled.NotificationsActive,
+                    "订阅管理",
+                    if (state.catalogSubscriptions.isEmpty() &&
+                        state.subscriptions.isEmpty()
+                    ) {
+                        "订阅分类或作者，有新 App 收录就提醒"
+                    } else {
+                        "已订阅 " +
+                            state.catalogSubscriptions.size +
+                            " 个分类/作者、" +
+                            state.subscriptions.size +
+                            " 个单应用更新"
+                    },
+                ) {
+                    onPage(MyPage.SUBSCRIPTIONS)
+                }
+                MenuRow(
+                    Icons.Filled.Speed,
+                    "性能与内存",
+                    "启动和目录耗时、内存缓存、预加载档位",
+                ) {
+                    onPage(MyPage.PERFORMANCE)
                 }
                 MenuRow(
                     Icons.Filled.Insights,
@@ -2644,6 +2675,8 @@ private fun AboutScreen(state: StoreState, onBack: () -> Unit) {
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v1.9.0" to "详情分享卡图片导出、" +
+                            "分类与作者订阅提醒、性能与内存页。",
                         "v1.8.0" to "桌面小部件（更新数+推荐）、" +
                             "对比导出、存储与流量月报、" +
                             "收藏短码、详情链接健康、全局审计修复。",
@@ -4846,6 +4879,11 @@ private fun settingsBackupText(
         .put("ignoredUpdates", ignored)
         .put("subscriptions", subscriptions)
         .put(
+            "catalogSubscriptions",
+            com.tuxunopen.android.data.CatalogSubscriptionStore
+                .exportJsonArray(context),
+        )
+        .put(
             "favoriteGroups",
             com.tuxunopen.android.data.FavoriteGroups
                 .exportJsonArray(context),
@@ -5098,6 +5136,17 @@ private fun applySettingsBackup(
         state.refreshFavoriteGroups()
         applied++
     }
+    val catalogSubs = com.tuxunopen.android.data
+        .CatalogSubscriptionStore
+        .parseJsonArray(root.optJSONArray("catalogSubscriptions"))
+    var addedCatalogSubs = 0
+    if (catalogSubs.isNotEmpty()) {
+        addedCatalogSubs = com.tuxunopen.android.data
+            .CatalogSubscriptionStore
+            .mergeImported(context, catalogSubs)
+        state.refreshCatalogSubscriptions()
+        applied++
+    }
     val searches = com.tuxunopen.android.data.SavedSearches
         .parseJsonArray(root.optJSONArray("savedSearches"))
     var addedSearches = 0
@@ -5188,6 +5237,11 @@ private fun applySettingsBackup(
     if (applied == 0) return null
     return "备份导入完成：设置已恢复" +
         (if (addedGroups > 0) "，合并了 $addedGroups 个收藏分组" else "") +
+        (if (addedCatalogSubs > 0) {
+            "，新增 $addedCatalogSubs 个分类/作者订阅"
+        } else {
+            ""
+        }) +
         (if (addedSearches > 0) {
             "，新增 $addedSearches 个保存的搜索"
         } else {

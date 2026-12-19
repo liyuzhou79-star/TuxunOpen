@@ -32,6 +32,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.CompareArrows
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Close
@@ -75,6 +77,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.CatalogSubscriptionKind
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.formatAge
 import com.tuxunopen.android.data.formatDate
@@ -102,6 +105,7 @@ fun DetailScreen(
     val installed = state.installed(app)
     val download = state.downloads[app.id] ?: DownloadState.Idle
     var techExpanded by remember { mutableStateOf(false) }
+    var showShareCard by remember(app.id) { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxSize()) {
         LargeTopAppBar(
@@ -599,6 +603,79 @@ fun DetailScreen(
                     },
                     app.id in state.subscriptions,
                 ) { state.toggleSubscription(app) }
+                SwitchRow(
+                    Icons.Filled.Person,
+                    "关注作者「" + app.author + "」",
+                    if (state.isCatalogSubscribed(
+                            CatalogSubscriptionKind.AUTHOR, app.author,
+                        )
+                    ) {
+                        "已关注：这位作者有新 App 收录就提醒你，" +
+                            "在「我的 → 订阅管理」里能管"
+                    } else {
+                        "打开后，这位作者有新 App 收录就提醒你"
+                    },
+                    state.isCatalogSubscribed(
+                        CatalogSubscriptionKind.AUTHOR, app.author,
+                    ),
+                ) {
+                    state.toggleCatalogSubscription(
+                        CatalogSubscriptionKind.AUTHOR, app.author,
+                    )
+                }
+                SwitchRow(
+                    Icons.Filled.Category,
+                    "关注分类「" + app.category + "」",
+                    if (state.isCatalogSubscribed(
+                            CatalogSubscriptionKind.CATEGORY,
+                            app.category,
+                        )
+                    ) {
+                        "已关注：这个分类有新 App 收录就提醒你，" +
+                            "在「我的 → 订阅管理」里能管"
+                    } else {
+                        "打开后，这个分类有新 App 收录就提醒你"
+                    },
+                    state.isCatalogSubscribed(
+                        CatalogSubscriptionKind.CATEGORY, app.category,
+                    ),
+                ) {
+                    state.toggleCatalogSubscription(
+                        CatalogSubscriptionKind.CATEGORY, app.category,
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth()
+                        .padding(horizontal = 18.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        Icons.Filled.Share,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                    Spacer(Modifier.width(16.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            "分享卡片图片",
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            "生成一张带介绍和官方链接的图，" +
+                                "发给朋友或保存到相册",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                    }
+                    Button(
+                        onClick = {
+                            showShareCard = true
+                            Haptics.tick()
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) { Text("生成预览") }
+                }
                 Row(
                     modifier = Modifier.fillMaxWidth()
                         .padding(horizontal = 18.dp, vertical = 12.dp),
@@ -658,6 +735,9 @@ fun DetailScreen(
 
             // Personal rating + note (v1.4.0, data store).
             RatingNoteCard(state, app)
+            if (showShareCard) {
+                ShareCardDialog(state, app) { showShareCard = false }
+            }
 
             val ageDays = try {
                 val d = java.text.SimpleDateFormat(

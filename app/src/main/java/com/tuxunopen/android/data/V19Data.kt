@@ -1,0 +1,1336 @@
+package com.tuxunopen.android.data
+
+import android.content.Context
+import android.os.SystemClock
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.Locale
+import kotlin.math.ceil
+
+/**
+ * v1.9.0 data layer: catalog subscriptions (category / author
+ * new-app alerts), performance-audit timing records (startup and
+ * catalog load), and share-card data for the detail page's image
+ * export.
+ *
+ * Persisted state added here:
+ * - Category/author subscriptions ([CatalogSubscriptionStore]).
+ *   These are a user choice, so they ride along in the whole-store
+ *   backup (see SettingsBackup, "catalogSubscriptions" section).
+ * - Performance samples ([PerfAuditStore]). These are facts about
+ *   this phone, this network and this catalog size, so they are
+ *   deliberately NOT in the backup: restoring another phone's
+ *   timings would make the audit page lie. Same call as the v1.8.0
+ *   widget snapshot.
+ *
+ * Share-card data ([AppShareCards]) is derived from the catalog
+ * entry on the spot and needs no storage. A personal rating/note
+ * is only folded in when the caller explicitly opts in; the
+ * default card carries catalog facts only, so sharing a card can
+ * never leak a private note by accident.
+ */
+
+// ---------------------------------------------------------------------
+// 目录订阅：分类 / 作者新应用提醒
+// (catalog subscriptions: category / author new-app alerts)
+// ---------------------------------------------------------------------
+
+/** What a catalog subscription watches. */
+enum class CatalogSubscriptionKind(val id: String, val label: String) {
+    CATEGORY("category", "分类"),
+    AUTHOR("author", "作者");
+
+    companion object {
+        /** Unknown/blank ids (old backups, future kinds) = null. */
+        fun fromId(id: String?): CatalogSubscriptionKind? =
+            entries.firstOrNull { it.id == id?.trim()?.lowercase() }
+    }
+}
+
+/**
+ * One category/author subscription: "tell me when a new app shows
+ * up in this category / from this author". [value] is the category
+ * or author name exactly as the catalog spells it; matching is
+ * trimmed and case-insensitive so a crawler re-casing a name does
+ * not silently kill the subscription. [notifyUpdates] additionally
+ * alerts when an already-known matching app releases a new
+ * version; new-app alerts are always on (that is the point of
+ * subscribing). [lastAlertAtMillis] is bookkeeping for the UI
+ * ("上次提醒 …"), 0 = never alerted yet.
+ */
+data class CatalogSubscription(
+    val kind: CatalogSubscriptionKind,
+    val value: String,
+    val createdAtMillis: Long = 0L,
+    val notifyUpdates: Boolean = false,
+    val lastAlertAtMillis: Long = 0L,
+) {
+    /** Stable identity, e.g. "category:工具系统". */
+    val key: String get() = "${kind.id}:${normalizeSubscriptionValue(value)}"
+
+    /** "分类「工具系统」" / "作者「someone」", for rows and alerts. */
+    val displayLabel: String get() = "${kind.label}「$value」"
+
+    /** True when [app] falls under this subscription. Pure. */
+    fun matches(app: CatalogApp): Boolean {
+        val target = when (kind) {
+            CatalogSubscriptionKind.CATEGORY -> app.category
+            CatalogSubscriptionKind.AUTHOR -> app.author
+        }
+        return normalizeSubscriptionValue(target) ==
+            normalizeSubscriptionValue(value)
+    }
+}
+
+/** Trim + lowercase; the one normalization matching/backup share. */
+fun normalizeSubscriptionValue(value: String): String =
+    value.trim().lowercase(Locale.ROOT)
+
+/**
+ * One subscription hit from one catalog refresh: the subscription,
+ * the newly added apps under it, and (only when the subscription
+ * opted in) the updated ones. [isEmpty] hits are never produced
+ * by the detector; the type still says so honestly.
+ */
+data class CatalogSubscriptionAlert(
+    val subscription: CatalogSubscription,
+    val newApps: List<CatalogApp> = emptyList(),
+    val updatedApps: List<CatalogApp> = emptyList(),
+) {
+    val isEmpty: Boolean get() = newApps.isEmpty() && updatedApps.isEmpty()
+    val totalCount: Int get() = newApps.size + updatedApps.size
+
+    /** One plain-language line, e.g. "分类「游戏」新收录 2 个". */
+    fun summary(): String {
+        val parts = ArrayList<String>()
+        if (newApps.isNotEmpty()) parts.add("新收录 ${newApps.size} 个")
+        if (updatedApps.isNotEmpty()) {
+            parts.add("更新 ${updatedApps.size} 个")
+        }
+        return if (parts.isEmpty()) {
+            "${subscription.displayLabel}没有变化"
+        } else {
+            "${subscription.displayLabel}${parts.joinToString("，")}"
+        }
+    }
+
+    /** App names for the inbox body, capped so it stays readable. */
+    fun appNamesLine(limit: Int = 5): String {
+        val names = (newApps + updatedApps).map { it.name }
+        if (names.isEmpty()) return ""
+        val shown = names.take(limit.coerceAtLeast(1))
+        val rest = names.size - shown.size
+        return shown.joinToString("、") +
+            if (rest > 0) " 等 ${names.size} 个" else ""
+    }
+}
+
+/**
+ * Pure alert detection, split from the store so it can be reasoned
+ * about (and unit-tested) without Android storage.
+ *
+ * Rules the UI/notifier can rely on:
+ * - The first snapshot alerts nothing: everything is new to this
+ *   install, and claiming the whole catalog just arrived under
+ *   every subscription would be a lie (same rule as CatalogDiff).
+ * - Only ids the diff actually calls newly added count as new;
+ *   an app that merely changed category/author into a subscribed
+ *   bucket is not "newly added" and does not alert. That keeps
+ *   crawler re-classification from spamming the inbox.
+ * - Updated apps alert only for subscriptions with
+ *   [CatalogSubscription.notifyUpdates] on.
+ * - Result order follows subscription order; apps keep catalog
+ *   order. An app matching two subscriptions appears in both
+ *   alerts (the user asked for both), but [allAlertedApps]
+ *   dedupes for badge counts.
+ */
+object CatalogSubscriptionAlerts {
+
+    fun detect(
+        subscriptions: List<CatalogSubscription>,
+        apps: List<CatalogApp>,
+        diff: CatalogDiff,
+    ): List<CatalogSubscriptionAlert> {
+        if (diff.isFirstSnapshot || subscriptions.isEmpty()) {
+            return emptyList()
+        }
+        val byId = apps.associateBy { it.id }
+        val added = diff.newlyAddedIds.mapNotNull { byId[it] }
+        val updated = diff.updatedIds.mapNotNull { byId[it] }
+        if (added.isEmpty() && updated.isEmpty()) return emptyList()
+        return subscriptions.mapNotNull { sub ->
+            val alert = CatalogSubscriptionAlert(
+                subscription = sub,
+                newApps = added.filter { sub.matches(it) },
+                updatedApps = if (sub.notifyUpdates) {
+                    updated.filter { sub.matches(it) }
+                } else {
+                    emptyList()
+                },
+            )
+            if (alert.isEmpty) null else alert
+        }
+    }
+
+    /** Same detection from a stored history entry (post-refresh). */
+    fun detect(
+        subscriptions: List<CatalogSubscription>,
+        apps: List<CatalogApp>,
+        entry: CatalogChangeEntry,
+    ): List<CatalogSubscriptionAlert> = detect(
+        subscriptions,
+        apps,
+        CatalogDiff(
+            newlyAddedIds = entry.addedIds,
+            removedIds = entry.removedIds,
+            previousCount = entry.previousCount,
+            currentCount = entry.currentCount,
+            isFirstSnapshot = false,
+            updatedIds = entry.updatedIds,
+            historyEntry = entry,
+        ),
+    )
+
+    /** Every alerted app once, catalog order of first appearance. */
+    fun allAlertedApps(
+        alerts: List<CatalogSubscriptionAlert>,
+    ): List<CatalogApp> {
+        val seen = HashSet<String>()
+        val result = ArrayList<CatalogApp>()
+        for (alert in alerts) {
+            for (app in alert.newApps + alert.updatedApps) {
+                if (seen.add(app.id)) result.add(app)
+            }
+        }
+        return result
+    }
+
+    /** One headline for a batch, e.g. "你订阅的分类有 3 个新应用". */
+    fun batchSummary(alerts: List<CatalogSubscriptionAlert>): String {
+        if (alerts.isEmpty()) return "订阅的分类和作者没有新应用"
+        val newCount = alerts.sumOf { it.newApps.size }
+        val updatedCount = alerts.sumOf { it.updatedApps.size }
+        val parts = ArrayList<String>()
+        if (newCount > 0) parts.add("$newCount 个新应用")
+        if (updatedCount > 0) parts.add("$updatedCount 个更新")
+        return "你订阅的分类和作者有${parts.joinToString("、")}"
+    }
+}
+
+/**
+ * Category/author subscriptions, persisted as one JSON string.
+ * Included in the whole-store backup as the
+ * "catalogSubscriptions" section; importing merges by
+ * (kind, normalized value) and never turns an existing
+ * subscription's update alerts off, so re-importing an older
+ * backup cannot silently downgrade a choice made since.
+ */
+object CatalogSubscriptionStore {
+    private const val PREFS = "tuxunopen-catalog-subscriptions"
+    private const val KEY = "subscriptions"
+    private const val MAX_SUBSCRIPTIONS = 200
+    private const val MAX_VALUE = 120
+    private const val MAX_IMPORT = 400
+
+    private fun prefs(context: Context) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    private fun cleanValue(value: String): String =
+        value.trim().take(MAX_VALUE)
+
+    private fun subscriptionToJson(
+        sub: CatalogSubscription,
+    ): JSONObject = JSONObject()
+        .put("kind", sub.kind.id)
+        .put("value", sub.value)
+        .put("createdAtMillis", sub.createdAtMillis)
+        .put("notifyUpdates", sub.notifyUpdates)
+        .put("lastAlertAtMillis", sub.lastAlertAtMillis)
+
+    private fun subscriptionFromJson(
+        obj: JSONObject,
+    ): CatalogSubscription? {
+        val kind = CatalogSubscriptionKind.fromId(
+            obj.optString("kind"),
+        ) ?: return null
+        val value = cleanValue(obj.optString("value"))
+        if (value.isEmpty()) return null
+        return CatalogSubscription(
+            kind = kind,
+            value = value,
+            createdAtMillis = obj.optLong("createdAtMillis")
+                .coerceAtLeast(0L),
+            notifyUpdates = obj.optBoolean("notifyUpdates"),
+            lastAlertAtMillis = obj.optLong("lastAlertAtMillis")
+                .coerceAtLeast(0L),
+        )
+    }
+
+    private fun sorted(
+        subs: List<CatalogSubscription>,
+    ): List<CatalogSubscription> = subs.sortedWith(
+        compareBy<CatalogSubscription> { it.kind.ordinal }
+            .thenBy(String.CASE_INSENSITIVE_ORDER) { it.value },
+    )
+
+    private fun deduped(
+        subs: List<CatalogSubscription>,
+    ): List<CatalogSubscription> {
+        val byKey = LinkedHashMap<String, CatalogSubscription>()
+        for (sub in subs) {
+            val existing = byKey[sub.key]
+            byKey[sub.key] = if (existing == null) {
+                sub
+            } else {
+                // Keep the earliest creation, the latest alert,
+                // and update-alerts if either side asked for them.
+                existing.copy(
+                    createdAtMillis = listOf(
+                        existing.createdAtMillis,
+                        sub.createdAtMillis,
+                    ).filter { it > 0 }.minOrNull() ?: 0L,
+                    notifyUpdates = existing.notifyUpdates ||
+                        sub.notifyUpdates,
+                    lastAlertAtMillis = maxOf(
+                        existing.lastAlertAtMillis,
+                        sub.lastAlertAtMillis,
+                    ),
+                )
+            }
+        }
+        return sorted(byKey.values.toList()).take(MAX_SUBSCRIPTIONS)
+    }
+
+    private fun loadRaw(context: Context): List<CatalogSubscription> {
+        val raw = prefs(context).getString(KEY, "") ?: ""
+        if (raw.isBlank()) return emptyList()
+        return try {
+            parseJsonArray(JSONArray(raw))
+        } catch (_: Exception) {
+            // Corrupt storage must not crash the subscriptions
+            // page; the next save rewrites it cleanly.
+            emptyList()
+        }
+    }
+
+    private fun persist(
+        context: Context,
+        subs: List<CatalogSubscription>,
+    ) {
+        val capped = deduped(subs)
+        if (capped.isEmpty()) {
+            prefs(context).edit().remove(KEY).apply()
+            return
+        }
+        val arr = JSONArray()
+        for (sub in capped) arr.put(subscriptionToJson(sub))
+        prefs(context).edit().putString(KEY, arr.toString()).apply()
+    }
+
+    /** All subscriptions, categories first, then authors, A-Z. */
+    fun list(context: Context): List<CatalogSubscription> =
+        loadRaw(context)
+
+    fun list(
+        context: Context,
+        kind: CatalogSubscriptionKind,
+    ): List<CatalogSubscription> =
+        loadRaw(context).filter { it.kind == kind }
+
+    fun count(context: Context): Int = loadRaw(context).size
+
+    fun get(
+        context: Context,
+        kind: CatalogSubscriptionKind,
+        value: String,
+    ): CatalogSubscription? {
+        val key = "${kind.id}:${normalizeSubscriptionValue(value)}"
+        return loadRaw(context).firstOrNull { it.key == key }
+    }
+
+    fun isSubscribed(
+        context: Context,
+        kind: CatalogSubscriptionKind,
+        value: String,
+    ): Boolean = get(context, kind, value) != null
+
+    fun isCategorySubscribed(
+        context: Context,
+        category: String,
+    ): Boolean = isSubscribed(
+        context, CatalogSubscriptionKind.CATEGORY, category,
+    )
+
+    fun isAuthorSubscribed(context: Context, author: String): Boolean =
+        isSubscribed(context, CatalogSubscriptionKind.AUTHOR, author)
+
+    /**
+     * Subscribe; re-subscribing keeps the original creation time
+     * and only ever turns update alerts on, never off. Returns
+     * what is stored, or null for a blank value / a full store.
+     */
+    fun subscribe(
+        context: Context,
+        kind: CatalogSubscriptionKind,
+        value: String,
+        notifyUpdates: Boolean = false,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): CatalogSubscription? {
+        val clean = cleanValue(value)
+        if (clean.isEmpty()) return null
+        val cur = loadRaw(context)
+        val existing = cur.firstOrNull {
+            it.key == "${kind.id}:${normalizeSubscriptionValue(clean)}"
+        }
+        if (existing == null && cur.size >= MAX_SUBSCRIPTIONS) {
+            return null
+        }
+        val stored = existing?.copy(
+            notifyUpdates = existing.notifyUpdates || notifyUpdates,
+        ) ?: CatalogSubscription(
+            kind = kind,
+            value = clean,
+            createdAtMillis = nowMillis,
+            notifyUpdates = notifyUpdates,
+        )
+        persist(
+            context,
+            cur.filter { it.key != stored.key } + stored,
+        )
+        return get(context, kind, clean)
+    }
+
+    fun unsubscribe(
+        context: Context,
+        kind: CatalogSubscriptionKind,
+        value: String,
+    ): Boolean {
+        val key = "${kind.id}:${normalizeSubscriptionValue(value)}"
+        val cur = loadRaw(context)
+        if (cur.none { it.key == key }) return false
+        persist(context, cur.filter { it.key != key })
+        return true
+    }
+
+    /** Flip one subscription; returns the new subscribed state. */
+    fun toggle(
+        context: Context,
+        kind: CatalogSubscriptionKind,
+        value: String,
+        notifyUpdates: Boolean = false,
+    ): Boolean = if (isSubscribed(context, kind, value)) {
+        unsubscribe(context, kind, value)
+        false
+    } else {
+        subscribe(context, kind, value, notifyUpdates) != null
+    }
+
+    /** Set the update-alert switch on an existing subscription. */
+    fun setNotifyUpdates(
+        context: Context,
+        kind: CatalogSubscriptionKind,
+        value: String,
+        notifyUpdates: Boolean,
+    ): CatalogSubscription? {
+        val existing = get(context, kind, value) ?: return null
+        val updated = existing.copy(notifyUpdates = notifyUpdates)
+        persist(
+            context,
+            loadRaw(context).filter { it.key != updated.key } + updated,
+        )
+        return get(context, kind, value)
+    }
+
+    fun clear(context: Context) {
+        prefs(context).edit().remove(KEY).apply()
+    }
+
+    /** How many catalog apps each subscription currently covers. */
+    fun coverageCounts(
+        context: Context,
+        apps: List<CatalogApp>,
+    ): Map<String, Int> = list(context).associate { sub ->
+        sub.key to apps.count { sub.matches(it) }
+    }
+
+    /** Apps under any subscription, catalog order, deduped. */
+    fun matchingApps(
+        context: Context,
+        apps: List<CatalogApp>,
+    ): List<CatalogApp> {
+        val subs = list(context)
+        if (subs.isEmpty()) return emptyList()
+        return apps.filter { app -> subs.any { it.matches(app) } }
+    }
+
+    /** Subscriptions covering [app] (detail-page badges). */
+    fun subscriptionsFor(
+        context: Context,
+        app: CatalogApp,
+    ): List<CatalogSubscription> =
+        list(context).filter { it.matches(app) }
+
+    /**
+     * Detect alerts for one refresh against the stored
+     * subscriptions. Pure read; pair with [recordAlerts] to write
+     * them into the notification inbox.
+     */
+    fun detectAlerts(
+        context: Context,
+        apps: List<CatalogApp>,
+        diff: CatalogDiff,
+    ): List<CatalogSubscriptionAlert> =
+        CatalogSubscriptionAlerts.detect(list(context), apps, diff)
+
+    /**
+     * Write alerts into the unified inbox (kind CATALOG_CHANGE,
+     * deduped per subscription + app ids, so re-noticing the same
+     * refresh never re-badges) and stamp lastAlertAtMillis.
+     * Returns how many inbox entries were written/updated.
+     * The notifyCatalogChanges switch gates the caller, not this
+     * store, same as NotificationInboxStore's own writers.
+     */
+    fun recordAlerts(
+        context: Context,
+        alerts: List<CatalogSubscriptionAlert>,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): Int {
+        val real = alerts.filter { !it.isEmpty }
+        if (real.isEmpty()) return 0
+        var written = 0
+        for (alert in real) {
+            val ids = (alert.newApps + alert.updatedApps)
+                .map { it.id }.sorted()
+            val entry = NotificationInboxStore.add(
+                context = context,
+                kind = InboxKind.CATALOG_CHANGE,
+                title = alert.summary(),
+                body = alert.appNamesLine() +
+                    "。点开可以看详情，再决定装不装。",
+                appId = alert.newApps.firstOrNull()?.id
+                    ?: alert.updatedApps.firstOrNull()?.id,
+                dedupeKey = "subscription:" +
+                    alert.subscription.key + ":" +
+                    ids.joinToString(","),
+                nowMillis = nowMillis,
+            )
+            if (entry != null) written++
+        }
+        val alertedKeys = real.map { it.subscription.key }.toSet()
+        persist(
+            context,
+            loadRaw(context).map { sub ->
+                if (sub.key in alertedKeys) {
+                    sub.copy(lastAlertAtMillis = nowMillis)
+                } else {
+                    sub
+                }
+            },
+        )
+        return written
+    }
+
+    fun exportJsonArray(context: Context): JSONArray {
+        val arr = JSONArray()
+        for (sub in list(context)) arr.put(subscriptionToJson(sub))
+        return arr
+    }
+
+    /** Tolerant parse: junk rows dropped, duplicates merged. */
+    fun parseJsonArray(
+        arr: JSONArray?,
+    ): List<CatalogSubscription> {
+        if (arr == null) return emptyList()
+        val parsed = ArrayList<CatalogSubscription>()
+        for (i in 0 until minOf(arr.length(), MAX_IMPORT)) {
+            val obj = arr.optJSONObject(i) ?: continue
+            subscriptionFromJson(obj)?.let { parsed.add(it) }
+        }
+        return deduped(parsed)
+    }
+
+    /**
+     * Merge imported subscriptions (backup restore). Returns how
+     * many were new. Existing ones keep their creation time and
+     * only gain update alerts, never lose them.
+     */
+    fun mergeImported(
+        context: Context,
+        imported: List<CatalogSubscription>,
+    ): Int {
+        if (imported.isEmpty()) return 0
+        val before = loadRaw(context).map { it.key }.toSet()
+        persist(context, loadRaw(context) + imported)
+        return loadRaw(context).count { it.key !in before }
+    }
+}
+
+// ---------------------------------------------------------------------
+// 性能审计：启动 / 目录加载耗时记录
+// (performance audit: startup / catalog-load timing records)
+// ---------------------------------------------------------------------
+
+/** What one performance sample timed. */
+enum class PerfEventKind(
+val id: String,
+val label: String,
+/** Plain-language note on what the number covers. */
+val description: String,
+/**
+* Reference line for the audit page's verdict, milliseconds.
+* A yardstick for spotting regressions on the same phone, not
+* a promise: a slow network legitimately blows past the
+* network-fetch line, which is why [PerfSample.ok]/detail are
+* recorded alongside instead of the verdict hiding them.
+*/
+val referenceMillis: Long,
+) {
+APP_START(
+"app-start", "启动到首帧",
+"从进程启动到第一帧画出来，含目录本地加载",
+1_500L,
+),
+CATALOG_LOCAL_LOAD(
+"catalog-local-load", "目录本地加载",
+"读缓存或包内兜底目录并解析，不联网",
+300L,
+),
+CATALOG_NETWORK_FETCH(
+"catalog-network-fetch", "目录联网刷新",
+"拉最新目录到解析完成，含网络等待",
+5_000L,
+),
+CATALOG_PARSE(
+"catalog-parse", "目录解析",
+"只算把目录 JSON 解析成应用列表这一步",
+200L,
+);
+
+companion object {
+/** Unknown/blank ids (future kinds) = null. */
+fun fromId(id: String?): PerfEventKind? =
+entries.firstOrNull { it.id == id?.trim()?.lowercase()}
+}
+}
+
+/**
+* One timing record. [detail] is a short honest qualifier the
+* caller supplies ("缓存", "包内兜底", "官方源", "jsDelivr 镜像",
+* "冷启动"…) so samples from different paths are never averaged
+* together blindly; [appCount] is the catalog size the timing was
+* measured against (-1 = not applicable/unknown); [ok] is false
+* when the timed work failed, and failed samples stay in the
+* record (a fetch that times out at 15s is exactly what an audit
+* should show), counted separately in summaries.
+*/
+data class PerfSample(
+val kind: PerfEventKind,
+val durationMillis: Long,
+val timeMillis: Long = 0L,
+val detail: String = "",
+val appCount: Int = -1,
+val ok: Boolean = true,
+) {
+/** "目录本地加载 128 ms（缓存，46 个应用）" */
+fun summaryLine(): String {
+val parts = ArrayList<String>()
+if (detail.isNotBlank()) parts.add(detail)
+if (appCount >= 0) parts.add("$appCount 个应用")
+if (!ok) parts.add("失败")
+return "${kind.label} ${formatPerfMillis(durationMillis)}" +
+if (parts.isEmpty()) {
+""
+} else {
+"（${parts.joinToString("，")}）"
+}
+}
+}
+
+/** 128 -> "128 ms", 1520 -> "1.5 秒", 65000 -> "65 秒". */
+fun formatPerfMillis(millis: Long): String = when {
+millis < 0 -> "未知"
+millis < 1_000 -> "$millis ms"
+millis < 10_000 -> String.format(
+Locale.US, "%.1f 秒", millis / 1000.0,
+)
+else -> "${millis / 1000} 秒"
+}
+
+/**
+* Aggregates for one kind, successful samples only (failures are
+* [failureCount], never averaged in as if they were slow
+* successes). Percentiles are nearest-rank over the stored
+* samples; with a handful of samples they are indicative, and
+* [sampleCount] is always shown next to them so nobody mistakes
+* three samples for a benchmark.
+*/
+data class PerfKindSummary(
+val kind: PerfEventKind,
+val sampleCount: Int,
+val failureCount: Int,
+val lastMillis: Long?,
+val lastAtMillis: Long,
+val averageMillis: Long?,
+val medianMillis: Long?,
+val p95Millis: Long?,
+val minMillis: Long?,
+val maxMillis: Long?,
+/**
+* Recent-vs-earlier average change, percent: negative means
+* getting faster. Null until both windows have samples.
+*/
+val trendPercent: Int?,
+) {
+val isEmpty: Boolean get() = sampleCount == 0 && failureCount == 0
+
+/** True when the median sits within the reference line. */
+val withinReference: Boolean?
+get() = medianMillis?.let { it <= kind.referenceMillis}
+
+/** Plain verdict; says "还没记录" instead of inventing one. */
+fun verdict(): String {
+if (isEmpty) return "还没记录过"
+if (sampleCount == 0) return "只有失败记录（$failureCount 次）"
+val median = medianMillis?: return "还没记录过"
+val base = if (median <= kind.referenceMillis) {
+"中位 ${formatPerfMillis(median)}，在参考线内"
+} else {
+"中位 ${formatPerfMillis(median)}，超过参考线 " +
+formatPerfMillis(kind.referenceMillis)
+}
+val trend = trendPercent?.let {
+when {
+it <= -10 -> "，最近变快了"
+it >= 10 -> "，最近变慢了"
+else -> "，最近基本稳定"
+}
+}?: ""
+val failures = if (failureCount > 0) {
+"，失败 $failureCount 次"
+} else {
+""
+}
+return base + trend + failures
+}
+}
+
+/** Whole-audit snapshot for the performance page / export text. */
+data class PerfAuditReport(
+val generatedAtMillis: Long,
+val summaries: List<PerfKindSummary>,
+val recentSamples: List<PerfSample>,
+) {
+val totalSamples: Int get() = summaries.sumOf { it.sampleCount}
+val totalFailures: Int get() = summaries.sumOf { it.failureCount}
+val isEmpty: Boolean get() = totalSamples == 0 && totalFailures == 0
+
+fun summaryOf(kind: PerfEventKind): PerfKindSummary =
+summaries.first { it.kind == kind}
+
+/**
+* Shareable plain-text report. Contains timings and catalog
+* sizes only — no app names, no account or device identifiers
+* — so it is safe to paste into a bug report as-is.
+*/
+fun toShareText(): String {
+val sb = StringBuilder()
+sb.appendLine("TuxunOpen 性能审计（${formatDateTime(generatedAtMillis)}）")
+if (isEmpty) {
+sb.appendLine("还没有耗时记录。用几次商店、刷新几次目录后再看。")
+return sb.toString().trimEnd()
+}
+sb.appendLine(
+"共 $totalSamples 条成功记录" +
+if (totalFailures > 0) {
+"，$totalFailures 条失败记录"
+} else {
+""
+} + "。参考线只是同机对比的尺子，不是承诺。",
+)
+for (summary in summaries) {
+sb.appendLine()
+sb.appendLine("${summary.kind.description}")
+sb.appendLine(summary.verdict())
+if (summary.sampleCount > 0) {
+sb.appendLine(
+"样本 ${summary.sampleCount} 条 · " +
+"最近 ${formatPerfMillis(summary.lastMillis?: -1)} · " +
+"平均 ${formatPerfMillis(summary.averageMillis?: -1)} · " +
+"最快 ${formatPerfMillis(summary.minMillis?: -1)} · " +
+"最慢 ${formatPerfMillis(summary.maxMillis?: -1)}",
+)
+}
+}
+if (recentSamples.isNotEmpty()) {
+sb.appendLine()
+sb.appendLine("最近记录：")
+for (sample in recentSamples) {
+sb.appendLine(
+"- ${formatDateTime(sample.timeMillis)} " +
+sample.summaryLine(),
+)
+}
+}
+return sb.toString().trimEnd()
+}
+}
+
+/**
+* Performance samples, persisted as one JSON string, newest
+* first, capped. Deliberately NOT in the whole-store backup (see
+* file header): timings describe this phone and network.
+*
+* Recording is cheap and failure-proof by contract: [record]
+* swallows storage errors, because a timing hook must never break
+* the startup or catalog load it is measuring.
+*/
+object PerfAuditStore {
+private const val PREFS = "tuxunopen-perf-audit"
+private const val KEY = "samples"
+private const val MAX_SAMPLES = 200
+private const val MAX_DETAIL = 60
+
+/** Sanity cap: a sample past an hour is a bug, not a timing. */
+private const val MAX_DURATION_MILLIS = 3_600_000L
+
+private fun prefs(context: Context) =
+context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+private fun sampleToJson(sample: PerfSample): JSONObject =
+JSONObject()
+.put("kind", sample.kind.id)
+.put("durationMillis", sample.durationMillis)
+.put("timeMillis", sample.timeMillis)
+.put("detail", sample.detail)
+.put("appCount", sample.appCount)
+.put("ok", sample.ok)
+
+private fun sampleFromJson(obj: JSONObject): PerfSample? {
+val kind = PerfEventKind.fromId(obj.optString("kind"))
+?: return null
+val duration = obj.optLong("durationMillis", -1L)
+val time = obj.optLong("timeMillis")
+if (duration!in 0..MAX_DURATION_MILLIS || time <= 0) {
+return null
+}
+return PerfSample(
+kind = kind,
+durationMillis = duration,
+timeMillis = time,
+detail = obj.optString("detail").trim().take(MAX_DETAIL),
+appCount = obj.optInt("appCount", -1)
+.coerceIn(-1, 1_000_000),
+ok = obj.optBoolean("ok", true),
+)
+}
+
+private fun loadRaw(context: Context): List<PerfSample> {
+val raw = prefs(context).getString(KEY, "")?: ""
+if (raw.isBlank()) return emptyList()
+return try {
+val arr = JSONArray(raw)
+(0 until arr.length()).mapNotNull { i ->
+arr.optJSONObject(i)?.let { sampleFromJson(it)}
+}.sortedByDescending { it.timeMillis}.take(MAX_SAMPLES)
+} catch (_: Exception) {
+emptyList()
+}
+}
+
+private fun persist(context: Context, samples: List<PerfSample>) {
+val capped = samples.sortedByDescending { it.timeMillis}
+.take(MAX_SAMPLES)
+if (capped.isEmpty()) {
+prefs(context).edit().remove(KEY).apply()
+return
+}
+val arr = JSONArray()
+for (sample in capped) arr.put(sampleToJson(sample))
+prefs(context).edit().putString(KEY, arr.toString()).apply()
+}
+
+/**
+* Record one sample; returns what was stored, or null when
+* the duration is implausible or storage failed. Never throws.
+*/
+fun record(
+context: Context,
+kind: PerfEventKind,
+durationMillis: Long,
+detail: String = "",
+appCount: Int = -1,
+ok: Boolean = true,
+nowMillis: Long = System.currentTimeMillis(),
+): PerfSample? {
+if (durationMillis!in 0..MAX_DURATION_MILLIS) return null
+val sample = PerfSample(
+kind = kind,
+durationMillis = durationMillis,
+timeMillis = nowMillis,
+detail = detail.trim().take(MAX_DETAIL),
+appCount = appCount.coerceIn(-1, 1_000_000),
+ok = ok,
+)
+return try {
+persist(context, listOf(sample) + loadRaw(context))
+sample
+} catch (_: Exception) {
+null
+}
+}
+
+/** Samples newest first, optionally one kind. */
+fun list(
+context: Context,
+kind: PerfEventKind? = null,
+limit: Int = MAX_SAMPLES,
+): List<PerfSample> {
+if (limit <= 0) return emptyList()
+return loadRaw(context)
+.filter { kind == null || it.kind == kind}
+.take(limit)
+}
+
+fun count(context: Context, kind: PerfEventKind? = null): Int =
+list(context, kind).size
+
+fun latest(
+context: Context,
+kind: PerfEventKind,
+): PerfSample? = list(context, kind, limit = 1).firstOrNull()
+
+fun clear(context: Context) {
+prefs(context).edit().remove(KEY).apply()
+}
+
+/**
+* Time [block] with a monotonic clock and record the sample,
+* success or failure; the block's result/exception passes
+* through untouched. [detail]/[appCount] are evaluated after
+* the block so callers can report what actually happened
+* (which source served, how many apps) instead of guessing
+* before the work runs.
+*/
+inline fun <T> measure(
+context: Context,
+kind: PerfEventKind,
+detail: () -> String = { ""},
+appCount: () -> Int = { -1},
+block: () -> T,
+): T {
+val started = SystemClock.elapsedRealtime()
+var ok = true
+try {
+return block()
+} catch (e: Throwable) {
+ok = false
+throw e
+} finally {
+record(
+context = context,
+kind = kind,
+durationMillis =
+SystemClock.elapsedRealtime() - started,
+detail = runCatching { detail()}.getOrDefault(""),
+appCount = runCatching { appCount()}
+.getOrDefault(-1),
+ok = ok,
+)
+}
+}
+
+private fun percentile(sortedAsc: List<Long>, fraction: Double): Long {
+val rank = ceil(fraction * sortedAsc.size).toInt()
+.coerceIn(1, sortedAsc.size)
+return sortedAsc[rank - 1]
+}
+
+/** Aggregate one kind from stored samples. Pure given samples. */
+fun summarize(
+kind: PerfEventKind,
+samples: List<PerfSample>,
+): PerfKindSummary {
+val mine = samples.filter { it.kind == kind}
+.sortedByDescending { it.timeMillis}
+val okSamples = mine.filter { it.ok}
+val durations = okSamples.map { it.durationMillis}.sorted()
+// Trend: newest half (at most 10) vs the half before it.
+val recent = okSamples.take(10)
+val earlier = okSamples.drop(recent.size).take(10)
+val trend = if (recent.size >= 3 && earlier.size >= 3) {
+val recentAvg = recent.map { it.durationMillis}
+.average()
+val earlierAvg = earlier.map { it.durationMillis}
+.average()
+if (earlierAvg > 0) {
+((recentAvg - earlierAvg) / earlierAvg * 100)
+.toInt()
+} else {
+null
+}
+} else {
+null
+}
+return PerfKindSummary(
+kind = kind,
+sampleCount = okSamples.size,
+failureCount = mine.size - okSamples.size,
+lastMillis = okSamples.firstOrNull()?.durationMillis,
+lastAtMillis = mine.firstOrNull()?.timeMillis?: 0L,
+averageMillis = if (durations.isEmpty()) {
+null
+} else {
+durations.average().toLong()
+},
+medianMillis = durations.takeIf { it.isNotEmpty()}
+?.let { percentile(it, 0.5)},
+p95Millis = durations.takeIf { it.isNotEmpty()}
+?.let { percentile(it, 0.95)},
+minMillis = durations.firstOrNull(),
+maxMillis = durations.lastOrNull(),
+trendPercent = trend,
+)
+}
+
+fun summary(
+context: Context,
+kind: PerfEventKind,
+): PerfKindSummary = summarize(kind, loadRaw(context))
+
+/** Every kind's summary (empty kinds included, honestly). */
+fun summaries(context: Context): List<PerfKindSummary> {
+val samples = loadRaw(context)
+return PerfEventKind.entries.map { summarize(it, samples)}
+}
+
+fun report(
+context: Context,
+recentLimit: Int = 10,
+nowMillis: Long = System.currentTimeMillis(),
+): PerfAuditReport {
+val samples = loadRaw(context)
+return PerfAuditReport(
+generatedAtMillis = nowMillis,
+summaries = PerfEventKind.entries.map {
+summarize(it, samples)
+},
+recentSamples = samples.take(recentLimit.coerceAtLeast(0)),
+)
+}
+}
+
+/**
+* Startup stopwatch. [markProcessStart] is called as early as the
+* UI layer can (Application/Activity creation); [recordFirstFrame]
+* when the first frame is on screen. The gap is an honest
+* "from where we could first observe to first frame" — it does
+* not claim to include process fork / class loading before the
+* mark, and the detail string says so. One sample per process:
+* re-marking after a record is ignored so configuration changes
+* do not mint extra "startups".
+*/
+object PerfStartupTracker {
+@Volatile
+private var startElapsedRealtime: Long = -1L
+
+@Volatile
+private var recorded: Boolean = false
+
+fun markProcessStart() {
+if (startElapsedRealtime < 0) {
+startElapsedRealtime = SystemClock.elapsedRealtime()
+}
+}
+
+/** Milliseconds since the start mark; -1 when never marked. */
+fun elapsedSinceStartMillis(): Long =
+if (startElapsedRealtime < 0) {
+-1L
+} else {
+SystemClock.elapsedRealtime() - startElapsedRealtime
+}
+
+val hasRecorded: Boolean get() = recorded
+
+/**
+* Record the startup sample once. Returns the sample, or
+* null when unmarked / already recorded / storage failed.
+*/
+fun recordFirstFrame(
+context: Context,
+appCount: Int = -1,
+detail: String = "冷启动（进程标记到首帧）",
+): PerfSample? {
+val elapsed = elapsedSinceStartMillis()
+if (elapsed < 0 || recorded) return null
+recorded = true
+return PerfAuditStore.record(
+context = context,
+kind = PerfEventKind.APP_START,
+durationMillis = elapsed,
+detail = detail,
+appCount = appCount,
+ok = true,
+)
+}
+}
+
+// ---------------------------------------------------------------------
+// 分享卡数据 (share-card data for detail image export)
+// ---------------------------------------------------------------------
+
+/** One label/value row on the card, display-ready. */
+data class ShareCardFact(val label: String, val value: String)
+
+/**
+* Everything the detail page needs to render one app's share-card
+* image, pre-digested from the catalog so the renderer only draws:
+* title/intro/author, fact rows, badges, icon + screenshot URLs,
+* and the official link. Only facts the catalog actually carries
+* appear; unknown size/stars/quality produce no row and no badge,
+* never a guessed zero. [personalLine] is non-null only when the
+* caller explicitly opted to include the user's own rating/note.
+*/
+data class AppShareCard(
+val appId: String,
+val title: String,
+val intro: String,
+val author: String,
+val category: String,
+val iconUrl: String?,
+val screenshotUrl: String?,
+val badges: List<String>,
+val facts: List<ShareCardFact>,
+val officialUrl: String?,
+val sourceLabel: String,
+val isExternal: Boolean,
+val personalLine: String? = null,
+val footer: String = AppShareCards.FOOTER,
+) {
+/** Suggested PNG file name, filesystem-safe, e.g. share-foo.png. */
+val imageFileName: String
+get() = "tuxunopen-share-" +
+appId.replace(Regex("[^A-Za-z0-9._-]"), "-") + ".png"
+
+/**
+* Caption text to send alongside the card image: the same
+* facts in plain text, so the share still makes sense where
+* the image is stripped or unreadable.
+*/
+fun shareText(): String {
+val sb = StringBuilder()
+sb.appendLine("$intro")
+sb.appendLine("作者：$author · 分类：$category")
+for (fact in facts) {
+sb.appendLine("${fact.label}：${fact.value}")
+}
+personalLine?.let { sb.appendLine(it)}
+sb.appendLine()
+if (isExternal) {
+sb.appendLine(
+"这个应用在 TuxunOpen 里是官方外链收录，" +
+"点官方链接自己下载。",
+)
+} else {
+sb.appendLine("在 TuxunOpen 图寻开源商店里可以直接下载。")
+}
+officialUrl?.let { sb.appendLine("官方链接：$it")}
+sb.append(footer)
+return sb.toString()
+}
+
+/** Markdown variant for notes/blogs; image stays separate. */
+fun markdown(): String {
+val sb = StringBuilder()
+sb.appendLine("## $title")
+sb.appendLine()
+sb.appendLine(intro)
+sb.appendLine()
+sb.appendLine("- 作者：$author")
+sb.appendLine("- 分类：$category")
+for (fact in facts) {
+sb.appendLine("- ${fact.label}：${fact.value}")
+}
+personalLine?.let { sb.appendLine("- $it")}
+officialUrl?.let { sb.appendLine("- 官方链接：$it")}
+sb.appendLine()
+sb.append(footer)
+return sb.toString()
+}
+
+/** Machine-readable form of exactly what the card shows. */
+fun toJson(): JSONObject {
+val factsArr = JSONArray()
+for (fact in facts) {
+factsArr.put(
+JSONObject()
+.put("label", fact.label)
+.put("value", fact.value),
+)
+}
+return JSONObject()
+.put("type", "tuxunopen-share-card")
+.put("appId", appId)
+.put("title", title)
+.put("intro", intro)
+.put("author", author)
+.put("category", category)
+.put("iconUrl", iconUrl?: JSONObject.NULL)
+.put("screenshotUrl", screenshotUrl?: JSONObject.NULL)
+.put("badges", JSONArray(badges))
+.put("facts", factsArr)
+.put("officialUrl", officialUrl?: JSONObject.NULL)
+.put("sourceLabel", sourceLabel)
+.put("isExternal", isExternal)
+.put("personalLine", personalLine?: JSONObject.NULL)
+.put("footer", footer)
+}
+}
+
+/**
+* Builds [AppShareCard]s from catalog entries. Privacy rule, same
+* as the personal-notes store: the user's rating/note is local
+* only and enters a card solely via [includePersonal] = true,
+* which the UI must tie to an explicit user choice on the share
+* sheet — never a default.
+*/
+object AppShareCards {
+const val FOOTER: String =
+"—— 来自 TuxunOpen 图寻开源商店（GitHub 与 F-Droid 开源 App 精选）"
+
+/** Official link, same derivation as the v0.9.0 text share. */
+fun officialUrl(app: CatalogApp): String? =
+app.sourceUrl?.takeIf { it.isNotBlank()}
+?: app.sourceRepo?.takeIf { it.isNotBlank()}
+?.let { "https://github.com/$it"}
+
+private fun badges(app: CatalogApp): List<String> {
+val result = ArrayList<String>()
+result.add(app.sourceLabel)
+if (app.isExternal) result.add("官方外链")
+if (app.featured) result.add("精选")
+if (app.origin == "auto") result.add("自动发现")
+if (app.stale) result.add("可能停更")
+return result
+}
+
+private fun facts(
+app: CatalogApp,
+installed: InstalledInfo?,
+): List<ShareCardFact> {
+val result = ArrayList<ShareCardFact>()
+val version = app.versionName.ifBlank { app.version}
+if (version.isNotBlank()) {
+result.add(ShareCardFact("版本", version))
+}
+if (app.apkSize > 0) {
+result.add(
+ShareCardFact("安装包", formatSize(app.apkSize)),
+)
+}
+if (!app.publishedAt.isNullOrBlank()) {
+result.add(
+ShareCardFact(
+"更新",
+"${formatAge(app.publishedAt)}" +
+"（${formatDate(app.publishedAt)}）",
+),
+)
+}
+val license = when {
+app.licenseName.isNotBlank() &&
+app.license.isNotBlank() &&
+app.license!= app.licenseName ->
+"${app.licenseName}（${app.license}）"
+app.licenseName.isNotBlank() -> app.licenseName
+else -> app.license
+}
+if (license.isNotBlank()) {
+result.add(ShareCardFact("许可证", license))
+}
+app.stars?.let {
+result.add(ShareCardFact("GitHub 星标", formatStars(it)))
+}
+if (app.quality >= 0) {
+// Quality is record completeness, and the card says
+// so instead of dressing it up as an app rating.
+result.add(
+ShareCardFact(
+"资料完整度",
+"${app.quality} 分（看资料齐不齐）",
+),
+)
+}
+if (app.packageName.isNotBlank()) {
+result.add(ShareCardFact("包名", app.packageName))
+}
+installed?.versionName?.takeIf { it.isNotBlank()}?.let {
+result.add(ShareCardFact("我装的版本", it))
+}
+return result
+}
+
+private fun personalLine(
+context: Context,
+app: CatalogApp,
+): String? {
+val note = PersonalNotesStore.get(context, app.id)
+?: return null
+if (note.isEmpty) return null
+val parts = ArrayList<String>()
+if (note.hasRating) {
+parts.add(
+"我的评分：${"★".repeat(note.rating)}" +
+"（${personalRatingLabel(note.rating)}）",
+)
+}
+if (note.hasNote) {
+parts.add("我的笔记：${note.note.trim().take(120)}")
+}
+return parts.joinToString(" · ").ifBlank { null}
+}
+
+/**
+* Card for [app]. [installed] adds an "我装的版本" row when
+* given; [includePersonal] folds in the user's rating/note
+* and therefore needs [context] — without one it is ignored
+* rather than guessed.
+*/
+fun build(
+app: CatalogApp,
+context: Context? = null,
+installed: InstalledInfo? = null,
+includePersonal: Boolean = false,
+): AppShareCard = AppShareCard(
+appId = app.id,
+title = app.name,
+intro = app.intro.ifBlank { app.description}
+.trim().take(200),
+author = app.author,
+category = app.category,
+iconUrl = app.iconUrl?.takeIf { it.isNotBlank()},
+screenshotUrl = app.screenshots
+.firstOrNull { it.isNotBlank()},
+badges = badges(app),
+facts = facts(app, installed),
+officialUrl = officialUrl(app),
+sourceLabel = app.sourceLabel,
+isExternal = app.isExternal,
+personalLine = if (includePersonal && context!= null) {
+personalLine(context, app)
+} else {
+null
+},
+)
+
+/** Convenience: card + caption text in one call for the UI. */
+fun buildWithText(
+app: CatalogApp,
+context: Context? = null,
+installed: InstalledInfo? = null,
+includePersonal: Boolean = false,
+): Pair<AppShareCard, String> {
+val card = build(app, context, installed, includePersonal)
+return card to card.shareText()
+}
+}

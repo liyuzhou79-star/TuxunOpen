@@ -29,6 +29,12 @@ import com.tuxunopen.android.data.SettingsStore
 import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.StoreSettings
 import com.tuxunopen.android.data.UpdateSubscriptionStore
+import com.tuxunopen.android.data.CatalogSubscription
+import com.tuxunopen.android.data.CatalogSubscriptionAlerts
+import com.tuxunopen.android.data.CatalogSubscriptionKind
+import com.tuxunopen.android.data.CatalogSubscriptionStore
+import com.tuxunopen.android.data.PerfAuditStore
+import com.tuxunopen.android.data.PerfEventKind
 import com.tuxunopen.android.data.BatchItemStatus
 import com.tuxunopen.android.data.BatchOperation
 import com.tuxunopen.android.data.BatchOperationState
@@ -257,6 +263,91 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             subscriptions = UpdateSubscriptionStore.list(context)
         }
         return added
+    }
+
+    /** Category/author subscriptions (v1.9.0, data store):
+     *  "tell me when a new app lands in this category / from
+     *  this author". Alerts are detected after each catalog
+     *  refresh against the stored change history; see
+     *  [checkCatalogSubscriptionAlerts]. */
+    var catalogSubscriptions by mutableStateOf(
+        CatalogSubscriptionStore.list(context),
+    )
+        private set
+
+    fun refreshCatalogSubscriptions() {
+        catalogSubscriptions = CatalogSubscriptionStore.list(context)
+    }
+
+    /** Flip one category/author subscription; returns new state. */
+    fun toggleCatalogSubscription(
+        kind: CatalogSubscriptionKind,
+        value: String,
+    ): Boolean {
+        val nowOn = CatalogSubscriptionStore.toggle(
+            context, kind, value,
+        )
+        refreshCatalogSubscriptions()
+        Haptics.tick()
+        return nowOn
+    }
+
+    fun setCatalogSubscriptionNotifyUpdates(
+        sub: CatalogSubscription,
+        value: Boolean,
+    ) {
+        CatalogSubscriptionStore.setNotifyUpdates(
+            context, sub.kind, sub.value, value,
+        )
+        refreshCatalogSubscriptions()
+        Haptics.tick()
+    }
+
+    fun clearCatalogSubscriptions() {
+        CatalogSubscriptionStore.clear(context)
+        refreshCatalogSubscriptions()
+        Haptics.tick()
+    }
+
+    fun isCatalogSubscribed(
+        kind: CatalogSubscriptionKind,
+        value: String,
+    ): Boolean = catalogSubscriptions.any {
+        it.kind == kind && it.value.equals(value, ignoreCase = true)
+    }
+
+    /**
+     * After a catalog lands (IO thread): replay the newest
+     * stored change entry through the data detector and alert
+     * on subscription hits. Guards keep it honest and quiet:
+     * entries from before a subscription existed never alert,
+     * and an entry already alerted for a subscription (its
+     * lastAlertAtMillis is past the entry) never alerts twice.
+     * The notifyCatalogChanges switch gates the whole thing,
+     * same as the catalog-change inbox entries.
+     */
+    private fun checkCatalogSubscriptionAlerts(
+        apps: List<CatalogApp>,
+    ) {
+        if (!settings.notifyCatalogChanges) return
+        val subs = CatalogSubscriptionStore.list(context)
+        if (subs.isEmpty()) return
+        val entry = changeHistory.firstOrNull() ?: return
+        val eligible = subs.filter {
+            entry.timeMillis > it.createdAtMillis &&
+                entry.timeMillis > it.lastAlertAtMillis
+        }
+        if (eligible.isEmpty()) return
+        val alerts = CatalogSubscriptionAlerts.detect(
+            eligible, apps, entry,
+        )
+        if (alerts.isEmpty()) return
+        CatalogSubscriptionStore.recordAlerts(context, alerts)
+        SubscriptionNotifier.notifyAlerts(context, alerts)
+        scope.launch(Dispatchers.Main) {
+            refreshCatalogSubscriptions()
+            refreshInbox()
+        }
     }
 
     /** Catalog source (v1.3.0, data setting): official or a
@@ -1067,8 +1158,28 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun start() {
         scope.launch(Dispatchers.IO) {
             com.tuxunopen.android.data.StorageCleaner.cleanOldDownloads(context)
-            val local = CatalogRepository.loadLocal(context)
-            if (local != null) recordCatalog(local.catalog)
+            var localOrigin = ""
+            var localCount = -1
+            val local = PerfAuditStore.measure(
+                context = context,
+                kind = PerfEventKind.CATALOG_LOCAL_LOAD,
+                detail = { localOrigin },
+                appCount = { localCount },
+            ) {
+                CatalogRepository.loadLocal(context).also { loaded ->
+                    localOrigin = when (loaded?.origin) {
+                        CatalogOrigin.CACHE -> "本地缓存"
+                        CatalogOrigin.BUNDLED -> "包内兜底"
+                        CatalogOrigin.NETWORK -> "网络目录"
+                        null -> "无本地目录"
+                    }
+                    localCount = loaded?.catalog?.apps?.size ?: -1
+                }
+            }
+            if (local != null) {
+                recordCatalog(local.catalog)
+                checkCatalogSubscriptionAlerts(local.catalog.apps)
+            }
             withContext(Dispatchers.Main) { catalogState = local }
             // Warm list images from the cached catalog right
             // away (policy-gated); refresh below re-runs it
@@ -1108,8 +1219,27 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             try {
                 val oldVersions = catalogState?.catalog?.apps
                     ?.associate { it.id to it.version } ?: emptyMap()
-                val fresh = CatalogRepository.fetchRemote(context)
+                var freshSource = ""
+                var freshCount = -1
+                val fresh = PerfAuditStore.measure(
+                    context = context,
+                    kind = PerfEventKind.CATALOG_NETWORK_FETCH,
+                    detail = { freshSource },
+                    appCount = { freshCount },
+                ) {
+                    CatalogRepository.fetchRemote(context)
+                        .also { loaded ->
+                            freshSource = loaded.sourceLabel +
+                                if (loaded.sourceFellBack) {
+                                    "（镜像失败切回）"
+                                } else {
+                                    ""
+                                }
+                            freshCount = loaded.catalog.apps.size
+                        }
+                }
                 recordCatalog(fresh.catalog)
+                checkCatalogSubscriptionAlerts(fresh.catalog.apps)
                 com.tuxunopen.android.StoreWidgetProvider
                     .rebuildAndRefresh(context)
                 notifyNewUpdates(fresh.catalog.apps)

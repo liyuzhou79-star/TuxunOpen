@@ -1,0 +1,2412 @@
+@file:OptIn(
+    androidx.compose.foundation.layout.ExperimentalLayoutApi::class,
+    androidx.compose.material3.ExperimentalMaterial3Api::class,
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+)
+
+package com.tuxunopen.android.ui
+
+import android.content.ContentValues
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.Typeface
+import android.os.Build
+import android.provider.MediaStore
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextPaint
+import android.text.TextUtils
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.NewReleases
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.core.content.FileProvider
+import com.tuxunopen.android.data.AppShareCard
+import com.tuxunopen.android.data.AppShareCards
+import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.CatalogSubscription
+import com.tuxunopen.android.data.CatalogSubscriptionAlerts
+import com.tuxunopen.android.data.CatalogSubscriptionKind
+import com.tuxunopen.android.data.IconPreloader
+import com.tuxunopen.android.data.ImagePreloadPolicy
+import com.tuxunopen.android.data.PerfAuditStore
+import com.tuxunopen.android.data.PerfKindSummary
+import com.tuxunopen.android.data.StorageCleaner
+import com.tuxunopen.android.data.StorageManager
+import com.tuxunopen.android.data.formatDateTime
+import com.tuxunopen.android.data.formatPerfMillis
+import com.tuxunopen.android.data.formatSize
+import com.tuxunopen.android.data.imagePreloadCountPresets
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * v1.9.0 screens: catalog subscription management (category /
+ * author new-app alerts on the data layer's
+ * CatalogSubscriptionStore), the performance audit page
+ * (PerfAuditStore timings + real memory/cache figures + the
+ * preload controls that actually change behaviour), and the
+ * detail share-card image export (AppShareCards data rendered
+ * to a PNG the user can share or save).
+ *
+ * Every switch and button here writes through StoreState or a
+ * data store; nothing is a placeholder. Each page is one
+ * LazyColumn that scrolls to the bottom, long names wrap.
+ */
+
+@Composable
+private fun V19Card(
+    primary: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(
+            containerColor = if (primary) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerLow
+            },
+        ),
+    ) {
+        Column(modifier = Modifier.padding(18.dp)) { content() }
+    }
+}
+
+@Composable
+private fun V19SectionTitle(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.padding(start = 4.dp, top = 14.dp),
+    )
+}
+
+// ---------------------------------------------------------------------
+// 订阅管理 (subscription management)
+// ---------------------------------------------------------------------
+
+@Composable
+fun SubscriptionManageScreen(
+    state: StoreState,
+    onApp: (CatalogApp) -> Unit,
+    onBack: () -> Unit,
+) {
+    val subs = state.catalogSubscriptions
+    val categorySubs = subs.filter {
+        it.kind == CatalogSubscriptionKind.CATEGORY
+    }
+    val authorSubs = subs.filter {
+        it.kind == CatalogSubscriptionKind.AUTHOR
+    }
+    val singleApps = state.apps.filter { it.id in state.subscriptions }
+    var authorQuery by remember { mutableStateOf("") }
+    var expandedKey by remember { mutableStateOf<String?>(null) }
+    var confirmClear by remember { mutableStateOf(false) }
+    var note by remember { mutableStateOf<String?>(null) }
+
+    val categories = remember(state.apps) {
+        (CATEGORIES + state.apps.map { it.category })
+            .filter { it.isNotBlank() }
+            .distinct()
+    }
+    val authors = remember(state.apps) {
+        state.apps.groupBy { it.author }
+            .filterKeys { it.isNotBlank() }
+            .map { (author, apps) -> author to apps }
+            .sortedWith(
+                compareByDescending<Pair<String, List<CatalogApp>>> {
+                    it.second.size
+                }.thenBy { it.first.lowercase() },
+            )
+    }
+    val shownAuthors = if (authorQuery.isBlank()) {
+        authors
+    } else {
+        authors.filter {
+            it.first.contains(authorQuery.trim(), ignoreCase = true)
+        }
+    }
+    // Recent hits: replay stored change-history entries through
+    // the data detector, only entries after each subscription
+    // was created count (same guard as the notifier).
+    val recentHits = remember(subs, state.changeHistory, state.apps) {
+        val seen = HashSet<String>()
+        val hits = ArrayList<Pair<CatalogApp, Long>>()
+        for (entry in state.changeHistory) {
+            val eligible = subs.filter {
+                entry.timeMillis > it.createdAtMillis
+            }
+            if (eligible.isEmpty()) continue
+            val alerts = CatalogSubscriptionAlerts.detect(
+                eligible, state.apps, entry,
+            )
+            for (app in CatalogSubscriptionAlerts
+                .allAlertedApps(alerts)) {
+                if (seen.add(app.id)) {
+                    hits.add(app to entry.timeMillis)
+                }
+            }
+            if (hits.size >= 20) break
+        }
+        hits.take(20)
+    }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        SubTopBar("订阅管理", onBack)
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                horizontal = 16.dp, vertical = 12.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item(key = "sub-summary") {
+                V19Card(primary = true) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Filled.NotificationsActive,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme
+                                .onPrimaryContainer,
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            "订阅了 ${categorySubs.size} 个分类、" +
+                                "${authorSubs.size} 位作者、" +
+                                "${state.subscriptions.size} 个单应用更新",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme
+                                .onPrimaryContainer,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "目录刷新时发现订阅的分类或作者有新收录的 " +
+                            "App，就会发通知并记进通知中心。" +
+                            "提醒只在本机比对目录，不额外联网。",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onPrimaryContainer,
+                    )
+                    if (recentHits.isNotEmpty()) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            "最近命中 ${recentHits.size} 个，往下翻就能看。",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme
+                                .onPrimaryContainer,
+                        )
+                    }
+                }
+            }
+            item(key = "sub-gate") {
+                GroupCard {
+                    SwitchRow(
+                        Icons.Filled.Notifications,
+                        "目录变更提醒",
+                        if (state.settings.notifyCatalogChanges) {
+                            "开着：订阅命中会发通知，也会记进通知中心"
+                        } else {
+                            "关着：订阅命中不会提醒，打开后才提醒"
+                        },
+                        state.settings.notifyCatalogChanges,
+                    ) { value ->
+                        state.updateSettings(
+                            state.settings.copy(
+                                notifyCatalogChanges = value,
+                            ),
+                        )
+                        note = if (value) {
+                            "目录变更提醒已打开，订阅命中会提醒你。"
+                        } else {
+                            "目录变更提醒已关，订阅命中暂时不会提醒。"
+                        }
+                    }
+                }
+            }
+            if (note != null) {
+                item(key = "sub-note") {
+                    Text(
+                        note ?: "",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 4.dp),
+                    )
+                }
+            }
+
+            if (subs.isNotEmpty()) {
+                item(key = "sub-mine-title") {
+                    V19SectionTitle("我的分类与作者订阅")
+                }
+                items(subs, key = { "mine-" + it.key }) { sub ->
+                    SubscriptionRow(
+                        state = state,
+                        sub = sub,
+                        expanded = expandedKey == sub.key,
+                        onToggleExpand = {
+                            expandedKey = if (expandedKey == sub.key) {
+                                null
+                            } else {
+                                sub.key
+                            }
+                            Haptics.tick()
+                        },
+                        onApp = onApp,
+                        onNote = { note = it },
+                    )
+                }
+                item(key = "sub-clear") {
+                    OutlinedButton(
+                        onClick = { confirmClear = true },
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(
+                            Icons.Filled.Delete,
+                            contentDescription = null,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text("清空分类与作者订阅")
+                    }
+                }
+            }
+
+            if (recentHits.isNotEmpty()) {
+                item(key = "sub-hits-title") {
+                    V19SectionTitle("最近命中的新应用")
+                }
+                items(recentHits, key = { "hit-" + it.first.id }) { hit ->
+                    val app = hit.first
+                    Card(
+                        onClick = { onApp(app) },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.large,
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme
+                                .surfaceContainerLow,
+                        ),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                                .padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            AppIcon(app)
+                            Spacer(Modifier.width(14.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    app.name,
+                                    style = MaterialTheme.typography
+                                        .titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                                Text(
+                                    "${app.author} · ${app.category} · " +
+                                        formatDateTime(hit.second) +
+                                        " 发现",
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                )
+                                Text(
+                                    app.intro,
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                    maxLines = 3,
+                                )
+                            }
+                            Icon(
+                                Icons.Filled.NewReleases,
+                                contentDescription = "订阅命中",
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
+                }
+            }
+
+            item(key = "sub-categories-title") {
+                V19SectionTitle("订阅分类")
+            }
+            item(key = "sub-categories") {
+                GroupCard {
+                    if (state.apps.isEmpty()) {
+                        Text(
+                            "目录还没加载好，分类先列出来，" +
+                                "订阅开关照样能开。",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                            modifier = Modifier.padding(
+                                horizontal = 18.dp, vertical = 12.dp,
+                            ),
+                        )
+                    }
+                    for (category in categories) {
+                        val count = state.apps.count {
+                            it.category == category
+                        }
+                        val checked = categorySubs.any {
+                            it.value.equals(
+                                category, ignoreCase = true,
+                            )
+                        }
+                        SwitchRow(
+                            categoryIcon(category),
+                            category,
+                            (CATEGORY_INTROS[category] ?: "") +
+                                if (count > 0) {
+                                    " 现在收录 $count 个。"
+                                } else {
+                                    " 现在还没有收录。"
+                                } +
+                                if (checked) {
+                                    " 已订阅，有新收录就提醒。"
+                                } else {
+                                    ""
+                                },
+                            checked,
+                        ) {
+                            val nowOn =
+                                state.toggleCatalogSubscription(
+                                    CatalogSubscriptionKind.CATEGORY,
+                                    category,
+                                )
+                            note = if (nowOn) {
+                                "已订阅分类「$category」，有新收录就提醒你。"
+                            } else {
+                                "已取消订阅分类「$category」。"
+                            }
+                        }
+                    }
+                }
+            }
+
+            item(key = "sub-authors-title") {
+                V19SectionTitle("订阅作者")
+            }
+            item(key = "sub-author-search") {
+                Column {
+                    OutlinedTextField(
+                        value = authorQuery,
+                        onValueChange = { authorQuery = it },
+                        label = { Text("搜作者名") },
+                        placeholder = { Text("比如作者的 GitHub 名") },
+                        leadingIcon = {
+                            Icon(
+                                Icons.Filled.Search,
+                                contentDescription = null,
+                            )
+                        },
+                        singleLine = true,
+                        shape = MaterialTheme.shapes.large,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        if (authors.isEmpty()) {
+                            "目录还没加载好，作者列表等目录出来再看。"
+                        } else {
+                            "目录里共 ${authors.size} 位作者，" +
+                                "按收录数量排。订阅后这位作者有" +
+                                "新 App 收录就提醒你。"
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                }
+            }
+            if (authors.isNotEmpty() && shownAuthors.isEmpty()) {
+                item(key = "sub-author-empty") {
+                    EmptyState(
+                        icon = Icons.Filled.Search,
+                        title = "没找到这位作者",
+                        subtitle = "换个写法再搜，或清空搜索看全部作者。",
+                        actionLabel = "清空搜索",
+                        onAction = { authorQuery = "" },
+                    )
+                }
+            }
+            items(
+                shownAuthors,
+                key = { "author-" + it.first.lowercase() },
+            ) { (author, apps) ->
+                val checked = authorSubs.any {
+                    it.value.equals(author, ignoreCase = true)
+                }
+                GroupCard {
+                    SwitchRow(
+                        Icons.Filled.Person,
+                        author,
+                        "收录了 ${apps.size} 个：" +
+                            apps.take(3).joinToString("、") { it.name } +
+                            if (apps.size > 3) {
+                                " 等"
+                            } else {
+                                ""
+                            } +
+                            if (checked) {
+                                "。已订阅，有新收录就提醒。"
+                            } else {
+                                ""
+                            },
+                        checked,
+                    ) {
+                        val nowOn = state.toggleCatalogSubscription(
+                            CatalogSubscriptionKind.AUTHOR, author,
+                        )
+                        note = if (nowOn) {
+                            "已订阅作者「$author」，有新收录就提醒你。"
+                        } else {
+                            "已取消订阅作者「$author」。"
+                        }
+                    }
+                }
+            }
+
+            item(key = "sub-single-title") {
+                V19SectionTitle("单应用更新订阅")
+            }
+            item(key = "sub-single") {
+                GroupCard {
+                    if (singleApps.isEmpty()) {
+                        Text(
+                            "还没订阅单个 App。在任意 App 详情页打开" +
+                                "「更新提醒订阅」，装着的它有新版就" +
+                                "发通知。",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                            modifier = Modifier.padding(
+                                horizontal = 18.dp, vertical = 14.dp,
+                            ),
+                        )
+                    }
+                    for (app in singleApps) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                                .clickable(role = Role.Button) {
+                                    onApp(app)
+                                }
+                                .padding(
+                                    horizontal = 18.dp, vertical = 10.dp,
+                                ),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            AppIcon(app, size = 44)
+                            Spacer(Modifier.width(14.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    app.name,
+                                    style = MaterialTheme.typography
+                                        .titleMedium,
+                                )
+                                Text(
+                                    "目录版本 ${app.versionName} · " +
+                                        "有新版就提醒，点开看详情",
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                )
+                            }
+                            Switch(
+                                checked = true,
+                                onCheckedChange = {
+                                    state.toggleSubscription(app)
+                                    note = "已取消「${app.name}」的更新订阅。"
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+            item(key = "sub-how") {
+                V19Card {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Filled.Info,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            "提醒是怎么工作的",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "每次目录刷新成功后，商店把这次新收录的 " +
+                            "App 和你的订阅比对：命中的发一条通知，" +
+                            "同时记进通知中心，点开能直达详情。" +
+                            "订阅时目录里已经有的 App 不会补提醒；" +
+                            "每个订阅还能单独打开「更新也提醒」。" +
+                            "订阅会跟着设置备份一起导出恢复。",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                }
+            }
+            item(key = "sub-bottom") { Spacer(Modifier.height(24.dp)) }
+        }
+    }
+
+    if (confirmClear) {
+        AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            title = { Text("清空分类与作者订阅？") },
+            text = {
+                Text(
+                    "共 ${subs.size} 个订阅会被取消，之后有新收录" +
+                        "不再提醒。单应用更新订阅不受影响。" +
+                        "想恢复只能重新一个个订阅。",
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        state.clearCatalogSubscriptions()
+                        expandedKey = null
+                        confirmClear = false
+                        note = "分类与作者订阅已清空。"
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text("清空") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmClear = false }) {
+                    Text("取消")
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun SubscriptionRow(
+    state: StoreState,
+    sub: CatalogSubscription,
+    expanded: Boolean,
+    onToggleExpand: () -> Unit,
+    onApp: (CatalogApp) -> Unit,
+    onNote: (String) -> Unit,
+) {
+    val matching = remember(state.apps, sub.key) {
+        state.apps.filter { sub.matches(it) }
+    }
+    GroupCard {
+        Column(modifier = Modifier.padding(horizontal = 18.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .clickable(role = Role.Button) { onToggleExpand() }
+                    .padding(vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    if (sub.kind == CatalogSubscriptionKind.CATEGORY) {
+                        categoryIcon(sub.value)
+                    } else {
+                        Icons.Filled.Person
+                    },
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+                Spacer(Modifier.width(16.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        sub.displayLabel,
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        "现在收录 ${matching.size} 个" +
+                            if (sub.createdAtMillis > 0) {
+                                " · " + formatDateTime(
+                                    sub.createdAtMillis,
+                                ) + " 订阅"
+                            } else {
+                                ""
+                            } +
+                            if (sub.lastAlertAtMillis > 0) {
+                                " · 上次提醒 " + formatDateTime(
+                                    sub.lastAlertAtMillis,
+                                )
+                            } else {
+                                " · 还没提醒过"
+                            },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                }
+                Icon(
+                    if (expanded) {
+                        Icons.Filled.ExpandLess
+                    } else {
+                        Icons.Filled.ExpandMore
+                    },
+                    contentDescription = if (expanded) {
+                        "收起"
+                    } else {
+                        "展开看收录的 App"
+                    },
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            AnimatedVisibility(visible = expanded) {
+                Column {
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                            .padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                "更新也提醒",
+                                style = MaterialTheme.typography
+                                    .titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            Text(
+                                "这个订阅下的 App 出新版时也提醒，" +
+                                    "不只是新收录",
+                                style = MaterialTheme.typography
+                                    .bodyMedium,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                            )
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Switch(
+                            checked = sub.notifyUpdates,
+                            onCheckedChange = { value ->
+                                state.setCatalogSubscriptionNotifyUpdates(
+                                    sub, value,
+                                )
+                                onNote(
+                                    if (value) {
+                                        sub.displayLabel +
+                                            "已打开更新提醒。"
+                                    } else {
+                                        sub.displayLabel +
+                                            "已关更新提醒，只提醒新收录。"
+                                    },
+                                )
+                            },
+                        )
+                    }
+                    if (matching.isEmpty()) {
+                        Text(
+                            "目录里现在还没有这个订阅下的 App，" +
+                                "有新收录会第一时间提醒你。",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                            modifier = Modifier.padding(vertical = 8.dp),
+                        )
+                    }
+                    for (app in matching.take(12)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth()
+                                .clickable(role = Role.Button) {
+                                    onApp(app)
+                                }
+                                .padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            AppIcon(app, size = 40)
+                            Spacer(Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    app.name,
+                                    style = MaterialTheme.typography
+                                        .bodyLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                                Text(
+                                    "${app.versionName} · ${app.category}" +
+                                        " · ${app.author}",
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+                    if (matching.size > 12) {
+                        Text(
+                            "还有 ${matching.size - 12} 个，" +
+                                "去分类页或搜索里看全部。",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                            modifier = Modifier.padding(vertical = 6.dp),
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            state.toggleCatalogSubscription(
+                                sub.kind, sub.value,
+                            )
+                            onNote("已取消订阅${sub.displayLabel}。")
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = Modifier.fillMaxWidth()
+                            .padding(vertical = 10.dp),
+                    ) {
+                        Icon(
+                            Icons.Filled.Delete,
+                            contentDescription = null,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text("取消这个订阅")
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------
+// 性能与内存 (performance audit + real controls)
+// ---------------------------------------------------------------------
+
+private data class MemorySnapshot(
+    val heapUsedBytes: Long,
+    val heapMaxBytes: Long,
+    val deviceAvailBytes: Long,
+    val deviceTotalBytes: Long,
+    val lowMemory: Boolean,
+    val processPssKb: Long,
+)
+
+private fun readMemorySnapshot(context: Context): MemorySnapshot {
+    val runtime = Runtime.getRuntime()
+    val heapUsed = runtime.totalMemory() - runtime.freeMemory()
+    val manager = context.getSystemService(
+        Context.ACTIVITY_SERVICE,
+    ) as? android.app.ActivityManager
+    val info = android.app.ActivityManager.MemoryInfo()
+    manager?.getMemoryInfo(info)
+    val debugInfo = android.os.Debug.MemoryInfo()
+    android.os.Debug.getMemoryInfo(debugInfo)
+    return MemorySnapshot(
+        heapUsedBytes = heapUsed,
+        heapMaxBytes = runtime.maxMemory(),
+        deviceAvailBytes = info.availMem,
+        deviceTotalBytes = info.totalMem,
+        lowMemory = info.lowMemory,
+        processPssKb = debugInfo.totalPss.toLong(),
+    )
+}
+
+@Composable
+private fun PerfBar(
+    label: String,
+    valueText: String,
+    fraction: Float,
+    over: Boolean = false,
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                label,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(Modifier.width(12.dp))
+            Text(
+                valueText,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = if (over) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
+            )
+        }
+        Spacer(Modifier.height(4.dp))
+        LinearProgressIndicator(
+            progress = { fraction.coerceIn(0f, 1f) },
+            modifier = Modifier.fillMaxWidth()
+                .height(6.dp)
+                .clip(MaterialTheme.shapes.extraSmall),
+            color = if (over) {
+                MaterialTheme.colorScheme.error
+            } else {
+                MaterialTheme.colorScheme.primary
+            },
+        )
+    }
+}
+
+@Composable
+private fun PerfKindCard(summary: PerfKindSummary) {
+    val kind = summary.kind
+    V19Card {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                if (summary.isEmpty) {
+                    Icons.Filled.Info
+                } else if (summary.withinReference == true) {
+                    Icons.Filled.CheckCircle
+                } else {
+                    Icons.Filled.ErrorOutline
+                },
+                contentDescription = null,
+                tint = when {
+                    summary.isEmpty ->
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    summary.withinReference == true ->
+                        MaterialTheme.colorScheme.primary
+                    else -> MaterialTheme.colorScheme.error
+                },
+            )
+            Spacer(Modifier.width(10.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    kind.label,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    kind.description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        if (summary.isEmpty) {
+            Text(
+                "还没记录过。用几次商店、刷新几次目录后，" +
+                    "这里会自己有数。",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            val median = summary.medianMillis
+            if (median != null) {
+                PerfBar(
+                    label = "中位耗时（参考线 " +
+                        formatPerfMillis(kind.referenceMillis) + "）",
+                    valueText = formatPerfMillis(median),
+                    fraction = median.toFloat() /
+                        (kind.referenceMillis * 2f),
+                    over = median > kind.referenceMillis,
+                )
+                Spacer(Modifier.height(8.dp))
+            }
+            Text(
+                summary.verdict(),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            if (summary.sampleCount > 0) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "样本 ${summary.sampleCount} 条 · 最近 " +
+                        formatPerfMillis(summary.lastMillis ?: -1) +
+                        " · 平均 " +
+                        formatPerfMillis(summary.averageMillis ?: -1) +
+                        " · p95 " +
+                        formatPerfMillis(summary.p95Millis ?: -1) +
+                        " · 最快 " +
+                        formatPerfMillis(summary.minMillis ?: -1) +
+                        " · 最慢 " +
+                        formatPerfMillis(summary.maxMillis ?: -1) +
+                        if (summary.lastAtMillis > 0) {
+                            " · 上次 " +
+                                formatDateTime(summary.lastAtMillis)
+                        } else {
+                            ""
+                        },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun PerformanceScreen(
+    state: StoreState,
+    onBack: () -> Unit,
+) {
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    var tick by remember { mutableStateOf(0) }
+    var note by remember { mutableStateOf<String?>(null) }
+    var confirmClearPerf by remember { mutableStateOf(false) }
+    var confirmCleanIcons by remember { mutableStateOf(false) }
+    @Suppress("UNUSED_EXPRESSION")
+    tick
+    val report = remember(tick) { PerfAuditStore.report(context) }
+    val usage = remember(tick) { StorageManager.usage(context) }
+    val memory = remember(tick) { readMemorySnapshot(context) }
+    var iconCoverage by remember {
+        mutableStateOf<Pair<Int, Int>?>(null)
+    }
+    LaunchedEffect(state.apps, tick) {
+        val apps = state.apps
+        iconCoverage = withContext(Dispatchers.IO) {
+            val urls = apps.mapNotNull { it.iconUrl }
+                .filter { it.isNotBlank() }
+            val cached = urls.count {
+                IconPreloader.isCached(context, it)
+            }
+            cached to urls.size
+        }
+    }
+    val settings = state.settings
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        SubTopBar("性能与内存", onBack)
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                horizontal = 16.dp, vertical = 12.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item(key = "perf-summary") {
+                V19Card(primary = true) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Filled.Speed,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme
+                                .onPrimaryContainer,
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            if (report.isEmpty) {
+                                "还没有耗时记录"
+                            } else {
+                                "已记录 ${report.totalSamples} 条耗时" +
+                                    if (report.totalFailures > 0) {
+                                        "，${report.totalFailures} 条失败"
+                                    } else {
+                                        ""
+                                    }
+                            },
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme
+                                .onPrimaryContainer,
+                            modifier = Modifier.weight(1f),
+                        )
+                        IconButton(onClick = {
+                            tick++
+                            note = "已重新读取内存、缓存和耗时记录。"
+                            Haptics.tick()
+                        }) {
+                            Icon(
+                                Icons.Filled.Refresh,
+                                contentDescription = "重新读取",
+                                tint = MaterialTheme.colorScheme
+                                    .onPrimaryContainer,
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "启动和目录加载的耗时只记在这台手机上，" +
+                            "不进设置备份。参考线只是同机前后对比" +
+                            "的尺子，网络慢时联网刷新超过参考线" +
+                            "很正常，不代表商店坏了。",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onPrimaryContainer,
+                    )
+                    if (memory.lowMemory) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            "系统现在报内存紧张，滑列表和打开详情" +
+                                "可能变慢；关掉几个后台 App 会好些。",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            }
+            if (note != null) {
+                item(key = "perf-note") {
+                    Text(
+                        note ?: "",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 4.dp),
+                    )
+                }
+            }
+
+            item(key = "perf-kinds-title") {
+                V19SectionTitle("启动与目录耗时")
+            }
+            items(
+                report.summaries,
+                key = { "perf-" + it.kind.id },
+            ) { summary ->
+                PerfKindCard(summary)
+            }
+            if (report.recentSamples.isNotEmpty()) {
+                item(key = "perf-recent") {
+                    V19Card {
+                        Text(
+                            "最近记录",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        for (sample in report.recentSamples) {
+                            Text(
+                                formatDateTime(sample.timeMillis) +
+                                    " · " + sample.summaryLine(),
+                                style = MaterialTheme.typography
+                                    .bodyMedium,
+                                color = if (sample.ok) {
+                                    MaterialTheme.colorScheme
+                                        .onSurfaceVariant
+                                } else {
+                                    MaterialTheme.colorScheme.error
+                                },
+                                modifier = Modifier.padding(
+                                    vertical = 3.dp,
+                                ),
+                            )
+                        }
+                    }
+                }
+            }
+            item(key = "perf-report-actions") {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OutlinedButton(
+                        onClick = {
+                            clipboard.setText(
+                                AnnotatedString(report.toShareText()),
+                            )
+                            note = "性能审计报告已复制，" +
+                                "可以粘贴到反馈里。"
+                            Haptics.tick()
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Icon(
+                            Icons.Filled.ContentCopy,
+                            contentDescription = null,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text("复制审计报告")
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            try {
+                                context.startActivity(
+                                    Intent.createChooser(
+                                        Intent(Intent.ACTION_SEND)
+                                            .apply {
+                                                type = "text/plain"
+                                                putExtra(
+                                                    Intent.EXTRA_TEXT,
+                                                    report.toShareText(),
+                                                )
+                                            },
+                                        "分享性能审计报告",
+                                    ),
+                                )
+                            } catch (e: Exception) {
+                                note = "调起分享失败：${e.message}"
+                            }
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Icon(
+                            Icons.Filled.Share,
+                            contentDescription = null,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text("分享报告")
+                    }
+                    if (!report.isEmpty) {
+                        OutlinedButton(
+                            onClick = { confirmClearPerf = true },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Icon(
+                                Icons.Filled.Delete,
+                                contentDescription = null,
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text("清空耗时记录")
+                        }
+                    }
+                }
+            }
+
+            item(key = "perf-memory-title") {
+                V19SectionTitle("内存与图片缓存")
+            }
+            item(key = "perf-memory") {
+                V19Card {
+                    PerfBar(
+                        label = "商店进程堆内存",
+                        valueText = formatSize(memory.heapUsedBytes) +
+                            " / 上限 " +
+                            formatSize(memory.heapMaxBytes),
+                        fraction = if (memory.heapMaxBytes > 0) {
+                            memory.heapUsedBytes.toFloat() /
+                                memory.heapMaxBytes.toFloat()
+                        } else {
+                            0f
+                        },
+                        over = memory.heapMaxBytes > 0 &&
+                            memory.heapUsedBytes >
+                            memory.heapMaxBytes * 3 / 4,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    PerfBar(
+                        label = "手机可用内存",
+                        valueText = formatSize(
+                            memory.deviceAvailBytes,
+                        ) + " / 共 " +
+                            formatSize(memory.deviceTotalBytes),
+                        fraction = if (memory.deviceTotalBytes > 0) {
+                            memory.deviceAvailBytes.toFloat() /
+                                memory.deviceTotalBytes.toFloat()
+                        } else {
+                            0f
+                        },
+                        over = memory.lowMemory,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        "商店进程实际占用约 " +
+                            formatSize(memory.processPssKb * 1024) +
+                            "（含图片和系统库）。图标缓存 " +
+                            formatSize(usage.iconCacheBytes) +
+                            "，共 ${usage.iconCacheCount} 个文件；" +
+                            "目录缓存 " +
+                            formatSize(usage.catalogCacheBytes) +
+                            "，目录里现在 ${state.apps.size} 个 App。",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                    val coverage = iconCoverage
+                    if (coverage != null && coverage.second > 0) {
+                        Spacer(Modifier.height(12.dp))
+                        PerfBar(
+                            label = "目录图标已缓存",
+                            valueText = "${coverage.first} / " +
+                                "${coverage.second} 个",
+                            fraction = coverage.first.toFloat() /
+                                coverage.second.toFloat(),
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            if (coverage.first >= coverage.second) {
+                                "图标都缓存好了，滑列表不用等网络。"
+                            } else {
+                                "还没缓存的图标滑到时才加载；" +
+                                    "打开下面的预加载能提前拉好。"
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    OutlinedButton(
+                        onClick = { confirmCleanIcons = true },
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(
+                            Icons.Filled.CleaningServices,
+                            contentDescription = null,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            "清理图标缓存（" +
+                                formatSize(usage.iconCacheBytes) + "）",
+                        )
+                    }
+                }
+            }
+
+            item(key = "perf-presets-title") {
+                V19SectionTitle("流畅与省流量")
+            }
+            item(key = "perf-presets") {
+                V19Card {
+                    Text(
+                        "一键档位",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "流畅优先：打开商店就预加载图标，滑列表" +
+                            "直接显示。省流量：不预加载，滑到哪" +
+                            "加载到哪。两个档位改的都是下面这组" +
+                            "真实设置，随时能再改。",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    FlowRow(
+                        horizontalArrangement =
+                            Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Button(
+                            onClick = {
+                                state.updateImagePreloadPolicy(
+                                    ImagePreloadPolicy.ALWAYS,
+                                )
+                                state.updateImagePreloadCount(120)
+                                note = "已切到流畅优先：总是预加载，" +
+                                    "每次最多 120 张。"
+                                Haptics.doubleClick()
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Icon(
+                                Icons.Filled.Speed,
+                                contentDescription = null,
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text("流畅优先")
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                state.updateImagePreloadPolicy(
+                                    ImagePreloadPolicy.OFF,
+                                )
+                                state.updatePreloadScreenshots(false)
+                                note = "已切到省流量：不预加载图片，" +
+                                    "滑到哪加载到哪。"
+                                Haptics.doubleClick()
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Icon(
+                                Icons.Filled.Tune,
+                                contentDescription = null,
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text("省流量")
+                        }
+                    }
+                }
+            }
+            item(key = "perf-preload") {
+                GroupCard {
+                    Column(
+                        modifier = Modifier.padding(
+                            horizontal = 18.dp, vertical = 12.dp,
+                        ),
+                    ) {
+                        Text(
+                            "图片预加载",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            "现在：" +
+                                settings.imagePreloadPolicyOption.label +
+                                "，" +
+                                settings.imagePreloadPolicyOption
+                                    .description +
+                                "。每次最多 " +
+                                settings.imagePreloadCount + " 张" +
+                                if (state.offlineMode) {
+                                    "。离线模式开着，预加载暂停。"
+                                } else {
+                                    "。"
+                                },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        FlowRow(
+                            horizontalArrangement =
+                                Arrangement.spacedBy(8.dp),
+                            verticalArrangement =
+                                Arrangement.spacedBy(8.dp),
+                        ) {
+                            for (policy in ImagePreloadPolicy.entries) {
+                                FilterChip(
+                                    selected =
+                                        settings.imagePreloadPolicyOption ==
+                                        policy,
+                                    onClick = {
+                                        state.updateImagePreloadPolicy(
+                                            policy,
+                                        )
+                                        note = "图片预加载已改成「" +
+                                            policy.label + "」。"
+                                    },
+                                    label = { Text(policy.label) },
+                                )
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            "每次预加载张数",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        FlowRow(
+                            horizontalArrangement =
+                                Arrangement.spacedBy(8.dp),
+                            verticalArrangement =
+                                Arrangement.spacedBy(8.dp),
+                        ) {
+                            for (count in imagePreloadCountPresets) {
+                                FilterChip(
+                                    selected =
+                                        settings.imagePreloadCount ==
+                                        count,
+                                    onClick = {
+                                        state.updateImagePreloadCount(
+                                            count,
+                                        )
+                                        note = if (count == 0) {
+                                            "每次预加载 0 张，" +
+                                                "等于不预加载。"
+                                        } else {
+                                            "每次最多预加载 $count 张图片。"
+                                        }
+                                    },
+                                    label = {
+                                        Text(
+                                            if (count == 0) {
+                                                "0 张"
+                                            } else {
+                                                "$count 张"
+                                            },
+                                        )
+                                    },
+                                )
+                            }
+                        }
+                    }
+                    SwitchRow(
+                        Icons.Filled.Apps,
+                        "预加载截图",
+                        "连详情页截图一起提前拉好，占流量和缓存更多",
+                        settings.preloadScreenshots,
+                    ) { value ->
+                        state.updatePreloadScreenshots(value)
+                        note = if (value) {
+                            "已打开截图预加载。"
+                        } else {
+                            "已关截图预加载，只预加载图标。"
+                        }
+                    }
+                    Column(
+                        modifier = Modifier.padding(
+                            horizontal = 18.dp, vertical = 12.dp,
+                        ),
+                    ) {
+                        Button(
+                            onClick = { state.runPreloadNow() },
+                            enabled = !state.preloadRunning,
+                            shapes = ButtonDefaults.shapes(),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            if (state.preloadRunning) {
+                                LoadingIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text("正在预加载…")
+                            } else {
+                                Icon(
+                                    Icons.Filled.Download,
+                                    contentDescription = null,
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text("立即预加载图片")
+                            }
+                        }
+                        val preloadNote = state.preloadNote
+                        if (preloadNote != null) {
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                preloadNote,
+                                style = MaterialTheme.typography
+                                    .bodyMedium,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+            item(key = "perf-download") {
+                GroupCard {
+                    Column(
+                        modifier = Modifier.padding(
+                            horizontal = 18.dp, vertical = 12.dp,
+                        ),
+                    ) {
+                        Text(
+                            "同时下载个数",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            "现在同时下 ${settings.downloadConcurrency} " +
+                                "个。个数多总速度可能更快，但每个" +
+                                "都慢、也更吃内存；网络差时 1 个" +
+                                "更稳。",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        FlowRow(
+                            horizontalArrangement =
+                                Arrangement.spacedBy(8.dp),
+                            verticalArrangement =
+                                Arrangement.spacedBy(8.dp),
+                        ) {
+                            for (count in 1..3) {
+                                FilterChip(
+                                    selected =
+                                        settings.downloadConcurrency ==
+                                        count,
+                                    onClick = {
+                                        state.updateSettings(
+                                            settings.copy(
+                                                downloadConcurrency =
+                                                count,
+                                            ),
+                                        )
+                                        note = "同时下载已改成 $count 个，" +
+                                            "排队中的会按新个数走。"
+                                    },
+                                    label = { Text("$count 个") },
+                                )
+                            }
+                        }
+                    }
+                    SwitchRow(
+                        Icons.Filled.Refresh,
+                        "打开商店自动刷新目录",
+                        "关掉后启动更快、更省流量，目录要手动刷新",
+                        settings.autoRefresh,
+                    ) { value ->
+                        state.updateSettings(
+                            settings.copy(autoRefresh = value),
+                        )
+                        note = if (value) {
+                            "已打开自动刷新目录。"
+                        } else {
+                            "已关自动刷新，目录靠手动刷新。"
+                        }
+                    }
+                }
+            }
+            item(key = "perf-how") {
+                V19Card {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Filled.Storage,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            "这些数字哪来的",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "耗时是商店每次启动、读本地目录、联网" +
+                            "刷新时自己掐表记的；内存和缓存是点开" +
+                            "这页时现读的系统数字。列表滑起来卡" +
+                            "不卡没有单独测——图标缓存覆盖率和" +
+                            "预加载设置就是最直接的影响，上面都能改。",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                }
+            }
+            item(key = "perf-bottom") { Spacer(Modifier.height(24.dp)) }
+        }
+    }
+
+    if (confirmClearPerf) {
+        AlertDialog(
+            onDismissRequest = { confirmClearPerf = false },
+            title = { Text("清空耗时记录？") },
+            text = {
+                Text(
+                    "共 ${report.totalSamples + report.totalFailures} " +
+                        "条记录会被删掉，之后重新积累。" +
+                        "设置和缓存不受影响。",
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        PerfAuditStore.clear(context)
+                        confirmClearPerf = false
+                        tick++
+                        note = "耗时记录已清空。"
+                        Haptics.tick()
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text("清空") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmClearPerf = false }) {
+                    Text("取消")
+                }
+            },
+        )
+    }
+    if (confirmCleanIcons) {
+        AlertDialog(
+            onDismissRequest = { confirmCleanIcons = false },
+            title = { Text("清理图标缓存？") },
+            text = {
+                Text(
+                    "会删掉 " + formatSize(usage.iconCacheBytes) +
+                        " 的图标和截图缓存。之后滑到时重新加载，" +
+                        "没网时图标会先显示占位图。",
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val freed = StorageCleaner.cleanIcons(context)
+                        confirmCleanIcons = false
+                        tick++
+                        note = "图标缓存已清理，腾出 " +
+                            formatSize(freed) + "。"
+                        Haptics.doubleClick()
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text("清理") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmCleanIcons = false }) {
+                    Text("取消")
+                }
+            },
+        )
+    }
+}
+
+// ---------------------------------------------------------------------
+// 详情分享卡图片导出 (share-card image export)
+// ---------------------------------------------------------------------
+
+private data class ShareCardColors(
+    val surface: Int,
+    val header: Int,
+    val onHeader: Int,
+    val onSurface: Int,
+    val onSurfaceVariant: Int,
+    val badge: Int,
+    val onBadge: Int,
+    val primary: Int,
+    val personalBox: Int,
+    val onPersonalBox: Int,
+)
+
+private fun textPaint(
+    sizePx: Float,
+    color: Int,
+    bold: Boolean = false,
+): TextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+    textSize = sizePx
+    this.color = color
+    typeface = if (bold) {
+        Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+    } else {
+        Typeface.DEFAULT
+    }
+}
+
+private fun wrappedLayout(
+    text: String,
+    paint: TextPaint,
+    widthPx: Int,
+    maxLines: Int,
+): StaticLayout = StaticLayout.Builder
+    .obtain(text, 0, text.length, paint, widthPx.coerceAtLeast(1))
+    .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+    .setLineSpacing(0f, 1.18f)
+    .setMaxLines(maxLines)
+    .setEllipsize(TextUtils.TruncateAt.END)
+    .build()
+
+private fun drawWrapped(
+    canvas: Canvas,
+    text: String,
+    paint: TextPaint,
+    x: Float,
+    y: Float,
+    widthPx: Int,
+    maxLines: Int,
+): Float {
+    val layout = wrappedLayout(text, paint, widthPx, maxLines)
+    canvas.save()
+    canvas.translate(x, y)
+    layout.draw(canvas)
+    canvas.restore()
+    return y + layout.height
+}
+
+private fun drawRoundedBitmap(
+    canvas: Canvas,
+    bitmap: Bitmap,
+    dest: RectF,
+    radius: Float,
+) {
+    val path = android.graphics.Path().apply {
+        addRoundRect(dest, radius, radius, android.graphics.Path.Direction.CW)
+    }
+    canvas.save()
+    canvas.clipPath(path)
+    // Center-crop the source into dest.
+    val scale = maxOf(
+        dest.width() / bitmap.width.toFloat(),
+        dest.height() / bitmap.height.toFloat(),
+    )
+    val srcW = (dest.width() / scale).toInt().coerceIn(1, bitmap.width)
+    val srcH = (dest.height() / scale).toInt().coerceIn(1, bitmap.height)
+    val srcX = ((bitmap.width - srcW) / 2).coerceAtLeast(0)
+    val srcY = ((bitmap.height - srcH) / 2).coerceAtLeast(0)
+    canvas.drawBitmap(
+        bitmap,
+        Rect(srcX, srcY, srcX + srcW, srcY + srcH),
+        dest,
+        Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG),
+    )
+    canvas.restore()
+}
+
+/**
+ * Render [card] to a PNG-ready bitmap (1080 wide). Only facts
+ * the data layer put on the card are drawn; a missing icon
+ * becomes an honest letter tile, a missing screenshot simply
+ * leaves the section out. Colors come from the live M3E theme
+ * so the card matches the store's current look.
+ */
+private fun renderShareCardBitmap(
+    card: AppShareCard,
+    icon: Bitmap?,
+    screenshot: Bitmap?,
+    colors: ShareCardColors,
+): Bitmap {
+    val width = 1080
+    val margin = 72f
+    val contentWidth = (width - margin * 2).toInt()
+    val titlePaint = textPaint(64f, colors.onHeader, bold = true)
+    val authorPaint = textPaint(40f, colors.onHeader)
+    val badgePaint = textPaint(34f, colors.onBadge, bold = true)
+    val introPaint = textPaint(42f, colors.onSurface)
+    val factLabelPaint = textPaint(38f, colors.onSurfaceVariant)
+    val factValuePaint = textPaint(38f, colors.onSurface)
+    val personalPaint = textPaint(38f, colors.onPersonalBox)
+    val footerPaint = textPaint(32f, colors.onSurfaceVariant)
+    val linkPaint = textPaint(32f, colors.primary)
+
+    val iconSize = 200f
+    val titleWidth = (contentWidth - iconSize - 36).toInt()
+    val titleHeight = wrappedLayout(
+        card.title, titlePaint, titleWidth, 2,
+    ).height
+    val authorText = "作者：${card.author} · ${card.category}"
+    val authorHeight = wrappedLayout(
+        authorText, authorPaint, titleWidth, 2,
+    ).height
+    val headerHeight = margin + maxOf(
+        iconSize, titleHeight + 14f + authorHeight,
+    ) + 56f
+    val introHeight = if (card.intro.isBlank()) {
+        0
+    } else {
+        wrappedLayout(card.intro, introPaint, contentWidth, 4).height
+    }
+    val screenshotHeight = if (screenshot != null) 420f else 0f
+    val personalHeight = if (card.personalLine.isNullOrBlank()) {
+        0
+    } else {
+        wrappedLayout(
+            card.personalLine, personalPaint,
+            contentWidth - 64, 3,
+        ).height + 48
+    }
+    var factsHeight = 0f
+    for (fact in card.facts) {
+        val valueHeight = wrappedLayout(
+            fact.value, factValuePaint, 600, 2,
+        ).height
+        factsHeight += maxOf(58f, valueHeight + 14f)
+    }
+    val linkHeight = if (card.officialUrl.isNullOrBlank()) {
+        0
+    } else {
+        wrappedLayout(
+            card.officialUrl, linkPaint, contentWidth, 2,
+        ).height + 10
+    }
+    val footerHeight = wrappedLayout(
+        card.footer, footerPaint, contentWidth, 2,
+    ).height
+    val totalHeight = (
+        headerHeight + 44f + 64f + 36f +
+            (if (introHeight > 0) introHeight + 36f else 0f) +
+            (if (screenshotHeight > 0) screenshotHeight + 36f else 0f) +
+            (if (personalHeight > 0) personalHeight + 36f else 0f) +
+            factsHeight + 36f + linkHeight + footerHeight + margin
+        ).toInt().coerceAtLeast(900)
+
+    val bitmap = Bitmap.createBitmap(
+        width, totalHeight, Bitmap.Config.ARGB_8888,
+    )
+    val canvas = Canvas(bitmap)
+    canvas.drawColor(colors.surface)
+    // Header band with rounded bottom corners.
+    val headerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = colors.header
+    }
+    canvas.drawRoundRect(
+        RectF(0f, -80f, width.toFloat(), headerHeight),
+        64f, 64f, headerPaint,
+    )
+    // Icon, or an honest letter tile when there is none.
+    val iconRect = RectF(
+        margin, margin, margin + iconSize, margin + iconSize,
+    )
+    if (icon != null) {
+        drawRoundedBitmap(canvas, icon, iconRect, 44f)
+    } else {
+        val tilePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = colors.primary
+        }
+        canvas.drawRoundRect(iconRect, 44f, 44f, tilePaint)
+        val letter = card.title.trim().firstOrNull()
+            ?.toString() ?: "?"
+        val letterPaint = textPaint(96f, colors.surface, bold = true)
+        letterPaint.textAlign = Paint.Align.CENTER
+        val metrics = letterPaint.fontMetrics
+        canvas.drawText(
+            letter,
+            iconRect.centerX(),
+            iconRect.centerY() -
+                (metrics.ascent + metrics.descent) / 2f,
+            letterPaint,
+        )
+    }
+    var y = drawWrapped(
+        canvas, card.title, titlePaint,
+        margin + iconSize + 36f, margin, titleWidth, 2,
+    )
+    drawWrapped(
+        canvas, authorText, authorPaint,
+        margin + iconSize + 36f, y + 14f, titleWidth, 2,
+    )
+
+    y = headerHeight + 44f
+    // Badges as pills, wrapping to a second row if needed.
+    var badgeX = margin
+    val badgeRowTop = y
+    for (badge in card.badges) {
+        val textWidth = badgePaint.measureText(badge)
+        val pillWidth = textWidth + 44f
+        if (badgeX + pillWidth > width - margin &&
+            badgeX > margin
+        ) {
+            badgeX = margin
+            y += 76f
+        }
+        val pillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = colors.badge
+        }
+        canvas.drawRoundRect(
+            RectF(badgeX, y, badgeX + pillWidth, y + 60f),
+            30f, 30f, pillPaint,
+        )
+        val metrics = badgePaint.fontMetrics
+        canvas.drawText(
+            badge,
+            badgeX + 22f,
+            y + 30f - (metrics.ascent + metrics.descent) / 2f,
+            badgePaint,
+        )
+        badgeX += pillWidth + 18f
+    }
+    y = maxOf(y, badgeRowTop) + 60f + 36f
+
+    if (card.intro.isNotBlank()) {
+        y = drawWrapped(
+            canvas, card.intro, introPaint,
+            margin, y, contentWidth, 4,
+        ) + 36f
+    }
+    if (screenshot != null) {
+        drawRoundedBitmap(
+            canvas, screenshot,
+            RectF(
+                margin, y, width - margin, y + screenshotHeight,
+            ),
+            36f,
+        )
+        y += screenshotHeight + 36f
+    }
+    if (!card.personalLine.isNullOrBlank()) {
+        val boxHeight = personalHeight.toFloat()
+        val boxPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = colors.personalBox
+        }
+        canvas.drawRoundRect(
+            RectF(margin, y, width - margin, y + boxHeight),
+            32f, 32f, boxPaint,
+        )
+        drawWrapped(
+            canvas, card.personalLine, personalPaint,
+            margin + 32f, y + 24f, contentWidth - 64, 3,
+        )
+        y += boxHeight + 36f
+    }
+    for (fact in card.facts) {
+        val valueHeight = wrappedLayout(
+            fact.value, factValuePaint, 600, 2,
+        ).height
+        canvas.drawText(
+            fact.label, margin,
+            y + 42f, factLabelPaint,
+        )
+        drawWrapped(
+            canvas, fact.value, factValuePaint,
+            margin + 300f, y, 600, 2,
+        )
+        y += maxOf(58f, valueHeight + 14f)
+    }
+    y += 36f
+    if (!card.officialUrl.isNullOrBlank()) {
+        y = drawWrapped(
+            canvas, card.officialUrl, linkPaint,
+            margin, y, contentWidth, 2,
+        ) + 10f
+    }
+    drawWrapped(
+        canvas, card.footer, footerPaint,
+        margin, y, contentWidth, 2,
+    )
+    return bitmap
+}
+
+private fun shareCardCaption(card: AppShareCard): String {
+    val text = card.shareText()
+    return if (text.contains(card.title)) {
+        text
+    } else {
+        "【" + card.title + "】\n" + text
+    }
+}
+
+private fun saveShareCardToGallery(
+    context: Context,
+    card: AppShareCard,
+    bitmap: Bitmap,
+): Boolean {
+    return try {
+        val resolver = context.contentResolver
+        val collection = if (
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+        ) {
+            MediaStore.Images.Media.getContentUri(
+                MediaStore.VOLUME_EXTERNAL_PRIMARY,
+            )
+        } else {
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+        }
+        val values = ContentValues().apply {
+            put(MediaStore.Images.Media.DISPLAY_NAME, card.imageFileName)
+            put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                put(
+                    MediaStore.Images.Media.RELATIVE_PATH,
+                    "Pictures/TuxunOpen",
+                )
+                put(MediaStore.Images.Media.IS_PENDING, 1)
+            }
+        }
+        val uri = resolver.insert(collection, values) ?: return false
+        val written = resolver.openOutputStream(uri)?.use { out ->
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+        } ?: false
+        if (!written) {
+            resolver.delete(uri, null, null)
+            return false
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val done = ContentValues().apply {
+                put(MediaStore.Images.Media.IS_PENDING, 0)
+            }
+            resolver.update(uri, done, null, null)
+        }
+        true
+    } catch (_: Exception) {
+        false
+    }
+}
+
+/**
+ * Share-card preview + export. The personal rating/note only
+ * enters the card when the user flips the switch here (data
+ * layer rule); the default card is catalog facts only.
+ */
+@Composable
+fun ShareCardDialog(
+    state: StoreState,
+    app: CatalogApp,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    val scope = rememberCoroutineScope()
+    val personal = state.ratingNoteOf(app)
+    val hasPersonal = personal != null && !personal.isEmpty
+    var includePersonal by remember(app.id) { mutableStateOf(false) }
+    var bitmap by remember(app.id) { mutableStateOf<Bitmap?>(null) }
+    var busy by remember(app.id) { mutableStateOf(true) }
+    var note by remember(app.id) { mutableStateOf<String?>(null) }
+    val card = remember(app, includePersonal, state.installedTick) {
+        AppShareCards.build(
+            app = app,
+            context = context,
+            installed = state.installed(app),
+            includePersonal = includePersonal && hasPersonal,
+        )
+    }
+    val scheme = MaterialTheme.colorScheme
+    val colors = ShareCardColors(
+        surface = scheme.surface.toArgb(),
+        header = scheme.primaryContainer.toArgb(),
+        onHeader = scheme.onPrimaryContainer.toArgb(),
+        onSurface = scheme.onSurface.toArgb(),
+        onSurfaceVariant = scheme.onSurfaceVariant.toArgb(),
+        badge = scheme.secondaryContainer.toArgb(),
+        onBadge = scheme.onSecondaryContainer.toArgb(),
+        primary = scheme.primary.toArgb(),
+        personalBox = scheme.tertiaryContainer.toArgb(),
+        onPersonalBox = scheme.onTertiaryContainer.toArgb(),
+    )
+    LaunchedEffect(card) {
+        busy = true
+        note = null
+        bitmap = try {
+            val icon = card.iconUrl?.let { url ->
+                loadImageCached(context, url)?.asAndroidBitmap()
+            }
+            val shot = card.screenshotUrl?.let { url ->
+                loadImageCached(context, url)?.asAndroidBitmap()
+            }
+            withContext(Dispatchers.Default) {
+                renderShareCardBitmap(card, icon, shot, colors)
+            }
+        } catch (e: Exception) {
+            note = "分享卡生成失败：${e.message ?: "未知错误"}。" +
+                "可以先用文字分享。"
+            null
+        }
+        busy = false
+    }
+
+    Dialog(onDismissRequest = onDismiss) {
+        Card(
+            modifier = Modifier.fillMaxWidth()
+                .heightIn(max = 760.dp),
+            shape = MaterialTheme.shapes.extraLarge,
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface,
+            ),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    "分享卡片",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    "生成一张图发给朋友，图里是这个 App 的" +
+                        "介绍和官方链接。预览就是发出去的样子。",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                val bmp = bitmap
+                if (busy) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth()
+                            .aspectRatio(0.8f),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        LoadingIndicator(
+                            modifier = Modifier.size(48.dp),
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            "正在生成分享卡…",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                    }
+                } else if (bmp != null) {
+                    Image(
+                        bitmap = bmp.asImageBitmap(),
+                        contentDescription = app.name + " 分享卡预览",
+                        modifier = Modifier.fillMaxWidth()
+                            .clip(MaterialTheme.shapes.large),
+                        contentScale = ContentScale.FillWidth,
+                    )
+                } else {
+                    EmptyState(
+                        icon = Icons.Filled.ErrorOutline,
+                        title = "分享卡没生成出来",
+                        subtitle = note
+                            ?: "可以先用下面的文字分享。",
+                    )
+                }
+                if (hasPersonal) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                "带上我的评分和笔记",
+                                style = MaterialTheme.typography
+                                    .titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            Text(
+                                "默认不带。打开后卡片和配文里会" +
+                                    "出现你的评分与笔记，发之前" +
+                                    "看一眼预览。",
+                                style = MaterialTheme.typography
+                                    .bodyMedium,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                            )
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Switch(
+                            checked = includePersonal,
+                            onCheckedChange = {
+                                includePersonal = it
+                                Haptics.tick()
+                            },
+                        )
+                    }
+                } else {
+                    Text(
+                        "你还没给这个 App 评分或写笔记，" +
+                            "卡片只带目录资料。",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                }
+                if (note != null && bmp != null) {
+                    Text(
+                        note ?: "",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                Button(
+                    onClick = {
+                        val ready = bitmap ?: return@Button
+                        scope.launch {
+                            try {
+                                val file = withContext(Dispatchers.IO) {
+                                    val dir = File(
+                                        context.filesDir, "share-cards",
+                                    ).apply { mkdirs() }
+                                    File(dir, card.imageFileName).apply {
+                                        outputStream().use { out ->
+                                            ready.compress(
+                                                Bitmap.CompressFormat.PNG,
+                                                100, out,
+                                            )
+                                        }
+                                    }
+                                }
+                                val uri = FileProvider.getUriForFile(
+                                    context,
+                                    context.packageName +
+                                        ".fileprovider",
+                                    file,
+                                )
+                                val intent = Intent(Intent.ACTION_SEND)
+                                    .apply {
+                                        type = "image/png"
+                                        putExtra(
+                                            Intent.EXTRA_STREAM, uri,
+                                        )
+                                        putExtra(
+                                            Intent.EXTRA_SUBJECT,
+                                            card.title + " · 开源 App",
+                                        )
+                                        putExtra(
+                                            Intent.EXTRA_TEXT,
+                                            shareCardCaption(card),
+                                        )
+                                        addFlags(
+                                            Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                                        )
+                                    }
+                                context.startActivity(
+                                    Intent.createChooser(
+                                        intent,
+                                        "分享 " + card.title + " 卡片",
+                                    ),
+                                )
+                                Haptics.tick()
+                            } catch (e: Exception) {
+                                note = "调起图片分享失败：" +
+                                    (e.message ?: "未知错误") +
+                                    "。可以先保存到相册再发。"
+                            }
+                        }
+                    },
+                    enabled = !busy && bitmap != null,
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Icon(Icons.Filled.Share, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("分享图片")
+                }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OutlinedButton(
+                        onClick = {
+                            val ready = bitmap
+                                ?: return@OutlinedButton
+                            scope.launch {
+                                val ok = withContext(Dispatchers.IO) {
+                                    saveShareCardToGallery(
+                                        context, card, ready,
+                                    )
+                                }
+                                note = if (ok) {
+                                    "已保存到相册的 TuxunOpen 文件夹。"
+                                } else {
+                                    "保存到相册失败，换分享图片试试。"
+                                }
+                                if (ok) Haptics.doubleClick()
+                            }
+                        },
+                        enabled = !busy && bitmap != null,
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Icon(
+                            Icons.Filled.Save,
+                            contentDescription = null,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text("保存到相册")
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            clipboard.setText(
+                                AnnotatedString(
+                                    shareCardCaption(card),
+                                ),
+                            )
+                            note = "分享文字已复制。"
+                            Haptics.tick()
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Icon(
+                            Icons.Filled.ContentCopy,
+                            contentDescription = null,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text("复制文字")
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            try {
+                                context.startActivity(
+                                    Intent.createChooser(
+                                        Intent(Intent.ACTION_SEND).apply {
+                                            type = "text/plain"
+                                            putExtra(
+                                                Intent.EXTRA_SUBJECT,
+                                                card.title +
+                                                    " · 开源 App",
+                                            )
+                                            putExtra(
+                                                Intent.EXTRA_TEXT,
+                                                shareCardCaption(card),
+                                            )
+                                        },
+                                        "分享 " + card.title,
+                                    ),
+                                )
+                                Haptics.tick()
+                            } catch (e: Exception) {
+                                note = "调起文字分享失败：" +
+                                    (e.message ?: "未知错误")
+                            }
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Icon(
+                            Icons.Filled.Share,
+                            contentDescription = null,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text("分享文字")
+                    }
+                }
+                TextButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("关闭") }
+            }
+        }
+    }
+}

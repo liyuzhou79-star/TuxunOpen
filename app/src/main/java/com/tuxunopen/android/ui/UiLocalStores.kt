@@ -462,6 +462,85 @@ object UpdateNotifier {
 }
 
 /**
+ * Posts the "your subscribed category/author has new apps"
+ * notification (v1.9.0). The inbox entries themselves are
+ * written by the data layer (CatalogSubscriptionStore
+ * .recordAlerts); this only raises the system notification,
+ * on its own channel so it can be muted separately from
+ * update reminders.
+ */
+object SubscriptionNotifier {
+    private const val CHANNEL_ID = "subscriptions"
+    private const val NOTIFICATION_ID = 9102
+
+    fun notifyAlerts(
+        context: Context,
+        alerts: List<com.tuxunopen.android.data
+            .CatalogSubscriptionAlert>,
+    ) {
+        val real = alerts.filter { !it.isEmpty }
+        if (real.isEmpty()) return
+        try {
+            val manager = context.getSystemService(
+                Context.NOTIFICATION_SERVICE,
+            ) as android.app.NotificationManager
+            if (android.os.Build.VERSION.SDK_INT >=
+                android.os.Build.VERSION_CODES.O
+            ) {
+                manager.createNotificationChannel(
+                    android.app.NotificationChannel(
+                        CHANNEL_ID,
+                        "订阅提醒",
+                        android.app.NotificationManager
+                            .IMPORTANCE_DEFAULT,
+                    ),
+                )
+            }
+            val launch = context.packageManager
+                .getLaunchIntentForPackage(context.packageName)
+            val pending = if (launch == null) {
+                null
+            } else {
+                android.app.PendingIntent.getActivity(
+                    context,
+                    NOTIFICATION_ID,
+                    launch.addFlags(
+                        android.content.Intent.FLAG_ACTIVITY_NEW_TASK or
+                            android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP,
+                    ),
+                    android.app.PendingIntent.FLAG_UPDATE_CURRENT or
+                        android.app.PendingIntent.FLAG_IMMUTABLE,
+                )
+            }
+            val headline = com.tuxunopen.android.data
+                .CatalogSubscriptionAlerts.batchSummary(real)
+            val lines = real.joinToString("\n") { alert ->
+                alert.summary() + "：" + alert.appNamesLine()
+            }
+            val builder = androidx.core.app.NotificationCompat
+                .Builder(context, CHANNEL_ID)
+                .setSmallIcon(
+                    com.tuxunopen.android.R.mipmap.ic_launcher,
+                )
+                .setContentTitle(headline)
+                .setContentText(lines.lineSequence().firstOrNull() ?: "")
+                .setStyle(
+                    androidx.core.app.NotificationCompat.BigTextStyle()
+                        .bigText(
+                            lines +
+                                "\n打开 TuxunOpen 的通知中心就能看详情。",
+                        ),
+                )
+                .setAutoCancel(true)
+            if (pending != null) builder.setContentIntent(pending)
+            manager.notify(NOTIFICATION_ID, builder.build())
+        } catch (_: Exception) {
+            // A failed reminder must never break a catalog refresh.
+        }
+    }
+}
+
+/**
  * Favorite tags (分组标签), UI-local until the data layer carries
  * them: appId -> tag set, stored as one JSON object string.
  * Tags are user words; cap count/length so a paste accident cannot

@@ -66,6 +66,10 @@ import com.tuxunopen.android.ui.UpdatesScreen
 class TuxunOpenApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        // Performance audit (v1.9.0): earliest mark we can take;
+        // the first-frame sample is recorded in StoreRoot.
+        com.tuxunopen.android.data.PerfStartupTracker
+            .markProcessStart()
         Haptics.init(this)
     }
 }
@@ -201,6 +205,15 @@ private fun StoreRoot(shortcut: String? = null) {
     LaunchedEffect(Unit) {
         Haptics.enabled = state.settings.haptics
         state.start()
+        // First frame on screen: record the startup sample once
+        // per process (the tracker itself guards repeats).
+        androidx.compose.runtime.withFrameNanos { }
+        com.tuxunopen.android.data.PerfStartupTracker
+            .recordFirstFrame(
+                context.applicationContext,
+                appCount = state.apps.size
+                    .takeIf { it > 0 } ?: -1,
+            )
     }
     // v1.8.0 widget data: keep the stored snapshot (update
     // count + recommendations) fresh whenever the catalog,
