@@ -13,7 +13,63 @@
       "source": {
         "type": "github",
         "repo": "MorpheApp/morphe-manager"
-      }
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "icon",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-icon",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 MorpheApp/morphe-manager的官方图片目录补抓图标",
+          "autoFixable": true,
+          "targetField": "iconUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        },
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 MorpheApp/morphe-manager的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 2,
+      "linkRepairManualCount": 0
     },
     {
       "id": "auto-rtranslator",
@@ -28,7 +84,45 @@
       "source": {
         "type": "github",
         "repo": "niedev/RTranslator"
-      }
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 niedev/RTranslator的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0
     },
     {
       "id": "auto-materialfiles",
@@ -51,7 +145,26 @@
         "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png",
         "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png",
         "https://raw.githubusercontent.com/zhanghai/MaterialFiles/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
-      ]
+      ],
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0
     },
     {
       "id": "auto-archivetune",
@@ -66,7 +179,45 @@
       "source": {
         "type": "github",
         "repo": "rukamori/ArchiveTune"
-      }
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 rukamori/ArchiveTune的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0
     },
     {
       "id": "auto-pixiv-shaft",
@@ -81,7 +232,45 @@
       "source": {
         "type": "github",
         "repo": "CeuiLiSA/Pixiv-Shaft"
-      }
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 CeuiLiSA/Pixiv-Shaft的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0
     },
     {
       "id": "ext-ehviewer-cn-sxj",
@@ -103,7 +292,28 @@
       },
       "screenshots": [
         "https://raw.githubusercontent.com/xiaojieonly/Ehviewer_CN_SXJ/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png"
-      ]
+      ],
+      "stars": 30670,
+      "forks": 820,
+      "activity": {
+        "releases90d": 1,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": 9,
+        "level": "active",
+        "levelLabel": "活跃",
+        "windowDays": 90,
+        "datedReleases": 1
+      },
+      "activityBonus": 7,
+      "baseSortScore": 51.87,
+      "healthSortPenalty": 0.0,
+      "sortScore": 51.87,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0
     },
     {
       "id": "ext-markor",
@@ -122,7 +332,47 @@
       "source": {
         "type": "github",
         "repo": "gsantner/markor"
-      }
+      },
+      "stars": 6597,
+      "forks": 589,
+      "activity": {
+        "releases90d": 1,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": 54,
+        "level": "quiet",
+        "levelLabel": "较少更新",
+        "windowDays": 90,
+        "datedReleases": 1
+      },
+      "activityBonus": 3,
+      "baseSortScore": 41.19,
+      "healthSortPenalty": 0.0,
+      "sortScore": 41.19,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 gsantner/markor的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0
     },
     {
       "id": "auto-installerx-revived",
@@ -139,7 +389,63 @@
       "source": {
         "type": "github",
         "repo": "wxxsfxyzm/InstallerX-Revived"
-      }
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 39.08,
+      "healthSortPenalty": 0.0,
+      "sortScore": 39.08,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "icon",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-icon",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 wxxsfxyzm/InstallerX-Revived的官方图片目录补抓图标",
+          "autoFixable": true,
+          "targetField": "iconUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        },
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 wxxsfxyzm/InstallerX-Revived的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 2,
+      "linkRepairManualCount": 0
     },
     {
       "id": "auto-client",
@@ -162,7 +468,26 @@
         "https://f-droid.org/repo/com.looker.droidify/en-US/phoneScreenshots/2.png",
         "https://f-droid.org/repo/com.looker.droidify/en-US/phoneScreenshots/3.png",
         "https://f-droid.org/repo/com.looker.droidify/en-US/phoneScreenshots/4.png"
-      ]
+      ],
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 38.99,
+      "healthSortPenalty": 0.0,
+      "sortScore": 38.99,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0
     },
     {
       "id": "auto-moonlight-android",
@@ -179,7 +504,30 @@
       "source": {
         "type": "github",
         "repo": "moonlight-stream/moonlight-android"
-      }
+      },
+      "screenshots": [
+        "https://raw.githubusercontent.com/moonlight-stream/moonlight-android/master/fastlane/metadata/android/en-US/images/phoneScreenshots/1-pc.png",
+        "https://raw.githubusercontent.com/moonlight-stream/moonlight-android/master/fastlane/metadata/android/en-US/images/phoneScreenshots/2-settings.png"
+      ],
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 38.95,
+      "healthSortPenalty": 0.0,
+      "sortScore": 38.95,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0
     },
     {
       "id": "auto-hail",
@@ -202,7 +550,26 @@
         "https://raw.githubusercontent.com/aistra0528/Hail/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png",
         "https://raw.githubusercontent.com/aistra0528/Hail/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
         "https://raw.githubusercontent.com/aistra0528/Hail/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png"
-      ]
+      ],
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 38.92,
+      "healthSortPenalty": 0.0,
+      "sortScore": 38.92,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0
     },
     {
       "id": "auto-plain-app",
@@ -227,7 +594,26 @@
         "https://raw.githubusercontent.com/plainhub/plain-app/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png",
         "https://raw.githubusercontent.com/plainhub/plain-app/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png",
         "https://raw.githubusercontent.com/plainhub/plain-app/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
-      ]
+      ],
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 38.7,
+      "healthSortPenalty": 0.0,
+      "sortScore": 38.7,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0
     },
     {
       "id": "ext-urlcheck",
@@ -240,7 +626,7 @@
       "iconUrl": "https://raw.githubusercontent.com/TrianguloY/URLCheck/HEAD/fastlane/metadata/android/en-US/images/icon.png",
       "origin": "auto",
       "downloadPolicy": "external",
-      "stars": 2196,
+      "stars": 2195,
       "forks": 140,
       "version": "3.5",
       "publishedAt": "2026-04-07T18:11:50Z",
@@ -248,7 +634,45 @@
       "source": {
         "type": "github",
         "repo": "TrianguloY/URLCheck"
-      }
+      },
+      "activity": {
+        "releases90d": 0,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": 255,
+        "level": "dormant",
+        "levelLabel": "久未更新",
+        "windowDays": 90,
+        "datedReleases": 1
+      },
+      "activityBonus": 0,
+      "baseSortScore": 33.42,
+      "healthSortPenalty": 0.0,
+      "sortScore": 33.42,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 TrianguloY/URLCheck的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0
     },
     {
       "id": "auto-bangumi",
@@ -265,7 +689,45 @@
       "source": {
         "type": "github",
         "repo": "czy0729/Bangumi"
-      }
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 38.03,
+      "healthSortPenalty": 0.0,
+      "sortScore": 38.03,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 czy0729/Bangumi的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0
     },
     {
       "id": "auto-rethink-app",
@@ -290,7 +752,26 @@
         "https://f-droid.org/repo/com.celzero.bravedns/en-US/phoneScreenshots/4.png",
         "https://f-droid.org/repo/com.celzero.bravedns/en-US/phoneScreenshots/5.png",
         "https://f-droid.org/repo/com.celzero.bravedns/en-US/phoneScreenshots/6.png"
-      ]
+      ],
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 37.89,
+      "healthSortPenalty": 0.0,
+      "sortScore": 37.89,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0
     },
     {
       "id": "auto-android",
@@ -307,7 +788,45 @@
       "source": {
         "type": "github",
         "repo": "nextcloud/android"
-      }
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 37.63,
+      "healthSortPenalty": 0.0,
+      "sortScore": 37.63,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 nextcloud/android的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0
     },
     {
       "id": "auto-streetcomplete",
@@ -324,7 +843,63 @@
       "source": {
         "type": "github",
         "repo": "streetcomplete/StreetComplete"
-      }
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 37.16,
+      "healthSortPenalty": 0.0,
+      "sortScore": 37.16,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "icon",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-icon",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 streetcomplete/StreetComplete的官方图片目录补抓图标",
+          "autoFixable": true,
+          "targetField": "iconUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        },
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 streetcomplete/StreetComplete的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 2,
+      "linkRepairManualCount": 0
     },
     {
       "id": "auto-musify",
@@ -341,7 +916,32 @@
       "source": {
         "type": "github",
         "repo": "gokadzev/Musify"
-      }
+      },
+      "screenshots": [
+        "https://raw.githubusercontent.com/gokadzev/Musify/master/fastlane/metadata/android/en-US/images/phoneScreenshots/01.jpg",
+        "https://raw.githubusercontent.com/gokadzev/Musify/master/fastlane/metadata/android/en-US/images/phoneScreenshots/02.jpg",
+        "https://raw.githubusercontent.com/gokadzev/Musify/master/fastlane/metadata/android/en-US/images/phoneScreenshots/03.jpg",
+        "https://raw.githubusercontent.com/gokadzev/Musify/master/fastlane/metadata/android/en-US/images/phoneScreenshots/04.jpg"
+      ],
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 36.62,
+      "healthSortPenalty": 0.0,
+      "sortScore": 36.62,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0
     },
     {
       "id": "ext-seriesguide",
@@ -362,7 +962,63 @@
       "source": {
         "type": "github",
         "repo": "UweTrottmann/SeriesGuide"
-      }
+      },
+      "activity": {
+        "releases90d": 1,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": 22,
+        "level": "active",
+        "levelLabel": "活跃",
+        "windowDays": 90,
+        "datedReleases": 1
+      },
+      "activityBonus": 7,
+      "baseSortScore": 40.37,
+      "healthSortPenalty": 0.0,
+      "sortScore": 40.37,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "icon",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-icon",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 UweTrottmann/SeriesGuide的官方图片目录补抓图标",
+          "autoFixable": true,
+          "targetField": "iconUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        },
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 UweTrottmann/SeriesGuide的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 2,
+      "linkRepairManualCount": 0
     },
     {
       "id": "auto-copymanga",
@@ -387,7 +1043,26 @@
         "https://raw.githubusercontent.com/fumiama/copymanga/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png",
         "https://raw.githubusercontent.com/fumiama/copymanga/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png",
         "https://raw.githubusercontent.com/fumiama/copymanga/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
-      ]
+      ],
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 36.48,
+      "healthSortPenalty": 0.0,
+      "sortScore": 36.48,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0
     },
     {
       "id": "auto-vivi-music",
@@ -412,7 +1087,26 @@
         "https://raw.githubusercontent.com/vivizzz007/vivi-music/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png",
         "https://raw.githubusercontent.com/vivizzz007/vivi-music/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png",
         "https://raw.githubusercontent.com/vivizzz007/vivi-music/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png"
-      ]
+      ],
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 36.46,
+      "healthSortPenalty": 0.0,
+      "sortScore": 36.46,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0
     },
     {
       "id": "auto-easybangumi",
@@ -429,7 +1123,63 @@
       "source": {
         "type": "github",
         "repo": "easybangumiorg/EasyBangumi"
-      }
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 36.14,
+      "healthSortPenalty": 0.0,
+      "sortScore": 36.14,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "icon",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-icon",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 easybangumiorg/EasyBangumi的官方图片目录补抓图标",
+          "autoFixable": true,
+          "targetField": "iconUrl",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        },
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 easybangumiorg/EasyBangumi的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 2,
+      "linkRepairManualCount": 0
     },
     {
       "id": "auto-textbee",
@@ -446,7 +1196,45 @@
       "source": {
         "type": "github",
         "repo": "textbee/textbee"
-      }
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 35.39,
+      "healthSortPenalty": 0.0,
+      "sortScore": 35.39,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从官方 GitHub 仓库 textbee/textbee的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0
     },
     {
       "id": "auto-amarok-hider",
@@ -470,7 +1258,469 @@
         "https://raw.githubusercontent.com/deltazefiro/Amarok-Hider/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png",
         "https://raw.githubusercontent.com/deltazefiro/Amarok-Hider/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png",
         "https://raw.githubusercontent.com/deltazefiro/Amarok-Hider/HEAD/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png"
-      ]
+      ],
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 35.3,
+      "healthSortPenalty": 0.0,
+      "sortScore": 35.3,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-ac-mdiq-podcini-a",
+      "name": "Podcini.A - Extensible media instrument",
+      "author": "Xilin Jia",
+      "category": "自动发现",
+      "fdroidCategories": [
+        "Podcast"
+      ],
+      "description": "Your premier podcast/media instrument, now extensible, capable of YouTubing",
+      "intro": "Your premier podcast/media instrument, now extensible, capable of YouTubing",
+      "packageName": "ac.mdiq.Podcini.A",
+      "license": "GPL-3.0-only",
+      "iconUrl": "https://f-droid.org/repo/ac.mdiq.Podcini.A/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.WAKE_LOCK",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.CHANGE_WIFI_MULTICAST_STATE",
+        "android.permission.ACCESS_LOCAL_NETWORK",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.BLUETOOTH",
+        "android.permission.VIBRATE",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.FOREGROUND_SERVICE",
+        "ac.mdiq.Podcini.A.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "android.permission.READ_EXTERNAL_STORAGE"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "ac.mdiq.Podcini.A"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（ac.mdiq.Podcini.A）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-app-atrium",
+      "name": "Atrium",
+      "author": "retransmit",
+      "category": "自动发现",
+      "fdroidCategories": [
+        "Download",
+        "Remote Controller"
+      ],
+      "description": "Control your self-hosted media stack from one app",
+      "intro": "Control your self-hosted media stack from one app",
+      "packageName": "app.atrium",
+      "license": "GPL-3.0-or-later",
+      "iconUrl": "https://f-droid.org/repo/app.atrium/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
+        "app.atrium.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "app.atrium"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（app.atrium）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-app-chompass",
+      "name": "Chompass - Calorie Tracker",
+      "author": "fitguy",
+      "category": "生活安全",
+      "fdroidCategories": [
+        "Diet",
+        "Sports & Health"
+      ],
+      "description": "Ad-free AI calorie tracker. Snap, speak, or type meals. Open source.",
+      "intro": "Ad-free AI calorie tracker.",
+      "packageName": "app.chompass",
+      "license": "GPL-3.0-or-later",
+      "iconUrl": "https://f-droid.org/repo/app.chompass/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.WAKE_LOCK",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE",
+        "android.permission.BLUETOOTH_SCAN",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.health.READ_WEIGHT",
+        "android.permission.health.WRITE_WEIGHT",
+        "android.permission.health.READ_NUTRITION",
+        "android.permission.health.WRITE_NUTRITION",
+        "android.permission.health.READ_BODY_FAT",
+        "android.permission.health.WRITE_BODY_FAT",
+        "android.permission.health.READ_BONE_MASS",
+        "android.permission.health.READ_BODY_WATER_MASS",
+        "android.permission.health.READ_LEAN_BODY_MASS",
+        "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
+        "android.permission.health.READ_TOTAL_CALORIES_BURNED",
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_EXERCISE",
+        "android.permission.health.WRITE_HEIGHT",
+        "android.permission.health.READ_SLEEP",
+        "android.permission.health.READ_RESTING_HEART_RATE",
+        "android.permission.health.READ_HYDRATION",
+        "android.permission.health.WRITE_HYDRATION",
+        "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND",
+        "android.permission.health.READ_HEALTH_DATA_HISTORY",
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.BLUETOOTH_ADVERTISE",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "app.chompass.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "app.chompass"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（app.chompass）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-app-fedilab-castlab",
+      "name": "CastLab",
+      "author": "Thomas",
+      "category": "自动发现",
+      "fdroidCategories": [
+        "Cast",
+        "Gallery",
+        "Local Media Player",
+        "Online Media Player",
+        "Remote Controller"
+      ],
+      "description": "将您的媒体投屏到 DLNA/UPnP 和 FCast 设备",
+      "intro": "将您的媒体投屏到 DLNA/UPnP 和 FCast 设备",
+      "packageName": "app.fedilab.castlab",
+      "license": "GPL-3.0-only",
+      "iconUrl": "https://f-droid.org/repo/app.fedilab.castlab/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.CHANGE_WIFI_MULTICAST_STATE",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION",
+        "android.permission.INTERNET",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE",
+        "android.permission.WAKE_LOCK",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.CHANGE_NETWORK_STATE",
+        "android.permission.CAMERA",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.POST_NOTIFICATIONS",
+        "app.fedilab.castlab.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "com.sec.android.provider.badge.permission.READ",
+        "com.sec.android.provider.badge.permission.WRITE",
+        "com.htc.launcher.permission.READ_SETTINGS",
+        "com.htc.launcher.permission.UPDATE_SHORTCUT",
+        "com.sonyericsson.home.permission.BROADCAST_BADGE",
+        "com.sonymobile.home.permission.PROVIDER_INSERT_BADGE",
+        "com.anddoes.launcher.permission.UPDATE_COUNT",
+        "com.majeur.launcher.permission.UPDATE_BADGE",
+        "com.huawei.android.launcher.permission.CHANGE_BADGE",
+        "com.huawei.android.launcher.permission.READ_SETTINGS",
+        "com.huawei.android.launcher.permission.WRITE_SETTINGS",
+        "android.permission.READ_APP_BADGE",
+        "com.oppo.launcher.permission.READ_SETTINGS",
+        "com.oppo.launcher.permission.WRITE_SETTINGS",
+        "me.everything.badger.permission.BADGE_COUNT_READ",
+        "me.everything.badger.permission.BADGE_COUNT_WRITE"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "app.fedilab.castlab"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（app.fedilab.castlab）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0
+    },
+    {
+      "screenshots": [],
+      "id": "auto-fd-app-getknit-knit",
+      "name": "Knit",
+      "author": "Jeffrey Walter Mixon",
+      "category": "浏览器隐私",
+      "fdroidCategories": [
+        "Connectivity",
+        "Messaging",
+        "Security"
+      ],
+      "description": "通过 Wi-Fi Aware 和 Bluetooth 加密 Mesh 聊天，无需互联网和服务器。",
+      "intro": "通过 Wi-Fi Aware 和 Bluetooth 加密 Mesh 聊天，无需互联网和服务器。",
+      "packageName": "app.getknit.knit",
+      "license": "GPL-3.0-or-later",
+      "iconUrl": "https://f-droid.org/repo/app.getknit.knit/en-US/icon.png",
+      "antiFeatures": [],
+      "permissions": [
+        "android.permission.FOREGROUND_SERVICE_MICROPHONE",
+        "android.permission.USE_FULL_SCREEN_INTENT",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.MANAGE_OWN_CALLS",
+        "android.permission.FOREGROUND_SERVICE_PHONE_CALL",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.CHANGE_WIFI_STATE",
+        "android.permission.NEARBY_WIFI_DEVICES",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.CHANGE_NETWORK_STATE",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.BLUETOOTH_SCAN",
+        "android.permission.BLUETOOTH_ADVERTISE",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "android.permission.WAKE_LOCK",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "app.getknit.knit.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "origin": "auto",
+      "source": {
+        "type": "fdroid",
+        "package": "app.getknit.knit"
+      },
+      "activity": {
+        "releases90d": null,
+        "releases90dIsMinimum": false,
+        "daysSinceRelease": null,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "activityBonus": 0,
+      "baseSortScore": 0.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 0.0,
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "reason": null,
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（app.getknit.knit）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0
     }
   ]
 }

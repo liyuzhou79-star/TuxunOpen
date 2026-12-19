@@ -1,38 +1,38 @@
 {
-  "generatedAt": "2026-12-19T02:25:07Z",
-  "appCount": 51,
+  "generatedAt": "2026-12-19T02:46:37Z",
+  "appCount": 56,
   "featuredCount": 12,
   "staleCount": 1,
   "gapCounts": {
     "icon": 4,
-    "screenshots": 17,
+    "screenshots": 19,
     "permissions": 7,
-    "history": 7,
-    "digest": 8,
+    "history": 12,
+    "digest": 13,
     "intro": 0
   },
   "countsByOrigin": {
-    "auto": 24,
+    "auto": 29,
     "curated": 27
   },
   "countsByPolicy": {
     "external": 4,
-    "in-store": 47
+    "in-store": 52
   },
   "countsByCategory": {
     "官方外链": 4,
     "工具系统": 8,
     "影音阅读": 6,
-    "浏览器隐私": 4,
+    "浏览器隐私": 5,
     "游戏": 3,
-    "生活安全": 6,
-    "自动发现": 20
+    "生活安全": 7,
+    "自动发现": 23
   },
   "authors": [
     {
       "name": "LocalSend",
       "count": 1,
-      "totalStars": 104741
+      "totalStars": 104745
     },
     {
       "name": "Team NewPipe",
@@ -47,12 +47,12 @@
     {
       "name": "KOReader",
       "count": 1,
-      "totalStars": 31889
+      "totalStars": 31890
     },
     {
       "name": "xiaojieonly",
       "count": 1,
-      "totalStars": 30669
+      "totalStars": 30671
     },
     {
       "name": "Mihon",
@@ -107,7 +107,7 @@
     {
       "name": "rukamori",
       "count": 1,
-      "totalStars": 9569
+      "totalStars": 9570
     },
     {
       "name": "CeuiLiSA",
@@ -137,12 +137,12 @@
     {
       "name": "moonlight-stream",
       "count": 1,
-      "totalStars": 7849
+      "totalStars": 7850
     },
     {
       "name": "aistra0528",
       "count": 1,
-      "totalStars": 7804
+      "totalStars": 7806
     },
     {
       "name": "plainhub",
@@ -152,7 +152,7 @@
     {
       "name": "00-Evan",
       "count": 1,
-      "totalStars": 6981
+      "totalStars": 6982
     },
     {
       "name": "HeliBorg",
@@ -265,12 +265,32 @@
       "totalStars": 0
     },
     {
+      "name": "fitguy",
+      "count": 1,
+      "totalStars": 0
+    },
+    {
+      "name": "Jeffrey Walter Mixon",
+      "count": 1,
+      "totalStars": 0
+    },
+    {
       "name": "KDE",
       "count": 1,
       "totalStars": 0
     },
     {
+      "name": "retransmit",
+      "count": 1,
+      "totalStars": 0
+    },
+    {
       "name": "Termux",
+      "count": 1,
+      "totalStars": 0
+    },
+    {
+      "name": "Thomas",
       "count": 1,
       "totalStars": 0
     },
@@ -283,42 +303,47 @@
       "name": "VideoLAN",
       "count": 1,
       "totalStars": 0
+    },
+    {
+      "name": "Xilin Jia",
+      "count": 1,
+      "totalStars": 0
     }
   ],
   "changelog": {
-    "previousGeneratedAt": "2026-12-18T22:33:40Z",
-    "added": [],
+    "previousGeneratedAt": "2026-12-19T02:25:07Z",
+    "added": [
+      "auto-fd-ac-mdiq-podcini-a",
+      "auto-fd-app-atrium",
+      "auto-fd-app-chompass",
+      "auto-fd-app-fedilab-castlab",
+      "auto-fd-app-getknit-knit"
+    ],
     "removed": [],
     "updated": [],
-    "addedCount": 0,
+    "addedCount": 5,
     "removedCount": 0,
     "updatedCount": 0
   },
   "changelogSummary": {
-    "previousGeneratedAt": "2026-12-18T22:33:40Z",
+    "previousGeneratedAt": "2026-12-19T02:25:07Z",
     "previousAppCount": 51,
-    "appCount": 51,
-    "netChange": 0,
-    "addedCount": 0,
+    "appCount": 56,
+    "netChange": 5,
+    "addedCount": 5,
     "removedCount": 0,
     "updatedCount": 0,
     "unchangedCount": 51,
-    "text": "目录无变化"
+    "text": "新增 5 个，更新 0 个，移除 0 个"
   },
   "gapBackfill": {
     "cap": 12,
     "attemptedCount": 12,
-    "gapEntryCount": 20,
-    "filledIcon": [
-      "auto-streetcomplete"
-    ],
-    "filledIconCount": 1,
-    "filledScreenshots": [
-      "auto-streetcomplete",
-      "auto-easybangumi",
-      "ext-seriesguide"
-    ],
-    "filledScreenshotsCount": 3,
+    "gapEntryCount": 21,
+    "filledIcon": [],
+    "filledIconCount": 0,
+    "filledScreenshots": [],
+    "filledScreenshotsCount": 0,
     "stillMissingIcon": [
       "auto-morphe-manager",
       "auto-installerx-revived",
@@ -343,9 +368,11 @@
       "aurora-store",
       "kde-connect",
       "tor-browser",
-      "vlc"
+      "vlc",
+      "auto-fd-ac-mdiq-podcini-a",
+      "auto-fd-app-getknit-knit"
     ],
-    "stillMissingScreenshotsCount": 17,
+    "stillMissingScreenshotsCount": 19,
     "deadIconRemoved": [],
     "deadScreenshotsRemoved": [],
     "badDimensionScreenshotsRemoved": []
@@ -358,9 +385,9 @@
       "quiet": 15,
       "dormant": 3,
       "stale": 1,
-      "unknown": 7
+      "unknown": 12
     },
-    "unknownCount": 7,
+    "unknownCount": 12,
     "bonusByLevel": {
       "very-active": 10,
       "active": 7,
@@ -380,21 +407,21 @@
     "confirmationPendingCount": 0
   },
   "screenshotQuality": {
-    "totalApps": 51,
-    "appsWithScreenshots": 34,
-    "appsWithoutScreenshots": 17,
-    "totalScreenshots": 174,
-    "uniqueScreenshots": 174,
+    "totalApps": 56,
+    "appsWithScreenshots": 37,
+    "appsWithoutScreenshots": 19,
+    "totalScreenshots": 192,
+    "uniqueScreenshots": 192,
     "statusCounts": {
-      "ok": 167,
+      "ok": 185,
       "bad": 1,
       "unknown": 6
     },
-    "dimensionKnownCount": 168,
-    "dimensionCoveragePercent": 96.6,
-    "okPercentOfKnown": 99.4,
+    "dimensionKnownCount": 186,
+    "dimensionCoveragePercent": 96.9,
+    "okPercentOfKnown": 99.5,
     "orientationCounts": {
-      "portrait": 155,
+      "portrait": 173,
       "landscape": 13,
       "square": 0,
       "unknown": 6
@@ -403,7 +430,7 @@
       "belowMinRatio": 1,
       "1.15-1.5": 2,
       "1.5-2.0": 84,
-      "2.0-2.5": 81,
+      "2.0-2.5": 99,
       "2.5-3.0": 0,
       "aboveMaxRatio": 0,
       "unknown": 6
@@ -415,12 +442,12 @@
     },
     "longSide": {
       "min": 569,
-      "median": 2116.5,
+      "median": 2160.0,
       "max": 3200
     },
     "aspectRatio": {
       "min": 1.043,
-      "median": 1.996,
+      "median": 2.0,
       "max": 2.233
     },
     "gate": {
@@ -486,7 +513,7 @@
     "promotableCount": 0
   },
   "downloadHealth": {
-    "inStoreCount": 47,
+    "inStoreCount": 52,
     "externalCount": 4,
     "hugeThresholdBytes": 536870912,
     "sizeZero": [],
@@ -495,11 +522,11 @@
     "missingDownloadUrl": [],
     "digest": {
       "withDigest": 39,
-      "withoutDigest": 8,
-      "coveragePercent": 83.0,
+      "withoutDigest": 13,
+      "coveragePercent": 75.0,
       "bySource": {
         "fdroid": {
-          "total": 6,
+          "total": 11,
           "withDigest": 0
         },
         "github": {
@@ -514,45 +541,45 @@
     }
   },
   "linkHealth": {
-    "totalApps": 51,
-    "totalLinks": 319,
-    "uniqueLinks": 319,
+    "totalApps": 56,
+    "totalLinks": 352,
+    "uniqueLinks": 352,
     "statusCounts": {
-      "ok": 312,
+      "ok": 344,
       "dead": 6,
-      "unknown": 1
+      "unknown": 2
     },
     "deadCount": 6,
-    "unknownCount": 1,
-    "missingCount": 21,
-    "knownCount": 318,
-    "okPercentOfKnown": 98.1,
-    "deadPercentOfKnown": 1.9,
+    "unknownCount": 2,
+    "missingCount": 23,
+    "knownCount": 350,
+    "okPercentOfKnown": 98.3,
+    "deadPercentOfKnown": 1.7,
     "byKind": {
       "icon": {
-        "total": 47,
-        "ok": 46,
+        "total": 52,
+        "ok": 51,
         "dead": 0,
         "unknown": 1,
         "missing": 4
       },
       "screenshot": {
-        "total": 174,
-        "ok": 168,
+        "total": 192,
+        "ok": 186,
         "dead": 6,
         "unknown": 0,
-        "missing": 17
+        "missing": 19
       },
       "download": {
-        "total": 47,
-        "ok": 47,
+        "total": 52,
+        "ok": 51,
         "dead": 0,
-        "unknown": 0,
+        "unknown": 1,
         "missing": 0
       },
       "source": {
-        "total": 51,
-        "ok": 51,
+        "total": 56,
+        "ok": 56,
         "dead": 0,
         "unknown": 0,
         "missing": 0
@@ -701,6 +728,13 @@
         "name": "Cromite",
         "kind": "icon",
         "url": "https://www.cromite.org/app_icon.png"
+      },
+      {
+        "id": "auto-client",
+        "name": "client",
+        "kind": "download",
+        "url": "https://github.com/Droid-ify/client/releases/download/v0.7.8/app-release.apk",
+        "reason": "network-error"
       }
     ],
     "unknownTruncated": false,
@@ -1124,6 +1158,46 @@
             "requiresHumanConfirmation": false
           }
         }
+      },
+      {
+        "id": "auto-fd-ac-mdiq-podcini-a",
+        "name": "Podcini.A - Extensible media instrument",
+        "kind": "screenshot",
+        "repairSuggestion": {
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（ac.mdiq.Podcini.A）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      },
+      {
+        "id": "auto-fd-app-getknit-knit",
+        "name": "Knit",
+        "kind": "screenshot",
+        "repairSuggestion": {
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（app.getknit.knit）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
       }
     ],
     "repairSuggestions": [
@@ -1527,6 +1601,44 @@
         }
       },
       {
+        "id": "auto-fd-ac-mdiq-podcini-a",
+        "name": "Podcini.A - Extensible media instrument",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium",
+        "text": "从F-Droid 官方索引（ac.mdiq.Podcini.A）的官方图片目录补抓截图",
+        "autoFixable": true,
+        "targetField": "screenshots",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
+        "id": "auto-fd-app-getknit-knit",
+        "name": "Knit",
+        "kind": "screenshot",
+        "status": "missing",
+        "action": "backfill-official-screenshots",
+        "priority": "medium",
+        "text": "从F-Droid 官方索引（app.getknit.knit）的官方图片目录补抓截图",
+        "autoFixable": true,
+        "targetField": "screenshots",
+        "autoExecution": {
+          "eligible": true,
+          "status": "queued-next-run",
+          "executor": "image-gap-backfill",
+          "officialSourceOnly": true,
+          "mirrorAllowed": false,
+          "requiresHumanConfirmation": false
+        }
+      },
+      {
         "id": "obtainium",
         "name": "Obtainium",
         "kind": "screenshot",
@@ -1653,34 +1765,34 @@
         }
       }
     ],
-    "repairSuggestionCount": 27,
+    "repairSuggestionCount": 29,
     "repairByAction": {
       "backfill-official-icon": 4,
-      "backfill-official-screenshots": 17,
+      "backfill-official-screenshots": 19,
       "drop-dead-screenshot-and-reprobe": 6
     },
     "repairByPriority": {
       "high": 0,
-      "medium": 21,
+      "medium": 23,
       "low": 6
     },
-    "autoFixableCount": 27,
+    "autoFixableCount": 29,
     "manualCount": 0,
     "repairAutoExecution": {
-      "totalCount": 27,
-      "eligibleCount": 27,
-      "queuedCount": 27,
+      "totalCount": 29,
+      "eligibleCount": 29,
+      "queuedCount": 29,
       "manualRequiredCount": 0,
       "executedThisRunCount": 0,
       "byStatus": {
-        "queued-next-run": 27
+        "queued-next-run": 29
       },
       "byExecutor": {
-        "image-gap-backfill": 27
+        "image-gap-backfill": 29
       },
       "queuedByAction": {
         "backfill-official-icon": 4,
-        "backfill-official-screenshots": 17,
+        "backfill-official-screenshots": 19,
         "drop-dead-screenshot-and-reprobe": 6
       },
       "queued": [
@@ -1874,6 +1986,24 @@
           "executor": "image-gap-backfill"
         },
         {
+          "id": "auto-fd-ac-mdiq-podcini-a",
+          "name": "Podcini.A - Extensible media instrument",
+          "kind": "screenshot",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "targetField": "screenshots",
+          "executor": "image-gap-backfill"
+        },
+        {
+          "id": "auto-fd-app-getknit-knit",
+          "name": "Knit",
+          "kind": "screenshot",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "targetField": "screenshots",
+          "executor": "image-gap-backfill"
+        },
+        {
           "id": "obtainium",
           "name": "Obtainium",
           "kind": "screenshot",
@@ -1931,14 +2061,14 @@
       "manualRequired": [],
       "officialSourceOnly": true,
       "mirrorAllowed": false,
-      "text": "修复建议 27 条：27 条已排队下轮自动从官方源修复，0 条需人工确认"
+      "text": "修复建议 29 条：29 条已排队下轮自动从官方源修复，0 条需人工确认"
     }
   },
   "healthSort": {
     "weight": 0.25,
-    "totalApps": 51,
+    "totalApps": 56,
     "penalizedCount": 2,
-    "unpenalizedCount": 49,
+    "unpenalizedCount": 54,
     "maxHealthSortPenalty": 3.75,
     "penalized": [
       {
@@ -1963,21 +2093,21 @@
     "text": "健康分已接入排序：2 个应用因可证实故障被降权（最多扣 3.75 分）"
   },
   "catalogHealth": {
-    "score": 86.5,
+    "score": 86.2,
     "grade": "good",
     "gradeLabel": "良好",
-    "totalApps": 51,
+    "totalApps": 56,
     "components": {
       "completeness": {
-        "score": 82.0,
+        "score": 80.7,
         "weight": 35,
-        "averageQuality": 82.0,
+        "averageQuality": 80.7,
         "minQuality": 34,
         "qualityBuckets": {
           "0-39": 1,
-          "40-59": 7,
-          "60-79": 11,
-          "80-100": 32
+          "40-59": 9,
+          "60-79": 13,
+          "80-100": 33
         }
       },
       "freshness": {
@@ -1989,22 +2119,22 @@
           "quiet": 15,
           "dormant": 3,
           "stale": 1,
-          "unknown": 7
+          "unknown": 12
         },
         "knownCount": 44,
-        "unknownCount": 7,
+        "unknownCount": 12,
         "staleCount": 1
       },
       "links": {
-        "score": 92.0,
+        "score": 92.2,
         "weight": 25,
-        "okCount": 312,
+        "okCount": 344,
         "deadCount": 6,
-        "missingCount": 21,
-        "unknownCount": 1
+        "missingCount": 23,
+        "unknownCount": 2
       },
       "integrity": {
-        "score": 98.0,
+        "score": 98.2,
         "weight": 20,
         "duplicatePendingCount": 0,
         "screenshotBadAppCount": 1,
@@ -2023,7 +2153,7 @@
       "healthBlockedCount": 0
     },
     "weakestComponent": "freshness",
-    "text": "目录健康总分 86.5（良好）"
+    "text": "目录健康总分 86.2（良好）"
   },
   "apps": [
     {
@@ -2831,8 +2961,8 @@
       "origin": "curated",
       "intro": "局域网内跨平台传文件，不用注册、不用云端。",
       "licenseName": "Apache License 2.0",
-      "stars": 104741,
-      "forks": 6111,
+      "stars": 104745,
+      "forks": 6112,
       "permissions": [],
       "downloadPolicy": "in-store",
       "screenshots": [
@@ -4207,7 +4337,7 @@
       "origin": "curated",
       "intro": "支持 PDF/EPUB 的电子书阅读器，排版可调性极强。",
       "licenseName": "GNU Affero General Public License v3.0",
-      "stars": 31889,
+      "stars": 31890,
       "forks": 2107,
       "permissions": [],
       "downloadPolicy": "in-store",
@@ -5387,7 +5517,7 @@
       "origin": "curated",
       "intro": "经典地牢 Roguelike，每局都是新地图。",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 6981,
+      "stars": 6982,
       "forks": 1825,
       "permissions": [],
       "downloadPolicy": "in-store",
@@ -6099,7 +6229,7 @@
       "origin": "auto",
       "intro": "The Cutest Music Player With Support Local File and Youtube Music for Android!",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 9569,
+      "stars": 9570,
       "forks": 404,
       "permissions": [
         "android.permission.INTERNET",
@@ -6390,7 +6520,7 @@
       "origin": "auto",
       "intro": "ehviewer，用爱发电，快乐前行",
       "licenseName": "许可证未标注",
-      "stars": 30669,
+      "stars": 30671,
       "forks": 820,
       "permissions": [
         "android.permission.INTERNET",
@@ -6916,7 +7046,7 @@
       "origin": "auto",
       "intro": "GameStream client for Android",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 7849,
+      "stars": 7850,
       "forks": 2005,
       "permissions": [
         "android.permission.INTERNET",
@@ -7041,7 +7171,7 @@
       "origin": "auto",
       "intro": "Disable / Hide / Suspend / Uninstall Android apps without root.",
       "licenseName": "GNU General Public License v3.0",
-      "stars": 7804,
+      "stars": 7806,
       "forks": 315,
       "permissions": [
         "com.android.launcher.permission.INSTALL_SHORTCUT",
@@ -8946,6 +9076,648 @@
       "healthSortPenalty": 0.0,
       "sortScore": 117.65,
       "featuredScore": 117.65
+    },
+    {
+      "id": "auto-fd-ac-mdiq-podcini-a",
+      "name": "Podcini.A - Extensible media instrument",
+      "author": "Xilin Jia",
+      "category": "自动发现",
+      "description": "Your premier podcast/media instrument, now extensible, capable of YouTubing",
+      "packageName": "ac.mdiq.Podcini.A",
+      "license": "GPL-3.0-only",
+      "iconUrl": "https://f-droid.org/repo/ac.mdiq.Podcini.A/en-US/icon.png",
+      "origin": "auto",
+      "intro": "Your premier podcast/media instrument, now extensible, capable of YouTubing",
+      "licenseName": "GNU General Public License v3.0",
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.WAKE_LOCK",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.CHANGE_WIFI_MULTICAST_STATE",
+        "android.permission.ACCESS_LOCAL_NETWORK",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.BLUETOOTH",
+        "android.permission.VIBRATE",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.FOREGROUND_SERVICE",
+        "ac.mdiq.Podcini.A.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "android.permission.READ_EXTERNAL_STORAGE"
+      ],
+      "downloadPolicy": "in-store",
+      "screenshots": [],
+      "source": {
+        "type": "fdroid",
+        "package": "ac.mdiq.Podcini.A"
+      },
+      "version": "12.25.0",
+      "versionName": "12.25.0",
+      "versionCode": 167,
+      "releaseNotes": "",
+      "apk": {
+        "name": "ac.mdiq.Podcini.A_167.apk",
+        "size": 98272105,
+        "downloadUrl": "https://f-droid.org/repo/ac.mdiq.Podcini.A_167.apk"
+      },
+      "sourceUrl": "https://f-droid.org/packages/ac.mdiq.Podcini.A/",
+      "history": [
+        {
+          "version": "12.25.0",
+          "notes": "",
+          "apk": {
+            "name": "ac.mdiq.Podcini.A_167.apk",
+            "size": 98272105,
+            "downloadUrl": "https://f-droid.org/repo/ac.mdiq.Podcini.A_167.apk"
+          }
+        },
+        {
+          "version": "12.24.4",
+          "notes": "",
+          "apk": {
+            "name": "ac.mdiq.Podcini.A_166.apk",
+            "size": 98254701,
+            "downloadUrl": "https://f-droid.org/repo/ac.mdiq.Podcini.A_166.apk"
+          }
+        },
+        {
+          "version": "12.24.0",
+          "notes": "",
+          "apk": {
+            "name": "ac.mdiq.Podcini.A_162.apk",
+            "size": 98252069,
+            "downloadUrl": "https://f-droid.org/repo/ac.mdiq.Podcini.A_162.apk"
+          }
+        }
+      ],
+      "quality": 56,
+      "gaps": [
+        "screenshots",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [],
+      "externalFlags": [],
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（ac.mdiq.Podcini.A）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 56.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 56.0,
+      "featuredScore": 56.0
+    },
+    {
+      "id": "auto-fd-app-atrium",
+      "name": "Atrium",
+      "author": "retransmit",
+      "category": "自动发现",
+      "description": "Control your self-hosted media stack from one app",
+      "packageName": "app.atrium",
+      "license": "GPL-3.0-or-later",
+      "iconUrl": "https://f-droid.org/repo/app.atrium/en-US/icon.png",
+      "origin": "auto",
+      "intro": "Control your self-hosted media stack from one app",
+      "licenseName": "GNU General Public License v3.0 or later",
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
+        "app.atrium.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "downloadPolicy": "in-store",
+      "screenshots": [
+        "https://f-droid.org/repo/app.atrium/en-US/phoneScreenshots/1.png",
+        "https://f-droid.org/repo/app.atrium/en-US/phoneScreenshots/2.png",
+        "https://f-droid.org/repo/app.atrium/en-US/phoneScreenshots/3.png",
+        "https://f-droid.org/repo/app.atrium/en-US/phoneScreenshots/4.png",
+        "https://f-droid.org/repo/app.atrium/en-US/phoneScreenshots/5.png",
+        "https://f-droid.org/repo/app.atrium/en-US/phoneScreenshots/6.png"
+      ],
+      "source": {
+        "type": "fdroid",
+        "package": "app.atrium"
+      },
+      "version": "1.13.0",
+      "versionName": "1.13.0",
+      "versionCode": 323,
+      "releaseNotes": "",
+      "apk": {
+        "name": "app.atrium_323.apk",
+        "size": 39800629,
+        "downloadUrl": "https://f-droid.org/repo/app.atrium_323.apk"
+      },
+      "sourceUrl": "https://f-droid.org/packages/app.atrium/",
+      "history": [
+        {
+          "version": "1.13.0",
+          "notes": "",
+          "apk": {
+            "name": "app.atrium_323.apk",
+            "size": 39800629,
+            "downloadUrl": "https://f-droid.org/repo/app.atrium_323.apk"
+          }
+        },
+        {
+          "version": "1.13.0",
+          "notes": "",
+          "apk": {
+            "name": "app.atrium_322.apk",
+            "size": 37982014,
+            "downloadUrl": "https://f-droid.org/repo/app.atrium_322.apk"
+          }
+        },
+        {
+          "version": "1.13.0",
+          "notes": "",
+          "apk": {
+            "name": "app.atrium_321.apk",
+            "size": 36740932,
+            "downloadUrl": "https://f-droid.org/repo/app.atrium_321.apk"
+          }
+        },
+        {
+          "version": "1.12.0",
+          "notes": "",
+          "apk": {
+            "name": "app.atrium_313.apk",
+            "size": 39059051,
+            "downloadUrl": "https://f-droid.org/repo/app.atrium_313.apk"
+          }
+        },
+        {
+          "version": "1.12.0",
+          "notes": "",
+          "apk": {
+            "name": "app.atrium_312.apk",
+            "size": 37301876,
+            "downloadUrl": "https://f-droid.org/repo/app.atrium_312.apk"
+          }
+        }
+      ],
+      "quality": 80,
+      "gaps": [
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [],
+      "externalFlags": [],
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 80.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 80.0,
+      "featuredScore": 80.0
+    },
+    {
+      "id": "auto-fd-app-chompass",
+      "name": "Chompass - Calorie Tracker",
+      "author": "fitguy",
+      "category": "生活安全",
+      "description": "Ad-free AI calorie tracker. Snap, speak, or type meals. Open source.",
+      "packageName": "app.chompass",
+      "license": "GPL-3.0-or-later",
+      "iconUrl": "https://f-droid.org/repo/app.chompass/en-US/icon.png",
+      "origin": "auto",
+      "intro": "Ad-free AI calorie tracker.",
+      "licenseName": "GNU General Public License v3.0 or later",
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.WAKE_LOCK",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE",
+        "android.permission.BLUETOOTH_SCAN",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.health.READ_WEIGHT",
+        "android.permission.health.WRITE_WEIGHT",
+        "android.permission.health.READ_NUTRITION",
+        "android.permission.health.WRITE_NUTRITION",
+        "android.permission.health.READ_BODY_FAT",
+        "android.permission.health.WRITE_BODY_FAT",
+        "android.permission.health.READ_BONE_MASS",
+        "android.permission.health.READ_BODY_WATER_MASS",
+        "android.permission.health.READ_LEAN_BODY_MASS",
+        "android.permission.health.READ_ACTIVE_CALORIES_BURNED",
+        "android.permission.health.READ_TOTAL_CALORIES_BURNED",
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_EXERCISE",
+        "android.permission.health.WRITE_HEIGHT",
+        "android.permission.health.READ_SLEEP",
+        "android.permission.health.READ_RESTING_HEART_RATE",
+        "android.permission.health.READ_HYDRATION",
+        "android.permission.health.WRITE_HYDRATION",
+        "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND",
+        "android.permission.health.READ_HEALTH_DATA_HISTORY",
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.BLUETOOTH_ADVERTISE",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "app.chompass.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "downloadPolicy": "in-store",
+      "screenshots": [
+        "https://f-droid.org/repo/app.chompass/en-US/phoneScreenshots/1.png",
+        "https://f-droid.org/repo/app.chompass/en-US/phoneScreenshots/2.png",
+        "https://f-droid.org/repo/app.chompass/en-US/phoneScreenshots/3.png",
+        "https://f-droid.org/repo/app.chompass/en-US/phoneScreenshots/4.png",
+        "https://f-droid.org/repo/app.chompass/en-US/phoneScreenshots/5.png",
+        "https://f-droid.org/repo/app.chompass/en-US/phoneScreenshots/6.png"
+      ],
+      "source": {
+        "type": "fdroid",
+        "package": "app.chompass"
+      },
+      "version": "6.5.1",
+      "versionName": "6.5.1",
+      "versionCode": 128,
+      "releaseNotes": "",
+      "apk": {
+        "name": "app.chompass_128.apk",
+        "size": 22149651,
+        "downloadUrl": "https://f-droid.org/repo/app.chompass_128.apk"
+      },
+      "sourceUrl": "https://f-droid.org/packages/app.chompass/",
+      "history": [
+        {
+          "version": "6.5.1",
+          "notes": "",
+          "apk": {
+            "name": "app.chompass_128.apk",
+            "size": 22149651,
+            "downloadUrl": "https://f-droid.org/repo/app.chompass_128.apk"
+          }
+        },
+        {
+          "version": "6.3.1",
+          "notes": "",
+          "apk": {
+            "name": "app.chompass_124.apk",
+            "size": 21994003,
+            "downloadUrl": "https://f-droid.org/repo/app.chompass_124.apk"
+          }
+        },
+        {
+          "version": "6.3.0",
+          "notes": "",
+          "apk": {
+            "name": "app.chompass_123.apk",
+            "size": 22051347,
+            "downloadUrl": "https://f-droid.org/repo/app.chompass_123.apk"
+          }
+        }
+      ],
+      "quality": 73,
+      "gaps": [
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [],
+      "externalFlags": [],
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 73.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 73.0,
+      "featuredScore": 73.0
+    },
+    {
+      "id": "auto-fd-app-fedilab-castlab",
+      "name": "CastLab",
+      "author": "Thomas",
+      "category": "自动发现",
+      "description": "将您的媒体投屏到 DLNA/UPnP 和 FCast 设备",
+      "packageName": "app.fedilab.castlab",
+      "license": "GPL-3.0-only",
+      "iconUrl": "https://f-droid.org/repo/app.fedilab.castlab/en-US/icon.png",
+      "origin": "auto",
+      "intro": "将您的媒体投屏到 DLNA/UPnP 和 FCast 设备",
+      "licenseName": "GNU General Public License v3.0",
+      "permissions": [
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.CHANGE_WIFI_MULTICAST_STATE",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION",
+        "android.permission.INTERNET",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE",
+        "android.permission.WAKE_LOCK",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.CHANGE_NETWORK_STATE",
+        "android.permission.CAMERA",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.POST_NOTIFICATIONS",
+        "app.fedilab.castlab.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "com.sec.android.provider.badge.permission.READ",
+        "com.sec.android.provider.badge.permission.WRITE",
+        "com.htc.launcher.permission.READ_SETTINGS",
+        "com.htc.launcher.permission.UPDATE_SHORTCUT",
+        "com.sonyericsson.home.permission.BROADCAST_BADGE",
+        "com.sonymobile.home.permission.PROVIDER_INSERT_BADGE",
+        "com.anddoes.launcher.permission.UPDATE_COUNT",
+        "com.majeur.launcher.permission.UPDATE_BADGE",
+        "com.huawei.android.launcher.permission.CHANGE_BADGE",
+        "com.huawei.android.launcher.permission.READ_SETTINGS",
+        "com.huawei.android.launcher.permission.WRITE_SETTINGS",
+        "android.permission.READ_APP_BADGE",
+        "com.oppo.launcher.permission.READ_SETTINGS",
+        "com.oppo.launcher.permission.WRITE_SETTINGS",
+        "me.everything.badger.permission.BADGE_COUNT_READ",
+        "me.everything.badger.permission.BADGE_COUNT_WRITE"
+      ],
+      "downloadPolicy": "in-store",
+      "screenshots": [
+        "https://f-droid.org/repo/app.fedilab.castlab/en-US/phoneScreenshots/1.png",
+        "https://f-droid.org/repo/app.fedilab.castlab/en-US/phoneScreenshots/2.png",
+        "https://f-droid.org/repo/app.fedilab.castlab/en-US/phoneScreenshots/3.png",
+        "https://f-droid.org/repo/app.fedilab.castlab/en-US/phoneScreenshots/4.png",
+        "https://f-droid.org/repo/app.fedilab.castlab/en-US/phoneScreenshots/5.png",
+        "https://f-droid.org/repo/app.fedilab.castlab/en-US/phoneScreenshots/6.png"
+      ],
+      "source": {
+        "type": "fdroid",
+        "package": "app.fedilab.castlab"
+      },
+      "version": "1.8.0",
+      "versionName": "1.8.0",
+      "versionCode": 17,
+      "releaseNotes": "",
+      "apk": {
+        "name": "app.fedilab.castlab_17.apk",
+        "size": 54917026,
+        "downloadUrl": "https://f-droid.org/repo/app.fedilab.castlab_17.apk"
+      },
+      "sourceUrl": "https://f-droid.org/packages/app.fedilab.castlab/",
+      "history": [
+        {
+          "version": "1.8.0",
+          "notes": "",
+          "apk": {
+            "name": "app.fedilab.castlab_17.apk",
+            "size": 54917026,
+            "downloadUrl": "https://f-droid.org/repo/app.fedilab.castlab_17.apk"
+          }
+        },
+        {
+          "version": "1.7.0",
+          "notes": "",
+          "apk": {
+            "name": "app.fedilab.castlab_16.apk",
+            "size": 54567052,
+            "downloadUrl": "https://f-droid.org/repo/app.fedilab.castlab_16.apk"
+          }
+        },
+        {
+          "version": "1.6.0",
+          "notes": "",
+          "apk": {
+            "name": "app.fedilab.castlab_15.apk",
+            "size": 54546572,
+            "downloadUrl": "https://f-droid.org/repo/app.fedilab.castlab_15.apk"
+          }
+        }
+      ],
+      "quality": 73,
+      "gaps": [
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [],
+      "externalFlags": [],
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [],
+      "linkRepairAutoQueuedCount": 0,
+      "linkRepairManualCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 73.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 73.0,
+      "featuredScore": 73.0
+    },
+    {
+      "id": "auto-fd-app-getknit-knit",
+      "name": "Knit",
+      "author": "Jeffrey Walter Mixon",
+      "category": "浏览器隐私",
+      "description": "通过 Wi-Fi Aware 和 Bluetooth 加密 Mesh 聊天，无需互联网和服务器。",
+      "packageName": "app.getknit.knit",
+      "license": "GPL-3.0-or-later",
+      "iconUrl": "https://f-droid.org/repo/app.getknit.knit/en-US/icon.png",
+      "origin": "auto",
+      "intro": "通过 Wi-Fi Aware 和 Bluetooth 加密 Mesh 聊天，无需互联网和服务器。",
+      "licenseName": "GNU General Public License v3.0 or later",
+      "permissions": [
+        "android.permission.FOREGROUND_SERVICE_MICROPHONE",
+        "android.permission.USE_FULL_SCREEN_INTENT",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.MANAGE_OWN_CALLS",
+        "android.permission.FOREGROUND_SERVICE_PHONE_CALL",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.CHANGE_WIFI_STATE",
+        "android.permission.NEARBY_WIFI_DEVICES",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.CHANGE_NETWORK_STATE",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.BLUETOOTH_SCAN",
+        "android.permission.BLUETOOTH_ADVERTISE",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+        "android.permission.WAKE_LOCK",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "app.getknit.knit.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "downloadPolicy": "in-store",
+      "screenshots": [],
+      "source": {
+        "type": "fdroid",
+        "package": "app.getknit.knit"
+      },
+      "version": "2.14.0",
+      "versionName": "2.14.0",
+      "versionCode": 21400900,
+      "releaseNotes": "",
+      "apk": {
+        "name": "app.getknit.knit_21400900.apk",
+        "size": 189993517,
+        "downloadUrl": "https://f-droid.org/repo/app.getknit.knit_21400900.apk"
+      },
+      "sourceUrl": "https://f-droid.org/packages/app.getknit.knit/",
+      "history": [
+        {
+          "version": "2.14.0",
+          "notes": "",
+          "apk": {
+            "name": "app.getknit.knit_21400900.apk",
+            "size": 189993517,
+            "downloadUrl": "https://f-droid.org/repo/app.getknit.knit_21400900.apk"
+          }
+        },
+        {
+          "version": "2.13.0",
+          "notes": "",
+          "apk": {
+            "name": "app.getknit.knit_21300900.apk",
+            "size": 189553901,
+            "downloadUrl": "https://f-droid.org/repo/app.getknit.knit_21300900.apk"
+          }
+        },
+        {
+          "version": "2.12.1",
+          "notes": "",
+          "apk": {
+            "name": "app.getknit.knit_21201900.apk",
+            "size": 187623196,
+            "downloadUrl": "https://f-droid.org/repo/app.getknit.knit_21201900.apk"
+          }
+        }
+      ],
+      "quality": 56,
+      "gaps": [
+        "screenshots",
+        "history",
+        "digest"
+      ],
+      "stale": false,
+      "activity": {
+        "releases90dIsMinimum": false,
+        "level": "unknown",
+        "levelLabel": "未知",
+        "windowDays": 90,
+        "datedReleases": 0
+      },
+      "downloadFlags": [],
+      "externalFlags": [],
+      "healthPenalty": 0,
+      "healthScore": 100,
+      "healthFlags": [],
+      "linkRepairSuggestions": [
+        {
+          "kind": "screenshot",
+          "status": "missing",
+          "action": "backfill-official-screenshots",
+          "priority": "medium",
+          "text": "从F-Droid 官方索引（app.getknit.knit）的官方图片目录补抓截图",
+          "autoFixable": true,
+          "targetField": "screenshots",
+          "autoExecution": {
+            "eligible": true,
+            "status": "queued-next-run",
+            "executor": "image-gap-backfill",
+            "officialSourceOnly": true,
+            "mirrorAllowed": false,
+            "requiresHumanConfirmation": false
+          }
+        }
+      ],
+      "linkRepairAutoQueuedCount": 1,
+      "linkRepairManualCount": 0,
+      "featured": false,
+      "activityBonus": 0,
+      "baseSortScore": 56.0,
+      "healthSortPenalty": 0.0,
+      "sortScore": 56.0,
+      "featuredScore": 56.0
     }
   ]
 }
