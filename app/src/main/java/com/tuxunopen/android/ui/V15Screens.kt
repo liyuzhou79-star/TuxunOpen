@@ -1038,19 +1038,49 @@ fun BatchManageScreen(
             state.installed(it)!!
         }
     }
-    fun updatable(app: CatalogApp): Boolean {
-        val info = state.installed(app) ?: return false
-        return hasUpdate(app, info) && !app.isExternal
+    // Slim (v6.6.0): updatable() used to look installed()
+    // up again on every call, and the visible / selected /
+    // selected-updatable filters plus the summary count
+    // re-ran uncached on every recomposition. One
+    // remembered updatable id set (from the already-cached
+    // installed table) and one remembered partition pass
+    // now serve all of them; order and wording unchanged.
+    val updatableIds = remember(installedById) {
+        val ids = HashSet<String>()
+        for ((app, info) in installedById) {
+            if (!app.isExternal && hasUpdate(app, info)) {
+                ids.add(app.id)
+            }
+        }
+        ids
     }
-    val visible = when (filter) {
-        "有更新" -> installedApps.filter { updatable(it) }
-        "已最新" -> installedApps.filter { !updatable(it) }
-        else -> installedApps
+    fun updatable(app: CatalogApp): Boolean =
+        app.id in updatableIds
+    val batchLists = remember(
+        installedApps, updatableIds, filter,
+        state.batchSelection,
+    ) {
+        val visible = mutableListOf<CatalogApp>()
+        val selected = mutableListOf<CatalogApp>()
+        val selectedUpdatable = mutableListOf<CatalogApp>()
+        for (app in installedApps) {
+            val canUpdate = app.id in updatableIds
+            val shown = when (filter) {
+                "有更新" -> canUpdate
+                "已最新" -> !canUpdate
+                else -> true
+            }
+            if (shown) visible.add(app)
+            if (app.id in state.batchSelection) {
+                selected.add(app)
+                if (canUpdate) selectedUpdatable.add(app)
+            }
+        }
+        Triple(visible, selected, selectedUpdatable)
     }
-    val selected = installedApps.filter {
-        it.id in state.batchSelection
-    }
-    val selectedUpdatable = selected.filter { updatable(it) }
+    val visible = batchLists.first
+    val selected = batchLists.second
+    val selectedUpdatable = batchLists.third
     val operation = state.batchOperation
 
     // Drop stale picks (uninstalled / left the catalog) once,
@@ -1134,7 +1164,7 @@ fun BatchManageScreen(
                     Column(modifier = Modifier.padding(18.dp)) {
                         Text(
                             "已装 ${installedApps.size} 个，" +
-                                "其中 ${installedApps.count { updatable(it) }} 个有新版。" +
+                                "其中 ${updatableIds.size} 个有新版。" +
                                 "已勾选 ${selected.size} 个" +
                                 if (selectedUpdatable.isNotEmpty()) {
                                     "，里面 ${selectedUpdatable.size} 个能更新。"

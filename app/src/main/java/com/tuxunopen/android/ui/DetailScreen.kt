@@ -934,15 +934,70 @@ exit = androidx.compose.animation.fadeOut(),
                 }
             }
 
-            val sameAuthor = remember(state.apps, app.id) {
-                state.apps.filter {
-                    it.author == app.author && it.id != app.id &&
-                        app.author.isNotBlank()
-                // Slim (v4.4.0): 4 rows are plenty; the
-                // detail body should not be buried under
-                // recommendation lists.
-                }.take(4)
+            // Slim (v6.6.0): same-author and related used to
+            // be two remembers each scanning the catalog,
+            // related chaining filter+map+filter and
+            // recomputing this app's license family per
+            // candidate. One remembered pass now splits
+            // both; scoring, order and the 4-row caps
+            // (v4.4.0) are unchanged.
+            val detailRelated = remember(state.apps, app.id) {
+                val authorBlank = app.author.isBlank()
+                val appFamily = licenseFamily(app.license)
+                val sameAuthor = mutableListOf<CatalogApp>()
+                val scored =
+                    mutableListOf<Pair<CatalogApp, Int>>()
+                for (rel in state.apps) {
+                    if (rel.id == app.id) continue
+                    if (!authorBlank &&
+                        rel.author == app.author
+                    ) {
+                        if (sameAuthor.size < 4) {
+                            sameAuthor.add(rel)
+                        }
+                        continue
+                    }
+                    var score = 0
+                    if (rel.category == app.category) {
+                        score += 3
+                    }
+                    if (rel.license.isNotBlank() &&
+                        rel.license.equals(
+                            app.license, ignoreCase = true,
+                        )
+                    ) {
+                        score += 2
+                    } else if (
+                        licenseFamily(rel.license) ==
+                        appFamily &&
+                        app.license.isNotBlank()
+                    ) {
+                        score += 1
+                    }
+                    if (app.apkSize > 0 && rel.apkSize > 0) {
+                        val ratio = maxOf(app.apkSize, rel.apkSize)
+                            .toDouble() /
+                            minOf(app.apkSize, rel.apkSize)
+                        when {
+                            ratio <= 1.5 -> {
+                                score += 2
+                            }
+                            ratio <= 3.0 -> {
+                                score += 1
+                            }
+                        }
+                    }
+                    if (score > 0) scored.add(rel to score)
+                }
+                scored.sortWith(
+                    compareByDescending<Pair<CatalogApp, Int>> {
+                        it.second
+                    }.thenByDescending { it.first.quality }
+                        .thenByDescending { it.first.stars ?: 0L },
+                )
+                sameAuthor to scored.take(4)
             }
+            val sameAuthor = detailRelated.first
             if (sameAuthor.isNotEmpty()) {
                 SectionTitle("同一作者")
                 GroupCard {
@@ -970,55 +1025,7 @@ exit = androidx.compose.animation.fadeOut(),
             // license and similar size (v3.4.0: no reason
             // narration under rows). Same-author apps are
             // already listed above, not repeated.
-            val related = remember(state.apps, app.id) {
-                state.apps
-                .filter {
-                    it.id != app.id &&
-                        !(it.author == app.author &&
-                            app.author.isNotBlank())
-                }
-                .map { rel ->
-                    var score = 0
-                    if (rel.category == app.category) {
-                        score += 3
-                    }
-                    if (rel.license.isNotBlank() &&
-                        rel.license.equals(
-                            app.license, ignoreCase = true,
-                        )
-                    ) {
-                        score += 2
-                    } else if (
-                        licenseFamily(rel.license) ==
-                        licenseFamily(app.license) &&
-                        app.license.isNotBlank()
-                    ) {
-                        score += 1
-                    }
-                    if (app.apkSize > 0 && rel.apkSize > 0) {
-                        val ratio = maxOf(app.apkSize, rel.apkSize)
-                            .toDouble() /
-                            minOf(app.apkSize, rel.apkSize)
-                        when {
-                            ratio <= 1.5 -> {
-                                score += 2
-                            }
-                            ratio <= 3.0 -> {
-                                score += 1
-                            }
-                        }
-                    }
-                    rel to score
-                }
-                .filter { it.second > 0 }
-                .sortedWith(
-                    compareByDescending<Pair<CatalogApp, Int>> {
-                        it.second
-                    }.thenByDescending { it.first.quality }
-                        .thenByDescending { it.first.stars ?: 0L },
-                )
-                .take(4)
-            }
+            val related = detailRelated.second
             if (related.isNotEmpty()) {
                 SectionTitle("同类推荐")
                 GroupCard {

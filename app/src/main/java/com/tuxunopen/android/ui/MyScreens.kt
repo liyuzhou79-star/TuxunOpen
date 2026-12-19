@@ -3032,6 +3032,13 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.6.0" to "继续精简：批" +
+                            "量管理、收藏标" +
+                            "签分组、详情推" +
+                            "荐与搜索计数合" +
+                            "并成单趟计算，" +
+                            "勾选切换更顺，" +
+                            "样子内容不变。",
                         "v6.5.0" to "继续精简：首" +
                             "页分区、目录刷" +
                             "新差分与订阅索" +
@@ -3615,20 +3622,62 @@ private fun FavoritesScreen(
             else -> favoritesRaw
         }
     }
-    val allTags = remember(favoritesRaw, state.favoriteTags) {
-        favoritesRaw
-            .flatMap { state.tagsOf(it) }
-            .distinct()
-            .sorted()
-    }
     // Slim (v5.9.0): tag counts cached once (each chip used
     // to recount every favorite on every recomposition) and
     // the chip wall defaults to the first 12 tags; the
     // selected tag always stays visible even in the tail.
-    val tagCounts = remember(favoritesRaw, state.favoriteTags) {
-        favoritesRaw.flatMap { state.tagsOf(it) }
-            .groupingBy { it }.eachCount()
+    // Slim (v6.6.0): the tag table and the tag counts were
+    // still two flatMap passes, and the untagged chip
+    // recounted uncached; one pass now builds the sorted
+    // tag table, the counts and the untagged number.
+    val tagIndex = remember(favoritesRaw, state.favoriteTags) {
+        val counts = HashMap<String, Int>()
+        var untagged = 0
+        for (app in favoritesRaw) {
+            val tags = state.tagsOf(app)
+            if (tags.isEmpty()) untagged++
+            for (tag in tags) {
+                counts[tag] = (counts[tag] ?: 0) + 1
+            }
+        }
+        Triple(counts.keys.sorted(), counts, untagged)
     }
+    val allTags = tagIndex.first
+    val tagCounts = tagIndex.second
+    val untaggedCount = tagIndex.third
+    // Slim (v6.6.0): the ungrouped chip recounted every
+    // favorite and each group chip counted its own members
+    // on every recomposition; one remembered pass (first
+    // group wins, as groupOf did) counts both.
+    val groupIndex = remember(
+        favoritesRaw, state.favoriteGroups, state.favorites,
+    ) {
+        val groupOfApp = HashMap<String, String>()
+        for (group in state.favoriteGroups) {
+            for (id in group.appIds) {
+                if (id !in groupOfApp) groupOfApp[id] = group.id
+            }
+        }
+        var ungrouped = 0
+        for (app in favoritesRaw) {
+            if (groupOfApp[app.id] == null) ungrouped++
+        }
+        // Per-group member numbers keep the exact old
+        // meaning (group appIds that are still favourited,
+        // counted per group), just cached instead of
+        // recounted on every recomposition.
+        val counts = HashMap<String, Int>()
+        for (group in state.favoriteGroups) {
+            var members = 0
+            for (id in group.appIds) {
+                if (id in state.favorites) members++
+            }
+            counts[group.id] = members
+        }
+        ungrouped to counts
+    }
+    val ungroupedCount = groupIndex.first
+    val groupCounts = groupIndex.second
     var tagsExpanded by remember { mutableStateOf(false) }
     val shownTags = if (tagsExpanded || allTags.size <= 12) {
         allTags
@@ -3870,8 +3919,15 @@ exit = androidx.compose.animation.fadeOut(),
                 },
             )
         }
-        val notInstalled = favorites.filter {
-            state.installed(it) == null && !it.isExternal
+        // Slim (v6.6.0): this filter with an installed()
+        // lookup per favorite re-ran uncached on every
+        // recomposition; remember it on its real inputs.
+        val notInstalled = remember(
+            favorites, state.installedTick,
+        ) {
+            favorites.filter {
+                state.installed(it) == null && !it.isExternal
+            }
         }
         if (notInstalled.isNotEmpty()) {
             Row(
@@ -3940,11 +3996,7 @@ exit = androidx.compose.animation.fadeOut(),
                 selected = groupFilter == "",
                 onClick = { groupFilter = ""; Haptics.tick() },
                 label = {
-                    Text(
-                        "未分组 " + favoritesRaw.count {
-                            state.groupOf(it) == null
-                        },
-                    )
+                    Text("未分组 " + ungroupedCount)
                 },
             )
             for (group in state.favoriteGroups) {
@@ -3961,7 +4013,7 @@ exit = androidx.compose.animation.fadeOut(),
                     label = {
                         Text(
                             group.name + " " +
-                                state.groupMemberCount(group),
+                                (groupCounts[group.id] ?: 0),
                         )
                     },
                     leadingIcon = {
@@ -3999,7 +4051,7 @@ exit = androidx.compose.animation.fadeOut(),
             ) {
                 Text(
                     "「${selectedGroup.name}」组共 " +
-                        "${state.groupMemberCount(selectedGroup)} 个",
+                        "${groupCounts[selectedGroup.id] ?: 0} 个",
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 TextButton(onClick = {
@@ -4114,7 +4166,7 @@ exit = androidx.compose.animation.fadeOut(),
                 text = {
                     Text(
                         "只删分组本身，组里 " +
-                            "${state.groupMemberCount(target)} 个 App " +
+                            "${groupCounts[target.id] ?: 0} 个 App " +
                             "还是你的收藏，只是变成未分组。",
                     )
                 },
@@ -4223,7 +4275,7 @@ exit = androidx.compose.animation.fadeOut(),
                                 Spacer(Modifier.width(6.dp))
                                 Text(
                                     group.name + "（" +
-                                        state.groupMemberCount(group) +
+                                        (groupCounts[group.id] ?: 0) +
                                         " 个）",
                                 )
                             }
@@ -4271,11 +4323,7 @@ exit = androidx.compose.animation.fadeOut(),
                     selected = tagFilter == "",
                     onClick = { tagFilter = ""; Haptics.tick() },
                     label = {
-                        Text(
-                            "未打标签 " + favoritesRaw.count {
-                                state.tagsOf(it).isEmpty()
-                            },
-                        )
+                        Text("未打标签 " + untaggedCount)
                     },
                 )
                 for (tag in shownTags) {

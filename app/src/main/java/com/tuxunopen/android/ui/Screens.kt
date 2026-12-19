@@ -2954,13 +2954,19 @@ exit = androidx.compose.animation.fadeOut(),
         }
         // License-family row: plain families, counts included,
         // only families actually present in the catalog.
+        // Slim (v6.6.0): four count passes each recomputed
+        // every app's license family; one pass counts all
+        // four families, chip order and numbers unchanged.
         val licenseFamilies = remember(state.apps) {
+            val counts = HashMap<String, Int>()
+            for (app in state.apps) {
+                val family = licenseFamily(app.license)
+                counts[family] = (counts[family] ?: 0) + 1
+            }
             listOf(
                 "宽松", "弱传染性", "传染性", "其他",
             ).map { family ->
-                family to state.apps.count {
-                    licenseFamily(it.license) == family
-                }
+                family to (counts[family] ?: 0)
             }.filter { it.second > 0 }
         }
         if (moreSearchFilters && licenseFamilies.size > 1) {
@@ -3054,12 +3060,20 @@ exit = androidx.compose.animation.fadeOut(),
         }
         // Author aggregation chips (v0.8.0): who made the matches,
         // biggest first; tap to see only that author's apps.
+        // Slim (v6.6.0): filter+groupBy built a whole list
+        // per author just to show its size; one counting
+        // pass (first-seen order kept, stable sort) gives
+        // the same chips.
         val authorGroups = remember(baseResults) {
-            baseResults
-                .filter { it.author.isNotBlank() }
-                .groupBy { it.author }
-                .entries
-                .sortedByDescending { it.value.size }
+            val counts = LinkedHashMap<String, Int>()
+            for (app in baseResults) {
+                if (app.author.isBlank()) continue
+                counts[app.author] =
+                    (counts[app.author] ?: 0) + 1
+            }
+            counts.entries
+                .map { it.key to it.value }
+                .sortedByDescending { it.second }
                 .take(12)
         }
         if (moreSearchFilters &&
@@ -3072,7 +3086,7 @@ exit = androidx.compose.animation.fadeOut(),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text("按作者", style = MaterialTheme.typography.labelLarge)
-                for ((author, authored) in authorGroups) {
+                for ((author, authoredCount) in authorGroups) {
                     FilterChip(
                         selected = authorFilter == author,
                         onClick = {
@@ -3080,11 +3094,13 @@ exit = androidx.compose.animation.fadeOut(),
                                 if (authorFilter == author) null else author
                             Haptics.tick()
                         },
-                        label = { Text("$author · ${authored.size} 个") },
+                        label = {
+                            Text("$author · $authoredCount 个")
+                        },
                     )
                 }
                 if (authorFilter != null &&
-                    authorGroups.none { it.key == authorFilter }
+                    authorGroups.none { it.first == authorFilter }
                 ) {
                     FilterChip(
                         selected = true,
