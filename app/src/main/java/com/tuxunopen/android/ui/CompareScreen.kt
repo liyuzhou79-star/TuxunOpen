@@ -5,6 +5,9 @@
 
 package com.tuxunopen.android.ui
 
+import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,6 +27,9 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CompareArrows
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -46,6 +52,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -199,7 +208,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                             app.name,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
@@ -409,6 +418,9 @@ private fun CompareTable(
                 }
             }
         }
+        item(key = "compare-export") {
+            CompareExportCard(state, a, b, rows)
+        }
         item(key = "compare-actions") {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -429,6 +441,226 @@ private fun CompareTable(
                 ) { Text("左右互换") }
             }
             Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+
+/**
+ * Export text for the compare table (v1.8.0): the same rows the
+ * screen shows, winner marked with ✓, permission difference and
+ * the honest disclaimer included. Markdown for files, plain
+ * lines for share/clipboard so chat apps render it cleanly.
+ */
+private fun compareExportText(
+    state: StoreState,
+    a: CatalogApp,
+    b: CatalogApp,
+    rows: List<CompareRow>,
+    markdown: Boolean,
+): String {
+    fun cell(text: String, winner: Boolean): String =
+        (if (winner) "✓ " else "") + text.replace("|", "｜")
+            .replace("\n", " ")
+    val comparison = compareApps(a, b)
+    fun plainNames(raw: List<String>): String =
+        groupPermissions(raw).flatMap { it.items }
+            .joinToString("、").ifBlank { "无" }
+    val date = java.text.SimpleDateFormat(
+        "yyyy-MM-dd", java.util.Locale.US,
+    ).format(java.util.Date())
+    return buildString {
+        if (markdown) {
+            appendLine("# 应用对比：${a.name} vs ${b.name}")
+            appendLine()
+            appendLine("导出于 $date · TuxunOpen 图寻开源商店")
+            appendLine()
+            appendLine("| 项目 | ${a.name} | ${b.name} |")
+            appendLine("| --- | --- | --- |")
+            for (row in rows) {
+                appendLine(
+                    "| ${row.label} | " +
+                        cell(row.left, row.winner == -1) + " | " +
+                        cell(row.right, row.winner == 1) + " |",
+                )
+            }
+        } else {
+            appendLine("应用对比：${a.name} vs ${b.name}")
+            appendLine("导出于 $date · TuxunOpen 图寻开源商店")
+            appendLine()
+            for (row in rows) {
+                appendLine("【${row.label}】")
+                appendLine(
+                    "· ${a.name}：" + cell(row.left, row.winner == -1),
+                )
+                appendLine(
+                    "· ${b.name}：" + cell(row.right, row.winner == 1),
+                )
+            }
+        }
+        appendLine()
+        appendLine(
+            "权限：两边都要的：" +
+                plainNames(comparison.commonPermissions),
+        )
+        appendLine(
+            "只有 ${a.name} 要的：" +
+                plainNames(comparison.onlyLeftPermissions),
+        )
+        appendLine(
+            "只有 ${b.name} 要的：" +
+                plainNames(comparison.onlyRightPermissions),
+        )
+        appendLine()
+        appendLine(
+            "✓ 是这一项占优。比的是目录资料（体积、星标、" +
+                "更新新旧这些），质量分看的是资料齐不齐，" +
+                "不代表哪个更好用。商店不托管安装包，" +
+                "全部直连作者官方渠道。",
+        )
+    }
+}
+
+/** Share / copy / save-as-file for the compare table (v1.8.0). */
+@Composable
+private fun CompareExportCard(
+    state: StoreState,
+    a: CatalogApp,
+    b: CatalogApp,
+    rows: List<CompareRow>,
+) {
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    var note by remember { mutableStateOf<String?>(null) }
+    val saveLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/markdown"),
+    ) { uri ->
+        if (uri == null) {
+            note = "没选保存位置，文件没导出。"
+            return@rememberLauncherForActivityResult
+        }
+        val ok = try {
+            context.contentResolver.openOutputStream(uri)
+                ?.use { out ->
+                    out.write(
+                        compareExportText(state, a, b, rows, true)
+                            .toByteArray(Charsets.UTF_8),
+                    )
+                } != null
+        } catch (_: Exception) {
+            false
+        }
+        note = if (ok) {
+            "对比表已存成 Markdown 文件。"
+        } else {
+            "保存失败，换个位置再试，或先复制文本。"
+        }
+    }
+    GroupCard {
+        Column(modifier = Modifier.padding(18.dp)) {
+            Text(
+                "导出对比",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "把这张对比表发给朋友、复制成文本，" +
+                    "或存成 Markdown 文件慢慢看。",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Button(
+                    onClick = {
+                        context.startActivity(
+                            Intent.createChooser(
+                                Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(
+                                        Intent.EXTRA_SUBJECT,
+                                        "应用对比：${a.name} vs ${b.name}",
+                                    )
+                                    putExtra(
+                                        Intent.EXTRA_TEXT,
+                                        compareExportText(
+                                            state, a, b, rows, false,
+                                        ),
+                                    )
+                                },
+                                "分享对比表",
+                            ),
+                        )
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Icon(
+                        Icons.Filled.Share,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text("分享")
+                }
+                OutlinedButton(
+                    onClick = {
+                        clipboard.setText(
+                            AnnotatedString(
+                                compareExportText(
+                                    state, a, b, rows, false,
+                                ),
+                            ),
+                        )
+                        note = "对比表已复制，粘贴到聊天或笔记里就行。"
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Icon(
+                        Icons.Filled.ContentCopy,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text("复制")
+                }
+                OutlinedButton(
+                    onClick = {
+                        val safe = { name: String ->
+                            name.replace(
+                                Regex("[\\/:*?\"<>|\\s]+"), "-",
+                            ).trim('-').ifBlank { "app" }
+                        }
+                        saveLauncher.launch(
+                            "对比-" + safe(a.name) + "-vs-" +
+                                safe(b.name) + ".md",
+                        )
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Icon(
+                        Icons.Filled.Save,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text("存文件")
+                }
+            }
+            if (note != null) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    note.orEmpty(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
         }
     }
 }
@@ -468,7 +700,7 @@ private fun CompareHeadCard(
                 style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(12.dp))
@@ -590,7 +822,7 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
                     "对比：" + picked.joinToString(" vs ") { it.name },
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(

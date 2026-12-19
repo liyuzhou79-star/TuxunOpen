@@ -67,6 +67,10 @@ data class CatalogApp(
     // never hide solely on this flag.
     // Appended last so existing positional construction keeps compiling.
     val stale: Boolean = false,
+    // Crawler health score (v1.8.0): 100 = no provable fault,
+    // lower = dead/missing links etc. -1 = not scored yet.
+    val healthScore: Int = -1,
+    val healthFlags: List<String> = emptyList(),
 ) {
     val isExternal: Boolean get() = downloadPolicy == "external"
     val isFeatured: Boolean get() = featured
@@ -200,6 +204,21 @@ object CatalogParser {
                     },
                     featured = optFlag(a, "featured", false),
                     stale = optFlag(a, "stale", false),
+                    healthScore = if (a.has("healthScore") &&
+                        !a.isNull("healthScore")
+                    ) {
+                        a.optInt("healthScore", -1)
+                            .coerceIn(-1, 100)
+                    } else {
+                        -1
+                    },
+                    healthFlags = a.optJSONArray("healthFlags")
+                        ?.let { arr ->
+                            (0 until arr.length()).mapNotNull { i ->
+                                arr.optString(i).trim()
+                                    .ifBlank { null }
+                            }
+                        } ?: emptyList(),
                 ),
             )
         }
@@ -2236,6 +2255,8 @@ data class BackupImportResult(
     val batchOperationApplied: Boolean = false,
     // v1.6.0 sections, also appended with defaults.
     val downloadTrafficAdded: Int = 0,
+    // v1.8.0 sections, also appended with defaults.
+    val monthlyStorageSnapshotsAdded: Int = 0,
 )
 
 /**
@@ -2243,6 +2264,8 @@ data class BackupImportResult(
  * favorite groups + saved searches + personal ratings/notes +
  * home section layout + catalog change history + notification
  * inbox + batch selection/operation state + download traffic log
+ * + monthly storage snapshots (v1.8.0 monthly reports; the
+ * widget snapshot is a derived cache and stays out on purpose)
  * (settings include the v1.7.0 auto-update policy fields)
  * + ignored updates
  * + history (search, recently viewed, downloads). Personal notes
@@ -2358,6 +2381,10 @@ object SettingsBackup {
                 "downloadTraffic",
                 DownloadTrafficStore.exportJsonArray(context),
             )
+            .put(
+                "monthlyStorageSnapshots",
+                MonthlyStorageSnapshotStore.exportJsonArray(context),
+            )
             .put("history", history)
             .toString(2)
     }
@@ -2439,6 +2466,10 @@ object SettingsBackup {
         val downloadTraffic = DownloadTrafficStore.parseJsonArray(
             root.optJSONArray("downloadTraffic"),
         )
+        val monthlyStorageSnapshots =
+            MonthlyStorageSnapshotStore.parseJsonArray(
+                root.optJSONArray("monthlyStorageSnapshots"),
+            )
         val history = root.optJSONObject("history")
         val search = stringList(history?.optJSONArray("search"))
         val recent = history?.optJSONArray("recentlyViewed")
@@ -2467,6 +2498,7 @@ object SettingsBackup {
             homeSections.isEmpty() && catalogChanges.isEmpty() &&
             inboxEntries.isEmpty() && batchSelection.isEmpty() &&
             batchOperation == null && downloadTraffic.isEmpty() &&
+            monthlyStorageSnapshots.isEmpty() &&
             search == null && recent == null && downloads == null
         ) {
             throw IllegalArgumentException("备份里没有可导入的内容。")
@@ -2686,6 +2718,10 @@ object SettingsBackup {
         val trafficAdded = DownloadTrafficStore.mergeImported(
             context, downloadTraffic,
         )
+        val monthlySnapshotsAdded =
+            MonthlyStorageSnapshotStore.mergeImported(
+                context, monthlyStorageSnapshots,
+            )
         return BackupImportResult(
             settingsApplied = settingsApplied,
             favoritesAdded =
@@ -2712,6 +2748,7 @@ object SettingsBackup {
                     selectionBefore.size,
             batchOperationApplied = batchApplied,
             downloadTrafficAdded = trafficAdded,
+            monthlyStorageSnapshotsAdded = monthlySnapshotsAdded,
         )
     }
 }

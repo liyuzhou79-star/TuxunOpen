@@ -1,0 +1,160 @@
+package com.tuxunopen.android
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.widget.RemoteViews
+import com.tuxunopen.android.data.WidgetDataProvider
+import com.tuxunopen.android.data.WidgetSnapshot
+import com.tuxunopen.android.data.formatDateTime
+
+/**
+ * Home-screen widget (v1.8.0): update count + recommendations.
+ *
+ * Renders only the persisted [WidgetSnapshot] (rebuilt from the
+ * local catalog, never the network, so a widget refresh costs
+ * no traffic). Tapping the body opens the updates tab, tapping
+ * the recommendation line opens recommendations, and the
+ * refresh button rebuilds the snapshot on the spot. Numbers
+ * carry their generation time so staleness stays visible.
+ */
+class StoreWidgetProvider : AppWidgetProvider() {
+
+    override fun onUpdate(
+        context: Context,
+        manager: AppWidgetManager,
+        ids: IntArray,
+    ) {
+        val snapshot = try {
+            WidgetDataProvider.current(context)
+        } catch (e: Exception) {
+            WidgetSnapshot.empty()
+        }
+        ids.forEach { id ->
+            manager.updateAppWidget(id, buildViews(context, snapshot))
+        }
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action == ACTION_REFRESH) {
+            try {
+                WidgetDataProvider.refreshAndStore(context)
+            } catch (e: Exception) {
+                // Keep showing the old snapshot; its timestamp
+                // already says how old it is.
+            }
+            refreshAll(context)
+        }
+    }
+
+    private fun openIntent(
+        context: Context,
+        target: String,
+        requestCode: Int,
+    ): PendingIntent {
+        val intent = Intent(context, MainActivity::class.java).apply {
+            action = Intent.ACTION_VIEW
+            putExtra(MainActivity.EXTRA_SHORTCUT, target)
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        return PendingIntent.getActivity(
+            context, requestCode, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or
+                PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+
+    private fun buildViews(
+        context: Context,
+        snapshot: WidgetSnapshot,
+    ): RemoteViews {
+        val views = RemoteViews(
+            context.packageName, R.layout.widget_store,
+        )
+        views.setTextViewText(R.id.widget_headline, snapshot.headline)
+        views.setTextViewText(
+            R.id.widget_subheadline, snapshot.subHeadline,
+        )
+        val lines = mutableListOf<String>()
+        snapshot.updates.take(3).forEach { item ->
+            lines += "↑ " + item.name + "  " + item.subLabel
+        }
+        if (lines.isEmpty()) {
+            snapshot.recommendations.take(3).forEach { item ->
+                lines += "★ " + item.name + "  " + item.subLabel
+            }
+        }
+        views.setTextViewText(
+            R.id.widget_lines,
+            if (lines.isEmpty()) {
+                "打开 TuxunOpen 看看开源应用"
+            } else {
+                lines.joinToString("\n")
+            },
+        )
+        val stamp = if (snapshot.generatedAtMillis > 0) {
+            "更新于 " + formatDateTime(snapshot.generatedAtMillis) +
+                if (snapshot.isStale()) "（有点旧，点刷新）" else ""
+        } else {
+            "点刷新生成"
+        }
+        views.setTextViewText(R.id.widget_stamp, stamp)
+        views.setOnClickPendingIntent(
+            R.id.widget_root, openIntent(context, "updates", 1),
+        )
+        views.setOnClickPendingIntent(
+            R.id.widget_lines, openIntent(context, "recommend", 2),
+        )
+        val refresh = Intent(context, StoreWidgetProvider::class.java)
+            .apply { action = ACTION_REFRESH }
+        views.setOnClickPendingIntent(
+            R.id.widget_refresh,
+            PendingIntent.getBroadcast(
+                context, 3, refresh,
+                PendingIntent.FLAG_UPDATE_CURRENT or
+                    PendingIntent.FLAG_IMMUTABLE,
+            ),
+        )
+        return views
+    }
+
+    companion object {
+        const val ACTION_REFRESH =
+            "com.tuxunopen.android.WIDGET_REFRESH"
+
+        /** Re-render every placed widget from the stored snapshot. */
+        fun refreshAll(context: Context) {
+            try {
+                val manager = AppWidgetManager.getInstance(context)
+                val ids = manager.getAppWidgetIds(
+                    ComponentName(context, StoreWidgetProvider::class.java),
+                )
+                if (ids.isEmpty()) return
+                val snapshot = WidgetDataProvider.current(context)
+                val provider = StoreWidgetProvider()
+                ids.forEach { id ->
+                    manager.updateAppWidget(
+                        id, provider.buildViews(context, snapshot),
+                    )
+                }
+            } catch (e: Exception) {
+                // No widget placed / launcher quirk: nothing to do.
+            }
+        }
+
+        /** Rebuild the snapshot (local catalog only) + re-render. */
+        fun rebuildAndRefresh(context: Context) {
+            try {
+                WidgetDataProvider.refreshAndStore(context)
+            } catch (e: Exception) {
+                // Old snapshot stays; timestamp shows its age.
+            }
+            refreshAll(context)
+        }
+    }
+}

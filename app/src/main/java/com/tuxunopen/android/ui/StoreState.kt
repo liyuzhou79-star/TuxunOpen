@@ -1056,6 +1056,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun refreshFavorites() {
         favorites = FavoritesStore.load(context)
         refreshFavoriteGroups()
+        rebuildWidget()
     }
 
     private val installedCache = mutableMapOf<String, InstalledInfo?>()
@@ -1109,6 +1110,8 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     ?.associate { it.id to it.version } ?: emptyMap()
                 val fresh = CatalogRepository.fetchRemote(context)
                 recordCatalog(fresh.catalog)
+                com.tuxunopen.android.StoreWidgetProvider
+                    .rebuildAndRefresh(context)
                 notifyNewUpdates(fresh.catalog.apps)
                 // Diff banner (v1.1.0): 新增 X / 更新 Y / 下架 Z,
                 // counted against the catalog on screen before
@@ -1253,6 +1256,20 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     /** Re-read installed state (after returning from the system installer). */
     fun refreshInstalled() {
         installedTick++
+        rebuildWidget()
+    }
+
+    /**
+     * Home-screen widget snapshot (v1.8.0): rebuild from the
+     * local catalog on IO and re-render placed widgets. Called
+     * after catalog refresh, returning from the installer, and
+     * favorites changes; never touches the network.
+     */
+    fun rebuildWidget() {
+        scope.launch(Dispatchers.IO) {
+            com.tuxunopen.android.StoreWidgetProvider
+                .rebuildAndRefresh(context)
+        }
     }
 
     // Download concurrency gate: at most settings.downloadConcurrency

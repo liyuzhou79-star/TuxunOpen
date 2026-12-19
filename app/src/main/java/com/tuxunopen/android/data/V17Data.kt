@@ -591,6 +591,16 @@ private val ID_PATTERN = Regex("^[A-Za-z0-9][A-Za-z0-9._-]*$")
 const val SHARE_DATA_MARKER: String =
 "—— 导入数据（在 TuxunOpen 收藏页粘贴下面全部）——"
 
+/** Compact one-line code prefix (v1.8.0): ids only, short
+ *  enough to paste anywhere or turn into a QR code. */
+const val COMPACT_PREFIX: String = "TUXUNOPEN-FAV1:"
+
+/** One-line compact code for [ids] (no groups/names). */
+fun compactCode(ids: Collection<String>): String =
+COMPACT_PREFIX + ids.map { it.trim() }
+.filter { it.length in 1..128 && ID_PATTERN.matches(it) }
+.distinct().joinToString(",")
+
 private fun groupToJson(group: FavoriteGroup): JSONObject =
 JSONObject()
 .put("id", group.id)
@@ -755,6 +765,9 @@ sb.appendLine("「未分组」${ungrouped.size} 个")
 for (id in ungrouped) sb.appendLine(line(id))
 }
 sb.appendLine()
+sb.appendLine("短码（只含名单，粘贴到收藏分享页也能导入）：")
+sb.appendLine(compactCode(cleanIds))
+sb.appendLine()
 sb.appendLine(SHARE_DATA_MARKER)
 sb.append(
 exportCollectionJson(
@@ -846,6 +859,25 @@ throw IllegalArgumentException(
 }
 
 private fun parseRaw(text: String): ParsedShare {
+val compactAt = text.indexOf(COMPACT_PREFIX)
+if (compactAt >= 0 && !text.contains(SHARE_DATA_MARKER)) {
+val tail = text.substring(compactAt + COMPACT_PREFIX.length)
+val ids = tail.split(',', ' ', '\n', '\t', ';')
+.map { it.trim() }
+.filter { it.length in 1..128 && ID_PATTERN.matches(it) }
+.distinct().take(MAX_IMPORT)
+if (ids.isEmpty()) {
+throw IllegalArgumentException("短码里没有读到收藏名单。")
+}
+return ParsedShare(
+title = "收藏短码",
+note = "",
+exportedAtMillis = null,
+sourceType = "favorites",
+entries = ids.map { it to null },
+groups = emptyList(),
+)
+}
 val raw = extractJsonText(text)
 if (raw.isBlank()) {
 throw IllegalArgumentException("导入内容是空的。")

@@ -3,3 +3,6 @@
 # so R8 can never strip the launcher component.
 -keep class com.tuxunopen.android.MainActivity { *; }
 -keep class com.tuxunopen.android.data.** { *; }
+
+-keep class com.tuxunopen.android.StoreWidgetProvider { *; }
+-keep class com.tuxunopen.android.TuxunOpenApp { *; }

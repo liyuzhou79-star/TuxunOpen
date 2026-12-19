@@ -273,6 +273,8 @@ object StorageManager {
         "tuxunopen-inbox",
         "tuxunopen-batch",
         "tuxunopen-download-traffic",
+        "tuxunopen-monthly-usage",
+        "tuxunopen-widget",
     )
 
     private fun dirBytes(dir: File): Long =

@@ -35,6 +35,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -79,10 +80,12 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.DataUsage
 import androidx.compose.material.icons.filled.HealthAndSafety
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.PieChart
+import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -138,7 +141,7 @@ enum class MyPage {
     STATS, HEALTH, LICENSES, SETTINGS, ABOUT, STORAGE, CHANGELOG,
     RATINGS, CHANGES, HOME_LAYOUT, BATCH, INBOX,
     APP_HEALTH, TRAFFIC, RECOMMEND,
-    FAV_SHARE, UPDATE_POLICY, CATALOG_VIZ,
+    FAV_SHARE, UPDATE_POLICY, CATALOG_VIZ, MONTHLY, WIDGET,
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -207,6 +210,12 @@ fun MyScreen(
             onPage(MyPage.ROOT)
         }
         MyPage.CATALOG_VIZ -> CatalogVizScreen(state, onApp) {
+            onPage(MyPage.ROOT)
+        }
+        MyPage.MONTHLY -> MonthlyReportScreen(state, onApp) {
+            onPage(MyPage.ROOT)
+        }
+        MyPage.WIDGET -> WidgetScreen(state, onApp) {
             onPage(MyPage.ROOT)
         }
     }
@@ -475,6 +484,20 @@ private fun MyRoot(
                     "下载用了多少流量，历史可导出",
                 ) {
                     onPage(MyPage.TRAFFIC)
+                }
+                MenuRow(
+                    Icons.Filled.CalendarMonth,
+                    "存储与流量月报",
+                    "按月看下载流量和商店占用，可导出",
+                ) {
+                    onPage(MyPage.MONTHLY)
+                }
+                MenuRow(
+                    Icons.Filled.Widgets,
+                    "桌面小部件",
+                    "更新数和推荐放桌面，预览、刷新、添加",
+                ) {
+                    onPage(MyPage.WIDGET)
                 }
                 MenuRow(
                     Icons.Filled.Insights,
@@ -1817,13 +1840,19 @@ private fun InstalledScreen(
             onDismissRequest = { showBatchConfirm = false },
             title = { Text("卸载所选 ${targets.size} 个？") },
             text = {
-                Text(
-                    targets.joinToString("、") { it.name } +
+                Column(
+                    modifier = Modifier.verticalScroll(
+                        rememberScrollState(),
+                    ),
+                ) {
+                    Text(
+                        targets.joinToString("、") { it.name } +
                         "。\n系统会逐个弹卸载确认，" +
                         "每个都要你点一次；中途取消某个，" +
                         "后面的还会继续问。数据会一起删掉，" +
-                        "想装回来随时能在商店里重新下载。",
-                )
+                            "想装回来随时能在商店里重新下载。",
+                    )
+                }
             },
             confirmButton = {
                 Button(
@@ -1908,8 +1937,15 @@ fun SwitchRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
+    // Whole row toggles (v1.8.0 audit): tapping the label used
+    // to do nothing, only the switch itself worked.
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
+        modifier = Modifier.fillMaxWidth()
+            .toggleable(
+                value = checked,
+                role = Role.Switch,
+            ) { onCheckedChange(it) }
+            .padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
@@ -1924,7 +1960,7 @@ fun SwitchRow(
         }
         Switch(
             checked = checked,
-            onCheckedChange = onCheckedChange,
+            onCheckedChange = null,
             modifier = Modifier.semantics {
                 contentDescription = title
             },
@@ -2608,6 +2644,23 @@ private fun AboutScreen(state: StoreState, onBack: () -> Unit) {
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v1.8.0" to "桌面小部件（更新数+推荐）、" +
+                            "对比导出、存储与流量月报、" +
+                            "收藏短码、详情链接健康、全局审计修复。",
+                        "v1.7.0" to "收藏夹分享与导入预览、更新策略、" +
+                            "目录分布可视化、桌面长按快捷方式。",
+                        "v1.6.0" to "应用健康体检、本地智能推荐、" +
+                            "流量统计与导出、分类深度榜。",
+                        "v1.5.0" to "批量管理、通知中心、拼音与模糊搜索、" +
+                            "权限风险解读、图片预加载。",
+                        "v1.4.0" to "本地评分笔记、下载计划、" +
+                            "目录变更中心、首页区块自定义。",
+                        "v1.3.0" to "目录镜像源、收藏分组、" +
+                            "更新日志聚合、存储占用管理、保存搜索。",
+                        "v1.2.0" to "应用对比、下载限速、" +
+                            "单应用更新订阅、离线模式。",
+                        "v1.1.0" to "真暂停、精选行、搜索组合筛选、" +
+                            "目录差异提示、横屏双栏详情。",
                         "v1.0.0" to "正式版里程碑：质量分与按质量排序、" +
                             "首次启动引导、批量卸载多选、" +
                             "下载队列暂停全部/继续、统计质量分布、" +

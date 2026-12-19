@@ -50,7 +50,11 @@ from mark_entry_health (provable faults only -- dead/missing links,
 bad APK size flags, bad screenshots; unknown answers and mere gaps
 never penalized), a dead or missing download link blocks featured
 outright, and the rest of the penalty is subtracted from the ranking
-score (stamped as `featuredScore`; `sortScore` is unchanged). Top-level meta carries featuredCount /
+score (stamped as `featuredScore`; `sortScore`, the list/search
+ranking signal discovery also uses, subtracts the scaled penalty
+HEALTH_SORT_WEIGHT x healthPenalty since v1.8, stamped next to
+baseSortScore / healthSortPenalty and summarized top-level as
+`healthSort`). Top-level meta carries featuredCount /
 staleCount next to the other counts, a `changelog` (added / removed /
 updated app ids versus the previous catalog; "updated" means the
 version or APK download stamp moved, not a star-count wiggle), and a
@@ -106,7 +110,12 @@ autoFixable / targetField, flattened into linkHealth.repairSuggestions
 and stamped per entry as `linkRepairSuggestions`): advice to
 re-resolve from the official source or, for a dead source link, for a
 human to verify the project moved -- never a guessed replacement URL
-and never a mirror.
+and never a mirror. Each suggestion carries an `autoExecution`
+report (eligible / queued-next-run vs manual-required / executor /
+official-source only / mirrorAllowed false) and
+linkHealth.repairAutoExecution summarizes the queue; the patrol
+queues, the next run's gap-backfill / official-release re-check
+executes, and nothing is reported as executed before it happens.
 
 Icons and screenshots come only from official sources (the project's own
 fastlane/metadata image trees in en-US/zh-CN/zh-Hans, its .github
@@ -895,6 +904,19 @@ def _entry_health_penalty(entry):
         and not isinstance(penalty, bool) and penalty > 0 else 0
 
 
+# Health in list/search ranking (v1.8), mirroring discover.py:
+# sortScore subtracts HEALTH_SORT_WEIGHT x healthPenalty (a dead
+# download link costs 10 of sortScore's ~135 points; featuredScore
+# still subtracts the full penalty). No/garbage stamp is neutral.
+HEALTH_SORT_WEIGHT = 0.25
+
+
+def health_sort_penalty(entry):
+    """Scaled ranking penalty from the stamped healthPenalty."""
+    return round(min(100.0, float(_entry_health_penalty(entry)))
+                 * HEALTH_SORT_WEIGHT, 2)
+
+
 def _health_blocks_featured(entry):
     """True when health keeps an entry out of the featured row: a
     provably dead or missing download link means showcasing it would
@@ -922,8 +944,9 @@ def mark_featured(results, limit=FEATURED_LIMIT):
     healthPenalty from featured_score, so a showcased app with a dead
     icon or dead screenshots yields its slot to an equally good
     healthy one; the adjusted score is stamped `featuredScore` on
-    every entry (sortScore keeps its quality+stars+activity meaning
-    for list/search sorting).
+    every entry; sortScore (list/search ranking, shared with
+    discovery) is baseSortScore (quality+stars+activity) minus the
+    scaled healthSortPenalty.
     Half the slots are reserved for curated apps and half for
     auto-discovered ones, so neither side can crowd the other out of
     the featured row; unfilled reserved slots go to the best of
@@ -931,14 +954,18 @@ def mark_featured(results, limit=FEATURED_LIMIT):
     bonus) minus healthPenalty, then activity bonus, quality, stars,
     days since the
     latest release, then id — fully deterministic. Every entry is
-    stamped activityBonus/sortScore whether featured or not, so
-    list/search sorting can reuse the same signal. Returns the featured
+    stamped activityBonus/baseSortScore/healthSortPenalty/
+    sortScore whether featured or not, so list/search sorting can
+    reuse the same signal. Returns the featured
     count. Expects stale flags set (mark_stale); entries without one
     are treated as not stale."""
     for entry in results:
         entry["featured"] = False
         entry["activityBonus"] = activity_bonus(entry)
-        entry["sortScore"] = round(featured_score(entry), 2)
+        entry["baseSortScore"] = round(featured_score(entry), 2)
+        entry["healthSortPenalty"] = health_sort_penalty(entry)
+        entry["sortScore"] = round(
+            featured_score(entry) - health_sort_penalty(entry), 2)
         entry["featuredScore"] = round(
             featured_score(entry) - _entry_health_penalty(entry), 2)
     if limit <= 0:
@@ -1735,13 +1762,20 @@ def link_repair_suggestion(entry, kind, status, reason=None):
 
     Only "dead" (provably gone / not an image / malformed) and
     "missing" links get one; "ok" and "unknown" return None.
-    Returns {action, priority, text, autoFixable, targetField}:
-    autoFixable means the next crawl can attempt it alone by
-    re-probing / re-resolving the official source (icon, screenshot,
-    download); a dead source link or a malformed registered URL
-    needs a human to confirm the project moved rather than vanished
-    or was replaced by an impostor, so those are manual. No
-    replacement URL is ever guessed and nothing is mirrored."""
+    Returns {action, priority, text, autoFixable, targetField,
+    autoExecution}: autoFixable means the next crawl can attempt it
+    alone by re-probing / re-resolving the official source (icon,
+    screenshot, download); a dead source link or a malformed
+    registered URL needs a human to confirm the project moved rather
+    than vanished or was replaced by an impostor, so those are
+    manual. `autoExecution` is the v1.8 execution report for the
+    suggestion: eligible rows are queued for the next run's
+    gap-backfill / official-release re-check (status
+    queued-next-run -- this patrol itself executes nothing and
+    rewrites nothing), manual rows say manual-required. Execution
+    only ever re-resolves the official source: no replacement URL
+    is ever guessed and nothing is mirrored (mirrorAllowed is
+    always false)."""
     if status not in ("dead", "missing") or kind not in LINK_KINDS:
         return None
     entry = entry if isinstance(entry, dict) else {}
@@ -1787,12 +1821,25 @@ def link_repair_suggestion(entry, kind, status, reason=None):
         text = f"登记的地址本身不合法，先修正来源登记；{text}"
     elif reason == "dead-image":
         text = f"地址还在但返回的不是图片；{text}"
+    auto_fixable = reason != "invalid-url" and kind != "source"
+    executor = ("human" if not auto_fixable else
+                "official-release-recheck" if kind == "download"
+                else "image-gap-backfill")
     return {
         "action": action,
         "priority": priority,
         "text": text,
-        "autoFixable": reason != "invalid-url" and kind != "source",
+        "autoFixable": auto_fixable,
         "targetField": _LINK_TARGET_FIELDS[kind],
+        "autoExecution": {
+            "eligible": auto_fixable,
+            "status": ("queued-next-run" if auto_fixable
+                       else "manual-required"),
+            "executor": executor,
+            "officialSourceOnly": True,
+            "mirrorAllowed": False,
+            "requiresHumanConfirmation": not auto_fixable,
+        },
     }
 
 
@@ -1807,7 +1854,11 @@ def link_health_report(entries, checker=None):
     Every dead/missing row carries a `repairSuggestion` (see
     link_repair_suggestion) and the report flattens them into
     `repairSuggestions`, highest priority first, with by-action /
-    by-priority counts and the auto-fixable vs manual split.
+    by-priority counts, the auto-fixable vs manual split, and a
+    `repairAutoExecution` report (v1.8): which suggestions are
+    queued for the next run's automatic re-check, which need a
+    human, and by which executor -- queued is reported as queued,
+    never as already executed.
     `checker` is injectable for tests: (kind, url) -> status string
     or (status, reason)."""
     per_entry, pairs = [], []
@@ -1887,6 +1938,49 @@ def link_health_report(entries, checker=None):
             repair_by_action.get(row["action"], 0) + 1
         repair_by_priority[row["priority"]] += 1
     auto_fixable = sum(1 for r in repairs if r["autoFixable"])
+    queued = [r for r in repairs
+              if r["autoExecution"]["status"] == "queued-next-run"]
+    manual = [r for r in repairs
+              if r["autoExecution"]["status"] == "manual-required"]
+    by_status, by_executor, queued_by_action = {}, {}, {}
+    for row in repairs:
+        execution = row["autoExecution"]
+        by_status[execution["status"]] = \
+            by_status.get(execution["status"], 0) + 1
+        by_executor[execution["executor"]] = \
+            by_executor.get(execution["executor"], 0) + 1
+    for row in queued:
+        queued_by_action[row["action"]] = \
+            queued_by_action.get(row["action"], 0) + 1
+    repair_auto_execution = {
+        "totalCount": len(repairs),
+        "eligibleCount": auto_fixable,
+        "queuedCount": len(queued),
+        "manualRequiredCount": len(manual),
+        # The patrol only queues; execution is the next run's
+        # gap-backfill / official-release re-check. Never claim a
+        # repair happened here.
+        "executedThisRunCount": 0,
+        "byStatus": dict(sorted(by_status.items())),
+        "byExecutor": dict(sorted(by_executor.items())),
+        "queuedByAction": dict(sorted(queued_by_action.items())),
+        "queued": [{"id": r.get("id"), "name": r.get("name"),
+                    "kind": r["kind"], "action": r["action"],
+                    "priority": r["priority"],
+                    "targetField": r["targetField"],
+                    "executor": r["autoExecution"]["executor"]}
+                   for r in queued],
+        "manualRequired": [{"id": r.get("id"), "name": r.get("name"),
+                            "kind": r["kind"], "action": r["action"],
+                            "priority": r["priority"],
+                            "targetField": r["targetField"]}
+                           for r in manual],
+        "officialSourceOnly": True,
+        "mirrorAllowed": False,
+        "text": (f"修复建议 {len(repairs)} 条：{len(queued)} 条已排队"
+                 f"下轮自动从官方源修复，{len(manual)} 条需人工确认"
+                 if repairs else "没有待修复的链接"),
+    }
     return {
         "totalApps": len(per_entry),
         "totalLinks": total,
@@ -1913,6 +2007,7 @@ def link_health_report(entries, checker=None):
         "repairByPriority": repair_by_priority,
         "autoFixableCount": auto_fixable,
         "manualCount": len(repairs) - auto_fixable,
+        "repairAutoExecution": repair_auto_execution,
     }
 
 
@@ -1951,7 +2046,9 @@ def mark_entry_health(entries, link_health=None,
     missing-download-url is the same fault as a missing download
     link and is counted once. linkRepairSuggestions carries this
     entry's slice of link_health.repairSuggestions, highest priority
-    first. Report/ranking only: nothing is dropped or rewritten."""
+    first (autoExecution included), plus linkRepairAutoQueuedCount /
+    linkRepairManualCount so a reader need not recount the slice.
+    Report/ranking only: nothing is dropped or rewritten."""
     link_health = link_health if isinstance(link_health, dict) else {}
     dead_by_id, missing_by_id, repairs_by_id = {}, {}, {}
     for row in link_health.get("deadLinks") or []:
@@ -2025,6 +2122,14 @@ def mark_entry_health(entries, link_health=None,
         entry["linkRepairSuggestions"] = (
             repairs_by_id.get(entry_id, [])
             if entry_id is not None else [])
+        entry["linkRepairAutoQueuedCount"] = sum(
+            1 for r in entry["linkRepairSuggestions"]
+            if (r.get("autoExecution") or {}).get("status")
+            == "queued-next-run")
+        entry["linkRepairManualCount"] = sum(
+            1 for r in entry["linkRepairSuggestions"]
+            if (r.get("autoExecution") or {}).get("status")
+            == "manual-required")
         scores.append(entry["healthScore"])
         if set(flags) & set(FEATURED_HEALTH_BLOCKERS):
             blocked.append(entry_id)
@@ -2038,6 +2143,48 @@ def mark_entry_health(entries, link_health=None,
         "flagCounts": dict(sorted(flag_counts.items())),
         "featuredBlockedIds": blocked,
         "featuredBlockedCount": len(blocked),
+    }
+
+
+def health_sort_report(entries):
+    """How health moved discovery/list ranking (v1.8): the scaled
+    penalty (HEALTH_SORT_WEIGHT x healthPenalty, stamped per entry
+    as healthSortPenalty next to baseSortScore / sortScore) and who
+    it actually pushed down. Entries the health pass never saw, or
+    with a garbage stamp, count as unpenalized -- unknown health is
+    neutral, never a guessed penalty. Ranking only: gates, caps
+    and listing are untouched."""
+    rows = [e for e in entries or [] if isinstance(e, dict)]
+    penalized = []
+    for entry in rows:
+        penalty = entry.get("healthSortPenalty")
+        if not isinstance(penalty, (int, float)) \
+                or isinstance(penalty, bool):
+            penalty = health_sort_penalty(entry)
+        if penalty > 0:
+            penalized.append({
+                "id": entry.get("id"), "name": entry.get("name"),
+                "healthScore": entry.get("healthScore"),
+                "healthPenalty": entry.get("healthPenalty"),
+                "healthSortPenalty": round(float(penalty), 2),
+                "baseSortScore": entry.get("baseSortScore"),
+                "sortScore": entry.get("sortScore"),
+            })
+    penalized.sort(key=lambda r: (-r["healthSortPenalty"],
+                                  str(r.get("id") or "")))
+    return {
+        "weight": HEALTH_SORT_WEIGHT,
+        "totalApps": len(rows),
+        "penalizedCount": len(penalized),
+        "unpenalizedCount": len(rows) - len(penalized),
+        "maxHealthSortPenalty": penalized[0]["healthSortPenalty"]
+        if penalized else 0,
+        "penalized": penalized,
+        "text": (f"健康分已接入排序：{len(penalized)} 个应用因可证实"
+                 f"故障被降权（最多扣 "
+                 f"{penalized[0]['healthSortPenalty']} 分）"
+                 if penalized else
+                 "健康分已接入排序：暂无应用因健康故障被降权"),
     }
 
 
@@ -3233,6 +3380,7 @@ def main():
     link_health = link_health_report(results)
     mark_entry_health(results, link_health, screenshot_quality)
     featured_count = mark_featured(results)
+    health_sort = health_sort_report(results)
     catalog_health = catalog_health_report(
         results, link_health,
         duplicate_pending=duplicates["confirmationPendingCount"],
@@ -3267,6 +3415,7 @@ def main():
         "externalHealth": external_health,
         "downloadHealth": download_health,
         "linkHealth": link_health,
+        "healthSort": health_sort,
         "catalogHealth": catalog_health,
         "apps": results,
     }
@@ -3321,7 +3470,11 @@ def main():
           f"{catalog_health['featured']['featuredCount']} (avg health "
           f"{catalog_health['featured']['averageHealthScore']}, "
           f"health-blocked "
-          f"{catalog_health['featured']['healthBlockedCount']})")
+          f"{catalog_health['featured']['healthBlockedCount']}); "
+          f"{health_sort['text']}; repair auto-execution queued "
+          f"{link_health['repairAutoExecution']['queuedCount']}, "
+          f"manual "
+          f"{link_health['repairAutoExecution']['manualRequiredCount']}")
     print(f"changelog: +{changelog['addedCount']} "
           f"-{changelog['removedCount']} ~{changelog['updatedCount']} "
           f"({summary['text']}); "

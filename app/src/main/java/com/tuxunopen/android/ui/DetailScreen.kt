@@ -1,4 +1,5 @@
 @file:OptIn(
+    androidx.compose.foundation.layout.ExperimentalLayoutApi::class,
     androidx.compose.material3.ExperimentalMaterial3Api::class,
     androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
 )
@@ -13,6 +14,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -421,20 +424,22 @@ fun DetailScreen(
                 }
             }
 
-            // Plain facts as chips: version / size / updated / category.
-            Row(
+            // Plain facts as info chips: version / size / updated /
+            // category. FlowRow wraps long version names instead of
+            // squeezing them off-screen (v1.8.0 audit).
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                FactChip(Icons.Filled.NewReleases, "版本 ${app.versionName}")
-                FactChip(Icons.Filled.Scale, formatSize(app.apkSize))
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                FactChip(Icons.Filled.CalendarMonth, "${com.tuxunopen.android.data.formatAge(app.publishedAt)}")
-                FactChip(Icons.Filled.Folder, app.category)
+                InfoChip("版本 ${app.versionName}", Icons.Filled.NewReleases)
+                InfoChip(formatSize(app.apkSize), Icons.Filled.Scale)
+                InfoChip(
+                    com.tuxunopen.android.data
+                        .formatAge(app.publishedAt),
+                    Icons.Filled.CalendarMonth,
+                )
+                InfoChip(app.category, Icons.Filled.Folder)
             }
 
             }
@@ -497,6 +502,66 @@ fun DetailScreen(
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,
                     )
+                    if (app.healthScore >= 0) {
+                        Spacer(Modifier.height(10.dp))
+                        Row(
+                            verticalAlignment =
+                                Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                "链接健康",
+                                style = MaterialTheme.typography
+                                    .titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Text(
+                                "${app.healthScore} 分",
+                                style = MaterialTheme.typography
+                                    .titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = if (
+                                    app.healthScore >= 90
+                                ) {
+                                    MaterialTheme.colorScheme
+                                        .primary
+                                } else {
+                                    MaterialTheme.colorScheme
+                                        .error
+                                },
+                            )
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        LinearProgressIndicator(
+                            progress = {
+                                app.healthScore
+                                    .coerceIn(0, 100) / 100f
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                                .height(8.dp)
+                                .clip(
+                                    MaterialTheme.shapes
+                                        .extraSmall,
+                                ),
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            if (app.healthFlags.isEmpty()) {
+                                "巡检没发现死链接，下载地址和" +
+                                    "官方页面都通。"
+                            } else {
+                                "巡检发现：" +
+                                    app.healthFlags
+                                        .joinToString("、") +
+                                    "。下载前留意，失败了" +
+                                    "可以去官方页面看看。"
+                            },
+                            style = MaterialTheme.typography
+                                .bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                    }
                     if (isStale(app)) {
                         Spacer(Modifier.height(8.dp))
                         Row(
@@ -1415,15 +1480,6 @@ private fun PermissionGroupRow(group: PermissionGroup) {
             },
         )
     }
-}
-
-@Composable
-private fun FactChip(icon: ImageVector, label: String) {
-    AssistChip(
-        onClick = {},
-        leadingIcon = { Icon(icon, contentDescription = null) },
-        label = { Text(label) },
-    )
 }
 
 @Composable

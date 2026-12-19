@@ -1,0 +1,1724 @@
+package com.tuxunopen.android.data
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+
+/**
+* v1.8.0 data layer: app-compare export text, storage/traffic
+* monthly reports, and the home-screen widget data provider
+* (update count + recommendation snapshot).
+*
+* Persisted state added here:
+* - Monthly storage snapshots ([MonthlyStorageSnapshotStore]),
+* one row per calendar month, so a monthly report can say how
+* much room the store used that month instead of only "now".
+* These ride along in the whole-store backup (see
+* SettingsBackup, "monthlyStorageSnapshots" section).
+* - The last widget snapshot ([WidgetSnapshotStore]), a derived
+* cache the AppWidgetProvider can read without parsing the
+* catalog or scanning installed packages. It is deliberately
+* NOT in the backup: update counts and recommendations are
+* facts about this phone and this catalog, and restoring a
+* stale copy onto another phone would be a lie. It is rebuilt
+* by [WidgetDataProvider.refreshAndStore].
+*
+* Compare export and the traffic half of the monthly report are
+* derived from data that already exists (compareApps, the
+* download traffic log, download records), so they need no
+* storage of their own.
+*/
+
+// ---------------------------------------------------------------------
+// 应用对比导出 (app-compare export: share text / Markdown / JSON)
+// ---------------------------------------------------------------------
+
+/**
+* Exporting a two-app comparison as text another person can
+* read (share sheet), Markdown (notes/blog), or JSON (machine
+* readable, same facts). Everything comes from [compareApps]
+* plus the two intros and, when the caller supplies them, the
+* installed state on this phone. The verdict counts only rows
+* where one side plainly wins; the export says outright that
+* this compares catalog facts, not which app is better to use,
+* and that the quality score is record completeness.
+*/
+object AppCompareExport {
+
+/** Honest caveat every export format carries. */
+const val CAVEAT: String =
+"比的是目录资料（体积、星标、更新新旧这些），" +
+"质量分看的是资料齐不齐，不代表哪个更好用。"
+
+/** Rows where the left / right side plainly wins. */
+fun winCounts(comparison: AppComparison): Pair<Int, Int> =
+comparison.rows.count { it.better == 1} to
+comparison.rows.count { it.better == -1}
+
+/** One plain verdict line, same wording as the compare page. */
+fun verdict(comparison: AppComparison): String {
+val (leftWins, rightWins) = winCounts(comparison)
+val left = comparison.left.name
+val right = comparison.right.name
+return when {
+leftWins == 0 && rightWins == 0 ->
+"能分高下的几项都打平，或者目录里还没数据，" +
+"分不出来。"
+leftWins > rightWins ->
+"能比的项目里，$left 占优 $leftWins 项，" +
+"$right 占优 $rightWins 项。"
+rightWins > leftWins ->
+"能比的项目里，$right 占优 $rightWins 项，" +
+"$left 占优 $leftWins 项。"
+else ->
+"能比的项目里两边各占优 $leftWins 项，打平。"
+}
+}
+
+private fun installedText(
+app: CatalogApp,
+installed: InstalledInfo?,
+): String {
+if (installed == null) return "没装"
+val version = installed.versionName?.takeIf {
+it.isNotBlank()
+}?: "版本未知"
+return if (hasUpdate(app, installed)) {
+"已装 $version，有新版 ${app.versionName}"
+} else {
+"已装 $version，是最新"
+}
+}
+
+private fun sourceLine(app: CatalogApp): String {
+val where = app.sourceUrl?.takeIf { it.isNotBlank()}
+?: app.sourceRepo?.takeIf { it.isNotBlank()}
+return if (where == null) {
+"${app.sourceLabel}（目录里没给链接）"
+} else {
+"${app.sourceLabel}：$where"
+}
+}
+
+/**
+* Plain-text export for the share sheet. [installedLeft] /
+* [installedRight] are this phone's state when the caller
+* knows it; pass [includeInstalled] = false to leave the
+* "你手机里" row out entirely (sharing with someone else
+* usually should not carry your installed versions).
+*/
+fun shareText(
+left: CatalogApp,
+right: CatalogApp,
+installedLeft: InstalledInfo? = null,
+installedRight: InstalledInfo? = null,
+includeInstalled: Boolean = false,
+exportedAtMillis: Long = System.currentTimeMillis(),
+): String {
+val comparison = compareApps(left, right)
+val sb = StringBuilder()
+sb.appendLine("${left.name} vs ${right.name}")
+sb.appendLine("导出时间：${formatDateTime(exportedAtMillis)}")
+sb.appendLine()
+sb.appendLine("小结：${verdict(comparison)}$CAVEAT")
+sb.appendLine()
+sb.appendLine("· ${left.name}：${left.intro}")
+sb.appendLine("· ${right.name}：${right.intro}")
+sb.appendLine()
+for (row in comparison.rows) {
+if (row.key == "name") continue
+val leftMark = if (row.better == 1) " ✓" else ""
+val rightMark = if (row.better == -1) " ✓" else ""
+sb.appendLine(
+"${row.label}：${row.left}$leftMark" +
+" | ${row.right}$rightMark",
+)
+}
+if (includeInstalled) {
+sb.appendLine(
+"你手机里：${installedText(left, installedLeft)}" +
+" | ${installedText(right, installedRight)}",
+)
+}
+if (comparison.commonPermissions.isNotEmpty() ||
+comparison.onlyLeftPermissions.isNotEmpty() ||
+comparison.onlyRightPermissions.isNotEmpty()
+) {
+sb.appendLine()
+sb.appendLine("权限差在哪（目录里登记的原始权限名）：")
+sb.appendLine(
+"· 两边都要：" +
+comparison.commonPermissions
+.joinToString("、").ifBlank { "无"},
+)
+sb.appendLine(
+"· 只有 ${left.name} 要：" +
+comparison.onlyLeftPermissions
+.joinToString("、").ifBlank { "无"},
+)
+sb.appendLine(
+"· 只有 ${right.name} 要：" +
+comparison.onlyRightPermissions
+.joinToString("、").ifBlank { "无"},
+)
+} else if (left.permissions.isEmpty() ||
+right.permissions.isEmpty()
+) {
+sb.appendLine()
+sb.appendLine(
+"权限：有一边目录里还没登记，比不了" +
+"（没登记不等于不要权限）。",
+)
+}
+sb.appendLine()
+sb.appendLine("来源：")
+sb.appendLine("· ${left.name}：${sourceLine(left)}")
+sb.appendLine("· ${right.name}：${sourceLine(right)}")
+sb.appendLine("（✓ 表示这一项占优；来自 TuxunOpen 应用对比）")
+return sb.toString().trimEnd()
+}
+
+/** Markdown table export; pipes in values are escaped. */
+fun markdown(
+left: CatalogApp,
+right: CatalogApp,
+installedLeft: InstalledInfo? = null,
+installedRight: InstalledInfo? = null,
+includeInstalled: Boolean = false,
+exportedAtMillis: Long = System.currentTimeMillis(),
+): String {
+val comparison = compareApps(left, right)
+fun cell(value: String): String =
+value.replace("|", "\\|").replace("\n", " ")
+val sb = StringBuilder()
+sb.appendLine("# 应用对比：${left.name} vs ${right.name}")
+sb.appendLine()
+sb.appendLine(
+"导出时间：${formatDateTime(exportedAtMillis)}" +
+"（TuxunOpen）",
+)
+sb.appendLine()
+sb.appendLine("**小结**：${verdict(comparison)}$CAVEAT")
+sb.appendLine()
+sb.appendLine("- **${left.name}**：${left.intro}")
+sb.appendLine("- **${right.name}**：${right.intro}")
+sb.appendLine()
+sb.appendLine(
+"| 项目 | ${cell(left.name)} | ${cell(right.name)} |",
+)
+sb.appendLine("| --- | --- | --- |")
+for (row in comparison.rows) {
+if (row.key == "name") continue
+val leftCell = cell(row.left) +
+if (row.better == 1) " ✓" else ""
+val rightCell = cell(row.right) +
+if (row.better == -1) " ✓" else ""
+sb.appendLine(
+"| ${cell(row.label)} | $leftCell | $rightCell |",
+)
+}
+if (includeInstalled) {
+sb.appendLine(
+"| 你手机里 | " +
+"${cell(installedText(left, installedLeft))} | " +
+"${cell(installedText(right, installedRight))} |",
+)
+}
+if (comparison.commonPermissions.isNotEmpty() ||
+comparison.onlyLeftPermissions.isNotEmpty() ||
+comparison.onlyRightPermissions.isNotEmpty()
+) {
+sb.appendLine()
+sb.appendLine("## 权限差在哪")
+sb.appendLine()
+sb.appendLine(
+"- 两边都要：" + comparison.commonPermissions
+.joinToString("、").ifBlank { "无"},
+)
+sb.appendLine(
+"- 只有 ${left.name} 要：" +
+comparison.onlyLeftPermissions
+.joinToString("、").ifBlank { "无"},
+)
+sb.appendLine(
+"- 只有 ${right.name} 要：" +
+comparison.onlyRightPermissions
+.joinToString("、").ifBlank { "无"},
+)
+}
+sb.appendLine()
+sb.appendLine("## 来源")
+sb.appendLine()
+sb.appendLine("- ${left.name}：${sourceLine(left)}")
+sb.appendLine("- ${right.name}：${sourceLine(right)}")
+sb.appendLine()
+sb.appendLine("✓ 表示这一项占优。$CAVEAT")
+return sb.toString().trimEnd()
+}
+
+private fun appJson(app: CatalogApp): JSONObject =
+JSONObject()
+.put("id", app.id)
+.put("name", app.name)
+.put("author", app.author)
+.put("category", app.category)
+.put("intro", app.intro)
+.put("packageName", app.packageName)
+.put("license", app.license)
+.put("licenseName", licenseFullName(app.license))
+.put("sourceType", app.sourceType)
+.put("sourceLabel", app.sourceLabel)
+.put("sourceRepo", app.sourceRepo?: JSONObject.NULL)
+.put("sourceUrl", app.sourceUrl?: JSONObject.NULL)
+.put("version", app.version)
+.put("versionName", app.versionName)
+.put("versionCode", app.versionCode?: JSONObject.NULL)
+.put("publishedAt", app.publishedAt?: JSONObject.NULL)
+.put("apkSize", app.apkSize)
+.put("downloadPolicy", app.downloadPolicy)
+.put("stars", app.stars?: JSONObject.NULL)
+.put("forks", app.forks?: JSONObject.NULL)
+.put("quality", app.quality)
+.put("stale", app.stale)
+.put("permissions", JSONArray(app.permissions))
+
+/** Machine-readable export; same facts as the text forms. */
+fun json(
+left: CatalogApp,
+right: CatalogApp,
+installedLeft: InstalledInfo? = null,
+installedRight: InstalledInfo? = null,
+includeInstalled: Boolean = false,
+exportedAtMillis: Long = System.currentTimeMillis(),
+): String {
+val comparison = compareApps(left, right)
+val (leftWins, rightWins) = winCounts(comparison)
+val rows = JSONArray()
+for (row in comparison.rows) {
+rows.put(
+JSONObject()
+.put("key", row.key)
+.put("label", row.label)
+.put("left", row.left)
+.put("right", row.right)
+.put("differs", row.differs)
+.put("better", row.better),
+)
+}
+val root = JSONObject()
+.put("app", "TuxunOpen")
+.put("type", "app-compare")
+.put("version", 1)
+.put("exportedAt", exportedAtMillis)
+.put("caveat", CAVEAT)
+.put("verdict", verdict(comparison))
+.put("leftWins", leftWins)
+.put("rightWins", rightWins)
+.put("left", appJson(left))
+.put("right", appJson(right))
+.put("rows", rows)
+.put(
+"permissions",
+JSONObject()
+.put(
+"common",
+JSONArray(comparison.commonPermissions),
+)
+.put(
+"onlyLeft",
+JSONArray(comparison.onlyLeftPermissions),
+)
+.put(
+"onlyRight",
+JSONArray(comparison.onlyRightPermissions),
+),
+)
+if (includeInstalled) {
+root.put(
+"installed",
+JSONObject()
+.put(
+"left",
+installedText(left, installedLeft),
+)
+.put(
+"right",
+installedText(right, installedRight),
+),
+)
+}
+return root.toString(2)
+}
+}
+
+/** Share-text export straight from a computed comparison. */
+fun AppComparison.exportShareText(
+installedLeft: InstalledInfo? = null,
+installedRight: InstalledInfo? = null,
+includeInstalled: Boolean = false,
+exportedAtMillis: Long = System.currentTimeMillis(),
+): String = AppCompareExport.shareText(
+left = left,
+right = right,
+installedLeft = installedLeft,
+installedRight = installedRight,
+includeInstalled = includeInstalled,
+exportedAtMillis = exportedAtMillis,
+)
+
+/** Markdown export straight from a computed comparison. */
+fun AppComparison.exportMarkdown(
+installedLeft: InstalledInfo? = null,
+installedRight: InstalledInfo? = null,
+includeInstalled: Boolean = false,
+exportedAtMillis: Long = System.currentTimeMillis(),
+): String = AppCompareExport.markdown(
+left = left,
+right = right,
+installedLeft = installedLeft,
+installedRight = installedRight,
+includeInstalled = includeInstalled,
+exportedAtMillis = exportedAtMillis,
+)
+
+// ---------------------------------------------------------------------
+// 存储与流量月报 (storage & traffic monthly report)
+// ---------------------------------------------------------------------
+
+/** "2026-12" key for the calendar month containing [millis]. */
+fun monthKeyOf(millis: Long): String {
+    val cal = Calendar.getInstance()
+    cal.timeInMillis = millis
+    return String.format(
+        Locale.US, "%04d-%02d",
+        cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1,
+    )
+}
+
+/** "2026-12" -> "2026 年 12 月"; odd keys pass through. */
+fun monthLabel(monthKey: String): String {
+    val parts = monthKey.split("-")
+    val year = parts.getOrNull(0)?.toIntOrNull()
+    val month = parts.getOrNull(1)?.toIntOrNull()
+    return if (year != null && month in 1..12) {
+        "$year 年 $month 月"
+    } else {
+        monthKey
+    }
+}
+
+/**
+ * One month's storage footprint, sampled from [StorageUsage]
+ * and kept so later months can be compared. [recordedAtMillis]
+ * is the latest sample inside that month — for the current
+ * month it moves every time a report is generated, for past
+ * months it is whatever the last sample that month was. A
+ * month with no snapshot honestly has none; the report says
+ * so instead of back-filling today's numbers into the past.
+ */
+data class MonthlyStorageSnapshot(
+    val monthKey: String,
+    val recordedAtMillis: Long,
+    val totalBytes: Long,
+    val cacheBytes: Long,
+    val offlineBytes: Long,
+    val catalogCacheBytes: Long,
+    val logBytes: Long,
+    val recordsBytes: Long,
+    val cleanableBytes: Long,
+    val iconCacheCount: Int = 0,
+    val offlinePackageCount: Int = 0,
+    val partialCount: Int = 0,
+    val downloadRecordCount: Int = 0,
+) {
+    val label: String get() = monthLabel(monthKey)
+
+    companion object {
+        /** Snapshot of a live [StorageUsage] at [nowMillis]. */
+        fun fromUsage(
+            usage: StorageUsage,
+            nowMillis: Long = System.currentTimeMillis(),
+        ): MonthlyStorageSnapshot = MonthlyStorageSnapshot(
+            monthKey = monthKeyOf(nowMillis),
+            recordedAtMillis = nowMillis,
+            totalBytes = usage.totalBytes,
+            cacheBytes = usage.cacheBytes,
+            offlineBytes = usage.offlineBytes,
+            catalogCacheBytes = usage.catalogCacheBytes,
+            logBytes = usage.logBytes,
+            recordsBytes = usage.recordsBytes,
+            cleanableBytes = usage.cleanableBytes,
+            iconCacheCount = usage.iconCacheCount,
+            offlinePackageCount = usage.offlinePackageCount,
+            partialCount = usage.partialCount,
+            downloadRecordCount = usage.downloadRecordCount,
+        )
+    }
+}
+
+/**
+ * Persisted monthly storage snapshots (newest month first,
+ * capped). Included in the whole-store backup as the
+ * "monthlyStorageSnapshots" section; importing merges by
+ * month and keeps the newer sample of each month, so
+ * re-importing the same backup adds nothing.
+ */
+object MonthlyStorageSnapshotStore {
+    private const val PREFS = "tuxunopen-monthly-usage"
+    private const val KEY = "storageSnapshots"
+    private const val MAX_MONTHS = 24
+    private const val MAX_IMPORT = 60
+    private val MONTH_KEY = Regex("^\\d{4}-(0[1-9]|1[0-2])$")
+
+    private fun prefs(context: Context) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    /** All snapshots, newest month first. */
+    fun list(context: Context): List<MonthlyStorageSnapshot> {
+        val raw = prefs(context).getString(KEY, "") ?: ""
+        if (raw.isBlank()) return emptyList()
+        return try {
+            parseJsonArray(JSONArray(raw))
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    /** The snapshot for one "yyyy-MM" month, if sampled. */
+    fun forMonth(
+        context: Context,
+        monthKey: String,
+    ): MonthlyStorageSnapshot? =
+        list(context).firstOrNull { it.monthKey == monthKey }
+
+    /**
+     * Sample storage right now and store it under the current
+     * month, replacing that month's earlier sample. Cheap
+     * enough to call whenever a monthly report is shown; the
+     * walk over cache files is the same one the storage page
+     * already does.
+     */
+    fun recordNow(
+        context: Context,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): MonthlyStorageSnapshot {
+        val snapshot = MonthlyStorageSnapshot.fromUsage(
+            StorageManager.usage(context), nowMillis,
+        )
+        val next = (listOf(snapshot) + list(context)
+            .filter { it.monthKey != snapshot.monthKey })
+            .sortedByDescending { it.monthKey }
+            .take(MAX_MONTHS)
+        persist(context, next)
+        return snapshot
+    }
+
+    fun clear(context: Context) {
+        prefs(context).edit().remove(KEY).apply()
+    }
+
+    private fun snapshotToJson(
+        snapshot: MonthlyStorageSnapshot,
+    ): JSONObject = JSONObject()
+        .put("monthKey", snapshot.monthKey)
+        .put("recordedAtMillis", snapshot.recordedAtMillis)
+        .put("totalBytes", snapshot.totalBytes)
+        .put("cacheBytes", snapshot.cacheBytes)
+        .put("offlineBytes", snapshot.offlineBytes)
+        .put("catalogCacheBytes", snapshot.catalogCacheBytes)
+        .put("logBytes", snapshot.logBytes)
+        .put("recordsBytes", snapshot.recordsBytes)
+        .put("cleanableBytes", snapshot.cleanableBytes)
+        .put("iconCacheCount", snapshot.iconCacheCount)
+        .put(
+            "offlinePackageCount",
+            snapshot.offlinePackageCount,
+        )
+        .put("partialCount", snapshot.partialCount)
+        .put("downloadRecordCount", snapshot.downloadRecordCount)
+
+    private fun persist(
+        context: Context,
+        snapshots: List<MonthlyStorageSnapshot>,
+    ) {
+        if (snapshots.isEmpty()) {
+            clear(context)
+            return
+        }
+        val arr = JSONArray()
+        for (snapshot in snapshots) arr.put(snapshotToJson(snapshot))
+        prefs(context).edit().putString(KEY, arr.toString()).apply()
+    }
+
+    fun exportJsonArray(context: Context): JSONArray {
+        val arr = JSONArray()
+        for (snapshot in list(context)) {
+            arr.put(snapshotToJson(snapshot))
+        }
+        return arr
+    }
+
+    /** Tolerant parse: junk rows dropped, sizes sanity-capped. */
+    fun parseJsonArray(
+        arr: JSONArray?,
+    ): List<MonthlyStorageSnapshot> {
+        if (arr == null) return emptyList()
+        val cap = 64L * 1024 * 1024 * 1024
+        fun bytes(obj: JSONObject, key: String): Long =
+            obj.optLong(key).coerceIn(0L, cap)
+        val byMonth = LinkedHashMap<String, MonthlyStorageSnapshot>()
+        for (i in 0 until minOf(arr.length(), MAX_IMPORT)) {
+            val obj = arr.optJSONObject(i) ?: continue
+            val monthKey = obj.optString("monthKey").trim()
+            val recordedAt = obj.optLong("recordedAtMillis")
+            if (!MONTH_KEY.matches(monthKey) || recordedAt <= 0) {
+                continue
+            }
+            val snapshot = MonthlyStorageSnapshot(
+                monthKey = monthKey,
+                recordedAtMillis = recordedAt,
+                totalBytes = bytes(obj, "totalBytes"),
+                cacheBytes = bytes(obj, "cacheBytes"),
+                offlineBytes = bytes(obj, "offlineBytes"),
+                catalogCacheBytes = bytes(obj, "catalogCacheBytes"),
+                logBytes = bytes(obj, "logBytes"),
+                recordsBytes = bytes(obj, "recordsBytes"),
+                cleanableBytes = bytes(obj, "cleanableBytes"),
+                iconCacheCount = obj.optInt("iconCacheCount")
+                    .coerceIn(0, 1_000_000),
+                offlinePackageCount =
+                    obj.optInt("offlinePackageCount")
+                        .coerceIn(0, 1_000_000),
+                partialCount = obj.optInt("partialCount")
+                    .coerceIn(0, 1_000_000),
+                downloadRecordCount =
+                    obj.optInt("downloadRecordCount")
+                        .coerceIn(0, 1_000_000),
+            )
+            val existing = byMonth[monthKey]
+            if (existing == null ||
+                snapshot.recordedAtMillis >
+                existing.recordedAtMillis
+            ) {
+                byMonth[monthKey] = snapshot
+            }
+        }
+        return byMonth.values
+            .sortedByDescending { it.monthKey }
+            .take(MAX_MONTHS)
+    }
+
+    /**
+     * Merge imported snapshots (backup restore) by month,
+     * keeping the newer sample of each month. Returns how
+     * many months were new or replaced by a newer sample.
+     */
+    fun mergeImported(
+        context: Context,
+        imported: List<MonthlyStorageSnapshot>,
+    ): Int {
+        if (imported.isEmpty()) return 0
+        val byMonth = list(context)
+            .associateBy { it.monthKey }.toMutableMap()
+        var changed = 0
+        for (snapshot in imported) {
+            val existing = byMonth[snapshot.monthKey]
+            if (existing == null ||
+                snapshot.recordedAtMillis >
+                existing.recordedAtMillis
+            ) {
+                byMonth[snapshot.monthKey] = snapshot
+                changed++
+            }
+        }
+        if (changed == 0) return 0
+        persist(
+            context,
+            byMonth.values
+                .sortedByDescending { it.monthKey }
+                .take(MAX_MONTHS),
+        )
+        return changed
+    }
+}
+
+/** One slice of a storage breakdown, chart-ready. */
+data class StorageSlice(
+    val key: String,
+    val label: String,
+    val bytes: Long,
+    val count: Int,
+    /** 0..100 of the total; slices honestly add up. */
+    val percent: Double,
+) {
+    val percentLabel: String
+        get() = String.format(Locale.US, "%.1f%%", percent)
+}
+
+/** Itemized slices of a live [StorageUsage], biggest first. */
+fun storageSlices(usage: StorageUsage): List<StorageSlice> {
+    val total = usage.totalBytes
+    fun slice(
+        key: String,
+        label: String,
+        bytes: Long,
+        count: Int,
+    ): StorageSlice = StorageSlice(
+        key = key,
+        label = label,
+        bytes = bytes.coerceAtLeast(0L),
+        count = count,
+        percent = if (total > 0) {
+            bytes.coerceAtLeast(0L) * 100.0 / total
+        } else {
+            0.0
+        },
+    )
+    return listOf(
+        slice(
+            "icons", "图标缓存",
+            usage.iconCacheBytes, usage.iconCacheCount,
+        ),
+        slice(
+            "other-cache", "其他缓存",
+            usage.otherCacheBytes, 0,
+        ),
+        slice(
+            "offline", "离线安装包",
+            usage.offlinePackageBytes,
+            usage.offlinePackageCount,
+        ),
+        slice(
+            "partials", "没下完的包",
+            usage.partialBytes, usage.partialCount,
+        ),
+        slice(
+            "catalog", "目录缓存", usage.catalogCacheBytes, 0,
+        ),
+        slice("log", "日志", usage.logBytes, 0),
+        slice(
+            "records", "记录（设置/收藏/历史等）",
+            usage.recordsBytes, usage.downloadRecordCount,
+        ),
+    ).sortedByDescending { it.bytes }
+}
+
+/**
+ * One calendar month of storage + traffic. Traffic figures
+ * come from the download traffic log (real payload bytes,
+ * per-network split is an estimate — see
+ * [DownloadTrafficStore.ESTIMATE_NOTICE]); storage figures
+ * come from that month's [MonthlyStorageSnapshot] when one
+ * was sampled, plus the live [StorageUsage] for the current
+ * month. [previousTrafficBytes] / [previousStorageBytes] are
+ * the month before, for the "比上月" line; null storage means
+ * no snapshot exists for that month, never zero.
+ */
+data class MonthlyUsageReport(
+    val monthKey: String,
+    val isCurrentMonth: Boolean,
+    // Traffic (download payload bytes logged that month).
+    val trafficBytes: Long,
+    val trafficCount: Int,
+    val trafficSuccessCount: Int,
+    val trafficSuccessBytes: Long,
+    val trafficFailedBytes: Long,
+    val wifiBytes: Long,
+    val mobileBytes: Long,
+    val ethernetBytes: Long,
+    val vpnBytes: Long,
+    val unknownNetworkBytes: Long,
+    val byNetwork: List<TrafficBucket>,
+    val byApp: List<TrafficBucket>,
+    /** Every day of the month, oldest first, zeros included. */
+    val byDay: List<TrafficBucket>,
+    val activeDays: Int,
+    val largestDownload: DownloadTrafficEntry?,
+    // Download records (the human history list) that month.
+    val downloadRecordCount: Int,
+    val downloadRecordSuccessCount: Int,
+    // Storage: snapshot sampled that month, live usage if current.
+    val storageSnapshot: MonthlyStorageSnapshot?,
+    val liveStorage: StorageUsage?,
+    // Month-before comparison; null = nothing to compare with.
+    val previousTrafficBytes: Long?,
+    val previousStorageBytes: Long?,
+) {
+    val label: String get() = monthLabel(monthKey)
+    val isEmpty: Boolean
+        get() = trafficCount == 0 && downloadRecordCount == 0
+
+    /** Storage total to headline: live for now, snapshot else. */
+    val storageBytes: Long?
+        get() = liveStorage?.totalBytes
+            ?: storageSnapshot?.totalBytes
+
+    val averageTrafficBytes: Long
+        get() = if (trafficCount > 0) {
+            trafficBytes / trafficCount
+        } else {
+            0L
+        }
+
+    /** Traffic change vs last month, signed; null = no base. */
+    val trafficDeltaBytes: Long?
+        get() = previousTrafficBytes?.let { trafficBytes - it }
+
+    /** Storage change vs last month, signed; null = no base. */
+    val storageDeltaBytes: Long?
+        get() {
+            val now = storageBytes ?: return null
+            val before = previousStorageBytes ?: return null
+            return now - before
+        }
+
+    private fun deltaText(delta: Long?): String = when {
+        delta == null -> ""
+        delta > 0 -> "，比上月多 ${formatTrafficSize(delta)}"
+        delta < 0 ->
+            "，比上月少 ${formatTrafficSize(-delta)}"
+        else -> "，和上月一样"
+    }
+
+    /** One plain summary paragraph for the report header. */
+    val summary: String
+        get() {
+            val sb = StringBuilder()
+            sb.append(label)
+            if (isCurrentMonth) sb.append("（还没过完）")
+            if (trafficCount == 0) {
+                sb.append("没有下载流量记录")
+            } else {
+                sb.append(
+                    "一共下载了 $trafficCount 次、" +
+                        formatTrafficSize(trafficBytes),
+                )
+                sb.append(deltaText(trafficDeltaBytes))
+                sb.append(
+                    "（Wi-Fi ${formatTrafficSize(wifiBytes)}，" +
+                        "移动数据 " +
+                        "${formatTrafficSize(mobileBytes)}）",
+                )
+            }
+            sb.append("。")
+            val storage = storageBytes
+            if (storage != null) {
+                sb.append(
+                    "商店占了 ${formatTrafficSize(storage)}" +
+                        deltaText(storageDeltaBytes) + "。",
+                )
+            } else {
+                sb.append("这个月没留存储快照，占多少没法回看。")
+            }
+            if (trafficCount > 0) {
+                sb.append(DownloadTrafficStore.ESTIMATE_NOTICE)
+            }
+            return sb.toString()
+        }
+}
+
+/**
+ * Builds monthly reports from the traffic log, download
+ * records and storage snapshots. Pure builders take the lists;
+ * the context forms read the stores and, for the current
+ * month, sample storage first so the report (and later
+ * months' comparisons) always have a snapshot to stand on.
+ */
+object MonthlyUsageReports {
+
+    private fun monthStartMillis(monthKey: String): Long? {
+        val parts = monthKey.split("-")
+        val year = parts.getOrNull(0)?.toIntOrNull() ?: return null
+        val month = parts.getOrNull(1)?.toIntOrNull() ?: return null
+        if (month !in 1..12) return null
+        val cal = Calendar.getInstance()
+        cal.clear()
+        cal.set(Calendar.YEAR, year)
+        cal.set(Calendar.MONTH, month - 1)
+        cal.set(Calendar.DAY_OF_MONTH, 1)
+        return cal.timeInMillis
+    }
+
+    /** Month key [monthsAgo] months before [nowMillis]'s month. */
+    fun monthKeyMonthsAgo(
+        monthsAgo: Int,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): String {
+        val cal = Calendar.getInstance()
+        cal.timeInMillis = nowMillis
+        cal.set(Calendar.DAY_OF_MONTH, 1)
+        cal.add(Calendar.MONTH, -monthsAgo.coerceAtLeast(0))
+        return monthKeyOf(cal.timeInMillis)
+    }
+
+    /**
+     * Pure report for one "yyyy-MM" month. Entries outside the
+     * month are ignored; the month before is derived from the
+     * same lists/snapshots for the comparison line.
+     */
+    fun report(
+        monthKey: String,
+        traffic: List<DownloadTrafficEntry>,
+        downloadRecords: List<DownloadRecord> = emptyList(),
+        snapshots: List<MonthlyStorageSnapshot> = emptyList(),
+        liveStorage: StorageUsage? = null,
+        nowMillis: Long = System.currentTimeMillis(),
+        topApps: Int = 10,
+    ): MonthlyUsageReport {
+        val start = monthStartMillis(monthKey)
+            ?: throw IllegalArgumentException(
+                "月份不对：$monthKey",
+            )
+        val cal = Calendar.getInstance()
+        cal.timeInMillis = start
+        val daysInMonth = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
+        cal.add(Calendar.MONTH, 1)
+        val end = cal.timeInMillis
+        cal.timeInMillis = start
+        cal.add(Calendar.MONTH, -1)
+        val prevStart = cal.timeInMillis
+        val prevKey = monthKeyOf(prevStart)
+
+        val entries = traffic.filter {
+            it.timeMillis in start until end
+        }
+        val prevEntries = traffic.filter {
+            it.timeMillis in prevStart until start
+        }
+        fun bytesOf(kind: TrafficNetworkKind): Long =
+            entries.filter { it.networkKind == kind }
+                .sumOf { it.bytes }
+        val dayFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        val byDayMap = LinkedHashMap<String, TrafficBucket>()
+        for (day in 1..daysInMonth) {
+            val label = String.format(
+                Locale.US, "%s-%02d", monthKey, day,
+            )
+            byDayMap[label] = TrafficBucket(label, 0L, 0)
+        }
+        for (entry in entries) {
+            val label = dayFormat.format(Date(entry.timeMillis))
+            val bucket = byDayMap[label] ?: continue
+            byDayMap[label] = bucket.copy(
+                bytes = bucket.bytes + entry.bytes,
+                count = bucket.count + 1,
+            )
+        }
+        val records = downloadRecords.filter {
+            it.timeMillis in start until end
+        }
+        val snapshot = snapshots
+            .firstOrNull { it.monthKey == monthKey }
+        val prevSnapshot = snapshots
+            .firstOrNull { it.monthKey == prevKey }
+        val isCurrent = monthKey == monthKeyOf(nowMillis)
+        return MonthlyUsageReport(
+            monthKey = monthKey,
+            isCurrentMonth = isCurrent,
+            trafficBytes = entries.sumOf { it.bytes },
+            trafficCount = entries.size,
+            trafficSuccessCount = entries.count { it.ok },
+            trafficSuccessBytes = entries
+                .filter { it.ok }.sumOf { it.bytes },
+            trafficFailedBytes = entries
+                .filter { !it.ok }.sumOf { it.bytes },
+            wifiBytes = bytesOf(TrafficNetworkKind.WIFI),
+            mobileBytes = bytesOf(TrafficNetworkKind.MOBILE),
+            ethernetBytes = bytesOf(TrafficNetworkKind.ETHERNET),
+            vpnBytes = bytesOf(TrafficNetworkKind.VPN),
+            unknownNetworkBytes =
+                bytesOf(TrafficNetworkKind.UNKNOWN),
+            byNetwork = TrafficNetworkKind.entries.map { kind ->
+                TrafficBucket(
+                    label = kind.label,
+                    bytes = bytesOf(kind),
+                    count = entries.count {
+                        it.networkKind == kind
+                    },
+                )
+            }.filter { it.count > 0 }
+                .sortedByDescending { it.bytes },
+            byApp = entries
+                .groupBy { it.appName.ifBlank { it.appId } }
+                .map { (name, group) ->
+                    TrafficBucket(
+                        name, group.sumOf { it.bytes }, group.size,
+                    )
+                }
+                .sortedWith(
+                    compareByDescending<TrafficBucket> { it.bytes }
+                        .thenBy { it.label },
+                )
+                .take(topApps.coerceAtLeast(0)),
+            byDay = byDayMap.values.toList(),
+            activeDays = byDayMap.values.count { it.count > 0 },
+            largestDownload = entries.maxByOrNull { it.bytes },
+            downloadRecordCount = records.size,
+            downloadRecordSuccessCount = records.count { it.ok },
+            storageSnapshot = snapshot,
+            liveStorage = if (isCurrent) liveStorage else null,
+            // No entries last month could mean "no downloads"
+            // or "log did not exist yet"; only compare when
+            // last month actually has traffic on record.
+            previousTrafficBytes = if (prevEntries.isEmpty()) {
+                null
+            } else {
+                prevEntries.sumOf { it.bytes }
+            },
+            previousStorageBytes = prevSnapshot?.totalBytes,
+        )
+    }
+
+    /**
+     * Report for the month [monthsAgo] back (0 = this month),
+     * reading the live stores. The current month's storage is
+     * sampled and stored first, so next month has a base.
+     */
+    fun report(
+        context: Context,
+        monthsAgo: Int = 0,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): MonthlyUsageReport {
+        val live = StorageManager.usage(context)
+        MonthlyStorageSnapshotStore.recordNow(context, nowMillis)
+        return report(
+            monthKey = monthKeyMonthsAgo(monthsAgo, nowMillis),
+            traffic = DownloadTrafficStore.list(context),
+            downloadRecords = DownloadRecords.list(context),
+            snapshots = MonthlyStorageSnapshotStore.list(context),
+            liveStorage = live,
+            nowMillis = nowMillis,
+        )
+    }
+
+    /**
+     * The last [months] monthly reports, newest first — the
+     * month-picker / trend list. Months with no traffic and
+     * no snapshot still appear, honestly empty.
+     */
+    fun reports(
+        context: Context,
+        months: Int = 6,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): List<MonthlyUsageReport> {
+        val count = months.coerceIn(1, 24)
+        val live = StorageManager.usage(context)
+        MonthlyStorageSnapshotStore.recordNow(context, nowMillis)
+        val traffic = DownloadTrafficStore.list(context)
+        val records = DownloadRecords.list(context)
+        val snapshots = MonthlyStorageSnapshotStore.list(context)
+        return (0 until count).map { ago ->
+            report(
+                monthKey = monthKeyMonthsAgo(ago, nowMillis),
+                traffic = traffic,
+                downloadRecords = records,
+                snapshots = snapshots,
+                liveStorage = live,
+                nowMillis = nowMillis,
+            )
+        }
+    }
+
+    /** Plain-text monthly report for the share sheet. */
+    fun exportText(report: MonthlyUsageReport): String {
+        val sb = StringBuilder()
+        sb.appendLine("TuxunOpen 月报 · ${report.label}")
+        sb.appendLine(report.summary)
+        sb.appendLine()
+        sb.appendLine("流量（下载包的实际字节，按网络分是估算）")
+        if (report.trafficCount == 0) {
+            sb.appendLine("  这个月没有下载记录。")
+        } else {
+            sb.appendLine(
+                "  合计：${formatTrafficSize(report.trafficBytes)}" +
+                    "（${report.trafficCount} 次，成功 " +
+                    "${report.trafficSuccessCount} 次，" +
+                    "平均每次 " +
+                    "${formatTrafficSize(report.averageTrafficBytes)}）",
+            )
+            for (bucket in report.byNetwork) {
+                sb.appendLine(
+                    "  ${bucket.label}：" +
+                        "${formatTrafficSize(bucket.bytes)}" +
+                        "（${bucket.count} 次）",
+                )
+            }
+            sb.appendLine(
+                "  有下载的日子：${report.activeDays} 天",
+            )
+            report.largestDownload?.let { largest ->
+                sb.appendLine(
+                    "  最大的一次：${largest.appName} " +
+                        "${largest.version}，" +
+                        formatTrafficSize(largest.bytes),
+                )
+            }
+            if (report.byApp.isNotEmpty()) {
+                sb.appendLine("  下载最多的应用：")
+                for (bucket in report.byApp) {
+                    sb.appendLine(
+                        "    ${bucket.label}：" +
+                            "${formatTrafficSize(bucket.bytes)}" +
+                            "（${bucket.count} 次）",
+                    )
+                }
+            }
+        }
+        sb.appendLine()
+        sb.appendLine("存储")
+        val live = report.liveStorage
+        val snapshot = report.storageSnapshot
+        when {
+            live != null -> {
+                sb.appendLine(
+                    "  现在合计：" +
+                        formatTrafficSize(live.totalBytes) +
+                        "，一键能清 " +
+                        formatTrafficSize(live.cleanableBytes),
+                )
+                for (slice in storageSlices(live)) {
+                    if (slice.bytes <= 0) continue
+                    sb.appendLine(
+                        "  ${slice.label}：" +
+                            "${formatTrafficSize(slice.bytes)}" +
+                            "（${slice.percentLabel}）",
+                    )
+                }
+            }
+            snapshot != null -> {
+                sb.appendLine(
+                    "  月内快照合计：" +
+                        formatTrafficSize(snapshot.totalBytes) +
+                        "（${formatDateTime(snapshot.recordedAtMillis)}" +
+                        " 采样）",
+                )
+                sb.appendLine(
+                    "  缓存 ${formatTrafficSize(snapshot.cacheBytes)}" +
+                        "，离线包 " +
+                        "${formatTrafficSize(snapshot.offlineBytes)}" +
+                        "，目录缓存 " +
+                        formatTrafficSize(
+                            snapshot.catalogCacheBytes,
+                        ) +
+                        "，记录 " +
+                        formatTrafficSize(snapshot.recordsBytes),
+                )
+            }
+            else -> sb.appendLine(
+                "  这个月没留存储快照，占多少没法回看。",
+            )
+        }
+        return sb.toString().trimEnd()
+    }
+
+    /** Machine-readable monthly report; same facts as text. */
+    fun exportJson(report: MonthlyUsageReport): String {
+        fun buckets(list: List<TrafficBucket>): JSONArray {
+            val arr = JSONArray()
+            for (bucket in list) {
+                arr.put(
+                    JSONObject()
+                        .put("label", bucket.label)
+                        .put("bytes", bucket.bytes)
+                        .put("count", bucket.count),
+                )
+            }
+            return arr
+        }
+        val storage = JSONObject()
+        report.liveStorage?.let { live ->
+            storage.put("liveTotalBytes", live.totalBytes)
+            storage.put("cleanableBytes", live.cleanableBytes)
+            val slices = JSONArray()
+            for (slice in storageSlices(live)) {
+                slices.put(
+                    JSONObject()
+                        .put("key", slice.key)
+                        .put("label", slice.label)
+                        .put("bytes", slice.bytes)
+                        .put("count", slice.count)
+                        .put("percent", slice.percent),
+                )
+            }
+            storage.put("slices", slices)
+        }
+        report.storageSnapshot?.let { snapshot ->
+            storage.put(
+                "snapshot",
+                JSONObject()
+                    .put("monthKey", snapshot.monthKey)
+                    .put(
+                        "recordedAtMillis",
+                        snapshot.recordedAtMillis,
+                    )
+                    .put("totalBytes", snapshot.totalBytes)
+                    .put("cacheBytes", snapshot.cacheBytes)
+                    .put("offlineBytes", snapshot.offlineBytes)
+                    .put(
+                        "catalogCacheBytes",
+                        snapshot.catalogCacheBytes,
+                    )
+                    .put("logBytes", snapshot.logBytes)
+                    .put("recordsBytes", snapshot.recordsBytes)
+                    .put("cleanableBytes", snapshot.cleanableBytes),
+            )
+        }
+        return JSONObject()
+            .put("app", "TuxunOpen")
+            .put("type", "monthly-usage-report")
+            .put("version", 1)
+            .put("monthKey", report.monthKey)
+            .put("label", report.label)
+            .put("isCurrentMonth", report.isCurrentMonth)
+            .put("summary", report.summary)
+            .put(
+                "estimateNotice",
+                DownloadTrafficStore.ESTIMATE_NOTICE,
+            )
+            .put(
+                "traffic",
+                JSONObject()
+                    .put("totalBytes", report.trafficBytes)
+                    .put("count", report.trafficCount)
+                    .put("successCount", report.trafficSuccessCount)
+                    .put("successBytes", report.trafficSuccessBytes)
+                    .put("failedBytes", report.trafficFailedBytes)
+                    .put("wifiBytes", report.wifiBytes)
+                    .put("mobileBytes", report.mobileBytes)
+                    .put("ethernetBytes", report.ethernetBytes)
+                    .put("vpnBytes", report.vpnBytes)
+                    .put(
+                        "unknownNetworkBytes",
+                        report.unknownNetworkBytes,
+                    )
+                    .put("activeDays", report.activeDays)
+                    .put(
+                        "previousTrafficBytes",
+                        report.previousTrafficBytes
+                            ?: JSONObject.NULL,
+                    )
+                    .put("byNetwork", buckets(report.byNetwork))
+                    .put("byApp", buckets(report.byApp))
+                    .put("byDay", buckets(report.byDay)),
+            )
+            .put(
+                "downloadRecords",
+                JSONObject()
+                    .put("count", report.downloadRecordCount)
+                    .put(
+                        "successCount",
+                        report.downloadRecordSuccessCount,
+                    ),
+            )
+            .put("storage", storage)
+            .toString(2)
+    }
+}
+
+// ---------------------------------------------------------------------
+// 桌面小部件数据 (home-screen widget: update count + recommendations)
+// ---------------------------------------------------------------------
+
+/** One app with an update waiting, widget-row ready. */
+data class WidgetUpdateItem(
+    val appId: String,
+    val name: String,
+    val packageName: String,
+    val installedVersion: String,
+    val catalogVersion: String,
+    val apkSize: Long,
+    val iconUrl: String?,
+    /** User subscribed to this app's updates ("盯着它"). */
+    val subscribed: Boolean = false,
+) {
+    /** "1.2.3 → 1.3.0 · 24.5 MB" row sub-line. */
+    val subLabel: String
+        get() = "$installedVersion → $catalogVersion" +
+            if (apkSize > 0) " · ${formatSize(apkSize)}" else ""
+}
+
+/** One recommended app, widget-row ready. */
+data class WidgetRecommendedItem(
+    val appId: String,
+    val name: String,
+    val intro: String,
+    val category: String,
+    val versionName: String,
+    val apkSize: Long,
+    val iconUrl: String?,
+    /** Why it was picked, plain words (recommendation engine). */
+    val reason: String,
+    val score: Int = 0,
+) {
+    /** "工具系统 · 12.0 MB" row sub-line. */
+    val subLabel: String
+        get() = category +
+            if (apkSize > 0) " · ${formatSize(apkSize)}" else ""
+}
+
+/**
+ * Everything a home-screen widget needs in one read: how many
+ * updates are waiting (same rule as the updates-tab badge —
+ * in-store, not ignored, catalog newer than installed), the
+ * top few of them, and a few local recommendations. Built by
+ * [WidgetDataProvider] from the local catalog (never the
+ * network: a widget refresh must not spend traffic) and
+ * persisted by [WidgetSnapshotStore] so the widget provider
+ * can render without rescanning the phone.
+ *
+ * [catalogFetchedAtMillis] is when the catalog behind this
+ * snapshot was fetched (0 = bundled fallback), so the widget
+ * can honestly say how fresh its numbers are.
+ */
+data class WidgetSnapshot(
+    val generatedAtMillis: Long,
+    val catalogCount: Int,
+    val catalogFetchedAtMillis: Long = 0L,
+    val catalogOriginLabel: String = "",
+    val installedCount: Int = 0,
+    val updateCount: Int = 0,
+    /** Updates the user chose to ignore; not in [updateCount]. */
+    val ignoredUpdateCount: Int = 0,
+    /** External-source updates; not counted, they update elsewhere. */
+    val externalUpdateCount: Int = 0,
+    /** Total bytes of the waiting updates (known sizes only). */
+    val updateTotalBytes: Long = 0L,
+    val updates: List<WidgetUpdateItem> = emptyList(),
+    val recommendations: List<WidgetRecommendedItem> = emptyList(),
+) {
+    val hasUpdates: Boolean get() = updateCount > 0
+
+    /** Big widget headline: "3 个应用有新版" / "都最新". */
+    val headline: String
+        get() = when {
+            updateCount > 0 -> "$updateCount 个应用有新版"
+            installedCount > 0 -> "都最新"
+            else -> "TuxunOpen"
+        }
+
+    /** Widget sub-line under the headline. */
+    val subHeadline: String
+        get() = when {
+            updateCount > 0 && updateTotalBytes > 0 ->
+                "更新一共约 ${formatSize(updateTotalBytes)}，" +
+                    "点开看看"
+            updateCount > 0 -> "点开看看是哪些"
+            recommendations.isNotEmpty() ->
+                "给你推荐了 ${recommendations.size} 个应用"
+            catalogCount > 0 ->
+                "目录里有 $catalogCount 个开源应用"
+            else -> "打开商店看看"
+        }
+
+    /** Age of this snapshot at [nowMillis], never negative. */
+    fun ageMillis(
+        nowMillis: Long = System.currentTimeMillis(),
+    ): Long = (nowMillis - generatedAtMillis).coerceAtLeast(0L)
+
+    /**
+     * True when the snapshot is older than [maxAgeMillis]
+     * (default 6 hours) and the widget should ask the app to
+     * rebuild it instead of trusting the numbers blindly.
+     */
+    fun isStale(
+        nowMillis: Long = System.currentTimeMillis(),
+        maxAgeMillis: Long = DEFAULT_MAX_AGE_MILLIS,
+    ): Boolean = ageMillis(nowMillis) > maxAgeMillis
+
+    companion object {
+        const val DEFAULT_MAX_AGE_MILLIS: Long = 6L * 60 * 60 * 1000
+
+        /** Empty snapshot for "never built yet" rendering. */
+        fun empty(
+            nowMillis: Long = System.currentTimeMillis(),
+        ): WidgetSnapshot = WidgetSnapshot(
+            generatedAtMillis = nowMillis,
+            catalogCount = 0,
+        )
+    }
+}
+
+/**
+ * Persisted last widget snapshot (one JSON object). Derived
+ * cache only — see the file header for why it stays out of
+ * the backup. Reading is tolerant: a corrupt or future-shape
+ * value reads as null and the widget rebuilds.
+ */
+object WidgetSnapshotStore {
+    private const val PREFS = "tuxunopen-widget"
+    private const val KEY = "snapshot"
+
+    private fun prefs(context: Context) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    /** The stored snapshot, or null when never built/corrupt. */
+    fun load(context: Context): WidgetSnapshot? {
+        val raw = prefs(context).getString(KEY, "") ?: ""
+        if (raw.isBlank()) return null
+        return try {
+            parseJson(JSONObject(raw))
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    fun save(context: Context, snapshot: WidgetSnapshot) {
+        prefs(context).edit()
+            .putString(KEY, toJson(snapshot).toString())
+            .apply()
+    }
+
+    fun clear(context: Context) {
+        prefs(context).edit().remove(KEY).apply()
+    }
+
+    fun toJson(snapshot: WidgetSnapshot): JSONObject {
+        val updates = JSONArray()
+        for (item in snapshot.updates) {
+            updates.put(
+                JSONObject()
+                    .put("appId", item.appId)
+                    .put("name", item.name)
+                    .put("packageName", item.packageName)
+                    .put("installedVersion", item.installedVersion)
+                    .put("catalogVersion", item.catalogVersion)
+                    .put("apkSize", item.apkSize)
+                    .put("iconUrl", item.iconUrl ?: JSONObject.NULL)
+                    .put("subscribed", item.subscribed),
+            )
+        }
+        val recommendations = JSONArray()
+        for (item in snapshot.recommendations) {
+            recommendations.put(
+                JSONObject()
+                    .put("appId", item.appId)
+                    .put("name", item.name)
+                    .put("intro", item.intro)
+                    .put("category", item.category)
+                    .put("versionName", item.versionName)
+                    .put("apkSize", item.apkSize)
+                    .put("iconUrl", item.iconUrl ?: JSONObject.NULL)
+                    .put("reason", item.reason)
+                    .put("score", item.score),
+            )
+        }
+        return JSONObject()
+            .put("version", 1)
+            .put("generatedAtMillis", snapshot.generatedAtMillis)
+            .put("catalogCount", snapshot.catalogCount)
+            .put(
+                "catalogFetchedAtMillis",
+                snapshot.catalogFetchedAtMillis,
+            )
+            .put("catalogOriginLabel", snapshot.catalogOriginLabel)
+            .put("installedCount", snapshot.installedCount)
+            .put("updateCount", snapshot.updateCount)
+            .put("ignoredUpdateCount", snapshot.ignoredUpdateCount)
+            .put(
+                "externalUpdateCount",
+                snapshot.externalUpdateCount,
+            )
+            .put("updateTotalBytes", snapshot.updateTotalBytes)
+            .put("updates", updates)
+            .put("recommendations", recommendations)
+    }
+
+    /** Tolerant parse; null when the shape is not a snapshot. */
+    fun parseJson(root: JSONObject?): WidgetSnapshot? {
+        if (root == null) return null
+        val generatedAt = root.optLong("generatedAtMillis")
+        if (generatedAt <= 0) return null
+        val updates = ArrayList<WidgetUpdateItem>()
+        val updatesArr = root.optJSONArray("updates")
+        if (updatesArr != null) {
+            for (i in 0 until minOf(updatesArr.length(), 50)) {
+                val obj = updatesArr.optJSONObject(i) ?: continue
+                val appId = obj.optString("appId").trim()
+                if (appId.isBlank()) continue
+                updates.add(
+                    WidgetUpdateItem(
+                        appId = appId.take(128),
+                        name = obj.optString("name").take(200),
+                        packageName = obj.optString("packageName")
+                            .take(200),
+                        installedVersion =
+                            obj.optString("installedVersion")
+                                .take(64),
+                        catalogVersion =
+                            obj.optString("catalogVersion")
+                                .take(64),
+                        apkSize = obj.optLong("apkSize")
+                            .coerceAtLeast(0L),
+                        iconUrl = obj.optString("iconUrl")
+                            .takeIf { it.isNotBlank() },
+                        subscribed = obj.optBoolean("subscribed"),
+                    ),
+                )
+            }
+        }
+        val recommendations = ArrayList<WidgetRecommendedItem>()
+        val recArr = root.optJSONArray("recommendations")
+        if (recArr != null) {
+            for (i in 0 until minOf(recArr.length(), 50)) {
+                val obj = recArr.optJSONObject(i) ?: continue
+                val appId = obj.optString("appId").trim()
+                if (appId.isBlank()) continue
+                recommendations.add(
+                    WidgetRecommendedItem(
+                        appId = appId.take(128),
+                        name = obj.optString("name").take(200),
+                        intro = obj.optString("intro").take(300),
+                        category = obj.optString("category")
+                            .take(100),
+                        versionName = obj.optString("versionName")
+                            .take(64),
+                        apkSize = obj.optLong("apkSize")
+                            .coerceAtLeast(0L),
+                        iconUrl = obj.optString("iconUrl")
+                            .takeIf { it.isNotBlank() },
+                        reason = obj.optString("reason").take(300),
+                        score = obj.optInt("score"),
+                    ),
+                )
+            }
+        }
+        return WidgetSnapshot(
+            generatedAtMillis = generatedAt,
+            catalogCount = root.optInt("catalogCount")
+                .coerceAtLeast(0),
+            catalogFetchedAtMillis =
+                root.optLong("catalogFetchedAtMillis")
+                    .coerceAtLeast(0L),
+            catalogOriginLabel =
+                root.optString("catalogOriginLabel").take(100),
+            installedCount = root.optInt("installedCount")
+                .coerceAtLeast(0),
+            updateCount = root.optInt("updateCount")
+                .coerceAtLeast(0),
+            ignoredUpdateCount = root.optInt("ignoredUpdateCount")
+                .coerceAtLeast(0),
+            externalUpdateCount =
+                root.optInt("externalUpdateCount")
+                    .coerceAtLeast(0),
+            updateTotalBytes = root.optLong("updateTotalBytes")
+                .coerceAtLeast(0L),
+            updates = updates,
+            recommendations = recommendations,
+        )
+    }
+}
+
+/**
+ * Builds [WidgetSnapshot]s. The pure [build] takes the catalog,
+ * installed map and recommendations; the context forms read
+ * the local catalog (cache or bundled fallback, never the
+ * network), scan installed state once, run the local
+ * recommendation engine on the user's own signals, and can
+ * persist the result for the widget provider.
+ */
+object WidgetDataProvider {
+
+    /**
+     * Pure build. Update counting matches the updates tab:
+     * in-store apps only, ignored updates excluded (counted
+     * separately), external-source updates counted separately.
+     * Waiting updates sort subscribed-first, then newest
+     * release, then name. [recommendations] pass through in
+     * engine order, capped at [recommendationLimit].
+     */
+    fun build(
+        apps: List<CatalogApp>,
+        installed: Map<String, InstalledInfo>,
+        ignoredIds: Set<String> = emptySet(),
+        subscribedIds: Set<String> = emptySet(),
+        recommendations: List<AppRecommendation> = emptyList(),
+        catalogFetchedAtMillis: Long = 0L,
+        catalogOriginLabel: String = "",
+        updateLimit: Int = 5,
+        recommendationLimit: Int = 3,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): WidgetSnapshot {
+        var ignoredCount = 0
+        var externalCount = 0
+        val waiting = ArrayList<Pair<CatalogApp, InstalledInfo>>()
+        for (app in apps) {
+            val info = installed[app.id] ?: continue
+            if (!hasUpdate(app, info)) continue
+            when {
+                app.isExternal -> externalCount++
+                app.id in ignoredIds -> ignoredCount++
+                else -> waiting.add(app to info)
+            }
+        }
+        val sortedWaiting = waiting.sortedWith(
+            compareByDescending<Pair<CatalogApp, InstalledInfo>> {
+                it.first.id in subscribedIds
+            }.thenByDescending {
+                it.first.publishedAt ?: ""
+            }.thenBy(String.CASE_INSENSITIVE_ORDER) {
+                it.first.name
+            }.thenBy { it.first.id },
+        )
+        return WidgetSnapshot(
+            generatedAtMillis = nowMillis,
+            catalogCount = apps.size,
+            catalogFetchedAtMillis = catalogFetchedAtMillis,
+            catalogOriginLabel = catalogOriginLabel,
+            installedCount = installed.size,
+            updateCount = waiting.size,
+            ignoredUpdateCount = ignoredCount,
+            externalUpdateCount = externalCount,
+            updateTotalBytes = waiting.sumOf {
+                it.first.apkSize.coerceAtLeast(0L)
+            },
+            updates = sortedWaiting
+                .take(updateLimit.coerceAtLeast(0))
+                .map { (app, info) ->
+                    WidgetUpdateItem(
+                        appId = app.id,
+                        name = app.name,
+                        packageName = app.packageName,
+                        installedVersion =
+                            info.versionName?.takeIf {
+                                it.isNotBlank()
+                            } ?: "版本未知",
+                        catalogVersion = app.versionName,
+                        apkSize = app.apkSize,
+                        iconUrl = app.iconUrl,
+                        subscribed = app.id in subscribedIds,
+                    )
+                },
+            recommendations = recommendations
+                .take(recommendationLimit.coerceAtLeast(0))
+                .map { item ->
+                    WidgetRecommendedItem(
+                        appId = item.app.id,
+                        name = item.app.name,
+                        intro = item.app.intro,
+                        category = item.app.category,
+                        versionName = item.app.versionName,
+                        apkSize = item.app.apkSize,
+                        iconUrl = item.app.iconUrl,
+                        reason = item.primaryReason,
+                        score = item.score,
+                    )
+                },
+        )
+    }
+
+    /**
+     * Build from a catalog the caller already has (the app's
+     * live state, a fresh fetch...). Scans installed packages
+     * once and reuses that scan for the recommendation
+     * signals. Does not persist; see [refreshAndStore].
+     */
+    fun snapshot(
+        context: Context,
+        apps: List<CatalogApp>,
+        catalogFetchedAtMillis: Long = 0L,
+        catalogOriginLabel: String = "",
+        updateLimit: Int = 5,
+        recommendationLimit: Int = 3,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): WidgetSnapshot {
+        val installed = AppHealthCheck.installedById(context, apps)
+        val signals = RecommendationSignals(
+            favoriteIds = FavoritesStore.load(context),
+            ratings = PersonalNotesStore.list(context)
+                .filter { it.hasRating }
+                .associate { it.appId to it.rating },
+            installedIds = installed.keys,
+            recentlyViewedIds = RecentlyViewedStore.list(context),
+        )
+        val recommendations = LocalRecommendationEngine.recommend(
+            apps = apps,
+            signals = signals,
+            limit = recommendationLimit.coerceAtLeast(0),
+            nowMillis = nowMillis,
+        ).items
+        return build(
+            apps = apps,
+            installed = installed,
+            ignoredIds = IgnoredUpdatesStore.list(context),
+            subscribedIds = UpdateSubscriptionStore.list(context),
+            recommendations = recommendations,
+            catalogFetchedAtMillis = catalogFetchedAtMillis,
+            catalogOriginLabel = catalogOriginLabel,
+            updateLimit = updateLimit,
+            recommendationLimit = recommendationLimit,
+            nowMillis = nowMillis,
+        )
+    }
+
+    /**
+     * Build from the local catalog only (cache, else bundled
+     * fallback) — the widget-provider path. Never touches the
+     * network, so a widget refresh costs no traffic and works
+     * in offline mode; the snapshot carries the catalog's
+     * fetch time so staleness stays visible.
+     */
+    fun snapshotFromLocalCatalog(
+        context: Context,
+        updateLimit: Int = 5,
+        recommendationLimit: Int = 3,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): WidgetSnapshot {
+        val local = CatalogRepository.loadLocal(context)
+        return snapshot(
+            context = context,
+            apps = local.catalog.apps,
+            catalogFetchedAtMillis = local.fetchedAtMillis,
+            catalogOriginLabel = local.sourceLabel,
+            updateLimit = updateLimit,
+            recommendationLimit = recommendationLimit,
+            nowMillis = nowMillis,
+        )
+    }
+
+    /**
+     * Rebuild from the local catalog and persist for the
+     * widget provider. Call after a catalog refresh, after
+     * installs/updates finish, and when favorites change;
+     * returns the snapshot that was stored.
+     */
+    fun refreshAndStore(
+        context: Context,
+        updateLimit: Int = 5,
+        recommendationLimit: Int = 3,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): WidgetSnapshot {
+        val snapshot = snapshotFromLocalCatalog(
+            context = context,
+            updateLimit = updateLimit,
+            recommendationLimit = recommendationLimit,
+            nowMillis = nowMillis,
+        )
+        WidgetSnapshotStore.save(context, snapshot)
+        return snapshot
+    }
+
+    /**
+     * What the widget should render right now: the stored
+     * snapshot when it is still fresh, otherwise a rebuild
+     * (which is also stored). A stored snapshot from a
+     * catalog that has since been refreshed is rebuilt too
+     * when the caller passes the newer fetch time.
+     */
+    fun current(
+        context: Context,
+        maxAgeMillis: Long = WidgetSnapshot.DEFAULT_MAX_AGE_MILLIS,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): WidgetSnapshot {
+        val stored = WidgetSnapshotStore.load(context)
+        if (stored != null &&
+            !stored.isStale(nowMillis, maxAgeMillis)
+        ) {
+            return stored
+        }
+        return refreshAndStore(context, nowMillis = nowMillis)
+    }
+}

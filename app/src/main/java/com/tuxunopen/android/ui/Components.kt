@@ -1,4 +1,5 @@
 @file:OptIn(
+    androidx.compose.foundation.layout.ExperimentalLayoutApi::class,
     androidx.compose.material3.ExperimentalMaterial3Api::class,
     androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
 )
@@ -14,7 +15,10 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,7 +36,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SystemUpdate
-import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -200,51 +204,74 @@ fun StaleBadge(app: CatalogApp) {
     ) { Text("久未更新") }
 }
 
+/**
+ * Non-clickable info chip (v1.8.0 audit): source/quality/fact
+ * labels used to be AssistChips with an empty onClick, so they
+ * rippled like buttons but did nothing. A plain Surface says
+ * "this is a label" honestly; real actions keep real chips.
+ */
+@Composable
+fun InfoChip(label: String, icon: ImageVector? = null) {
+    Surface(
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        border = BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outlineVariant,
+        ),
+    ) {
+        Row(
+            modifier = Modifier.padding(
+                horizontal = 12.dp,
+                vertical = 7.dp,
+            ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            if (icon != null) {
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+            Text(
+                label,
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
+    }
+}
+
 @Composable
 fun SourceBadge(app: CatalogApp) {
-    Row(
+    // FlowRow, not a horizontal scroll: long labels wrap to the
+    // next line instead of hiding off the right edge (v1.8.0).
+    FlowRow(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier.horizontalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        AssistChip(
-            onClick = {},
-            label = { Text(app.sourceLabel) },
-        )
+        InfoChip(app.sourceLabel)
         if (app.origin == "curated") {
-            AssistChip(
-                onClick = {},
-                label = { Text("精选") },
-            )
+            InfoChip("精选")
         }
         if (app.origin == "auto") {
-            AssistChip(
-                onClick = {},
-                label = { Text("自动发现") },
-            )
+            InfoChip("自动发现")
         }
         if (app.isExternal) {
-            AssistChip(
-                onClick = {},
-                label = { Text("官方外链") },
-            )
+            InfoChip("官方外链")
         }
         if (app.quality >= 0) {
-            AssistChip(
-                onClick = {},
-                label = {
-                    Text(
-                        "质量分 ${app.quality}" +
-                            (qualityTier(app.quality)
-                                ?.let { " · $it" } ?: ""),
-                    )
-                },
+            InfoChip(
+                "质量分 ${app.quality}" +
+                    (qualityTier(app.quality)
+                        ?.let { " · $it" } ?: ""),
             )
         }
         if (isStale(app)) {
-            AssistChip(
-                onClick = {},
-                label = { Text("久未更新") },
-            )
+            InfoChip("久未更新")
         }
     }
 }

@@ -329,6 +329,32 @@ fun FavoritesShareScreen(
                             Text("复制清单")
                         }
                     }
+                    Spacer(Modifier.height(10.dp))
+                    OutlinedButton(
+                        onClick = {
+                            clipboard.setText(
+                                AnnotatedString(
+                                    FavoritesShare.compactCode(
+                                        favoriteApps.map { it.id },
+                                    ),
+                                ),
+                            )
+                            note = "短码已复制：一行名单，" +
+                                "朋友粘贴到收藏分享页就能导入，" +
+                                "也能拿去做二维码。"
+                            Haptics.tick()
+                        },
+                        enabled = favoriteApps.isNotEmpty(),
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(
+                            Icons.Filled.ContentCopy,
+                            contentDescription = null,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text("复制收藏短码（一行）")
+                    }
                 }
             }
             if (state.favoriteGroups.isNotEmpty()) {

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">TuxunOpen</string>
+    <string name="widget_name">更新与推荐</string>
+    <string name="widget_description">几个应用有新版，加上为你推荐</string>
 </resources>

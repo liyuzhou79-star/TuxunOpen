@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -590,7 +591,7 @@ fun HomeScreen(
                                                 .typography.titleSmall,
                                             fontWeight =
                                                 FontWeight.Bold,
-                                            maxLines = 1,
+                                            maxLines = 2,
                                         )
                                         Text(
                                             sub,
@@ -599,7 +600,7 @@ fun HomeScreen(
                                             color = MaterialTheme
                                                 .colorScheme
                                                 .onSurfaceVariant,
-                                            maxLines = 1,
+                                            maxLines = 2,
                                         )
                                     }
                                 }
@@ -633,7 +634,7 @@ fun HomeScreen(
                                         style = MaterialTheme.typography
                                             .titleSmall,
                                         fontWeight = FontWeight.Bold,
-                                        maxLines = 1,
+                                        maxLines = 2,
                                     )
                                     Text(
                                         "随机看一个",
@@ -641,7 +642,7 @@ fun HomeScreen(
                                             .bodySmall,
                                         color = MaterialTheme.colorScheme
                                             .onSurfaceVariant,
-                                        maxLines = 1,
+                                        maxLines = 2,
                                     )
                                 }
                             }
@@ -785,7 +786,7 @@ fun HomeScreen(
                                                 style = MaterialTheme
                                                     .typography.titleLarge,
                                                 fontWeight = FontWeight.Bold,
-                                                maxLines = 1,
+                                                maxLines = 2,
                                                 overflow =
                                                     TextOverflow.Ellipsis,
                                             )
@@ -800,7 +801,7 @@ fun HomeScreen(
                                                 overflow =
                                                     TextOverflow.Ellipsis,
                                                 modifier = Modifier
-                                                    .height(44.dp),
+                                                    .heightIn(min = 44.dp),
                                             )
                                             Spacer(Modifier.height(8.dp))
                                             Text(
@@ -823,7 +824,7 @@ fun HomeScreen(
                                                     .colorScheme.primary,
                                                 fontWeight =
                                                     FontWeight.SemiBold,
-                                                maxLines = 1,
+                                                maxLines = 2,
                                                 overflow =
                                                     TextOverflow.Ellipsis,
                                             )
@@ -1473,7 +1474,7 @@ private fun CategoryFeaturedRow(
                                     style = MaterialTheme.typography
                                         .titleMedium,
                                     fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
+                                    maxLines = 2,
                                     overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
@@ -1482,7 +1483,7 @@ private fun CategoryFeaturedRow(
                                         .bodySmall,
                                     color = MaterialTheme.colorScheme
                                         .onSurfaceVariant,
-                                    maxLines = 1,
+                                    maxLines = 2,
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
