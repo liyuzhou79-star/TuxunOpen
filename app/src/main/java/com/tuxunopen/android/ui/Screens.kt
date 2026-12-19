@@ -3641,6 +3641,25 @@ fun UpdatesScreen(
                 }
             }
         }
+        // Slim (v6.2.0): eleven filter counts used to each
+        // rescan the update list on every recomposition with
+        // no cache; one remembered pass computes them all.
+        val updateCounts = remember(updates, state.favorites) {
+            val counts = IntArray(11)
+            for (app in updates) {
+                if (app.isExternal) counts[1]++ else counts[0]++
+                if (app.id in state.favorites) counts[2]++
+                if (isFreshThisWeek(app.publishedAt)) counts[3]++
+                if (isPermissionLight(app)) counts[4]++
+                if (isPermissiveLicense(app)) counts[5]++
+                if (isSmallApp(app)) counts[6]++
+                if (isPopularApp(app)) counts[7]++
+                if (isScreenshotRich(app)) counts[8]++
+                if (isProfileComplete(app)) counts[9]++
+                if (isDescriptionRich(app)) counts[10]++
+            }
+            counts
+        }
         if (updates.isNotEmpty()) {
             FlowRow(
                 modifier = Modifier.fillMaxWidth()
@@ -3650,10 +3669,10 @@ fun UpdatesScreen(
             ) {
                 val options = listOf(
                     "all" to ("全部更新 " + updates.size),
-                    "instore" to ("店内可直接更新 " +
-                        updates.count { !it.isExternal }),
-                    "external" to ("官方外链更新 " +
-                        updates.count { it.isExternal }),
+                    "instore" to
+                        ("店内可直接更新 " + updateCounts[0]),
+                    "external" to
+                        ("官方外链更新 " + updateCounts[1]),
                 )
                 if (moreUpdateFilters) {
                 FilterChip(
@@ -3664,9 +3683,7 @@ fun UpdatesScreen(
                     },
                     label = {
                         Text(
-                            "只看收藏的更新 " + updates.count {
-                                it.id in state.favorites
-                            },
+                            "只看收藏的更新 " + updateCounts[2],
                         )
                     },
                 )
@@ -3678,9 +3695,7 @@ fun UpdatesScreen(
                     },
                     label = {
                         Text(
-                            "只看本周发布的更新 " + updates.count {
-                                isFreshThisWeek(it.publishedAt)
-                            },
+                            "只看本周发布的更新 " + updateCounts[3],
                         )
                     },
                 )
@@ -3693,10 +3708,7 @@ fun UpdatesScreen(
                     },
                     label = {
                         Text(
-                            "只看权限克制的更新 " +
-                                updates.count {
-                                    isPermissionLight(it)
-                                },
+                            "只看权限克制的更新 " + updateCounts[4],
                         )
                     },
                 )
@@ -3709,10 +3721,7 @@ fun UpdatesScreen(
                     },
                     label = {
                         Text(
-                            "只看许可证宽松的更新 " +
-                                updates.count {
-                                    isPermissiveLicense(it)
-                                },
+                            "只看许可证宽松的更新 " + updateCounts[5],
                         )
                     },
                 )
@@ -3724,10 +3733,7 @@ fun UpdatesScreen(
                     },
                     label = {
                         Text(
-                            "只看小体积的更新 " +
-                                updates.count {
-                                    isSmallApp(it)
-                                },
+                            "只看小体积的更新 " + updateCounts[6],
                         )
                     },
                 )
@@ -3740,10 +3746,7 @@ fun UpdatesScreen(
                     },
                     label = {
                         Text(
-                            "只看人气高的更新 " +
-                                updates.count {
-                                    isPopularApp(it)
-                                },
+                            "只看人气高的更新 " + updateCounts[7],
                         )
                     },
                 )
@@ -3756,10 +3759,7 @@ fun UpdatesScreen(
                     },
                     label = {
                         Text(
-                            "只看截图齐全的更新 " +
-                                updates.count {
-                                    isScreenshotRich(it)
-                                },
+                            "只看截图齐全的更新 " + updateCounts[8],
                         )
                     },
                 )
@@ -3772,10 +3772,7 @@ fun UpdatesScreen(
                     },
                     label = {
                         Text(
-                            "只看资料齐全的更新 " +
-                                updates.count {
-                                    isProfileComplete(it)
-                                },
+                            "只看资料齐全的更新 " + updateCounts[9],
                         )
                     },
                 )
@@ -3788,10 +3785,7 @@ fun UpdatesScreen(
                     },
                     label = {
                         Text(
-                            "只看介绍清楚的更新 " +
-                                updates.count {
-                                    isDescriptionRich(it)
-                                },
+                            "只看介绍清楚的更新 " + updateCounts[10],
                         )
                     },
                 )

@@ -1907,7 +1907,25 @@ fun NotificationCenterScreen(
                 (!unreadOnly || !entry.read)
         }
     }
-    val unread = all.count { !it.read }
+    // Slim (v6.2.0): unread total plus per-kind total/unread
+    // used to rescan the inbox seven times per recomposition;
+    // one remembered pass computes them all.
+    val (unread, kindCounts) = remember(all) {
+        var unreadTotal = 0
+        val totals = mutableMapOf<InboxKind, Int>()
+        val unreads = mutableMapOf<InboxKind, Int>()
+        for (entry in all) {
+            totals[entry.kind] = (totals[entry.kind] ?: 0) + 1
+            if (!entry.read) {
+                unreadTotal++
+                unreads[entry.kind] =
+                    (unreads[entry.kind] ?: 0) + 1
+            }
+        }
+        unreadTotal to InboxKind.entries.associateWith { kind ->
+            (totals[kind] ?: 0) to (unreads[kind] ?: 0)
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("通知中心", onBack)
@@ -1959,12 +1977,8 @@ fun NotificationCenterScreen(
                                 },
                             )
                             for (kind in InboxKind.entries) {
-                                val count = all.count {
-                                    it.kind == kind
-                                }
-                                val kindUnread = all.count {
-                                    it.kind == kind && !it.read
-                                }
+                                val (count, kindUnread) =
+                                    kindCounts[kind] ?: (0 to 0)
                                 FilterChip(
                                     selected = filter == kind,
                                     onClick = {

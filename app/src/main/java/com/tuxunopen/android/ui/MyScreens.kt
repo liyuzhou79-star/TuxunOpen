@@ -3032,6 +3032,13 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.2.0" to "继续精简：更" +
+                            "新筛选、通知中" +
+                            "心与目录健康度" +
+                            "计数合并成单趟" +
+                            "计算，刷新和滚" +
+                            "动更顺，样子内" +
+                            "容不变。",
                         "v6.1.0" to "继续精简：分" +
                             "类、搜索筛选计" +
                             "数与商店统计合" +
@@ -5536,6 +5543,20 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
     }
 }
 
+private data class CatalogHealthCounts(
+    val withIcon: Int,
+    val withShots: Int,
+    val withPerms: Int,
+    val withSize: Int,
+    val withDigest: Int,
+    val withStars: Int,
+    val withHistory: Int,
+    val inStoreCount: Int,
+    val iconGap: List<CatalogApp>,
+    val shotsGap: List<CatalogApp>,
+    val permsGap: List<CatalogApp>,
+)
+
 /**
  * Catalog health (v0.8.0): how complete the directory data is —
  * icon / screenshot / permission coverage bars up top, then the
@@ -5553,40 +5574,62 @@ private fun CatalogHealthScreen(
 ) {
     val apps = state.apps
     val total = apps.size
-    // Slim (v6.0.0): coverage counts and gap lists cached on
-    // the catalog; they used to recount and re-filter the
-    // whole directory on every recomposition.
-    val withIcon = remember(apps) {
-        apps.count { !it.iconUrl.isNullOrBlank() }
+    // Slim (v6.2.0): coverage counts and gap lists were
+    // eleven remembers each rescanning the directory; one
+    // remembered pass computes them all (gap order kept).
+    val health = remember(apps) {
+        var icon = 0
+        var shots = 0
+        var perms = 0
+        var size = 0
+        var digest = 0
+        var stars = 0
+        var history = 0
+        var inStoreTotal = 0
+        val iconGapList = mutableListOf<CatalogApp>()
+        val shotsGapList = mutableListOf<CatalogApp>()
+        val permsGapList = mutableListOf<CatalogApp>()
+        for (app in apps) {
+            if (app.iconUrl.isNullOrBlank()) {
+                iconGapList += app
+            } else {
+                icon++
+            }
+            if (app.screenshots.isEmpty()) {
+                shotsGapList += app
+            } else {
+                shots++
+            }
+            if (app.permissions.isEmpty()) {
+                permsGapList += app
+            } else {
+                perms++
+            }
+            if (!app.isExternal) {
+                inStoreTotal++
+                if (app.apkSize > 0) size++
+                if (!app.digest.isNullOrBlank()) digest++
+            }
+            if (app.stars != null) stars++
+            if (app.history.isNotEmpty()) history++
+        }
+        CatalogHealthCounts(
+            icon, shots, perms, size, digest, stars, history,
+            inStoreTotal,
+            iconGapList, shotsGapList, permsGapList,
+        )
     }
-    val withShots = remember(apps) {
-        apps.count { it.screenshots.isNotEmpty() }
-    }
-    val withPerms = remember(apps) {
-        apps.count { it.permissions.isNotEmpty() }
-    }
-    val inStore = remember(apps) { apps.filter { !it.isExternal } }
-    val withSize = remember(inStore) {
-        inStore.count { it.apkSize > 0 }
-    }
-    val withDigest = remember(inStore) {
-        inStore.count { !it.digest.isNullOrBlank() }
-    }
-    val withStars = remember(apps) {
-        apps.count { it.stars != null }
-    }
-    val withHistory = remember(apps) {
-        apps.count { it.history.isNotEmpty() }
-    }
-    val iconGap = remember(apps) {
-        apps.filter { it.iconUrl.isNullOrBlank() }
-    }
-    val shotsGap = remember(apps) {
-        apps.filter { it.screenshots.isEmpty() }
-    }
-    val permsGap = remember(apps) {
-        apps.filter { it.permissions.isEmpty() }
-    }
+    val withIcon = health.withIcon
+    val withShots = health.withShots
+    val withPerms = health.withPerms
+    val withSize = health.withSize
+    val withDigest = health.withDigest
+    val withStars = health.withStars
+    val withHistory = health.withHistory
+    val iconGap = health.iconGap
+    val shotsGap = health.shotsGap
+    val permsGap = health.permsGap
+    val inStoreCount = health.inStoreCount
     val score = if (total > 0) {
         ((withIcon + withShots + withPerms) * 100) / (total * 3)
     } else {
@@ -5620,8 +5663,8 @@ private fun CatalogHealthScreen(
                     StatRow("有官方图标", withIcon, total)
                     StatRow("有官方截图", withShots, total)
                     StatRow("有权限清单", withPerms, total)
-                    StatRow("店内包有体积信息", withSize, inStore.size)
-                    StatRow("店内包有校验值", withDigest, inStore.size)
+                    StatRow("店内包有体积信息", withSize, inStoreCount)
+                    StatRow("店内包有校验值", withDigest, inStoreCount)
                     StatRow("有星标数", withStars, total)
                     StatRow("有版本历史", withHistory, total)
                 }
