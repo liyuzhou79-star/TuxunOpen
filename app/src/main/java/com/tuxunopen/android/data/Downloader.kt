@@ -109,15 +109,6 @@ object DownloadRecords {
         return true
     }
 
-    /** Delete the record at [index] in [list] order; false if out of range. */
-    fun deleteAt(context: Context, index: Int): Boolean {
-        val rows = list(context).toMutableList()
-        if (index !in rows.indices) return false
-        rows.removeAt(index)
-        persist(context, rows)
-        return true
-    }
-
     private fun persist(context: Context, rows: List<DownloadRecord>) {
         if (rows.isEmpty()) {
             clear(context)
@@ -138,13 +129,6 @@ object DownloadRecords {
 }
 
 object NetworkCheck {
-    /** Offline mode on: the store must not touch the network at all. */
-    fun isOfflineMode(context: Context): Boolean =
-        SettingsStore.offlineModeEnabled(context)
-
-    /** May the store use the network right now (offline mode + link)? */
-    fun canUseNetwork(context: Context): Boolean =
-        !isOfflineMode(context) && isOnline(context)
 
     fun isOnline(context: Context): Boolean {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE)
@@ -692,12 +676,6 @@ object Downloader {
     /** Release the gate; paused transfers continue where they stopped. */
     fun resumeAll() {
         pausedAllState.value = false
-    }
-
-    /** Flip the gate; returns the new paused state. */
-    fun togglePauseAll(): Boolean {
-        pausedAllState.value = !pausedAllState.value
-        return pausedAllState.value
     }
 
     /**
@@ -1408,55 +1386,6 @@ object OfflinePackages {
     fun delete(context: Context, cached: CachedApk): Boolean =
         delete(context, cached.file)
 
-    /** Delete every cached package; returns bytes freed. */
-    fun deleteAll(context: Context): Long {
-        var freed = 0L
-        for (cached in list(context)) {
-            if (delete(context, cached)) freed += cached.sizeBytes
-        }
-        return freed
-    }
-
-    /**
-     * Check a cached package before offering install. Returns a
-     * plain-language problem, or null when it may be installed.
-     * When the catalog app is known this reuses the full download
-     * verification (package name, digest, signing certificate);
-     * when it is not, only that the file is a readable APK is checked,
-     * so the UI should say the source could not be confirmed.
-     */
-    fun verifyBeforeInstall(
-        context: Context,
-        cached: CachedApk,
-        app: CatalogApp? = null,
-    ): String? {
-        if (cached.isPartial) {
-            return "这个安装包还没下载完，不能直接安装。重新下载可以接着下。"
-        }
-        if (!cached.file.exists() || cached.file.length() == 0L) {
-            return "这个安装包文件已经不在了，重新下载吧。"
-        }
-        if (app != null) {
-            // The catalog digest belongs to the catalog version only;
-            // an older cached package is still package/signature
-            // checked, but must not fail the new version's digest.
-            val effective = if (cached.version != null &&
-                cached.version != app.version
-            ) {
-                app.copy(digest = null)
-            } else {
-                app
-            }
-            return Downloader.verify(context, effective, cached.file)
-        }
-        val archive = context.packageManager
-            .getPackageArchiveInfo(cached.file.absolutePath, 0)
-            ?: return "这个文件不是能安装的 APK，已拦下不装。"
-        if (archive.packageName.isNullOrBlank()) {
-            return "这个文件不是能安装的 APK，已拦下不装。"
-        }
-        return null
-    }
 }
 
 /**
@@ -1638,19 +1567,6 @@ object IconPreloader {
         }
     }
 
-    /** Preload catalog icons in list order; see [preload]. */
-    suspend fun preloadApps(
-        context: Context,
-        apps: List<CatalogApp>,
-        maxCount: Int = 60,
-        force: Boolean = false,
-    ): Int = preload(
-        context,
-        apps.mapNotNull { it.iconUrl },
-        maxCount,
-        force,
-    )
-
     /**
      * The automatic pass the settings describe: policy gate,
      * per-pass count, icons (+ screenshots when switched on),
@@ -1704,7 +1620,6 @@ data class DownloadQueueSnapshot(
     val queuedCount: Int get() = queuedIds.size
     val downloadingCount: Int get() = downloadingIds.size
     val verifyingCount: Int get() = verifyingIds.size
-    val readyCount: Int get() = readyIds.size
     val failedCount: Int get() = failedIds.size
 
     /** Queued + downloading + verifying: work still in flight. */
@@ -1712,8 +1627,6 @@ data class DownloadQueueSnapshot(
         get() = queuedCount + downloadingCount + verifyingCount
     val isEmpty: Boolean get() = totalCount == 0
     val hasActive: Boolean get() = activeCount > 0
-    val hasFailed: Boolean get() = failedCount > 0
-    val hasReady: Boolean get() = readyCount > 0
 
     val remainingBytes: Long
         get() = (totalBytes - doneBytes).coerceAtLeast(0L)
@@ -1812,10 +1725,3 @@ fun downloadQueueSnapshot(
     apps.associate { it.id to it.apkSize },
     pausedAll,
 )
-
-/** Receiver form of [downloadQueueSnapshot] for the UI state map. */
-fun Map<String, DownloadState>.queueSnapshot(
-    queuedSizes: Map<String, Long> = emptyMap(),
-    pausedAll: Boolean = Downloader.isPausedAll,
-): DownloadQueueSnapshot =
-    downloadQueueSnapshot(this, queuedSizes, pausedAll)

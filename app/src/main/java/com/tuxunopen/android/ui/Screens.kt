@@ -2886,7 +2886,7 @@ fun HomeSkeleton() {
 }
 
 /**
- * First-launch onboarding (v1.0.0): three plain-language pages,
+ * First-launch onboarding (v1.0.0): four plain-language pages,
  * skip any time, finish on the last page. Shown once; the seen
  * flag lives in UiPrefsStore (existing users who already saw the
  * old welcome card are not shown it again).
@@ -2911,6 +2911,13 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             "逛起来很顺手",
             "点卡片看详情，收藏喜欢的，更新页盯着新版，" +
                 "下载队列统一管进度。质量分帮你看资料齐不齐。",
+        ),
+        Triple(
+            Icons.Filled.Storefront,
+            "有问题找帮助中心",
+            "「我的」里有帮助中心和全功能清单：常见问题能搜，" +
+                "每个功能在哪、干什么的一页看清，点条目直达。" +
+                "目录收了多少、资料齐不齐，看目录覆盖报告。",
         ),
     )
     val pagerState = rememberPagerState(pageCount = { pages.size })

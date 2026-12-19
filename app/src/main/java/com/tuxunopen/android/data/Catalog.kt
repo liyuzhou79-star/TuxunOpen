@@ -312,8 +312,6 @@ data class CatalogState(
 }
 
 object CatalogRepository {
-    const val CATALOG_URL =
-        "https://raw.githubusercontent.com/liyuzhou79-star/TuxunOpen/main/catalog/catalog.json"
 
     /** Every selectable source, official first, for the settings UI. */
     val sourceOptions: List<CatalogSource> = CatalogSource.entries
@@ -642,19 +640,6 @@ data class StoreSettings(
     /** [catalogSource] resolved; unknown ids read as official. */
     val catalogSourceOption: CatalogSource
         get() = CatalogSource.fromId(catalogSource)
-    /** Speed cap in bytes/s; 0 = unlimited. */
-    val downloadSpeedLimitBytesPerSecond: Long
-        get() = downloadSpeedLimitKbps.coerceAtLeast(0) * 1024L
-    /** Total download tries including the first attempt. */
-    val downloadMaxAttempts: Int
-        get() = 1 + downloadRetryCount.coerceIn(0, 5)
-    /** Multiplier the theme applies on top of the system font scale. */
-    val fontScaleFactor: Float
-        get() = when (fontScale.coerceIn(0, 2)) {
-            1 -> 1.18f
-            2 -> 1.36f
-            else -> 1f
-        }
     /** Auto-update window hours normalized to 0..23. */
     val autoUpdateWindowStart: Int
         get() = ((autoUpdateWindowStartHour % 24) + 24) % 24
@@ -837,13 +822,6 @@ object SettingsStore {
     fun autoUpdateEnabled(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getBoolean("autoUpdateEnabled", false)
-
-    /** Live auto-update window (start, end) hours, 0..23. */
-    fun autoUpdateWindow(context: Context): Pair<Int, Int> {
-        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        return p.getInt("autoUpdateWindowStartHour", 2).coerceIn(0, 23) to
-            p.getInt("autoUpdateWindowEndHour", 6).coerceIn(0, 23)
-    }
 
     /** Live auto-update charging-only flag without loading all. */
     fun autoUpdateChargingOnly(context: Context): Boolean =
@@ -1031,11 +1009,6 @@ object InstalledApps {
     } catch (_: Exception) {
         0L
     }
-
-    /** System uninstall confirmation for [packageName]. */
-    fun uninstallIntent(packageName: String): Intent =
-        Intent(Intent.ACTION_DELETE, Uri.parse("package:$packageName"))
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
     /**
      * Permissions an installed package declares, as plain short strings
@@ -1563,30 +1536,6 @@ object UpdateSubscriptionStore {
         return SettingsStore.load(context).notifyUpdates
     }
 
-    /** Subscribed apps from [apps], catalog order kept. */
-    fun filterSubscribed(
-        context: Context,
-        apps: List<CatalogApp>,
-    ): List<CatalogApp> {
-        val ids = list(context)
-        return apps.filter { it.id in ids }
-    }
-
-    /**
-     * Subscribed apps that are installed and actually have an update
-     * (ignored ones excluded) — the notifier's work list.
-     */
-    fun subscribedUpdates(
-        context: Context,
-        apps: List<CatalogApp>,
-    ): List<CatalogApp> {
-        val ignored = IgnoredUpdatesStore.list(context)
-        return filterSubscribed(context, apps).filter { app ->
-            app.id !in ignored &&
-                InstalledApps.info(context, app.packageName)
-                    ?.let { hasUpdate(app, it) } == true
-        }
-    }
 }
 
 /**
@@ -1616,12 +1565,6 @@ data class AppComparison(
     val onlyRightPermissions: List<String> = emptyList(),
     val commonPermissions: List<String> = emptyList(),
 ) {
-    val differingRows: List<AppFieldDiff> get() = rows.filter { it.differs }
-    val sameCount: Int get() = rows.count { !it.differs }
-    /** >0 left version newer, <0 right newer, 0 same. */
-    val versionCompare: Int get() = compareVersions(left.version, right.version)
-    /** Left APK size minus right; meaningful only when both > 0. */
-    val sizeDiffBytes: Long get() = left.apkSize - right.apkSize
 }
 
 /**
@@ -1855,10 +1798,6 @@ data class CatalogChangeEntry(
     val totalCount: Int
         get() = addedIds.size + removedIds.size + updatedIds.size
 
-    /** True when [appId] appears in any of the three lists. */
-    fun involves(appId: String): Boolean =
-        appId in addedIds || appId in removedIds || appId in updatedIds
-
     /** One plain-language line, e.g. "新收录 2 个，更新 5 个". */
     fun summary(): String {
         val parts = ArrayList<String>()
@@ -1912,10 +1851,6 @@ object CatalogSnapshotStore {
     fun lastNewlyAddedIds(context: Context): List<String> =
         (prefs(context).getString("lastNewlyAddedIds", "") ?: "")
             .split("\n").filter { it.isNotBlank() }
-
-    /** When that batch was first seen; 0 when there is none yet. */
-    fun lastNewlyAddedAtMillis(context: Context): Long =
-        prefs(context).getLong("lastNewlyAddedAt", 0L)
 
     /** Count trend points, oldest first, at most 60. */
     fun countSnapshots(context: Context): List<CatalogCountSnapshot> =
@@ -2021,13 +1956,6 @@ object CatalogSnapshotStore {
     /** Most recent stored change, or null when none was observed. */
     fun latestChange(context: Context): CatalogChangeEntry? =
         history(context, limit = 1).firstOrNull()
-
-    /** History entries involving one app, newest first. */
-    fun changesForApp(
-        context: Context,
-        appId: String,
-    ): List<CatalogChangeEntry> =
-        history(context).filter { it.involves(appId.trim()) }
 
     /**
      * Forget the history but keep the baseline snapshot, so the
@@ -2791,10 +2719,6 @@ fun List<CatalogApp>.sortedByQuality(): List<CatalogApp> =
 fun List<CatalogApp>.featuredApps(): List<CatalogApp> =
     filter { it.featured }.sortedByQuality()
 
-/** Apps the crawler flags stale; see [CatalogApp.stale]. */
-fun List<CatalogApp>.staleApps(): List<CatalogApp> =
-    filter { it.stale }.sortedByQuality()
-
 /**
  * Home featured row: editorial picks when the catalog has any,
  * otherwise the top-quality non-stale apps, so the row is never
@@ -3067,10 +2991,6 @@ fun catalogChangelogBetween(
     )
 }
 
-/** This catalog's changelog since [previous]; see [catalogChangelogBetween]. */
-fun Catalog.changelogSince(previous: Catalog): CatalogChangelog =
-    catalogChangelogBetween(previous, this)
-
 /**
  * Search-page filter model: source, license, and APK size range.
  * Empty sets / null bounds mean "no restriction" on that facet, so
@@ -3098,14 +3018,6 @@ data class CatalogSearchFilter(
         get() = sources.any { it.isNotBlank() } ||
             licenses.any { it.isNotBlank() } ||
             minSizeBytes != null || maxSizeBytes != null
-
-    /** How many facet groups are restricting (0..3), for a badge. */
-    val activeFacetCount: Int
-        get() = listOf(
-            sources.any { it.isNotBlank() },
-            licenses.any { it.isNotBlank() },
-            minSizeBytes != null || maxSizeBytes != null,
-        ).count { it }
 
     fun matches(app: CatalogApp): Boolean {
         val wantedSources = sources.mapNotNull { normalizeSource(it) }
@@ -3184,47 +3096,6 @@ data class CatalogSearchFilter(
                 license.startsWith("$wanted-", ignoreCase = true)
         }
     }
-}
-
-/** Apps passing [filter], input order kept; inactive filter = receiver. */
-fun List<CatalogApp>.filterCatalog(
-    filter: CatalogSearchFilter,
-): List<CatalogApp> =
-    if (!filter.isActive) this else filter { filter.matches(it) }
-
-/**
- * Facet values actually present in a list, for building filter chips:
- * source/license counts (biggest first, then name) and the known
- * size span. Sources are machine types; unstated licenses count
- * under "NOASSERTION", which [CatalogSearchFilter] matches back.
- * Size bounds are null when no app has a known size.
- */
-data class CatalogFilterOptions(
-    val sourceCounts: Map<String, Int>,
-    val licenseCounts: Map<String, Int>,
-    val minSizeBytes: Long?,
-    val maxSizeBytes: Long?,
-)
-
-fun List<CatalogApp>.searchFilterOptions(): CatalogFilterOptions {
-    fun counts(keys: List<String>): Map<String, Int> =
-        keys.groupingBy { it }.eachCount().entries
-            .sortedWith(
-                compareByDescending<Map.Entry<String, Int>> { it.value }
-                    .thenBy(String.CASE_INSENSITIVE_ORDER) { it.key },
-            )
-            .associate { it.key to it.value }
-    val sizes = map { it.apkSize }.filter { it > 0 }
-    return CatalogFilterOptions(
-        sourceCounts = counts(
-            mapNotNull { CatalogSearchFilter.normalizeSource(it.sourceType) },
-        ),
-        licenseCounts = counts(map {
-            it.license.trim().ifBlank { "NOASSERTION" }
-        }),
-        minSizeBytes = sizes.minOrNull(),
-        maxSizeBytes = sizes.maxOrNull(),
-    )
 }
 
 /**
@@ -3556,19 +3427,6 @@ object SearchMatch {
     fun matches(query: String, app: CatalogApp): Boolean =
         score(query, app) > 0
 
-    /** Initials/plain hit against loose texts (author chips etc.). */
-    fun matchesAny(query: String, vararg texts: String): Boolean {
-        val q = normalize(query)
-        if (q.isEmpty()) return false
-        val qc = compact(q)
-        return texts.any { text ->
-            normalize(text).contains(q) ||
-                (qc.isNotEmpty() && initials(text).contains(qc)) ||
-                (qc.isNotEmpty() && pinyin(text).contains(qc)) ||
-                fuzzyMatches(q, text)
-        }
-    }
-
     /**
      * Apps matching [query], best first: score, then quality,
      * stars, name, id — deterministic, never reshuffles.
@@ -3623,12 +3481,6 @@ object SearchMatch {
             .take(limit)
     }
 }
-
-/** [SearchMatch.search] as an extension for list call sites. */
-fun List<CatalogApp>.searchApps(
-    query: String,
-    limit: Int = Int.MAX_VALUE,
-): List<CatalogApp> = SearchMatch.search(this, query, limit)
 
 /**
  * Activity signal for combined sorting: how alive an app looks

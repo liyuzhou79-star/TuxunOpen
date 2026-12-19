@@ -355,36 +355,6 @@ return root.toString(2)
 }
 }
 
-/** Share-text export straight from a computed comparison. */
-fun AppComparison.exportShareText(
-installedLeft: InstalledInfo? = null,
-installedRight: InstalledInfo? = null,
-includeInstalled: Boolean = false,
-exportedAtMillis: Long = System.currentTimeMillis(),
-): String = AppCompareExport.shareText(
-left = left,
-right = right,
-installedLeft = installedLeft,
-installedRight = installedRight,
-includeInstalled = includeInstalled,
-exportedAtMillis = exportedAtMillis,
-)
-
-/** Markdown export straight from a computed comparison. */
-fun AppComparison.exportMarkdown(
-installedLeft: InstalledInfo? = null,
-installedRight: InstalledInfo? = null,
-includeInstalled: Boolean = false,
-exportedAtMillis: Long = System.currentTimeMillis(),
-): String = AppCompareExport.markdown(
-left = left,
-right = right,
-installedLeft = installedLeft,
-installedRight = installedRight,
-includeInstalled = includeInstalled,
-exportedAtMillis = exportedAtMillis,
-)
-
 // ---------------------------------------------------------------------
 // 存储与流量月报 (storage & traffic monthly report)
 // ---------------------------------------------------------------------
@@ -487,13 +457,6 @@ object MonthlyStorageSnapshotStore {
             emptyList()
         }
     }
-
-    /** The snapshot for one "yyyy-MM" month, if sampled. */
-    fun forMonth(
-        context: Context,
-        monthKey: String,
-    ): MonthlyStorageSnapshot? =
-        list(context).firstOrNull { it.monthKey == monthKey }
 
     /**
      * Sample storage right now and store it under the current
@@ -1290,7 +1253,6 @@ data class WidgetSnapshot(
     val updates: List<WidgetUpdateItem> = emptyList(),
     val recommendations: List<WidgetRecommendedItem> = emptyList(),
 ) {
-    val hasUpdates: Boolean get() = updateCount > 0
 
     /** Big widget headline: "3 个应用有新版" / "都最新". */
     val headline: String

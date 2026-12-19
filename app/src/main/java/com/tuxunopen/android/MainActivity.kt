@@ -492,6 +492,14 @@ private fun StoreRoot(shortcut: String? = null) {
                                 depthInitial = null
                                 depthOpen = true
                             },
+                            onOpenTab = { name ->
+                                tab = when (name) {
+                                    "category" -> Tab.CATEGORY
+                                    "updates" -> Tab.UPDATES
+                                    "my" -> Tab.MY
+                                    else -> Tab.HOME
+                                }
+                            },
                         )
                     }
                 }

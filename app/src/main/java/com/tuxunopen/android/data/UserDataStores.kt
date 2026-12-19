@@ -20,8 +20,6 @@ data class FavoriteGroup(
     val updatedAtMillis: Long = 0L,
     val sortOrder: Int = 0,
 ) {
-    /** Stored member count, before intersecting with favorites. */
-    val storedCount: Int get() = appIds.size
 }
 
 /** Outcome of merging imported groups; see [FavoriteGroups.mergeImported]. */
@@ -274,27 +272,6 @@ object FavoriteGroups {
         groupId: String,
         appId: String,
     ): FavoriteGroup? = moveApp(context, appId, groupId)
-
-    /** Take an app out of whichever group holds it; stays favorite. */
-    fun removeApp(context: Context, appId: String): Boolean {
-        val cleanId = appId.trim()
-        val groups = loadRaw(context)
-        if (groups.none { cleanId in it.appIds }) return false
-        persist(
-            context,
-            groups.map { group ->
-                if (cleanId in group.appIds) {
-                    group.copy(
-                        appIds = group.appIds.filter { it != cleanId },
-                        updatedAtMillis = System.currentTimeMillis(),
-                    )
-                } else {
-                    group
-                }
-            },
-        )
-        return true
-    }
 
     /** The group holding [appId], or null when ungrouped/unfavorited. */
     fun groupOf(context: Context, appId: String): FavoriteGroup? {
@@ -1223,25 +1200,10 @@ object PersonalNotesStore {
     fun get(context: Context, appId: String): PersonalAppNote? =
         loadRaw(context).firstOrNull { it.appId == appId.trim() }
 
-    /** 0..5; 0 means this user has not rated the app. */
-    fun ratingOf(context: Context, appId: String): Int =
-        get(context, appId)?.rating ?: 0
-
-    /** The user's note text, "" when there is none. */
-    fun noteOf(context: Context, appId: String): String =
-        get(context, appId)?.note ?: ""
-
     fun count(context: Context): Int = loadRaw(context).size
 
     fun ratedCount(context: Context): Int =
         loadRaw(context).count { it.hasRating }
-
-    /** Mean of the user's own ratings, null when nothing is rated. */
-    fun averageRating(context: Context): Double? {
-        val rated = loadRaw(context).filter { it.hasRating }
-        if (rated.isEmpty()) return null
-        return rated.sumOf { it.rating }.toDouble() / rated.size
-    }
 
     /**
      * Set both fields at once. Rating 0 plus a blank note deletes
@@ -1285,26 +1247,6 @@ object PersonalNotesStore {
         return next
     }
 
-    /** Set/clear only the stars; the note is kept as it was. */
-    fun setRating(
-        context: Context,
-        appId: String,
-        rating: Int,
-        nowMillis: Long = System.currentTimeMillis(),
-    ): PersonalAppNote? = save(
-        context, appId, rating, noteOf(context, appId), nowMillis,
-    )
-
-    /** Set/clear only the note text; the stars are kept as they were. */
-    fun setNote(
-        context: Context,
-        appId: String,
-        note: String,
-        nowMillis: Long = System.currentTimeMillis(),
-    ): PersonalAppNote? = save(
-        context, appId, ratingOf(context, appId), note, nowMillis,
-    )
-
     /** Delete one entry outright; true when something was removed. */
     fun remove(context: Context, appId: String): Boolean {
         val cleanId = appId.trim()
@@ -1326,28 +1268,6 @@ object PersonalNotesStore {
         val dropped = entries.size - next.size
         if (dropped > 0) persist(context, next)
         return dropped
-    }
-
-    /**
-     * Catalog apps this user rated, best personal rating first
-     * (ties: most recently edited), paired with their entry. Apps
-     * missing from [catalog] are skipped, never invented.
-     */
-    fun ratedApps(
-        context: Context,
-        catalog: List<CatalogApp>,
-    ): List<Pair<CatalogApp, PersonalAppNote>> {
-        val byId = catalog.associateBy { it.id }
-        return loadRaw(context)
-            .filter { it.hasRating }
-            .sortedWith(
-                compareByDescending<PersonalAppNote> { it.rating }
-                    .thenByDescending { it.updatedAtMillis }
-                    .thenBy { it.appId },
-            )
-            .mapNotNull { entry ->
-                byId[entry.appId]?.let { app -> app to entry }
-            }
     }
 
     /** Replace everything (backup restore / tests). */
@@ -1610,20 +1530,8 @@ object HomeSectionsStore {
     fun load(context: Context): List<HomeSectionSetting> =
         normalizeHomeSections(loadStored(context))
 
-    /** Sections to actually render, in display order. */
-    fun visibleSections(context: Context): List<HomeSection> =
-        load(context).filter { it.visible }.map { it.section }
-
-    fun isVisible(context: Context, section: HomeSection): Boolean =
-        load(context).first { it.section == section }.visible
-
     fun visibleCount(context: Context): Int =
         load(context).count { it.visible }
-
-    /** True when the layout differs from the factory one. */
-    fun isCustomized(context: Context): Boolean =
-        loadStored(context).isNotEmpty() &&
-            load(context) != normalizeHomeSections(emptyList())
 
     fun save(context: Context, settings: List<HomeSectionSetting>) {
         persist(context, settings)
@@ -1666,16 +1574,6 @@ object HomeSectionsStore {
         persist(context, current)
         return load(context)
     }
-
-    fun moveUp(
-        context: Context,
-        section: HomeSection,
-    ): List<HomeSectionSetting> = move(context, section, -1)
-
-    fun moveDown(
-        context: Context,
-        section: HomeSection,
-    ): List<HomeSectionSetting> = move(context, section, 1)
 
     /**
      * Apply a full order (drag-and-drop result). Sections missing
@@ -1785,7 +1683,6 @@ data class InboxSummary(
     val latest: InboxEntry?,
 ) {
     val isEmpty: Boolean get() = total == 0
-    fun unreadOf(kind: InboxKind): Int = unreadByKind[kind] ?: 0
 }
 
 /**
@@ -1892,12 +1789,6 @@ object NotificationInboxStore {
 
     fun count(context: Context, kind: InboxKind? = null): Int =
         list(context, kind).size
-
-    fun unreadCount(
-        context: Context,
-        kind: InboxKind? = null,
-    ): Int = loadRaw(context)
-        .count { !it.read && (kind == null || it.kind == kind) }
 
     fun summary(context: Context): InboxSummary {
         val entries = loadRaw(context)
@@ -2144,20 +2035,6 @@ object NotificationInboxStore {
         return entries.size - next.size
     }
 
-    /** Drop entries older than [days]; returns how many went. */
-    fun pruneOlderThan(
-        context: Context,
-        days: Int,
-        nowMillis: Long = System.currentTimeMillis(),
-    ): Int {
-        if (days < 0) return 0
-        val cutoff = nowMillis - days.toLong() * 86_400_000L
-        val entries = loadRaw(context)
-        val next = entries.filter { it.timeMillis >= cutoff }
-        persist(context, next)
-        return entries.size - next.size
-    }
-
     /** Entries as a JSON array, for backup export. */
     fun exportJsonArray(context: Context): JSONArray {
         val arr = JSONArray()
@@ -2269,16 +2146,6 @@ object InstalledListExport {
         installedByAppId: Map<String, InstalledInfo>,
     ): List<InstalledListEntry> = apps.mapNotNull { app ->
         val installed = installedByAppId[app.id] ?: return@mapNotNull null
-        entryOf(app, installed)
-    }
-
-    /** Same, keyed by package name instead of catalog id. */
-    fun buildByPackageName(
-        apps: List<CatalogApp>,
-        installedByPackage: Map<String, InstalledInfo>,
-    ): List<InstalledListEntry> = apps.mapNotNull { app ->
-        val installed = installedByPackage[app.packageName]
-            ?: return@mapNotNull null
         entryOf(app, installed)
     }
 
@@ -2405,22 +2272,6 @@ object InstalledListExport {
         }
     }
 
-    /**
-     * Ids in an imported list that this catalog knows and that
-     * are not installed here yet — "照着清单装回来" candidates.
-     */
-    fun missingFrom(
-        imported: List<InstalledListEntry>,
-        apps: List<CatalogApp>,
-        installedByAppId: Map<String, InstalledInfo>,
-    ): List<CatalogApp> {
-        val byId = apps.associateBy { it.id }
-        val byPackage = apps.associateBy { it.packageName }
-        return imported.mapNotNull { entry ->
-            byId[entry.appId] ?: byPackage[entry.packageName]
-        }.distinctBy { it.id }
-            .filter { it.id !in installedByAppId }
-    }
 }
 
 /** Batch operations the installed-apps page can run. */
@@ -2476,8 +2327,6 @@ data class BatchOperationState(
         get() = appIds.count { statusOf(it) == BatchItemStatus.FAILED }
     val skippedCount: Int
         get() = appIds.count { statusOf(it) == BatchItemStatus.SKIPPED }
-    val runningCount: Int
-        get() = appIds.count { statusOf(it) == BatchItemStatus.RUNNING }
     val pendingCount: Int
         get() = appIds.count { statusOf(it) == BatchItemStatus.PENDING }
     val finishedCount: Int
@@ -2489,11 +2338,6 @@ data class BatchOperationState(
             0
         } else {
             finishedCount * 100 / total
-        }
-    /** Next app still waiting, in pick order; null when none. */
-    val nextPendingId: String?
-        get() = appIds.firstOrNull {
-            statusOf(it) == BatchItemStatus.PENDING
         }
     val remainingIds: List<String>
         get() = appIds.filter { !statusOf(it).isTerminal }
@@ -2710,34 +2554,6 @@ object BatchOperationStore {
         save(context, next)
         return next
     }
-
-    fun markRunning(
-        context: Context,
-        appId: String,
-        nowMillis: Long = System.currentTimeMillis(),
-    ): BatchOperationState? =
-        setStatus(context, appId, BatchItemStatus.RUNNING, nowMillis)
-
-    fun markDone(
-        context: Context,
-        appId: String,
-        nowMillis: Long = System.currentTimeMillis(),
-    ): BatchOperationState? =
-        setStatus(context, appId, BatchItemStatus.DONE, nowMillis)
-
-    fun markFailed(
-        context: Context,
-        appId: String,
-        nowMillis: Long = System.currentTimeMillis(),
-    ): BatchOperationState? =
-        setStatus(context, appId, BatchItemStatus.FAILED, nowMillis)
-
-    fun markSkipped(
-        context: Context,
-        appId: String,
-        nowMillis: Long = System.currentTimeMillis(),
-    ): BatchOperationState? =
-        setStatus(context, appId, BatchItemStatus.SKIPPED, nowMillis)
 
     /** Failed/skipped back to pending for a retry round. */
     fun retryUnfinished(

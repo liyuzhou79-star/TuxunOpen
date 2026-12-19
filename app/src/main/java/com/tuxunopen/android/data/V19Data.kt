@@ -354,16 +354,6 @@ object CatalogSubscriptionStore {
         value: String,
     ): Boolean = get(context, kind, value) != null
 
-    fun isCategorySubscribed(
-        context: Context,
-        category: String,
-    ): Boolean = isSubscribed(
-        context, CatalogSubscriptionKind.CATEGORY, category,
-    )
-
-    fun isAuthorSubscribed(context: Context, author: String): Boolean =
-        isSubscribed(context, CatalogSubscriptionKind.AUTHOR, author)
-
     /**
      * Subscribe; re-subscribing keeps the original creation time
      * and only ever turns update alerts on, never off. Returns
@@ -444,43 +434,6 @@ object CatalogSubscriptionStore {
     fun clear(context: Context) {
         prefs(context).edit().remove(KEY).apply()
     }
-
-    /** How many catalog apps each subscription currently covers. */
-    fun coverageCounts(
-        context: Context,
-        apps: List<CatalogApp>,
-    ): Map<String, Int> = list(context).associate { sub ->
-        sub.key to apps.count { sub.matches(it) }
-    }
-
-    /** Apps under any subscription, catalog order, deduped. */
-    fun matchingApps(
-        context: Context,
-        apps: List<CatalogApp>,
-    ): List<CatalogApp> {
-        val subs = list(context)
-        if (subs.isEmpty()) return emptyList()
-        return apps.filter { app -> subs.any { it.matches(app) } }
-    }
-
-    /** Subscriptions covering [app] (detail-page badges). */
-    fun subscriptionsFor(
-        context: Context,
-        app: CatalogApp,
-    ): List<CatalogSubscription> =
-        list(context).filter { it.matches(app) }
-
-    /**
-     * Detect alerts for one refresh against the stored
-     * subscriptions. Pure read; pair with [recordAlerts] to write
-     * them into the notification inbox.
-     */
-    fun detectAlerts(
-        context: Context,
-        apps: List<CatalogApp>,
-        diff: CatalogDiff,
-    ): List<CatalogSubscriptionAlert> =
-        CatalogSubscriptionAlerts.detect(list(context), apps, diff)
 
     /**
      * Write alerts into the unified inbox (kind CATALOG_CHANGE,
@@ -723,9 +676,6 @@ val recentSamples: List<PerfSample>,
 val totalSamples: Int get() = summaries.sumOf { it.sampleCount}
 val totalFailures: Int get() = summaries.sumOf { it.failureCount}
 val isEmpty: Boolean get() = totalSamples == 0 && totalFailures == 0
-
-fun summaryOf(kind: PerfEventKind): PerfKindSummary =
-summaries.first { it.kind == kind}
 
 /**
 * Shareable plain-text report. Contains timings and catalog
@@ -1050,8 +1000,6 @@ if (startElapsedRealtime < 0) {
 SystemClock.elapsedRealtime() - startElapsedRealtime
 }
 
-val hasRecorded: Boolean get() = recorded
-
 /**
 * Record the startup sample once. Returns the sample, or
 * null when unmarked / already recorded / storage failed.
@@ -1323,14 +1271,4 @@ null
 },
 )
 
-/** Convenience: card + caption text in one call for the UI. */
-fun buildWithText(
-app: CatalogApp,
-context: Context? = null,
-installed: InstalledInfo? = null,
-includePersonal: Boolean = false,
-): Pair<AppShareCard, String> {
-val card = build(app, context, installed, includePersonal)
-return card to card.shareText()
-}
 }

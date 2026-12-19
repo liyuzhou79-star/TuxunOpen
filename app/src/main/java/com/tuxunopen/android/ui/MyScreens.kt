@@ -143,6 +143,7 @@ enum class MyPage {
     APP_HEALTH, TRAFFIC, RECOMMEND,
     FAV_SHARE, UPDATE_POLICY, CATALOG_VIZ, MONTHLY, WIDGET,
     SUBSCRIPTIONS, PERFORMANCE,
+    HELP, COVERAGE, FEATURES,
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -154,6 +155,7 @@ fun MyScreen(
     onApp: (CatalogApp) -> Unit,
     onCompare: () -> Unit = {},
     onCategoryDepth: () -> Unit = {},
+    onOpenTab: (String) -> Unit = {},
 ) {
     when (page) {
         MyPage.ROOT -> MyRoot(state, onPage, onCompare, onCategoryDepth)
@@ -181,7 +183,9 @@ fun MyScreen(
         MyPage.INBOX -> NotificationCenterScreen(state, onApp) {
             onPage(MyPage.ROOT)
         }
-        MyPage.ABOUT -> AboutScreen(state) { onPage(MyPage.ROOT) }
+        MyPage.ABOUT -> AboutScreen(state, onPage) {
+            onPage(MyPage.ROOT)
+        }
         MyPage.STORAGE -> StorageScreen(state) { onPage(MyPage.ROOT) }
         MyPage.CHANGELOG -> ChangelogScreen(state, onApp) {
             onPage(MyPage.ROOT)
@@ -225,6 +229,15 @@ fun MyScreen(
         MyPage.PERFORMANCE -> PerformanceScreen(state) {
             onPage(MyPage.ROOT)
         }
+        MyPage.HELP -> HelpCenterScreen(
+            state, onPage, onOpenTab, onCompare, onCategoryDepth,
+        ) { onPage(MyPage.ROOT) }
+        MyPage.COVERAGE -> CatalogCoverageScreen(state, onApp) {
+            onPage(MyPage.ROOT)
+        }
+        MyPage.FEATURES -> FeatureListScreen(
+            state, onPage, onOpenTab, onCompare, onCategoryDepth,
+        ) { onPage(MyPage.ROOT) }
     }
 }
 
@@ -402,6 +415,27 @@ private fun MyRoot(
                     },
                 ) {
                     onPage(MyPage.NEWLY)
+                }
+            }
+            GroupCard {
+                MenuRow(
+                    Icons.Filled.Info, "帮助中心",
+                    "常见问题分组搜索，答案下直达对应页面",
+                ) {
+                    onPage(MyPage.HELP)
+                }
+                MenuRow(
+                    Icons.Filled.Description, "全功能清单",
+                    "商店所有功能一页看完，点条目直达",
+                ) {
+                    onPage(MyPage.FEATURES)
+                }
+                MenuRow(
+                    Icons.Filled.BarChart, "目录覆盖报告",
+                    "已收录 ${state.apps.size} 个 App，" +
+                        "规模、资料覆盖与缺口一页看清",
+                ) {
+                    onPage(MyPage.COVERAGE)
                 }
             }
             GroupCard {
@@ -2557,7 +2591,11 @@ private fun DataManagementCard(state: StoreState) {
 }
 
 @Composable
-private fun AboutScreen(state: StoreState, onBack: () -> Unit) {
+private fun AboutScreen(
+    state: StoreState,
+    onPage: (MyPage) -> Unit = {},
+    onBack: () -> Unit,
+) {
     val context = LocalContext.current
     val s = state.settings
     Column(modifier = Modifier.fillMaxSize()) {
@@ -2675,6 +2713,9 @@ private fun AboutScreen(state: StoreState, onBack: () -> Unit) {
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v2.0.0" to "里程碑总审计：帮助中心扩充、" +
+                            "目录覆盖报告、全功能清单，" +
+                            "新手引导扩到四页。",
                         "v1.9.0" to "详情分享卡图片导出、" +
                             "分类与作者订阅提醒、性能与内存页。",
                         "v1.8.0" to "桌面小部件（更新数+推荐）、" +
@@ -2750,8 +2791,20 @@ private fun AboutScreen(state: StoreState, onBack: () -> Unit) {
             GroupCard {
                 MenuRow(
                     Icons.Filled.Refresh, "再看一次新手引导",
-                    "三页介绍，随时可跳过",
+                    "四页介绍，随时可跳过",
                 ) { state.reopenOnboarding() }
+                MenuRow(
+                    Icons.Filled.Info, "帮助中心",
+                    "常见问题分组搜索，答案下直达对应页面",
+                ) { onPage(MyPage.HELP) }
+                MenuRow(
+                    Icons.Filled.Description, "全功能清单",
+                    "商店所有功能一页看完，点条目直达",
+                ) { onPage(MyPage.FEATURES) }
+                MenuRow(
+                    Icons.Filled.BarChart, "目录覆盖报告",
+                    "收录规模、资料覆盖与缺口一页看清",
+                ) { onPage(MyPage.COVERAGE) }
             }
             Text(
                 "侦错",

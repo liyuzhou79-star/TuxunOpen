@@ -127,7 +127,13 @@ catalog health total is remembered across runs as `healthTrend`
 (top-level and catalogHealth.trend): one point per run carried in
 the previous catalog, capped, with deltas, direction, component
 deltas and a sparkline; a pre-trend catalogHealth score seeds the
-history. Both are report-only and change no gate.
+history. Both are report-only and change no gate. Top-level
+`coverage` (v2.0, catalog_coverage_report, mirrored in
+discover.py) is the catalog scale/coverage report for the app's
+coverage page: totals by origin/policy/category/source/license,
+per-field coverage percents (digest over in-store apps only),
+quality distribution and APK-size stats. Report only, like the
+rest: it gates nothing and mirrors nothing.
 
 Icons and screenshots come only from official sources (the project's own
 fastlane/metadata image trees in en-US/zh-CN/zh-Hans, its .github
@@ -410,7 +416,7 @@ def _has_icon(entry):
 
 
 def _valid_screenshots(entry):
-    raw = entry.get("screenshots")
+    raw = entry.get("screenshots") if isinstance(entry, dict) else None
     return [s for s in raw if isinstance(s, str) and s.strip()] \
         if isinstance(raw, (list, tuple)) else []
 
@@ -3046,6 +3052,194 @@ _NON_SCREENSHOT_RE = re.compile(
 IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp")
 
 
+def catalog_coverage_report(results):
+    """目录规模与覆盖报告 (v2.0): how big the catalog is and how
+    complete its records are, as one top-level `coverage` object the
+    app's coverage page can render without recomputing anything.
+    crawl.py stamps it over the final catalog, discover.py over the
+    discovered list as it ships. Report only: it reads the finished
+    entries, gates nothing, promotes nothing and mirrors nothing
+    (officialSourceOnly / mirrorAllowed say so in the output).
+    Garbage or missing fields count as not covered, never raise;
+    a percent is None when nothing is eligible to cover (an empty
+    catalog, or no in-store app for the digest row), matching the
+    downloadHealth digest convention."""
+    entries = [e for e in results if isinstance(e, dict)] \
+        if isinstance(results, (list, tuple)) else []
+    total = len(entries)
+
+    def text_of(entry, key):
+        value = entry.get(key)
+        return value.strip() if isinstance(value, str) else ""
+
+    def count_by(key, default):
+        tally = {}
+        for entry in entries:
+            value = text_of(entry, key) or default
+            tally[value] = tally.get(value, 0) + 1
+        return dict(sorted(tally.items()))
+
+    def row(count, eligible):
+        return {
+            "count": count,
+            "eligibleCount": eligible,
+            "percent": round(100.0 * count / eligible, 1)
+            if eligible else None,
+        }
+
+    def has_list(entry, key):
+        value = entry.get(key)
+        return isinstance(value, (list, tuple)) and any(
+            isinstance(item, (str, dict)) and item
+            for item in value)
+
+    def apk_of(entry):
+        apk = entry.get("apk")
+        return apk if isinstance(apk, dict) else {}
+
+    in_store = [e for e in entries
+                if e.get("downloadPolicy") != "external"]
+    field_coverage = {
+        "icon": row(sum(1 for e in entries if text_of(e, "iconUrl")),
+                    total),
+        "screenshots": row(
+            sum(1 for e in entries if has_list(e, "screenshots")),
+            total),
+        "permissions": row(
+            sum(1 for e in entries if has_list(e, "permissions")),
+            total),
+        "history": row(
+            sum(1 for e in entries if has_list(e, "history")), total),
+        # Digest only exists for in-store downloads; external-only
+        # listings are not eligible and never counted missing.
+        "digest": row(
+            sum(1 for e in in_store
+                if isinstance(apk_of(e).get("digest"), str)
+                and apk_of(e)["digest"].strip()),
+            len(in_store)),
+        "releaseNotes": row(
+            sum(1 for e in entries if text_of(e, "releaseNotes")),
+            total),
+        "publishedAt": row(
+            sum(1 for e in entries if text_of(e, "publishedAt")),
+            total),
+        "stars": row(
+            sum(1 for e in entries
+                if isinstance(e.get("stars"), int)
+                and not isinstance(e.get("stars"), bool)),
+            total),
+        "intro": row(
+            sum(1 for e in entries
+                if text_of(e, "intro") or text_of(e, "description")),
+            total),
+        "version": row(
+            sum(1 for e in entries if text_of(e, "version")), total),
+    }
+    qualities = [e["quality"] for e in entries
+                 if isinstance(e.get("quality"), (int, float))
+                 and not isinstance(e.get("quality"), bool)]
+    buckets = {"0-39": 0, "40-59": 0, "60-79": 0, "80-99": 0,
+               "100": 0}
+    for quality in qualities:
+        if quality >= 100:
+            buckets["100"] += 1
+        elif quality >= 80:
+            buckets["80-99"] += 1
+        elif quality >= 60:
+            buckets["60-79"] += 1
+        elif quality >= 40:
+            buckets["40-59"] += 1
+        else:
+            buckets["0-39"] += 1
+    sizes = []
+    largest = None
+    for entry in in_store:
+        size = apk_of(entry).get("size")
+        if isinstance(size, (int, float)) \
+                and not isinstance(size, bool) and size > 0:
+            sizes.append(size)
+            if largest is None or size > largest["size"]:
+                largest = {"id": entry.get("id"),
+                           "name": entry.get("name"), "size": size}
+    screenshot_total = sum(
+        len([s for s in e["screenshots"]
+             if isinstance(s, str) and s.strip()])
+        for e in entries if isinstance(e.get("screenshots"),
+                                        (list, tuple)))
+    apps_with_shots = field_coverage["screenshots"]["count"]
+    by_origin = count_by("origin", "curated")
+    by_policy = count_by("downloadPolicy", "in-store")
+    by_category = count_by("category", "未分类")
+    by_license = count_by("license", "未标注")
+    source_tally = {}
+    for entry in entries:
+        source = entry.get("source")
+        kind = source.get("type") if isinstance(source, dict) else None
+        kind = kind.strip() if isinstance(kind, str) and kind.strip() \
+            else "unknown"
+        source_tally[kind] = source_tally.get(kind, 0) + 1
+    authors = {text_of(e, "author").casefold() for e in entries
+               if text_of(e, "author")}
+
+    def pct(key):
+        percent = field_coverage[key]["percent"]
+        return "—" if percent is None else f"{percent}%"
+
+    return {
+        "totalApps": total,
+        "curatedCount": by_origin.get("curated", 0),
+        "discoveredCount": total - by_origin.get("curated", 0),
+        "inStoreCount": len(in_store),
+        "externalCount": total - len(in_store),
+        "featuredCount": sum(1 for e in entries if e.get("featured")),
+        "staleCount": sum(1 for e in entries if e.get("stale")),
+        "categoryCount": len(by_category),
+        "licenseCount": len(by_license),
+        "authorCount": len(authors),
+        "countsByOrigin": by_origin,
+        "countsByPolicy": by_policy,
+        "countsByCategory": by_category,
+        "countsBySourceType": dict(sorted(source_tally.items())),
+        "countsByLicense": by_license,
+        "fieldCoverage": field_coverage,
+        "quality": {
+            "ratedCount": len(qualities),
+            "average": round(sum(qualities) / len(qualities), 1)
+            if qualities else None,
+            "min": min(qualities) if qualities else None,
+            "max": max(qualities) if qualities else None,
+            "buckets": buckets,
+        },
+        "apkSize": {
+            "knownCount": len(sizes),
+            "unknownInStoreCount": len(in_store) - len(sizes),
+            "totalBytes": int(sum(sizes)),
+            "averageBytes": int(round(sum(sizes) / len(sizes)))
+            if sizes else None,
+            "medianBytes": int(statistics.median(sizes))
+            if sizes else None,
+            "largest": largest,
+        },
+        "screenshots": {
+            "total": screenshot_total,
+            "appsWith": apps_with_shots,
+            "averagePerAppWith": round(
+                screenshot_total / apps_with_shots, 1)
+            if apps_with_shots else None,
+        },
+        "officialSourceOnly": True,
+        "mirrorAllowed": False,
+        "text": (
+            f"目录覆盖：共 {total} 个（精选 "
+            f"{by_origin.get('curated', 0)}/自动发现 "
+            f"{total - by_origin.get('curated', 0)}，店内 "
+            f"{len(in_store)}/外部 {total - len(in_store)}），"
+            f"图标 {pct('icon')}、截图 {pct('screenshots')}、"
+            f"权限 {pct('permissions')}、历史 {pct('history')}、"
+            f"摘要校验 {pct('digest')}（店内）"),
+    }
+
+
 def _dedupe(urls):
     seen, out = set(), []
     for url in urls:
@@ -3055,7 +3249,7 @@ def _dedupe(urls):
     return out
 
 
-def icon_candidates(repo, pkg):
+def icon_candidates(repo, package):
     """Every official icon URL worth probing, best first: store
     metadata trees, the F-Droid repo icon, .github/repo-root icons,
     then launcher icons in mipmap folders."""
@@ -3066,10 +3260,10 @@ def icon_candidates(repo, pkg):
                 candidates.append(
                     f"https://raw.githubusercontent.com/{repo}/HEAD/"
                     f"{root}/{locale}/images/icon.png")
-    if pkg:
+    if package:
         for locale in IMAGE_LOCALES:
             candidates.append(
-                f"https://f-droid.org/repo/{pkg}/{locale}/icon.png")
+                f"https://f-droid.org/repo/{package}/{locale}/icon.png")
     if repo:
         for path in (".github/icon.png", ".github/images/icon.png",
                      "icon.png"):
@@ -3197,7 +3391,7 @@ def probe_numeric_screenshots(bases):
     return []
 
 
-def screenshot_numeric_bases(repo, pkg, include_repo=True):
+def screenshot_numeric_bases(repo, package, include_repo=True):
     """Numeric-probing bases mirroring screenshot_listing_paths, plus
     the F-Droid repo image tree for the same package."""
     bases = []
@@ -3207,10 +3401,10 @@ def screenshot_numeric_bases(repo, pkg, include_repo=True):
                 continue  # root files are named, never 1.png-style
             bases.append(
                 f"https://raw.githubusercontent.com/{repo}/HEAD/{path}")
-    if pkg:
+    if package:
         for locale in IMAGE_LOCALES:
             bases.append(
-                f"https://f-droid.org/repo/{pkg}/{locale}"
+                f"https://f-droid.org/repo/{package}/{locale}"
                 "/phoneScreenshots")
     return _dedupe(bases)
 
@@ -4071,6 +4265,9 @@ def main():
                 failures.append(
                     f"download health {entry.get('id')}: {flag}")
 
+    # Scale/coverage report over the final list (featured/stale
+    # already stamped, so its counts match the shipped entries).
+    coverage = catalog_coverage_report(results)
     catalog = {
         "generatedAt": generated_at,
         "appCount": len(results),
@@ -4090,6 +4287,7 @@ def main():
         "linkHealth": link_health,
         "healthSort": health_sort,
         "catalogHealth": catalog_health,
+        "coverage": coverage,
         "repairClosure": link_health["repairClosure"],
         "healthTrend": catalog_health["trend"],
         "apps": results,
@@ -4158,6 +4356,7 @@ def main():
           f"digest coverage {digest['coveragePercent']}% "
           f"({digest['withDigest']}/{download_health['inStoreCount']} "
           f"in-store)")
+    print(coverage["text"])
     for f in failures:
         print(f"WARN {f}", file=sys.stderr)
     # Fail only when nothing at all could be catalogued.

@@ -499,8 +499,6 @@ val unknownCount: Int
 get() = items.count {
 it.status == FavoriteImportItemStatus.UNKNOWN_IN_CATALOG
 }
-val ungroupedCount: Int
-get() = items.count { it.groupName == null}
 val isEmpty: Boolean get() = items.isEmpty()
 
 /** Ids the import would newly favorite, in preview order. */
@@ -676,44 +674,6 @@ title = title,
 note = note,
 exportedAtMillis = exportedAtMillis,
 )
-
-/**
-* Export one group as its own collection; a null [groupId]
-* means the ungrouped favorites. Default title is the group
-* name. Throws IllegalArgumentException when the group is
-* gone, so the UI never shares an empty collection by
-* accident.
-*/
-fun exportGroupJson(
-context: Context,
-groupId: String?,
-catalog: List<CatalogApp> = emptyList(),
-title: String = "",
-note: String = "",
-exportedAtMillis: Long = System.currentTimeMillis(),
-): String {
-if (groupId == null) {
-return exportCollectionJson(
-ids = FavoriteGroups.ungroupedIds(context).sorted(),
-groups = emptyList(),
-catalog = catalog,
-title = title.ifBlank { "未分组收藏"},
-note = note,
-exportedAtMillis = exportedAtMillis,
-)
-}
-val group = FavoriteGroups.get(context, groupId)
-?: throw IllegalArgumentException("这个分组已经不存在了。")
-val memberIds = FavoriteGroups.appIdsInGroup(context, groupId)
-return exportCollectionJson(
-ids = group.appIds.filter { it in memberIds},
-groups = listOf(group),
-catalog = catalog,
-title = title.ifBlank { group.name},
-note = note,
-exportedAtMillis = exportedAtMillis,
-)
-}
 
 /**
 * Human-readable share text: title, note, the app list with

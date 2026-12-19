@@ -1,0 +1,422 @@
+#!/usr/bin/env python3
+"""Synthetic offline tests for tools/crawl.py + tools/discover.py.
+
+固化进仓库 (v2.0): every fixture here is invented in this file —
+no network, no catalog files, no token. Run either way:
+
+    python3 -m unittest tools.test_crawler   (from the repo root)
+    python3 tools/test_crawler.py            (anywhere)
+
+What is pinned, on purpose:
+- the admission gates and the continuous-mode deadline guard
+  (门槛/截止守卫不变: a change there must fail a test first);
+- the no-mirror rule stamps (officialSourceOnly / mirrorAllowed);
+- the mirrored helper copies shared by crawl.py and discover.py
+  staying byte-identical, except the named intentional forks;
+- the v2.0 catalog coverage report shape and arithmetic;
+- the pure record-shaping functions (quality/gaps/dedupe/stale/
+  featured/changelog/text cleaning) on synthetic entries.
+"""
+
+import ast
+import importlib.util
+import os
+import struct
+import unittest
+import zlib
+from datetime import datetime, timezone
+from pathlib import Path
+from unittest import mock
+
+TOOLS = Path(__file__).resolve().parent
+NOW = datetime(2026, 12, 19, tzinfo=timezone.utc)
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(
+        name, TOOLS / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+crawl = load("crawl")
+discover = load("discover")
+
+
+def full_entry(**overrides):
+    entry = {
+        "id": "full", "name": "Full App", "author": "Alice",
+        "category": "工具", "origin": "curated",
+        "downloadPolicy": "in-store", "license": "MIT",
+        "iconUrl": "https://example.invalid/icon.png",
+        "screenshots": ["https://example.invalid/1.png"] * 4,
+        "permissions": ["android.permission.INTERNET"],
+        "history": [{"version": "1.0", "notes": "first",
+                     "publishedAt": "2026-12-01T00:00:00Z"}] * 5,
+        "apk": {"name": "full.apk", "size": 1000,
+                "downloadUrl": "https://example.invalid/full.apk",
+                "digest": "sha256:abc"},
+        "intro": "x" * 50, "version": "1.0",
+        "releaseNotes": "notes",
+        "publishedAt": "2026-12-01T00:00:00Z", "stars": 500,
+        "source": {"type": "github", "repo": "alice/full"},
+        "quality": 100, "featured": True, "stale": False,
+    }
+    entry.update(overrides)
+    return entry
+
+
+def external_entry(**overrides):
+    entry = full_entry(
+        id="ext", name="External App", author="alice", origin="auto",
+        downloadPolicy="external", quality=55, featured=False,
+        apk={"name": "", "size": None, "downloadUrl": "",
+             "digest": None})
+    entry.update(overrides)
+    return entry
+
+
+def bare_entry(**overrides):
+    entry = {"id": "bare", "name": "Bare App", "origin": "auto",
+             "downloadPolicy": "in-store",
+             "source": {"type": "fdroid", "package": "com.bare"}}
+    entry.update(overrides)
+    return entry
+
+
+class GateAndGuardTest(unittest.TestCase):
+    """门槛 / 无镜像 / 截止守卫: pinned exactly as shipped."""
+
+    def test_discovery_gates_unchanged(self):
+        self.assertEqual(discover.MIN_STARS, 200)
+        self.assertEqual(discover.MAX_PUSH_AGE_DAYS, 180)
+        self.assertEqual(discover.MAX_RELEASE_AGE_DAYS, 365)
+        self.assertEqual(discover.MAX_ADD_PER_RUN, 5)
+        self.assertEqual(discover.MAX_EXTERNAL_PER_RUN, 5)
+        self.assertIn("MIT", discover.ALLOWED_LICENSES)
+        self.assertIn("GPL-3.0-or-later", discover.ALLOWED_LICENSES)
+        self.assertNotIn("Proprietary", discover.ALLOWED_LICENSES)
+        self.assertNotIn("NOASSERTION", discover.ALLOWED_LICENSES)
+
+    def test_crawl_thresholds_unchanged(self):
+        self.assertEqual(crawl.FEATURED_LIMIT, 12)
+        self.assertEqual(crawl.FEATURED_MIN_QUALITY, 60)
+        self.assertEqual(crawl.STALE_DAYS, 365)
+        self.assertEqual(crawl.SCREENSHOT_MIN_SHORT_SIDE, 240)
+        self.assertEqual(crawl.SCREENSHOT_MIN_LONG_SIDE, 480)
+
+    def test_deadline_default_and_guard(self):
+        # The default lives in the source (env may override it at
+        # import time); 2026-12-20 09:00 Asia/Taipei = 01:00 UTC.
+        source = (TOOLS / "discover.py").read_text(encoding="utf-8")
+        self.assertIn('"2026-12-20T01:00:00Z"', source)
+        with mock.patch.dict(os.environ,
+                             {"GITHUB_EVENT_NAME": "schedule"}):
+            with mock.patch.object(discover, "DEADLINE_UTC",
+                                   "2020-01-01T00:00:00Z"):
+                self.assertTrue(discover.deadline_passed())
+            with mock.patch.object(discover, "DEADLINE_UTC",
+                                   "2999-01-01T00:00:00Z"):
+                self.assertFalse(discover.deadline_passed())
+        # Manual dispatch always runs, even past the deadline.
+        with mock.patch.dict(
+                os.environ, {"GITHUB_EVENT_NAME": "workflow_dispatch"}):
+            with mock.patch.object(discover, "DEADLINE_UTC",
+                                   "2020-01-01T00:00:00Z"):
+                self.assertFalse(discover.deadline_passed())
+
+    def test_fdroid_gates(self):
+        good = {"metadata": {
+                    "license": "MIT",
+                    "name": {"en-US": "Good"},
+                    "summary": {"en-US": "A fine open app"},
+                    "lastUpdated": int(NOW.timestamp() * 1000)},
+                "versions": {"1": {}}}
+        name, summary, anti, reasons = discover.fdroid_gate_reasons(
+            "com.good", good, NOW)
+        self.assertEqual((name, reasons), ("Good", []))
+        bad = {"metadata": {
+                   "license": "Proprietary",
+                   "name": {"en-US": "Bad"},
+                   "summary": {"en-US": "cracked mod apk"},
+                   "lastUpdated": 0},
+               "versions": {}}
+        _, _, _, reasons = discover.fdroid_gate_reasons(
+            "com.bad", bad, NOW)
+        self.assertEqual(len(reasons), 4)
+        self.assertTrue(any("license" in r for r in reasons))
+        self.assertTrue(any("365" in r for r in reasons))
+
+    def test_no_mirror_stamps(self):
+        entry = full_entry()
+        for kind in crawl.LINK_KINDS:
+            suggestion = crawl.link_repair_suggestion(
+                entry, kind, "dead", "http-404")
+            self.assertIsNotNone(suggestion, kind)
+            auto = suggestion["autoExecution"]
+            self.assertTrue(auto["officialSourceOnly"], kind)
+            self.assertFalse(auto["mirrorAllowed"], kind)
+        coverage = crawl.catalog_coverage_report([entry])
+        self.assertTrue(coverage["officialSourceOnly"])
+        self.assertFalse(coverage["mirrorAllowed"])
+
+
+class MirrorConsistencyTest(unittest.TestCase):
+    """crawl.py/discover.py share mirrored helpers by copy; the
+    copies must not drift apart silently (代码健康)."""
+
+    # Same name, deliberately different bodies: different inputs or
+    # roles per file. Anything else shared must be byte-identical.
+    INTENTIONAL_FORKS = {
+        "_health_completeness",      # discovery fields vs final quality
+        "activity_signal",           # helper/constant names differ
+        "duplicate_confirmation_checklist",  # candidates vs catalog rows
+        "health_sort_penalty",       # crawl has _entry_health_penalty
+        "list_repo_screenshots",     # token handling differs
+        "main",
+        "mark_activity",             # return shape + ranking stamps
+        "probe_icon",                # previous-entry handling differs
+        "probe_screenshots",         # previous-entry handling differs
+    }
+
+    def function_sources(self, filename):
+        source = (TOOLS / filename).read_text(encoding="utf-8")
+        tree = ast.parse(source)
+        return {node.name: ast.get_source_segment(source, node)
+                for node in tree.body
+                if isinstance(node, ast.FunctionDef)}
+
+    def test_mirrored_helpers_identical(self):
+        in_crawl = self.function_sources("crawl.py")
+        in_discover = self.function_sources("discover.py")
+        shared = set(in_crawl) & set(in_discover)
+        self.assertIn("catalog_coverage_report", shared)
+        drifted = {name for name in shared
+                   if in_crawl[name] != in_discover[name]}
+        self.assertEqual(drifted, self.INTENTIONAL_FORKS)
+
+    def test_shared_constants_agree(self):
+        for name in ("ACTIVITY_WINDOW_DAYS", "ACTIVITY_BONUS",
+                     "HEALTH_SORT_WEIGHT", "HEALTH_PENALTIES",
+                     "SCREENSHOT_MIN_SHORT_SIDE",
+                     "SCREENSHOT_MIN_LONG_SIDE",
+                     "SCREENSHOT_MIN_RATIO", "SCREENSHOT_MAX_RATIO",
+                     "INTRO_LIMIT", "DESCRIPTION_LIMIT",
+                     "PERMISSIONS_LIMIT"):
+            self.assertEqual(getattr(crawl, name),
+                             getattr(discover, name), name)
+
+
+class CoverageReportTest(unittest.TestCase):
+    """v2.0 目录规模与覆盖报告字段."""
+
+    def test_counts_and_field_coverage(self):
+        report = crawl.catalog_coverage_report(
+            [full_entry(), external_entry(), bare_entry()])
+        self.assertEqual(report["totalApps"], 3)
+        self.assertEqual(report["curatedCount"], 1)
+        self.assertEqual(report["discoveredCount"], 2)
+        self.assertEqual(report["inStoreCount"], 2)
+        self.assertEqual(report["externalCount"], 1)
+        self.assertEqual(report["featuredCount"], 1)
+        self.assertEqual(report["authorCount"], 1)  # Alice == alice
+        self.assertEqual(report["countsBySourceType"],
+                         {"fdroid": 1, "github": 2})
+        self.assertEqual(report["countsByLicense"],
+                         {"MIT": 2, "未标注": 1})
+        icon = report["fieldCoverage"]["icon"]
+        self.assertEqual(icon, {"count": 2, "eligibleCount": 3,
+                                "percent": 66.7})
+        # Digest is eligible over in-store apps only: the external
+        # listing is never counted missing.
+        digest = report["fieldCoverage"]["digest"]
+        self.assertEqual(digest, {"count": 1, "eligibleCount": 2,
+                                  "percent": 50.0})
+        self.assertEqual(report["quality"]["ratedCount"], 2)
+        self.assertEqual(report["quality"]["average"], 77.5)
+        self.assertEqual(report["quality"]["buckets"]["100"], 1)
+        self.assertEqual(report["quality"]["buckets"]["40-59"], 1)
+        self.assertEqual(report["apkSize"]["knownCount"], 1)
+        self.assertEqual(report["apkSize"]["unknownInStoreCount"], 1)
+        self.assertEqual(report["apkSize"]["largest"]["id"], "full")
+        self.assertEqual(report["screenshots"]["total"], 8)
+        self.assertIn("共 3 个", report["text"])
+
+    def test_empty_and_garbage_never_raise(self):
+        for junk in ([], None, "nope", [None, 42, "x"]):
+            report = crawl.catalog_coverage_report(junk)
+            self.assertEqual(report["totalApps"], 0)
+            self.assertIsNone(
+                report["fieldCoverage"]["icon"]["percent"])
+            self.assertIsNone(report["quality"]["average"])
+            self.assertIsNone(report["apkSize"]["medianBytes"])
+        report = crawl.catalog_coverage_report(
+            [{"quality": True, "stars": True, "apk": "junk",
+              "screenshots": "junk", "source": "junk"}])
+        self.assertEqual(report["quality"]["ratedCount"], 0)
+        self.assertEqual(report["fieldCoverage"]["stars"]["count"], 0)
+        self.assertEqual(report["countsBySourceType"],
+                         {"unknown": 1})
+
+    def test_mirrored_in_discover(self):
+        entries = [full_entry(), external_entry(), bare_entry()]
+        self.assertEqual(crawl.catalog_coverage_report(entries),
+                         discover.catalog_coverage_report(entries))
+
+
+class RecordShapingTest(unittest.TestCase):
+    def test_quality_and_gaps(self):
+        self.assertEqual(crawl.quality_score(full_entry()), 100)
+        self.assertEqual(crawl.completeness_gaps(full_entry()), [])
+        self.assertEqual(crawl.quality_score(bare_entry()), 0)
+        self.assertEqual(
+            crawl.completeness_gaps(bare_entry()),
+            ["icon", "screenshots", "permissions", "history",
+             "digest", "intro"])
+        # External-only: no in-store APK by design, digest exempt.
+        self.assertEqual(crawl.completeness_gaps(external_entry()), [])
+        # Garbage fields score 0 for their component, never raise.
+        self.assertEqual(crawl.quality_score(
+            {"iconUrl": 42, "screenshots": "x", "permissions": None,
+             "history": [None], "apk": [], "intro": None}), 0)
+
+    def test_dedupe_keeps_curated_in_store(self):
+        auto = {"id": "auto1", "packageName": "com.x",
+                "origin": "auto", "downloadPolicy": "external",
+                "source": {"type": "github"}}
+        curated = {"id": "cur1", "packageName": "com.x",
+                   "origin": "curated", "downloadPolicy": "in-store",
+                   "source": {"type": "github"}}
+        kept, dropped = crawl.dedupe_results(
+            [auto, curated, {"id": "nopkg"}])
+        self.assertEqual([e["id"] for e in kept], ["cur1", "nopkg"])
+        self.assertEqual([(e["id"], k["id"]) for e, k in dropped],
+                         [("auto1", "cur1")])
+
+    def test_stale_only_when_provable(self):
+        self.assertTrue(crawl.is_stale(
+            {"publishedAt": "2020-01-01T00:00:00Z"}, NOW))
+        self.assertFalse(crawl.is_stale(
+            {"publishedAt": "2026-12-01T00:00:00Z"}, NOW))
+        self.assertFalse(crawl.is_stale({}, NOW))  # dateless: unknown
+        self.assertFalse(crawl.is_stale(
+            {"publishedAt": "not a date"}, NOW))
+
+    def test_featured_cap_and_exclusions(self):
+        def entry(i, **kw):
+            base = {"id": str(i), "name": f"App{i}",
+                    "origin": "curated", "downloadPolicy": "in-store",
+                    "quality": 90, "stars": 1000, "stale": False}
+            base.update(kw)
+            return base
+        rows = [entry(i) for i in range(20)] + [
+            entry(99, downloadPolicy="external"),
+            entry(98, stale=True),
+            entry(97, quality=crawl.FEATURED_MIN_QUALITY - 1)]
+        self.assertEqual(crawl.mark_featured(rows),
+                         crawl.FEATURED_LIMIT)
+        featured = {e["id"] for e in rows if e.get("featured")}
+        self.assertTrue(featured.isdisjoint({"97", "98", "99"}))
+
+    def test_changelog(self):
+        previous = {
+            "1": {"id": "1", "version": "1.0",
+                  "apk": {"downloadUrl": "u1"}},
+            "2": {"id": "2", "version": "1.0",
+                  "apk": {"downloadUrl": "u2"}}}
+        new = [{"id": "1", "version": "2.0",
+                "apk": {"downloadUrl": "u1b"}},
+               {"id": "3", "version": "1.0",
+                "apk": {"downloadUrl": "u3"}}]
+        changelog = crawl.catalog_changelog(
+            new, previous, "2026-12-18T00:00:00Z")
+        self.assertEqual(changelog["added"], ["3"])
+        self.assertEqual(changelog["removed"], ["2"])
+        self.assertEqual(changelog["updated"], ["1"])
+
+    def test_strip_nulls_keeps_real_falsy_values(self):
+        self.assertEqual(
+            crawl.strip_nulls({"a": None, "b": "", "c": 0,
+                               "d": False, "e": [],
+                               "f": [None, {"g": None, "h": 1}]}),
+            {"b": "", "c": 0, "d": False, "e": [],
+             "f": [None, {"h": 1}]})
+
+    def test_text_cleaning(self):
+        self.assertEqual(
+            crawl.clean_text("# Hi [link](https://x.invalid) "
+                             "![alt](https://y.invalid) "
+                             "<b>bold</b> https://z.invalid \U0001f600"),
+            "Hi link bold")
+        self.assertEqual(
+            crawl.clean_intro("", "First sentence. Second."),
+            "First sentence.")
+        self.assertEqual(crawl.clean_text(None), "")
+        self.assertEqual(
+            discover.clean_text("# Hi [link](https://x.invalid)"),
+            crawl.clean_text("# Hi [link](https://x.invalid)"))
+
+    def test_permissions(self):
+        self.assertEqual(
+            crawl.normalize_permissions(
+                ["android.permission.INTERNET",
+                 {"name": "android.permission.CAMERA"},
+                 "android.permission.INTERNET", "bogus", 123]),
+            ["android.permission.INTERNET",
+             "android.permission.CAMERA"])
+        manifest = ('<manifest><uses-permission '
+                    'android:name="android.permission.INTERNET"/>'
+                    "</manifest>")
+        self.assertEqual(crawl.parse_manifest_permissions(manifest),
+                         ["android.permission.INTERNET"])
+        self.assertIsNone(
+            crawl.parse_manifest_permissions("not a manifest"))
+
+    def test_stable_releases_and_apk_pick(self):
+        releases = [
+            {"tag_name": "v2.0-beta", "prerelease": True,
+             "draft": False},
+            {"tag_name": "v1.0", "prerelease": False, "draft": False},
+            {"tag_name": "v0.9", "prerelease": False, "draft": True}]
+        self.assertEqual(
+            [r["tag_name"] for r in crawl.stable_releases(releases)],
+            ["v1.0"])
+        picked = discover.pick_apk(
+            [{"name": "notes.txt"}, {"name": "app.apk"}])
+        self.assertEqual(picked["name"], "app.apk")
+
+    def test_screenshot_dimension_gate(self):
+        self.assertTrue(crawl.screenshot_dimensions_ok(1080, 2400))
+        self.assertTrue(crawl.screenshot_dimensions_ok(2400, 1080))
+        self.assertFalse(crawl.screenshot_dimensions_ok(100, 100))
+        self.assertFalse(crawl.screenshot_dimensions_ok(1080, 1080))
+
+    def test_png_dimensions_from_bytes(self):
+        def png(width, height):
+            ihdr = struct.pack(">IIBBBBB", width, height,
+                               8, 2, 0, 0, 0)
+            def chunk(kind, data):
+                return (struct.pack(">I", len(data)) + kind + data
+                        + struct.pack(
+                            ">I", zlib.crc32(kind + data) & 0xffffffff))
+            return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr)
+                    + chunk(b"IEND", b""))
+        self.assertEqual(
+            crawl.image_dimensions_from_bytes(png(1080, 2400)),
+            (1080, 2400))
+        self.assertIsNone(crawl.image_dimensions_from_bytes(b"junk"))
+        self.assertIsNone(crawl.image_dimensions_from_bytes(b""))
+
+    def test_activity_unknown_without_dates(self):
+        signal = crawl.activity_signal({})
+        self.assertEqual(signal["level"], "unknown")
+        self.assertIsNone(signal["daysSinceRelease"])
+        signal = crawl.activity_signal(
+            {"publishedAt": "2026-12-18T00:00:00Z"}, NOW)
+        self.assertEqual(signal["level"], "active")
+        self.assertEqual(signal["daysSinceRelease"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

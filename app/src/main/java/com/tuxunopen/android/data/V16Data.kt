@@ -286,14 +286,6 @@ object AppHealthCheck {
         return result
     }
 
-    /** Convenience: read installed state and check in one call. */
-    fun checkInstalled(
-        context: Context,
-        apps: List<CatalogApp>,
-        nowMillis: Long = System.currentTimeMillis(),
-    ): AppHealthReport =
-        check(apps, installedById(context, apps), nowMillis)
-
     private fun checkOne(
         app: CatalogApp,
         info: InstalledInfo,
@@ -862,31 +854,6 @@ object LocalRecommendationEngine {
         )
     }
 
-    /** Signals straight from the local stores; nothing uploaded. */
-    fun signalsFromContext(
-        context: Context,
-        apps: List<CatalogApp>,
-    ): RecommendationSignals = RecommendationSignals(
-        favoriteIds = FavoritesStore.load(context),
-        ratings = PersonalNotesStore.list(context)
-            .filter { it.hasRating }
-            .associate { it.appId to it.rating },
-        installedIds = AppHealthCheck.installedById(context, apps).keys,
-        recentlyViewedIds = RecentlyViewedStore.list(context),
-    )
-
-    /** Convenience: local signals + ranking in one call. */
-    fun recommendFromContext(
-        context: Context,
-        apps: List<CatalogApp>,
-        limit: Int = 10,
-        nowMillis: Long = System.currentTimeMillis(),
-    ): RecommendationResult = recommend(
-        apps = apps,
-        signals = signalsFromContext(context, apps),
-        limit = limit,
-        nowMillis = nowMillis,
-    )
 }
 
 // ---------------------------------------------------------------------
@@ -1412,15 +1379,6 @@ data class CategoryBoard(
         }
 }
 
-/** Catalog-wide boards for a rankings page. */
-data class CatalogRankings(
-    val activity: List<CategoryRankingEntry>,
-    val quality: List<CategoryRankingEntry>,
-    val stars: List<CategoryRankingEntry>,
-    val newest: List<CategoryRankingEntry>,
-    val smallest: List<CategoryRankingEntry>,
-)
-
 private fun rankingEntries(
     apps: List<CatalogApp>,
     scoreOf: (CatalogApp) -> Int,
@@ -1566,85 +1524,6 @@ fun categoryBoard(
                 .sortedWith(
                     compareBy<CatalogApp> { it.apkSize }.then(tail),
                 ).take(limit),
-            scoreOf = {
-                (it.apkSize / 1024L).coerceAtMost(Int.MAX_VALUE.toLong())
-                    .toInt()
-            },
-            labelOf = { formatSize(it.apkSize) },
-        ),
-    )
-}
-
-/** Boards for every category, biggest category first. */
-fun categoryBoards(
-    apps: List<CatalogApp>,
-    limitPerBoard: Int = 5,
-    nowMillis: Long = System.currentTimeMillis(),
-    trendMonths: Int = 6,
-): List<CategoryBoard> =
-    apps.map { it.category }.distinct()
-        .mapNotNull {
-            categoryBoard(apps, it, limitPerBoard, nowMillis, trendMonths)
-        }
-        .sortedWith(
-            compareByDescending<CategoryBoard> { it.appCount }
-                .thenBy { it.category },
-        )
-
-/** Catalog-wide 活跃榜 / 质量榜 / 星标榜 / 最新 / 最小体积. */
-fun catalogRankings(
-    apps: List<CatalogApp>,
-    limit: Int = 10,
-    nowMillis: Long = System.currentTimeMillis(),
-): CatalogRankings {
-    val capped = limit.coerceAtLeast(0)
-    val tail = compareBy<CatalogApp, String>(
-        String.CASE_INSENSITIVE_ORDER,
-    ) { it.name }.thenBy { it.id }
-    return CatalogRankings(
-        activity = rankingEntries(
-            apps.sortedCatalog(
-                CatalogSortMode.ACTIVITY,
-                nowMillis = nowMillis,
-            ).take(capped),
-            scoreOf = { catalogActivityScore(it, nowMillis) },
-            labelOf = {
-                "活跃度 ${catalogActivityScore(it, nowMillis)} · " +
-                    formatAge(it.publishedAt)
-            },
-        ),
-        quality = rankingEntries(
-            apps.filter { it.quality >= 0 }
-                .sortedByQuality().take(capped),
-            scoreOf = { it.quality },
-            labelOf = { "质量分 ${it.quality}" },
-        ),
-        stars = rankingEntries(
-            apps.sortedCatalog(CatalogSortMode.STARS)
-                .filter { (it.stars ?: 0L) > 0 }.take(capped),
-            scoreOf = {
-                (it.stars ?: 0L).coerceAtMost(Int.MAX_VALUE.toLong())
-                    .toInt()
-            },
-            labelOf = { "${formatStars(it.stars ?: 0L)} 星" },
-        ),
-        newest = rankingEntries(
-            apps.filter { !it.publishedAt.isNullOrBlank() }
-                .sortedCatalog(CatalogSortMode.RECENT).take(capped),
-            scoreOf = {
-                (publishedAgeDays(it.publishedAt, nowMillis) ?: Long.MAX_VALUE)
-                    .let { age ->
-                        (Int.MAX_VALUE - age.coerceAtMost(Int.MAX_VALUE.toLong()))
-                            .toInt()
-                    }
-            },
-            labelOf = { formatAge(it.publishedAt) },
-        ),
-        smallest = rankingEntries(
-            apps.filter { it.apkSize > 0 }
-                .sortedWith(
-                    compareBy<CatalogApp> { it.apkSize }.then(tail),
-                ).take(capped),
             scoreOf = {
                 (it.apkSize / 1024L).coerceAtMost(Int.MAX_VALUE.toLong())
                     .toInt()
