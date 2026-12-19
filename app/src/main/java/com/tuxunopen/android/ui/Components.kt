@@ -538,6 +538,35 @@ fun uninstallIntentOrNull(
         null
     }
 
+/**
+ * Guarded clipboard copy (v3.4.0 external audit): copying
+ * used to assume success silently; now it says 已复制, or
+ * plainly that the copy failed, and never crashes.
+ */
+fun android.content.Context.safeCopyText(
+    clipboard: androidx.compose.ui.platform.ClipboardManager,
+    text: String,
+    doneMessage: String = "已复制",
+) {
+    try {
+        clipboard.setText(
+            androidx.compose.ui.text.AnnotatedString(text),
+        )
+        android.widget.Toast.makeText(
+            this, doneMessage,
+            android.widget.Toast.LENGTH_SHORT,
+        ).show()
+    } catch (_: Exception) {
+        try {
+            android.widget.Toast.makeText(
+                this, "复制失败，请长按手动复制",
+                android.widget.Toast.LENGTH_SHORT,
+            ).show()
+        } catch (_: Exception) {
+        }
+    }
+}
+
 /** Guarded plain-text share chooser (v2.3.0). */
 fun android.content.Context.safeShareText(
     title: String,

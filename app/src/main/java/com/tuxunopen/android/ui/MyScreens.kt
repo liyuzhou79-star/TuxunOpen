@@ -101,7 +101,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MediumTopAppBar
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -118,7 +118,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -255,7 +254,7 @@ private fun MyRoot(
     onCategoryDepth: () -> Unit = {},
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
-        MediumTopAppBar(title = { Text("我的", fontWeight = FontWeight.Bold) })
+        TopAppBar(title = { Text("我的", fontWeight = FontWeight.Bold) })
         Column(
             modifier = Modifier.fillMaxSize()
                 .verticalScroll(rememberScrollState())
@@ -648,7 +647,7 @@ fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> U
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SubTopBar(title: String, onBack: () -> Unit) {
-    MediumTopAppBar(
+    TopAppBar(
         title = { Text(title, fontWeight = FontWeight.Bold) },
         navigationIcon = {
             IconButton(onClick = onBack) {
@@ -2654,25 +2653,19 @@ private fun AboutScreen(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            // Clean tonal surface (v3.4.0): no purple
+            // gradient, normal text colors.
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.extraLarge,
                 colors = CardDefaults.cardColors(
-                    containerColor = Color.Transparent,
+                    containerColor = MaterialTheme.colorScheme
+                        .surfaceContainerLow,
                 ),
             ) {
               Box(
                 modifier = Modifier.fillMaxWidth()
-                    .clip(MaterialTheme.shapes.extraLarge)
-                    .background(
-                        Brush.linearGradient(
-                            listOf(
-                                Color(0xFF7C4DFF),
-                                Color(0xFF5E35B1),
-                                Color(0xFF311B92),
-                            ),
-                        ),
-                    ),
+                    .clip(MaterialTheme.shapes.extraLarge),
               ) {
                 Row(
                     modifier = Modifier.padding(20.dp),
@@ -2690,18 +2683,21 @@ private fun AboutScreen(
                             "TuxunOpen",
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White,
+                            color = MaterialTheme.colorScheme
+                                .onSurface,
                         )
                         Text(
                             "图寻开源商店 · 版本 ${BuildConfig.VERSION_NAME}",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White.copy(alpha = 0.85f),
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
                         )
                         Text(
                             "GitHub 与 F-Droid 开源 App 精选。本店不托管安装包，" +
                                 "全部直接从作者官方渠道下载。",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White.copy(alpha = 0.85f),
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
                         )
                     }
                 }
@@ -2776,6 +2772,16 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v3.4.0" to "精简重构：首页默认" +
+                            "只剩精选大卡、最近更新、" +
+                            "大家都在用、分类宫格四组" +
+                            "（其余可在排首页区块打开）" +
+                            "，欢迎卡和区块旁白删掉；" +
+                            "搜索、分类、更新筛选收进" +
+                            "更多筛选，排序只露常用四" +
+                            "个；详情页旁白卡全删，介绍" +
+                            "全文、截图、信息、权限在" +
+                            "前；关于页去掉紫色渐变。",
                         "v3.3.0" to "资料齐全与介绍清楚" +
                             "双主题全站统一" +
                             "口径——首页资料齐全精选、" +

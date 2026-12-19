@@ -79,7 +79,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MediumTopAppBar
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -159,19 +159,40 @@ fun pinCuratedFirst(apps: List<CatalogApp>): List<CatalogApp> =
 
 @Composable
 fun SortRow(mode: SortMode, onMode: (SortMode) -> Unit) {
-    // FlowRow (v2.5.0 family audit): every sort chip visible,
-    // none hidden off the right edge needing a sideways slide.
-    FlowRow(
-        modifier = Modifier.fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        for (m in SortMode.entries) {
+    // Slim (v3.4.0): only the four everyday sorts show by
+    // default; the rest fold behind 更多排序. If a folded sort
+    // is the active one it stays visible so the state is never
+    // hidden. Expand/collapse is fade only.
+    val common = listOf(
+        SortMode.DEFAULT, SortMode.STARS, SortMode.UPDATED,
+        SortMode.SIZE,
+    )
+    var expanded by remember { mutableStateOf(false) }
+    val shown = if (expanded || mode in common) {
+        if (expanded) SortMode.entries else common
+    } else {
+        common + mode
+    }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            for (m in shown) {
+                FilterChip(
+                    selected = mode == m,
+                    onClick = { onMode(m); Haptics.tick() },
+                    label = { Text(m.label) },
+                )
+            }
             FilterChip(
-                selected = mode == m,
-                onClick = { onMode(m); Haptics.tick() },
-                label = { Text(m.label) },
+                selected = expanded,
+                onClick = { expanded = !expanded; Haptics.tick() },
+                label = {
+                    Text(if (expanded) "收起排序" else "更多排序")
+                },
             )
         }
     }
@@ -318,18 +339,11 @@ fun HomeScreen(
     onOpenRecommend: () -> Unit = {},
     onSearch: () -> Unit,
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     Column(modifier = Modifier.fillMaxSize()) {
-        MediumTopAppBar(
+        TopAppBar(
             title = {
-                Column {
-                    Text("TuxunOpen", fontWeight = FontWeight.Bold)
-                    Text(
-                        "图寻开源商店 · 开源 App 精选",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                Text("TuxunOpen", fontWeight = FontWeight.Bold)
             },
             actions = {
                 IconButton(onClick = onCustomizeHome) {
@@ -369,60 +383,6 @@ fun HomeScreen(
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    item(key = "welcome") {
-                        val welcomeContext =
-                            androidx.compose.ui.platform.LocalContext.current
-                        var showWelcome by remember {
-                            mutableStateOf(
-                                !welcomeContext.getSharedPreferences(
-                                    "tuxunopen-ui",
-                                    android.content.Context.MODE_PRIVATE,
-                                ).getBoolean("welcomeSeen", false),
-                            )
-                        }
-                        if (showWelcome) {
-                            Card(
-                                shape = MaterialTheme.shapes.extraLarge,
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme
-                                        .colorScheme.secondaryContainer,
-                                ),
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Column(modifier = Modifier.padding(18.dp)) {
-                                    Text(
-                                        "欢迎来到 TuxunOpen",
-                                        style = MaterialTheme.typography
-                                            .titleLarge,
-                                        fontWeight = FontWeight.Bold,
-                                    )
-                                    Spacer(Modifier.height(6.dp))
-                                    Text(
-                                        "这里全是开源 App。商店不托管安装包，" +
-                                            "下载直连作者官方渠道，安装前核对包名和校验值。" +
-                                            "许可证不允许店内下载的，会标成「官方外链」。",
-                                        style = MaterialTheme.typography
-                                            .bodyMedium,
-                                    )
-                                    Spacer(Modifier.height(8.dp))
-                                    Button(
-                                        onClick = {
-                                            welcomeContext
-                                                .getSharedPreferences(
-                                                    "tuxunopen-ui",
-                                                    android.content.Context
-                                                        .MODE_PRIVATE,
-                                                ).edit()
-                                                .putBoolean("welcomeSeen", true)
-                                                .apply()
-                                            showWelcome = false
-                                        },
-                                        shapes = ButtonDefaults.shapes(),
-                                    ) { Text("知道了，开始逛") }
-                                }
-                            }
-                        }
-                    }
                     item(key = "freshness") { CatalogFreshness(state) }
                     // Offline-mode banner (v1.2.0): honest state,
                     // one tap to the switch that turns it off.
@@ -1130,19 +1090,6 @@ fun HomeScreen(
                             item(key = "title-shot-rich") {
                                 SectionTitle("截图齐全精选")
                             }
-                            item(key = "shot-rich-note") {
-                                Text(
-                                    "这些 App 官方截图至少三张，" +
-                                        "点进去先看清长什么样再装。",
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
-                                    modifier = Modifier.padding(
-                                        horizontal = 4.dp,
-                                    ),
-                                )
-                            }
                             items(
                                 shotRich,
                                 key = { "shotrich-" + it.id },
@@ -1177,19 +1124,6 @@ fun HomeScreen(
                         if (descRich.isNotEmpty()) {
                             item(key = "title-desc-rich") {
                                 SectionTitle("介绍清楚精选")
-                            }
-                            item(key = "desc-rich-note") {
-                                Text(
-                                    "这些 App 介绍写得够详细，" +
-                                        "装之前先了解清楚再决定。",
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
-                                    modifier = Modifier.padding(
-                                        horizontal = 4.dp,
-                                    ),
-                                )
                             }
                             items(
                                 descRich,
@@ -1226,20 +1160,6 @@ fun HomeScreen(
                             item(key = "title-profile-complete") {
                                 SectionTitle("资料齐全精选")
                             }
-                            item(key = "profile-complete-note") {
-                                Text(
-                                    "这些 App 图标、截图、" +
-                                        "许可证和介绍都齐全，" +
-                                        "装之前能看清再决定。",
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
-                                    modifier = Modifier.padding(
-                                        horizontal = 4.dp,
-                                    ),
-                                )
-                            }
                             items(
                                 profileComplete,
                                 key = { "profile-" + it.id },
@@ -1274,19 +1194,6 @@ fun HomeScreen(
                         if (healthy.isNotEmpty()) {
                             item(key = "title-healthy") {
                                 SectionTitle("状态健康精选")
-                            }
-                            item(key = "healthy-note") {
-                                Text(
-                                    "链接和资料都齐全、质量分靠前，" +
-                                        "而且你还没装过的 App。",
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
-                                    modifier = Modifier.padding(
-                                        horizontal = 4.dp,
-                                    ),
-                                )
                             }
                             items(
                                 healthy,
@@ -1325,19 +1232,6 @@ fun HomeScreen(
                             item(key = "title-active") {
                                 SectionTitle("维护活跃精选")
                             }
-                            item(key = "active-note") {
-                                Text(
-                                    "最近还在更新、星标和质量都靠前" +
-                                        "的 App，作者维护得勤快。",
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
-                                    modifier = Modifier.padding(
-                                        horizontal = 4.dp,
-                                    ),
-                                )
-                            }
                             items(
                                 active,
                                 key = { "active-" + it.id },
@@ -1373,19 +1267,6 @@ fun HomeScreen(
                         if (fresh.isNotEmpty()) {
                             item(key = "title-fresh-week") {
                                 SectionTitle("本周新版")
-                            }
-                            item(key = "fresh-week-note") {
-                                Text(
-                                    "最近七天刚发布新版的 App，" +
-                                        "作者还在勤快维护。",
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
-                                    modifier = Modifier.padding(
-                                        horizontal = 4.dp,
-                                    ),
-                                )
                             }
                             items(
                                 fresh,
@@ -1423,20 +1304,6 @@ fun HomeScreen(
                             item(key = "title-permission-light") {
                                 SectionTitle("权限克制精选")
                             }
-                            item(key = "permission-light-note") {
-                                Text(
-                                    "权限不超过 12 项、且没有" +
-                                        "位置相机麦克风这类高风险" +
-                                        "权限的 App。",
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
-                                    modifier = Modifier.padding(
-                                        horizontal = 4.dp,
-                                    ),
-                                )
-                            }
                             items(
                                 light,
                                 key = { "permlight-" + it.id },
@@ -1473,20 +1340,6 @@ fun HomeScreen(
                             item(key = "title-permissive-picks") {
                                 SectionTitle("许可证宽松精选")
                             }
-                            item(key = "permissive-picks-note") {
-                                Text(
-                                    "MIT、Apache、BSD 这类宽松" +
-                                        "许可证的 App：能用、能改、" +
-                                        "能分享，保留版权声明就行。",
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
-                                    modifier = Modifier.padding(
-                                        horizontal = 4.dp,
-                                    ),
-                                )
-                            }
                             items(
                                 permissive,
                                 key = { "permissive-" + it.id },
@@ -1520,20 +1373,6 @@ fun HomeScreen(
                         if (smallApps.isNotEmpty()) {
                             item(key = "title-small") {
                                 SectionTitle("轻量小应用")
-                            }
-                            item(key = "small-note") {
-                                Text(
-                                    "安装包不到 10 MB 的店内" +
-                                        " App：省流量、省空间，" +
-                                        "空间紧张先看这几个。",
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurfaceVariant,
-                                    modifier = Modifier.padding(
-                                        horizontal = 4.dp,
-                                    ),
-                                )
                             }
                             items(
                                 smallApps,
@@ -1591,20 +1430,6 @@ fun HomeScreen(
                     ).take(5)
                     if (popular.isNotEmpty()) {
                         item(key = "title-popular") { SectionTitle("大家都在用") }
-                        item(key = "popular-note") {
-                            Text(
-                                "星标过万的人气 App，星标多" +
-                                    "说明用的人多，不代表一定" +
-                                    "适合你，装之前先看详情。",
-                                style = MaterialTheme.typography
-                                    .bodyMedium,
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
-                                modifier = Modifier.padding(
-                                    horizontal = 4.dp,
-                                ),
-                            )
-                        }
                         items(popular, key = { "pop-" + it.id }, contentType = { "app" }) { app ->
                             AppRow(
                                 modifier = Modifier.animateItem(),
@@ -1672,15 +1497,6 @@ fun HomeScreen(
                             onOpenAll = onOpenRecommend,
                         )
                     }
-                    item(key = "footer") {
-                        Text(
-                            text = "全部 App 来自 GitHub / F-Droid / Tor 官方来源，下载在商店内完成，" +
-                                "安装前会核对包名与校验值。每个 App 的许可证见详情页。",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(vertical = 20.dp),
-                        )
-                    }
                 }
             }
         }
@@ -1710,8 +1526,9 @@ fun CategoryScreen(
     }
     var sort by remember { mutableStateOf(SortMode.DEFAULT) }
     var catFilter by remember { mutableStateOf("all") }
+    var moreFilters by remember { mutableStateOf(false) }
     Column(modifier = Modifier.fillMaxSize()) {
-        MediumTopAppBar(
+        TopAppBar(
             title = { Text("分类", fontWeight = FontWeight.Bold) },
         )
         // FlowRow (v2.3.0): all categories visible, wrapping
@@ -1803,7 +1620,17 @@ fun CategoryScreen(
                         isDescriptionRich(it)
                     }),
             )
-            for ((value, label) in options) {
+            // Slim (v3.4.0): 全部/仅店内/仅外链 up front,
+            // the rest behind 更多筛选; an active folded
+            // filter stays visible. Logic/counts unchanged.
+            val head = options.take(3)
+            val tail = options.drop(3)
+            val shownOptions = if (moreFilters) {
+                options
+            } else {
+                head + tail.filter { it.first == catFilter }
+            }
+            for ((value, label) in shownOptions) {
                 FilterChip(
                     selected = catFilter == value,
                     onClick = {
@@ -1813,21 +1640,20 @@ fun CategoryScreen(
                     label = { Text(label) },
                 )
             }
-        }
-        val pinnedCount = state.apps.count {
-            it.category == selected && it.origin == "curated"
-        }
-        Text(
-            text = (CATEGORY_INTROS[selected] ?: "") +
-                if (pinnedCount > 0) {
-                    " 带「精选」徽章的 $pinnedCount 个排在最前面。"
-                } else {
-                    ""
+            FilterChip(
+                selected = moreFilters,
+                onClick = {
+                    moreFilters = !moreFilters
+                    Haptics.tick()
                 },
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
-        )
+                label = {
+                    Text(
+                        if (moreFilters) "收起筛选"
+                        else "更多筛选",
+                    )
+                },
+            )
+        }
         AnimatedContent(targetState = selected, label = "category", transitionSpec = { fadeIn() togetherWith fadeOut() }) { category ->
             val group = pinCuratedFirst(
                 sortApps(
@@ -2123,7 +1949,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         )
     }
     Column(modifier = Modifier.fillMaxSize()) {
-        MediumTopAppBar(
+        TopAppBar(
             title = { Text("搜索", fontWeight = FontWeight.Bold) },
         )
         OutlinedTextField(
@@ -2297,6 +2123,23 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             Haptics.tick()
         }
         val conditionMeaningful = query.isNotBlank() || anyFilter
+        // Slim (v3.4.0): folded filters behind 更多筛选.
+        var moreSearchFilters by remember {
+            mutableStateOf(false)
+        }
+        val foldedFilterActive = onlyNotInstalled ||
+            onlyHasShots || onlyFreshWeek || onlyPermLight ||
+            onlyPopular || onlyShotRich || onlyProfile ||
+            onlyDescRich || sizeFilter != null ||
+            licenseFilter != null || sourceFilter != null ||
+            categoryFilter != null || authorFilter != null ||
+            exactLicenses.isNotEmpty() ||
+            customSizeMin != null || customSizeMax != null
+        AnimatedVisibility(
+            visible = moreSearchFilters,
+            enter = fadeIn(),
+            exit = fadeOut(),
+        ) {
         FlowRow(
             modifier = Modifier.fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 2.dp),
@@ -2347,6 +2190,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     label = { Text("管理") },
                 )
             }
+        }
         }
         AnimatedVisibility(
 visible = savedFeedback != null,
@@ -2624,6 +2468,24 @@ exit = androidx.compose.animation.fadeOut(),
                 },
             )
             FilterChip(
+                selected = moreSearchFilters,
+                onClick = {
+                    moreSearchFilters = !moreSearchFilters
+                    Haptics.tick()
+                },
+                label = {
+                    Text(
+                        when {
+                            moreSearchFilters -> "收起筛选"
+                            foldedFilterActive ->
+                                "更多筛选（已选）"
+                            else -> "更多筛选"
+                        },
+                    )
+                },
+            )
+            if (moreSearchFilters) {
+            FilterChip(
                 selected = onlyNotInstalled,
                 onClick = {
                     onlyNotInstalled = !onlyNotInstalled
@@ -2811,6 +2673,7 @@ exit = androidx.compose.animation.fadeOut(),
                     label = { Text("$src $count") },
                 )
             }
+            }
             if (anyFilter) {
                 FilterChip(
                     selected = false,
@@ -2858,7 +2721,7 @@ exit = androidx.compose.animation.fadeOut(),
                 }
             }.filter { it.second > 0 }
         }
-        if (licenseFamilies.size > 1) {
+        if (moreSearchFilters && licenseFamilies.size > 1) {
             FlowRow(
                 modifier = Modifier.fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 2.dp),
@@ -2957,7 +2820,9 @@ exit = androidx.compose.animation.fadeOut(),
                 .sortedByDescending { it.value.size }
                 .take(12)
         }
-        if (authorGroups.size > 1 || authorFilter != null) {
+        if (moreSearchFilters &&
+            (authorGroups.size > 1 || authorFilter != null)
+        ) {
             FlowRow(
                 modifier = Modifier.fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 2.dp),
@@ -3449,7 +3314,7 @@ fun UpdatesScreen(
     onOpenChangelog: () -> Unit = {},
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
-        MediumTopAppBar(
+        TopAppBar(
             title = { Text("更新", fontWeight = FontWeight.Bold) },
             actions = {
                 IconButton(onClick = {
@@ -3489,6 +3354,9 @@ fun UpdatesScreen(
         var shotRichUpdatesOnly by remember { mutableStateOf(false) }
         var profileUpdatesOnly by remember { mutableStateOf(false) }
         var descRichUpdatesOnly by remember { mutableStateOf(false) }
+        var moreUpdateFilters by remember {
+            mutableStateOf(false)
+        }
         val sortedUpdates = sortUpdates(updates, updateSort)
         val sortedIgnored = sortUpdates(ignored, updateSort)
         val sortedUpToDate = sortUpdates(upToDate, updateSort)
@@ -3551,6 +3419,7 @@ fun UpdatesScreen(
                     "external" to ("官方外链更新 " +
                         updates.count { it.isExternal }),
                 )
+                if (moreUpdateFilters) {
                 FilterChip(
                     selected = favUpdatesOnly,
                     onClick = {
@@ -3690,6 +3559,7 @@ fun UpdatesScreen(
                         )
                     },
                 )
+                }
                 for ((value, label) in options) {
                     FilterChip(
                         selected = updateFilter == value,
@@ -3700,6 +3570,23 @@ fun UpdatesScreen(
                         label = { Text(label) },
                     )
                 }
+                FilterChip(
+                    selected = moreUpdateFilters,
+                    onClick = {
+                        moreUpdateFilters =
+                            !moreUpdateFilters
+                        Haptics.tick()
+                    },
+                    label = {
+                        Text(
+                            if (moreUpdateFilters) {
+                                "收起筛选"
+                            } else {
+                                "更多筛选"
+                            },
+                        )
+                    },
+                )
             }
         }
         val shownUpdates = sortedUpdates.filter { app ->
@@ -4079,7 +3966,7 @@ fun HomeSkeleton() {
                     }
                     Spacer(Modifier.width(10.dp))
                     Box(
-                        modifier = Modifier.width(72.dp).height(40.dp)
+                        modifier = Modifier.widthIn(min = 64.dp, max = 96.dp).height(40.dp)
                             .clip(MaterialTheme.shapes.extraLarge)
                             .background(block),
                     )

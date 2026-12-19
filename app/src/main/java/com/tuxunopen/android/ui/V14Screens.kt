@@ -1280,7 +1280,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                         )
                         Text(
                             "用上下箭头排顺序，用开关藏起不看的区块，" +
-                                "改完回首页立刻生效。欢迎卡、目录状态、" +
+                                "改完回首页立刻生效。目录状态、" +
                                 "离线提示和页脚是固定项，藏不掉，" +
                                 "免得把重要状态藏没了。",
                             style = MaterialTheme.typography.bodyMedium,

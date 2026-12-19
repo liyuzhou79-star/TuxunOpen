@@ -769,6 +769,14 @@ class ScreenshotGapStrengtheningTest(unittest.TestCase):
                   "docs/about/screenshots",
                   "how-it-works/screenshots"):
             self.assertIn(d, common.EXPANDED_SCREENSHOT_DIRS)
+        # v3.4: overview/guide/manual screenshot layouts.
+        for d in ("overview/screenshots",
+                  "guide/screenshots",
+                  "screenshots/overview",
+                  "screenshots/guide",
+                  "docs/guide/screenshots",
+                  "manual/screenshots"):
+            self.assertIn(d, common.EXPANDED_SCREENSHOT_DIRS)
         # v2.9: store-listing/play/fdroid screenshot layouts.
         self.assertIn("store-listing/screenshots",
                       common.EXPANDED_SCREENSHOT_DIRS)

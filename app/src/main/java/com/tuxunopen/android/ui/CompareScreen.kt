@@ -41,7 +41,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MediumTopAppBar
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -89,7 +89,7 @@ fun CompareScreen(
     val picked = state.compareIds
         .mapNotNull { id -> state.apps.firstOrNull { it.id == id } }
     Column(modifier = Modifier.fillMaxSize()) {
-        MediumTopAppBar(
+        TopAppBar(
             title = { Text("应用对比", fontWeight = FontWeight.Bold) },
             navigationIcon = {
                 IconButton(onClick = onBack) {

@@ -1471,8 +1471,26 @@ enum class HomeSection(
         fun fromId(id: String?): HomeSection? =
             entries.firstOrNull { it.id == id?.trim()?.lowercase() }
 
-        /** The factory home order. */
-        val defaultOrder: List<HomeSection> get() = entries
+        /**
+         * The factory home order (v3.4.0): the four default
+         * sections first — 精选大卡、最近更新、大家都在用、
+         * 分类宫格 — then everything else, hidden by default.
+         */
+        val defaultOrder: List<HomeSection>
+            get() = listOf(
+                FEATURED_CARDS, RECENTLY_UPDATED, POPULAR,
+                CATEGORY_GRID,
+            ) + entries.filter { it !in defaultVisible }
+
+        /**
+         * Sections shown by default (v3.4.0 slim home): only
+         * these four; every other section starts hidden and can
+         * be turned back on in 排首页区块.
+         */
+        val defaultVisible: Set<HomeSection> = setOf(
+            FEATURED_CARDS, RECENTLY_UPDATED, POPULAR,
+            CATEGORY_GRID,
+        )
     }
 }
 
@@ -1501,7 +1519,13 @@ fun normalizeHomeSections(
     }
     for (section in HomeSection.defaultOrder) {
         if (seen.add(section)) {
-            result.add(HomeSectionSetting(section, visible = true))
+            result.add(
+                HomeSectionSetting(
+                    section,
+                    visible = section in
+                        HomeSection.defaultVisible,
+                ),
+            )
         }
     }
     return result.mapIndexed { index, setting ->
@@ -1519,6 +1543,7 @@ fun normalizeHomeSections(
 object HomeSectionsStore {
     private const val PREFS = "tuxunopen-home-sections"
     private const val KEY = "sections"
+    private const val KEY_SLIM_V34 = "slim-v34-migrated"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -1558,9 +1583,35 @@ object HomeSectionsStore {
         prefs(context).edit().putString(KEY, arr.toString()).apply()
     }
 
-    /** Complete layout in display order, hidden sections included. */
-    fun load(context: Context): List<HomeSectionSetting> =
-        normalizeHomeSections(loadStored(context))
+    /**
+     * Complete layout in display order, hidden included.
+     * One-time v3.4.0 migration: a stored layout from before
+     * the slim home keeps its order but only the four default
+     * sections stay visible; the rest can be re-enabled in
+     * 排首页区块. Runs once, then the user's own toggles rule.
+     */
+    fun load(context: Context): List<HomeSectionSetting> {
+        val p = prefs(context)
+        if (!p.getBoolean(KEY_SLIM_V34, false)) {
+            val stored = loadStored(context)
+            val bySection = normalizeHomeSections(stored)
+                .associateBy { it.section }
+            val migrated = HomeSection.defaultOrder.map {
+                section ->
+                (bySection[section]
+                    ?: HomeSectionSetting(section)).copy(
+                    visible = section in
+                        HomeSection.defaultVisible,
+                )
+            }.mapIndexed { index, setting ->
+                setting.copy(sortOrder = index)
+            }
+            persist(context, migrated)
+            p.edit().putBoolean(KEY_SLIM_V34, true).apply()
+            return migrated
+        }
+        return normalizeHomeSections(loadStored(context))
+    }
 
     fun visibleCount(context: Context): Int =
         load(context).count { it.visible }
@@ -1633,9 +1684,10 @@ object HomeSectionsStore {
         return load(context)
     }
 
-    /** Back to the factory order with everything visible. */
+    /** Back to the factory slim home (four sections). */
     fun reset(context: Context) {
-        prefs(context).edit().clear().apply()
+        prefs(context).edit().clear()
+            .putBoolean(KEY_SLIM_V34, true).apply()
     }
 
     /** Layout as a JSON array, for backup export. */

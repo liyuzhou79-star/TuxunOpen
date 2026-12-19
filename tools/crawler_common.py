@@ -89,7 +89,12 @@ EXPANDED_SCREENSHOT_DIRS = (
     "about/screenshots", "features/screenshots",
     "screenshots/about", "screenshots/features",
     "docs/about/screenshots",
-    "how-it-works/screenshots")
+    "how-it-works/screenshots",
+    # v3.4: overview/guide/manual screenshot layouts.
+    "overview/screenshots", "guide/screenshots",
+    "screenshots/overview", "screenshots/guide",
+    "docs/guide/screenshots",
+    "manual/screenshots")
 # Mixed-content folders: only files actually named like screenshots
 # count there, unlike folders named screenshots (taken as-is minus
 # icon/logo/banner files).
