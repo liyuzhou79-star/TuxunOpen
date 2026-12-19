@@ -1258,15 +1258,25 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 // Diff banner (v1.1.0): 新增 X / 更新 Y / 下架 Z,
                 // counted against the catalog on screen before
                 // this refresh, version string compared per id.
-                val added = fresh.catalog.apps.count {
-                    it.id !in oldVersions
-                }
-                val updated = fresh.catalog.apps.count { app ->
+                // Slim (v6.5.0): added/updated were two count
+                // passes and removed scanned the whole new
+                // catalog once per old id. One pass now counts
+                // both and collects the new ids for the removed
+                // check; the banner numbers are unchanged.
+                var added = 0
+                var updated = 0
+                val freshIds = HashSet<String>()
+                for (app in fresh.catalog.apps) {
+                    freshIds.add(app.id)
                     val old = oldVersions[app.id]
-                    old != null && old != app.version
+                    if (old == null) {
+                        added++
+                    } else if (old != app.version) {
+                        updated++
+                    }
                 }
                 val removed = oldVersions.keys.count { id ->
-                    fresh.catalog.apps.none { it.id == id }
+                    id !in freshIds
                 }
                 // Notification inbox (v1.5.0): one entry per
                 // catalog change, deduped by the store, gated

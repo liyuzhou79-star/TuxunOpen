@@ -181,41 +181,67 @@ fun SubscriptionManageScreen(
     // sections below are not buried; clear still clears all.
     var showAllSubs by remember { mutableStateOf(false) }
     var showAllHits by remember { mutableStateOf(false) }
-    val categorySubs = subs.filter {
-        it.kind == CatalogSubscriptionKind.CATEGORY
-    }
-    val authorSubs = subs.filter {
-        it.kind == CatalogSubscriptionKind.AUTHOR
+    // Slim (v6.5.0): two uncached filters re-ran on every
+    // recompose; one remembered partition pass now, same
+    // lists in the same order.
+    val (categorySubs, authorSubs) = remember(subs) {
+        val byCategory = ArrayList<CatalogSubscription>()
+        val byAuthor = ArrayList<CatalogSubscription>()
+        for (sub in subs) {
+            when (sub.kind) {
+                CatalogSubscriptionKind.CATEGORY ->
+                    byCategory.add(sub)
+                CatalogSubscriptionKind.AUTHOR ->
+                    byAuthor.add(sub)
+            }
+        }
+        byCategory to byAuthor
     }
     val singleApps = remember(state.apps, state.subscriptions) {
         state.apps.filter { it.id in state.subscriptions }
     }
-    // Slim (v5.2.0): category counts in one pass instead of
-    // scanning the whole catalog once per category row.
-    val categoryCounts = remember(state.apps) {
-        state.apps.groupingBy { it.category }.eachCount()
+    // Slim (v6.5.0): category counts, the category table and
+    // the author table below each scanned the whole catalog
+    // in their own remember. One pass now builds all three;
+    // first-appearance order is kept exactly as groupBy /
+    // distinct produced it.
+    val subIndex = remember(state.apps) {
+        val counts = HashMap<String, Int>()
+        val seenCategories = LinkedHashSet<String>()
+        val byAuthor =
+            LinkedHashMap<String, ArrayList<CatalogApp>>()
+        for (app in state.apps) {
+            counts[app.category] =
+                (counts[app.category] ?: 0) + 1
+            seenCategories.add(app.category)
+            byAuthor.getOrPut(app.author) { ArrayList() }
+                .add(app)
+        }
+        Triple(
+            counts,
+            (CATEGORIES + seenCategories)
+                .filter { it.isNotBlank() }
+                .distinct(),
+            byAuthor.filterKeys { it.isNotBlank() }
+                .map { (author, apps) -> author to apps }
+                .sortedWith(
+                    compareByDescending<
+                        Pair<String, List<CatalogApp>>,
+                        > {
+                        it.second.size
+                    }.thenBy { it.first.lowercase() },
+                ),
+        )
     }
+    val categoryCounts = subIndex.first
     var authorsExpanded by remember { mutableStateOf(false) }
     var authorQuery by remember { mutableStateOf("") }
     var expandedKey by remember { mutableStateOf<String?>(null) }
     var confirmClear by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf<String?>(null) }
 
-    val categories = remember(state.apps) {
-        (CATEGORIES + state.apps.map { it.category })
-            .filter { it.isNotBlank() }
-            .distinct()
-    }
-    val authors = remember(state.apps) {
-        state.apps.groupBy { it.author }
-            .filterKeys { it.isNotBlank() }
-            .map { (author, apps) -> author to apps }
-            .sortedWith(
-                compareByDescending<Pair<String, List<CatalogApp>>> {
-                    it.second.size
-                }.thenBy { it.first.lowercase() },
-            )
-    }
+    val categories = subIndex.second
+    val authors = subIndex.third
     val matchedAuthors = remember(authors, authorQuery) {
         if (authorQuery.isBlank()) {
             authors

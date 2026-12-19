@@ -109,7 +109,7 @@ import com.tuxunopen.android.data.formatDate
 import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.featuredApps
-import com.tuxunopen.android.data.featuredOrTop
+import com.tuxunopen.android.data.sortedByQuality
 import com.tuxunopen.android.data.formatStars
 import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.CatalogSortMode
@@ -152,6 +152,29 @@ fun sortApps(apps: List<CatalogApp>, mode: SortMode): List<CatalogApp> =
  *  group, so the chosen sort mode still applies within both groups. */
 fun pinCuratedFirst(apps: List<CatalogApp>): List<CatalogApp> =
     apps.sortedBy { if (it.origin == "curated") 0 else 1 }
+
+/** Home section lists (v6.5.0): every apps-only section in one
+ *  holder, filled by a single bucketing pass over the catalog
+ *  instead of seventeen remembers each filtering/sorting it. */
+private data class HomeLists(
+    val preloadUrls: List<String>,
+    val featuredPool: List<CatalogApp>,
+    val recent: List<CatalogApp>,
+    val popular: List<CatalogApp>,
+    val gridCategories: List<String>,
+    val shotRich: List<CatalogApp>,
+    val descRich: List<CatalogApp>,
+    val profileComplete: List<CatalogApp>,
+    val active: List<CatalogApp>,
+    val fresh: List<CatalogApp>,
+    val light: List<CatalogApp>,
+    val permissive: List<CatalogApp>,
+    val smallApps: List<CatalogApp>,
+    val curatedTop: List<CatalogApp>,
+    val external: List<CatalogApp>,
+    val newAuto: List<CatalogApp>,
+    val categoryGroups: List<Pair<String, List<CatalogApp>>>,
+)
 
 @Composable
 fun SortRow(mode: SortMode, onMode: (SortMode) -> Unit) {
@@ -370,43 +393,132 @@ fun HomeScreen(
                 // first scroll does not pop icons in.
                 val preloadContext =
                     androidx.compose.ui.platform.LocalContext.current
-                val preloadUrls = remember(apps) {
-                    apps.filter { !it.isExternal }
-                        .sortedByDescending { it.stars ?: 0L }
-                        .mapNotNull { it.iconUrl }.take(12)
+                // Slim (v6.5.0): the seventeen apps-only home
+                // sections each filtered/sorted the whole
+                // catalog in their own remember (activity score
+                // computed twice per app, featured picks twice).
+                // One bucketing pass now fills every section;
+                // bucket order is catalog order and every sort
+                // below is the same stable sort as before, so
+                // each section shows exactly the same apps.
+                val homeLists = remember(apps) {
+                    val nonExternal = ArrayList<CatalogApp>()
+                    val popular = ArrayList<CatalogApp>()
+                    val shotRich = ArrayList<CatalogApp>()
+                    val descRich = ArrayList<CatalogApp>()
+                    val profileComplete = ArrayList<CatalogApp>()
+                    val active = ArrayList<Pair<CatalogApp, Int>>()
+                    val fresh = ArrayList<CatalogApp>()
+                    val light = ArrayList<CatalogApp>()
+                    val permissive = ArrayList<CatalogApp>()
+                    val smallApps = ArrayList<CatalogApp>()
+                    val curated = ArrayList<CatalogApp>()
+                    val external = ArrayList<CatalogApp>()
+                    val newAuto = ArrayList<CatalogApp>()
+                    val byCategory =
+                        HashMap<String, ArrayList<CatalogApp>>()
+                    for (app in apps) {
+                        if (app.isExternal) {
+                            if (external.size < 5) external.add(app)
+                        } else {
+                            nonExternal.add(app)
+                            if (app.origin == "curated") {
+                                curated.add(app)
+                            }
+                            if (app.origin == "auto" &&
+                                newAuto.size < 5
+                            ) {
+                                newAuto.add(app)
+                            }
+                        }
+                        if (isPopularApp(app)) popular.add(app)
+                        if (isScreenshotRich(app)) shotRich.add(app)
+                        if (isDescriptionRich(app)) descRich.add(app)
+                        if (isProfileComplete(app)) {
+                            profileComplete.add(app)
+                        }
+                        val score = catalogActivityScore(app)
+                        if (score >= 70) active.add(app to score)
+                        if (isFreshThisWeek(app.publishedAt)) {
+                            fresh.add(app)
+                        }
+                        if (isPermissionLight(app)) light.add(app)
+                        if (isPermissiveLicense(app)) {
+                            permissive.add(app)
+                        }
+                        if (isSmallApp(app)) smallApps.add(app)
+                        byCategory.getOrPut(app.category) {
+                            ArrayList()
+                        }.add(app)
+                    }
+                    val picks = nonExternal.featuredApps()
+                    val categoryGroups = CATEGORIES.mapNotNull {
+                        category ->
+                        byCategory[category]?.let { category to it }
+                    }
+                    HomeLists(
+                        preloadUrls = nonExternal
+                            .sortedByDescending { it.stars ?: 0L }
+                            .mapNotNull { it.iconUrl }.take(12),
+                        featuredPool = if (picks.isNotEmpty()) {
+                            picks.take(8)
+                        } else {
+                            nonExternal.filter { !it.stale }
+                                .sortedByQuality().take(8)
+                        },
+                        recent = sortApps(apps, SortMode.UPDATED)
+                            .take(5),
+                        popular = sortApps(popular, SortMode.STARS)
+                            .take(5),
+                        gridCategories =
+                            categoryGroups.map { it.first },
+                        shotRich = shotRich
+                            .sortedByDescending { it.stars ?: 0L }
+                            .take(5),
+                        descRich = descRich
+                            .sortedByDescending { it.stars ?: 0L }
+                            .take(5),
+                        profileComplete = profileComplete
+                            .sortedByDescending { it.stars ?: 0L }
+                            .take(5),
+                        active = active
+                            .sortedByDescending { it.second }
+                            .map { it.first }.take(5),
+                        fresh = fresh.sortedByDescending {
+                            it.publishedAt ?: ""
+                        }.take(5),
+                        light = light
+                            .sortedByDescending { it.stars ?: 0L }
+                            .take(5),
+                        permissive = permissive
+                            .sortedByDescending { it.stars ?: 0L }
+                            .take(5),
+                        smallApps = smallApps
+                            .sortedByDescending { it.stars ?: 0L }
+                            .take(5),
+                        curatedTop = if (picks.isNotEmpty()) {
+                            picks.take(5)
+                        } else {
+                            curated
+                                .sortedByDescending {
+                                    it.stars ?: 0L
+                                }.take(5)
+                        },
+                        external = external,
+                        newAuto = newAuto,
+                        categoryGroups = categoryGroups,
+                    )
                 }
+                val preloadUrls = homeLists.preloadUrls
                 androidx.compose.runtime.LaunchedEffect(preloadUrls) {
                     for (url in preloadUrls) {
                         loadImageCached(preloadContext, url)
                     }
                 }
-                // One featured pool for 精选大卡 + 今日推荐
-                // (v4.1.0): both sections filtered and sorted
-                // the whole catalog separately every recompose.
-                val featuredPool = remember(apps) {
-                    apps.filter { !it.isExternal }.featuredOrTop(8)
-                }
-                // Slim (v4.4.0): the other default sections
-                // re-filtered/re-sorted the whole catalog on
-                // every recompose; cache like the featured pool.
-                val homeRecent = remember(apps) {
-                    sortApps(apps, SortMode.UPDATED).take(5)
-                }
-                val homePopular = remember(apps) {
-                    sortApps(
-                        apps.filter { isPopularApp(it) },
-                        SortMode.STARS,
-                    ).take(5)
-                }
-                val homeGridCategories = remember(apps) {
-                    CATEGORIES.filter { cat ->
-                        apps.any { it.category == cat }
-                    }
-                }
-                // Slim (v4.9.0): the optional sections below
-                // re-filtered/re-sorted the whole catalog on
-                // every recompose (v4.4.0 cached only the
-                // default ones); cache them the same way.
+                val featuredPool = homeLists.featuredPool
+                val homeRecent = homeLists.recent
+                val homePopular = homeLists.popular
+                val homeGridCategories = homeLists.gridCategories
                 val homeRecentViewed = remember(
                     apps, state.recentlyViewed,
                 ) {
@@ -415,86 +527,24 @@ fun HomeScreen(
                             apps.firstOrNull { it.id == id }
                         }.take(5)
                 }
-                val homeShotRich = remember(apps) {
-                    apps.filter {
-                        isScreenshotRich(it)
-                    }.sortedByDescending { it.stars ?: 0L }.take(5)
-                }
-                val homeDescRich = remember(apps) {
-                    apps.filter {
-                        isDescriptionRich(it)
-                    }.sortedByDescending { it.stars ?: 0L }.take(5)
-                }
-                val homeProfileComplete = remember(apps) {
-                    apps.filter {
-                        isProfileComplete(it)
-                    }.sortedByDescending { it.stars ?: 0L }.take(5)
-                }
+                val homeShotRich = homeLists.shotRich
+                val homeDescRich = homeLists.descRich
+                val homeProfileComplete = homeLists.profileComplete
                 val homeHealthy = remember(apps, state.installedTick) {
                     apps.filter {
                         it.healthScore >= 90 && it.quality >= 70 &&
                             state.installed(it) == null
                     }.sortedByDescending { it.quality }.take(5)
                 }
-                val homeActive = remember(apps) {
-                    apps.filter {
-                        catalogActivityScore(it) >= 70
-                    }.sortedByDescending {
-                        catalogActivityScore(it)
-                    }.take(5)
-                }
-                val homeFresh = remember(apps) {
-                    apps.filter {
-                        isFreshThisWeek(it.publishedAt)
-                    }.sortedByDescending {
-                        it.publishedAt ?: ""
-                    }.take(5)
-                }
-                val homeLight = remember(apps) {
-                    apps.filter {
-                        isPermissionLight(it)
-                    }.sortedByDescending {
-                        it.stars ?: 0L
-                    }.take(5)
-                }
-                val homePermissive = remember(apps) {
-                    apps.filter {
-                        isPermissiveLicense(it)
-                    }.sortedByDescending {
-                        it.stars ?: 0L
-                    }.take(5)
-                }
-                val homeSmallApps = remember(apps) {
-                    apps.filter {
-                        isSmallApp(it)
-                    }.sortedByDescending { it.stars ?: 0L }.take(5)
-                }
-                val homeCuratedTop = remember(apps) {
-                    run {
-                            val featuredPicks = apps.filter { !it.isExternal }
-                                .featuredApps()
-                            if (featuredPicks.isNotEmpty()) {
-                                featuredPicks.take(5)
-                            } else {
-                                apps.filter {
-                                    it.origin == "curated" && !it.isExternal
-                                }.sortedByDescending { it.stars ?: 0L }.take(5)
-                            }
-                        }
-                }
-                val homeExternal = remember(apps) {
-                    apps.filter { it.isExternal }.take(5)
-                }
-                val homeNewAuto = remember(apps) {
-                    apps.filter {
-                            it.origin == "auto" && !it.isExternal
-                        }.take(5)
-                }
-                val homeCategoryGroups = remember(apps) {
-                    CATEGORIES.map { category ->
-                            category to apps.filter { it.category == category }
-                        }.filter { it.second.isNotEmpty() }
-                }
+                val homeActive = homeLists.active
+                val homeFresh = homeLists.fresh
+                val homeLight = homeLists.light
+                val homePermissive = homeLists.permissive
+                val homeSmallApps = homeLists.smallApps
+                val homeCuratedTop = homeLists.curatedTop
+                val homeExternal = homeLists.external
+                val homeNewAuto = homeLists.newAuto
+                val homeCategoryGroups = homeLists.categoryGroups
                 ScrollbarLazyColumn(
                     modifier = Modifier.fillMaxSize()
                         .nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -1936,11 +1986,24 @@ private fun CategoryHeaderStats(
 ) {
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
-    val installedCount = group.count { state.installed(it) != null }
-    val updateCount = group.count { app ->
-        val info = state.installed(app)
-        info != null && hasUpdate(app, info) &&
-            app.id !in state.ignoredUpdates
+    // Slim (v6.5.0): two uncached counts called installed()
+    // twice per app on every recompose; one remembered pass
+    // now, same numbers.
+    val (installedCount, updateCount) = remember(
+        group, state.installedTick, state.ignoredUpdates,
+    ) {
+        var installed = 0
+        var updates = 0
+        for (app in group) {
+            val info = state.installed(app) ?: continue
+            installed++
+            if (hasUpdate(app, info) &&
+                app.id !in state.ignoredUpdates
+            ) {
+                updates++
+            }
+        }
+        installed to updates
     }
     Card(
         modifier = Modifier.fillMaxWidth(),
