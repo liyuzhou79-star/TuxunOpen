@@ -1235,18 +1235,36 @@ private fun DownloadQueueScreen(
     // Slim (v5.4.0): queue defaults to first 15; pause-all
     // and clear-finished still cover the whole queue.
     var showAllQueue by remember { mutableStateOf(false) }
-    val active = entries.filter {
-        it.second is DownloadState.Downloading ||
-            it.second is DownloadState.Verifying ||
-            it.second == DownloadState.Queued
-    }
-    val finished = entries.filter {
-        it.second is DownloadState.Failed ||
-            it.second is DownloadState.ReadyToInstall
-    }
-    val pausable = entries.count {
-        it.second is DownloadState.Downloading ||
-            it.second == DownloadState.Queued
+    // Slim (v6.0.0): one pass over the queue instead of two
+    // filters plus six separate counts; progress ticks
+    // recompose this screen constantly.
+    val active = mutableListOf<Pair<CatalogApp, DownloadState>>()
+    val finished = mutableListOf<Pair<CatalogApp, DownloadState>>()
+    var pausable = 0
+    var downloadingCount = 0
+    var queuedCount = 0
+    var verifyingCount = 0
+    var readyCount = 0
+    var failedCount = 0
+    for (entry in entries) {
+        when (entry.second) {
+            is DownloadState.Downloading -> {
+                active.add(entry); pausable++; downloadingCount++
+            }
+            is DownloadState.Verifying -> {
+                active.add(entry); verifyingCount++
+            }
+            DownloadState.Queued -> {
+                active.add(entry); pausable++; queuedCount++
+            }
+            is DownloadState.ReadyToInstall -> {
+                finished.add(entry); readyCount++
+            }
+            is DownloadState.Failed -> {
+                finished.add(entry); failedCount++
+            }
+            else -> Unit
+        }
     }
     // True pause-all (v1.1.0): gate in the data layer, entries
     // stay in the queue with progress kept.
@@ -1282,20 +1300,11 @@ private fun DownloadQueueScreen(
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
-                                "下载中 " + entries.count {
-                                    it.second is
-                                        DownloadState.Downloading
-                                } + " · 排队 " + entries.count {
-                                    it.second == DownloadState.Queued
-                                } + " · 校验中 " + entries.count {
-                                    it.second ==
-                                        DownloadState.Verifying
-                                } + " · 待安装 " + entries.count {
-                                    it.second is
-                                        DownloadState.ReadyToInstall
-                                } + " · 没下成 " + entries.count {
-                                    it.second is DownloadState.Failed
-                                },
+                                "下载中 " + downloadingCount +
+                                    " · 排队 " + queuedCount +
+                                    " · 校验中 " + verifyingCount +
+                                    " · 待安装 " + readyCount +
+                                    " · 没下成 " + failedCount,
                                 style = MaterialTheme.typography
                                     .bodyMedium,
                                 color = MaterialTheme.colorScheme
@@ -3023,6 +3032,13 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.0.0" to "继续精简：下" +
+                            "载队列、商店统" +
+                            "计、目录健康度" +
+                            "的重复计数合并" +
+                            "并缓存，刷新和" +
+                            "滚动更顺，样子" +
+                            "内容不变。",
                         "v5.9.0" to "继续精简：详" +
                             "情截图滑到哪加" +
                             "载到哪、收藏标" +
@@ -4707,16 +4723,29 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 .onSurfaceVariant,
                         )
                     } else {
-                        val okCount = records.count { it.ok }
-                        val failCount = records.size - okCount
-                        val distinctApps =
-                            records.map { it.appId }.distinct().size
+                        // Slim (v6.0.0): header counts cached
+                        // on the records instead of recounting
+                        // on every recomposition.
                         val now = System.currentTimeMillis()
-                        val last7 = records.count {
-                            now - it.timeMillis < 7L * 86_400_000L
+                        val okCount = remember(records) {
+                            records.count { it.ok }
                         }
-                        val last30 = records.count {
-                            now - it.timeMillis < 30L * 86_400_000L
+                        val failCount = records.size - okCount
+                        val distinctApps = remember(records) {
+                            records.map { it.appId }
+                                .distinct().size
+                        }
+                        val last7 = remember(records) {
+                            records.count {
+                                now - it.timeMillis <
+                                    7L * 86_400_000L
+                            }
+                        }
+                        val last30 = remember(records) {
+                            records.count {
+                                now - it.timeMillis <
+                                    30L * 86_400_000L
+                            }
                         }
                         Text(
                             "最近 ${records.size} 条下载记录里，" +
@@ -4737,12 +4766,16 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
                         )
-                        val sizeById = apps.associate {
-                            it.id to it.apkSize
-                        }
-                        val estimatedBytes = records
-                            .filter { it.ok }
-                            .sumOf { sizeById[it.appId] ?: 0L }
+                        val estimatedBytes =
+                            remember(records, apps) {
+                                val sizeById = apps.associate {
+                                    it.id to it.apkSize
+                                }
+                                records.filter { it.ok }
+                                    .sumOf {
+                                        sizeById[it.appId] ?: 0L
+                                    }
+                            }
                         if (estimatedBytes > 0) {
                             Spacer(Modifier.height(6.dp))
                             Text(
@@ -5072,15 +5105,18 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             SectionTitle("许可证排行")
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
-                    val permissive = apps.count {
-                        licenseFamily(it.license) == "宽松"
+                    // Slim (v6.0.0): cached single grouping;
+                    // licenseFamily used to run three times
+                    // per app on every recomposition.
+                    val familyCounts = remember(apps) {
+                        apps.groupingBy {
+                            licenseFamily(it.license)
+                        }.eachCount()
                     }
-                    val copyleft = apps.count {
-                        licenseFamily(it.license) == "传染性"
-                    }
-                    val weakCopyleft = apps.count {
-                        licenseFamily(it.license) == "弱传染性"
-                    }
+                    val permissive = familyCounts["宽松"] ?: 0
+                    val copyleft = familyCounts["传染性"] ?: 0
+                    val weakCopyleft =
+                        familyCounts["弱传染性"] ?: 0
                     Text(
                         "宽松许可证 $permissive 个（随便用、" +
                             "保留声明就行）· 传染性 $copyleft 个" +
@@ -5468,14 +5504,40 @@ private fun CatalogHealthScreen(
 ) {
     val apps = state.apps
     val total = apps.size
-    val withIcon = apps.count { !it.iconUrl.isNullOrBlank() }
-    val withShots = apps.count { it.screenshots.isNotEmpty() }
-    val withPerms = apps.count { it.permissions.isNotEmpty() }
-    val inStore = apps.filter { !it.isExternal }
-    val withSize = inStore.count { it.apkSize > 0 }
-    val withDigest = inStore.count { !it.digest.isNullOrBlank() }
-    val withStars = apps.count { it.stars != null }
-    val withHistory = apps.count { it.history.isNotEmpty() }
+    // Slim (v6.0.0): coverage counts and gap lists cached on
+    // the catalog; they used to recount and re-filter the
+    // whole directory on every recomposition.
+    val withIcon = remember(apps) {
+        apps.count { !it.iconUrl.isNullOrBlank() }
+    }
+    val withShots = remember(apps) {
+        apps.count { it.screenshots.isNotEmpty() }
+    }
+    val withPerms = remember(apps) {
+        apps.count { it.permissions.isNotEmpty() }
+    }
+    val inStore = remember(apps) { apps.filter { !it.isExternal } }
+    val withSize = remember(inStore) {
+        inStore.count { it.apkSize > 0 }
+    }
+    val withDigest = remember(inStore) {
+        inStore.count { !it.digest.isNullOrBlank() }
+    }
+    val withStars = remember(apps) {
+        apps.count { it.stars != null }
+    }
+    val withHistory = remember(apps) {
+        apps.count { it.history.isNotEmpty() }
+    }
+    val iconGap = remember(apps) {
+        apps.filter { it.iconUrl.isNullOrBlank() }
+    }
+    val shotsGap = remember(apps) {
+        apps.filter { it.screenshots.isEmpty() }
+    }
+    val permsGap = remember(apps) {
+        apps.filter { it.permissions.isEmpty() }
+    }
     val score = if (total > 0) {
         ((withIcon + withShots + withPerms) * 100) / (total * 3)
     } else {
@@ -5517,19 +5579,19 @@ private fun CatalogHealthScreen(
             }
             HealthGapSection(
                 title = "缺图标",
-                gap = apps.filter { it.iconUrl.isNullOrBlank() },
+                gap = iconGap,
                 note = "这些 App 在列表里只能显示字母图块。",
                 onApp = onApp,
             )
             HealthGapSection(
                 title = "缺截图",
-                gap = apps.filter { it.screenshots.isEmpty() },
+                gap = shotsGap,
                 note = "详情页看不到长什么样，装之前只能看介绍。",
                 onApp = onApp,
             )
             HealthGapSection(
                 title = "缺权限清单",
-                gap = apps.filter { it.permissions.isEmpty() },
+                gap = permsGap,
                 note = "目录里没记录它要哪些权限（可能真不要，" +
                     "也可能还没抓到）。装好后详情页会列出真实权限。",
                 onApp = onApp,
