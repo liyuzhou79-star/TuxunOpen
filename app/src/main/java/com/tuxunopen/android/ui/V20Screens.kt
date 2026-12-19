@@ -986,6 +986,14 @@ private val HELP_FAQS: List<FaqItem> = listOf(
     "官方来源，不再两处各写一遍。信息一项没少。",
     "打开我的", V20Action.TAB_MY,
 ),
+    FaqItem(
+    "找应用",
+    "列表里的质量分数怎么没了？",
+    "v3.9.0 把 App 卡片上的质量徽标删了：卡片只留" +
+    "名称、两行介绍和版本大小，变矮了、一屏能多看" +
+    "几个。按质量排序、筛选的功能都还在。",
+    "打开我的", V20Action.TAB_MY,
+),
 )
 
 @Composable

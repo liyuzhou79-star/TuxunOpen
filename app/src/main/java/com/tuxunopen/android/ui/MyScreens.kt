@@ -2825,6 +2825,12 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v3.9.0" to "继续精简：App" +
+                            " 卡片介绍收成两行、删质" +
+                            "量徽标和重复提示，卡片变" +
+                            "矮；详情技术细节删长链接" +
+                            "行，宽屏不再两边重复介绍" +
+                            "；更新与分类计数缓存。",
                         "v3.8.0" to "继续精简：首页" +
                             "顶部目录卡只剩一行；详情" +
                             "版本、大小、更新、分类不" +

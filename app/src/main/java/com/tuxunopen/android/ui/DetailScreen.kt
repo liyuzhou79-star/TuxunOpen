@@ -185,7 +185,9 @@ fun DetailScreen(
                                 SourceBadge(app)
                                 Spacer(Modifier.height(14.dp))
                                 Text(
-                                    app.description,
+                                    app.intro.ifBlank {
+                                        app.description
+                                    },
                                     style = MaterialTheme.typography
                                         .bodyLarge,
                                     color = MaterialTheme.colorScheme
@@ -225,26 +227,6 @@ fun DetailScreen(
                                             .onSurface,
                                     )
                                 }
-                                Spacer(Modifier.height(14.dp))
-                                Text(
-                                    "版本 ${app.versionName} · " +
-                                        formatSize(app.apkSize) +
-                                        " · " + app.category,
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurface,
-                                )
-                                Text(
-                                    app.licenseName +
-                                        (app.stars?.let {
-                                            " · ★ " + formatStars(it)
-                                        } ?: ""),
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
-                                    color = MaterialTheme.colorScheme
-                                        .onSurface,
-                                )
                                 Spacer(Modifier.height(8.dp))
                                 Row(
                                     verticalAlignment =
@@ -400,20 +382,6 @@ fun DetailScreen(
                                 )
                             }
                         }
-                    }
-                    if (download is DownloadState.Downloading &&
-                        (download.note != null || download.attempt > 1)
-                    ) {
-                        Spacer(Modifier.height(10.dp))
-                        Text(
-                            text = download.note
-                                ?: "网络中断，正在重试" +
-                                "（第 ${download.attempt} 次）…",
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme
-                                .onSurface,
-                        )
                     }
                     if (download is DownloadState.Failed) {
                         Spacer(Modifier.height(10.dp))
@@ -701,8 +669,6 @@ enter = androidx.compose.animation.fadeIn(),
 exit = androidx.compose.animation.fadeOut(),
 ) {
                         Column {
-                            if (app.sourceRepo != null) InfoRow("官方仓库", app.sourceRepo)
-                            if (app.sourceUrl != null) InfoRow("发布页面", app.sourceUrl)
                             InfoRow("包名", app.packageName)
                             val clipboard = androidx.compose.ui.platform
                                 .LocalClipboardManager.current

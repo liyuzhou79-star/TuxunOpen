@@ -607,15 +607,6 @@ fun Modifier.horizontalScrollWithScrollbar(
 }
 
 @Composable
-fun QualityBadge(app: CatalogApp) {
-    if (app.quality < 0) return
-    Badge(
-        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-    ) { Text("质量 ${app.quality}") }
-}
-
-@Composable
 fun StaleBadge(app: CatalogApp) {
     if (!isStale(app)) return
     Badge(
@@ -1120,9 +1111,7 @@ fun AppRow(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (pinned || app.quality >= 0 || isStale(app) ||
-                    favorite
-                ) {
+                if (pinned || isStale(app) || favorite) {
                     Spacer(Modifier.height(4.dp))
                     FlowRow(
                         horizontalArrangement =
@@ -1137,9 +1126,6 @@ fun AppRow(
                                 contentColor = MaterialTheme
                                     .colorScheme.onPrimaryContainer,
                             ) { Text("精选") }
-                        }
-                        if (app.quality >= 0) {
-                            QualityBadge(app)
                         }
                         if (isStale(app)) {
                             StaleBadge(app)
@@ -1158,9 +1144,7 @@ fun AppRow(
                     text = app.intro,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    // Intro wraps further at large font sizes
-                    // instead of cutting off mid-sentence.
-                    maxLines = 3,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(4.dp))
@@ -1170,7 +1154,6 @@ fun AppRow(
                         // no size to show (was a meaningless
                         // 0 B). Say where the download lives.
                         "${app.versionName} · 官方外链 · " +
-                            "去作者页面下载 · " +
                             formatAge(app.publishedAt) +
                             (app.stars?.let {
                                 " · ★ ${formatStars(it)}"
@@ -1178,7 +1161,6 @@ fun AppRow(
                     } else {
                         "${app.versionName} · " +
                             "${formatSize(app.apkSize)} · " +
-                            "${app.sourceLabel} · " +
                             formatAge(app.publishedAt) +
                             (app.stars?.let {
                                 " · ★ ${formatStars(it)}"
@@ -1187,18 +1169,6 @@ fun AppRow(
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (download is DownloadState.Downloading &&
-                    (download.note != null || download.attempt > 1)
-                ) {
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = download.note
-                            ?: "网络中断，正在重试（第 ${download.attempt} 次）…",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
                 if (download is DownloadState.Failed) {
                     Spacer(Modifier.height(4.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {

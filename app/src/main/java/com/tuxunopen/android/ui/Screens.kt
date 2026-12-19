@@ -406,9 +406,7 @@ fun HomeScreen(
                                                 .onErrorContainer,
                                         )
                                         Text(
-                                            "目录不刷新、新下载会被拦下，" +
-                                                "没缓存的图标也不拉。" +
-                                                "已下载的安装包照样能装。",
+                                            "目录不刷新、新下载会被拦下。",
                                             style = MaterialTheme
                                                 .typography.bodyMedium,
                                             color = MaterialTheme
@@ -423,7 +421,6 @@ fun HomeScreen(
                                             onQuick(QuickEntry.SETTINGS)
                                         },
                                         shapes = ButtonDefaults.shapes(),
-                                        modifier = Modifier.fillMaxWidth(),
                                     ) { Text("去设置") }
                                 }
                             }
@@ -636,6 +633,10 @@ fun HomeScreen(
                             SectionTitle("按分类逛")
                         }
                         item(key = "category-grid") {
+                            val gridCounts = remember(apps) {
+                                apps.groupingBy { it.category }
+                                    .eachCount()
+                            }
                             Column(
                                 verticalArrangement =
                                     Arrangement.spacedBy(10.dp),
@@ -646,9 +647,8 @@ fun HomeScreen(
                                             Arrangement.spacedBy(10.dp),
                                     ) {
                                         for (cat in pair) {
-                                            val count = apps.count {
-                                                it.category == cat
-                                            }
+                                            val count =
+                                                gridCounts[cat] ?: 0
                                             Card(
                                                 onClick = {
                                                     Haptics.tick()
@@ -1522,8 +1522,12 @@ fun CategoryScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            val categoryCounts = remember(state.apps) {
+                state.apps.groupingBy { it.category }
+                    .eachCount()
+            }
             val orderedCategories = CATEGORIES.sortedByDescending {
-                cat -> state.apps.count { it.category == cat }
+                cat -> categoryCounts[cat] ?: 0
             }
             for (category in orderedCategories) {
                 FilterChip(
@@ -1533,10 +1537,10 @@ fun CategoryScreen(
                         Haptics.tick()
                     },
                     label = {
-                        val count = state.apps.count {
-                            it.category == category
-                        }
-                        Text("$category $count")
+                        Text(
+                            "$category " +
+                                (categoryCounts[category] ?: 0),
+                        )
                     },
                 )
             }
@@ -1554,7 +1558,11 @@ fun CategoryScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            val options = listOf(
+            val options = remember(
+                inCategory, state.favorites,
+                state.installedTick,
+            ) {
+                listOf(
                 "all" to ("全部 " + inCategory.size),
                 "instore" to ("仅店内下载 " +
                     inCategory.count { !it.isExternal }),
@@ -1602,7 +1610,8 @@ fun CategoryScreen(
                     inCategory.count {
                         isDescriptionRich(it)
                     }),
-            )
+                )
+            }
             // Slim (v3.4.0): 全部/仅店内/仅外链 up front,
             // the rest behind 更多筛选; an active folded
             // filter stays visible. Logic/counts unchanged.
@@ -3286,20 +3295,32 @@ fun UpdatesScreen(
         // Reading installedTick makes this recompose after installs.
         @Suppress("UNUSED_EXPRESSION")
         state.installedTick
-        val installedApps = state.apps.filter { state.installed(it) != null }
-        val updates = installedApps.filter { app ->
-            val info = state.installed(app)
-            info != null && hasUpdate(app, info) &&
-                app.id !in state.ignoredUpdates
+        val updateLists = remember(
+            state.apps, state.installedTick,
+            state.ignoredUpdates,
+        ) {
+            val installedApps = state.apps.filter {
+                state.installed(it) != null
+            }
+            val updates = installedApps.filter { app ->
+                val info = state.installed(app)
+                info != null && hasUpdate(app, info) &&
+                    app.id !in state.ignoredUpdates
+            }
+            val ignored = installedApps.filter { app ->
+                val info = state.installed(app)
+                info != null && hasUpdate(app, info) &&
+                    app.id in state.ignoredUpdates
+            }
+            val upToDate = installedApps.filter { app ->
+                app !in updates && app !in ignored
+            }
+            listOf(installedApps, updates, ignored, upToDate)
         }
-        val ignored = installedApps.filter { app ->
-            val info = state.installed(app)
-            info != null && hasUpdate(app, info) &&
-                app.id in state.ignoredUpdates
-        }
-        val upToDate = installedApps.filter { app ->
-            app !in updates && app !in ignored
-        }
+        val installedApps = updateLists[0]
+        val updates = updateLists[1]
+        val ignored = updateLists[2]
+        val upToDate = updateLists[3]
         var updateSort by remember { mutableStateOf(UpdateSort.DEFAULT) }
         var onlyUpdatable by remember { mutableStateOf(true) }
         var updateFilter by remember { mutableStateOf("all") }
@@ -3315,9 +3336,15 @@ fun UpdatesScreen(
         var moreUpdateFilters by remember {
             mutableStateOf(false)
         }
-        val sortedUpdates = sortUpdates(updates, updateSort)
-        val sortedIgnored = sortUpdates(ignored, updateSort)
-        val sortedUpToDate = sortUpdates(upToDate, updateSort)
+        val sortedUpdates = remember(updates, updateSort) {
+            sortUpdates(updates, updateSort)
+        }
+        val sortedIgnored = remember(ignored, updateSort) {
+            sortUpdates(ignored, updateSort)
+        }
+        val sortedUpToDate = remember(upToDate, updateSort) {
+            sortUpdates(upToDate, updateSort)
+        }
         BatchProgressCard(state)
         if (updates.isNotEmpty() || ignored.isNotEmpty()) {
             Column(
