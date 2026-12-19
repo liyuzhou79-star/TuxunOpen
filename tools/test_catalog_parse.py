@@ -54,7 +54,7 @@ def main():
         return 1
 
     src = CATALOG_KT.read_text()
-    if "where C : CharSequence, C : R" not in src:
+    if "<C : CharSequence, R> C.ifBlankDirect" not in src or "): R where C : R {" not in src:
         print("FAIL: ifBlankDirect lost its C : R constraint")
         return 1
     if "return this as R" in src:

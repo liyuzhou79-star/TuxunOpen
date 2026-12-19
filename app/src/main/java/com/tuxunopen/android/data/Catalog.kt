@@ -1143,7 +1143,7 @@ internal fun <K, V> mapOfDirect(
 // not an Object[] behind an unchecked cast.
 internal inline fun <reified T> arrayOfDirect(
     vararg elements: T,
-): Array<T> = elements
+): Array<T> = Array(elements.size) { elements[it] }
 
 internal inline fun buildStringDirect(
     builderAction: StringBuilder.() -> Unit,
@@ -1437,9 +1437,9 @@ internal fun String.replaceDirect(
 // "String cannot be cast to Void" and the catalog parsed
 // to 0 apps on device. Same constraint as stdlib ifBlank:
 // R must be a supertype of the receiver.
-internal inline fun <C, R> C.ifBlankDirect(
+internal inline fun <C : CharSequence, R> C.ifBlankDirect(
     defaultValue: () -> R,
-): R where C : CharSequence, C : R {
+): R where C : R {
     if (!isBlankDirect()) return this
     return defaultValue()
 }
