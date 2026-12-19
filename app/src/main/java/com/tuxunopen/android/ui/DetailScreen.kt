@@ -158,7 +158,17 @@ fun DetailScreen(
         // Small top bar (v3.4.0): the medium collapsing bar
         // squashed the intro text under the title on device.
         TopAppBar(
-            title = { Text(app.name, fontWeight = FontWeight.Bold) },
+            // 大换新 (v6.98.0): long names ellipsize in
+            // the top bar instead of squeezing controls.
+            title = {
+                Text(
+                    app.name,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style
+                        .TextOverflow.Ellipsis,
+                )
+            },
             navigationIcon = {
                 IconButton(onClick = onBack) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -583,10 +593,10 @@ fun DetailScreen(
                                 viewerIndex = index
                                 Haptics.tick()
                             },
-                            shape = MaterialTheme.shapes.large,
+                            shape = MaterialTheme.shapes.extraLarge,
                             colors = CardDefaults.cardColors(
                                 containerColor =
-                                    MaterialTheme.colorScheme.surfaceContainerLow,
+                                    MaterialTheme.colorScheme.surfaceContainer,
                             ),
                         ) {
                             RemoteImage(
@@ -620,7 +630,7 @@ fun DetailScreen(
             // Source & license in plain words; technical details expandable.
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
+                shape = MaterialTheme.shapes.extraLarge,
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 ),
@@ -635,8 +645,8 @@ fun DetailScreen(
                         Spacer(Modifier.width(8.dp))
                         Text(
                             "信息",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
                         )
                     }
                     Spacer(Modifier.height(4.dp))
@@ -790,7 +800,7 @@ exit = androidx.compose.animation.fadeOut(),
                 SectionTitle("更新说明")
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large,
+                    shape = MaterialTheme.shapes.extraLarge,
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                     ),

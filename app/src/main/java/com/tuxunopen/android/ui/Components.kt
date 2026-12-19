@@ -690,9 +690,10 @@ fun StaleBadge(app: CatalogApp) {
  */
 @Composable
 fun InfoChip(label: String, icon: ImageVector? = null) {
+    // 大换新 (v6.98.0, Play data strip chips).
     Surface(
-        shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainer,
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         border = BorderStroke(
             1.dp,
@@ -701,8 +702,8 @@ fun InfoChip(label: String, icon: ImageVector? = null) {
     ) {
         Row(
             modifier = Modifier.padding(
-                horizontal = 12.dp,
-                vertical = 7.dp,
+                horizontal = 14.dp,
+                vertical = 9.dp,
             ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -711,7 +712,7 @@ fun InfoChip(label: String, icon: ImageVector? = null) {
                 Icon(
                     icon,
                     contentDescription = null,
-                    modifier = Modifier.size(16.dp),
+                    modifier = Modifier.size(18.dp),
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }
