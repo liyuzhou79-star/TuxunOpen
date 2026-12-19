@@ -1074,7 +1074,7 @@ internal fun <T> List<T>.subListDirect(
 internal fun <T> MutableList<T>.removeAtDirect(index: Int): T =
     removeAt(index)
 
-internal fun <T> Result<T>.getOrDefaultDirect(
+fun <T> Result<T>.getOrDefaultDirect(
     defaultValue: T,
 ): T = getOrElse { defaultValue }
 
@@ -1094,14 +1094,29 @@ internal fun <T> emptySetDirect(): Set<T> = emptySet()
 
 internal fun <K, V> emptyMapDirect(): Map<K, V> = emptyMap()
 
-internal fun <T> mutableListOfDirect(): MutableList<T> =
-    ArrayList()
+internal fun <T> mutableListOfDirect(
+    vararg elements: T,
+): MutableList<T> {
+    val out = ArrayList<T>(elements.size)
+    for (element in elements) out.add(element)
+    return out
+}
 
-internal fun <T> mutableSetOfDirect(): MutableSet<T> =
-    LinkedHashSet()
+internal fun <T> mutableSetOfDirect(
+    vararg elements: T,
+): MutableSet<T> {
+    val out = LinkedHashSet<T>()
+    for (element in elements) out.add(element)
+    return out
+}
 
-internal fun <K, V> mutableMapOfDirect(): MutableMap<K, V> =
-    LinkedHashMap()
+internal fun <K, V> mutableMapOfDirect(
+    vararg pairs: Pair<K, V>,
+): MutableMap<K, V> {
+    val out = LinkedHashMap<K, V>()
+    for (pair in pairs) out[pair.first] = pair.second
+    return out
+}
 
 internal fun <T> listOfDirect(vararg elements: T): List<T> =
     if (elements.isEmpty()) emptyList()
@@ -1123,8 +1138,9 @@ internal fun <K, V> mapOfDirect(
     return out
 }
 
+@Suppress("UNCHECKED_CAST")
 internal fun <T> arrayOfDirect(vararg elements: T): Array<T> =
-    elements
+    elements as Array<T>
 
 internal inline fun buildStringDirect(
     builderAction: StringBuilder.() -> Unit,
