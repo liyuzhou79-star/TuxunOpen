@@ -132,6 +132,7 @@ import kotlinx.coroutines.launch
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.joinDirect
 import com.tuxunopen.android.data.sortByDescendingDirect
+import com.tuxunopen.android.data.sortByIntDescendingDirect
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.trimDirect
 import com.tuxunopen.android.data.lowercaseDirect
@@ -839,7 +840,7 @@ fun HomeScreen(
                                 unknown.add(name to list)
                             }
                         }
-                        unknown.sortByDescendingDirect {
+                        unknown.sortByIntDescendingDirect {
                             it.second.size
                         }
                         groups.addAll(unknown)
@@ -2401,7 +2402,7 @@ fun CategoryScreen(
                             (categoryCounts[category] ?: 0),
                     )
                 }
-                pairs.sortByDescendingDirect { it.second }
+                pairs.sortByIntDescendingDirect { it.second }
                 val out = ArrayList<String>(pairs.size)
                 for (pair in pairs) out.add(pair.first)
                 out

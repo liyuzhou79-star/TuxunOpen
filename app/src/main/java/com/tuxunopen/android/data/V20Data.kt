@@ -1466,7 +1466,7 @@ data class CatalogCoverageReport(
                     core.add(metric)
                 }
             }
-            core.sortByDirect { it.percent }
+            core.sortByDoubleDirect { it.percent }
             return core
         }
 

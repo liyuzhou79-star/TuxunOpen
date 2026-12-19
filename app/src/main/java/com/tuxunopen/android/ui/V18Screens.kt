@@ -79,7 +79,7 @@ import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.joinDirect
 import com.tuxunopen.android.data.maxOfDirectOrNull
 import com.tuxunopen.android.data.firstDirectOrNull
-import com.tuxunopen.android.data.sortByDescendingDirect
+import com.tuxunopen.android.data.sortByLongDescendingDirect
 import com.tuxunopen.android.data.isNotBlankDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.isNotEmptyDirect
@@ -247,7 +247,7 @@ fun MonthlyReportScreen(
         // days and sort in place, trim to five. Same days.
         val days = ArrayList(report.byDay)
         days.removeAll { it.bytes <= 0L }
-        days.sortByDescendingDirect { it.bytes }
+        days.sortByLongDescendingDirect { it.bytes }
         if (days.size > 5) days.clearRangeDirect(5, days.size)
         days
     }

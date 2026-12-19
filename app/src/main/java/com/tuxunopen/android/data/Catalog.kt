@@ -362,6 +362,32 @@ internal inline fun <T> MutableList<T>.sortByIntDescendingDirect(
     }
 }
 
+// Perf (v8.3.0): ascending twins of the v8.0.0
+// descending unboxed sorts, for the queue-rank
+// (Int) and health-percent (Double) sorts; keys
+// ride in IntArray/DoubleArray, never boxed.
+internal inline fun <T> MutableList<T>.sortByIntDirect(
+    selector: (T) -> Int,
+) {
+    if (size < 2) return
+    val keys = IntArray(size)
+    for (index in indices) keys[index] = selector(this[index])
+    mergeSortByIndexDirect(false) { a, b ->
+        keys[a].compareTo(keys[b])
+    }
+}
+
+internal inline fun <T> MutableList<T>.sortByDoubleDirect(
+    selector: (T) -> Double,
+) {
+    if (size < 2) return
+    val keys = DoubleArray(size)
+    for (index in indices) keys[index] = selector(this[index])
+    mergeSortByIndexDirect(false) { a, b ->
+        keys[a].compareTo(keys[b])
+    }
+}
+
 internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByDirect(
     selector: (T) -> R,
 ) {
@@ -1221,11 +1247,10 @@ internal fun <T> MutableList<T>.clearRangeDirect(
     fromIndex: Int,
     toIndex: Int,
 ) {
-    var index = toIndex - 1
-    while (index >= fromIndex) {
-        removeAt(index)
-        index--
-    }
+    // Perf (v8.3.0): one subList clear instead of
+    // a removeAt per tail entry; same result.
+    if (fromIndex >= toIndex) return
+    subList(fromIndex, toIndex).clear()
 }
 
 internal fun <T> List<T>.subListDirect(
@@ -1410,7 +1435,11 @@ internal fun String.splitDirect(sep: Char): List<String> {
 internal fun String.splitCharsDirect(
     vararg seps: Char,
 ): List<String> {
-    val out = ArrayList<String>()
+    // Perf (v8.3.0): presize from length
+    // (capped), like lines/split in v8.0.0.
+    val out = ArrayList<String>(
+        minDirect(length / 8 + 2, 8192),
+    )
     var start = 0
     for (index in indices) {
         var hit = false
@@ -1433,7 +1462,11 @@ internal fun String.splitCharsDirect(
 // (comma variants, enumeration comma, Java whitespace);
 // leading/trailing runs keep their empty part.
 internal fun String.splitTagDirect(): List<String> {
-    val out = ArrayList<String>()
+    // Perf (v8.3.0): presize from length
+    // (capped), like lines/split in v8.0.0.
+    val out = ArrayList<String>(
+        minDirect(length / 8 + 2, 8192),
+    )
     var start = 0
     var index = 0
     while (index < length) {
@@ -1464,7 +1497,11 @@ internal fun String.splitTagDirect(): List<String> {
 // Same parts as split on runs of import separators
 // (Java whitespace, comma/semicolon variants).
 internal fun String.splitImportDirect(): List<String> {
-    val out = ArrayList<String>()
+    // Perf (v8.3.0): presize from length
+    // (capped), like lines/split in v8.0.0.
+    val out = ArrayList<String>(
+        minDirect(length / 8 + 2, 8192),
+    )
     var start = 0
     var index = 0
     while (index < length) {
@@ -1497,7 +1534,11 @@ internal fun String.splitImportDirect(): List<String> {
 // "id" <ws>* : <ws>* "<capture>" in the text; a failed
 // candidate advances one character, like the regex.
 internal fun String.importIdsDirect(): List<String> {
-    val out = ArrayList<String>()
+    // Perf (v8.3.0): presize from length
+    // (capped), like lines/split in v8.0.0.
+    val out = ArrayList<String>(
+        minDirect(length / 8 + 2, 8192),
+    )
     var from = 0
     while (true) {
         val at = indexOf("\"id\"", from)

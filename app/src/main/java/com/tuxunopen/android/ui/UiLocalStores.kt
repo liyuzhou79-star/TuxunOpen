@@ -12,7 +12,7 @@ import com.tuxunopen.android.data.takeLastDirect
 import com.tuxunopen.android.data.dropLastDirect
 import com.tuxunopen.android.data.joinDirect
 import com.tuxunopen.android.data.lastDirectOrNull
-import com.tuxunopen.android.data.sortByDescendingDirect
+import com.tuxunopen.android.data.sortByLongDescendingDirect
 import com.tuxunopen.android.data.trimDirect
 import com.tuxunopen.android.data.splitDirect
 import com.tuxunopen.android.data.isBlankDirect
@@ -344,7 +344,7 @@ object OfflinePackages {
                 ),
             )
         }
-        out.sortByDescendingDirect { it.modifiedMillis }
+        out.sortByLongDescendingDirect { it.modifiedMillis }
         return out
     }
 }

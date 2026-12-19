@@ -151,8 +151,9 @@ import com.tuxunopen.android.data.formatMonthDay
 import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.maxOfDirect
 import com.tuxunopen.android.data.firstDirectOrNull
-import com.tuxunopen.android.data.sortByDirect
-import com.tuxunopen.android.data.sortByDescendingDirect
+import com.tuxunopen.android.data.sortByIntDescendingDirect
+import com.tuxunopen.android.data.sortByIntDirect
+import com.tuxunopen.android.data.sortByLongDescendingDirect
 import com.tuxunopen.android.data.lastDirect
 import com.tuxunopen.android.data.trimDirect
 import com.tuxunopen.android.data.uppercaseDirect
@@ -232,7 +233,7 @@ private fun <T> countDesc(
         counts[label] = (counts[label] ?: 0) + 1
     }
     val out = ArrayList(counts.entries)
-    out.sortByDescendingDirect { it.value }
+    out.sortByIntDescendingDirect { it.value }
     if (limit in 1 until out.size) {
         out.clearRangeDirect(limit, out.size)
     }
@@ -1490,7 +1491,7 @@ private fun DownloadQueueScreen(
                 rows.add(app to download)
             }
         }
-        rows.sortByDirect { queueRank(it.second) }
+        rows.sortByIntDirect { queueRank(it.second) }
         rows
     }
     // Slim (v5.4.0): queue defaults to first 15; pause-all
@@ -2127,7 +2128,7 @@ private fun InstalledScreen(
         for (app in state.apps) {
             state.installed(app)?.letDirect { rows.add(app to it) }
         }
-        rows.sortByDescendingDirect { it.second.apkBytes }
+        rows.sortByLongDescendingDirect { it.second.apkBytes }
         val installedApps = ArrayList<CatalogApp>(rows.size)
         var totalBytes = 0L
         var updates = 0
@@ -3442,6 +3443,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v8.3.0 · 2919" to "界面数字排序不装箱+预分配。",
                         "v8.2.0 · 2829" to "截图画廊双指/双击放大+拖动。",
                         "v8.1.0 · 2829" to "重复 id 不闪退+状态保留打包。",
                         "v8.0.0 · 2829" to "数字排序不装箱+预分配。",
@@ -6237,7 +6239,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 ),
                             )
                         }
-                        groups.sortByDescendingDirect { it.count }
+                        groups.sortByIntDescendingDirect { it.count }
                         groups
                     }
                     // Perf (v6.51.0): take(5) copied on
