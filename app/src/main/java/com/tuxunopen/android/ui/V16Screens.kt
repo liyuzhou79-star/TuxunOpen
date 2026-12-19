@@ -315,7 +315,7 @@ fun AppHealthScreen(
             }
             item(key = "health-filter") {
                 FlowRow(
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -718,7 +718,7 @@ fun SmartRecommendScreen(
             }
             item(key = "rec-sort") {
                 FlowRow(
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {

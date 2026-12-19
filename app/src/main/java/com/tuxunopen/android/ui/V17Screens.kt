@@ -1022,7 +1022,7 @@ fun UpdatePolicyScreen(
                     }
                     Spacer(Modifier.height(12.dp))
                     FlowRow(
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
@@ -1054,7 +1054,7 @@ fun UpdatePolicyScreen(
                     )
                     Spacer(Modifier.height(6.dp))
                     FlowRow(
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
@@ -1079,7 +1079,7 @@ fun UpdatePolicyScreen(
                     )
                     Spacer(Modifier.height(6.dp))
                     FlowRow(
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
@@ -1489,7 +1489,7 @@ fun CatalogVizScreen(
             }
             item(key = "viz-dimensions") {
                 FlowRow(
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {

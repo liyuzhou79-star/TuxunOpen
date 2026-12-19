@@ -147,7 +147,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
             }
             Spacer(Modifier.height(10.dp))
             FlowRow(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -214,7 +214,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
             )
             Spacer(Modifier.height(10.dp))
             FlowRow(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -388,7 +388,7 @@ fun RatingsScreen(
             if (state.ratingNotes.isNotEmpty()) {
                 item(key = "sort-row") {
                     FlowRow(
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
@@ -628,7 +628,7 @@ fun DownloadPlanCard(state: StoreState) {
         )
         Spacer(Modifier.height(6.dp))
         FlowRow(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -687,7 +687,7 @@ fun DownloadPlanCard(state: StoreState) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             FlowRow(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -711,7 +711,7 @@ fun DownloadPlanCard(state: StoreState) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             FlowRow(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -1437,7 +1437,7 @@ fun AccessibilityFontCard(state: StoreState) {
         }
         Spacer(Modifier.height(10.dp))
         FlowRow(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -1533,7 +1533,7 @@ fun DownloadRetryCard(state: StoreState) {
         )
         Spacer(Modifier.height(6.dp))
         FlowRow(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -1560,7 +1560,7 @@ fun DownloadRetryCard(state: StoreState) {
         )
         Spacer(Modifier.height(6.dp))
         FlowRow(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
