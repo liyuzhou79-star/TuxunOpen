@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.CheckCircle
@@ -196,6 +197,17 @@ fun SubscriptionManageScreen(
             }
         }
         byCategory to byAuthor
+    }
+    // Slim (v6.28.0): every category/author row used to
+    // linearly scan the subscription list for its checked
+    // state (100+ author rows when expanded); lowercase
+    // sets are built once, rows just look up. Matching
+    // stays case-insensitive, exactly as before.
+    val checkedCategories = remember(categorySubs) {
+        categorySubs.mapTo(HashSet()) { it.value.lowercase() }
+    }
+    val checkedAuthors = remember(authorSubs) {
+        authorSubs.mapTo(HashSet()) { it.value.lowercase() }
     }
     val singleApps = remember(state.apps, state.subscriptions) {
         state.apps.filter { it.id in state.subscriptions }
@@ -541,11 +553,8 @@ fun SubscriptionManageScreen(
                     }
                     for (category in categories) {
                         val count = categoryCounts[category] ?: 0
-                        val checked = categorySubs.any {
-                            it.value.equals(
-                                category, ignoreCase = true,
-                            )
-                        }
+                        val checked =
+                            category.lowercase() in checkedCategories
                         SwitchRow(
                             categoryIcon(category),
                             category,
@@ -623,13 +632,18 @@ fun SubscriptionManageScreen(
                     )
                 }
             }
-            items(
+            // v6.28.0: authors are grouped by exact name, so
+            // "Foo" and "foo" are two rows whose lowercased
+            // keys collided and crashed; index joins the key.
+            itemsIndexed(
                 shownAuthors,
-                key = { "author-" + it.first.lowercase() },
-            ) { (author, apps) ->
-                val checked = authorSubs.any {
-                    it.value.equals(author, ignoreCase = true)
-                }
+                key = { index, entry ->
+                    "author-" + entry.first.lowercase() +
+                        "-" + index
+                },
+            ) { _, (author, apps) ->
+                val checked =
+                    author.lowercase() in checkedAuthors
                 GroupCard {
                     SwitchRow(
                         Icons.Filled.Person,

@@ -931,10 +931,12 @@ fun CatalogChangesScreen(
                     } else {
                         changelog.addedIds.take(15)
                     }
-                    items(
+                    // v6.28.0: restored/imported id lists can
+                    // repeat an id; index joins the key.
+                    itemsIndexed(
                         shownAdded,
-                        key = { "chg-add-$it" },
-                    ) { id ->
+                        key = { index, id -> "chg-add-$id-$index" },
+                    ) { _, id ->
                         val app = appOf(id)
                         if (app != null) {
                             ChangeAppRow(app, "新增", onApp)
@@ -980,10 +982,10 @@ fun CatalogChangesScreen(
                     } else {
                         changelog.updatedIds.take(15)
                     }
-                    items(
+                    itemsIndexed(
                         shownUpdated,
-                        key = { "chg-upd-$it" },
-                    ) { id ->
+                        key = { index, id -> "chg-upd-$id-$index" },
+                    ) { _, id ->
                         val app = appOf(id)
                         if (app != null) {
                             ChangeAppRow(app, "已更新", onApp)
@@ -1257,10 +1259,10 @@ fun CatalogChangesScreen(
                 item(key = "title-newly-log") {
                     SectionTitle("这台手机见证的新收录")
                 }
-                items(
+                itemsIndexed(
                     state.dataNewlyAddedIds.take(10),
-                    key = { "newlog-$it" },
-                ) { id ->
+                    key = { index, id -> "newlog-$id-$index" },
+                ) { _, id ->
                     val app = appOf(id)
                     if (app != null) {
                         ChangeAppRow(app, "新收录", onApp)

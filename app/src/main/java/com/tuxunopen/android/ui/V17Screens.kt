@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.CheckCircle
@@ -1714,10 +1715,16 @@ fun CatalogVizScreen(
                     }
                 }
             }
-            items(
+            // v6.28.0: the folded tail slice uses key
+            // "other", which a real category/license named
+            // "other" would collide with; index joins.
+            itemsIndexed(
                 slices,
-                key = { "viz-" + dimension + "-" + it.key },
-            ) { slice ->
+                key = { index, slice ->
+                    "viz-" + dimension + "-" + slice.key +
+                        "-" + index
+                },
+            ) { _, slice ->
                 VizSliceCard(
                     slice = slice,
                     apps = if (expandedKey == slice.key) {
