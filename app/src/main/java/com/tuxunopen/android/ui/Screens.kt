@@ -11,6 +11,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -39,6 +41,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -88,6 +91,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -108,8 +113,7 @@ import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.formatDate
 import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatSize
-import com.tuxunopen.android.data.featuredApps
-import com.tuxunopen.android.data.sortedByQuality
+import com.tuxunopen.android.data.catalogQualityComparator
 import com.tuxunopen.android.data.formatStars
 import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.CatalogSortMode
@@ -177,48 +181,43 @@ private data class HomeLists(
     val byId: Map<String, CatalogApp>,
 )
 
+/**
+ * Top filter area visibility (v6.19.0, user feedback: filter
+ * bars ate the screen and could not collapse): visible at the
+ * top, hides while scrolling down, returns on scroll up.
+ */
 @Composable
-fun SortRow(mode: SortMode, onMode: (SortMode) -> Unit) {
-    // Slim (v3.4.0): only the four everyday sorts show by
-    // default; the rest fold behind 更多排序. If a folded sort
-    // is the active one it stays visible so the state is never
-    // hidden. Expand/collapse is fade only.
-    val common = listOf(
-        SortMode.DEFAULT, SortMode.STARS, SortMode.UPDATED,
-        SortMode.SIZE,
-    )
-    var expanded by remember { mutableStateOf(false) }
-    val shown = if (expanded || mode in common) {
-        if (expanded) SortMode.entries else common
-    } else {
-        common + mode
-    }
-    Column(modifier = Modifier.fillMaxWidth()) {
-        FlowRow(
-            modifier = Modifier.fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            for (m in shown) {
-                FilterChip(
-                    selected = mode == m,
-                    onClick = { onMode(m); Haptics.tick() },
-                    label = { Text(m.label) },
-                )
+fun rememberTopBarVisible(listState: LazyListState): Boolean {
+    var visible by remember { mutableStateOf(true) }
+    LaunchedEffect(listState) {
+        var prevIndex = 0
+        var prevOffset = 0
+        snapshotFlow {
+            listState.firstVisibleItemIndex to
+                listState.firstVisibleItemScrollOffset
+        }.collect { (index, offset) ->
+            visible = when {
+                index == 0 && offset <= 24 -> true
+                index > prevIndex -> false
+                index < prevIndex -> true
+                offset > prevOffset + 24 -> false
+                offset < prevOffset - 24 -> true
+                else -> visible
             }
-            FilterChip(
-                selected = expanded,
-                onClick = { expanded = !expanded; Haptics.tick() },
-                label = {
-                    Text(if (expanded) "收起排序" else "更多排序")
-                },
-            )
+            if (index != prevIndex ||
+                kotlin.math.abs(offset - prevOffset) > 24
+            ) {
+                prevIndex = index
+                prevOffset = offset
+            }
         }
     }
+    return visible
 }
 
-val CATEGORIES = listOf("工具系统", "浏览器隐私", "影音阅读", "生活安全", "游戏", "自动发现", "官方外链")
+// v6.19.0: 自动发现 is a badge/origin, not a category;
+// this entry is 全部 = the whole catalog.
+val CATEGORIES = listOf("工具系统", "浏览器隐私", "影音阅读", "生活安全", "游戏", "全部", "官方外链")
 
 val CATEGORY_INTROS = mapOf(
     "工具系统" to "文件、安装、系统增强这类干活用的工具。",
@@ -226,6 +225,7 @@ val CATEGORY_INTROS = mapOf(
     "影音阅读" to "看视频、听音乐、读书看漫画。",
     "生活安全" to "日常用得上的安全与生活小帮手。",
     "游戏" to "开源游戏，免费玩、没内购套路。",
+    "全部" to "商店里全部 App，都在这里。",
     "自动发现" to "爬虫按严格门槛自动收录的开源 App，来源和许可证都核对过。",
     "官方外链" to "许可证不允许商店内下载的项目，点开去作者官方页面获取。",
 )
@@ -237,6 +237,7 @@ fun categoryIcon(category: String) = when (category) {
     "影音阅读" -> Icons.Filled.Description
     "生活安全" -> Icons.Filled.Favorite
     "游戏" -> Icons.Filled.Apps
+    "全部" -> Icons.Filled.Search
     "自动发现" -> Icons.Filled.Search
     "官方外链" -> Icons.Filled.OpenInNew
     else -> Icons.Filled.Apps
@@ -430,6 +431,33 @@ fun HomeScreen(
                         }
                         return top
                     }
+                    // Slim (v6.18.0): same bounded pick for
+                    // the remaining home sections that still
+                    // full-sorted then took 5/8. [better] is
+                    // strict, so ties keep catalog order,
+                    // exactly like the stable sorts did.
+                    fun <T> topBounded(
+                        list: List<T>,
+                        limit: Int,
+                        better: (T, T) -> Boolean,
+                    ): List<T> {
+                        val top = ArrayList<T>(limit)
+                        for (item in list) {
+                            var pos = top.size
+                            while (pos > 0 &&
+                                better(item, top[pos - 1])
+                            ) {
+                                pos--
+                            }
+                            if (pos < limit) {
+                                top.add(pos, item)
+                                if (top.size > limit) {
+                                    top.removeAt(top.lastIndex)
+                                }
+                            }
+                        }
+                        return top
+                    }
                     val byId = HashMap<String, CatalogApp>()
                     val nonExternal = ArrayList<CatalogApp>()
                     val popular = ArrayList<CatalogApp>()
@@ -481,36 +509,58 @@ fun HomeScreen(
                             ArrayList()
                         }.add(app)
                     }
-                    val picks = nonExternal.featuredApps()
+                    // Slim (v6.18.0): featured picks were a
+                    // full quality sort of every featured app
+                    // for a top-8 row (top-5 reused below).
+                    val picks = topBounded(
+                        nonExternal.filter { it.featured }, 8,
+                    ) { a, b ->
+                        catalogQualityComparator.compare(a, b) < 0
+                    }
                     val categoryGroups = CATEGORIES.mapNotNull {
                         category ->
-                        byCategory[category]?.let { category to it }
+                        if (category == "全部") {
+                            category to apps
+                        } else {
+                            byCategory[category]?.let {
+                                category to it
+                            }
+                        }
                     }
                     HomeLists(
                         preloadUrls = topByStars(nonExternal, 12)
                             .mapNotNull { it.iconUrl },
                         featuredPool = if (picks.isNotEmpty()) {
-                            picks.take(8)
+                            picks
                         } else {
-                            nonExternal.filter { !it.stale }
-                                .sortedByQuality().take(8)
+                            topBounded(
+                                nonExternal.filter { !it.stale },
+                                8,
+                            ) { a, b ->
+                                catalogQualityComparator
+                                    .compare(a, b) < 0
+                            }
                         },
-                        recent = sortApps(apps, SortMode.UPDATED)
-                            .take(5),
-                        popular = sortApps(popular, SortMode.STARS)
-                            .take(5),
+                        recent = topBounded(apps, 5) { a, b ->
+                            (a.publishedAt ?: "") >
+                                (b.publishedAt ?: "")
+                        },
+                        popular = topBounded(popular, 5) { a, b ->
+                            (a.stars ?: -1L) > (b.stars ?: -1L)
+                        },
                         gridCategories =
                             categoryGroups.map { it.first },
                         shotRich = topByStars(shotRich, 5),
                         descRich = topByStars(descRich, 5),
                         profileComplete =
                             topByStars(profileComplete, 5),
-                        active = active
-                            .sortedByDescending { it.second }
-                            .map { it.first }.take(5),
-                        fresh = fresh.sortedByDescending {
-                            it.publishedAt ?: ""
-                        }.take(5),
+                        active = topBounded(active, 5) { a, b ->
+                            a.second > b.second
+                        }.map { it.first },
+                        fresh = topBounded(fresh, 5) { a, b ->
+                            (a.publishedAt ?: "") >
+                                (b.publishedAt ?: "")
+                        },
                         light = topByStars(light, 5),
                         permissive = topByStars(permissive, 5),
                         smallApps = topByStars(smallApps, 5),
@@ -877,7 +927,12 @@ fun HomeScreen(
                                     ) {
                                         for (cat in pair) {
                                             val count =
-                                                gridCounts[cat] ?: 0
+                                                if (cat == "全部") {
+                                                    apps.size
+                                                } else {
+                                                    gridCounts[cat]
+                                                        ?: 0
+                                                }
                                             Card(
                                                 onClick = {
                                                     Haptics.tick()
@@ -1736,13 +1791,19 @@ fun CategoryScreen(
     }
     var sort by remember { mutableStateOf(SortMode.DEFAULT) }
     var catFilter by remember { mutableStateOf("all") }
-    var moreFilters by remember { mutableStateOf(false) }
+    val catListState = rememberLazyListState()
+    val catTopVisible = rememberTopBarVisible(catListState)
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
             title = { Text("分类", fontWeight = FontWeight.Bold) },
         )
         // FlowRow (v2.3.0): all categories visible, wrapping
         // instead of hiding off the right edge.
+        AnimatedVisibility(
+            visible = catTopVisible,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut(),
+        ) {
         FlowRow(
             modifier = Modifier.fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -1751,7 +1812,7 @@ fun CategoryScreen(
         ) {
             val categoryCounts = remember(state.apps) {
                 state.apps.groupingBy { it.category }
-                    .eachCount()
+                    .eachCount() + ("全部" to state.apps.size)
             }
             val orderedCategories = remember(categoryCounts) {
                 CATEGORIES.sortedByDescending { cat ->
@@ -1774,109 +1835,9 @@ fun CategoryScreen(
                 )
             }
         }
-        SortRow(sort) { sort = it }
-        // Category sub-filter (v2.4.0): in-store / external /
-        // has-screenshots with real counts, wrapping FlowRow so
-        // long labels never squeeze each other.
-        val inCategory = remember(state.apps, selected) {
-            state.apps.filter { it.category == selected }
         }
-        FlowRow(
-            modifier = Modifier.fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            val options = remember(
-                inCategory, state.favorites,
-                state.installedTick,
-            ) {
-                // Slim (v6.1.0): one pass for all thirteen
-                // filter counts instead of thirteen scans.
-                var instore = 0
-                var external = 0
-                var shots = 0
-                var notInstalled = 0
-                var favorites = 0
-                var freshWeek = 0
-                var permLight = 0
-                var permissive = 0
-                var small = 0
-                var popular = 0
-                var shotRich = 0
-                var profile = 0
-                var descRich = 0
-                for (app in inCategory) {
-                    if (app.isExternal) external++ else instore++
-                    if (app.screenshots.isNotEmpty()) shots++
-                    if (state.installed(app) == null) {
-                        notInstalled++
-                    }
-                    if (app.id in state.favorites) favorites++
-                    if (isFreshThisWeek(app.publishedAt)) {
-                        freshWeek++
-                    }
-                    if (isPermissionLight(app)) permLight++
-                    if (isPermissiveLicense(app)) permissive++
-                    if (isSmallApp(app)) small++
-                    if (isPopularApp(app)) popular++
-                    if (isScreenshotRich(app)) shotRich++
-                    if (isProfileComplete(app)) profile++
-                    if (isDescriptionRich(app)) descRich++
-                }
-                listOf(
-                    "all" to ("全部 " + inCategory.size),
-                    "instore" to ("仅店内下载 " + instore),
-                    "external" to ("仅官方外链 " + external),
-                    "shots" to ("有截图 " + shots),
-                    "notinstalled" to
-                        ("只看没装过 " + notInstalled),
-                    "favorites" to ("只看收藏 " + favorites),
-                    "freshweek" to ("本周更新 " + freshWeek),
-                    "permlight" to ("权限克制 " + permLight),
-                    "permissive" to
-                        ("许可证宽松 " + permissive),
-                    "small" to ("小体积 " + small),
-                    "popular" to ("人气高 " + popular),
-                    "shotrich" to ("截图齐全 " + shotRich),
-                    "profile" to ("资料齐全 " + profile),
-                    "desrich" to ("介绍清楚 " + descRich),
-                )
-            }
-            // Slim (v3.4.0): 全部/仅店内/仅外链 up front,
-            // the rest behind 更多筛选; an active folded
-            // filter stays visible. Logic/counts unchanged.
-            val head = options.take(3)
-            val tail = options.drop(3)
-            val shownOptions = if (moreFilters) {
-                options
-            } else {
-                head + tail.filter { it.first == catFilter }
-            }
-            for ((value, label) in shownOptions) {
-                FilterChip(
-                    selected = catFilter == value,
-                    onClick = {
-                        catFilter = value
-                        Haptics.tick()
-                    },
-                    label = { Text(label) },
-                )
-            }
-            FilterChip(
-                selected = moreFilters,
-                onClick = {
-                    moreFilters = !moreFilters
-                    Haptics.tick()
-                },
-                label = {
-                    Text(
-                        if (moreFilters) "收起筛选"
-                        else "更多筛选",
-                    )
-                },
-            )
-        }
+        // v6.19.0: sort row + 13 sub-filters deleted (user
+        // feedback); category chips are the only filter.
         AnimatedContent(targetState = selected, label = "category", transitionSpec = { fadeIn() togetherWith fadeOut() }) { category ->
             // Slim (v5.3.0): filter+sort+pin used to re-run over
             // the whole catalog on every recomposition; cache it.
@@ -1890,7 +1851,9 @@ fun CategoryScreen(
                 pinCuratedFirst(
                 sortApps(
                     state.apps.filter { app ->
-                        app.category == category && when (catFilter) {
+                        (category == "全部" ||
+                            app.category == category) &&
+                            when (catFilter) {
                             "instore" -> !app.isExternal
                             "external" -> app.isExternal
                             "shots" -> app.screenshots.isNotEmpty()
@@ -1961,6 +1924,7 @@ fun CategoryScreen(
             } else {
                 ScrollbarLazyColumn(
                     modifier = Modifier.fillMaxSize(),
+                    state = catListState,
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
@@ -2284,7 +2248,9 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 }
             }
         }
-        SortRow(sort) { sort = it }
+        val searchListState = rememberLazyListState()
+        val searchTopVisible =
+            rememberTopBarVisible(searchListState)
         var favoritesOnly by remember { mutableStateOf(false) }
         var onlyInStore by remember { mutableStateOf(false) }
         var onlyExternal by remember { mutableStateOf(false) }
@@ -2328,47 +2294,15 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         // apply the whole condition, manage pin/delete in dialog.
         fun applySavedSearch(saved: SavedSearch) {
             query = saved.query
-            favoritesOnly = saved.favoritesOnly
+            favoritesOnly = false
             categoryFilter = saved.category
-            sort = SortMode.entries
-                .firstOrNull { it.name == saved.sort }
-                ?: SortMode.DEFAULT
-            sourceFilter = saved.filter.sources.firstOrNull()
-                ?.let { raw ->
-                    when (
-                        CatalogSearchFilter.normalizeSource(raw)
-                    ) {
-                        "github" -> "GitHub"
-                        "fdroid" -> "F-Droid"
-                        "tor" -> "Tor 官方"
-                        else -> null
-                    }
-                }
-            val families = listOf("宽松", "弱传染性", "传染性", "其他")
-            if (saved.filter.licenses.size == 1 &&
-                saved.filter.licenses.first() in families
-            ) {
-                licenseFilter = saved.filter.licenses.first()
-                exactLicenses = emptySet()
-            } else {
-                licenseFilter = null
-                exactLicenses = saved.filter.licenses
-            }
-            val lo = saved.filter.minSizeBytes
-            val hi = saved.filter.maxSizeBytes
-            sizeFilter = when {
-                lo == null && hi == 10_485_759L -> "<10MB"
-                lo == 10_485_760L && hi == 52_428_800L -> "10–50MB"
-                lo == 52_428_801L && hi == null -> ">50MB"
-                else -> null
-            }
-            if (sizeFilter == null) {
-                customSizeMin = lo
-                customSizeMax = hi
-            } else {
-                customSizeMin = null
-                customSizeMax = null
-            }
+            sort = SortMode.DEFAULT
+            sourceFilter = null
+            licenseFilter = null
+            exactLicenses = emptySet()
+            sizeFilter = null
+            customSizeMin = null
+            customSizeMax = null
             onlyInStore = false
             onlyExternal = false
             authorFilter = null
@@ -2391,9 +2325,11 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             exactLicenses.isNotEmpty() ||
             customSizeMin != null || customSizeMax != null
         AnimatedVisibility(
-            visible = moreSearchFilters,
-            enter = fadeIn(),
-            exit = fadeOut(),
+            visible = searchTopVisible &&
+                (state.savedSearches.isNotEmpty() ||
+                    conditionMeaningful),
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut(),
         ) {
         FlowRow(
             modifier = Modifier.fillMaxWidth()
@@ -2733,322 +2669,40 @@ exit = androidx.compose.animation.fadeOut(),
                 "Tor 官方" to tor,
             )
         }
+        // v6.19.0: every toggle/bucket/license/source filter
+        // deleted (user feedback); category chips are the only
+        // filter left, auto-hiding on scroll down.
+        AnimatedVisibility(
+            visible = searchTopVisible,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut(),
+        ) {
         FlowRow(
             modifier = Modifier.fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            FilterChip(
-                selected = favoritesOnly,
-                onClick = { favoritesOnly = !favoritesOnly; Haptics.tick() },
-                label = { Text("仅收藏") },
-                leadingIcon = {
-                    Icon(
-                        Icons.Filled.Favorite,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                    )
-                },
-            )
-            FilterChip(
-                selected = onlyInStore,
-                onClick = {
-                    onlyInStore = !onlyInStore
-                    if (onlyInStore) onlyExternal = false
-                    Haptics.tick()
-                },
-                label = { Text("仅店内下载") },
-            )
-            FilterChip(
-                selected = onlyExternal,
-                onClick = {
-                    onlyExternal = !onlyExternal
-                    if (onlyExternal) onlyInStore = false
-                    Haptics.tick()
-                },
-                label = {
-                    Text(
-                        "仅官方外链 " +
-                            (searchCounts["external"] ?: 0),
-                    )
-                },
-            )
-            FilterChip(
-                selected = moreSearchFilters,
-                onClick = {
-                    moreSearchFilters = !moreSearchFilters
-                    Haptics.tick()
-                },
-                label = {
-                    Text(
-                        when {
-                            moreSearchFilters -> "收起筛选"
-                            foldedFilterActive ->
-                                "更多筛选（已选）"
-                            else -> "更多筛选"
-                        },
-                    )
-                },
-            )
-            if (moreSearchFilters) {
-            FilterChip(
-                selected = onlyNotInstalled,
-                onClick = {
-                    onlyNotInstalled = !onlyNotInstalled
-                    Haptics.tick()
-                },
-                label = {
-                    Text(
-                        "只看没装过 " +
-                            (searchCounts["notInstalled"] ?: 0),
-                    )
-                },
-            )
-            FilterChip(
-                selected = onlyHasShots,
-                onClick = {
-                    onlyHasShots = !onlyHasShots
-                    Haptics.tick()
-                },
-                label = {
-                    Text(
-                        "只看有截图 " +
-                            (searchCounts["shots"] ?: 0),
-                    )
-                },
-            )
-            FilterChip(
-                selected = onlyFreshWeek,
-                onClick = {
-                    onlyFreshWeek = !onlyFreshWeek
-                    Haptics.tick()
-                },
-                label = {
-                    Text(
-                        "只看本周更新 " +
-                            (searchCounts["fresh"] ?: 0),
-                    )
-                },
-            )
-            FilterChip(
-                selected = onlyPermLight,
-                onClick = {
-                    onlyPermLight = !onlyPermLight
-                    Haptics.tick()
-                },
-                label = {
-                    Text(
-                        "只看权限克制 " +
-                            (searchCounts["permLight"] ?: 0),
-                    )
-                },
-            )
-            // Permissive shortcut (v2.9.0): reuses the existing
-            // license-family filter state, so this chip and the
-            // 许可证 row below always agree and 清除筛选
-            // turns both off together.
-            FilterChip(
-                selected = licenseFilter == "宽松",
-                onClick = {
-                    licenseFilter =
-                        if (licenseFilter == "宽松") null else "宽松"
-                    exactLicenses = emptySet()
-                    Haptics.tick()
-                },
-                label = {
-                    Text(
-                        "只看许可证宽松 " +
-                            (searchCounts["permissive"] ?: 0),
-                    )
-                },
-            )
-            // Small-app shortcut (v3.0.0): reuses the existing
-            // 体积 <10MB bucket state, so this chip and the
-            // bucket chip below always agree and 清除筛选
-            // turns both off together.
-            FilterChip(
-                selected = sizeFilter == "<10MB",
-                onClick = {
-                    sizeFilter =
-                        if (sizeFilter == "<10MB") null else "<10MB"
-                    customSizeMin = null
-                    customSizeMax = null
-                    Haptics.tick()
-                },
-                label = {
-                    Text(
-                        "只看小体积 " +
-                            (searchCounts["small"] ?: 0),
-                    )
-                },
-            )
-            FilterChip(
-                selected = onlyShotRich,
-                onClick = {
-                    onlyShotRich = !onlyShotRich
-                    Haptics.tick()
-                },
-                label = {
-                    Text(
-                        "只看截图齐全 " +
-                            (searchCounts["shotRich"] ?: 0),
-                    )
-                },
-            )
-            FilterChip(
-                selected = onlyProfile,
-                onClick = {
-                    onlyProfile = !onlyProfile
-                    Haptics.tick()
-                },
-                label = {
-                    Text(
-                        "只看资料齐全 " +
-                            (searchCounts["profile"] ?: 0),
-                    )
-                },
-            )
-            FilterChip(
-                selected = onlyDescRich,
-                onClick = {
-                    onlyDescRich = !onlyDescRich
-                    Haptics.tick()
-                },
-                label = {
-                    Text(
-                        "只看介绍清楚 " +
-                            (searchCounts["descRich"] ?: 0),
-                    )
-                },
-            )
-            FilterChip(
-                selected = onlyPopular,
-                onClick = {
-                    onlyPopular = !onlyPopular
-                    Haptics.tick()
-                },
-                label = {
-                    Text(
-                        "只看人气高 " +
-                            (searchCounts["popular"] ?: 0),
-                    )
-                },
-            )
-            for (bucket in listOf("<10MB", "10–50MB", ">50MB")) {
-                FilterChip(
-                    selected = sizeFilter == bucket,
-                    onClick = {
-                        sizeFilter =
-                            if (sizeFilter == bucket) null else bucket
-                        customSizeMin = null
-                        customSizeMax = null
-                        Haptics.tick()
-                    },
-                    label = { Text("体积 $bucket") },
-                )
-            }
             for (cat in CATEGORIES) {
                 FilterChip(
                     selected = categoryFilter == cat,
                     onClick = {
-                        categoryFilter = if (categoryFilter == cat) null else cat
-                    },
-                    label = { Text(cat) },
-                )
-            }
-            for (src in listOf("GitHub", "F-Droid", "Tor 官方")) {
-                val count = searchCounts[src] ?: 0
-                if (count == 0) continue
-                FilterChip(
-                    selected = sourceFilter == src,
-                    onClick = {
-                        sourceFilter =
-                            if (sourceFilter == src) null else src
+                        categoryFilter =
+                            if (categoryFilter == cat) null else cat
                         Haptics.tick()
                     },
-                    label = { Text("$src $count") },
-                )
-            }
-            }
-            if (anyFilter) {
-                FilterChip(
-                    selected = false,
-                    onClick = {
-                        favoritesOnly = false
-                        onlyInStore = false
-                        onlyExternal = false
-                        onlyNotInstalled = false
-                        onlyHasShots = false
-                        onlyFreshWeek = false
-                        onlyPermLight = false
-                        onlyPopular = false
-                        onlyShotRich = false
-                        onlyProfile = false
-                        onlyDescRich = false
-                        sizeFilter = null
-                        licenseFilter = null
-                        sourceFilter = null
-                        categoryFilter = null
-                        authorFilter = null
-                        exactLicenses = emptySet()
-                        customSizeMin = null
-                        customSizeMax = null
-                        Haptics.tick()
-                    },
-                    label = { Text("清除筛选") },
-                    leadingIcon = {
-                        Icon(
-                            Icons.Filled.Close,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
+                    label = {
+                        Text(
+                            if (cat == "全部") {
+                                "全部 " + state.apps.size
+                            } else {
+                                cat
+                            },
                         )
                     },
                 )
             }
         }
-        // License-family row: plain families, counts included,
-        // only families actually present in the catalog.
-        // Slim (v6.6.0): four count passes each recomputed
-        // every app's license family; one pass counts all
-        // four families, chip order and numbers unchanged.
-        val licenseFamilies = remember(state.apps) {
-            val counts = HashMap<String, Int>()
-            for (app in state.apps) {
-                val family = licenseFamily(app.license)
-                counts[family] = (counts[family] ?: 0) + 1
-            }
-            listOf(
-                "宽松", "弱传染性", "传染性", "其他",
-            ).map { family ->
-                family to (counts[family] ?: 0)
-            }.filter { it.second > 0 }
-        }
-        if (moreSearchFilters && licenseFamilies.size > 1) {
-            FlowRow(
-                modifier = Modifier.fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 2.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text("许可证", style = MaterialTheme.typography.labelLarge)
-                for ((family, count) in licenseFamilies) {
-                    FilterChip(
-                        selected = licenseFilter == family,
-                        onClick = {
-                            licenseFilter =
-                                if (licenseFilter == family) {
-                                    null
-                                } else {
-                                    family
-                                }
-                            exactLicenses = emptySet()
-                            Haptics.tick()
-                        },
-                        label = { Text("$family $count") },
-                    )
-                }
-            }
         }
         val q = query.trim().lowercase()
         // Base results before the author filter, so author chips can
@@ -3110,7 +2764,9 @@ exit = androidx.compose.animation.fadeOut(),
                 (customSizeMin == null && customSizeMax == null ||
                     customSizeFilter.matches(app)) &&
                 (sourceFilter == null || app.sourceLabel == sourceFilter) &&
-                (categoryFilter == null || app.category == categoryFilter)
+                (categoryFilter == null ||
+                    categoryFilter == "全部" ||
+                    app.category == categoryFilter)
             }
         }
         // Author aggregation chips (v0.8.0): who made the matches,
@@ -3130,40 +2786,6 @@ exit = androidx.compose.animation.fadeOut(),
                 .map { it.key to it.value }
                 .sortedByDescending { it.second }
                 .take(12)
-        }
-        if (moreSearchFilters &&
-            (authorGroups.size > 1 || authorFilter != null)
-        ) {
-            FlowRow(
-                modifier = Modifier.fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 2.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text("按作者", style = MaterialTheme.typography.labelLarge)
-                for ((author, authoredCount) in authorGroups) {
-                    FilterChip(
-                        selected = authorFilter == author,
-                        onClick = {
-                            authorFilter =
-                                if (authorFilter == author) null else author
-                            Haptics.tick()
-                        },
-                        label = {
-                            Text("$author · $authoredCount 个")
-                        },
-                    )
-                }
-                if (authorFilter != null &&
-                    authorGroups.none { it.first == authorFilter }
-                ) {
-                    FilterChip(
-                        selected = true,
-                        onClick = { authorFilter = null },
-                        label = { Text("$authorFilter · 清除") },
-                    )
-                }
-            }
         }
         val authorFiltered = remember(baseResults, authorFilter) {
             baseResults.filter { app ->
@@ -3403,6 +3025,7 @@ exit = androidx.compose.animation.fadeOut(),
         } else {
             ScrollbarLazyColumn(
                 modifier = Modifier.fillMaxSize(),
+                state = searchListState,
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -3651,30 +3274,6 @@ fun BatchProgressCard(state: StoreState) {
     }
 }
 
-/** Updates ordering (v0.8.0): by package size or release time. */
-enum class UpdateSort(val label: String) {
-    DEFAULT("默认"),
-    SIZE_DESC("体积大到小"),
-    SIZE_ASC("体积小到大"),
-    NEWEST("最近发布"),
-    OLDEST("最早发布"),
-}
-
-fun sortUpdates(
-    apps: List<CatalogApp>,
-    mode: UpdateSort,
-): List<CatalogApp> = when (mode) {
-    UpdateSort.DEFAULT -> apps
-    UpdateSort.SIZE_DESC -> apps.sortedByDescending { it.apkSize }
-    UpdateSort.SIZE_ASC -> apps.sortedBy {
-        if (it.apkSize > 0) it.apkSize else Long.MAX_VALUE
-    }
-    UpdateSort.NEWEST -> apps.sortedByDescending { it.publishedAt ?: "" }
-    UpdateSort.OLDEST -> apps.sortedBy {
-        it.publishedAt?.takeIf { d -> d.isNotBlank() } ?: "9999"
-    }
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UpdatesScreen(
@@ -3729,21 +3328,10 @@ fun UpdatesScreen(
         val updates = updateLists[1]
         val ignored = updateLists[2]
         val upToDate = updateLists[3]
-        var updateSort by remember { mutableStateOf(UpdateSort.DEFAULT) }
         var onlyUpdatable by remember { mutableStateOf(true) }
-        var updateFilter by remember { mutableStateOf("all") }
-        var favUpdatesOnly by remember { mutableStateOf(false) }
-        var freshUpdatesOnly by remember { mutableStateOf(false) }
-        var permLightUpdatesOnly by remember { mutableStateOf(false) }
-        var permissiveUpdatesOnly by remember { mutableStateOf(false) }
-        var smallUpdatesOnly by remember { mutableStateOf(false) }
-        var popularUpdatesOnly by remember { mutableStateOf(false) }
-        var shotRichUpdatesOnly by remember { mutableStateOf(false) }
-        var profileUpdatesOnly by remember { mutableStateOf(false) }
-        var descRichUpdatesOnly by remember { mutableStateOf(false) }
-        var moreUpdateFilters by remember {
-            mutableStateOf(false)
-        }
+        val updatesListState = rememberLazyListState()
+        val updatesTopVisible =
+            rememberTopBarVisible(updatesListState)
         var ignoredExpanded by remember { mutableStateOf(false) }
         var upToDateExpanded by remember { mutableStateOf(false) }
         // Slim (v5.8.0): the main updatable list itself was
@@ -3751,35 +3339,20 @@ fun UpdatesScreen(
         // were slimmed); default to first 15, reset when the
         // filter or sort changes. Batch update and ignore-all
         // still cover everything.
-        var showAllUpdates by remember(
-            updateFilter, updateSort, favUpdatesOnly,
-            freshUpdatesOnly, permLightUpdatesOnly,
-            permissiveUpdatesOnly, smallUpdatesOnly,
-            popularUpdatesOnly, shotRichUpdatesOnly,
-            profileUpdatesOnly, descRichUpdatesOnly,
-        ) { mutableStateOf(false) }
-        val sortedUpdates = remember(updates, updateSort) {
-            sortUpdates(updates, updateSort)
-        }
-        val sortedIgnored = remember(ignored, updateSort) {
-            sortUpdates(ignored, updateSort)
-        }
-        val sortedUpToDate = remember(upToDate, updateSort) {
-            sortUpdates(upToDate, updateSort)
-        }
+        var showAllUpdates by remember { mutableStateOf(false) }
+        val sortedUpdates = updates
+        val sortedIgnored = ignored
+        val sortedUpToDate = upToDate
         BatchProgressCard(state)
-        if (updates.isNotEmpty() || ignored.isNotEmpty()) {
-            Column(
-                modifier = Modifier.fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-            ) {
-                androidx.compose.material3.AssistChip(
-                    onClick = onOpenChangelog,
-                    label = { Text("更新日志聚合") },
-                )
-            }
-        }
-        if (installedApps.isNotEmpty()) {
+        // v6.19.0: all update sorts (size/newest/oldest) and
+        // eleven filters deleted (user: nobody sorts updates
+        // by size); only 可更新/全部 remain, auto-hiding.
+        AnimatedVisibility(
+            visible = updatesTopVisible &&
+                installedApps.isNotEmpty(),
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut(),
+        ) {
             FlowRow(
                 modifier = Modifier.fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp),
@@ -3789,231 +3362,26 @@ fun UpdatesScreen(
                 FilterChip(
                     selected = onlyUpdatable,
                     onClick = {
-                        onlyUpdatable = !onlyUpdatable
-                        Haptics.tick()
-                    },
-                    label = { Text("只看可更新") },
-                )
-                for (mode in UpdateSort.entries) {
-                    FilterChip(
-                        selected = updateSort == mode,
-                        onClick = {
-                            updateSort = mode
-                            Haptics.tick()
-                        },
-                        label = { Text(mode.label) },
-                    )
-                }
-            }
-        }
-        // Slim (v6.2.0): eleven filter counts used to each
-        // rescan the update list on every recomposition with
-        // no cache; one remembered pass computes them all.
-        val updateCounts = remember(updates, state.favorites) {
-            val counts = IntArray(11)
-            for (app in updates) {
-                if (app.isExternal) counts[1]++ else counts[0]++
-                if (app.id in state.favorites) counts[2]++
-                if (isFreshThisWeek(app.publishedAt)) counts[3]++
-                if (isPermissionLight(app)) counts[4]++
-                if (isPermissiveLicense(app)) counts[5]++
-                if (isSmallApp(app)) counts[6]++
-                if (isPopularApp(app)) counts[7]++
-                if (isScreenshotRich(app)) counts[8]++
-                if (isProfileComplete(app)) counts[9]++
-                if (isDescriptionRich(app)) counts[10]++
-            }
-            counts
-        }
-        if (updates.isNotEmpty()) {
-            FlowRow(
-                modifier = Modifier.fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                val options = listOf(
-                    "all" to ("全部更新 " + updates.size),
-                    "instore" to
-                        ("店内可直接更新 " + updateCounts[0]),
-                    "external" to
-                        ("官方外链更新 " + updateCounts[1]),
-                )
-                if (moreUpdateFilters) {
-                FilterChip(
-                    selected = favUpdatesOnly,
-                    onClick = {
-                        favUpdatesOnly = !favUpdatesOnly
+                        onlyUpdatable = true
                         Haptics.tick()
                     },
                     label = {
-                        Text(
-                            "只看收藏的更新 " + updateCounts[2],
-                        )
+                        Text("只看可更新 " + updates.size)
                     },
                 )
                 FilterChip(
-                    selected = freshUpdatesOnly,
+                    selected = !onlyUpdatable,
                     onClick = {
-                        freshUpdatesOnly = !freshUpdatesOnly
+                        onlyUpdatable = false
                         Haptics.tick()
                     },
                     label = {
-                        Text(
-                            "只看本周发布的更新 " + updateCounts[3],
-                        )
-                    },
-                )
-                FilterChip(
-                    selected = permLightUpdatesOnly,
-                    onClick = {
-                        permLightUpdatesOnly =
-                            !permLightUpdatesOnly
-                        Haptics.tick()
-                    },
-                    label = {
-                        Text(
-                            "只看权限克制的更新 " + updateCounts[4],
-                        )
-                    },
-                )
-                FilterChip(
-                    selected = permissiveUpdatesOnly,
-                    onClick = {
-                        permissiveUpdatesOnly =
-                            !permissiveUpdatesOnly
-                        Haptics.tick()
-                    },
-                    label = {
-                        Text(
-                            "只看许可证宽松的更新 " + updateCounts[5],
-                        )
-                    },
-                )
-                FilterChip(
-                    selected = smallUpdatesOnly,
-                    onClick = {
-                        smallUpdatesOnly = !smallUpdatesOnly
-                        Haptics.tick()
-                    },
-                    label = {
-                        Text(
-                            "只看小体积的更新 " + updateCounts[6],
-                        )
-                    },
-                )
-                FilterChip(
-                    selected = popularUpdatesOnly,
-                    onClick = {
-                        popularUpdatesOnly =
-                            !popularUpdatesOnly
-                        Haptics.tick()
-                    },
-                    label = {
-                        Text(
-                            "只看人气高的更新 " + updateCounts[7],
-                        )
-                    },
-                )
-                FilterChip(
-                    selected = shotRichUpdatesOnly,
-                    onClick = {
-                        shotRichUpdatesOnly =
-                            !shotRichUpdatesOnly
-                        Haptics.tick()
-                    },
-                    label = {
-                        Text(
-                            "只看截图齐全的更新 " + updateCounts[8],
-                        )
-                    },
-                )
-                FilterChip(
-                    selected = profileUpdatesOnly,
-                    onClick = {
-                        profileUpdatesOnly =
-                            !profileUpdatesOnly
-                        Haptics.tick()
-                    },
-                    label = {
-                        Text(
-                            "只看资料齐全的更新 " + updateCounts[9],
-                        )
-                    },
-                )
-                FilterChip(
-                    selected = descRichUpdatesOnly,
-                    onClick = {
-                        descRichUpdatesOnly =
-                            !descRichUpdatesOnly
-                        Haptics.tick()
-                    },
-                    label = {
-                        Text(
-                            "只看介绍清楚的更新 " + updateCounts[10],
-                        )
-                    },
-                )
-                }
-                for ((value, label) in options) {
-                    FilterChip(
-                        selected = updateFilter == value,
-                        onClick = {
-                            updateFilter = value
-                            Haptics.tick()
-                        },
-                        label = { Text(label) },
-                    )
-                }
-                FilterChip(
-                    selected = moreUpdateFilters,
-                    onClick = {
-                        moreUpdateFilters =
-                            !moreUpdateFilters
-                        Haptics.tick()
-                    },
-                    label = {
-                        Text(
-                            if (moreUpdateFilters) {
-                                "收起筛选"
-                            } else {
-                                "更多筛选"
-                            },
-                        )
+                        Text("全部 " + installedApps.size)
                     },
                 )
             }
         }
-        // Slim (v5.0.0): filter result cached on its inputs;
-        // download ticks recomposing the page no longer
-        // re-run the whole filter chain.
-        val shownUpdates = remember(
-            sortedUpdates, favUpdatesOnly, freshUpdatesOnly,
-            permLightUpdatesOnly, permissiveUpdatesOnly,
-            smallUpdatesOnly, popularUpdatesOnly,
-            shotRichUpdatesOnly, profileUpdatesOnly,
-            descRichUpdatesOnly, updateFilter, state.favorites,
-        ) {
-            sortedUpdates.filter { app ->
-            (!favUpdatesOnly || app.id in state.favorites) &&
-            (!freshUpdatesOnly ||
-                isFreshThisWeek(app.publishedAt)) &&
-            (!permLightUpdatesOnly ||
-                isPermissionLight(app)) &&
-            (!permissiveUpdatesOnly ||
-                isPermissiveLicense(app)) &&
-            (!smallUpdatesOnly || isSmallApp(app)) &&
-            (!popularUpdatesOnly || isPopularApp(app)) &&
-            (!shotRichUpdatesOnly || isScreenshotRich(app)) &&
-            (!profileUpdatesOnly || isProfileComplete(app)) &&
-            (!descRichUpdatesOnly || isDescriptionRich(app)) &&
-            when (updateFilter) {
-                "instore" -> !app.isExternal
-                "external" -> app.isExternal
-                else -> true
-            }
-            }
-        }
+        val shownUpdates = updates
         // Slim (v5.0.0): the ignored / up-to-date tails below
         // the real updates listed every installed app as a
         // full card; default to ten each with an expand
@@ -4070,6 +3438,7 @@ fun UpdatesScreen(
             else -> {
                 ScrollbarLazyColumn(
                     modifier = Modifier.fillMaxSize(),
+                    state = updatesListState,
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
@@ -4106,45 +3475,7 @@ fun UpdatesScreen(
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                             )
-                            // Slim (v6.10.0): this nine-toggle
-                            // filter reran on every recomposition
-                            // of the summary item; remembered on
-                            // the toggles now, selection unchanged.
-                            val batchUpdates = remember(
-                                inStoreUpdates, favUpdatesOnly,
-                                freshUpdatesOnly,
-                                permLightUpdatesOnly,
-                                permissiveUpdatesOnly,
-                                smallUpdatesOnly,
-                                popularUpdatesOnly,
-                                shotRichUpdatesOnly,
-                                profileUpdatesOnly,
-                                descRichUpdatesOnly,
-                                state.favorites,
-                            ) {
-                                inStoreUpdates.filter {
-                                    (!favUpdatesOnly ||
-                                        it.id in state.favorites) &&
-                                        (!freshUpdatesOnly ||
-                                            isFreshThisWeek(
-                                                it.publishedAt,
-                                            )) &&
-                                        (!permLightUpdatesOnly ||
-                                            isPermissionLight(it)) &&
-                                        (!permissiveUpdatesOnly ||
-                                            isPermissiveLicense(it)) &&
-                                        (!smallUpdatesOnly ||
-                                            isSmallApp(it)) &&
-                                        (!popularUpdatesOnly ||
-                                            isPopularApp(it)) &&
-                                        (!shotRichUpdatesOnly ||
-                                            isScreenshotRich(it)) &&
-                                        (!profileUpdatesOnly ||
-                                            isProfileComplete(it)) &&
-                                        (!descRichUpdatesOnly ||
-                                            isDescriptionRich(it))
-                                }
-                            }
+                            val batchUpdates = inStoreUpdates
                             if (batchUpdates.isNotEmpty()) {
                                 Spacer(Modifier.height(10.dp))
                                 Button(
@@ -4157,27 +3488,7 @@ fun UpdatesScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
                                     Text(
-                                        (when {
-                                            descRichUpdatesOnly ->
-                                                "更新介绍清楚的（店内 "
-                                            profileUpdatesOnly ->
-                                                "更新资料齐全的（店内 "
-                                            shotRichUpdatesOnly ->
-                                                "更新截图齐全的（店内 "
-                                            popularUpdatesOnly ->
-                                                "更新人气高的（店内 "
-                                            smallUpdatesOnly ->
-                                                "更新小体积的（店内 "
-                                            permissiveUpdatesOnly ->
-                                                "更新许可证宽松的（店内 "
-                                            permLightUpdatesOnly ->
-                                                "更新权限克制的（店内 "
-                                            freshUpdatesOnly ->
-                                                "更新本周发布的（店内 "
-                                            favUpdatesOnly ->
-                                                "更新收藏的（店内 "
-                                            else -> "全部更新（店内 "
-                                        }) +
+                                        "全部更新（店内 " +
                                             batchUpdates.size +
                                             " 个）",
                                     )
@@ -4194,6 +3505,10 @@ fun UpdatesScreen(
                                 },
                                 shapes = ButtonDefaults.shapes(),
                             ) { Text("这些都先不更新") }
+                            androidx.compose.material3.TextButton(
+                                onClick = onOpenChangelog,
+                                shapes = ButtonDefaults.shapes(),
+                            ) { Text("更新日志聚合") }
                         }
                     }
                     if (updates.isNotEmpty() &&

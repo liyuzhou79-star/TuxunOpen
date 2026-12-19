@@ -73,6 +73,12 @@ data class CatalogSubscription(
 
     /** True when [app] falls under this subscription. Pure. */
     fun matches(app: CatalogApp): Boolean {
+        if (kind == CatalogSubscriptionKind.CATEGORY) {
+            // v6.19.0: 自动发现 is no longer a category; a
+            // legacy subscription to it follows origin=auto.
+            if (value == "自动发现") return app.origin == "auto"
+            if (value == "全部") return true
+        }
         val target = when (kind) {
             CatalogSubscriptionKind.CATEGORY -> app.category
             CatalogSubscriptionKind.AUTHOR -> app.author

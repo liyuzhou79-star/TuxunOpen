@@ -557,11 +557,15 @@ class CategoryCompletionTest(unittest.TestCase):
         summary = discover.backfill_discovered_categories(entries)
         self.assertEqual(entries[0]["category"], "游戏")
         self.assertEqual(entries[0]["categorySource"], "keyword")
+        # v6.19.0: no-signal auto entries file under 工具系统
+        # (fallback) instead of staying in 自动发现.
         self.assertEqual([e["category"] for e in entries[1:]],
-                         ["自动发现", "官方外链", "工具系统", "自动发现"])
-        self.assertEqual(summary["filedCount"], 1)
-        self.assertEqual(summary["filedByCategory"], {"游戏": 1})
-        self.assertEqual(summary["stillUncategorized"], ["e"])
+                         ["自动发现", "官方外链", "工具系统", "工具系统"])
+        self.assertEqual(entries[4]["categorySource"], "fallback")
+        self.assertEqual(summary["filedCount"], 2)
+        self.assertEqual(summary["filedByCategory"],
+                         {"游戏": 1, "工具系统": 1})
+        self.assertEqual(summary["stillUncategorized"], [])
 
     def test_fdroid_category_locales_and_aliases(self):
         self.assertEqual(discover.fdroid_store_category(
@@ -973,42 +977,44 @@ class CategoryBackfillReviewTest(unittest.TestCase):
         self.assertEqual(summary["eligibleCount"], 4)
         self.assertEqual(summary["skipped"], {
             "nonAuto": 1, "external": 1, "alreadyFiled": 1})
-        self.assertEqual(summary["filedCount"], 2)
-        self.assertEqual(summary["filedPercentOfEligible"], 50.0)
-        self.assertEqual(summary["stillPercentOfEligible"], 50.0)
+        # v6.19.0: ambiguous files by tie-break, no-signal by
+        # fallback; nothing stays uncategorized.
+        self.assertEqual(summary["filedCount"], 4)
+        self.assertEqual(summary["filedPercentOfEligible"], 100.0)
+        self.assertEqual(summary["stillPercentOfEligible"], 0.0)
         self.assertEqual(summary["filedBySource"],
-                         {"github-topic": 1, "keyword": 1})
+                         {"github-topic": 1, "keyword": 1,
+                          "keyword-tiebreak": 1, "fallback": 1})
         self.assertEqual(
             summary["filedSharePercentBySource"],
-            {"github-topic": 50.0, "keyword": 50.0})
+            {"github-topic": 25.0, "keyword": 25.0,
+             "keyword-tiebreak": 25.0, "fallback": 25.0})
         details = {d["id"]: d for d in summary["filedDetails"]}
         self.assertEqual(details["topic"]["category"], "游戏")
-        self.assertEqual(details["topic"]["margin"], 3)
+        self.assertEqual(details["topic"]["margin"], 6)
         self.assertEqual(summary["stillReasons"],
-                         {"no-signal": 1, "ambiguous": 1})
-        self.assertEqual(summary["ambiguousTopCategories"],
-                         {"影音阅读": 1, "浏览器隐私": 1})
-        still = {d["id"]: d for d in summary["stillDetails"]}
-        self.assertEqual(still["ambiguous"]["reason"], "ambiguous")
-        self.assertEqual(still["nosignal"]["topCategories"], [])
+                         {"no-signal": 0, "ambiguous": 0})
+        self.assertEqual(summary["ambiguousTopCategories"], {})
+        self.assertEqual(summary["stillDetails"], [])
         self.assertEqual(summary["categoryCountsBefore"]["工具系统"],
                          1)
         self.assertEqual(summary["categoryCountsAfter"]["游戏"], 1)
-        self.assertEqual(summary["categoryCountDelta"]["影音阅读"], 1)
-        self.assertEqual(summary["categoryCountDelta"]["工具系统"], 0)
+        self.assertEqual(summary["categoryCountDelta"]["影音阅读"], 2)
+        self.assertEqual(summary["categoryCountDelta"]["工具系统"], 1)
         # Curated 自动发现 row counts in the list-wide movement.
         self.assertEqual(
             (summary["uncategorizedBefore"],
              summary["uncategorizedAfter"],
-             summary["uncategorizedReduction"]), (5, 3, 2))
+             summary["uncategorizedReduction"]), (5, 1, 4))
         self.assertIn("分类回填复盘", summary["text"])
         self.assertTrue(summary["officialSourceOnly"])
         self.assertFalse(summary["mirrorAllowed"])
-        # Filing itself unchanged: external/curated/already-filed
-        # rows untouched, ambiguous stays put.
+        # External/curated/already-filed rows untouched;
+        # ambiguous tie-breaks to 影音阅读, no-signal falls
+        # back to 工具系统 (v6.19.0).
         self.assertEqual(
             [e["category"] for e in entries],
-            ["游戏", "影音阅读", "自动发现", "自动发现", "官方外链",
+            ["游戏", "影音阅读", "影音阅读", "工具系统", "官方外链",
              "工具系统", "自动发现"])
 
     def test_review_embedded_in_discovery_quality(self):
@@ -1019,8 +1025,8 @@ class CategoryBackfillReviewTest(unittest.TestCase):
             [], [], [], [], category_backfill=summary)
         review = report["categoryBackfill"]
         self.assertEqual(review["eligibleCount"], 4)
-        self.assertEqual(review["filedPercentOfEligible"], 50.0)
-        self.assertEqual(review["stillReasons"]["ambiguous"], 1)
+        self.assertEqual(summary["filedPercentOfEligible"], 100.0)
+        self.assertEqual(summary["stillReasons"]["ambiguous"], 0)
         self.assertEqual(review["fdroidRefiledCount"], 1)
         self.assertIn("分类回填复盘", review["text"])
         # No backfill ran -> null, garbage -> null, never raises.

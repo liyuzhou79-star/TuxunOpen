@@ -1297,6 +1297,32 @@ object InstalledApps {
         return InstalledInfo(pkg.versionName, code, cert, apkBytes, perms)
     }
 
+    /**
+     * Version-only lookup for update checks (v6.18.0): [info]
+     * also fetches permissions + signing certificates, hashes
+     * the cert and stats the APK, which an update check over
+     * the whole catalog never reads. hasUpdate only needs
+     * versionCode/versionName, so this asks PackageManager
+     * for nothing extra. Detail surfaces still use [info].
+     */
+    fun versionInfo(
+        context: Context,
+        packageName: String,
+    ): InstalledInfo? {
+        val pkg = try {
+            context.packageManager.getPackageInfo(packageName, 0)
+        } catch (_: PackageManager.NameNotFoundException) {
+            return null
+        }
+        val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            pkg.longVersionCode
+        } else {
+            @Suppress("DEPRECATION")
+            pkg.versionCode.toLong()
+        }
+        return InstalledInfo(pkg.versionName, code, null)
+    }
+
     fun signingCertSha256(pkg: android.content.pm.PackageInfo): String? {
         val bytes: ByteArray? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             pkg.signingInfo?.apkContentsSigners?.firstOrNull()?.toByteArray()

@@ -1336,6 +1336,7 @@ fun CategoryDepthScreen(
             counts[app.category] =
                 (counts[app.category] ?: 0) + 1
         }
+        counts["全部"] = state.apps.size
         counts
     }
     // Slim (v6.11.0): remembered on the count table.
@@ -1412,7 +1413,9 @@ fun CategoryDepthScreen(
                 var installed = 0
                 var favourites = 0
                 for (app in state.apps) {
-                    if (app.category != cat) continue
+                    if (cat != "全部" && app.category != cat) {
+                        continue
+                    }
                     if (state.installed(app) != null) {
                         installed++
                     }

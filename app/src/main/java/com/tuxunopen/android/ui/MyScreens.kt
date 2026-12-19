@@ -3092,6 +3092,11 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.19.0" to "分类归位：" +
+                            "自动发现改" +
+                            "「全部」，爬虫" +
+                            "App 进真实分" +
+                            "类，筛选大删。",
                         "v6.18.0" to "更顺：" +
                             "收件箱后台" +
                             "读，自动更新" +
@@ -4094,23 +4099,6 @@ exit = androidx.compose.animation.fadeOut(),
                         } else {
                             "全部下载"
                         },
-                    )
-                }
-            }
-        }
-        if (favorites.isNotEmpty()) {
-            Row(
-                modifier = Modifier.fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 2.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                for ((mode, label) in listOf(
-                    0 to "收藏顺序", 1 to "星标最高", 2 to "名字排序",
-                )) {
-                    FilterChip(
-                        selected = favSort == mode,
-                        onClick = { favSort = mode },
-                        label = { Text(label) },
                     )
                 }
             }

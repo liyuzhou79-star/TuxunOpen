@@ -220,7 +220,7 @@ fun SubscriptionManageScreen(
         Triple(
             counts,
             (CATEGORIES + seenCategories)
-                .filter { it.isNotBlank() }
+                .filter { it.isNotBlank() && it != "全部" }
                 .distinct(),
             // Slim (v6.14.0): lowercase author precomputed
             // once instead of per sort comparison.

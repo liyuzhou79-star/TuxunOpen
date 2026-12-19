@@ -592,6 +592,18 @@ TOPIC_CATEGORY_MAP = {
     "barcode-scanner": "工具系统", "text-editor": "工具系统",
     "markdown": "工具系统", "terminal": "工具系统", "ssh": "工具系统",
     "clipboard": "工具系统", "automation": "工具系统",
+    # v6.19.0 分类归位: strong-signal topics that used to leave
+    # apps in the 自动发现 bucket (user feedback 2026-12-19).
+    "crossword": "游戏", "sudoku": "游戏", "minesweeper": "游戏",
+    "solitaire": "游戏", "idle-game": "游戏", "runner-game": "游戏",
+    "anime": "影音阅读", "manga-reader": "影音阅读",
+    "illustration": "影音阅读", "radio": "影音阅读",
+    "internet-radio": "影音阅读", "wallpaper": "工具系统",
+    "live-wallpaper": "工具系统", "installer": "工具系统",
+    "app-manager": "工具系统", "package-manager": "工具系统",
+    "proxy": "浏览器隐私", "socks5": "浏览器隐私",
+    "wallet": "生活安全", "alarm": "生活安全",
+    "ai-agent": "工具系统", "llm": "工具系统",
 }
 # Distinctive description phrases per category (English phrases match
 # on word boundaries, Chinese as substrings). Deliberately phrases,
@@ -600,29 +612,56 @@ CATEGORY_KEYWORDS = {
     "游戏": ("board game", "card game", "puzzle game", "chess game",
              "arcade game", "roguelike", "game emulator", "gamestream",
              "console emulator", "棋盘游戏",
-             "卡牌游戏", "益智游戏", "模拟器"),
+             "卡牌游戏", "益智游戏", "模拟器",
+             # v6.19.0: strong single signals from the unfiled pile.
+             "chess", "crossword", "nonogram", "sudoku", "minesweeper",
+             "solitaire", "endless runner", "idle rpg", "word puzzle",
+             "logic puzzle", "match-3", "numberlink", "国际象棋",
+             "填字游戏", "数独", "扫雷"),
     "影音阅读": ("music player", "video player", "media player",
                  "podcast player", "rss reader", "ebook reader",
                  "comic reader", "audiobook", "photo gallery",
                  "pdf reader", "music client", "music app", "manga",
                  "音乐播放器", "视频播放器", "播客", "漫画", "看番", "番剧",
-                 "电子书", "漫画阅读", "相册"),
+                 "电子书", "漫画阅读", "相册",
+                 "podcast", "of music", "internet radio", "radio player",
+                 "media stack", "document reader", "e-reader",
+                 "e-books", "midi synth", "pixiv", "acg", "追番",
+                 "投屏", "dlna"),
     "浏览器隐私": ("web browser", "password manager", "authenticator",
                    "ad blocker", "vpn client", "firewall",
                    "two-factor", "浏览器", "密码管理器", "双重验证",
-                   "广告拦截", "防火墙"),
+                   "广告拦截", "防火墙",
+                   "vpn", "socks5 proxy", "hide your private",
+                   "block adult sites"),
     "生活安全": ("weather forecast", "calendar app", "offline maps",
                  "habit tracker", "expense tracker", "shopping list",
                  "recipe app", "fitness tracker", "天气预报", "日历",
                  "离线地图", "习惯打卡", "记账", "购物清单", "菜谱",
                  "translation app", "openstreetmap", "map editor",
-                 "sms gateway", "翻译", "短信"),
+                 "sms gateway", "翻译", "短信",
+                 "expense", "支出", "记一笔", "finance manager",
+                 "money manager", "personal finances",
+                 "subscription tracker", "workout tracker", "calorie",
+                 "alarms", "alarm", "count your days", "parental control",
+                 "supermarket prices", "knitting", "crochet", "prayer",
+                 "scripture", "bitcoin", "lightning client", "wallet",
+                 "digital detox", "app blocker", "reminders for your",
+                 "count down to special days"),
     "工具系统": ("file manager", "file explorer", "note taking",
                  "text editor", "email client", "qr code scanner",
                  "barcode scanner", "terminal emulator", "clipboard manager",
                  "文件管理器", "笔记", "文本编辑器", "邮件客户端",
                  "app patcher", "f-droid client",
-                 "二维码扫描", "终端"),
+                 "二维码扫描", "终端",
+                 "installer", "installerx", "uninstall android apps", "app manager",
+                 "wallpaper manager", "live wallpaper", "壁纸",
+                 "two-way sync", "同步客户端", "nextcloud",
+                 "contacts backup", "联系人备份", "voice input",
+                 "keyboard", "键盘", "volume locker", "notebook",
+                 "sketchbook", "todo.txt", "ssh", "sftp",
+                 "coding agents", "ai agent", "转写语音", "transcribe",
+                 "管理你的 android 应用"),
 }
 CATEGORY_INFERENCE_MARGIN = 3
 
@@ -669,6 +708,35 @@ def infer_store_category(topics=None, name="", description=""):
     return None, None, scores
 
 
+# Tie-break order for filing when signals conflict (same judgement
+# as FDROID_CATEGORY_PRIORITY: specific beats generic 工具系统).
+# Defined here because FDROID_CATEGORY_PRIORITY lives further down.
+CATEGORY_TIEBREAK = ("游戏", "影音阅读", "浏览器隐私", "生活安全",
+                     "工具系统")
+
+
+def filed_category_or_fallback(topics=None, name="", description=""):
+    """(category, source) that always lands in a real store
+    category (v6.19.0 分类归位, user feedback: auto-discovered
+    apps must not pile up in a 自动发现 category bucket; origin
+    keeps the auto-discovered badge). Clear signal files as
+    before; conflicting signals break by CATEGORY_TIEBREAK
+    (source keyword-tiebreak); no signal at all files under
+    工具系统 (source fallback) so the app is still integrated
+    into the store instead of dumped in an origin bucket. The
+    source stamp keeps every such filing auditable."""
+    category, source, scores = infer_store_category(
+        topics, name, description)
+    if category:
+        return category, source
+    best = max(scores.values()) if scores else 0
+    if best > 0:
+        for candidate in CATEGORY_TIEBREAK:
+            if scores.get(candidate) == best:
+                return candidate, "keyword-tiebreak"
+    return "工具系统", "fallback"
+
+
 def backfill_discovered_categories(discovered):
     """File already-discovered GitHub apps still sitting in 自动发现
     under the store category their stored topics / name / description
@@ -711,7 +779,13 @@ def backfill_discovered_categories(discovered):
             skipped["alreadyFiled"] += 1
             continue
         eligible += 1
-        category, source, scores = infer_store_category(
+        # v6.19.0: every eligible entry lands in a real
+        # category (tie-break / fallback included); nothing
+        # stays in the 自动发现 bucket any more.
+        category, source = filed_category_or_fallback(
+            entry.get("topics"), entry.get("name"),
+            entry.get("description"))
+        _cat, _src, scores = infer_store_category(
             entry.get("topics"), entry.get("name"),
             entry.get("description"))
         ranked = sorted(scores.items(),
@@ -2803,7 +2877,22 @@ def discover_fdroid(known_packages, now, existing=None, seed=None,
             continue
         meta = info.get("metadata", {})
         category = fdroid_store_category(meta.get("categories"))
-        if category != "自动发现":
+        if category == "自动发现":
+            # v6.19.0: official categories unmapped -> file by
+            # name/description signal, fallback included, so
+            # no F-Droid app stays in the 自动发现 bucket.
+            category, source = filed_category_or_fallback(
+                entry.get("topics"), entry.get("name"),
+                entry.get("description"))
+            entry["category"] = category
+            entry["categorySource"] = source
+            refiled += 1
+            if isinstance(stats, dict):
+                stats["fdroidRefiledCount"] = refiled
+                by_cat = stats["fdroidRefiledByCategory"]
+                by_cat[category] = by_cat.get(category, 0) + 1
+                stats["fdroidRefiled"].append(entry.get("id"))
+        elif category != "自动发现":
             entry["category"] = category
             entry["categorySource"] = "fdroid"
             entry["fdroidCategories"] = fdroid_category_names(
@@ -2891,13 +2980,18 @@ def discover_fdroid(known_packages, now, existing=None, seed=None,
                 if group_shots:
                     shots = group_shots
                     break
+            _fd_cat = fdroid_store_category(meta.get("categories"))
+            if _fd_cat == "自动发现":
+                _fd_cat, _fd_src = filed_category_or_fallback(
+                    None, name, record["description"])
+            else:
+                _fd_src = "fdroid"
             out.append({
                 "screenshots": shots,
                 "id": f"auto-fd-{slug}", "name": name,
                 "author": record["author"],
-                "category": fdroid_store_category(
-                    meta.get("categories")),
-                "categorySource": "fdroid",
+                "category": _fd_cat,
+                "categorySource": _fd_src,
                 "fdroidCategories": fdroid_category_names(
                     meta.get("categories")),
                 "description": record["description"],
@@ -3209,13 +3303,12 @@ def recheck_external_entries(discovered, now, fetch_repo=None,
             if usable:
                 entry["downloadPolicy"] = "in-store"
                 if entry.get("category") == "官方外链":
-                    category, source, _scores = \
-                        infer_store_category(
+                    category, source = \
+                        filed_category_or_fallback(
                             entry.get("topics"), entry.get("name"),
                             entry.get("description"))
-                    entry["category"] = category or "自动发现"
-                    if source:
-                        entry["categorySource"] = source
+                    entry["category"] = category
+                    entry["categorySource"] = source
                 promoted.append({
                     "repo": repo, "id": entry.get("id"),
                     "license": entry.get("license"),
@@ -3678,13 +3771,15 @@ def main():
         if not claim_or_report(record):
             continue
         slug = re.sub(r"[^a-z0-9]+", "-", repo["name"].lower()).strip("-")
-        filed_category, filed_source, _scores = infer_store_category(
-            record.get("topics"), repo["name"], record["description"])
+        filed_category, filed_source = \
+            filed_category_or_fallback(
+                record.get("topics"), repo["name"],
+                record["description"])
         entry = {
             "id": f"auto-{slug}",
             "name": repo["name"],
             "author": repo["owner"]["login"],
-            "category": filed_category or "自动发现",
+            "category": filed_category,
             "categorySource": filed_source,
             "topics": record.get("topics") or [],
             "description": record["description"],

@@ -614,8 +614,13 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  and external entries excluded (those never download
      *  in-store). Same rule as the updates tab badge. */
     fun pendingUpdateApps(): List<CatalogApp> = apps.filter { app ->
+        // Slim (v6.18.0): version-only lookup; the heavy
+        // installed() info (permissions/cert/size) is only
+        // for detail surfaces, and filling its cache for the
+        // whole catalog here was pure waste.
         !app.isExternal && app.id !in ignoredUpdates &&
-            installed(app)?.let { hasUpdate(app, it) } == true
+            InstalledApps.versionInfo(context, app.packageName)
+                ?.let { hasUpdate(app, it) } == true
     }
 
     var lastPolicyNote by mutableStateOf<String?>(null)
@@ -655,14 +660,23 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val decision = com.tuxunopen.android.data.AutoUpdatePolicy
             .evaluateNow(context, settings)
         if (!decision.allowed) return
-        pendingUpdateApps().forEach { app ->
-            val current = downloads[app.id]
-            if (current !is DownloadState.Downloading &&
-                current !is DownloadState.Verifying &&
-                current != DownloadState.Queued &&
-                current !is DownloadState.ReadyToInstall
-            ) {
-                download(app)
+        // Slim (v6.18.0): the pending scan asks the system
+        // about every catalog package; that ran on the main
+        // thread right after a refresh published. Scan on
+        // IO, queue back on Main; same apps, same order.
+        scope.launch(Dispatchers.IO) {
+            val pending = pendingUpdateApps()
+            withContext(Dispatchers.Main) {
+                pending.forEach { app ->
+                    val current = downloads[app.id]
+                    if (current !is DownloadState.Downloading &&
+                        current !is DownloadState.Verifying &&
+                        current != DownloadState.Queued &&
+                        current !is DownloadState.ReadyToInstall
+                    ) {
+                        download(app)
+                    }
+                }
             }
         }
     }
@@ -1449,35 +1463,47 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      */
     private fun notifyNewUpdates(apps: List<CatalogApp>) {
         if (!updateNotify && subscriptions.isEmpty()) return
-        // Data-layer filter: ignored wins over everything, a
-        // subscription notifies even with the global switch
-        // off, otherwise the global switch decides. Either way
-        // the app must be installed with an update available.
-        val updates = apps.filter { app ->
-            UpdateSubscriptionStore.shouldNotifyUpdate(
-                context, app.id,
-            ) && run {
-                val info =
-                    InstalledApps.info(context, app.packageName)
-                info != null && hasUpdate(app, info)
-            }
+        // Filter: ignored wins over everything, a subscription
+        // notifies even with the global switch off, otherwise
+        // the global switch decides. Either way the app must
+        // be installed with an update available.
+        // Slim (v6.18.0): shouldNotifyUpdate re-read the
+        // ignored list, the subscription list and the whole
+        // settings store from disk for EVERY app, and info()
+        // fetched permissions/certs just to compare versions.
+        // The in-memory state already holds all three lists;
+        // capture them once and ask version-only. The info
+        // is kept so the inbox write below does not query
+        // the same package a second time.
+        val ignored = ignoredUpdates
+        val subbed = subscriptions
+        val globalNotify = settings.notifyUpdates
+        val updates = ArrayList<Pair<CatalogApp, InstalledInfo>>()
+        for (app in apps) {
+            if (app.id in ignored) continue
+            if (app.id !in subbed && !globalNotify) continue
+            val info = InstalledApps.versionInfo(
+                context, app.packageName,
+            ) ?: continue
+            if (hasUpdate(app, info)) updates.add(app to info)
         }
-        val keys = updates.map { it.id + "@" + it.version }.toSet()
+        val keys = updates
+            .map { it.first.id + "@" + it.first.version }.toSet()
         val already = UiPrefsStore.notifiedUpdates(context)
         UiPrefsStore.saveNotifiedUpdates(context, keys)
         val fresh = updates.filter {
-            (it.id + "@" + it.version) !in already
+            (it.first.id + "@" + it.first.version) !in already
         }
         if (fresh.isNotEmpty()) {
-            UpdateNotifier.notifyUpdates(context, fresh)
+            UpdateNotifier.notifyUpdates(
+                context, fresh.map { it.first },
+            )
             // Same events into the inbox (v1.5.0), deduped
             // per app+version by the store.
-            for (app in fresh) {
+            for ((app, info) in fresh) {
                 NotificationInboxStore.addUpdate(
                     context, app,
-                    installedVersion = InstalledApps
-                        .info(context, app.packageName)
-                        ?.versionName,
+                    installedVersion = info.versionName,
                 )
             }
             val freshInbox =

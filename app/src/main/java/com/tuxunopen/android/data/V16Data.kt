@@ -1653,7 +1653,11 @@ fun categoryBoard(
     nowMillis: Long = System.currentTimeMillis(),
     trendMonths: Int = 6,
 ): CategoryBoard? {
-    val group = apps.filter { it.category == category }
+    val group = if (category == "全部") {
+        apps
+    } else {
+        apps.filter { it.category == category }
+    }
     if (group.isEmpty()) return null
     val limit = limitPerBoard.coerceAtLeast(0)
     // Slim (v6.9.0): the scored filter, total bytes, the
