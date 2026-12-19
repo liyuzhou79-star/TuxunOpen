@@ -3382,7 +3382,8 @@ def main():
         "checked": checked,
         "addedThisRun": [a["source"].get("repo") or a["packageName"]
                          for a in added],
-        "addedExternalThisRun": [a["source"]["repo"]
+        "addedExternalThisRun": [(a.get("source") or {}).get("repo")
+                                 or a.get("packageName")
                                  for a in added_external],
         "promotedExternalThisRun": promoted_external,
         "externalHealth": external_health,
@@ -3432,7 +3433,12 @@ def main():
           f"manual "
           f"{link_health['repairAutoExecution']['manualRequiredCount']}")
     for a in added:
-        print(f"ADDED {a['source']['repo']} ({a['license']}, {a['packageName']})")
+        # F-Droid-sourced entries have no source.repo (their
+        # source is {type: fdroid, package: ...}); printing it
+        # directly crashed the 2026-12-19 scheduled run after
+        # the files were already written.
+        print(f"ADDED {(a.get('source') or {}).get('repo') or a.get('packageName') or a.get('id')} "
+              f"({a.get('license')}, {a.get('packageName')})")
     return 0
 
 
