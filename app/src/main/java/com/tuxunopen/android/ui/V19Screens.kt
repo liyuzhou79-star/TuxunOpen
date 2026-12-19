@@ -95,6 +95,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -689,6 +690,11 @@ private fun SubscriptionRow(
     val matching = remember(state.apps, sub.key) {
         state.apps.filter { sub.matches(it) }
     }
+    // Slim (v4.8.0): default 12, expandable to every match
+    // (previously the rest were only a count, names hidden).
+    var showAllMatching by remember(sub.key) {
+        mutableStateOf(false)
+    }
     GroupCard {
         Column(modifier = Modifier.padding(horizontal = 18.dp)) {
             Row(
@@ -803,7 +809,12 @@ exit = androidx.compose.animation.fadeOut(),
                             modifier = Modifier.padding(vertical = 8.dp),
                         )
                     }
-                    for (app in matching.take(12)) {
+                    val shownMatching = if (showAllMatching) {
+                        matching
+                    } else {
+                        matching.take(12)
+                    }
+                    for (app in shownMatching) {
                         Row(
                             modifier = Modifier.fillMaxWidth()
                                 .clickable(role = Role.Button) {
@@ -820,6 +831,8 @@ exit = androidx.compose.animation.fadeOut(),
                                     style = MaterialTheme.typography
                                         .bodyLarge,
                                     fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
                                     "${app.versionName} · ${app.category}" +
@@ -828,19 +841,36 @@ exit = androidx.compose.animation.fadeOut(),
                                         .bodyMedium,
                                     color = MaterialTheme.colorScheme
                                         .onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
                         }
                     }
                     if (matching.size > 12) {
-                        Text(
-                            "还有 ${matching.size - 12} 个，" +
-                                "去分类页或搜索里看全部。",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
-                            modifier = Modifier.padding(vertical = 6.dp),
-                        )
+                        TextButton(
+                            onClick = {
+                                showAllMatching = !showAllMatching
+                                Haptics.tick()
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(
+                                if (showAllMatching) {
+                                    "收起，只看前十二个"
+                                } else {
+                                    "展开全部 ${matching.size} 个"
+                                },
+                            )
+                            Icon(
+                                if (showAllMatching) {
+                                    Icons.Filled.ExpandLess
+                                } else {
+                                    Icons.Filled.ExpandMore
+                                },
+                                contentDescription = null,
+                            )
+                        }
                     }
                     OutlinedButton(
                         onClick = {

@@ -110,6 +110,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.BuildConfig
@@ -1071,6 +1072,15 @@ private val HELP_FAQS: List<FaqItem> = listOf(
     "一条没删。",
     "打开我的", V20Action.TAB_MY,
 ),
+    FaqItem(
+    "看详情",
+    "对比选单和订阅名单怎么变短了？",
+    "v4.8.0 继续精简：对比时选 App 没搜默认只露前二" +
+    "十个、搜了全显匹配项；订阅展开默认列十二个，点" +
+    "「展开全部」能看全（以前其余只有个数）；资料缺" +
+    "口名单展开后也能收起。内容一条没删。",
+    "打开我的", V20Action.TAB_MY,
+),
 )
 
 @Composable
@@ -1996,6 +2006,8 @@ fun CatalogCoverageScreen(
                                         style = MaterialTheme.typography
                                             .titleMedium,
                                         fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
                                     Text(
                                         app.category + " · " + app.author +
@@ -2004,6 +2016,8 @@ fun CatalogCoverageScreen(
                                             .bodyMedium,
                                         color = MaterialTheme.colorScheme
                                             .onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
                                 }
                                 Icon(
@@ -2016,19 +2030,31 @@ fun CatalogCoverageScreen(
                             }
                         }
                     }
-                    if (!showAllGaps && gapMetric.missingApps.size > 20) {
+                    if (gapMetric.missingApps.size > 20) {
                         item(key = "coverage-gap-more") {
-                            OutlinedButton(
+                            TextButton(
                                 onClick = {
-                                    showAllGaps = true
+                                    showAllGaps = !showAllGaps
                                     Haptics.tick()
                                 },
                                 shapes = ButtonDefaults.shapes(),
-                                modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Text(
-                                    "显示全部 ${gapMetric.missingApps.size} " +
-                                        "个缺口 App",
+                                    if (showAllGaps) {
+                                        "收起，只看前二十个"
+                                    } else {
+                                        "展开全部 " +
+                                            "${gapMetric.missingApps.size} " +
+                                            "个缺口 App"
+                                    },
+                                )
+                                Icon(
+                                    if (showAllGaps) {
+                                        Icons.Filled.ExpandLess
+                                    } else {
+                                        Icons.Filled.ExpandMore
+                                    },
+                                    contentDescription = null,
                                 )
                             }
                         }

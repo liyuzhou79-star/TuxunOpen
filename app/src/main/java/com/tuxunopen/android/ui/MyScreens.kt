@@ -2856,6 +2856,13 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v4.8.0" to "继续精简：对比" +
+                            "选 App 默认只露前二" +
+                            "十个、搜了全显；订" +
+                            "阅名单可展开看全；" +
+                            "缺口名单可收起；统" +
+                            "计页删重复说明、计" +
+                            "数缓存滚动更顺。",
                         "v4.7.0" to "继续精简：商店" +
                             "统计的许可证与作者" +
                             "排行默认只露前五可" +
@@ -4204,6 +4211,77 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
     // Slim (v4.7.0): license/author rankings default to top 5.
     var licensesExpanded by remember { mutableStateOf(false) }
     var authorsExpanded by remember { mutableStateOf(false) }
+    // Slim (v4.8.0): header/distribution counts cached once
+    // per catalog instead of recounting on every recompose.
+    val curatedCount = remember(apps) {
+        apps.count { it.origin == "curated" }
+    }
+    val autoCount = remember(apps) {
+        apps.count { it.origin == "auto" && !it.isExternal }
+    }
+    val externalCount = remember(apps) {
+        apps.count { it.isExternal }
+    }
+    val totalStars = remember(apps) { apps.sumOf { it.stars ?: 0L } }
+    val screenshotCount = remember(apps) {
+        apps.count { it.screenshots.isNotEmpty() }
+    }
+    val iconCount = remember(apps) {
+        apps.count { !it.iconUrl.isNullOrBlank() }
+    }
+    val avgSize = remember(apps) {
+        val sized = apps.filter { it.apkSize > 0 }
+        if (sized.isEmpty()) {
+            0L
+        } else {
+            sized.sumOf { it.apkSize } / sized.size
+        }
+    }
+    val qualityBuckets = remember(apps) {
+        listOf(
+            "优秀（80–100）" to apps.count { it.quality >= 80 },
+            "良好（60–79）" to apps.count { it.quality in 60..79 },
+            "一般（40–59）" to apps.count { it.quality in 40..59 },
+            "待提升（0–39）" to apps.count { it.quality in 0..39 },
+        )
+    }
+    val unscoredCount = remember(apps) {
+        apps.count { it.quality < 0 }
+    }
+    val staleCount = remember(apps) { apps.count { isStale(it) } }
+    val sizeBuckets = remember(apps) {
+        val mb = 1024L * 1024L
+        listOf(
+            "小巧（5 MB 以内）" to apps.count {
+                it.apkSize in 1 until 5 * mb
+            },
+            "轻量（5–20 MB）" to apps.count {
+                it.apkSize in 5 * mb until 20 * mb
+            },
+            "中等（20–50 MB）" to apps.count {
+                it.apkSize in 20 * mb until 50 * mb
+            },
+            "偏大（50–100 MB）" to apps.count {
+                it.apkSize in 50 * mb until 100 * mb
+            },
+            "大块头（100 MB 以上）" to apps.count {
+                it.apkSize >= 100 * mb
+            },
+        )
+    }
+    val unknownSizeCount = remember(apps) {
+        apps.count { it.apkSize <= 0 }
+    }
+    val sizedStats = remember(apps) {
+        val sizedApps = apps.filter { it.apkSize > 0 }
+            .sortedBy { it.apkSize }
+        if (sizedApps.isEmpty()) {
+            null
+        } else {
+            sizedApps[sizedApps.size / 2].apkSize to
+                sizedApps.sumOf { it.apkSize }
+        }
+    }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("商店统计", onBack)
         Column(
@@ -4221,18 +4299,12 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "人工精选 ${apps.count { it.origin == "curated" }} 个 · " +
-                            "自动发现 ${apps.count { it.origin == "auto" && !it.isExternal }} 个 · " +
-                            "官方外链 ${apps.count { it.isExternal }} 个",
+                        "人工精选 $curatedCount 个 · " +
+                            "自动发现 $autoCount 个 · " +
+                            "官方外链 $externalCount 个",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Text(
-                        "商店不托管安装包，全部直连作者官方渠道。",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    val totalStars = apps.sumOf { it.stars ?: 0L }
                     if (totalStars > 0) {
                         Text(
                             "这些项目在 GitHub 上一共被点了 " +
@@ -4244,22 +4316,16 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         )
                     }
                     Text(
-                        "有官方截图的 " +
-                            apps.count { it.screenshots.isNotEmpty() } +
-                            " 个，有官方图标的 " +
-                            apps.count { !it.iconUrl.isNullOrBlank() } +
-                            " 个",
+                        "有官方截图的 $screenshotCount 个，" +
+                            "有官方图标的 $iconCount 个",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,
                     )
-                    val sized = apps.filter { it.apkSize > 0 }
-                    if (sized.isNotEmpty()) {
+                    if (avgSize > 0) {
                         Text(
                             "平均安装包 " + com.tuxunopen.android.data
-                                .formatSize(
-                                    sized.sumOf { it.apkSize } / sized.size,
-                                ),
+                                .formatSize(avgSize),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
@@ -4825,28 +4891,14 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 .onSurfaceVariant,
                         )
                         Spacer(Modifier.height(6.dp))
-                        val buckets = listOf(
-                            "优秀（80–100）" to apps.count {
-                                it.quality >= 80
-                            },
-                            "良好（60–79）" to apps.count {
-                                it.quality in 60..79
-                            },
-                            "一般（40–59）" to apps.count {
-                                it.quality in 40..59
-                            },
-                            "待提升（0–39）" to apps.count {
-                                it.quality in 0..39
-                            },
-                        )
-                        for ((label, count) in buckets) {
+                        for ((label, count) in qualityBuckets) {
                             StatRow(label, count, apps.size)
                         }
-                        val unscored = apps.count { it.quality < 0 }
-                        if (unscored > 0) {
-                            StatRow("还没评分", unscored, apps.size)
+                        if (unscoredCount > 0) {
+                            StatRow(
+                                "还没评分", unscoredCount, apps.size,
+                            )
                         }
-                        val staleCount = apps.count { isStale(it) }
                         Spacer(Modifier.height(6.dp))
                         Text(
                             "其中 $staleCount 个超过一年没发新版，" +
@@ -4862,42 +4914,23 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             SectionTitle("安装包大小分布")
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
-                    val mb = 1024L * 1024L
-                    val buckets = listOf(
-                        "小巧（5 MB 以内）" to apps.count {
-                            it.apkSize in 1 until 5 * mb
-                        },
-                        "轻量（5–20 MB）" to apps.count {
-                            it.apkSize in 5 * mb until 20 * mb
-                        },
-                        "中等（20–50 MB）" to apps.count {
-                            it.apkSize in 20 * mb until 50 * mb
-                        },
-                        "偏大（50–100 MB）" to apps.count {
-                            it.apkSize in 50 * mb until 100 * mb
-                        },
-                        "大块头（100 MB 以上）" to apps.count {
-                            it.apkSize >= 100 * mb
-                        },
-                    )
-                    for ((label, count) in buckets) {
+                    for ((label, count) in sizeBuckets) {
                         StatRow(label, count, apps.size)
                     }
-                    val unknownSize = apps.count { it.apkSize <= 0 }
-                    if (unknownSize > 0) {
-                        StatRow("大小未知", unknownSize, apps.size)
+                    if (unknownSizeCount > 0) {
+                        StatRow(
+                            "大小未知", unknownSizeCount, apps.size,
+                        )
                     }
-                    val sizedApps = apps.filter { it.apkSize > 0 }
-                        .sortedBy { it.apkSize }
-                    if (sizedApps.isNotEmpty()) {
+                    if (sizedStats != null) {
                         Spacer(Modifier.height(6.dp))
                         Text(
                             "一半的 App 不超过 " +
                                 com.tuxunopen.android.data.formatSize(
-                                    sizedApps[sizedApps.size / 2].apkSize,
+                                    sizedStats.first,
                                 ) + "，全部加起来 " +
                                 com.tuxunopen.android.data.formatSize(
-                                    sizedApps.sumOf { it.apkSize },
+                                    sizedStats.second,
                                 ) + "。",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,

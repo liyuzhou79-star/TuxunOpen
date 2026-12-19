@@ -29,6 +29,8 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CompareArrows
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Search
@@ -111,13 +113,23 @@ fun CompareScreen(
 @Composable
 private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
     var query by remember { mutableStateOf("") }
+    // Slim (v4.8.0): unsearched picker shows first 20 only;
+    // searching shows every match (old hard cap hid the rest).
+    var pickerExpanded by remember { mutableStateOf(false) }
     val q = query.trim()
-    val candidates = state.apps.filter { app ->
-        q.isEmpty() ||
-            app.name.contains(q, ignoreCase = true) ||
-            app.author.contains(q, ignoreCase = true) ||
-            app.category.contains(q) ||
-            app.intro.contains(q)
+    val candidates = remember(state.apps, q) {
+        state.apps.filter { app ->
+            q.isEmpty() ||
+                app.name.contains(q, ignoreCase = true) ||
+                app.author.contains(q, ignoreCase = true) ||
+                app.category.contains(q) ||
+                app.intro.contains(q)
+        }
+    }
+    val shownCandidates = if (q.isNotEmpty() || pickerExpanded) {
+        candidates
+    } else {
+        candidates.take(20)
     }
     ScrollbarLazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -148,7 +160,13 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                         for (app in picked) {
                             AssistChip(
                                 onClick = { state.toggleCompare(app) },
-                                label = { Text(app.name) },
+                                label = {
+                                    Text(
+                                        app.name,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                },
                                 trailingIcon = {
                                     Icon(
                                         Icons.Filled.Close,
@@ -185,7 +203,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                 )
             }
         }
-        items(candidates.take(80), key = { "pick-" + it.id }) { app ->
+        items(shownCandidates, key = { "pick-" + it.id }) { app ->
             val selected = app.id in state.compareIds
             Card(
                 onClick = { state.toggleCompare(app) },
@@ -213,14 +231,17 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        Text(
-                            app.intro,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        if (app.intro.isNotBlank()) {
+                            Text(
+                                app.intro,
+                                style = MaterialTheme.typography
+                                    .bodyMedium,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                         Text(
                             "${app.category} · ${formatSize(app.apkSize)}" +
                                 (app.stars?.let {
@@ -229,6 +250,8 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                     Checkbox(
@@ -238,15 +261,31 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                 }
             }
         }
-        if (candidates.size > 80) {
-            item(key = "picker-more") {
-                Text(
-                    "还有 ${candidates.size - 80} 个没列出来，" +
-                        "搜一下名字更快。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 8.dp),
-                )
+        if (q.isEmpty() && candidates.size > 20) {
+            item(key = "picker-expand") {
+                TextButton(
+                    onClick = {
+                        pickerExpanded = !pickerExpanded
+                        Haptics.tick()
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) {
+                    Text(
+                        if (pickerExpanded) {
+                            "收起，只看前二十个"
+                        } else {
+                            "展开全部 ${candidates.size} 个"
+                        },
+                    )
+                    Icon(
+                        if (pickerExpanded) {
+                            Icons.Filled.ExpandLess
+                        } else {
+                            Icons.Filled.ExpandMore
+                        },
+                        contentDescription = null,
+                    )
+                }
             }
         }
     }
