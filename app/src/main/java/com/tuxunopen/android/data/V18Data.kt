@@ -837,21 +837,65 @@ object MonthlyUsageReports {
         val prevStart = cal.timeInMillis
         val prevKey = monthKeyOf(prevStart)
 
-        val entries = traffic.filter {
-            it.timeMillis in start until end
-        }
-        val prevEntries = traffic.filter {
-            it.timeMillis in prevStart until start
-        }
-        fun bytesOf(kind: TrafficNetworkKind): Long =
-            entries.filter { it.networkKind == kind }
-                .sumOf { it.bytes }
         val byDayMap = LinkedHashMap<String, TrafficBucket>()
         for (day in 1..daysInMonth) {
             val label = monthKey + "-" + formatPad2(day)
             byDayMap[label] = TrafficBucket(label, 0L, 0)
         }
-        for (entry in entries) {
+        // Perf (v6.42.0): traffic used to be filtered twice
+        // (this month + last month) and this month's entries
+        // then re-scanned a dozen times (totals, success /
+        // failure, five network kinds each filter+sumOf+
+        // count, byApp groupBy, maxBy). One pass now splits
+        // the months and accumulates everything; the
+        // largest entry still keeps the first maximum, and
+        // network/app ordering below is unchanged.
+        var trafficBytes = 0L
+        var trafficCount = 0
+        var trafficSuccessCount = 0
+        var trafficSuccessBytes = 0L
+        var trafficFailedBytes = 0L
+        var prevCount = 0
+        var prevBytes = 0L
+        var largestDownload: DownloadTrafficEntry? = null
+        val networkBytes =
+            LongArray(TrafficNetworkKind.entries.size)
+        val networkCounts =
+            IntArray(TrafficNetworkKind.entries.size)
+        val appBuckets =
+            LinkedHashMap<String, TrafficBucket>()
+        for (entry in traffic) {
+            if (entry.timeMillis in prevStart until start) {
+                prevCount++
+                prevBytes += entry.bytes
+                continue
+            }
+            if (entry.timeMillis !in start until end) {
+                continue
+            }
+            trafficCount++
+            trafficBytes += entry.bytes
+            if (entry.ok) {
+                trafficSuccessCount++
+                trafficSuccessBytes += entry.bytes
+            } else {
+                trafficFailedBytes += entry.bytes
+            }
+            networkBytes[entry.networkKind.ordinal] +=
+                entry.bytes
+            networkCounts[entry.networkKind.ordinal]++
+            val appName = entry.appName.ifBlank { entry.appId }
+            val appBucket = appBuckets[appName]
+            appBuckets[appName] = TrafficBucket(
+                appName,
+                (appBucket?.bytes ?: 0L) + entry.bytes,
+                (appBucket?.count ?: 0) + 1,
+            )
+            if (largestDownload == null ||
+                entry.bytes > largestDownload.bytes
+            ) {
+                largestDownload = entry
+            }
             val label = formatCatalogDay(entry.timeMillis)
             val bucket = byDayMap[label] ?: continue
             byDayMap[label] = bucket.copy(
@@ -859,8 +903,13 @@ object MonthlyUsageReports {
                 count = bucket.count + 1,
             )
         }
-        val records = downloadRecords.filter {
-            it.timeMillis in start until end
+        var recordCount = 0
+        var recordSuccessCount = 0
+        for (record in downloadRecords) {
+            if (record.timeMillis in start until end) {
+                recordCount++
+                if (record.ok) recordSuccessCount++
+            }
         }
         val snapshot = snapshots
             .firstOrNull { it.monthKey == monthKey }
@@ -870,36 +919,32 @@ object MonthlyUsageReports {
         return MonthlyUsageReport(
             monthKey = monthKey,
             isCurrentMonth = isCurrent,
-            trafficBytes = entries.sumOf { it.bytes },
-            trafficCount = entries.size,
-            trafficSuccessCount = entries.count { it.ok },
-            trafficSuccessBytes = entries
-                .filter { it.ok }.sumOf { it.bytes },
-            trafficFailedBytes = entries
-                .filter { !it.ok }.sumOf { it.bytes },
-            wifiBytes = bytesOf(TrafficNetworkKind.WIFI),
-            mobileBytes = bytesOf(TrafficNetworkKind.MOBILE),
-            ethernetBytes = bytesOf(TrafficNetworkKind.ETHERNET),
-            vpnBytes = bytesOf(TrafficNetworkKind.VPN),
-            unknownNetworkBytes =
-                bytesOf(TrafficNetworkKind.UNKNOWN),
+            trafficBytes = trafficBytes,
+            trafficCount = trafficCount,
+            trafficSuccessCount = trafficSuccessCount,
+            trafficSuccessBytes = trafficSuccessBytes,
+            trafficFailedBytes = trafficFailedBytes,
+            wifiBytes =
+                networkBytes[TrafficNetworkKind.WIFI.ordinal],
+            mobileBytes =
+                networkBytes[TrafficNetworkKind.MOBILE.ordinal],
+            ethernetBytes = networkBytes[
+                TrafficNetworkKind.ETHERNET.ordinal
+            ],
+            vpnBytes =
+                networkBytes[TrafficNetworkKind.VPN.ordinal],
+            unknownNetworkBytes = networkBytes[
+                TrafficNetworkKind.UNKNOWN.ordinal
+            ],
             byNetwork = TrafficNetworkKind.entries.map { kind ->
                 TrafficBucket(
                     label = kind.label,
-                    bytes = bytesOf(kind),
-                    count = entries.count {
-                        it.networkKind == kind
-                    },
+                    bytes = networkBytes[kind.ordinal],
+                    count = networkCounts[kind.ordinal],
                 )
             }.filter { it.count > 0 }
                 .sortedByDescending { it.bytes },
-            byApp = entries
-                .groupBy { it.appName.ifBlank { it.appId } }
-                .map { (name, group) ->
-                    TrafficBucket(
-                        name, group.sumOf { it.bytes }, group.size,
-                    )
-                }
+            byApp = appBuckets.values
                 .sortedWith(
                     compareByDescending<TrafficBucket> { it.bytes }
                         .thenBy { it.label },
@@ -907,18 +952,18 @@ object MonthlyUsageReports {
                 .take(topApps.coerceAtLeast(0)),
             byDay = byDayMap.values.toList(),
             activeDays = byDayMap.values.count { it.count > 0 },
-            largestDownload = entries.maxByOrNull { it.bytes },
-            downloadRecordCount = records.size,
-            downloadRecordSuccessCount = records.count { it.ok },
+            largestDownload = largestDownload,
+            downloadRecordCount = recordCount,
+            downloadRecordSuccessCount = recordSuccessCount,
             storageSnapshot = snapshot,
             liveStorage = if (isCurrent) liveStorage else null,
             // No entries last month could mean "no downloads"
             // or "log did not exist yet"; only compare when
             // last month actually has traffic on record.
-            previousTrafficBytes = if (prevEntries.isEmpty()) {
+            previousTrafficBytes = if (prevCount == 0) {
                 null
             } else {
-                prevEntries.sumOf { it.bytes }
+                prevBytes
             },
             previousStorageBytes = prevSnapshot?.totalBytes,
         )

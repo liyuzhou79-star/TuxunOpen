@@ -415,11 +415,25 @@ object AppHealthCheck {
         installed: Map<String, InstalledInfo>,
         nowMillis: Long = System.currentTimeMillis(),
     ): AppHealthReport {
-        val overallMedian = medianPositive(apps.map { it.apkSize })
-        val categoryMedian = apps.groupBy { it.category }
-            .mapValues { (_, group) ->
-                medianPositive(group.map { it.apkSize })
+        // Perf (v6.42.0): one pass collects the positive
+        // sizes overall and per category (the median only
+        // ever looked at positive sizes); a category with
+        // none still falls back to the overall median.
+        val overallSizes = ArrayList<Long>()
+        val categorySizes =
+            HashMap<String, ArrayList<Long>>()
+        for (app in apps) {
+            if (app.apkSize > 0) {
+                overallSizes.add(app.apkSize)
+                categorySizes.getOrPut(app.category) {
+                    ArrayList()
+                }.add(app.apkSize)
             }
+        }
+        val overallMedian = medianPositive(overallSizes)
+        val categoryMedian = categorySizes.mapValues {
+            (_, sizes) -> medianPositive(sizes)
+        }
         val entries = apps.mapNotNull { app ->
             val info = installed[app.id] ?: return@mapNotNull null
             checkOne(
@@ -1139,7 +1153,17 @@ fun downloadTrafficStats(
         LongArray(TrafficNetworkKind.entries.size)
     val networkCounts =
         IntArray(TrafficNetworkKind.entries.size)
+    // Perf (v6.42.0): byApp rides along in this pass
+    // instead of a groupBy over every entry afterwards.
+    val appBuckets = LinkedHashMap<String, TrafficBucket>()
     for (entry in entries) {
+        val appName = entry.appName.ifBlank { entry.appId }
+        val appBucket = appBuckets[appName]
+        appBuckets[appName] = TrafficBucket(
+            appName,
+            (appBucket?.bytes ?: 0L) + entry.bytes,
+            (appBucket?.count ?: 0) + 1,
+        )
         totalBytes += entry.bytes
         if (entry.ok) {
             successCount++
@@ -1172,10 +1196,7 @@ fun downloadTrafficStats(
             count = bucket.count + 1,
         )
     }
-    val byApp = entries.groupBy { it.appName.ifBlank { it.appId } }
-        .map { (name, group) ->
-            TrafficBucket(name, group.sumOf { it.bytes }, group.size)
-        }
+    val byApp = appBuckets.values
         .sortedWith(
             compareByDescending<TrafficBucket> { it.bytes }
                 .thenBy { it.label },
