@@ -1198,11 +1198,17 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             // away (policy-gated); refresh below re-runs it
             // for anything the new catalog added.
             if (local != null) {
-                IconPreloader.preloadCatalogImages(
-                    context, local.catalog.apps,
-                )
+                // v6.11.0: defer image warm-up so first frame
+                // and catalog refresh are not competing with
+                // dozens of icon downloads on entry.
+                scope.launch(Dispatchers.IO) {
+                    kotlinx.coroutines.delay(2_000)
+                    IconPreloader.preloadCatalogImages(
+                        context, local.catalog.apps,
+                    )
+                }
             }
-            if (settings.autoRefresh && !offlineMode) refresh()
+            if (settings.autoRefresh && !offlineMode) refresh(silent = true)
     }
 
     private var lastRefreshMillis = 0L
@@ -1212,11 +1218,11 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  appear without updating the store app itself. */
     fun refreshIfStale() {
         if (!settings.autoRefresh || offlineMode) return
-        if (System.currentTimeMillis() - lastRefreshMillis < 5 * 60_000) return
-        refresh()
+        if (System.currentTimeMillis() - lastRefreshMillis < 30 * 60_000) return
+        refresh(silent = true)
     }
 
-    fun refresh() {
+    fun refresh(silent: Boolean = false) {
         if (offlineMode) {
             // Honest no-op: say why nothing happened instead of
             // spinning and failing like a network error.
@@ -1226,7 +1232,11 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         }
         lastRefreshMillis = System.currentTimeMillis()
         if (refreshing) return
-        refreshing = true
+        // v6.11.0: auto refresh is silent background work;
+        // only a manual pull/button shows the spinner, so
+        // entering the store never covers content with a
+        // long-loading indicator while cache renders first.
+        if (!silent) refreshing = true
         scope.launch(Dispatchers.IO) {
             try {
                 val oldVersions = catalogState?.catalog?.apps
