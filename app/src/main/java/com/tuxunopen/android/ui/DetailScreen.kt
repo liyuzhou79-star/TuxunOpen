@@ -943,6 +943,72 @@ fun DetailScreen(
                 }
             }
 
+            // Size vs category average (v2.7.0): real catalog
+            // numbers only; external/unknown sizes say so plainly.
+            SectionTitle("和同类比大小")
+            GroupCard {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    val peers = state.apps.filter {
+                        it.category == app.category &&
+                            !it.isExternal && it.apkSize > 0
+                    }
+                    val avg = if (peers.isEmpty()) {
+                        0L
+                    } else {
+                        peers.sumOf { it.apkSize } / peers.size
+                    }
+                    val line = when {
+                        app.isExternal ->
+                            "这是官方外链 App，安装包大小去" +
+                                "官方页面看。店内同分类 " +
+                                peers.size + " 个 App 平均 " +
+                                formatSize(avg) + "，可以参考。"
+                        app.apkSize <= 0 || avg <= 0 ->
+                            "目录里还没有这个 App 的体积" +
+                                "记录，比不了大小。"
+                        app.apkSize < avg ->
+                            "这个 App " + formatSize(app.apkSize) +
+                                "，比同分类平均 " +
+                                formatSize(avg) + " 小，相对轻量。"
+                        app.apkSize > avg ->
+                            "这个 App " + formatSize(app.apkSize) +
+                                "，比同分类平均 " +
+                                formatSize(avg) +
+                                " 大，下载和占用都会多一些。"
+                        else ->
+                            "这个 App " + formatSize(app.apkSize) +
+                                "，和同分类平均差不多。"
+                    }
+                    Text(
+                        line,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                    if (!app.isExternal && app.apkSize > 0 &&
+                        avg > 0
+                    ) {
+                        Spacer(Modifier.height(10.dp))
+                        val frac = (app.apkSize.toFloat() /
+                            (avg * 2).toFloat()).coerceIn(0f, 1f)
+                        LinearProgressIndicator(
+                            progress = { frac },
+                            modifier = Modifier.fillMaxWidth()
+                                .height(8.dp),
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            "条越长体积越大，中间位置约等于" +
+                                "同分类平均。",
+                            style = MaterialTheme.typography
+                                .bodySmall,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+
             if (app.screenshots.isNotEmpty()) {
                 SectionTitle("长什么样（" + app.screenshots.size + " 张）")
                 var viewerIndex by remember {

@@ -1428,6 +1428,10 @@ enum class HomeSection(
         "active-picks", "维护活跃精选",
         "最近还在更新、星标和质量都靠前的应用。",
     ),
+    FRESH_WEEK(
+        "fresh-week", "本周新版",
+        "最近七天刚发布新版的应用。",
+    ),
     SMALL_APPS(
         "small-apps", "轻量小应用",
         "体积小的应用列表。",

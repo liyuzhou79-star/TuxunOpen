@@ -5,7 +5,13 @@ on:
     # Continuous discovery (user order): hourly until the deadline guard
     # in tools/discover.py (2026-12-20 09:00 Asia/Taipei) stops scheduled
     # runs. Manual dispatch always runs.
+    # Two triggers per hour: GitHub schedule delivery is often
+    # delayed or dropped entirely (observed 2026-12-19: no
+    # scheduled run fired for hours). discover.py skips a
+    # scheduled run when the previous report is <45min old, so
+    # the pair cannot double-run; deadline guard unchanged.
     - cron: "23 * * * *"
+    - cron: "53 * * * *"
   workflow_dispatch:
 
 permissions:

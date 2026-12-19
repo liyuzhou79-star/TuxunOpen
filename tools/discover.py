@@ -160,7 +160,22 @@ same way, F-Droid category names matched in every locale;
 ambiguous apps stay unfiled, external stays 官方外链) and the
 `discoveryQuality` 发现质量复盘 (funnel, held-reason taxonomy
 with top blocker, addition completeness, category-gap movement,
-unchanged-gates stamp) in candidates.json.
+unchanged-gates stamp) in candidates.json. v2.2 截图缺口补齐加强:
+the discovered image-gap backfill gains crawl.py's expanded
+official trees (extra locales incl. zh-Hant, Play publisher tree,
+repo screenshot folders, tablet trees — path tables shared via
+crawler_common.py) and tops up thin entries (1-3 screenshots,
+merged deduped, after hard gaps, cap unchanged), with review
+fields (thin/topped-up, capped-out, coverage before/after, fill
+rate) in imageGapBackfill; F-Droid intake screenshots now fall
+back to every locale the index carries and to tablet kinds, and
+face the dimension gate like every other source. v2.2 also adds
+the 分类回填效果复盘 fields to categoryBackfill (eligible/skipped,
+filed/still percents, source/category shares, filed margins,
+no-signal vs ambiguous still reasons, category counts
+before/after with deltas, uncategorized movement, F-Droid re-file
+accounting) and embeds its headline in discoveryQuality. Gates,
+caps, the no-mirror rule and the deadline are unchanged.
 """
 
 import base64
@@ -196,6 +211,9 @@ from crawler_common import (  # noqa: E402
     IMAGE_LOCALES,
     METADATA_IMAGE_ROOTS,
     GITHUB_SCREENSHOT_DIRS,
+    EXTRA_IMAGE_LOCALES,
+    EXPANDED_SCREENSHOT_DIRS,
+    SCREENSHOT_THIN_LIMIT,
     IMAGE_EXTS,
     _SCREENSHOT_NAME_RE,
     _NON_SCREENSHOT_RE,
@@ -232,6 +250,11 @@ from crawler_common import (  # noqa: E402
     screenshot_listing_paths,
     _screenshot_files,
     screenshot_numeric_bases,
+    expanded_icon_candidates,
+    _expanded_screenshot_files,
+    expanded_screenshot_listing_paths,
+    expanded_screenshot_numeric_bases,
+    screenshot_coverage_snapshot,
     catalog_coverage_report,
     _health_grade,
     _health_number,
@@ -650,34 +673,172 @@ def backfill_discovered_categories(discovered):
     under the store category their stored topics / name / description
     prove (v2.1 分类补齐). Curated, external-only （官方外链 is a policy
     bucket) and already-filed entries are never touched; ambiguous
-    ones stay put and are counted, not guessed. Returns a summary
-    for candidates.json."""
+    ones stay put and are counted, not guessed. Returns the
+    candidates.json `categoryBackfill` summary with v2.2 效果复盘
+    fields: eligible/skipped accounting, filed/still percents of
+    eligible, per-source and per-category shares, filed detail rows
+    (score / runner-up / margin, so a mis-file is auditable), the
+    still-uncategorized reason split (no-signal vs ambiguous, with
+    the near-miss categories named), category counts before/after
+    with per-category deltas, and the uncategorized share movement.
+    Report/filing only: gates, caps and the external bucket are
+    untouched, and nothing is mirrored."""
+    rows = [e for e in discovered or [] if isinstance(e, dict)]
+
+    def uncategorized(entry):
+        return entry.get("category") in (None, "", "自动发现")
+
+    def pct(count, base):
+        return round(100.0 * count / base, 1) if base else None
+
+    counts_before = category_counts(rows)
+    uncategorized_before = sum(1 for e in rows if uncategorized(e))
     filed, by_category, by_source, still = [], {}, {}, []
-    for entry in discovered or []:
-        if not isinstance(entry, dict) \
-                or entry.get("origin") != "auto" \
-                or entry.get("downloadPolicy") == "external" \
-                or entry.get("category") not in (None, "", "自动发现"):
+    filed_details, still_details = [], []
+    still_reasons = {"no-signal": 0, "ambiguous": 0}
+    ambiguous_top = {}
+    skipped = {"nonAuto": 0, "external": 0, "alreadyFiled": 0}
+    eligible = 0
+    for entry in rows:
+        if entry.get("origin") != "auto":
+            skipped["nonAuto"] += 1
             continue
-        category, source, _scores = infer_store_category(
+        if entry.get("downloadPolicy") == "external":
+            skipped["external"] += 1
+            continue
+        if not uncategorized(entry):
+            skipped["alreadyFiled"] += 1
+            continue
+        eligible += 1
+        category, source, scores = infer_store_category(
             entry.get("topics"), entry.get("name"),
             entry.get("description"))
+        ranked = sorted(scores.items(),
+                        key=lambda kv: (-kv[1], kv[0]))
+        top_category, top_score = ranked[0]
+        runner_up_category, runner_up_score = ranked[1] \
+            if len(ranked) > 1 else (None, 0)
         if category:
             entry["category"] = category
             entry["categorySource"] = source
             filed.append(entry.get("id"))
             by_category[category] = by_category.get(category, 0) + 1
             by_source[source] = by_source.get(source, 0) + 1
+            filed_details.append({
+                "id": entry.get("id"), "category": category,
+                "source": source, "score": top_score,
+                "runnerUpCategory": runner_up_category
+                if runner_up_score else None,
+                "runnerUpScore": runner_up_score,
+                "margin": top_score - runner_up_score,
+            })
         else:
             still.append(entry.get("id"))
+            # No mapped topic and no distinctive phrase at all is
+            # no-signal; a real but tied/too-close signal is
+            # ambiguous — different fixes (richer stored topics vs
+            # a human call), so the review keeps them apart.
+            reason = "ambiguous" if top_score else "no-signal"
+            still_reasons[reason] += 1
+            tied = [c for c, score in ranked
+                    if score and score == top_score]
+            if reason == "ambiguous":
+                for c in tied:
+                    ambiguous_top[c] = ambiguous_top.get(c, 0) + 1
+            still_details.append({
+                "id": entry.get("id"), "reason": reason,
+                "topCategories": tied,
+                "topScore": top_score,
+                "runnerUpScore": runner_up_score,
+                "margin": top_score - runner_up_score,
+            })
+    counts_after = category_counts(rows)
+    uncategorized_after = sum(1 for e in rows if uncategorized(e))
+    filed_by_category = dict(sorted(by_category.items()))
+    filed_by_source = dict(sorted(by_source.items()))
     return {
         "filed": filed, "filedCount": len(filed),
-        "filedByCategory": dict(sorted(by_category.items())),
-        "filedBySource": dict(sorted(by_source.items())),
+        "filedByCategory": filed_by_category,
+        "filedBySource": filed_by_source,
         "stillUncategorized": still,
         "stillUncategorizedCount": len(still),
+        # v2.2 分类回填效果复盘 fields.
+        "eligibleCount": eligible,
+        "skipped": skipped,
+        "filedPercentOfEligible": pct(len(filed), eligible),
+        "stillPercentOfEligible": pct(len(still), eligible),
+        "filedSharePercentByCategory": {
+            c: pct(n, len(filed))
+            for c, n in filed_by_category.items()},
+        "filedSharePercentBySource": {
+            src: pct(n, len(filed))
+            for src, n in filed_by_source.items()},
+        "filedDetails": filed_details,
+        "stillReasons": still_reasons,
+        "ambiguousTopCategories": dict(
+            sorted(ambiguous_top.items())),
+        "stillDetails": still_details,
+        "categoryCountsBefore": counts_before,
+        "categoryCountsAfter": counts_after,
+        "categoryCountDelta": {
+            c: counts_after[c] - counts_before[c]
+            for c in STORE_CATEGORIES},
+        "uncategorizedBefore": uncategorized_before,
+        "uncategorizedAfter": uncategorized_after,
+        "uncategorizedReduction": uncategorized_before
+        - uncategorized_after,
+        "uncategorizedPercentBefore": pct(
+            uncategorized_before, len(rows)),
+        "uncategorizedPercentAfter": pct(
+            uncategorized_after, len(rows)),
+        "officialSourceOnly": True,
+        "mirrorAllowed": False,
+        "text": (
+            f"分类回填复盘：可回填 {eligible} 个，归类 {len(filed)} 个"
+            + (f"（{pct(len(filed), eligible)}%）" if eligible
+               else "")
+            + f"，仍未分类 {len(still)} 个"
+              f"（无信号 {still_reasons['no-signal']}、"
+              f"信号打架 {still_reasons['ambiguous']}）；"
+              f"发现列表未分类 {uncategorized_before}→"
+              f"{uncategorized_after} 个"),
     }
 
+
+def _category_backfill_review(summary):
+    """Compact 分类回填效果复盘 for discoveryQuality: the headline
+    numbers of a categoryBackfill summary, or None when no backfill
+    ran. Garbage fields read as absent, never raise."""
+    if not isinstance(summary, dict):
+        return None
+
+    def count(key):
+        value = summary.get(key)
+        return value if isinstance(value, int) \
+            and not isinstance(value, bool) else None
+
+    def tally(key):
+        value = summary.get(key)
+        return {k: v for k, v in value.items()
+                if isinstance(k, str) and isinstance(v, int)
+                and not isinstance(v, bool)} \
+            if isinstance(value, dict) else {}
+
+    return {
+        "eligibleCount": count("eligibleCount"),
+        "filedCount": count("filedCount"),
+        "filedPercentOfEligible": summary.get(
+            "filedPercentOfEligible"),
+        "stillUncategorizedCount": count("stillUncategorizedCount"),
+        "stillReasons": tally("stillReasons"),
+        "filedByCategory": tally("filedByCategory"),
+        "filedBySource": tally("filedBySource"),
+        "uncategorizedBefore": count("uncategorizedBefore"),
+        "uncategorizedAfter": count("uncategorizedAfter"),
+        "fdroidRefiledCount": count("fdroidRefiledCount"),
+        "text": summary.get("text")
+        if isinstance(summary.get("text"), str) else None,
+    }
 
 def run_seed(now=None):
     """Rotation seed by UTC hour: the epoch hour, so the GitHub query
@@ -2092,7 +2253,14 @@ def probe_screenshots(repo, package):
         if urls:
             return urls
         include_repo = urls is None
-    for base in screenshot_numeric_bases(repo, package, include_repo):
+    return probe_numeric_screenshots(
+        screenshot_numeric_bases(repo, package, include_repo))
+
+
+def probe_numeric_screenshots(bases):
+    """Verified 1.png..6.png style screenshots under the first base that
+    has any. Locales/sources are never mixed in one list."""
+    for base in bases:
         urls, exts = [], ("png", "jpg", "webp")
         for i in range(1, 7):
             for ext in exts:
@@ -2107,6 +2275,88 @@ def probe_screenshots(repo, package):
         if urls:
             return urls
     return []
+
+
+# Expanded official image paths for the gap-targeted backfill
+# (v2.2: discover.py gains the same second pass crawl.py already
+# had, so discovered.json heals from the expanded trees itself
+# instead of re-probing only the standard trees every run and
+# leaving the rest to crawl.py). Path tables live in
+# crawler_common.py, shared with crawl.py; still official sources
+# only, still verified, cap unchanged.
+
+
+def probe_expanded_icon(entry):
+    source = entry.get("source") or {}
+    repo = source.get("repo") if source.get("type") == "github" \
+        else None
+    pkg = source.get("package") or entry.get("packageName")
+    for url in expanded_icon_candidates(repo, pkg):
+        if verify_image(url):
+            return url
+    return None
+
+
+def probe_expanded_screenshots(entry):
+    """Verified screenshots from expanded official folders only:
+    contents-API listing of extra-locale / Play-publisher / repo /
+    tablet screenshot trees (expanded_screenshot_listing_paths),
+    else numeric probing of the expanded bases. At most 6, one
+    folder only, never mixed across locales."""
+    source = entry.get("source") or {}
+    repo = source.get("repo") if source.get("type") == "github" \
+        else None
+    pkg = source.get("package") or entry.get("packageName")
+    if repo:
+        for path in expanded_screenshot_listing_paths():
+            try:
+                listing = api(
+                    f"https://api.github.com/repos/{repo}/contents/"
+                    f"{path}")
+            except Exception:
+                continue
+            if not isinstance(listing, list):
+                continue
+            urls = []
+            for f in _expanded_screenshot_files(path, listing)[:12]:
+                furl = f.get("download_url") or (
+                    f"https://raw.githubusercontent.com/{repo}/HEAD/"
+                    f"{path}/{f['name']}")
+                if verify_screenshot(furl):
+                    urls.append(furl)
+                if len(urls) >= 6:
+                    break
+            if urls:
+                return urls
+    return probe_numeric_screenshots(
+        expanded_screenshot_numeric_bases(repo, pkg))
+
+
+def recent_run_skip(now=None, generated_at=None):
+    """True when a scheduled run should skip because the previous
+    discovery report is under 45 minutes old (v2.7.0).
+
+    GitHub schedule triggers are often delayed or dropped, so the
+    workflow carries two hourly crons (:23 and :53); this guard
+    keeps the pair from double-running in the same hour. Manual
+    dispatch never skips. Pure given its arguments for tests."""
+    if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
+        return False
+    if generated_at is None:
+        try:
+            data = json.loads(
+                CANDIDATES_FILE.read_text(encoding="utf-8"))
+            generated_at = data.get("generatedAt")
+        except Exception:
+            return False
+    try:
+        last = datetime.strptime(
+            generated_at, "%Y-%m-%dT%H:%M:%SZ").replace(
+            tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return False
+    now = now or datetime.now(timezone.utc)
+    return 0 <= (now - last).total_seconds() < 45 * 60
 
 
 def deadline_passed():
@@ -2247,6 +2497,50 @@ def fdroid_localized(mapping):
         if mapping.get(locale):
             return mapping[locale]
     return None
+
+
+# F-Droid index-v2 screenshot kinds -> repo folder names. Phone
+# first; tablet trees are the fallback for apps that publish no
+# phone screenshots in any locale.
+FDROID_SCREENSHOT_KINDS = (
+    ("phone", "phoneScreenshots"),
+    ("sevenInch", "sevenInchScreenshots"),
+    ("tenInch", "tenInchScreenshots"),
+)
+
+
+def fdroid_screenshot_groups(pkg, meta):
+    """Ordered [(locale, kind, [official URLs])] screenshot groups
+    from index-v2 metadata (v2.2): preferred locales' phone shots,
+    then every other locale the index carries (sorted, so an app
+    publishing screenshots only in e.g. de-DE is no longer
+    screenshot-less here), then tablet kinds the same way. Groups
+    are never mixed by the caller — first group with a verified
+    screenshot wins whole. Pure; garbage shapes yield no groups."""
+    all_shots = (meta or {}).get("screenshots")
+    if not isinstance(all_shots, dict) or not pkg:
+        return []
+    locales = [loc for loc in FDROID_LOCALES if loc in all_shots]
+    locales += sorted(loc for loc in all_shots
+                      if isinstance(loc, str)
+                      and loc not in FDROID_LOCALES)
+    groups = []
+    for kind, folder in FDROID_SCREENSHOT_KINDS:
+        for locale in locales:
+            per_locale = all_shots.get(locale)
+            shots = per_locale.get(kind) \
+                if isinstance(per_locale, dict) else None
+            urls = []
+            for shot in shots or []:
+                name = shot.get("name") if isinstance(shot, dict) \
+                    else None
+                if isinstance(name, str) and name.strip():
+                    urls.append(
+                        f"https://f-droid.org/repo/{pkg}/{locale}/"
+                        f"{folder}/{name.strip()}")
+            if urls:
+                groups.append((locale, kind, _dedupe(urls)))
+    return groups
 
 
 def fdroid_gate_reasons(pkg, info, now):
@@ -2391,7 +2685,8 @@ def anti_feature_reason(names):
             + ",".join(labelled))
 
 
-def discover_fdroid(known_packages, now, existing=None, seed=None):
+def discover_fdroid(known_packages, now, existing=None, seed=None,
+                    stats=None):
     """New/updated F-Droid apps passing the same license+quality gates.
 
     Uses the official F-Droid index-v2. Dedup by package name; when an app
@@ -2399,8 +2694,15 @@ def discover_fdroid(known_packages, now, existing=None, seed=None):
     the F-Droid copy is skipped (documented one-source-per-app rule).
     New apps are filed under the store category their F-Droid
     categories map to; already-discovered F-Droid apps still in
-    自动发现 are re-filed in place from the same index pass.
+    自动发现 are re-filed in place from the same index pass. When
+    `stats` is a dict it is filled with the re-file accounting
+    (fdroidRefiledCount / ByCategory / ids, v2.2 分类回填复盘) —
+    zeros when the index cannot be fetched, never a guess.
     """
+    if isinstance(stats, dict):
+        stats.update({"fdroidRefiledCount": 0,
+                      "fdroidRefiledByCategory": {},
+                      "fdroidRefiled": []})
     out, held = [], []
     try:
         req = urllib.request.Request("https://f-droid.org/repo/index-v2.json")
@@ -2457,6 +2759,11 @@ def discover_fdroid(known_packages, now, existing=None, seed=None):
             entry["fdroidCategories"] = fdroid_category_names(
                 meta.get("categories"))
             refiled += 1
+            if isinstance(stats, dict):
+                stats["fdroidRefiledCount"] = refiled
+                by_cat = stats["fdroidRefiledByCategory"]
+                by_cat[category] = by_cat.get(category, 0) + 1
+                stats["fdroidRefiled"].append(entry.get("id"))
     if dropped_anti and existing is not None:
         dropped_ids = {id(e) for e in dropped_anti}
         existing[:] = [e for e in existing
@@ -2519,24 +2826,20 @@ def discover_fdroid(known_packages, now, existing=None, seed=None):
                 if verify_image(candidate):
                     icon = candidate
                     break
-            # First locale with verified phone screenshots wins;
-            # locales are never mixed in one list.
+            # First group with verified screenshots wins whole
+            # (fdroid_screenshot_groups: preferred phone locales,
+            # then any other locale, then tablet kinds); locales /
+            # kinds are never mixed in one list. verify_screenshot,
+            # not verify_image (v2.2): F-Droid intake faces the same
+            # dimension gate as every other source, unknown
+            # dimensions still pass.
             shots = []
-            all_shots = meta.get("screenshots") or {}
-            for locale in FDROID_LOCALES:
-                locale_shots = []
-                phone = (all_shots.get(locale) or {}).get("phone", []) \
-                    if isinstance(all_shots, dict) else []
-                for shot in phone or []:
-                    if isinstance(shot, dict) and shot.get("name"):
-                        url = (f"https://f-droid.org/repo/{pkg}/{locale}/"
-                               f"phoneScreenshots/{shot['name']}")
-                        if verify_image(url):
-                            locale_shots.append(url)
-                    if len(locale_shots) >= 6:
-                        break
-                if locale_shots:
-                    shots = locale_shots
+            for _locale, _kind, urls in fdroid_screenshot_groups(
+                    pkg, meta):
+                group_shots = [u for u in urls[:12]
+                               if verify_screenshot(u)][:6]
+                if group_shots:
+                    shots = group_shots
                     break
             out.append({
                 "screenshots": shots,
@@ -2568,32 +2871,59 @@ IMAGE_GAP_BACKFILL_CAP = 10
 def backfill_discovered_image_gaps(discovered, cap=IMAGE_GAP_BACKFILL_CAP,
                                    icon_prober=None,
                                    screenshot_prober=None,
-                                   screenshot_status=None):
+                                   screenshot_status=None,
+                                   expanded_icon_prober=None,
+                                   expanded_screenshot_prober=None):
     """Gap-targeted icon/screenshot backfill for already-discovered
-    entries: only entries actually missing a component are probed
-    (both-missing first, then stars), at most `cap` entries per run,
-    from the same verified official trees new discoveries use.
-    Entries added this run were just probed, so callers run this on
-    the pre-existing list. Returns a summary dict for
-    candidates.json; still-missing lists cover capped-out entries
-    too, so the remaining gap is never hidden."""
-    icon_prober = icon_prober or (
-        lambda e: probe_icon((e.get("source") or {}).get("repo"),
-                             e.get("packageName")))
-    screenshot_prober = screenshot_prober or (
-        lambda e: probe_screenshots(
-            (e.get("source") or {}).get("repo"), e.get("packageName")))
+    entries: only entries actually missing a component — plus,
+    since v2.2, entries thin on screenshots (1-3, below the
+    SCREENSHOT_THIN_LIMIT quality grades to) — are probed (hard
+    gaps first, both-missing then stars; thin top-ups after), at
+    most `cap` entries per run. Missing components try the standard
+    verified official trees first, then the expanded trees
+    (probe_expanded_*; v2.2, previously only crawl.py had them, so
+    discovered.json itself never healed from those folders); a thin
+    entry is topped up from the expanded trees only and merged
+    deduped, counting only when the list grows. Entries added this
+    run were just probed, so callers run this on the pre-existing
+    list. Returns a summary dict for candidates.json with v2.2
+    review fields (thin/topped-up counts, capped-out ids,
+    screenshot coverage before/after, fill rate, official-source /
+    no-mirror stamps); still-missing/thin lists cover capped-out
+    entries too, so the remaining gap is never hidden. Probers are
+    injectable for tests; an injected screenshot_prober serves both
+    missing and thin entries unless an expanded one is given too."""
+    expanded_icon_prober = expanded_icon_prober or probe_expanded_icon
+    expanded_screenshot_prober = expanded_screenshot_prober \
+        or probe_expanded_screenshots
+
+    def default_icon(entry):
+        found = probe_icon((entry.get("source") or {}).get("repo"),
+                           entry.get("packageName"))
+        return found or expanded_icon_prober(entry)
+
+    def default_shots(entry):
+        found = probe_screenshots(
+            (entry.get("source") or {}).get("repo"),
+            entry.get("packageName"))
+        return found or expanded_screenshot_prober(entry)
+
+    icon_prober = icon_prober or default_icon
+    injected_shots = screenshot_prober is not None
+    screenshot_prober = screenshot_prober or default_shots
 
     def missing(entry):
         need = []
         if not (isinstance(entry.get("iconUrl"), str)
                 and entry["iconUrl"].strip()):
             need.append("icon")
-        shots = entry.get("screenshots")
-        if not (isinstance(shots, list)
-                and any(isinstance(u, str) and u.strip() for u in shots)):
+        if not _valid_screenshots(entry):
             need.append("screenshots")
         return need
+
+    def thin(entry):
+        return 0 < len(_valid_screenshots(entry)) \
+            < SCREENSHOT_THIN_LIMIT
 
     # Dimension gate on already-listed screenshots: provably
     # non-screenshot images are purged (entry then joins the gap
@@ -2604,45 +2934,85 @@ def backfill_discovered_image_gaps(discovered, cap=IMAGE_GAP_BACKFILL_CAP,
         if isinstance(shots, list) and shots:
             entry["screenshots"] = filter_screenshots(
                 shots, checker=screenshot_status)
-    queue = [(e, missing(e)) for e in discovered]
-    queue = [(e, need) for e, need in queue if need]
+    coverage_before = screenshot_coverage_snapshot(discovered)
+    queue = [(e, missing(e), thin(e)) for e in discovered]
+    queue = [(e, need, is_thin) for e, need, is_thin in queue
+             if need or is_thin]
     queue.sort(key=lambda item: (
+        0 if item[1] else 1,
         -len(item[1]),
         -(item[0].get("stars") if isinstance(item[0].get("stars"), int)
           and not isinstance(item[0].get("stars"), bool) else 0),
         str(item[0].get("id") or "")))
-    filled_icon, filled_shots, attempted = [], [], 0
-    for entry, need in queue[:max(0, cap)]:
+    filled_icon, filled_shots, topped_shots = [], [], []
+    attempted = attempted_shots = 0
+    for entry, need, is_thin in queue[:max(0, cap)]:
         attempted += 1
         if "icon" in need:
             found = icon_prober(entry)
             if found:
                 entry["iconUrl"] = found
                 filled_icon.append(entry.get("id"))
-        if "screenshots" in need:
-            found = screenshot_prober(entry)
+        if "screenshots" in need or is_thin:
+            attempted_shots += 1
+            if "screenshots" in need or injected_shots:
+                found = screenshot_prober(entry)
+            else:
+                found = expanded_screenshot_prober(entry)
             if found:
-                entry["screenshots"] = list(found)[:6]
-                filled_shots.append(entry.get("id"))
-    still_icon = [e.get("id") for e, need in queue
+                existing = _valid_screenshots(entry)
+                merged = _dedupe(
+                    existing + [u for u in found
+                                if isinstance(u, str) and u.strip()]
+                )[:6]
+                if len(merged) > len(existing):
+                    entry["screenshots"] = merged
+                    if existing:
+                        topped_shots.append(entry.get("id"))
+                    else:
+                        filled_shots.append(entry.get("id"))
+    still_icon = [e.get("id") for e, need, _t in queue
                   if "icon" in need and "icon" in missing(e)]
-    still_shots = [e.get("id") for e, need in queue
+    still_shots = [e.get("id") for e, need, _t in queue
                    if "screenshots" in need
                    and "screenshots" in missing(e)]
+    still_thin = [e.get("id") for e, _n, is_thin in queue
+                  if is_thin and thin(e)]
+    capped_out = [e.get("id")
+                  for e, _n, _t in queue[max(0, cap):]]
     return {
         "cap": cap,
         "attemptedCount": attempted,
+        "attemptedScreenshotCount": attempted_shots,
         "gapEntryCount": len(queue),
+        "screenshotGapCount": sum(
+            1 for _e, need, _t in queue if "screenshots" in need),
+        "thinScreenshotCount": sum(
+            1 for _e, _n, is_thin in queue if is_thin),
+        "thinScreenshotLimit": SCREENSHOT_THIN_LIMIT,
+        "cappedOut": capped_out,
+        "cappedOutCount": len(capped_out),
         "filledIcon": filled_icon,
         "filledIconCount": len(filled_icon),
         "filledScreenshots": filled_shots,
         "filledScreenshotsCount": len(filled_shots),
+        "toppedUpScreenshots": topped_shots,
+        "toppedUpScreenshotsCount": len(topped_shots),
+        "screenshotFillRatePercent": round(
+            100.0 * (len(filled_shots) + len(topped_shots))
+            / attempted_shots, 1) if attempted_shots else None,
         "stillMissingIcon": still_icon,
         "stillMissingIconCount": len(still_icon),
         "stillMissingScreenshots": still_shots,
         "stillMissingScreenshotsCount": len(still_shots),
+        "stillThinScreenshots": still_thin,
+        "stillThinScreenshotsCount": len(still_thin),
+        "screenshotCoverageBefore": coverage_before,
+        "screenshotCoverageAfter": screenshot_coverage_snapshot(
+            discovered),
+        "officialSourceOnly": True,
+        "mirrorAllowed": False,
     }
-
 
 def _external_drop_record(entry, repo, now, reason):
     return {
@@ -2866,7 +3236,7 @@ def discovery_quality_report(candidates, added, added_external,
                              discovered, *, checked=0, passed_count=0,
                              external_count=0, fdroid_passed_count=0,
                              category_counts_before=None, queries=None,
-                             gap_order=None):
+                             gap_order=None, category_backfill=None):
     """发现质量复盘 (v2.1): one top-level `discoveryQuality` object
     reviewing this run's funnel — how many were checked, passed,
     held and why (reason taxonomy with the top blocker named), how
@@ -2874,7 +3244,10 @@ def discovery_quality_report(candidates, added, added_external,
     category filing), and whether the category gaps actually
     narrowed. Report only: it reads finished records, gates nothing,
     and stamps the unchanged gates/caps/deadline plus the no-mirror
-    rule so a reader can verify nothing moved. Garbage counts as
+    rule so a reader can verify nothing moved. v2.2 embeds the
+    分类回填效果复盘 headline (`categoryBackfill`, from
+    _category_backfill_review) when the caller ran the backfill.
+    Garbage counts as
     absent, never raises; percents are None over an empty base."""
     def rows(value):
         return [r for r in value if isinstance(r, dict)] \
@@ -2977,6 +3350,8 @@ def discovery_quality_report(candidates, added, added_external,
                 if e.get("category") in (None, "", "自动发现")),
             "queriesUsed": list(queries or []),
         },
+        "categoryBackfill": _category_backfill_review(
+            category_backfill),
         "gatesUnchanged": {
             "minStars": MIN_STARS,
             "maxPushAgeDays": MAX_PUSH_AGE_DAYS,
@@ -3002,6 +3377,11 @@ def discovery_quality_report(candidates, added, added_external,
 
 
 def main():
+    if recent_run_skip():
+        print("previous discovery report is under 45 minutes "
+              "old; skipping this scheduled trigger "
+              "(manual dispatch still runs)")
+        return 0
     if deadline_passed():
         print(f"continuous discovery deadline {DEADLINE_UTC} passed; "
               "skipping scheduled run (manual dispatch still works, "
@@ -3051,18 +3431,16 @@ def main():
     # Category completion on the pre-existing list, before the gap
     # counts below seed this run's queries.
     category_backfill = backfill_discovered_categories(discovered)
-    if category_backfill["filedCount"]:
-        print(f"discovery categories: filed "
-              f"{category_backfill['filedCount']} known apps "
-              f"{category_backfill['filedByCategory']}, still "
-              f"uncategorized "
-              f"{category_backfill['stillUncategorizedCount']}")
+    print(f"discovery categories: {category_backfill['text']} "
+          f"{category_backfill['filedByCategory']}")
     image_gap_backfill = backfill_discovered_image_gaps(discovered)
     print(f"discovery image gaps: attempted "
           f"{image_gap_backfill['attemptedCount']}/"
           f"{image_gap_backfill['gapEntryCount']} gap entries, filled "
           f"icon {image_gap_backfill['filledIconCount']}, screenshots "
-          f"{image_gap_backfill['filledScreenshotsCount']}, still "
+          f"{image_gap_backfill['filledScreenshotsCount']} + topped "
+          f"up {image_gap_backfill['toppedUpScreenshotsCount']}/"
+          f"{image_gap_backfill['thinScreenshotCount']} thin, still "
           f"missing icon "
           f"{image_gap_backfill['stillMissingIconCount']}/screenshots "
           f"{image_gap_backfill['stillMissingScreenshotsCount']}; "
@@ -3308,8 +3686,17 @@ def main():
         package_labels[record["packageName"]] = repo["full_name"]
 
     # F-Droid discovery, same gates, dedup across sources.
+    fdroid_category_stats = {}
     fd_passed, fd_held = discover_fdroid(
-        known_packages, now, existing=discovered, seed=seed)
+        known_packages, now, existing=discovered, seed=seed,
+        stats=fdroid_category_stats)
+    # F-Droid re-files happen after the GitHub category backfill;
+    # fold them into the same 复盘 summary so the run's total
+    # category movement reads in one place.
+    category_backfill.update(fdroid_category_stats)
+    category_backfill["totalFiledIncludingFdroid"] = (
+        category_backfill["filedCount"]
+        + fdroid_category_stats.get("fdroidRefiledCount", 0))
     candidates.extend(fd_held)
     # Same health-aware ranking as the GitHub pools before the cap
     # slice; stable, so equal scores keep discover_fdroid's
@@ -3394,7 +3781,7 @@ def main():
         external_count=len(external),
         fdroid_passed_count=fdroid_passed_count,
         category_counts_before=counts, queries=queries,
-        gap_order=gap_order)
+        gap_order=gap_order, category_backfill=category_backfill)
     DISCOVERED_FILE.write_text(json.dumps(
         {"apps": discovered}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8")

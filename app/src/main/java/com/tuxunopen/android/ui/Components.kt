@@ -380,9 +380,26 @@ fun SourceBadge(app: CatalogApp) {
 fun android.content.Context.safeOpenUrl(rawUrl: String?) {
     val url = rawUrl?.trim().orEmpty()
     if (url.isEmpty()) return
+    // Only http/https ever leaves the store (v2.7.0 audit):
+    // intent:/file:/javascript: style links from catalog data
+    // must not reach startActivity.
+    val lower = url.lowercase()
+    if (lower.contains("://") &&
+        !lower.startsWith("https://") &&
+        !lower.startsWith("http://")
+    ) {
+        try {
+            android.widget.Toast.makeText(
+                this, "这个链接不是普通网页链接，已拦下",
+                android.widget.Toast.LENGTH_SHORT,
+            ).show()
+        } catch (_: Exception) {
+        }
+        return
+    }
     val normalized = when {
-        url.startsWith("https://") || url.startsWith("http://") -> url
-        url.contains("://") -> url
+        lower.startsWith("https://") ||
+            lower.startsWith("http://") -> url
         else -> "https://$url"
     }
     try {

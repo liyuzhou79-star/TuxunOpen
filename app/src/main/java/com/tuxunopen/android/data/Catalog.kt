@@ -1329,6 +1329,16 @@ fun formatAge(iso: String?): String {
     }
 }
 
+/** True when the catalog release landed within the last 7 days
+ *  (v2.7.0 本周新版 surfaces). Unknown dates are never fresh. */
+fun isFreshThisWeek(
+    iso: String?,
+    nowMillis: Long = System.currentTimeMillis(),
+): Boolean {
+    val days = publishedAgeDays(iso, nowMillis) ?: return false
+    return days in 0..7
+}
+
 fun formatDateTime(millis: Long): String {
     if (millis <= 0) return "未知"
     return SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date(millis))

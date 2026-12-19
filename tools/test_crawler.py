@@ -138,6 +138,24 @@ class GateAndGuardTest(unittest.TestCase):
                                    "2020-01-01T00:00:00Z"):
                 self.assertFalse(discover.deadline_passed())
 
+    def test_recent_run_skip_guard(self):
+        # v2.7: dual hourly crons must not double-run; manual
+        # dispatch never skips.
+        from datetime import datetime, timezone
+        now = datetime(2026, 12, 19, 5, 53, tzinfo=timezone.utc)
+        with mock.patch.dict(os.environ,
+                             {"GITHUB_EVENT_NAME": "schedule"}):
+            self.assertTrue(discover.recent_run_skip(
+                now, "2026-12-19T05:23:00Z"))
+            self.assertFalse(discover.recent_run_skip(
+                now, "2026-12-19T04:23:00Z"))
+            self.assertFalse(discover.recent_run_skip(
+                now, "not-a-date"))
+        with mock.patch.dict(
+                os.environ, {"GITHUB_EVENT_NAME": "workflow_dispatch"}):
+            self.assertFalse(discover.recent_run_skip(
+                now, "2026-12-19T05:50:00Z"))
+
     def test_fdroid_gates(self):
         good = {"metadata": {
                     "license": "MIT",
@@ -709,6 +727,14 @@ class ScreenshotGapStrengtheningTest(unittest.TestCase):
             len(set(common.EXPANDED_SCREENSHOT_DIRS)))
         self.assertTrue(any(
             u.endswith("/docs/icon.png") for u in std_icons))
+        # v2.7: showcase/gallery/captures screenshot layouts.
+        self.assertIn("showcase/screenshots",
+                      common.EXPANDED_SCREENSHOT_DIRS)
+        self.assertIn("captures/screenshots",
+                      common.EXPANDED_SCREENSHOT_DIRS)
+        self.assertEqual(
+            len(common.EXPANDED_SCREENSHOT_DIRS),
+            len(set(common.EXPANDED_SCREENSHOT_DIRS)))
 
     def test_expanded_files_mixed_dirs_need_screenshot_name(self):
         listing = [

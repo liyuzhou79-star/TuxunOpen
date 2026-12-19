@@ -21,7 +21,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -119,6 +118,7 @@ import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.CatalogSortMode
 import com.tuxunopen.android.data.SearchMatch
 import com.tuxunopen.android.data.catalogActivityScore
+import com.tuxunopen.android.data.isFreshThisWeek
 import com.tuxunopen.android.data.sortedCatalog
 import kotlinx.coroutines.launch
 
@@ -571,12 +571,14 @@ fun HomeScreen(
                                 },
                             ) to QuickEntry.COMPARE,
                         )
-                        Row(
-                            modifier = Modifier.fillMaxWidth()
-                                .horizontalScroll(
-                                    rememberScrollState(),
-                                ),
+                        // FlowRow (v2.7.0 audit): quick-entry
+                        // cards wrap fully visible instead of
+                        // hiding off the right edge.
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement =
+                                Arrangement.spacedBy(10.dp),
+                            verticalArrangement =
                                 Arrangement.spacedBy(10.dp),
                         ) {
                             for ((entry, target) in entries) {
@@ -1250,6 +1252,55 @@ fun HomeScreen(
                             }
                         }
                             },
+                            HomeSection.FRESH_WEEK to {
+                        // Fresh this week (v2.7.0): releases
+                        // from the last 7 days, newest first;
+                        // hidden entirely when none qualify.
+                        val fresh = apps.filter {
+                            isFreshThisWeek(it.publishedAt)
+                        }.sortedByDescending {
+                            it.publishedAt ?: ""
+                        }.take(5)
+                        if (fresh.isNotEmpty()) {
+                            item(key = "title-fresh-week") {
+                                SectionTitle("本周新版")
+                            }
+                            item(key = "fresh-week-note") {
+                                Text(
+                                    "最近七天刚发布新版的 App，" +
+                                        "作者还在勤快维护。",
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                    modifier = Modifier.padding(
+                                        horizontal = 4.dp,
+                                    ),
+                                )
+                            }
+                            items(
+                                fresh,
+                                key = { "freshweek-" + it.id },
+                                contentType = { "app" },
+                            ) { app ->
+                                AppRow(
+                                    modifier = Modifier.animateItem(),
+                                    app = app,
+                                    favorite = app.id in state.favorites,
+                                    compareSelected = app.id in state.compareIds,
+                                    onToggleCompare = { state.toggleCompare(app) },
+                                    installed = state.installed(app),
+                                    download = state.downloads[app.id]
+                                        ?: DownloadState.Idle,
+                                    onClick = { onApp(app) },
+                                    onDownload = { state.download(app) },
+                                    onInstall = { state.install(app) },
+                                    onOpen = { state.open(app) },
+                                    onCancel = { state.cancelDownload(app) },
+                                )
+                            }
+                        }
+                            },
                             HomeSection.SMALL_APPS to {
                         val smallApps = apps.filter {
                             !it.isExternal &&
@@ -1475,6 +1526,10 @@ fun CategoryScreen(
                     inCategory.count {
                         it.id in state.favorites
                     }),
+                "freshweek" to ("本周更新 " +
+                    inCategory.count {
+                        isFreshThisWeek(it.publishedAt)
+                    }),
             )
             for ((value, label) in options) {
                 FilterChip(
@@ -1513,6 +1568,8 @@ fun CategoryScreen(
                                 state.installed(app) == null
                             "favorites" ->
                                 app.id in state.favorites
+                            "freshweek" ->
+                                isFreshThisWeek(app.publishedAt)
                             else -> true
                         }
                     },
@@ -1866,6 +1923,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         var onlyExternal by remember { mutableStateOf(false) }
         var onlyNotInstalled by remember { mutableStateOf(false) }
         var onlyHasShots by remember { mutableStateOf(false) }
+        var onlyFreshWeek by remember { mutableStateOf(false) }
         // Exact license / custom size bounds from an applied saved
         // search that the family/bucket chips cannot express.
         var exactLicenses by remember {
@@ -1888,6 +1946,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         var authorFilter by remember { mutableStateOf<String?>(null) }
         val anyFilter = favoritesOnly || onlyInStore ||
             onlyExternal || onlyNotInstalled || onlyHasShots ||
+            onlyFreshWeek ||
             sizeFilter != null || licenseFilter != null ||
             sourceFilter != null || categoryFilter != null ||
             authorFilter != null || exactLicenses.isNotEmpty() ||
@@ -2298,6 +2357,20 @@ exit = androidx.compose.animation.fadeOut(),
                     )
                 },
             )
+            FilterChip(
+                selected = onlyFreshWeek,
+                onClick = {
+                    onlyFreshWeek = !onlyFreshWeek
+                    Haptics.tick()
+                },
+                label = {
+                    Text(
+                        "只看本周更新 " + state.apps.count {
+                            isFreshThisWeek(it.publishedAt)
+                        },
+                    )
+                },
+            )
             for (bucket in listOf("<10MB", "10–50MB", ">50MB")) {
                 FilterChip(
                     selected = sizeFilter == bucket,
@@ -2342,6 +2415,7 @@ exit = androidx.compose.animation.fadeOut(),
                         onlyExternal = false
                         onlyNotInstalled = false
                         onlyHasShots = false
+                        onlyFreshWeek = false
                         sizeFilter = null
                         licenseFilter = null
                         sourceFilter = null
@@ -2424,7 +2498,7 @@ exit = androidx.compose.animation.fadeOut(),
         val baseResults = remember(
             state.apps, query, favoritesOnly, state.favorites,
             onlyInStore, onlyExternal, onlyNotInstalled,
-            onlyHasShots,
+            onlyHasShots, onlyFreshWeek,
             state.installedTick, sizeFilter, licenseFilter,
             exactLicenseFilter,
             customSizeFilter, sourceFilter, categoryFilter,
@@ -2438,6 +2512,8 @@ exit = androidx.compose.animation.fadeOut(),
                     state.installed(app) == null) &&
                 (!onlyHasShots ||
                     app.screenshots.isNotEmpty()) &&
+                (!onlyFreshWeek ||
+                    isFreshThisWeek(app.publishedAt)) &&
                 (sizeFilter == null || when (sizeFilter) {
                     "<10MB" -> app.apkSize in 1 until 10_485_760L
                     "10–50MB" ->
@@ -2528,6 +2604,7 @@ exit = androidx.compose.animation.fadeOut(),
                     if (onlyExternal) "仅官方外链" else null,
                     if (onlyNotInstalled) "只看没装过" else null,
                     if (onlyHasShots) "只看有截图" else null,
+                    if (onlyFreshWeek) "只看本周更新" else null,
                     sizeFilter?.let { "体积 $it" },
                     licenseFilter?.let { "许可证 $it" },
                     exactLicenses.takeIf { it.isNotEmpty() }
@@ -2641,6 +2718,7 @@ exit = androidx.compose.animation.fadeOut(),
                             onlyExternal = false
                             onlyNotInstalled = false
                             onlyHasShots = false
+                            onlyFreshWeek = false
                             sizeFilter = null
                             licenseFilter = null
                             sourceFilter = null
@@ -2976,6 +3054,7 @@ fun UpdatesScreen(
         var onlyUpdatable by remember { mutableStateOf(true) }
         var updateFilter by remember { mutableStateOf("all") }
         var favUpdatesOnly by remember { mutableStateOf(false) }
+        var freshUpdatesOnly by remember { mutableStateOf(false) }
         val sortedUpdates = sortUpdates(updates, updateSort)
         val sortedIgnored = sortUpdates(ignored, updateSort)
         val sortedUpToDate = sortUpdates(upToDate, updateSort)
@@ -3052,6 +3131,20 @@ fun UpdatesScreen(
                         )
                     },
                 )
+                FilterChip(
+                    selected = freshUpdatesOnly,
+                    onClick = {
+                        freshUpdatesOnly = !freshUpdatesOnly
+                        Haptics.tick()
+                    },
+                    label = {
+                        Text(
+                            "只看本周发布的更新 " + updates.count {
+                                isFreshThisWeek(it.publishedAt)
+                            },
+                        )
+                    },
+                )
                 for ((value, label) in options) {
                     FilterChip(
                         selected = updateFilter == value,
@@ -3066,6 +3159,8 @@ fun UpdatesScreen(
         }
         val shownUpdates = sortedUpdates.filter { app ->
             (!favUpdatesOnly || app.id in state.favorites) &&
+            (!freshUpdatesOnly ||
+                isFreshThisWeek(app.publishedAt)) &&
             when (updateFilter) {
                 "instore" -> !app.isExternal
                 "external" -> app.isExternal
@@ -3140,8 +3235,12 @@ fun UpdatesScreen(
                             )
                             val batchUpdates =
                                 inStoreUpdates.filter {
-                                    !favUpdatesOnly ||
-                                        it.id in state.favorites
+                                    (!favUpdatesOnly ||
+                                        it.id in state.favorites) &&
+                                        (!freshUpdatesOnly ||
+                                            isFreshThisWeek(
+                                                it.publishedAt,
+                                            ))
                                 }
                             if (batchUpdates.isNotEmpty()) {
                                 Spacer(Modifier.height(10.dp))
@@ -3155,10 +3254,12 @@ fun UpdatesScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
                                     Text(
-                                        (if (favUpdatesOnly) {
-                                            "更新收藏的（店内 "
-                                        } else {
-                                            "全部更新（店内 "
+                                        (when {
+                                            freshUpdatesOnly ->
+                                                "更新本周发布的（店内 "
+                                            favUpdatesOnly ->
+                                                "更新收藏的（店内 "
+                                            else -> "全部更新（店内 "
                                         }) +
                                             batchUpdates.size +
                                             " 个）",

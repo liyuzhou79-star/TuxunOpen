@@ -2718,6 +2718,10 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v2.7.0" to "首页本周新版、分类与搜索" +
+                            "本周更新筛选、更新只看本周发布、" +
+                            "详情和同类比大小、快捷入口换行" +
+                            "全可见、异常链接拦下不跳。",
                         "v2.6.0" to "全 App 按钮行换行全可见不再" +
                             "横滑藏字、首页维护活跃精选、分类" +
                             "只看收藏、搜索只看有截图。",

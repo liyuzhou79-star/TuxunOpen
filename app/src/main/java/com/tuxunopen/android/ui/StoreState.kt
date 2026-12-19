@@ -1655,6 +1655,23 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             } catch (e: Exception) {
                 AppLog.log(context, "打开已装应用失败：${e.message}")
+                try {
+                    android.widget.Toast.makeText(
+                        context,
+                        "打不开这个 App，可能已被卸载或停用",
+                        android.widget.Toast.LENGTH_SHORT,
+                    ).show()
+                } catch (_: Exception) {
+                }
+            }
+        } else {
+            try {
+                android.widget.Toast.makeText(
+                    context,
+                    "打不开这个 App，可能已被卸载或停用",
+                    android.widget.Toast.LENGTH_SHORT,
+                ).show()
+            } catch (_: Exception) {
             }
         }
     }

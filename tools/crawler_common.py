@@ -58,7 +58,11 @@ EXPANDED_SCREENSHOT_DIRS = (
     # v2.6: web/android-app/store-assets layouts.
     "web/screenshots", "android-app/screenshots",
     "store-assets/screenshots", "docs/assets/img/screenshots",
-    "images/store/screenshots", "assets/img/screenshots")
+    "images/store/screenshots", "assets/img/screenshots",
+    # v2.7: showcase/gallery/captures layouts.
+    "showcase/screenshots", "gallery/screenshots",
+    "captures/screenshots", "docs/showcase/screenshots",
+    "marketing/screenshots", "promo/screenshots")
 # Mixed-content folders: only files actually named like screenshots
 # count there, unlike folders named screenshots (taken as-is minus
 # icon/logo/banner files).
