@@ -437,8 +437,13 @@ internal fun CharSequence.isBlankDirect(): Boolean {
 internal fun CharSequence.isNotBlankDirect(): Boolean =
     !isBlankDirect()
 
-internal fun CharSequence?.isNullOrBlankDirect(): Boolean =
-    this == null || isBlankDirect()
+@OptIn(kotlin.contracts.ExperimentalContracts::class)
+internal fun CharSequence?.isNullOrBlankDirect(): Boolean {
+    kotlin.contracts.contract {
+        returns(false) implies (this@isNullOrBlankDirect != null)
+    }
+    return this == null || isBlankDirect()
+}
 
 internal fun CharSequence.isEmptyDirect(): Boolean = length == 0
 
@@ -468,17 +473,37 @@ internal fun ByteArray.isEmptyDirect(): Boolean = size == 0
 
 internal fun ByteArray.isNotEmptyDirect(): Boolean = size != 0
 
-internal fun CharSequence?.isNullOrEmptyDirect(): Boolean =
-    this == null || length == 0
+@OptIn(kotlin.contracts.ExperimentalContracts::class)
+internal fun CharSequence?.isNullOrEmptyDirect(): Boolean {
+    kotlin.contracts.contract {
+        returns(false) implies (this@isNullOrEmptyDirect != null)
+    }
+    return this == null || length == 0
+}
 
-internal fun Collection<*>?.isNullOrEmptyDirect(): Boolean =
-    this == null || size == 0
+@OptIn(kotlin.contracts.ExperimentalContracts::class)
+internal fun Collection<*>?.isNullOrEmptyDirect(): Boolean {
+    kotlin.contracts.contract {
+        returns(false) implies (this@isNullOrEmptyDirect != null)
+    }
+    return this == null || size == 0
+}
 
-internal fun Map<*, *>?.isNullOrEmptyDirect(): Boolean =
-    this == null || size == 0
+@OptIn(kotlin.contracts.ExperimentalContracts::class)
+internal fun Map<*, *>?.isNullOrEmptyDirect(): Boolean {
+    kotlin.contracts.contract {
+        returns(false) implies (this@isNullOrEmptyDirect != null)
+    }
+    return this == null || size == 0
+}
 
-internal fun Array<*>?.isNullOrEmptyDirect(): Boolean =
-    this == null || size == 0
+@OptIn(kotlin.contracts.ExperimentalContracts::class)
+internal fun Array<*>?.isNullOrEmptyDirect(): Boolean {
+    kotlin.contracts.contract {
+        returns(false) implies (this@isNullOrEmptyDirect != null)
+    }
+    return this == null || size == 0
+}
 
 private fun foldAscii(ch: Char): Char =
     if (ch in 'A'..'Z') ch + 32 else ch
