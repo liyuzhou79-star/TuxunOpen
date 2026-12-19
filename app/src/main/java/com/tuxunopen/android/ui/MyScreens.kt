@@ -146,6 +146,19 @@ private val TAG_SPLIT_REGEX = Regex("[,，、\\s]+")
 private val IMPORT_ID_REGEX = Regex("\"id\"\\s*:\\s*\"([^\"]+)\"")
 private val IMPORT_SPLIT_REGEX = Regex("[\\s,;，；]+")
 
+/**
+ * One-pass group summary for the stats rankings
+ * (v6.41.0): count, star total and the first three
+ * representative names, accumulated without building
+ * a full list per group.
+ */
+private data class GroupSummary(
+    val label: String,
+    val count: Int,
+    val stars: Long,
+    val representatives: String,
+)
+
 enum class MyPage {
     ROOT, QUEUE, RECORDS, INSTALLED, FAVORITES, OFFLINE, NEWLY,
     STATS, HEALTH, LICENSES, SETTINGS, ABOUT, STORAGE, CHANGELOG,
@@ -3091,6 +3104,10 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.41.0" to "更稳：" +
+                            "批量页防" +
+                            "闪退、统" +
+                            "计一趟扫。",
                         "v6.40.0" to "更顺：" +
                             "筛选条件" +
                             "只算一次，" +
@@ -5540,20 +5557,48 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             .onSurfaceVariant,
                     )
                     Spacer(Modifier.height(8.dp))
+                    // Perf (v6.41.0): one accumulating pass
+                    // (count + first three names) instead
+                    // of groupBy building every group list.
+                    // First-appearance order feeds the same
+                    // stable sort, so ranking and
+                    // representatives are unchanged.
                     val licenseGroups = remember(apps) {
-                        apps.groupBy { it.licenseName }
-                            .entries.sortedByDescending { it.value.size }
+                        val order = ArrayList<String>()
+                        val counts = HashMap<String, Int>()
+                        val reps =
+                            HashMap<String, ArrayList<String>>()
+                        for (app in apps) {
+                            val key = app.licenseName
+                            if (key !in counts) {
+                                order.add(key)
+                                reps[key] = ArrayList(3)
+                            }
+                            counts[key] = (counts[key] ?: 0) + 1
+                            val names = reps.getValue(key)
+                            if (names.size < 3) names.add(app.name)
+                        }
+                        order.map { key ->
+                            GroupSummary(
+                                label = key,
+                                count = counts.getValue(key),
+                                stars = 0L,
+                                representatives = reps.getValue(key)
+                                    .joinToString("、"),
+                            )
+                        }.sortedByDescending { it.count }
                     }
                     val shownLicenses = if (licensesExpanded) {
                         licenseGroups
                     } else {
                         licenseGroups.take(5)
                     }
-                    for ((label, group) in shownLicenses) {
-                        StatRow(label, group.size, apps.size)
+                    for (summary in shownLicenses) {
+                        StatRow(
+                            summary.label, summary.count, apps.size,
+                        )
                         Text(
-                            "代表：" + group.take(3)
-                                .joinToString("、") { it.name },
+                            "代表：" + summary.representatives,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme
                                 .onSurfaceVariant,
@@ -5569,7 +5614,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             0
                         } else {
                             licenseGroups.drop(5)
-                                .sumOf { it.value.size }
+                                .sumOf { it.count }
                         }
                     }
                     if (otherLicenses > 0) {
@@ -5605,33 +5650,51 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             SectionTitle("作者排行")
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
+                    // Perf (v6.41.0): one accumulating pass
+                    // (count + stars + first three names)
+                    // instead of filter+groupBy lists plus
+                    // a star re-sum per author. Same
+                    // first-appearance order into the same
+                    // stable ranking sort.
                     val authorGroups = remember(apps) {
-                        // Slim (v6.11.0): the sort comparator
-                        // re-summed each author's stars on
-                        // every comparison; precomputed once
-                        // now, ranking unchanged.
-                        val grouped = apps
-                            .filter { it.author.isNotBlank() }
-                            .groupBy { it.author }
-                        val starsByAuthor = grouped.mapValues {
-                            (_, group) ->
-                                group.sumOf { it.stars ?: 0L }
+                        val order = ArrayList<String>()
+                        val counts = HashMap<String, Int>()
+                        val starSums = HashMap<String, Long>()
+                        val reps =
+                            HashMap<String, ArrayList<String>>()
+                        for (app in apps) {
+                            if (app.author.isBlank()) continue
+                            val key = app.author
+                            if (key !in counts) {
+                                order.add(key)
+                                reps[key] = ArrayList(3)
+                            }
+                            counts[key] = (counts[key] ?: 0) + 1
+                            starSums[key] = (starSums[key] ?: 0L) +
+                                (app.stars ?: 0L)
+                            val names = reps.getValue(key)
+                            if (names.size < 3) names.add(app.name)
                         }
-                        grouped.entries.sortedWith(
-                            compareByDescending<
-                                Map.Entry<String, List<CatalogApp>>
-                                > { it.value.size }
-                                .thenByDescending { entry ->
-                                    starsByAuthor[entry.key] ?: 0L
-                                },
+                        order.map { key ->
+                            GroupSummary(
+                                label = key,
+                                count = counts.getValue(key),
+                                stars = starSums[key] ?: 0L,
+                                representatives = reps.getValue(key)
+                                    .joinToString("、"),
+                            )
+                        }.sortedWith(
+                            compareByDescending<GroupSummary> {
+                                it.count
+                            }.thenByDescending { it.stars },
                         )
                     }
                     Text(
                         "共 ${authorGroups.size} 位作者/团队。" +
                             if (authorGroups.isNotEmpty()) {
                                 "收录最多的是 " +
-                                    authorGroups.first().key + "（" +
-                                    authorGroups.first().value.size +
+                                    authorGroups.first().label + "（" +
+                                    authorGroups.first().count +
                                     " 个）。"
                             } else {
                                 ""
@@ -5646,20 +5709,16 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     } else {
                         authorGroups.take(5)
                     }
-                    // Slim (v6.10.0): each shown author's stars
-                    // were re-summed per recomposition; one
-                    // remembered map now, numbers unchanged.
-                    val authorStarsByName = remember(authorGroups) {
-                        authorGroups.associate { (name, group) ->
-                            name to group.sumOf { it.stars ?: 0L }
-                        }
-                    }
-                    for ((author, group) in shownAuthors) {
-                        StatRow(author, group.size, apps.size)
-                        val authorStars =
-                            authorStarsByName[author] ?: 0L
+                    // Perf (v6.41.0): stars and representative
+                    // names ride along in the summary; no
+                    // per-row re-sum or take(3) copy.
+                    for (summary in shownAuthors) {
+                        StatRow(
+                            summary.label, summary.count, apps.size,
+                        )
+                        val authorStars = summary.stars
                         Text(
-                            group.take(3).joinToString("、") { it.name } +
+                            summary.representatives +
                                 if (authorStars > 0) {
                                     " · 共 ★ " + com.tuxunopen.android
                                         .data.formatStars(authorStars)
@@ -5679,7 +5738,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             0
                         } else {
                             authorGroups.drop(5)
-                                .sumOf { it.value.size }
+                                .sumOf { it.count }
                         }
                     }
                     if (otherAuthors > 0) {

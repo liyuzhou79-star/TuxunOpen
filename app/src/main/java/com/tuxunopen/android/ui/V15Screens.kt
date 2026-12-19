@@ -82,6 +82,7 @@ import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.IconPreloader
 import com.tuxunopen.android.data.ImagePreloadPolicy
 import com.tuxunopen.android.data.InboxKind
+import com.tuxunopen.android.data.InstalledInfo
 import com.tuxunopen.android.data.InstalledListExport
 import com.tuxunopen.android.data.StorageManager
 import com.tuxunopen.android.data.formatDateTime
@@ -136,21 +137,32 @@ fun BatchManageScreen(
     var showAllBatch by remember(filter) {
         mutableStateOf(false)
     }
-    val installedApps = remember(
+    // Hardening (v6.41.0): the installed list and the
+    // installed-info table used to be two separate
+    // installed() sweeps, the second force-unwrapped
+    // with !! — an uninstall/refresh between the two
+    // crashed the batch page. One snapshot pass now:
+    // installed() runs once per app, the lowercase sort
+    // key is computed in the same pass (v6.12.0), and
+    // both views derive from the same pairs. Order
+    // unchanged.
+    val installedPairs = remember(
         state.apps, state.installedTick,
     ) {
-        state.apps.filter {
-            state.installed(it) != null
-        // Slim (v6.12.0): lowercase precomputed once
-        // instead of per comparison; order unchanged.
-        }.map { it.name.lowercase() to it }
-            .sortedBy { it.first }
-            .map { it.second }
-    }
-    val installedById = remember(installedApps) {
-        installedApps.associateWith {
-            state.installed(it)!!
+        val keyed =
+            ArrayList<Pair<String, Pair<CatalogApp, InstalledInfo>>>()
+        for (app in state.apps) {
+            val info = state.installed(app) ?: continue
+            keyed.add(app.name.lowercase() to (app to info))
         }
+        keyed.sortBy { it.first }
+        keyed.map { it.second }
+    }
+    val installedApps = remember(installedPairs) {
+        installedPairs.map { it.first }
+    }
+    val installedById = remember(installedPairs) {
+        installedPairs.toMap()
     }
     // Slim (v6.6.0): updatable() used to look installed()
     // up again on every call, and the visible / selected /

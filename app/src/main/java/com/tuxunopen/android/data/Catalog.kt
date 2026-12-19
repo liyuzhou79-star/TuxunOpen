@@ -220,8 +220,14 @@ object CatalogParser {
                     origin = intern(
                         a.optString("origin").ifBlank { "curated" },
                     ),
-                    licenseName = a.optString("licenseName")
-                        .ifBlank { license },
+                    // Perf (v6.41.0): licenseName repeats
+                    // across apps like license/category;
+                    // intern it too instead of one String
+                    // object per app. Value unchanged.
+                    licenseName = intern(
+                        a.optString("licenseName")
+                            .ifBlank { license },
+                    ),
                     intro = a.optString("intro").ifBlank { description },
                     downloadPolicy = intern(
                         a.optString("downloadPolicy")
@@ -3802,6 +3808,42 @@ object SearchMatch {
         return prev[b.length]
     }
 
+    /**
+     * Edit distance of [a] against the window
+     * [bStart], [bStart]+[bLength]) of [b], capped like
+     * [editDistance] but without copying the window out
+     * (v6.41.0 search hot path).
+     */
+    private fun editDistanceWindow(
+        a: String,
+        b: String,
+        bStart: Int,
+        bLength: Int,
+        maxDistance: Int,
+    ): Int {
+        if (kotlin.math.abs(a.length - bLength) > maxDistance) {
+            return maxDistance + 1
+        }
+        var prev = IntArray(bLength + 1) { it }
+        var cur = IntArray(bLength + 1)
+        for (i in 1..a.length) {
+            cur[0] = i
+            var rowMin = cur[0]
+            for (j in 1..bLength) {
+                val cost = if (a[i - 1] == b[bStart + j - 1]) 0 else 1
+                cur[j] = minOf(
+                    prev[j] + 1,
+                    cur[j - 1] + 1,
+                    prev[j - 1] + cost,
+                )
+                if (cur[j] < rowMin) rowMin = cur[j]
+            }
+            if (rowMin > maxDistance) return maxDistance + 1
+            val tmp = prev; prev = cur; cur = tmp
+        }
+        return prev[bLength]
+    }
+
     /** Typo budget by query length: short queries stay strict. */
     fun fuzzyBudget(queryLength: Int): Int = when {
         queryLength <= 3 -> 0
@@ -3831,10 +3873,15 @@ object SearchMatch {
         if (budget == 0) return false
         if (editDistance(q, t, budget) <= budget) return true
         // Windowed: typo'd word inside a longer compact name.
+        // Perf (v6.41.0): read the window in place instead of
+        // substring-copying every window before scoring it;
+        // same distances, same hits.
         if (t.length > q.length) {
             for (start in 0..t.length - q.length) {
-                val window = t.substring(start, start + q.length)
-                if (editDistance(q, window, budget) <= budget) {
+                if (editDistanceWindow(
+                        q, t, start, q.length, budget,
+                    ) <= budget
+                ) {
                     return true
                 }
             }

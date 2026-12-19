@@ -575,7 +575,8 @@ fun FavoritesShareScreen(
                             Text("预览导入内容")
                         }
                     }
-                    if (error != null) {
+                    val currentError = error
+                    if (currentError != null) {
                         Spacer(Modifier.height(10.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
@@ -585,13 +586,14 @@ fun FavoritesShareScreen(
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                error!!,
+                                currentError,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.error,
                             )
                         }
                     }
-                    if (note != null) {
+                    val currentNote = note
+                    if (currentNote != null) {
                         Spacer(Modifier.height(10.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
@@ -601,7 +603,7 @@ fun FavoritesShareScreen(
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                note!!,
+                                currentNote,
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                         }
@@ -1002,10 +1004,11 @@ fun UpdatePolicyScreen(
                             Text("重新检测条件")
                         }
                     }
-                    if (state.lastPolicyNote != null) {
+                    val policyNote = state.lastPolicyNote
+                    if (policyNote != null) {
                         Spacer(Modifier.height(10.dp))
                         Text(
-                            state.lastPolicyNote!!,
+                            policyNote,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.primary,
                         )
