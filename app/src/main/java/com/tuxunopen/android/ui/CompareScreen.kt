@@ -344,8 +344,14 @@ private fun CompareTable(
     onApp: (CatalogApp) -> Unit,
 ) {
     val rows = compareRows(state, a, b)
-    val leftWins = rows.count { it.winner == -1 }
-    val rightWins = rows.count { it.winner == 1 }
+    // Slim (v6.7.0): two count passes over the rows; one
+    // loop counts both sides, numbers unchanged.
+    var leftWins = 0
+    var rightWins = 0
+    for (row in rows) {
+        if (row.winner == -1) leftWins++
+        else if (row.winner == 1) rightWins++
+    }
     ScrollbarLazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),

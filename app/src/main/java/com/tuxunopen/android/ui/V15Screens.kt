@@ -2350,14 +2350,22 @@ fun PreloadSettingsCard(state: StoreState) {
     val settings = state.settings
     val policy = settings.imagePreloadPolicyOption
     var cacheTick by remember { mutableStateOf(0) }
-    val cachedIcons = remember(state.apps, cacheTick) {
-        state.apps.count { app ->
-            app.iconUrl?.let {
-                IconPreloader.isCached(context, it)
-            } == true
+    // Slim (v6.7.0): the cached count scanned the catalog
+    // and the total count re-ran uncached on every
+    // recomposition; one remembered pass counts both,
+    // numbers unchanged.
+    val iconCounts = remember(state.apps, cacheTick) {
+        var cached = 0
+        var total = 0
+        for (app in state.apps) {
+            val url = app.iconUrl ?: continue
+            total++
+            if (IconPreloader.isCached(context, url)) cached++
         }
+        cached to total
     }
-    val totalIcons = state.apps.count { it.iconUrl != null }
+    val cachedIcons = iconCounts.first
+    val totalIcons = iconCounts.second
     val iconCacheBytes = remember(cacheTick, state.apps) {
         StorageManager.usage(context).iconCacheBytes
     }

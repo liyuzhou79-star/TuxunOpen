@@ -263,23 +263,32 @@ private fun MyRoot(
         ) {
             CatalogFreshness(state)
             GroupCard {
-                val queueStates = state.downloads.values.filter {
-                    it !is DownloadState.Idle
-                }
-                val queueActive = queueStates.count {
-                    it is DownloadState.Downloading ||
-                        it is DownloadState.Verifying ||
-                        it == DownloadState.Queued
+                // Slim (v6.7.0): this built a filtered list
+                // just for its size, then counted it again,
+                // on every recomposition (each progress
+                // tick). One loop counts both; wording
+                // unchanged.
+                var queueTotal = 0
+                var queueActive = 0
+                for (download in state.downloads.values) {
+                    if (download is DownloadState.Idle) continue
+                    queueTotal++
+                    if (download is DownloadState.Downloading ||
+                        download is DownloadState.Verifying ||
+                        download == DownloadState.Queued
+                    ) {
+                        queueActive++
+                    }
                 }
                 MenuRow(
                     Icons.Filled.Queue,
                     "下载队列",
                     when {
-                        queueStates.isEmpty() ->
+                        queueTotal == 0 ->
                             "排队、下载、待安装的 App 都在这里管"
                         queueActive > 0 ->
-                            "正在处理 $queueActive 个，共 ${queueStates.size} 个"
-                        else -> "有 ${queueStates.size} 个等你处理"
+                            "正在处理 $queueActive 个，共 $queueTotal 个"
+                        else -> "有 $queueTotal 个等你处理"
                     },
                 ) {
                     onPage(MyPage.QUEUE)
@@ -710,8 +719,20 @@ private fun OfflineScreen(
     // Default to fifteen packages with an expand toggle;
     // clean-all still clears every package, not just shown.
     var offlineExpanded by remember { mutableStateOf(false) }
-    val readyCount = state.downloads.values.count {
-        it is DownloadState.ReadyToInstall
+    // Slim (v6.7.0): the ready count and the active-id set
+    // below were two uncached passes over the downloads on
+    // every progress tick; one loop gathers both.
+    var readyCount = 0
+    val activeIdSet = HashSet<String>()
+    for ((id, download) in state.downloads) {
+        when (download) {
+            is DownloadState.ReadyToInstall -> readyCount++
+            is DownloadState.Downloading,
+            DownloadState.Queued,
+            DownloadState.Verifying,
+            -> activeIdSet.add(id)
+            else -> Unit
+        }
     }
     val packages = remember(tick, state.apps, readyCount) {
         OfflinePackages.list(context, state.apps)
@@ -721,11 +742,7 @@ private fun OfflineScreen(
     } else {
         packages.take(15)
     }
-    val activeIds = state.downloads.entries.filter {
-        it.value is DownloadState.Downloading ||
-            it.value == DownloadState.Queued ||
-            it.value == DownloadState.Verifying
-    }.map { it.key }.toSet()
+    val activeIds: Set<String> = activeIdSet
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("离线安装包", onBack)
         if (packages.isEmpty()) {
@@ -3032,6 +3049,13 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.7.0" to "继续精简：我" +
+                            "的页队列、离线" +
+                            "包、对比胜负、" +
+                            "预加载与趋势计" +
+                            "数合并成单趟计" +
+                            "算，下载刷新更" +
+                            "轻，样子不变。",
                         "v6.6.0" to "继续精简：批" +
                             "量管理、收藏标" +
                             "签分组、详情推" +

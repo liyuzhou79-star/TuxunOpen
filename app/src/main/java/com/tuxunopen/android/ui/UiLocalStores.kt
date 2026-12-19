@@ -108,12 +108,27 @@ object CatalogSnapshotStore {
         }
         editor.putString(KEY_IDS, apps.joinToString("\n") { it.id })
         // Trend point: one per day, or sooner when the total changes.
+        // Slim (v6.7.0): curated / auto / external were three
+        // count passes over the whole catalog on every
+        // refresh; one pass counts all three, numbers
+        // unchanged.
+        var curatedCount = 0
+        var autoCount = 0
+        var externalCount = 0
+        for (app in apps) {
+            if (app.origin == "curated") curatedCount++
+            if (app.isExternal) {
+                externalCount++
+            } else if (app.origin == "auto") {
+                autoCount++
+            }
+        }
         val point = SnapshotPoint(
             timeMillis = now,
             total = apps.size,
-            curated = apps.count { it.origin == "curated" },
-            auto = apps.count { it.origin == "auto" && !it.isExternal },
-            external = apps.count { it.isExternal },
+            curated = curatedCount,
+            auto = autoCount,
+            external = externalCount,
         )
         val existing = points(context)
         val last = existing.lastOrNull()
