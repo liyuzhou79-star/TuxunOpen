@@ -255,7 +255,11 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                 )
             }
         }
-        items(shownCandidates, key = { "pick-" + it.listKey }) { app ->
+        items(
+            shownCandidates,
+            key = { "pick-" + it.listKey },
+            contentType = { "pick" },
+        ) { app ->
             val selected = app.id in state.compareIds
             Card(
                 onClick = { state.toggleCompare(app) },

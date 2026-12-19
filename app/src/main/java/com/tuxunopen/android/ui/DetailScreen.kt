@@ -42,10 +42,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Category
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.CompareArrows
-import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -63,8 +59,6 @@ import androidx.compose.material.icons.filled.Scale
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Badge
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -73,9 +67,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.filled.HelpOutline
@@ -87,7 +79,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -100,17 +91,6 @@ import com.tuxunopen.android.data.formatAge
 import com.tuxunopen.android.data.formatDate
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.formatStars
-import com.tuxunopen.android.data.hasUpdate
-import com.tuxunopen.android.data.highRiskPermissionCount
-import com.tuxunopen.android.data.isPermissionLight
-import com.tuxunopen.android.data.isPermissiveLicense
-import com.tuxunopen.android.data.isSmallApp
-import com.tuxunopen.android.data.isPopularApp
-import com.tuxunopen.android.data.isScreenshotRich
-import com.tuxunopen.android.data.isProfileComplete
-import com.tuxunopen.android.data.profileMissingParts
-import com.tuxunopen.android.data.isDescriptionRich
-import com.tuxunopen.android.data.licenseUnknown
 import com.tuxunopen.android.data.trimDirect
 import com.tuxunopen.android.data.trimEndDirect
 import com.tuxunopen.android.data.stripMdLinksDirect
@@ -599,6 +579,7 @@ fun DetailScreen(
                     items(
                         app.screenshots.size,
                         key = { "shot-" + it },
+                        contentType = { "shot" },
                     ) { index ->
                         val shot = app.screenshots[index]
                         Card(

@@ -6,10 +6,6 @@
 package com.tuxunopen.android.ui
 
 import android.content.Intent
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.togetherWith
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
@@ -1835,6 +1831,7 @@ fun CatalogVizScreen(
                     "viz-" + dimension + "-" + slice.key +
                         "-" + index
                 },
+                contentType = { _, _ -> "viz" },
             ) { _, slice ->
                 VizSliceCard(
                     slice = slice,

@@ -147,7 +147,6 @@ import com.tuxunopen.android.data.takeIfDirect
 import com.tuxunopen.android.data.forEachDirect
 import com.tuxunopen.android.data.getOrNullDirect
 import com.tuxunopen.android.data.getOrPutDirect
-import com.tuxunopen.android.data.randomOrNullDirect
 import com.tuxunopen.android.data.randomAvoidingDirect
 import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.sortWithDirect
@@ -1657,6 +1656,7 @@ fun HomeScreen(
                                 items(
                                     featuredCards,
                                     key = { "card-" + it.listKey },
+                                    contentType = { "card" },
                                 ) { app ->
                                     Card(
                                         onClick = { onApp(app) },
@@ -1739,6 +1739,7 @@ fun HomeScreen(
                         items(
                             newlyAdded,
                             key = { "new-" + it.second.listKey },
+                            contentType = { "app" },
                         ) { (entry, app) ->
                             Column(modifier = Modifier.animateItem()) {
                                 AppRow(
@@ -4338,14 +4339,19 @@ fun UpdatesScreen(
                         items(
                             shownUpToDate,
                             key = { "ok-" + it.listKey },
+                            contentType = { "app" },
                         ) { app ->
+                            // Perf (v9.9.0): one installed
+                            // lookup shared by the row and
+                            // the caption below it.
+                            val info = state.installed(app)
                             Column(modifier = Modifier.animateItem()) {
                                 AppRow(
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
                                     onToggleCompare = { state.toggleCompare(app) },
-                                    installed = state.installed(app),
+                                    installed = info,
                                     download = state.downloads[app.id]
                                         ?: DownloadState.Idle,
                                     onClick = { onApp(app) },
@@ -4358,8 +4364,8 @@ fun UpdatesScreen(
                                 )
                                 Text(
                                     text = "已装 " +
-                                        (state.installed(app)
-                                            ?.versionName ?: "最新版") +
+                                        (info?.versionName
+                                            ?: "最新版") +
                                         "，暂时没有新版",
                                     style = MaterialTheme.typography
                                         .bodySmall,

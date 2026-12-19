@@ -975,6 +975,7 @@ fun CatalogChangesScreen(
                     itemsIndexed(
                         shownAdded,
                         key = { index, id -> "chg-add-$id-$index" },
+                        contentType = { _, _ -> "chg" },
                     ) { _, id ->
                         val app = appOf(id)
                         if (app != null) {
@@ -1024,6 +1025,7 @@ fun CatalogChangesScreen(
                     itemsIndexed(
                         shownUpdated,
                         key = { index, id -> "chg-upd-$id-$index" },
+                        contentType = { _, _ -> "chg" },
                     ) { _, id ->
                         val app = appOf(id)
                         if (app != null) {
@@ -1165,6 +1167,7 @@ fun CatalogChangesScreen(
                     "hist-" + record.timeMillis + "-" +
                         record.totalCount + "-" + index
                 },
+                contentType = { _, _ -> "hist" },
             ) { _, record ->
                 val recordKey = record.timeMillis.toString() +
                     "-" + record.addedIds.joinDirect(",") +
@@ -1312,6 +1315,7 @@ fun CatalogChangesScreen(
                 itemsIndexed(
                     state.dataNewlyAddedIds.takeDirect(10),
                     key = { index, id -> "newlog-$id-$index" },
+                    contentType = { _, _ -> "chg" },
                 ) { _, id ->
                     val app = appOf(id)
                     if (app != null) {
@@ -1512,6 +1516,11 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
             items(
                 layout,
                 key = { "home-section-" + it.section.id },
+                // Sections are big and unlike each
+                // other; never reuse one for another.
+                contentType = {
+                    "home-section-" + it.section.id
+                },
             ) { setting ->
                 val section = setting.section
                 val index = layout.indexOfDirect(setting)

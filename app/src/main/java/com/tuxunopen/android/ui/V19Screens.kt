@@ -734,6 +734,7 @@ fun SubscriptionManageScreen(
                     // (entry.third), same key as before.
                     "author-" + entry.third + "-" + index
                 },
+                contentType = { _, _ -> "author" },
             ) { _, (author, apps, authorKey) ->
                 val checked = authorKey in checkedAuthors
                 GroupCard {
@@ -1446,6 +1447,7 @@ fun PerformanceScreen(
             items(
                 report.summaries,
                 key = { "perf-" + it.kind.id },
+                contentType = { "perf" },
             ) { summary ->
                 PerfKindCard(summary)
             }

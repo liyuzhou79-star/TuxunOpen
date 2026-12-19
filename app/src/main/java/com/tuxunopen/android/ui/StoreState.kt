@@ -65,7 +65,6 @@ import com.tuxunopen.android.data.isNotBlankDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.isNotEmptyDirect
 import com.tuxunopen.android.data.equalsIgnoreCaseDirect
-import com.tuxunopen.android.data.ifBlankDirect
 import com.tuxunopen.android.data.ifBlankOrNullDirect
 import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.coerceAtLeastDirect

@@ -2300,6 +2300,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "目录链接会不会连到我家内网？",
     "v9.8.0 起下载、图标和截图共用同一套主机校验：内网地址、127.0.0.1 的各种写法、假域名和垃圾端口全拦下不连，目录里的正常官方链接不受影响。目录生成时间写错或写到未来也不会把商店卡在旧目录。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "流畅",
+    "列表滑起来会不会更跟手？这一版改了什么？",
+    "v9.9.0 是精简性能版：全站最后一批列表（首页精选卡、详情截图、下载记录、已装列表、目录变化、作者榜等 22 处）补齐行类型标记，滚动时同类行互相复用、不同形状的行不再顶替重排，滑起来更稳；更新页已最新行不再重复查已装状态。还删了 30 条没在用的旧引用。名单、顺序、数字和文字和上一版逐条一样，长相没变。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -3242,6 +3247,7 @@ fun CatalogCoverageScreen(
                     items(
                         visibleGaps,
                         key = { "gap-" + gapMetric.id + "-" + it.id },
+                        contentType = { "gap" },
                     ) { app ->
                         Card(
                             onClick = { onApp(app) },
@@ -3677,6 +3683,7 @@ fun FeatureListScreen(
                 items(
                     inGroup,
                     key = { "feature-" + it.id },
+                    contentType = { "feature" },
                 ) { item ->
                     val action = featureAction(item.action)
                     Card(

@@ -20,7 +20,6 @@ import com.tuxunopen.android.data.isBlankDirect
 import com.tuxunopen.android.data.isNotBlankDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.isNotEmptyDirect
-import com.tuxunopen.android.data.startsWithDirect
 import com.tuxunopen.android.data.endsWithDirect
 import com.tuxunopen.android.data.removePrefixDirect
 import com.tuxunopen.android.data.removeSuffixDirect

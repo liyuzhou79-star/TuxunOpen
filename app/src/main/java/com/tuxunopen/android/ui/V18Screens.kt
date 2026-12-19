@@ -670,6 +670,7 @@ fun MonthlyReportScreen(
                 items(
                     packages.takeDirect(5),
                     key = { "pkg-" + it.file.absolutePath },
+                    contentType = { "pkg" },
                 ) { pkg ->
                     val app = pkg.appId?.letDirect { appById[it] }
                     ReportCard {
@@ -739,6 +740,7 @@ fun MonthlyReportScreen(
                             entry.appId + "-" + entry.bytes +
                             "-" + index
                     },
+                    contentType = { _, _ -> "entry" },
                 ) { _, entry ->
                     val app = appById[entry.appId]
                     ReportCard {
@@ -1271,6 +1273,7 @@ fun WidgetScreen(
                     key = { index, item ->
                         "wu-" + item.appId + "-" + index
                     },
+                    contentType = { _, _ -> "report" },
                 ) { _, item ->
                     val app = appById[item.appId]
                     ReportCard {
@@ -1337,6 +1340,7 @@ fun WidgetScreen(
                     key = { index, item ->
                         "wr-" + item.appId + "-" + index
                     },
+                    contentType = { _, _ -> "report" },
                 ) { _, item ->
                     val app = appById[item.appId]
                     ReportCard {

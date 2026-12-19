@@ -120,7 +120,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -1323,6 +1322,7 @@ private fun NewlyScreen(
                         entry.timeMillis.toString() + "-" +
                             entry.appId + "-" + index
                     },
+                    contentType = { _, _ -> "app" },
                 ) { _, entry ->
                     val app = appById[entry.appId]
                     if (app != null) {
@@ -1971,6 +1971,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                 itemsIndexed(
                     if (recordsExpanded) records else records.takeDirect(15),
                     key = { index, record -> record.appId + record.timeMillis + index },
+                    contentType = { _, _ -> "record" },
                 ) { _, record ->
                     val recordApp = appById[record.appId]
                     Card(
@@ -2296,6 +2297,7 @@ private fun InstalledScreen(
                 itemsIndexed(
                     shownInstalled,
                     key = { _, app -> app.listKey },
+                    contentType = { _, _ -> "installed" },
                 ) { index, app ->
                     val info = state.installed(app)
                     val bytes = info?.apkBytes ?: 0L
@@ -3443,6 +3445,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v9.9.0 · 2919" to "列表行类型补齐复用、删未用引用、已装状态只查一次。",
                         "v9.8.0 · 2919" to "下载/图片主机守卫补绕过口、目录生成时间防毒、粘贴导入封顶。",
                         "v9.6.0 · 2919" to "目录剩余字段封顶、数字钳制、下载 8GB 绝对上限、内网主机拦截。",
                         "v9.5.0 · 2919" to "精简性能：分类计数不再随顶栏重算、批量卡不建全目录映射、更新尾巴缓存、删死函数",
