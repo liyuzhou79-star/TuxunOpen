@@ -302,7 +302,7 @@ ALLOWED_LICENSES = {
 MIN_STARS = 200
 MAX_PUSH_AGE_DAYS = 180
 MAX_RELEASE_AGE_DAYS = 365
-MAX_ADD_PER_RUN = 120
+MAX_ADD_PER_RUN = 200
 # Manual dispatch may raise the per-run add cap via the
 # workflow_dispatch max_add input (env DISCOVERY_MAX_ADD);
 # scheduled runs never set it and stay at MAX_ADD_PER_RUN.
@@ -331,7 +331,7 @@ MAX_EXTERNAL_PER_RUN = 40
 # to an ISO instant re-arms a stop time if ever wanted. Manual
 # dispatch always runs either way.
 DEADLINE_UTC = os.environ.get("DISCOVERY_DEADLINE_UTC", "")
-MAX_CHECK_PER_RUN = 700
+MAX_CHECK_PER_RUN = 900
 OWNER_EXCLUDE = {"liyuzhou79-star"}
 BAD_WORDS = re.compile(
     r"\b(modded|mod apk|cracked|crack|premium unlocked|unlocked premium|"
@@ -3747,7 +3747,7 @@ def main():
             url = ("https://api.github.com/search/repositories?q="
                    + urllib.parse.quote(query)
                    + f"&sort={sort}&order=desc"
-                     f"&per_page=50&page={page}")
+                     f"&per_page=100&page={page}")
             try:
                 data = api(url)
             except Exception as e:
@@ -3773,10 +3773,22 @@ def main():
     # all drawing from the shared CORE_LIMITER budget in api().
     # Outcomes assemble in selection order, so passed/external/
     # candidate ordering is unchanged.
+    # Efficiency (v6.94.0): repos rejected in the last
+    # 7 days are not rechecked (release/package API
+    # calls saved); they rotate back after a week.
+    recent_rejects = set()
+    for rec in previous_candidates.get("candidates", []):
+        checked_at = parse_time(rec.get("checkedAt"))
+        if checked_at and now - checked_at < timedelta(days=7):
+            if rec.get("repo"):
+                recent_rejects.add(rec["repo"].lower())
     to_check = [repo for repo in sorted(
         found.values(), key=lambda r: -r.get("stargazers_count", 0))
         if repo["full_name"].lower() not in known_repos
+        and repo["full_name"].lower() not in recent_rejects
     ][:MAX_CHECK_PER_RUN]
+    print(f"discovery: skipped {len(recent_rejects)} "
+          "recently-rejected repos before API checks")
     checked = len(to_check)
 
     def _check_repo(repo):

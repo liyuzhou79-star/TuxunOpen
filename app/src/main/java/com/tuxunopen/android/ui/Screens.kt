@@ -43,6 +43,7 @@ import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
@@ -171,6 +172,15 @@ fun pinCuratedFirst(
     // partition that list again. A non-null [category]
     // (other than "全部") now filters inside the same
     // pass; the resulting list is identical.
+    // User order (v6.94.0): 全部 = newest first by
+    // publishedAt, no curated pinning; undated last,
+    // ties keep catalog order (stable sort).
+    if (category == "全部") {
+        val all = ArrayList<CatalogApp>(apps.size)
+        all.addAll(apps)
+        all.sortByDescendingDirect { it.publishedAt ?: "" }
+        return all
+    }
     val curated = ArrayList<CatalogApp>()
     val rest = ArrayList<CatalogApp>(apps.size)
     for (app in apps) {
@@ -495,6 +505,22 @@ fun HomeScreen(
                     Icon(
                         Icons.Filled.Tune,
                         contentDescription = "排首页区块",
+                    )
+                }
+                IconButton(onClick = {
+                    if (state.apps.isNotEmptyDirect()) {
+                        onApp(
+                            state.apps[
+                                kotlin.random.Random.nextInt(
+                                    state.apps.size,
+                                )
+                            ],
+                        )
+                    }
+                }) {
+                    Icon(
+                        Icons.Filled.Shuffle,
+                        contentDescription = "随机 App",
                     )
                 }
                 IconButton(onClick = onSearch) {
@@ -1016,9 +1042,14 @@ fun HomeScreen(
                 val homeExternal = homeLists.external
                 val homeNewAuto = homeLists.newAuto
                 val homeCategoryGroups = homeLists.categoryGroups
+                val homeListState = rememberSaveable(
+                    key = "home-scroll",
+                    saver = LazyListState.Saver,
+                ) { LazyListState() }
                 ScrollbarLazyColumn(
                     modifier = Modifier.fillMaxSize()
                         .nestedScroll(scrollBehavior.nestedScrollConnection),
+                    state = homeListState,
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
@@ -2291,7 +2322,7 @@ fun CategoryScreen(
     onOpenDepth: (String) -> Unit = {},
     onApp: (CatalogApp) -> Unit,
 ) {
-    var selected by remember {
+    var selected by rememberSaveable {
         mutableStateOf(
             initialCategory?.takeIfDirect { it.isNotBlankDirect() }
                 ?: CATEGORIES.firstDirect(),
@@ -2304,7 +2335,12 @@ fun CategoryScreen(
             selected = initialCategory
         }
     }
-    val catListState = rememberLazyListState()
+    // Fix (v6.94.0): saveable per-category scroll;
+    // detail back / tab switch no longer jumps top.
+    val catListState = rememberSaveable(
+        key = "cat-scroll-" + selected,
+        saver = LazyListState.Saver,
+    ) { LazyListState() }
     val catTopVisible = rememberTopBarVisible(catListState)
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
@@ -2665,7 +2701,7 @@ private fun CategoryFeaturedRow(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
     val context = androidx.compose.ui.platform.LocalContext.current
     var history by remember {
         mutableStateOf(
@@ -2753,7 +2789,10 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 }
             }
         }
-        val searchListState = rememberLazyListState()
+        val searchListState = rememberSaveable(
+            key = "search-scroll",
+            saver = LazyListState.Saver,
+        ) { LazyListState() }
         val searchTopVisible =
             rememberTopBarVisible(searchListState)
         // Slim (v6.22.0): the toggle/bucket/license/
@@ -3617,7 +3656,10 @@ fun UpdatesScreen(
         val ignored = updateLists[2]
         val upToDate = updateLists[3]
         var onlyUpdatable by remember { mutableStateOf(true) }
-        val updatesListState = rememberLazyListState()
+        val updatesListState = rememberSaveable(
+            key = "updates-scroll",
+            saver = LazyListState.Saver,
+        ) { LazyListState() }
         val updatesTopVisible =
             rememberTopBarVisible(updatesListState)
         var ignoredExpanded by remember { mutableStateOf(false) }

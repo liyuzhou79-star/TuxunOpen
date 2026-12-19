@@ -249,7 +249,7 @@ fun MyScreen(
     onOpenTab: (String) -> Unit = {},
 ) {
     when (page) {
-        MyPage.ROOT -> MyRoot(state, onPage, onCompare, onCategoryDepth)
+        MyPage.ROOT -> MyRoot(state, onPage, onCompare, onCategoryDepth, onApp)
         MyPage.QUEUE -> DownloadQueueScreen(state, onApp) { onPage(MyPage.ROOT) }
         MyPage.RECORDS -> RecordsScreen(state, onApp, onBack = { onPage(MyPage.ROOT) })
         MyPage.INSTALLED -> InstalledScreen(state, onApp) { onPage(MyPage.ROOT) }
@@ -342,6 +342,7 @@ private fun MyRoot(
     onPage: (MyPage) -> Unit,
     onCompare: () -> Unit = {},
     onCategoryDepth: () -> Unit = {},
+    onApp: (CatalogApp) -> Unit = {},
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(title = { Text("我的", fontWeight = FontWeight.Bold) })
@@ -482,6 +483,21 @@ private fun MyRoot(
                     },
                 ) {
                     onPage(MyPage.GITHUB)
+                }
+                MenuRow(
+                    Icons.Filled.AutoAwesome,
+                    "随机 App",
+                    "从目录里随机抽一个，点开看看",
+                ) {
+                    if (state.apps.isNotEmptyDirect()) {
+                        onApp(
+                            state.apps[
+                                kotlin.random.Random.nextInt(
+                                    state.apps.size,
+                                )
+                            ],
+                        )
+                    }
                 }
                 MenuRow(Icons.Filled.Settings, "设置", "刷新、下载、提醒") {
                     onPage(MyPage.SETTINGS)
@@ -3411,37 +3427,39 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
-                        "v6.93.0" to "目录：" +
+                        "v6.94.0 · 2290" to "滚动恢复+" +
+                            "随机App+全部时间序。",
+                        "v6.93.0 · 2168" to "目录：" +
                             "离线 2168，" +
                             "搜索推荐有界选取。",
-                        "v6.92.0" to "目录：离线 2168，" +
+                        "v6.92.0 · 2168" to "目录：离线 2168，" +
                             "并发刷新急修+详情换新。",
-                        "v6.91.0" to "首页：" +
+                        "v6.91.0 · 2168" to "首页：" +
                             "大卡真数字、" +
                             "图标换新。",
-                        "v6.90.0" to "目录：离线 2168，" +
+                        "v6.90.0 · 2168" to "目录：离线 2168，" +
                             "列表卡大换新第二波。",
-                        "v6.89.0" to "目录：" +
+                        "v6.89.0 · 1760" to "目录：" +
                             "离线 1760，" +
                             "推荐有界选取。",
-                        "v6.88.0" to "目录：离线 1760，" +
+                        "v6.88.0 · 1760" to "目录：离线 1760，" +
                             "刷新急修+我的页大换新。",
-                        "v6.87.0" to "目录：" +
+                        "v6.87.0 · 1760" to "目录：" +
                             "离线 1760，" +
                             "缓存预分配。",
-                        "v6.86.0" to "目录：" +
+                        "v6.86.0 · 1760" to "目录：" +
                             "离线 1760，" +
                             "索引预分配。",
-                        "v6.85.0" to "GitHub：" +
+                        "v6.85.0 · 1760" to "GitHub：" +
                             "登录点星标、" +
                             "我星标的。",
-                        "v6.84.0" to "目录：" +
+                        "v6.84.0 · 1760" to "目录：" +
                             "离线 1760，" +
                             "切换不拉伸。",
-                        "v6.83.0" to "目录：" +
+                        "v6.83.0 · 1360" to "目录：" +
                             "离线 1360，" +
                             "统计提速。",
-                        "v6.82.0" to "目录：" +
+                        "v6.82.0 · 1360" to "目录：" +
                             "离线 1360，" +
                             "更新加固。",
                         "v6.81.0" to "目录：" +
