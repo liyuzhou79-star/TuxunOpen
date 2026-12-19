@@ -164,6 +164,7 @@ import com.tuxunopen.android.data.isNotBlankDirect
 import com.tuxunopen.android.data.isNullOrBlankDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.isNotEmptyDirect
+import com.tuxunopen.android.data.randomAvoidingDirect
 import com.tuxunopen.android.data.isNullOrEmptyDirect
 import com.tuxunopen.android.data.startsWithDirect
 import com.tuxunopen.android.data.removePrefixDirect
@@ -499,19 +500,22 @@ private fun MyRoot(
                 ) {
                     onPage(MyPage.GITHUB)
                 }
+                var lastMyRandomId by rememberSaveable {
+                    mutableStateOf<String?>(null)
+                }
                 MenuRow(
                     Icons.Filled.AutoAwesome,
                     "随机 App",
-                    "从目录里随机抽一个，点开看看",
+                    "从 " + state.apps.size +
+                        " 个里随机抽一个，不连着重复",
                 ) {
-                    if (state.apps.isNotEmptyDirect()) {
-                        onApp(
-                            state.apps[
-                                kotlin.random.Random.nextInt(
-                                    state.apps.size,
-                                )
-                            ],
-                        )
+                    val picked = state.apps
+                        .randomAvoidingDirect(
+                            lastMyRandomId,
+                        ) { it.id }
+                    if (picked != null) {
+                        lastMyRandomId = picked.id
+                        onApp(picked)
                     }
                 }
                 MenuRow(Icons.Filled.Settings, "设置", "刷新、下载、提醒") {
@@ -3457,6 +3461,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v7.3.0 · 2690" to "随机不重复+分类随机。",
                         "v7.2.0 · 2690" to "滚动全保留+记录计数。",
                         "v7.1.0 · 2690" to "更新/" +
                             "队列大换新，状态恢复。",

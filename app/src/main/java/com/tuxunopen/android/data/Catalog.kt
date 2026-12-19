@@ -975,6 +975,35 @@ internal fun <T> List<T>.randomOrNullDirect(): T? =
     if (isEmpty()) null
     else this[kotlin.random.Random.Default.nextInt(size)]
 
+// Random without immediate repeat (v7.3.0): every
+// 随机 entry used to be able to hand back the very
+// app you just came back from. Bounded resample
+// (no catalog copy, no full scan in the common
+// case); duplicate ids in the pool are handled by
+// comparing keys, and the final fallback walks to
+// the first different key so a pool with at least
+// two distinct keys never repeats.
+internal fun <T> List<T>.randomAvoidingDirect(
+    lastKey: String?,
+    key: (T) -> String,
+): T? {
+    if (isEmpty()) return null
+    if (size == 1 || lastKey == null) {
+        return randomOrNullDirect()
+    }
+    var picked = randomOrNullDirect() ?: return null
+    var tries = 0
+    while (key(picked) == lastKey && tries < 8) {
+        picked = randomOrNullDirect() ?: return null
+        tries += 1
+    }
+    if (key(picked) != lastKey) return picked
+    for (item in this) {
+        if (key(item) != lastKey) return item
+    }
+    return picked
+}
+
 internal fun <T> Array<T>.firstOrNullDirect(): T? =
     if (isEmpty()) null else this[0]
 

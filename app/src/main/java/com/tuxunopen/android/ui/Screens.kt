@@ -147,6 +147,7 @@ import com.tuxunopen.android.data.forEachDirect
 import com.tuxunopen.android.data.getOrNullDirect
 import com.tuxunopen.android.data.getOrPutDirect
 import com.tuxunopen.android.data.randomOrNullDirect
+import com.tuxunopen.android.data.randomAvoidingDirect
 import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.sortWithDirect
 import com.tuxunopen.android.data.removeAtDirect
@@ -495,6 +496,21 @@ fun HomeScreen(
     var expandedHomeCats by remember {
         mutableStateOf<Set<String>>(emptySetDirect())
     }
+    // Random no-repeat (v7.3.0): shared by the top
+    // shuffle button, the shortcut card and the
+    // 随便逛逛 button; saveable across back/tab.
+    var lastRandomId by rememberSaveable {
+        mutableStateOf<String?>(null)
+    }
+    val pickRandomHome: () -> Unit = {
+        val picked = state.apps.randomAvoidingDirect(
+            lastRandomId,
+        ) { it.id }
+        if (picked != null) {
+            lastRandomId = picked.id
+            onApp(picked)
+        }
+    }
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
             title = {
@@ -507,17 +523,7 @@ fun HomeScreen(
                         contentDescription = "排首页区块",
                     )
                 }
-                IconButton(onClick = {
-                    if (state.apps.isNotEmptyDirect()) {
-                        onApp(
-                            state.apps[
-                                kotlin.random.Random.nextInt(
-                                    state.apps.size,
-                                )
-                            ],
-                        )
-                    }
-                }) {
+                IconButton(onClick = pickRandomHome) {
                     Icon(
                         Icons.Filled.Shuffle,
                         contentDescription = "随机 App",
@@ -1363,7 +1369,7 @@ fun HomeScreen(
                             Card(
                                 onClick = {
                                     Haptics.tick()
-                                    apps.randomOrNullDirect()?.letDirect(onApp)
+                                    pickRandomHome()
                                 },
                                 shape = MaterialTheme.shapes.extraLarge,
                                 colors = CardDefaults.cardColors(
@@ -1849,11 +1855,17 @@ fun HomeScreen(
                             HomeSection.RANDOM_PICK to {
                     item(key = "random-pick") {
                         androidx.compose.material3.OutlinedButton(
-                            onClick = { apps.randomOrNullDirect()?.letDirect(onApp) },
+                            onClick = pickRandomHome,
                             shapes = androidx.compose.material3
                                 .ButtonDefaults.shapes(),
-                            modifier = Modifier.fillMaxWidth(),
-                        ) { Text("随便逛逛：随机看一个 App") }
+                            modifier = Modifier.fillMaxWidth()
+                                .heightIn(min = 52.dp),
+                        ) {
+                            Text(
+                                "随便逛逛：从 " + apps.size +
+                                    " 个里随机看一个，不连着重复",
+                            )
+                        }
                     }
                             },
                             HomeSection.AUTO_NEW to {
@@ -2414,7 +2426,10 @@ fun CategoryScreen(
             // Slim (v6.22.0): dead sort/sub-filter state
             // from before v6.19.0 deleted; fixed curated
             // first + catalog order, same list as before.
-            var showAllCat by remember(category) {
+            // State restore (v7.3.0): expanded-all
+            // survives detail back / tab switch,
+            // per category.
+            var showAllCat by rememberSaveable(category) {
                 mutableStateOf(false)
             }
             val group = remember(category, state.apps) {
@@ -2453,6 +2468,7 @@ fun CategoryScreen(
                     item(key = "category-header-" + category) {
                         CategoryHeaderStats(
                             state, category, group, onOpenDepth,
+                            onApp,
                         )
                     }
                     if (featured.isNotEmptyDirect()) {
@@ -2482,7 +2498,7 @@ fun CategoryScreen(
                         )
                     }
                     if (group.size > 20) {
-                        item(key = "category-expand") {
+                        item(key = "category-expand-" + category) {
                             TextButton(
                                 onClick = {
                                     showAllCat = !showAllCat
@@ -2561,7 +2577,14 @@ private fun CategoryHeaderStats(
     category: String,
     group: List<CatalogApp>,
     onOpenDepth: (String) -> Unit = {},
+    onApp: (CatalogApp) -> Unit = {},
 ) {
+    // In-category random (v7.3.0): pool is the
+    // already-filtered group (全部 = whole catalog
+    // in time order), no extra catalog scan.
+    var lastCatRandomId by rememberSaveable(category) {
+        mutableStateOf<String?>(null)
+    }
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
     // Slim (v6.5.0): two uncached counts called installed()
@@ -2615,6 +2638,9 @@ private fun CategoryHeaderStats(
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
             }
             Spacer(Modifier.height(14.dp))
@@ -2632,13 +2658,48 @@ private fun CategoryHeaderStats(
                     "" + updateCount, "有新版",
                 )
             }
-            TextButton(
-                onClick = {
-                    Haptics.tick()
-                    onOpenDepth(category)
-                },
-                shapes = ButtonDefaults.shapes(),
-            ) { Text("趋势 / 活跃榜 / 质量榜") }
+            FlowRow(
+                horizontalArrangement =
+                    Arrangement.spacedBy(8.dp),
+                verticalArrangement =
+                    Arrangement.spacedBy(4.dp),
+            ) {
+                TextButton(
+                    onClick = {
+                        Haptics.tick()
+                        onOpenDepth(category)
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text("趋势 / 活跃榜 / 质量榜") }
+                TextButton(
+                    onClick = {
+                        Haptics.tick()
+                        val picked = group
+                            .randomAvoidingDirect(
+                                lastCatRandomId,
+                            ) { it.id }
+                        if (picked != null) {
+                            lastCatRandomId = picked.id
+                            onApp(picked)
+                        }
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) {
+                    Icon(
+                        Icons.Filled.Shuffle,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        if (category == "全部") {
+                            "随机看一个"
+                        } else {
+                            "在本分类随机看一个"
+                        },
+                    )
+                }
+            }
         }
     }
 }
