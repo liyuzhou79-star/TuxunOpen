@@ -5871,31 +5871,51 @@ object SearchMatch {
     // Perf (v6.31.0): normalize runs per field per app per
     // keystroke; compiling this regex on every call was the
     // search hot path's biggest waste. Same pattern, once.
-    // Perf (v6.87.0): presized to the
-    // 4096 bound; results unchanged.
+    // Perf (v6.87.0): presized for a
+    // 2000+ catalog (v6.96.0 bound 16384:
+    // distinct name/author/category keys
+    // already ~3946 at 2290 apps, the old
+    // 4096 bound clear-thrashed as the
+    // crawler grew the catalog); results
+    // unchanged.
     private val initialsCache =
-        HashMap<String, String>(4096)
-    // Perf (v6.87.0): presized to the
-    // 4096 bound; results unchanged.
+        HashMap<String, String>(8192)
+    // Perf (v6.87.0): presized for a
+    // 2000+ catalog (v6.96.0 bound 16384:
+    // distinct name/author/category keys
+    // already ~3946 at 2290 apps, the old
+    // 4096 bound clear-thrashed as the
+    // crawler grew the catalog); results
+    // unchanged.
     private val pinyinCache =
-        HashMap<String, String>(4096)
+        HashMap<String, String>(8192)
     // Perf (v6.45.0): wordScore recomputed the normalized
     // and compact name for every app on every keystroke.
     // Bounded caches, same policy as initials/pinyin
     // above (clear past 512); results identical.
-    // Perf (v6.87.0): presized to the
-    // 4096 bound; results unchanged.
+    // Perf (v6.87.0): presized for a
+    // 2000+ catalog (v6.96.0 bound 16384:
+    // distinct name/author/category keys
+    // already ~3946 at 2290 apps, the old
+    // 4096 bound clear-thrashed as the
+    // crawler grew the catalog); results
+    // unchanged.
     private val nameNormCache =
-        HashMap<String, String>(4096)
-    // Perf (v6.87.0): presized to the
-    // 4096 bound; results unchanged.
+        HashMap<String, String>(8192)
+    // Perf (v6.87.0): presized for a
+    // 2000+ catalog (v6.96.0 bound 16384:
+    // distinct name/author/category keys
+    // already ~3946 at 2290 apps, the old
+    // 4096 bound clear-thrashed as the
+    // crawler grew the catalog); results
+    // unchanged.
     private val compactTextCache =
-        HashMap<String, String>(4096)
+        HashMap<String, String>(8192)
 
     private fun normalizedName(name: String): String {
         nameNormCache[name]?.letDirect { return it }
         val result = normalize(name)
-        if (nameNormCache.size > 4096) nameNormCache.clear()
+        if (nameNormCache.size > 16384) nameNormCache.clear()
         nameNormCache[name] = result
         return result
     }
@@ -5905,7 +5925,7 @@ object SearchMatch {
     private fun compactedText(text: String): String {
         compactTextCache[text]?.letDirect { return it }
         val result = compact(text)
-        if (compactTextCache.size > 4096) {
+        if (compactTextCache.size > 16384) {
             compactTextCache.clear()
         }
         compactTextCache[text] = result
@@ -6118,7 +6138,7 @@ object SearchMatch {
             }
         }
         val result = out.toString()
-        if (initialsCache.size > 4096) initialsCache.clear()
+        if (initialsCache.size > 16384) initialsCache.clear()
         initialsCache[text] = result
         return result
     }
@@ -6149,7 +6169,7 @@ object SearchMatch {
                 },
             )
         }
-        if (pinyinCache.size > 4096) pinyinCache.clear()
+        if (pinyinCache.size > 16384) pinyinCache.clear()
         pinyinCache[text] = result
         return result
     }
@@ -6361,7 +6381,24 @@ object SearchMatch {
             if (nameInitials == qc) return 75
             if (nameInitials.startsWithDirect(qc)) return 70
             if (nameInitials.containsDirect(qc)) return 62
-            val namePinyin = pinyin(app.name)
+            // Perf (v6.96.0): an all-ASCII name
+            // (2141 of 2290) transliterates to
+            // itself, so pinyin == compactName and
+            // this branch is dead; skip the ICU
+            // reflection call and the cache entry.
+            // Non-ASCII names keep the exact path.
+            var nameHasNonAscii = false
+            for (ch in app.name) {
+                if (ch.code > 127) {
+                    nameHasNonAscii = true
+                    break
+                }
+            }
+            val namePinyin = if (nameHasNonAscii) {
+                pinyin(app.name)
+            } else {
+                compactName
+            }
             if (namePinyin.isNotEmptyDirect() && namePinyin != compactName) {
                 if (namePinyin.startsWithDirect(qc)) return 68
                 if (namePinyin.containsDirect(qc)) return 60
@@ -6486,15 +6523,31 @@ object SearchMatch {
             val s = scoreWords(words, app)
             if (s > 0) scored.add(app to s)
         }
-        scored.sortWithDirect(
-            compareByDescending<Pair<CatalogApp, Int>> { it.second }
-                .thenByDescending { it.first.quality }
-                .thenByDescending { it.first.stars ?: -1L }
-                .thenBy(String.CASE_INSENSITIVE_ORDER) {
-                    it.first.name
-                }
-                .thenBy { it.first.id },
-        )
+        // Perf (v6.96.0): the chained comparator
+        // built five comparator objects plus
+        // selector lambdas on every keystroke;
+        // one direct comparator, same keys and
+        // order (score, quality, stars, name
+        // case-insensitive, id).
+        scored.sortWithDirect { a, b ->
+            var c = b.second.compareTo(a.second)
+            if (c == 0) {
+                c = b.first.quality
+                    .compareTo(a.first.quality)
+            }
+            if (c == 0) {
+                c = (b.first.stars ?: -1L)
+                    .compareTo(a.first.stars ?: -1L)
+            }
+            if (c == 0) {
+                c = String.CASE_INSENSITIVE_ORDER
+                    .compare(a.first.name, b.first.name)
+            }
+            if (c == 0) {
+                c = a.first.id.compareTo(b.first.id)
+            }
+            c
+        }
         // Perf (v6.48.0): take() copied the hits just
         // to map them; take the capped apps directly.
         val out = ArrayList<CatalogApp>(
