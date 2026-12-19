@@ -1923,6 +1923,25 @@ object CatalogParser {
      * Semantics are unchanged from the tolerant original:
      * missing/blank fields fall back exactly as before.
      */
+    /**
+     * Cap one catalog text field (v9.0.0): a hostile
+     * or broken mirror must not park megabyte strings
+     * per app in memory and in the detail layout.
+     * Caps sit far above every real entry (name/
+     * author <= 50, description <= 200, intro <= 80,
+     * notes <= 1498 in the 2919 catalog), so real
+     * text is byte-identical. Never splits a
+     * surrogate pair at the cut.
+     */
+    private fun capText(value: String, max: Int): String =
+        if (value.length <= max) {
+            value
+        } else if (value[max - 1].isHighSurrogate()) {
+            value.substring(0, max - 1)
+        } else {
+            value.substring(0, max)
+        }
+
     fun parse(text: String): Catalog {
         val root = JSONObject(text)
         val arr = root.optJSONArray("apps")
@@ -1986,7 +2005,10 @@ object CatalogParser {
                 }
             }
             val apk = a.optJSONObject("apk")
-            val description = a.optString("description")
+            val descriptionRaw =
+                a.optString("description")
+            val description =
+                capText(descriptionRaw, 4000)
             val license = intern(a.optString("license").trimDirect())
             val version = a.optString("version").trimDirect()
             // Perf (v6.45.0): intro repeats description for
@@ -2005,13 +2027,20 @@ object CatalogParser {
             // String objects instead of keeping a second
             // copy of each per app from startup on.
             val publishedAtRaw = a.optString("publishedAt").trimDirect()
-            val releaseNotes = a.optString("releaseNotes")
+            val releaseNotes =
+                capText(a.optString("releaseNotes"), 20000)
             apps.add(
                 CatalogApp(
                     id = entryId,
-                    name = a.optString("name").trimDirect()
-                        .ifBlankDirect { entryId },
-                    author = intern(a.optString("author").trimDirect()),
+                    name = capText(
+                        a.optString("name").trimDirect(), 200,
+                    ).ifBlankDirect { entryId },
+                    author = intern(
+                        capText(
+                            a.optString("author").trimDirect(),
+                            200,
+                        ),
+                    ),
                     // Classification (v7.9.0 + v8.7.0):
                     // trim; 全部 would collide with the
                     // whole-catalog entry, and any label
@@ -2082,11 +2111,11 @@ object CatalogParser {
                             .ifBlankDirect { license },
                     ),
                     intro = if (introRaw.isBlankDirect() ||
-                        introRaw == description
+                        introRaw == descriptionRaw
                     ) {
                         description
                     } else {
-                        introRaw
+                        capText(introRaw, 2000)
                     },
                     // License fail-safe (v8.7.0): only
                     // an explicit in-store (any case)
@@ -2234,7 +2263,7 @@ object CatalogParser {
                     notes = if (notesRaw == topNotes) {
                         topNotes
                     } else {
-                        notesRaw
+                        capText(notesRaw, 20000)
                     },
                     apkSize = (h.optJSONObject("apk")
                         ?.optLong("size") ?: 0L)
@@ -6906,7 +6935,17 @@ object SearchMatch {
         // Perf (v6.93.0): presized; same words.
         val out = ArrayList<String>(4)
         for (part in normalize(query).splitDirect(' ')) {
-            if (part.isNotBlankDirect()) out.add(part)
+            // Fix (v9.0.0): a repeated word used to
+            // score once per repetition, so typing
+            // "git git" doubled every hit's score and
+            // reshuffled ranking against other words.
+            // Each distinct word counts once; the
+            // word list is tiny, contains is fine.
+            if (part.isNotBlankDirect() &&
+                part !in out
+            ) {
+                out.add(part)
+            }
         }
         return out
     }

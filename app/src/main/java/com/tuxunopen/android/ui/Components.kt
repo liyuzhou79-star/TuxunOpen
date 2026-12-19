@@ -899,6 +899,73 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
                 ) {
                     dirty = true
                 }
+                // Hardening (v9.0.0): port must fit
+                // 65535, every label 1..63 chars and
+                // not hyphen-edged, host at most 253,
+                // and an all-numeric host must be a
+                // real dotted quad (4 labels, each
+                // <= 255) instead of an IP lookalike
+                // browsers reinterpret.
+                if (!dirty && seenColon) {
+                    var port = 0
+                    for (i in hostEnd + 1 until authorityEnd) {
+                        port = port * 10 +
+                            (afterScheme[i] - '0')
+                        if (port > 65535) {
+                            dirty = true
+                            break
+                        }
+                    }
+                }
+                if (!dirty) {
+                    if (hostEnd > 253) dirty = true
+                    var labelStart = 0
+                    var labels = 0
+                    var allNumeric = true
+                    var octetOver = false
+                    var i = 0
+                    while (!dirty && i <= hostEnd) {
+                        if (i == hostEnd ||
+                            afterScheme[i] == '.'
+                        ) {
+                            val len = i - labelStart
+                            if (len == 0 || len > 63 ||
+                                afterScheme[labelStart] ==
+                                '-' ||
+                                afterScheme[i - 1] == '-'
+                            ) {
+                                dirty = true
+                            } else {
+                                labels++
+                                var value = 0
+                                var numeric = true
+                                for (j in labelStart until i) {
+                                    val ch = afterScheme[j]
+                                    if (ch in '0'..'9') {
+                                        if (value < 10000) {
+                                            value = value * 10 +
+                                                (ch - '0')
+                                        }
+                                    } else {
+                                        numeric = false
+                                    }
+                                }
+                                if (!numeric) {
+                                    allNumeric = false
+                                } else if (value > 255) {
+                                    octetOver = true
+                                }
+                            }
+                            labelStart = i + 1
+                        }
+                        i++
+                    }
+                    if (!dirty && allNumeric &&
+                        (labels != 4 || octetOver)
+                    ) {
+                        dirty = true
+                    }
+                }
             }
         }
     }

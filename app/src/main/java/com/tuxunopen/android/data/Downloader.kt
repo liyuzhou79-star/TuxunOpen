@@ -1312,6 +1312,41 @@ object Downloader {
                 restartClean = true
                 continue
             }
+            // Fail-safe (v9.0.0): only https ever
+            // downloads a package, checked on every
+            // hop, so an http catalog link or an
+            // https redirect downgrading to http is
+            // blocked plainly instead of failing as
+            // a cryptic cleartext error (or worse,
+            // fetching a package over plain http).
+            // A userinfo '@' disguising the real host
+            // is blocked too. Every download URL in
+            // the catalog is https, so normal
+            // downloads are untouched. IllegalState
+            // is not transient: no pointless retries.
+            if (!current.startsWithDirect(
+                    "https://", true,
+                )
+            ) {
+                throw IllegalStateException(
+                    "下载地址不是 https 安全链接，" +
+                        "已拦下不下。去详情页的官方页面" +
+                        "手动下载，或等目录更新链接。",
+                )
+            }
+            val authorityEnd = current.indexOf('/', 8)
+            val authority = if (authorityEnd < 0) {
+                current.substring(8)
+            } else {
+                current.substring(8, authorityEnd)
+            }
+            if ('@' in authority) {
+                throw IllegalStateException(
+                    "下载地址的主机写法不对，" +
+                        "已拦下不下。去详情页的官方页面" +
+                        "手动下载。",
+                )
+            }
             val conn = (URL(current).openConnection() as HttpURLConnection).applyDirect {
                 connectTimeout = 20_000
                 readTimeout = 60_000

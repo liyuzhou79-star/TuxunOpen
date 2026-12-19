@@ -1475,7 +1475,12 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             if (!silent) refreshing = true
             return
         }
-        lastRefreshMillis = System.currentTimeMillis()
+        // Fix (v9.0.0): lastRefreshMillis used to be
+        // stamped here, before the fetch, so a FAILED
+        // refresh still counted as refreshed and
+        // refreshIfStale skipped auto-retry for 30
+        // minutes on resume. It is stamped on success
+        // below instead; failure retries next resume.
         // v6.11.0: auto refresh is silent background work;
         // only a manual pull/button shows the spinner, so
         // entering the store never covers content with a
@@ -1503,6 +1508,11 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                             freshCount = loaded.catalog.apps.size
                         }
                 }
+                // Success stamp (v9.0.0): only a fetch
+                // that actually landed starts the
+                // 30-minute auto-refresh quiet period.
+                lastRefreshMillis =
+                    System.currentTimeMillis()
                 val unchanged = oldCatalog != null &&
                     oldCatalog.generatedAt.isNotBlankDirect() &&
                     oldCatalog.generatedAt ==
