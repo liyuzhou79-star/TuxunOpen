@@ -14,6 +14,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import android.net.Uri
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
@@ -92,13 +95,13 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -250,7 +253,7 @@ private fun MyRoot(
     onCategoryDepth: () -> Unit = {},
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
-        LargeTopAppBar(title = { Text("我的", fontWeight = FontWeight.Bold) })
+        MediumTopAppBar(title = { Text("我的", fontWeight = FontWeight.Bold) })
         Column(
             modifier = Modifier.fillMaxSize()
                 .verticalScroll(rememberScrollState())
@@ -926,10 +929,10 @@ private fun OfflineScreen(
                     confirmClean = false
                     tick++
                     Haptics.doubleClick()
-                }) { Text("清理") }
+                }, shapes = ButtonDefaults.shapes()) { Text("清理") }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClean = false }) {
+                TextButton(onClick = { confirmClean = false }, shapes = ButtonDefaults.shapes()) {
                     Text("先不")
                 }
             },
@@ -1458,7 +1461,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                 com.tuxunopen.android.data.DownloadRecords
                     .clear(recordsContext)
                 recordsTick++
-            }) { Text("清空记录") }
+            }, shapes = ButtonDefaults.shapes()) { Text("清空记录") }
         }
         if (records.isNotEmpty()) {
             Text(
@@ -1473,6 +1476,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
         AnimatedContent(
             targetState = records.isEmpty(),
             label = "records",
+        transitionSpec = { fadeIn() togetherWith fadeOut() },
         ) { empty ->
         if (empty) {
             EmptyState(
@@ -1949,6 +1953,7 @@ private fun InstalledScreen(
             dismissButton = {
                 TextButton(
                     onClick = { showBatchConfirm = false },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text("取消") }
             },
         )
@@ -1986,7 +1991,7 @@ private fun InstalledScreen(
                 ) { Text("去卸载") }
             },
             dismissButton = {
-                TextButton(onClick = { uninstallTarget = null }) {
+                TextButton(onClick = { uninstallTarget = null }, shapes = ButtonDefaults.shapes()) {
                     Text("取消")
                 }
             },
@@ -2319,6 +2324,7 @@ private fun SettingsScreen(
                                 } catch (_: Exception) {
                                 }
                             },
+                            shapes = ButtonDefaults.shapes(),
                         ) { Text("去开启") }
                     }
                 }
@@ -2582,7 +2588,7 @@ private fun DataManagementCard(state: StoreState) {
                 ) { Text(actionLabel) }
             },
             dismissButton = {
-                TextButton(onClick = { confirm = null }) {
+                TextButton(onClick = { confirm = null }, shapes = ButtonDefaults.shapes()) {
                     Text("取消")
                 }
             },
@@ -3002,7 +3008,7 @@ private fun FavoritesScreen(
                                 importText = clip
                                 importError = null
                             }
-                        }) { Text("从剪贴板粘贴") }
+                        }, shapes = ButtonDefaults.shapes()) { Text("从剪贴板粘贴") }
                         AnimatedVisibility(visible = importError != null) {
                             Text(
                                 text = importError ?: "",
@@ -3083,7 +3089,7 @@ private fun FavoritesScreen(
                     ) { Text("导入") }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showImport = false }) {
+                    TextButton(onClick = { showImport = false }, shapes = ButtonDefaults.shapes()) {
                         Text("取消")
                     }
                 },
@@ -3226,10 +3232,10 @@ private fun FavoritesScreen(
                     groupNameText = selectedGroup.name
                     groupError = null
                     renameGroupTarget = selectedGroup
-                }) { Text("重命名") }
+                }, shapes = ButtonDefaults.shapes()) { Text("重命名") }
                 TextButton(onClick = {
                     deleteGroupTarget = selectedGroup
-                }) { Text("删除分组") }
+                }, shapes = ButtonDefaults.shapes()) { Text("删除分组") }
             }
         }
         if (showCreateGroup || renameGroupTarget != null) {
@@ -3321,7 +3327,7 @@ private fun FavoritesScreen(
                     TextButton(onClick = {
                         showCreateGroup = false
                         renameGroupTarget = null
-                    }) { Text("取消") }
+                    }, shapes = ButtonDefaults.shapes()) { Text("取消") }
                 },
             )
         }
@@ -3352,7 +3358,7 @@ private fun FavoritesScreen(
                     ) { Text("删除分组") }
                 },
                 dismissButton = {
-                    TextButton(onClick = { deleteGroupTarget = null }) {
+                    TextButton(onClick = { deleteGroupTarget = null }, shapes = ButtonDefaults.shapes()) {
                         Text("取消")
                     }
                 },
@@ -3465,10 +3471,10 @@ private fun FavoritesScreen(
                         groupNameText = ""
                         groupError = null
                         showCreateGroup = true
-                    }) { Text("新建分组") }
+                    }, shapes = ButtonDefaults.shapes()) { Text("新建分组") }
                 },
                 dismissButton = {
-                    TextButton(onClick = { moveGroupApp = null }) {
+                    TextButton(onClick = { moveGroupApp = null }, shapes = ButtonDefaults.shapes()) {
                         Text("取消")
                     }
                 },
@@ -3596,7 +3602,7 @@ private fun FavoritesScreen(
                     ) { Text("保存") }
                 },
                 dismissButton = {
-                    TextButton(onClick = { tagEditApp = null }) {
+                    TextButton(onClick = { tagEditApp = null }, shapes = ButtonDefaults.shapes()) {
                         Text("取消")
                     }
                 },
@@ -3605,6 +3611,7 @@ private fun FavoritesScreen(
         AnimatedContent(
             targetState = favorites.isEmpty(),
             label = "favorites",
+        transitionSpec = { fadeIn() togetherWith fadeOut() },
         ) { empty ->
         if (empty) {
             EmptyState(
@@ -3675,7 +3682,7 @@ private fun FavoritesScreen(
                                 tagEditText =
                                     state.tagsOf(app).joinToString("，")
                                 tagEditApp = app
-                            }) {
+                            }, shapes = ButtonDefaults.shapes()) {
                                 Text(
                                     if (state.tagsOf(app).isEmpty()) {
                                         "打标签"
@@ -3712,7 +3719,7 @@ private fun FavoritesScreen(
                             }
                             TextButton(onClick = {
                                 moveGroupApp = app
-                            }) { Text("移动分组") }
+                            }, shapes = ButtonDefaults.shapes()) { Text("移动分组") }
                         }
                     }
                 }
@@ -4840,7 +4847,7 @@ private fun SettingsBackupCard(state: StoreState) {
                             importText = clip
                             importError = null
                         }
-                    }) { Text("从剪贴板粘贴") }
+                    }, shapes = ButtonDefaults.shapes()) { Text("从剪贴板粘贴") }
                     AnimatedVisibility(visible = importError != null) {
                         Text(
                             text = importError ?: "",
@@ -4870,7 +4877,7 @@ private fun SettingsBackupCard(state: StoreState) {
                 ) { Text("导入") }
             },
             dismissButton = {
-                TextButton(onClick = { showImport = false }) {
+                TextButton(onClick = { showImport = false }, shapes = ButtonDefaults.shapes()) {
                     Text("取消")
                 }
             },

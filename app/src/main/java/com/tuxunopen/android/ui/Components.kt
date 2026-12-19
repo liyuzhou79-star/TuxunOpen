@@ -8,6 +8,9 @@ package com.tuxunopen.android.ui
 
 import android.graphics.BitmapFactory
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -364,6 +367,39 @@ fun SourceBadge(app: CatalogApp) {
     }
 }
 
+
+/**
+ * Open a web link without ever crashing the store (device report
+ * 2026-12-19: tapping official-site links exited the app).
+ * Missing scheme gets https://; anything unopenable is swallowed
+ * with a plain toast instead of an ActivityNotFound crash.
+ */
+fun android.content.Context.safeOpenUrl(rawUrl: String?) {
+    val url = rawUrl?.trim().orEmpty()
+    if (url.isEmpty()) return
+    val normalized = when {
+        url.startsWith("https://") || url.startsWith("http://") -> url
+        url.contains("://") -> url
+        else -> "https://$url"
+    }
+    try {
+        startActivity(
+            android.content.Intent(
+                android.content.Intent.ACTION_VIEW,
+                android.net.Uri.parse(normalized),
+            ),
+        )
+    } catch (_: Exception) {
+        try {
+            android.widget.Toast.makeText(
+                this, "打不开这个链接，可能没有浏览器可用",
+                android.widget.Toast.LENGTH_SHORT,
+            ).show()
+        } catch (_: Exception) {
+        }
+    }
+}
+
 /**
  * The one real action button used in lists and detail.
  * States: 安装 / 更新 / 打开 / 下载中% / 校验中 / 待安装 / 重试.
@@ -399,16 +435,10 @@ fun InstallButton(
         }
         OutlinedButton(
             onClick = {
-                val url = app.sourceUrl
-                    ?: app.sourceRepo?.let { "https://github.com/$it" }
-                if (url != null) {
-                    context.startActivity(
-                        android.content.Intent(
-                            android.content.Intent.ACTION_VIEW,
-                            android.net.Uri.parse(url),
-                        ),
-                    )
-                }
+                context.safeOpenUrl(
+                    app.sourceUrl
+                        ?: app.sourceRepo?.let { "https://github.com/$it" },
+                )
             },
             shapes = ButtonDefaults.shapes(),
             modifier = modifier,
@@ -432,7 +462,7 @@ fun InstallButton(
         is DownloadState.Failed -> "failed"
         DownloadState.Idle -> "idle"
     }
-    AnimatedContent(targetState = kind, label = "install-button") {
+    AnimatedContent(targetState = kind, label = "install-button", transitionSpec = { fadeIn() togetherWith fadeOut() }) {
         when (val state = download) {
             is DownloadState.Downloading -> {
                 Column(modifier = modifier) {
@@ -582,8 +612,15 @@ fun AppRow(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),
     ) {
-        Row(
+        // Button sits BELOW the text (device screenshot
+        // 2026-12-19): a wide "前往官方 GitHub" button in the
+        // same Row squeezed the text column into a narrow
+        // vertical strip, one character per line.
+        Column(
             modifier = Modifier.fillMaxWidth().padding(14.dp),
+        ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AppIcon(app)
@@ -705,7 +742,8 @@ fun AppRow(
                     )
                 }
             }
-            Spacer(Modifier.width(10.dp))
+        }
+            Spacer(Modifier.height(12.dp))
             InstallButton(
                 app = app,
                 installed = installed,
@@ -714,6 +752,7 @@ fun AppRow(
                 onInstall = onInstall,
                 onOpen = onOpen,
                 onCancel = onCancel,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
     }

@@ -10,6 +10,9 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
@@ -46,7 +49,6 @@ import androidx.compose.material.icons.filled.Scale
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.SystemUpdate
-import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
@@ -573,6 +575,7 @@ fun PermissionRiskCard(app: CatalogApp, installed: InstalledInfo?) {
                         expanded = !expanded
                         Haptics.tick()
                     },
+                    shapes = ButtonDefaults.shapes(),
                 ) {
                     Text(
                         if (expanded) {
@@ -722,6 +725,7 @@ fun VersionCompareCard(app: CatalogApp, installed: InstalledInfo?) {
                 targetState = left.label + left.version +
                     "|" + right.label + right.version,
                 label = "version-compare",
+            transitionSpec = { fadeIn() togetherWith fadeOut() },
             ) {
                 Column {
                     CompareRow(
@@ -1656,6 +1660,7 @@ fun BatchManageScreen(
             dismissButton = {
                 TextButton(
                     onClick = { showUpdateConfirm = false },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text("取消") }
             },
         )
@@ -1725,6 +1730,7 @@ fun BatchManageScreen(
             dismissButton = {
                 TextButton(
                     onClick = { showUninstallConfirm = false },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text("取消") }
             },
         )
@@ -1841,7 +1847,7 @@ fun BatchManageScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showExport = false }) {
+                TextButton(onClick = { showExport = false }, shapes = ButtonDefaults.shapes()) {
                     Text("关闭")
                 }
             },
@@ -2227,6 +2233,7 @@ fun NotificationCenterScreen(
             dismissButton = {
                 TextButton(
                     onClick = { showClearConfirm = false },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text("取消") }
             },
         )

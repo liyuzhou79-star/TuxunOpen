@@ -15,6 +15,9 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -391,6 +394,7 @@ private fun StoreRoot(shortcut: String? = null) {
                         searching,
                     ),
                     label = "store-nav",
+                transitionSpec = { fadeIn() togetherWith fadeOut() },
                 ) { (currentTab, _, isSearching) ->
                     val app = detailApp
                     when {

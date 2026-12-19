@@ -6,6 +6,9 @@
 package com.tuxunopen.android.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -38,7 +41,6 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
-import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -242,6 +244,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                         else -> ""
                     },
                     label = "rating-note-status",
+                transitionSpec = { fadeIn() togetherWith fadeOut() },
                 ) { status ->
                     if (status.isNotEmpty()) {
                         Text(
@@ -282,10 +285,11 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                         justSaved = false
                         confirmClear = false
                     },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text("删掉") }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClear = false }) {
+                TextButton(onClick = { confirmClear = false }, shapes = ButtonDefaults.shapes()) {
                     Text("先留着")
                 }
             },
@@ -532,10 +536,11 @@ fun RatingsScreen(
                         state.clearRatingNote(target.appId)
                         deleteTarget = null
                     },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text("删掉") }
             },
             dismissButton = {
-                TextButton(onClick = { deleteTarget = null }) {
+                TextButton(onClick = { deleteTarget = null }, shapes = ButtonDefaults.shapes()) {
                     Text("先留着")
                 }
             },
@@ -613,6 +618,7 @@ fun DownloadPlanCard(state: StoreState) {
                     networkTick++
                     Haptics.tick()
                 },
+                shapes = ButtonDefaults.shapes(),
             ) { Text("重新检测") }
         }
         Spacer(Modifier.height(6.dp))
@@ -985,6 +991,7 @@ fun CatalogChangesScreen(
                     if (state.changeHistory.isNotEmpty()) {
                         TextButton(
                             onClick = { confirmClearHistory = true },
+                            shapes = ButtonDefaults.shapes(),
                         ) { Text("清空历史") }
                     }
                 }
@@ -1223,11 +1230,13 @@ fun CatalogChangesScreen(
                         state.clearChangeHistory()
                         confirmClearHistory = false
                     },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text("清空") }
             },
             dismissButton = {
                 TextButton(
                     onClick = { confirmClearHistory = false },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text("先留着") }
             },
         )

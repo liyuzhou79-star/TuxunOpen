@@ -6,6 +6,9 @@
 package com.tuxunopen.android.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -75,6 +78,7 @@ import androidx.compose.material3.InputChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -457,6 +461,7 @@ fun HomeScreen(
                                         onClick = {
                                             onQuick(QuickEntry.SETTINGS)
                                         },
+                                        shapes = ButtonDefaults.shapes(),
                                     ) { Text("去设置") }
                                 }
                             }
@@ -974,6 +979,7 @@ fun HomeScreen(
                                 }
                                 androidx.compose.material3.TextButton(
                                     onClick = { state.clearRecentlyViewed() },
+                                    shapes = ButtonDefaults.shapes(),
                                 ) { Text("清空") }
                             }
                         }
@@ -1256,7 +1262,7 @@ fun CategoryScreen(
     }
     var sort by remember { mutableStateOf(SortMode.DEFAULT) }
     Column(modifier = Modifier.fillMaxSize()) {
-        LargeTopAppBar(
+        MediumTopAppBar(
             title = { Text("分类", fontWeight = FontWeight.Bold) },
         )
         Row(
@@ -1299,7 +1305,7 @@ fun CategoryScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
         )
-        AnimatedContent(targetState = selected, label = "category") { category ->
+        AnimatedContent(targetState = selected, label = "category", transitionSpec = { fadeIn() togetherWith fadeOut() }) { category ->
             val group = pinCuratedFirst(
                 sortApps(state.apps.filter { it.category == category }, sort),
             )
@@ -1546,7 +1552,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         )
     }
     Column(modifier = Modifier.fillMaxSize()) {
-        LargeTopAppBar(
+        MediumTopAppBar(
             title = { Text("搜索", fontWeight = FontWeight.Bold) },
         )
         OutlinedTextField(
@@ -1882,7 +1888,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     ) { Text("保存") }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showSaveSearch = false }) {
+                    TextButton(onClick = { showSaveSearch = false }, shapes = ButtonDefaults.shapes()) {
                         Text("取消")
                     }
                 },
@@ -1952,12 +1958,12 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                     TextButton(onClick = {
                                         applySavedSearch(saved)
                                         showSavedManager = false
-                                    }) { Text("套用") }
+                                    }, shapes = ButtonDefaults.shapes()) { Text("套用") }
                                     TextButton(onClick = {
                                         state.toggleSavedSearchPin(
                                             saved.id,
                                         )
-                                    }) {
+                                    }, shapes = ButtonDefaults.shapes()) {
                                         Text(
                                             if (saved.pinned) {
                                                 "取消置顶"
@@ -1973,14 +1979,14 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                         savedFeedback =
                                             "已删除保存的搜索" +
                                                 "「${saved.name}」。"
-                                    }) { Text("删除") }
+                                    }, shapes = ButtonDefaults.shapes()) { Text("删除") }
                                 }
                             }
                         }
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = { showSavedManager = false }) {
+                    TextButton(onClick = { showSavedManager = false }, shapes = ButtonDefaults.shapes()) {
                         Text("完成")
                     }
                 },
@@ -2301,6 +2307,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         AnimatedContent(
             targetState = results.isEmpty(),
             label = "search-results",
+        transitionSpec = { fadeIn() togetherWith fadeOut() },
         ) { empty ->
         if (empty) {
             EmptyState(
@@ -2476,6 +2483,7 @@ fun BatchProgressCard(state: StoreState) {
                                 state.pauseAllDownloads()
                             }
                         },
+                        shapes = ButtonDefaults.shapes(),
                     ) {
                         Icon(
                             if (state.pausedAll) {
@@ -2503,6 +2511,7 @@ fun BatchProgressCard(state: StoreState) {
                             state.apps.filter { it.id in ids }
                                 .forEach { state.cancelDownload(it) }
                         },
+                        shapes = ButtonDefaults.shapes(),
                     ) { Text("全部取消") }
                 }
             }
@@ -2554,7 +2563,7 @@ fun UpdatesScreen(
     onOpenChangelog: () -> Unit = {},
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
-        LargeTopAppBar(
+        MediumTopAppBar(
             title = { Text("更新", fontWeight = FontWeight.Bold) },
             actions = {
                 IconButton(onClick = {
@@ -2703,6 +2712,7 @@ fun UpdatesScreen(
                                             updates.map { it.id }.toSet(),
                                     )
                                 },
+                                shapes = ButtonDefaults.shapes(),
                             ) { Text("这些都先不更新") }
                         }
                     }
@@ -2732,6 +2742,7 @@ fun UpdatesScreen(
                             }
                             androidx.compose.material3.TextButton(
                                 onClick = { state.toggleIgnored(app) },
+                                shapes = ButtonDefaults.shapes(),
                             ) { Text("这个先不更新") }
                         }
                     }
@@ -2741,6 +2752,7 @@ fun UpdatesScreen(
                                 SectionTitle("已忽略的更新")
                                 androidx.compose.material3.TextButton(
                                     onClick = { state.setIgnored(emptySet()) },
+                                    shapes = ButtonDefaults.shapes(),
                                 ) { Text("全部恢复提醒") }
                             }
                         }
@@ -2762,6 +2774,7 @@ fun UpdatesScreen(
                                 )
                                 androidx.compose.material3.TextButton(
                                     onClick = { state.toggleIgnored(app) },
+                                    shapes = ButtonDefaults.shapes(),
                                 ) { Text("恢复提醒") }
                             }
                         }
@@ -2966,7 +2979,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             TextButton(onClick = {
                 Haptics.tick()
                 onFinish()
-            }) { Text("跳过") }
+            }, shapes = ButtonDefaults.shapes()) { Text("跳过") }
         }
         HorizontalPager(
             state = pagerState,

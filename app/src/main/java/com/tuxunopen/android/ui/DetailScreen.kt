@@ -7,6 +7,9 @@
 package com.tuxunopen.android.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -364,6 +367,7 @@ fun DetailScreen(
                             AnimatedContent(
                                 targetState = app.id in state.favorites,
                                 label = "favorite",
+                            transitionSpec = { fadeIn() togetherWith fadeOut() },
                             ) { fav ->
                                 Icon(
                                     if (fav) {
@@ -1300,12 +1304,7 @@ fun DetailScreen(
                         if (repoUrl != null) {
                             AssistChip(
                                 onClick = {
-                                    linkContext.startActivity(
-                                        android.content.Intent(
-                                            android.content.Intent.ACTION_VIEW,
-                                            android.net.Uri.parse(repoUrl),
-                                        ),
-                                    )
+                                    linkContext.safeOpenUrl(repoUrl)
                                 },
                                 label = { Text("官方仓库") },
                             )
@@ -1313,12 +1312,7 @@ fun DetailScreen(
                         if (app.sourceUrl != null) {
                             AssistChip(
                                 onClick = {
-                                    linkContext.startActivity(
-                                        android.content.Intent(
-                                            android.content.Intent.ACTION_VIEW,
-                                            android.net.Uri.parse(app.sourceUrl),
-                                        ),
-                                    )
+                                    linkContext.safeOpenUrl(app.sourceUrl)
                                 },
                                 label = { Text("发布页面") },
                             )
@@ -1335,7 +1329,7 @@ fun DetailScreen(
                             )
                         }
                     }
-                    TextButton(onClick = { techExpanded = !techExpanded }) {
+                    TextButton(onClick = { techExpanded = !techExpanded }, shapes = ButtonDefaults.shapes()) {
                         Text(if (techExpanded) "收起技术细节" else "看技术细节")
                         Icon(
                             if (techExpanded) Icons.Filled.ExpandLess
@@ -1358,6 +1352,7 @@ fun DetailScreen(
                                             .AnnotatedString(app.packageName),
                                     )
                                 },
+                                shapes = ButtonDefaults.shapes(),
                             ) { Text("复制包名") }
                             InfoRow("下载文件", app.apkName)
                             InfoRow(
@@ -1553,7 +1548,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = { show = false }) {
+                TextButton(onClick = { show = false }, shapes = ButtonDefaults.shapes()) {
                     Text("知道了")
                 }
             },
@@ -1619,7 +1614,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
                 ) { Text(helpBody, style = MaterialTheme.typography.bodyMedium) }
             },
             confirmButton = {
-                TextButton(onClick = { show = false }) { Text("知道了") }
+                TextButton(onClick = { show = false }, shapes = ButtonDefaults.shapes()) { Text("知道了") }
             },
         )
     }

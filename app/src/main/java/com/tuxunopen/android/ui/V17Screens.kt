@@ -7,6 +7,9 @@ package com.tuxunopen.android.ui
 
 import android.content.Intent
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -407,6 +410,7 @@ fun FavoritesShareScreen(
                                         }
                                         Haptics.tick()
                                     },
+                                    shapes = ButtonDefaults.shapes(),
                                 ) {
                                     Icon(
                                         Icons.Filled.Share,
@@ -599,6 +603,7 @@ fun FavoritesShareScreen(
                                     }
                                     Haptics.tick()
                                 },
+                                shapes = ButtonDefaults.shapes(),
                             ) {
                                 Text(
                                     if (selectedIds.size == newItems.size) {
@@ -768,10 +773,11 @@ fun FavoritesShareScreen(
                         confirmReplace = false
                         applyImport(replace = true)
                     },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text("确认替换") }
             },
             dismissButton = {
-                TextButton(onClick = { confirmReplace = false }) {
+                TextButton(onClick = { confirmReplace = false }, shapes = ButtonDefaults.shapes()) {
                     Text("取消")
                 }
             },
@@ -1504,6 +1510,7 @@ fun CatalogVizScreen(
                 AnimatedContent(
                     targetState = dimension,
                     label = "viz-dimension-note",
+                transitionSpec = { fadeIn() togetherWith fadeOut() },
                 ) { current ->
                     Text(
                         when (current) {

@@ -1651,7 +1651,11 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val intent = InstalledApps.launchIntent(context, app.packageName)
         if (intent != null) {
             Haptics.click()
-            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            try {
+                context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (e: Exception) {
+                AppLog.log(context, "打开已装应用失败：${e.message}")
+            }
         }
     }
 

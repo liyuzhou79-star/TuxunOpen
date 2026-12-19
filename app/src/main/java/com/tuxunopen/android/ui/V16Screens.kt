@@ -7,6 +7,9 @@ package com.tuxunopen.android.ui
 
 import android.content.Intent
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -1267,7 +1270,7 @@ fun CategoryDepthScreen(
                 )
             }
         }
-        AnimatedContent(targetState = selected, label = "category-depth") { cat ->
+        AnimatedContent(targetState = selected, label = "category-depth", transitionSpec = { fadeIn() togetherWith fadeOut() }) { cat ->
             val board = remember(state.apps, cat) {
                 categoryBoard(
                     state.apps, cat,
