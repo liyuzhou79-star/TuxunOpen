@@ -3129,6 +3129,9 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.59.0" to "更顺：" +
+                            "订阅帮助一" +
+                            "趟。",
                         "v6.58.0" to "更顺：" +
                             "导入对比一" +
                             "趟。",
@@ -6586,7 +6589,11 @@ private fun settingsBackupText(
         .put("preloadScreenshots", s.preloadScreenshots)
         .put("notifyCatalogChanges", s.notifyCatalogChanges)
     val favorites = JSONArray()
-    state.favorites.sorted().forEach { favorites.put(it) }
+    // Perf (v6.59.0): collect and sort in place
+    // instead of a sorted() copy. Same export.
+    for (id in ArrayList(state.favorites).apply { sort() }) {
+        favorites.put(id)
+    }
     val tags = JSONObject()
     for ((id, list) in state.favoriteTags) {
         val arr = JSONArray()
@@ -6594,9 +6601,13 @@ private fun settingsBackupText(
         tags.put(id, arr)
     }
     val ignored = JSONArray()
-    state.ignoredUpdates.sorted().forEach { ignored.put(it) }
+    for (id in ArrayList(state.ignoredUpdates).apply { sort() }) {
+        ignored.put(id)
+    }
     val subscriptions = JSONArray()
-    state.subscriptions.sorted().forEach { subscriptions.put(it) }
+    for (id in ArrayList(state.subscriptions).apply { sort() }) {
+        subscriptions.put(id)
+    }
     return JSONObject()
         .put("app", "TuxunOpen")
         .put("type", "settings-backup")
@@ -6644,8 +6655,12 @@ private fun settingsBackupText(
         .put(
             "batchSelection",
             JSONArray().also { arr ->
-                state.batchSelection.sorted()
-                    .forEach { arr.put(it) }
+                for (
+                    id in ArrayList(state.batchSelection)
+                        .apply { sort() }
+                ) {
+                    arr.put(id)
+                }
             },
         )
         .put(
@@ -6832,8 +6847,12 @@ private fun applySettingsBackup(
         while (keys.hasNext()) {
             val id = keys.next()
             val arr = tags.optJSONArray(id) ?: continue
-            incoming[id] = (0 until arr.length())
-                .map { arr.optString(it) }
+            // Perf (v6.59.0): direct list fill, same tags.
+            val tagList = ArrayList<String>(arr.length())
+            for (i in 0 until arr.length()) {
+                tagList.add(arr.optString(i))
+            }
+            incoming[id] = tagList
         }
         if (incoming.isNotEmpty()) {
             state.mergeFavoriteTags(incoming)

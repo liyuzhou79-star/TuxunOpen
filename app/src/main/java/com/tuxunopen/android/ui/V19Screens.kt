@@ -229,25 +229,46 @@ fun SubscriptionManageScreen(
             byAuthor.getOrPut(app.author) { ArrayList() }
                 .add(app)
         }
-        Triple(
-            counts,
-            (CATEGORIES + seenCategories)
-                .filter { it.isNotBlank() && it != "全部" }
-                .distinct(),
-            // Slim (v6.14.0): lowercase author precomputed
-            // once instead of per sort comparison.
-            byAuthor.filterKeys { it.isNotBlank() }
-                .map { (author, apps) ->
-                    Triple(author, apps, author.lowercase())
-                }
-                .sortedWith(
-                    compareByDescending<
-                        Triple<String, List<CatalogApp>, String>,
-                        > {
-                        it.second.size
-                    }.thenBy { it.third },
-                ),
+        // Perf (v6.59.0): category concat + filter +
+        // distinct and author filterKeys + map +
+        // sortedWith built several lists; build both
+        // directly and sort authors in place. Same
+        // categories, authors and order (lowercase
+        // author still precomputed once, v6.14.0).
+        val categoryList = ArrayList<String>()
+        val seenCategoryList = HashSet<String>()
+        for (category in CATEGORIES) {
+            if (category.isBlank() || category == "全部") {
+                continue
+            }
+            if (seenCategoryList.add(category)) {
+                categoryList.add(category)
+            }
+        }
+        for (category in seenCategories) {
+            if (category.isBlank() || category == "全部") {
+                continue
+            }
+            if (seenCategoryList.add(category)) {
+                categoryList.add(category)
+            }
+        }
+        val authorList =
+            ArrayList<Triple<String, List<CatalogApp>, String>>()
+        for ((author, apps) in byAuthor) {
+            if (author.isBlank()) continue
+            authorList.add(
+                Triple(author, apps, author.lowercase()),
+            )
+        }
+        authorList.sortWith(
+            compareByDescending<
+                Triple<String, List<CatalogApp>, String>,
+                > {
+                it.second.size
+            }.thenBy { it.third },
         )
+        Triple(counts, categoryList, authorList)
     }
     val categoryCounts = subIndex.first
     var authorsExpanded by remember { mutableStateOf(false) }

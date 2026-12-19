@@ -247,7 +247,10 @@ object OfflinePackages {
         // and sorted in place (stable). The owner is
         // still the first catalog match, exactly as
         // before; same list, same order.
-        val prefixes = apps.map { it.id + "-" }
+        // Perf (v6.59.0): direct presized fill, same
+        // prefixes in the same order.
+        val prefixes = ArrayList<String>(apps.size)
+        for (app in apps) prefixes.add(app.id + "-")
         val out = ArrayList<OfflinePackage>(files.size)
         for (file in files) {
             val name = file.name
@@ -581,7 +584,13 @@ object SubscriptionNotifier {
         alerts: List<com.tuxunopen.android.data
             .CatalogSubscriptionAlert>,
     ) {
-        val real = alerts.filter { !it.isEmpty }
+        // Perf (v6.59.0): direct collect, same alerts.
+        val real =
+            ArrayList<com.tuxunopen.android.data
+                .CatalogSubscriptionAlert>()
+        for (alert in alerts) {
+            if (!alert.isEmpty) real.add(alert)
+        }
         if (real.isEmpty()) return
         try {
             val manager = context.getSystemService(

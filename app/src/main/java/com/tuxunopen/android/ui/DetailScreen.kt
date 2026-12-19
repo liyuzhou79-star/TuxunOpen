@@ -818,19 +818,25 @@ exit = androidx.compose.animation.fadeOut(),
             // History dedupe (v4.2.0): for most apps the first
             // history entry IS the current version, already
             // shown in the info chips and release notes above.
-            val olderHistory = remember(app.history, app.versionName) {
+            // Perf (v6.59.0): older versions and their
+            // notes were two passes in two remembers;
+            // collect both in one pass. Same rows, same
+            // notes, same order.
+            val historyPair = remember(
+                app.history, app.versionName, app.releaseNotes,
+            ) {
                 val current = app.versionName.trim()
                     .removePrefix("v").removePrefix("V")
-                app.history.filter {
-                    it.version.trim().removePrefix("v")
-                        .removePrefix("V") != current
-                }
-            }
-            if (olderHistory.isNotEmpty()) {
-                val historyNotes = remember(
-                    olderHistory, app.releaseNotes,
-                ) {
-                    olderHistory.map { entry ->
+                val older =
+                    ArrayList<com.tuxunopen.android.data
+                        .HistoryEntry>()
+                val notes = ArrayList<String>()
+                for (entry in app.history) {
+                    if (entry.version.trim().removePrefix("v")
+                            .removePrefix("V") == current
+                    ) continue
+                    older.add(entry)
+                    notes.add(
                         if (entry.notes.isBlank() ||
                             app.releaseNotes.contains(
                                 entry.notes.take(80),
@@ -845,9 +851,14 @@ exit = androidx.compose.animation.fadeOut(),
                             } else {
                                 full
                             }
-                        }
-                    }
+                        },
+                    )
                 }
+                older to notes
+            }
+            val olderHistory = historyPair.first
+            if (olderHistory.isNotEmpty()) {
+                val historyNotes = historyPair.second
                 SectionTitle("版本历史")
                 val historyContext =
                     androidx.compose.ui.platform.LocalContext.current

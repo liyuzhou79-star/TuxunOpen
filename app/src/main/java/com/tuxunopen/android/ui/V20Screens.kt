@@ -1779,6 +1779,15 @@ private val HELP_FAQS: List<FaqItem> = listOf(
     "内容、顺序和样子不变。",
     "打开我的", V20Action.TAB_MY,
 ),
+    FaqItem(
+    "顺滑",
+    "订阅和帮助怎么更顺了？",
+    "v6.59.0 继续删重复活：订阅的分类作者、" +
+    "备份导出、标签导入、详情版本历史、" +
+    "离线包和帮助分组，以前都要绕几趟，" +
+    "现在一趟做好。内容、顺序和样子不变。",
+    "打开我的", V20Action.TAB_MY,
+),
 )
 
 @Composable
@@ -1797,20 +1806,44 @@ fun HelpCenterScreen(
     // this page very long; browsing shows 3 per group until
     // expanded, searching/filtering always shows every match.
     var showAllFaq by remember { mutableStateOf(false) }
-    val groups = remember { HELP_FAQS.map { it.group }.distinct() }
-    val shown = remember(query, group) {
-        // Slim (v6.16.0): query was trimmed again for
-        // every FAQ; trim once. Hits unchanged.
-        val q = query.trim()
-        HELP_FAQS.filter { faq ->
-            (group == null || faq.group == group) &&
-            (q.isEmpty() ||
-                faq.question.contains(q, ignoreCase = true) ||
-                faq.answer.contains(q, ignoreCase = true) ||
-                faq.group.contains(q, ignoreCase = true))
-        }
+    // Perf (v6.59.0): groups were map + distinct;
+    // collect first-appearance groups directly.
+    // Same groups, same order.
+    val groups = remember {
+        val seen = LinkedHashSet<String>()
+        for (faq in HELP_FAQS) seen.add(faq.group)
+        ArrayList(seen)
     }
-    val groupedShown = remember(shown) { shown.groupBy { it.group } }
+    // Perf (v6.59.0): shown (filter) and groupedShown
+    // (groupBy) were two passes; build both in one.
+    // Query still trimmed once (v6.16.0). Same hits,
+    // same group order.
+    val shownPair = remember(query, group) {
+        val q = query.trim()
+        val shownList = ArrayList<FaqItem>()
+        val grouped =
+            LinkedHashMap<String, ArrayList<FaqItem>>()
+        for (faq in HELP_FAQS) {
+            if (!((group == null || faq.group == group) &&
+                (q.isEmpty() ||
+                    faq.question.contains(
+                        q, ignoreCase = true,
+                    ) ||
+                    faq.answer.contains(
+                        q, ignoreCase = true,
+                    ) ||
+                    faq.group.contains(
+                        q, ignoreCase = true,
+                    )))
+            ) continue
+            shownList.add(faq)
+            grouped.getOrPut(faq.group) { ArrayList() }
+                .add(faq)
+        }
+        shownList to grouped
+    }
+    val shown = shownPair.first
+    val groupedShown = shownPair.second
     val browsingAll = query.isBlank() && group == null
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("帮助中心", onBack)
