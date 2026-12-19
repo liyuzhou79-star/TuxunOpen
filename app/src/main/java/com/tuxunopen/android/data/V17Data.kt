@@ -1195,7 +1195,7 @@ data class DistributionSlice(
 ) {
     /** "43.1%" — one decimal, chart-ready. */
     val percentLabel: String
-        get() = String.format(Locale.US, "%.1f%%", percent)
+        get() = formatFixed(percent, 1) + "%"
 
     /** "22 个 · 43.1%" line for a legend row. */
     val countLabel: String

@@ -618,7 +618,7 @@ data class StorageSlice(
     val percent: Double,
 ) {
     val percentLabel: String
-        get() = String.format(Locale.US, "%.1f%%", percent)
+        get() = formatFixed(percent, 1) + "%"
 }
 
 /** Itemized slices of a live [StorageUsage], biggest first. */

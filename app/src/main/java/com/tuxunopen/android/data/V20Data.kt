@@ -1240,7 +1240,7 @@ data class CoverageMetric(
         get() = if (percent < 0) {
             "不适用"
         } else {
-            String.format(Locale.US, "%.1f%%", percent)
+            formatFixed(percent, 1) + "%"
         }
 
     /** "46 / 51 个 · 90.2%" row line. */

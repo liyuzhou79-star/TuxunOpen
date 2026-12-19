@@ -1450,12 +1450,30 @@ fun compareVersions(a: String, b: String): Int {
     return 0
 }
 
+/**
+ * Fixed-decimal label without String.format re-parsing
+ * its pattern per card (v6.38.0). Non-negative values
+ * only (sizes, stars, speeds, percents); rounding is
+ * half-up like "%.1f"/"%.0f" for these inputs and the
+ * separator is always a dot, so labels are unchanged.
+ */
+fun formatFixed(value: Double, decimals: Int): String {
+    val scale = if (decimals == 1) 10L else 1L
+    val scaled =
+        kotlin.math.floor(value * scale + 0.5).toLong()
+    return if (decimals == 1) {
+        "${scaled / 10}.${scaled % 10}"
+    } else {
+        scaled.toString()
+    }
+}
+
 fun formatSize(bytes: Long): String {
     if (bytes <= 0) return "大小未知"
     val mb = bytes / (1024.0 * 1024.0)
-    return if (mb >= 100) "%.0f MB".format(mb)
-    else if (mb >= 1) "%.1f MB".format(mb)
-    else "%.0f KB".format(bytes / 1024.0)
+    return if (mb >= 100) "${formatFixed(mb, 0)} MB"
+    else if (mb >= 1) "${formatFixed(mb, 1)} MB"
+    else "${formatFixed(bytes / 1024.0, 0)} KB"
 }
 
 /** Speed-cap choices for the settings UI; 0 = unlimited. */
@@ -1467,7 +1485,7 @@ fun formatSpeedLimit(kbps: Int): String = when {
     kbps <= 0 -> "不限速"
     kbps < 1024 -> "$kbps KB/s"
     kbps % 1024 == 0 -> "${kbps / 1024} MB/s"
-    else -> "%.1f MB/s".format(kbps / 1024.0)
+    else -> "${formatFixed(kbps / 1024.0, 1)} MB/s"
 }
 
 /** Retention choices for cached offline packages; 0 = keep forever. */
@@ -1539,7 +1557,11 @@ fun formatMonthDay(millis: Long): String =
 
 /** 12345 -> "1.2万", 999 -> "999". */
 fun formatStars(stars: Long): String =
-    if (stars >= 10_000) "%.1f万".format(stars / 10_000.0) else stars.toString()
+    if (stars >= 10_000) {
+        "${formatFixed(stars / 10_000.0, 1)}万"
+    } else {
+        stars.toString()
+    }
 
 /** Favorite app ids, persisted. */
 object FavoritesStore {
@@ -3625,6 +3647,25 @@ object SearchMatch {
         return text
     }
 
+    /**
+     * [q] (already normalized, no whitespace) inside
+     * [text], case-insensitively, without copying the
+     * text. Characters whose case folding differs
+     * between lowercase and ignoreCase comparison
+     * (dotted capital I, final sigma, long s) fall
+     * back to the original normalize-then-contains.
+     */
+    private fun containsWord(text: String, q: String): Boolean {
+        for (ch in text) {
+            if (ch == '\u0130' || ch == '\u03A3' ||
+                ch == '\u03C2' || ch == '\u017F'
+            ) {
+                return normalize(text).contains(q)
+            }
+        }
+        return text.contains(q, ignoreCase = true)
+    }
+
     private fun pinyinInitial(ch: Char): Char? {
         fallbackInitials[ch]?.let { return it }
         val latin = transliterate(ch.toString())
@@ -3808,17 +3849,24 @@ object SearchMatch {
                 return 42
             }
         }
-        if (normalize(app.author).contains(q)) return 55
-        if (normalize(app.packageName).contains(q)) return 50
-        if (normalize(app.id).contains(q)) return 48
-        if (normalize(app.category).contains(q)) return 44
-        if (normalize(app.intro).contains(q) ||
-            normalize(app.description).contains(q)
+        // Perf (v6.38.0): these fields used to be
+        // normalize()d first, copying the whole long
+        // description to lowercase per app per word.
+        // The query word has no whitespace, so a
+        // case-insensitive contains on the raw text
+        // finds the same hits; exotic case-fold
+        // characters still take the original path.
+        if (containsWord(app.author, q)) return 55
+        if (containsWord(app.packageName, q)) return 50
+        if (containsWord(app.id, q)) return 48
+        if (containsWord(app.category, q)) return 44
+        if (containsWord(app.intro, q) ||
+            containsWord(app.description, q)
         ) {
             return 30
         }
-        if (normalize(app.license).contains(q) ||
-            normalize(app.licenseName).contains(q)
+        if (containsWord(app.license, q) ||
+            containsWord(app.licenseName, q)
         ) {
             return 20
         }
@@ -3872,19 +3920,26 @@ object SearchMatch {
     ): List<CatalogApp> {
         val words = queryWords(query)
         if (words.isEmpty()) return apps.take(limit)
-        return apps.map { it to scoreWords(words, it) }
-            .filter { it.second > 0 }
-            .sortedWith(
-                compareByDescending<Pair<CatalogApp, Int>> { it.second }
-                    .thenByDescending { it.first.quality }
-                    .thenByDescending { it.first.stars ?: -1L }
-                    .thenBy(String.CASE_INSENSITIVE_ORDER) {
-                        it.first.name
-                    }
-                    .thenBy { it.first.id },
-            )
-            .map { it.first }
-            .take(limit)
+        // Perf (v6.38.0): one pass collecting only the
+        // hits, sorted in place; the old map/filter/
+        // sortedWith/map/take chain copied the whole
+        // catalog several times per keystroke. Same
+        // scores, same order, same limit.
+        val scored = ArrayList<Pair<CatalogApp, Int>>()
+        for (app in apps) {
+            val s = scoreWords(words, app)
+            if (s > 0) scored.add(app to s)
+        }
+        scored.sortWith(
+            compareByDescending<Pair<CatalogApp, Int>> { it.second }
+                .thenByDescending { it.first.quality }
+                .thenByDescending { it.first.stars ?: -1L }
+                .thenBy(String.CASE_INSENSITIVE_ORDER) {
+                    it.first.name
+                }
+                .thenBy { it.first.id },
+        )
+        return scored.take(limit).map { it.first }
     }
 
     /**
@@ -3904,18 +3959,21 @@ object SearchMatch {
             return emptyList()
         }
         val budget = fuzzyBudget(q.length).coerceAtLeast(1)
-        return apps.map { app ->
-            app to editDistance(q, compact(app.name), budget + 1)
-        }.filter { it.second in 1..budget + 1 }
-            .sortedWith(
-                compareBy<Pair<CatalogApp, Int>> { it.second }
-                    .thenByDescending { it.first.quality }
-                    .thenBy(String.CASE_INSENSITIVE_ORDER) {
-                        it.first.name
-                    },
-            )
-            .map { it.first }
-            .take(limit)
+        // Perf (v6.38.0): collect only in-range names
+        // in one pass and sort in place, as in search().
+        val near = ArrayList<Pair<CatalogApp, Int>>()
+        for (app in apps) {
+            val d = editDistance(q, compact(app.name), budget + 1)
+            if (d in 1..budget + 1) near.add(app to d)
+        }
+        near.sortWith(
+            compareBy<Pair<CatalogApp, Int>> { it.second }
+                .thenByDescending { it.first.quality }
+                .thenBy(String.CASE_INSENSITIVE_ORDER) {
+                    it.first.name
+                },
+        )
+        return near.take(limit).map { it.first }
     }
 }
 

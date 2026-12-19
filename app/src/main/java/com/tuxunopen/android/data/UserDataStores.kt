@@ -589,10 +589,13 @@ data class SavedSearch(
     fun matchesQuery(app: CatalogApp): Boolean {
         val q = query.trim().lowercase()
         if (q.isEmpty()) return true
-        return app.name.lowercase().contains(q) ||
-            app.author.lowercase().contains(q) ||
-            app.packageName.lowercase().contains(q) ||
-            app.id.lowercase().contains(q)
+        // Perf (v6.38.0): case-insensitive contains on
+        // the raw fields; lowercase() copied all four
+        // strings for every app checked.
+        return app.name.contains(q, ignoreCase = true) ||
+            app.author.contains(q, ignoreCase = true) ||
+            app.packageName.contains(q, ignoreCase = true) ||
+            app.id.contains(q, ignoreCase = true)
     }
 
     /** "关键词 · GitHub · MIT · ≤50MB · 只看收藏" style summary. */
