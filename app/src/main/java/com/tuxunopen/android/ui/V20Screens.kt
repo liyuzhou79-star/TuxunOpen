@@ -1752,6 +1752,15 @@ private val HELP_FAQS: List<FaqItem> = listOf(
     "变。",
     "打开我的", V20Action.TAB_MY,
 ),
+    FaqItem(
+    "顺滑",
+    "筛选和分组怎么读得更顺了？",
+    "v6.56.0 继续删重复活：新收录日志和目录" +
+    "走势、保存搜索的筛选条件、收藏分组导入" +
+    "并入和中位数计算，以前都要绕几趟，现在" +
+    "一趟做好。条件、成员和样子不变。",
+    "打开我的", V20Action.TAB_MY,
+),
 )
 
 @Composable

@@ -3676,10 +3676,21 @@ data class CatalogSearchFilter(
     // so cache them on the instance; copy() makes a fresh
     // instance and recomputes. Match results are unchanged.
     private val wantedSources: Set<String> by lazy {
-        sources.mapNotNull { normalizeSource(it) }.toSet()
+        // Perf (v6.56.0): mapNotNull + toSet was two
+        // passes; fill the set directly.
+        val out = LinkedHashSet<String>()
+        for (source in sources) {
+            normalizeSource(source)?.let { out.add(it) }
+        }
+        out
     }
     private val wantedLicenses: List<String> by lazy {
-        licenses.map { it.trim() }.filter { it.isNotEmpty() }
+        val out = ArrayList<String>()
+        for (license in licenses) {
+            val trimmed = license.trim()
+            if (trimmed.isNotEmpty()) out.add(trimmed)
+        }
+        out
     }
     // A lone bound keeps its side (min-only: no ceiling,
     // max-only: no floor); both bounds swap if given inverted.

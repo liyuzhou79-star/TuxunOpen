@@ -164,35 +164,44 @@ object CatalogSnapshotStore {
         val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY_LOG, "") ?: ""
         if (raw.isBlank()) return emptyList()
-        return raw.split(ROW).mapNotNull { row ->
+        // Perf (v6.56.0): split + mapNotNull was two
+        // passes; collect once. Same entries, bad rows
+        // still skipped.
+        val out = ArrayList<NewlyAddedEntry>()
+        for (row in raw.split(ROW)) {
             val parts = row.split(SEP)
-            if (parts.size < 3) {
-                null
-            } else {
-                NewlyAddedEntry(
-                    parts[0].toLongOrNull() ?: return@mapNotNull null,
-                    parts[1],
-                    parts[2],
-                )
-            }
+            if (parts.size < 3) continue
+            val time = parts[0].toLongOrNull() ?: continue
+            out.add(NewlyAddedEntry(time, parts[1], parts[2]))
         }
+        return out
     }
 
     fun points(context: Context): List<SnapshotPoint> {
         val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY_POINTS, "") ?: ""
         if (raw.isBlank()) return emptyList()
-        return raw.split(ROW).mapNotNull { row ->
-            val n = row.split(",").mapNotNull { it.toLongOrNull() }
-            if (n.size < 5) {
-                null
-            } else {
+        // Perf (v6.56.0): one pass, numbers straight
+        // into slots (unparseable fields still dropped,
+        // rows under five numbers still skipped).
+        val out = ArrayList<SnapshotPoint>()
+        for (row in raw.split(ROW)) {
+            val n = LongArray(5)
+            var count = 0
+            for (field in row.split(",")) {
+                val v = field.toLongOrNull() ?: continue
+                if (count < 5) n[count] = v
+                count++
+            }
+            if (count < 5) continue
+            out.add(
                 SnapshotPoint(
                     n[0], n[1].toInt(), n[2].toInt(),
                     n[3].toInt(), n[4].toInt(),
-                )
-            }
+                ),
+            )
         }
+        return out
     }
 }
 

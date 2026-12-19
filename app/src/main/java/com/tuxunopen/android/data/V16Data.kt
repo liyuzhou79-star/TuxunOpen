@@ -40,7 +40,13 @@ fun publishedAgeDays(
 
 /** Median of positive values, 0 when there is nothing to measure. */
 private fun medianPositive(values: List<Long>): Long {
-    val sorted = values.filter { it > 0 }.sorted()
+    // Perf (v6.56.0): filter + sorted was two lists;
+    // collect positives once and sort in place.
+    val sorted = ArrayList<Long>()
+    for (value in values) {
+        if (value > 0) sorted.add(value)
+    }
+    sorted.sort()
     if (sorted.isEmpty()) return 0L
     val mid = sorted.size / 2
     return if (sorted.size % 2 == 1) {

@@ -444,8 +444,28 @@ object FavoriteGroups {
                         )
                     }
                 }
-                val union = (current.appIds + group.appIds)
-                    .distinct().take(MAX_MEMBERS)
+                // Perf (v6.56.0): concat + distinct + take
+                // was three passes; collect once, dedupe
+                // inline, stop at the cap. Same members.
+                val union = run {
+                    val seen = HashSet<String>()
+                    val out = ArrayList<String>()
+                    for (id in current.appIds) {
+                        if (seen.add(id)) {
+                            out.add(id)
+                            if (out.size >= MAX_MEMBERS) break
+                        }
+                    }
+                    if (out.size < MAX_MEMBERS) {
+                        for (id in group.appIds) {
+                            if (seen.add(id)) {
+                                out.add(id)
+                                if (out.size >= MAX_MEMBERS) break
+                            }
+                        }
+                    }
+                    out
+                }
                 membersAdded += union.count { it !in before }
                 groups[byName] = current.copy(
                     appIds = union,
@@ -657,12 +677,21 @@ object SavedSearches {
     ): CatalogSearchFilter {
         val lo = filter.minSizeBytes?.coerceAtLeast(0L)
         val hi = filter.maxSizeBytes?.coerceAtLeast(0L)
+        // Perf (v6.56.0): source/license sets built
+        // directly, one pass each. Same conditions.
+        val sources = LinkedHashSet<String>()
+        for (source in filter.sources) {
+            CatalogSearchFilter.normalizeSource(source)
+                ?.let { sources.add(it) }
+        }
+        val licenses = LinkedHashSet<String>()
+        for (license in filter.licenses) {
+            val trimmed = license.trim()
+            if (trimmed.isNotEmpty()) licenses.add(trimmed)
+        }
         return CatalogSearchFilter(
-            sources = filter.sources
-                .mapNotNull { CatalogSearchFilter.normalizeSource(it) }
-                .toSet(),
-            licenses = filter.licenses.map { it.trim() }
-                .filter { it.isNotEmpty() }.toSet(),
+            sources = sources,
+            licenses = licenses,
             minSizeBytes = if (lo != null && hi != null) {
                 minOf(lo, hi)
             } else {
@@ -705,13 +734,17 @@ object SavedSearches {
             .put("useCount", search.useCount)
     }
 
-    private fun stringSet(arr: JSONArray?): Set<String> =
-        if (arr == null) {
-            emptySet()
-        } else {
-            (0 until arr.length()).map { arr.optString(it).trim() }
-                .filter { it.isNotEmpty() }.toSet()
+    private fun stringSet(arr: JSONArray?): Set<String> {
+        // Perf (v6.56.0): map + filter + toSet was three
+        // passes; fill the set directly.
+        if (arr == null) return emptySet()
+        val out = LinkedHashSet<String>()
+        for (i in 0 until arr.length()) {
+            val value = arr.optString(i).trim()
+            if (value.isNotEmpty()) out.add(value)
         }
+        return out
+    }
 
     private fun searchFromJson(obj: JSONObject): SavedSearch? {
         val id = obj.optString("id").trim()
