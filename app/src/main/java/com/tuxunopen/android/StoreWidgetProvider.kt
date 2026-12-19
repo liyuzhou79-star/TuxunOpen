@@ -12,6 +12,7 @@ import com.tuxunopen.android.data.WidgetSnapshot
 import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.joinDirect
+import com.tuxunopen.android.data.isEmptyDirect
 
 /**
  * Home-screen widget (v1.8.0): update count + recommendations.
@@ -86,14 +87,14 @@ class StoreWidgetProvider : AppWidgetProvider() {
         snapshot.updates.takeDirect(3).forEach { item ->
             lines += "↑ " + item.name + "  " + item.subLabel
         }
-        if (lines.isEmpty()) {
+        if (lines.isEmptyDirect()) {
             snapshot.recommendations.takeDirect(3).forEach { item ->
                 lines += "★ " + item.name + "  " + item.subLabel
             }
         }
         views.setTextViewText(
             R.id.widget_lines,
-            if (lines.isEmpty()) {
+            if (lines.isEmptyDirect()) {
                 "打开 TuxunOpen 看看开源应用"
             } else {
                 lines.joinDirect("\n")
@@ -136,7 +137,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
                 val ids = manager.getAppWidgetIds(
                     ComponentName(context, StoreWidgetProvider::class.java),
                 )
-                if (ids.isEmpty()) return
+                if (ids.isEmptyDirect()) return
                 val snapshot = WidgetDataProvider.current(context)
                 val provider = StoreWidgetProvider()
                 ids.forEach { id ->

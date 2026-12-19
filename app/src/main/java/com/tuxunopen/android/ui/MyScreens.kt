@@ -154,6 +154,16 @@ import com.tuxunopen.android.data.uppercaseDirect
 import com.tuxunopen.android.data.splitTagDirect
 import com.tuxunopen.android.data.splitImportDirect
 import com.tuxunopen.android.data.importIdsDirect
+import com.tuxunopen.android.data.isBlankDirect
+import com.tuxunopen.android.data.isNotBlankDirect
+import com.tuxunopen.android.data.isNullOrBlankDirect
+import com.tuxunopen.android.data.isEmptyDirect
+import com.tuxunopen.android.data.isNotEmptyDirect
+import com.tuxunopen.android.data.isNullOrEmptyDirect
+import com.tuxunopen.android.data.startsWithDirect
+import com.tuxunopen.android.data.removePrefixDirect
+import com.tuxunopen.android.data.indexOfDirect
+import com.tuxunopen.android.data.lastIndexOfDirect
 
 
 /**
@@ -358,7 +368,7 @@ private fun MyRoot(
                     Icons.Filled.Notifications,
                     "通知中心",
                     when {
-                        state.inbox.isEmpty() ->
+                        state.inbox.isEmptyDirect() ->
                             "更新、下载完成、目录变更都记在这里"
                         state.inboxUnread > 0 ->
                             "有 ${state.inboxUnread} 条未读，" +
@@ -372,7 +382,7 @@ private fun MyRoot(
                 MenuRow(
                     Icons.Filled.Queue,
                     "批量管理",
-                    if (state.batchSelection.isEmpty()) {
+                    if (state.batchSelection.isEmptyDirect()) {
                         "已装 App 批量更新、卸载、导出清单"
                     } else {
                         "已勾选 ${state.batchSelection.size} 个，" +
@@ -418,7 +428,7 @@ private fun MyRoot(
                 MenuRow(
                     Icons.Filled.Share,
                     "收藏夹分享",
-                    if (state.favorites.isEmpty()) {
+                    if (state.favorites.isEmptyDirect()) {
                         "把收藏夹分享给朋友，或粘贴导入别人的"
                     } else {
                         "分享 ${state.favorites.size} 个收藏，" +
@@ -430,7 +440,7 @@ private fun MyRoot(
                 MenuRow(
                     Icons.Filled.Star,
                     "我的评分",
-                    if (state.ratingNotes.isEmpty()) {
+                    if (state.ratingNotes.isEmptyDirect()) {
                         "给 App 打星、写笔记，只存在这台手机上"
                     } else {
                         "已记录 ${state.ratingNotes.size} 个，星高的排前面"
@@ -441,7 +451,7 @@ private fun MyRoot(
                 MenuRow(
                     Icons.Filled.CompareArrows,
                     "应用对比",
-                    if (state.compareIds.isEmpty()) {
+                    if (state.compareIds.isEmptyDirect()) {
                         "选两个 App 并排比体积、星标、权限"
                     } else {
                         "已选 ${state.compareIds.size} 个，" +
@@ -472,7 +482,7 @@ private fun MyRoot(
                 MenuRow(
                     Icons.Filled.Download,
                     "离线安装包",
-                    if (offlinePackages.isEmpty()) {
+                    if (offlinePackages.isEmptyDirect()) {
                         "缓存里还没有下好的安装包"
                     } else {
                         "缓存了 ${offlinePackages.size} 个安装包，共 " +
@@ -493,7 +503,7 @@ private fun MyRoot(
                 MenuRow(
                     Icons.Filled.History,
                     "目录变更中心",
-                    if (state.changeHistory.isEmpty()) {
+                    if (state.changeHistory.isEmptyDirect()) {
                         "目录新增、更新、下架了什么，一页看清"
                     } else {
                         "最近一次：" +
@@ -513,7 +523,7 @@ private fun MyRoot(
                 MenuRow(
                     Icons.Filled.NewReleases,
                     "新收录日志",
-                    if (state.newlyAddedLog.isEmpty()) {
+                    if (state.newlyAddedLog.isEmptyDirect()) {
                         "目录新增 App 时会记在这里"
                     } else {
                         "最近新收录了 ${state.newlyAddedLog.size} 个 App"
@@ -577,13 +587,13 @@ private fun MyRoot(
                     }
                     val text = buildString {
                         appendLine("我在 TuxunOpen 的开源 App 清单")
-                        if (favs.isNotEmpty()) {
+                        if (favs.isNotEmptyDirect()) {
                             appendLine("收藏：")
                             favs.forEach {
                                 appendLine("· ${it.name} ${it.intro}")
                             }
                         }
-                        if (installed.isNotEmpty()) {
+                        if (installed.isNotEmptyDirect()) {
                             appendLine("已装：")
                             installed.forEach {
                                 appendLine("· ${it.name} ${it.versionName}")
@@ -655,8 +665,8 @@ private fun MyRoot(
                 MenuRow(
                     Icons.Filled.NotificationsActive,
                     "订阅管理",
-                    if (state.catalogSubscriptions.isEmpty() &&
-                        state.subscriptions.isEmpty()
+                    if (state.catalogSubscriptions.isEmptyDirect() &&
+                        state.subscriptions.isEmptyDirect()
                     ) {
                         "订阅分类或作者，有新 App 收录就提醒"
                     } else {
@@ -817,7 +827,7 @@ private fun OfflineScreen(
     val activeIds: Set<String> = activeIdSet
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("离线安装包", onBack)
-        if (packages.isEmpty()) {
+        if (packages.isEmptyDirect()) {
             EmptyState(
                 icon = Icons.Filled.Download,
                 title = "缓存里还没有安装包",
@@ -1157,7 +1167,7 @@ private fun NewlyScreen(
     }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("新收录日志", onBack)
-        if (state.newlyAddedLog.isEmpty()) {
+        if (state.newlyAddedLog.isEmptyDirect()) {
             EmptyState(
                 icon = Icons.Filled.NewReleases,
                 title = "还没有新收录记录",
@@ -1390,7 +1400,7 @@ private fun DownloadQueueScreen(
     val pausedAll = state.pausedAll
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("下载队列", onBack)
-        if (entries.isEmpty()) {
+        if (entries.isEmptyDirect()) {
             EmptyState(
                 icon = Icons.Filled.Queue,
                 title = "队列是空的",
@@ -1409,7 +1419,7 @@ private fun DownloadQueueScreen(
                         Column(modifier = Modifier.padding(18.dp)) {
                             Text(
                                 "共 ${entries.size} 个" +
-                                    if (active.isNotEmpty()) {
+                                    if (active.isNotEmptyDirect()) {
                                         "，正在处理 ${active.size} 个"
                                     } else {
                                         ""
@@ -1442,8 +1452,8 @@ private fun DownloadQueueScreen(
                                     fontWeight = FontWeight.SemiBold,
                                 )
                             }
-                            if (active.isNotEmpty() ||
-                                finished.isNotEmpty()
+                            if (active.isNotEmptyDirect() ||
+                                finished.isNotEmptyDirect()
                             ) {
                                 Spacer(Modifier.height(10.dp))
                                 FlowRow(
@@ -1489,7 +1499,7 @@ private fun DownloadQueueScreen(
                                             )
                                         }
                                     }
-                                    if (active.isNotEmpty()) {
+                                    if (active.isNotEmptyDirect()) {
                                         OutlinedButton(
                                             onClick = {
                                                 active.forEach {
@@ -1509,7 +1519,7 @@ private fun DownloadQueueScreen(
                                             Text("全部取消")
                                         }
                                     }
-                                    if (finished.isNotEmpty()) {
+                                    if (finished.isNotEmptyDirect()) {
                                         OutlinedButton(
                                             onClick = {
                                                 finished.forEach {
@@ -1783,7 +1793,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                 recordsTick++
             }, shapes = ButtonDefaults.shapes()) { Text("清空记录") }
         }
-        if (records.isNotEmpty()) {
+        if (records.isNotEmptyDirect()) {
             Text(
                 "一共下载过 ${records.size} 次，成功 " +
                     "$okCount 次，没下成 " +
@@ -1794,7 +1804,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
             )
         }
         AnimatedContent(
-            targetState = records.isEmpty(),
+            targetState = records.isEmptyDirect(),
             label = "records",
         transitionSpec = { fadeIn() togetherWith fadeOut() },
         ) { empty ->
@@ -1987,7 +1997,7 @@ private fun InstalledScreen(
     }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("已装清单", onBack)
-        if (installed.isEmpty()) {
+        if (installed.isEmptyDirect()) {
             EmptyState(
                 icon = Icons.Filled.Apps,
                 title = "还没装目录里的 App",
@@ -2050,13 +2060,13 @@ private fun InstalledScreen(
                                     Button(
                                         onClick = {
                                             if (selectedIds
-                                                    .isNotEmpty()
+                                                    .isNotEmptyDirect()
                                             ) {
                                                 showBatchConfirm = true
                                             }
                                         },
                                         enabled =
-                                            selectedIds.isNotEmpty(),
+                                            selectedIds.isNotEmptyDirect(),
                                         shapes = ButtonDefaults
                                             .shapes(),
                                     ) {
@@ -2653,7 +2663,7 @@ private fun SettingsScreen(
                     Icons.Filled.Notifications,
                     "通知中心",
                     when {
-                        state.inbox.isEmpty() ->
+                        state.inbox.isEmptyDirect() ->
                             "更新、下载、目录变更统一收件箱"
                         state.inboxUnread > 0 ->
                             "有 ${state.inboxUnread} 条未读"
@@ -2700,7 +2710,7 @@ private fun SettingsScreen(
                             count to names
                         }
                         Text(
-                            if (state.subscriptions.isEmpty()) {
+                            if (state.subscriptions.isEmptyDirect()) {
                                 "还没订阅。在任意 App 详情页打开" +
                                     "「更新提醒订阅」，装着的它" +
                                     "有新版就发通知。"
@@ -2959,21 +2969,21 @@ private fun DataManagementCard(state: StoreState) {
             "搜索记录 $searchCount 条、最近看过 " +
                 "${state.recentlyViewed.size} 个，一起删掉",
         ) {
-            if (searchCount > 0 || state.recentlyViewed.isNotEmpty()) {
+            if (searchCount > 0 || state.recentlyViewed.isNotEmptyDirect()) {
                 confirm = "history"
             }
         }
         MenuRow(
             Icons.Filled.SystemUpdate,
             "恢复忽略的更新",
-            if (state.ignoredUpdates.isEmpty()) {
+            if (state.ignoredUpdates.isEmptyDirect()) {
                 "没有被忽略的更新"
             } else {
                 "让 ${state.ignoredUpdates.size} 个被忽略的更新" +
                     "重新出现在更新页"
             },
         ) {
-            if (state.ignoredUpdates.isNotEmpty()) {
+            if (state.ignoredUpdates.isNotEmptyDirect()) {
                 state.setIgnored(emptySet())
                 feedback = "被忽略的更新已恢复，去更新页看看。"
                 tick++
@@ -2983,13 +2993,13 @@ private fun DataManagementCard(state: StoreState) {
         MenuRow(
             Icons.Filled.Favorite,
             "清空收藏、标签与分组",
-            if (state.favorites.isEmpty()) {
+            if (state.favorites.isEmptyDirect()) {
                 "现在没有收藏"
             } else {
                 "删掉 ${state.favorites.size} 个收藏、标签和分组"
             },
         ) {
-            if (state.favorites.isNotEmpty()) confirm = "favorites"
+            if (state.favorites.isNotEmptyDirect()) confirm = "favorites"
         }
         MenuRow(
             Icons.Filled.Info,
@@ -3005,7 +3015,7 @@ private fun DataManagementCard(state: StoreState) {
             "所有开关回到出厂样子，收藏和记录不动",
         ) { confirm = "reset" }
         AnimatedVisibility(
-visible = feedback.isNotEmpty(),
+visible = feedback.isNotEmptyDirect(),
 enter = androidx.compose.animation.fadeIn(),
 exit = androidx.compose.animation.fadeOut(),
 ) {
@@ -3204,8 +3214,8 @@ private fun AboutScreen(
                                 .readText()
                             conn.disconnect()
                             val tag = org.json.JSONObject(body)
-                                .optString("tag_name").removePrefix("v")
-                            if (tag.isNotBlank() &&
+                                .optString("tag_name").removePrefixDirect("v")
+                            if (tag.isNotBlankDirect() &&
                                 tag != BuildConfig.VERSION_NAME
                             ) {
                                 "有新版 v$tag，点开去下载"
@@ -3234,6 +3244,9 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.71.0" to "更顺：" +
+                            "空白前后" +
+                            "缀直扫。",
                         "v6.70.0" to "更顺：" +
                             "正则复制一" +
                             "趟。",
@@ -4117,7 +4130,7 @@ private fun FavoritesScreen(
         var untagged = 0
         for (app in favoritesRaw) {
             val tags = state.tagsOf(app)
-            if (tags.isEmpty()) untagged++
+            if (tags.isEmptyDirect()) untagged++
             for (tag in tags) {
                 counts[tag] = (counts[tag] ?: 0) + 1
             }
@@ -4170,7 +4183,7 @@ private fun FavoritesScreen(
     } else {
         val head = allTags.takeDirect(12)
         val selected = tagFilter
-        if (selected != null && selected.isNotEmpty() &&
+        if (selected != null && selected.isNotEmptyDirect() &&
             selected !in head
         ) {
             head + selected
@@ -4193,7 +4206,7 @@ private fun FavoritesScreen(
             for (app in favoritesSorted) {
                 val tagOk = when (val filter = tagFilter) {
                     null -> true
-                    "" -> state.tagsOf(app).isEmpty()
+                    "" -> state.tagsOf(app).isEmptyDirect()
                     else -> filter in state.tagsOf(app)
                 }
                 if (!tagOk) continue
@@ -4243,7 +4256,7 @@ private fun FavoritesScreen(
                         ),
                     )
                 },
-                enabled = state.favorites.isNotEmpty(),
+                enabled = state.favorites.isNotEmptyDirect(),
                 shapes = ButtonDefaults.shapes(),
             ) {
                 Icon(Icons.Filled.Share, contentDescription = null)
@@ -4260,7 +4273,7 @@ private fun FavoritesScreen(
                     favFeedback = "导出文本已复制，粘贴到别处保存或发给自己。"
                     Haptics.tick()
                 },
-                enabled = state.favorites.isNotEmpty(),
+                enabled = state.favorites.isNotEmptyDirect(),
                 shapes = ButtonDefaults.shapes(),
             ) { Text("复制导出文本") }
             OutlinedButton(
@@ -4316,7 +4329,7 @@ exit = androidx.compose.animation.fadeOut(),
                         )
                         TextButton(onClick = {
                             val clip = favClipboard.getText()?.text
-                            if (clip.isNullOrBlank()) {
+                            if (clip.isNullOrBlankDirect()) {
                                 importError = "剪贴板里没有文字，先复制导出的文本再来。"
                             } else {
                                 importText = clip
@@ -4355,8 +4368,8 @@ exit = androidx.compose.animation.fadeOut(),
                                         0
                                     }
                                     val added = if (
-                                        trimmed.startsWith("{") ||
-                                        trimmed.startsWith("[")
+                                        trimmed.startsWithDirect("{") ||
+                                        trimmed.startsWithDirect("[")
                                     ) {
                                         // Data-layer import also
                                         // merges the groups.
@@ -4441,7 +4454,7 @@ exit = androidx.compose.animation.fadeOut(),
             }
             out
         }
-        if (notInstalled.isNotEmpty()) {
+        if (notInstalled.isNotEmptyDirect()) {
             Row(
                 modifier = Modifier.fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp),
@@ -4775,7 +4788,7 @@ exit = androidx.compose.animation.fadeOut(),
                                 )
                             }
                         }
-                        if (state.favoriteGroups.isEmpty()) {
+                        if (state.favoriteGroups.isEmptyDirect()) {
                             Text(
                                 "还没有分组。先点上面的「新建分组」建一个。",
                                 style = MaterialTheme.typography
@@ -4801,7 +4814,7 @@ exit = androidx.compose.animation.fadeOut(),
                 },
             )
         }
-        if (favoritesRaw.isNotEmpty()) {
+        if (favoritesRaw.isNotEmptyDirect()) {
             FlowRow(
                 modifier = Modifier.fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 2.dp),
@@ -4918,7 +4931,7 @@ exit = androidx.compose.animation.fadeOut(),
                                                 for (part in
                                                     tagParts) {
                                                     if (part
-                                                            .isBlank()
+                                                            .isBlankDirect()
                                                     ) {
                                                         continue
                                                     }
@@ -4968,7 +4981,7 @@ exit = androidx.compose.animation.fadeOut(),
             )
         }
         AnimatedContent(
-            targetState = favorites.isEmpty(),
+            targetState = favorites.isEmptyDirect(),
             label = "favorites",
         transitionSpec = { fadeIn() togetherWith fadeOut() },
         ) { empty ->
@@ -4976,14 +4989,14 @@ exit = androidx.compose.animation.fadeOut(),
             EmptyState(
                 icon = Icons.Filled.Favorite,
                 title = when {
-                    favoritesRaw.isEmpty() -> "还没收藏"
+                    favoritesRaw.isEmptyDirect() -> "还没收藏"
                     selectedGroup != null ->
                         "「${selectedGroup.name}」组还是空的"
                     groupFilter == "" -> "没有未分组的收藏"
                     else -> "这个筛选下还没有 App"
                 },
                 subtitle = when {
-                    favoritesRaw.isEmpty() ->
+                    favoritesRaw.isEmptyDirect() ->
                         "在 App 详情页点爱心，就能把喜欢的 App 收在这里。"
                     selectedGroup != null ->
                         "在任意收藏下面点「移动分组」，" +
@@ -5042,7 +5055,7 @@ exit = androidx.compose.animation.fadeOut(),
                                 tagEditApp = app
                             }, shapes = ButtonDefaults.shapes()) {
                                 Text(
-                                    if (state.tagsOf(app).isEmpty()) {
+                                    if (state.tagsOf(app).isEmptyDirect()) {
                                         "打标签"
                                     } else {
                                         "改标签"
@@ -5136,7 +5149,7 @@ private fun favoritesExportText(
         for (i in 0 until favorites.length()) {
             val entry = favorites.optJSONObject(i) ?: continue
             val tags = state.favoriteTags[entry.optString("id")]
-            if (!tags.isNullOrEmpty()) {
+            if (!tags.isNullOrEmptyDirect()) {
                 entry.put("tags", JSONArray(tags))
             }
         }
@@ -5174,16 +5187,16 @@ private fun parseFavoritesImport(
     val jsonIds = ArrayList<String>()
     for (captured in raw.importIdsDirect()) {
         val id = captured.trimDirect()
-        if (id.isNotEmpty()) jsonIds.add(id)
+        if (id.isNotEmptyDirect()) jsonIds.add(id)
     }
-    val entries: List<String> = if (jsonIds.isNotEmpty()) {
+    val entries: List<String> = if (jsonIds.isNotEmptyDirect()) {
         jsonIds
     } else {
         val out = ArrayList<String>()
         for (part in raw.splitImportDirect()) {
             val entry = part.trimDirect()
                 .trim('-', '·', '•', '"', '\'')
-            if (entry.isNotEmpty()) out.add(entry)
+            if (entry.isNotEmptyDirect()) out.add(entry)
         }
         out
     }
@@ -5248,8 +5261,8 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             if (app.origin == "auto" && !app.isExternal) auto++
             if (app.isExternal) external++
             stars += app.stars ?: 0L
-            if (app.screenshots.isNotEmpty()) screenshot++
-            if (!app.iconUrl.isNullOrBlank()) icon++
+            if (app.screenshots.isNotEmptyDirect()) screenshot++
+            if (!app.iconUrl.isNullOrBlankDirect()) icon++
             when {
                 app.quality >= 80 -> quality[0]++
                 app.quality in 60..79 -> quality[1]++
@@ -5279,7 +5292,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             totalStars = stars,
             screenshot = screenshot,
             icon = icon,
-            avgSize = if (sizedSizes.isEmpty()) {
+            avgSize = if (sizedSizes.isEmptyDirect()) {
                 0L
             } else {
                 sizedSum / sizedSizes.size
@@ -5300,7 +5313,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                 "大块头（100 MB 以上）" to sizes[4],
             ),
             unknownSize = unknownSize,
-            sizedStats = if (sizedSizes.isEmpty()) {
+            sizedStats = if (sizedSizes.isEmptyDirect()) {
                 null
             } else {
                 sizedSizes[sizedSizes.size / 2] to sizedSum
@@ -5382,7 +5395,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     val records = remember(apps) {
                         DownloadRecords.list(recordsContext)
                     }
-                    if (records.isEmpty()) {
+                    if (records.isEmptyDirect()) {
                         Text(
                             "还没下载记录。在商店里下过 App 之后，" +
                                 "这里会分析成功率、常下哪些、" +
@@ -5489,7 +5502,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         val topApps = remember(records) {
                             countDesc(records, 5) { it.appName }
                         }
-                        if (topApps.isNotEmpty()) {
+                        if (topApps.isNotEmptyDirect()) {
                             Spacer(Modifier.height(10.dp))
                             Text(
                                 "下得最多的",
@@ -5503,14 +5516,14 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         }
                         val failNotes = remember(records) {
                             countDesc(records, 3) {
-                                if (!it.ok && it.note.isNotBlank()) {
+                                if (!it.ok && it.note.isNotBlankDirect()) {
                                     it.note
                                 } else {
                                     null
                                 }
                             }
                         }
-                        if (failNotes.isNotEmpty()) {
+                        if (failNotes.isNotEmptyDirect()) {
                             Spacer(Modifier.height(10.dp))
                             Text(
                                 "失败原因（出现最多的）",
@@ -6021,7 +6034,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         val reps =
                             HashMap<String, ArrayList<String>>()
                         for (app in apps) {
-                            if (app.author.isBlank()) continue
+                            if (app.author.isBlankDirect()) continue
                             val key = app.author
                             if (key !in counts) {
                                 order.add(key)
@@ -6060,7 +6073,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     }
                     Text(
                         "共 ${authorGroups.size} 位作者/团队。" +
-                            if (authorGroups.isNotEmpty()) {
+                            if (authorGroups.isNotEmptyDirect()) {
                                 "收录最多的是 " +
                                     authorGroups.firstDirect().label + "（" +
                                     authorGroups.firstDirect().count +
@@ -6242,14 +6255,14 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
 internal fun licenseFamily(spdx: String): String {
     val id = spdx.uppercaseDirect()
     return when {
-        id.startsWith("AGPL") || id.startsWith("GPL") -> "传染性"
-        id.startsWith("LGPL") || id.startsWith("MPL") ||
-            id.startsWith("EPL") || id.startsWith("EUPL") ->
+        id.startsWithDirect("AGPL") || id.startsWithDirect("GPL") -> "传染性"
+        id.startsWithDirect("LGPL") || id.startsWithDirect("MPL") ||
+            id.startsWithDirect("EPL") || id.startsWithDirect("EUPL") ->
             "弱传染性"
-        id.startsWith("MIT") || id.startsWith("APACHE") ||
-            id.startsWith("BSD") || id.startsWith("ISC") ||
-            id.startsWith("ZLIB") || id.startsWith("UNLICENSE") ||
-            id.startsWith("CC0") -> "宽松"
+        id.startsWithDirect("MIT") || id.startsWithDirect("APACHE") ||
+            id.startsWithDirect("BSD") || id.startsWithDirect("ISC") ||
+            id.startsWithDirect("ZLIB") || id.startsWithDirect("UNLICENSE") ||
+            id.startsWithDirect("CC0") -> "宽松"
         else -> "其他"
     }
 }
@@ -6378,7 +6391,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
                     }
                 }
             }
-            if (others.isNotEmpty()) {
+            if (others.isNotEmptyDirect()) {
                 TextButton(
                     onClick = {
                         showOthers = !showOthers
@@ -6463,17 +6476,17 @@ private fun CatalogHealthScreen(
         val shotsGapList = mutableListOf<CatalogApp>()
         val permsGapList = mutableListOf<CatalogApp>()
         for (app in apps) {
-            if (app.iconUrl.isNullOrBlank()) {
+            if (app.iconUrl.isNullOrBlankDirect()) {
                 iconGapList += app
             } else {
                 icon++
             }
-            if (app.screenshots.isEmpty()) {
+            if (app.screenshots.isEmptyDirect()) {
                 shotsGapList += app
             } else {
                 shots++
             }
-            if (app.permissions.isEmpty()) {
+            if (app.permissions.isEmptyDirect()) {
                 permsGapList += app
             } else {
                 perms++
@@ -6481,10 +6494,10 @@ private fun CatalogHealthScreen(
             if (!app.isExternal) {
                 inStoreTotal++
                 if (app.apkSize > 0) size++
-                if (!app.digest.isNullOrBlank()) digest++
+                if (!app.digest.isNullOrBlankDirect()) digest++
             }
             if (app.stars != null) stars++
-            if (app.history.isNotEmpty()) history++
+            if (app.history.isNotEmptyDirect()) history++
         }
         CatalogHealthCounts(
             icon, shots, perms, size, digest, stars, history,
@@ -6575,7 +6588,7 @@ private fun HealthGapSection(
 ) {
     var expanded by remember(title) { mutableStateOf(false) }
     SectionTitle("$title（${gap.size} 个）")
-    if (gap.isEmpty()) {
+    if (gap.isEmptyDirect()) {
         GroupCard {
             Row(
                 modifier = Modifier.fillMaxWidth()
@@ -6782,7 +6795,7 @@ exit = androidx.compose.animation.fadeOut(),
                     )
                     TextButton(onClick = {
                         val clip = clipboard.getText()?.text
-                        if (clip.isNullOrBlank()) {
+                        if (clip.isNullOrBlankDirect()) {
                             importError =
                                 "剪贴板里没有文字，先复制备份文本再来。"
                         } else {
@@ -6952,8 +6965,8 @@ private fun applySettingsBackup(
     context: android.content.Context,
     raw: String,
 ): String? {
-    val start = raw.indexOf('{')
-    val end = raw.lastIndexOf('}')
+    val start = raw.indexOfDirect('{')
+    val end = raw.lastIndexOfDirect('}')
     if (start < 0 || end <= start) return null
     val root = try {
         JSONObject(raw.substring(start, end + 1))
@@ -6961,7 +6974,7 @@ private fun applySettingsBackup(
         return null
     }
     val type = root.optString("type")
-    if (type.isNotEmpty() && type != "settings-backup") return null
+    if (type.isNotEmptyDirect() && type != "settings-backup") return null
     var applied = 0
     val settings = root.optJSONObject("settings")
     if (settings != null) {
@@ -7114,7 +7127,7 @@ private fun applySettingsBackup(
             val id = favorites.optString(i)
             if (id in known) ids.add(id)
         }
-        if (ids.isNotEmpty()) {
+        if (ids.isNotEmptyDirect()) {
             addedFavorites = state.importFavorites(ids)
             applied++
         }
@@ -7133,7 +7146,7 @@ private fun applySettingsBackup(
             }
             incoming[id] = tagList
         }
-        if (incoming.isNotEmpty()) {
+        if (incoming.isNotEmptyDirect()) {
             state.mergeFavoriteTags(incoming)
             applied++
         }
@@ -7144,9 +7157,9 @@ private fun applySettingsBackup(
         val ids = LinkedHashSet<String>()
         for (i in 0 until ignored.length()) {
             val id = ignored.optString(i)
-            if (id.isNotBlank()) ids.add(id)
+            if (id.isNotBlankDirect()) ids.add(id)
         }
-        if (ids.isNotEmpty()) {
+        if (ids.isNotEmptyDirect()) {
             state.setIgnored(state.ignoredUpdates + ids)
             applied++
         }
@@ -7157,9 +7170,9 @@ private fun applySettingsBackup(
         val ids = ArrayList<String>()
         for (i in 0 until subscriptions.length()) {
             val id = subscriptions.optString(i)
-            if (id.isNotBlank()) ids.add(id)
+            if (id.isNotBlankDirect()) ids.add(id)
         }
-        if (ids.isNotEmpty() &&
+        if (ids.isNotEmptyDirect() &&
             state.mergeSubscriptions(ids) > 0
         ) {
             applied++
@@ -7168,7 +7181,7 @@ private fun applySettingsBackup(
     val groups = com.tuxunopen.android.data.FavoriteGroups
         .parseJsonArray(root.optJSONArray("favoriteGroups"))
     var addedGroups = 0
-    if (groups.isNotEmpty()) {
+    if (groups.isNotEmptyDirect()) {
         val result = com.tuxunopen.android.data.FavoriteGroups
             .mergeImported(
                 context, groups, knownIds,
@@ -7181,7 +7194,7 @@ private fun applySettingsBackup(
         .CatalogSubscriptionStore
         .parseJsonArray(root.optJSONArray("catalogSubscriptions"))
     var addedCatalogSubs = 0
-    if (catalogSubs.isNotEmpty()) {
+    if (catalogSubs.isNotEmptyDirect()) {
         addedCatalogSubs = com.tuxunopen.android.data
             .CatalogSubscriptionStore
             .mergeImported(context, catalogSubs)
@@ -7191,7 +7204,7 @@ private fun applySettingsBackup(
     val searches = com.tuxunopen.android.data.SavedSearches
         .parseJsonArray(root.optJSONArray("savedSearches"))
     var addedSearches = 0
-    if (searches.isNotEmpty()) {
+    if (searches.isNotEmptyDirect()) {
         addedSearches = com.tuxunopen.android.data.SavedSearches
             .mergeImported(context, searches)
         state.refreshSavedSearches()
@@ -7200,13 +7213,13 @@ private fun applySettingsBackup(
     val personalNotes = com.tuxunopen.android.data.PersonalNotesStore
         .parseJsonArray(root.optJSONArray("personalNotes"))
     var addedNotes = 0
-    if (personalNotes.isNotEmpty()) {
+    if (personalNotes.isNotEmptyDirect()) {
         val result = com.tuxunopen.android.data.PersonalNotesStore
             .mergeImported(
                 context, personalNotes,
                 // Catalog not loaded yet: keep everything
                 // rather than dropping notes as "unknown".
-                knownIds.takeIf { it.isNotEmpty() },
+                knownIds.takeIf { it.isNotEmptyDirect() },
             )
         addedNotes = result.added + result.updated
         state.refreshRatingNotes()
@@ -7214,7 +7227,7 @@ private fun applySettingsBackup(
     }
     val homeSections = com.tuxunopen.android.data.HomeSectionsStore
         .parseJsonArray(root.optJSONArray("homeSections"))
-    if (homeSections.isNotEmpty() &&
+    if (homeSections.isNotEmptyDirect() &&
         com.tuxunopen.android.data.HomeSectionsStore
             .replaceAll(context, homeSections)
     ) {
@@ -7226,7 +7239,7 @@ private fun applySettingsBackup(
         .parseHistoryJsonArray(
             root.optJSONArray("catalogChangeHistory"),
         )
-    if (changeHistory.isNotEmpty()) {
+    if (changeHistory.isNotEmptyDirect()) {
         com.tuxunopen.android.data.CatalogSnapshotStore
             .mergeImportedHistory(context, changeHistory)
         state.refreshChangeHistory()
@@ -7237,7 +7250,7 @@ private fun applySettingsBackup(
             root.optJSONArray("notificationInbox"),
         )
     var addedInbox = 0
-    if (inboxEntries.isNotEmpty()) {
+    if (inboxEntries.isNotEmptyDirect()) {
         addedInbox = com.tuxunopen.android.data
             .NotificationInboxStore
             .mergeImported(context, inboxEntries)
@@ -7251,9 +7264,9 @@ private fun applySettingsBackup(
         val ids = LinkedHashSet<String>()
         for (i in 0 until batchSelection.length()) {
             val id = batchSelection.optString(i)
-            if (id.isNotBlank()) ids.add(id)
+            if (id.isNotBlankDirect()) ids.add(id)
         }
-        if (ids.isNotEmpty()) {
+        if (ids.isNotEmptyDirect()) {
             val before = state.batchSelection.size
             state.selectBatchAll(ids)
             addedBatchSelection =

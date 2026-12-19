@@ -116,17 +116,17 @@ data class CatalogSubscriptionAlert(
     val newApps: List<CatalogApp> = emptyList(),
     val updatedApps: List<CatalogApp> = emptyList(),
 ) {
-    val isEmpty: Boolean get() = newApps.isEmpty() && updatedApps.isEmpty()
+    val isEmpty: Boolean get() = newApps.isEmptyDirect() && updatedApps.isEmptyDirect()
     val totalCount: Int get() = newApps.size + updatedApps.size
 
     /** One plain-language line, e.g. "分类「游戏」新收录 2 个". */
     fun summary(): String {
         val parts = ArrayList<String>()
-        if (newApps.isNotEmpty()) parts.add("新收录 ${newApps.size} 个")
-        if (updatedApps.isNotEmpty()) {
+        if (newApps.isNotEmptyDirect()) parts.add("新收录 ${newApps.size} 个")
+        if (updatedApps.isNotEmptyDirect()) {
             parts.add("更新 ${updatedApps.size} 个")
         }
-        return if (parts.isEmpty()) {
+        return if (parts.isEmptyDirect()) {
             "${subscription.displayLabel}没有变化"
         } else {
             "${subscription.displayLabel}${parts.joinDirect("，")}"
@@ -182,7 +182,7 @@ object CatalogSubscriptionAlerts {
         apps: List<CatalogApp>,
         diff: CatalogDiff,
     ): List<CatalogSubscriptionAlert> {
-        if (diff.isFirstSnapshot || subscriptions.isEmpty()) {
+        if (diff.isFirstSnapshot || subscriptions.isEmptyDirect()) {
             return emptyList()
         }
         // Perf (v6.64.0): associateBy + two mapNotNull
@@ -200,7 +200,7 @@ object CatalogSubscriptionAlerts {
         for (id in diff.updatedIds) {
             byId[id]?.let { updated.add(it) }
         }
-        if (added.isEmpty() && updated.isEmpty()) return emptyList()
+        if (added.isEmptyDirect() && updated.isEmptyDirect()) return emptyList()
         val alerts = ArrayList<CatalogSubscriptionAlert>()
         for (sub in subscriptions) {
             val newApps = ArrayList<CatalogApp>()
@@ -264,7 +264,7 @@ object CatalogSubscriptionAlerts {
 
     /** One headline for a batch, e.g. "你订阅的分类有 3 个新应用". */
     fun batchSummary(alerts: List<CatalogSubscriptionAlert>): String {
-        if (alerts.isEmpty()) return "订阅的分类和作者没有新应用"
+        if (alerts.isEmptyDirect()) return "订阅的分类和作者没有新应用"
         // Perf (v6.64.0): two sumOf passes; one pass
         // counts both. Same numbers.
         var newCount = 0
@@ -317,7 +317,7 @@ object CatalogSubscriptionStore {
             obj.optString("kind"),
         ) ?: return null
         val value = cleanValue(obj.optString("value"))
-        if (value.isEmpty()) return null
+        if (value.isEmptyDirect()) return null
         return CatalogSubscription(
             kind = kind,
             value = value,
@@ -389,7 +389,7 @@ object CatalogSubscriptionStore {
 
     private fun loadRaw(context: Context): List<CatalogSubscription> {
         val raw = prefs(context).getString(KEY, "") ?: ""
-        if (raw.isBlank()) return emptyList()
+        if (raw.isBlankDirect()) return emptyList()
         return try {
             parseJsonArray(JSONArray(raw))
         } catch (_: Exception) {
@@ -404,7 +404,7 @@ object CatalogSubscriptionStore {
         subs: List<CatalogSubscription>,
     ) {
         val capped = deduped(subs)
-        if (capped.isEmpty()) {
+        if (capped.isEmptyDirect()) {
             prefs(context).edit().remove(KEY).apply()
             return
         }
@@ -459,7 +459,7 @@ object CatalogSubscriptionStore {
         nowMillis: Long = System.currentTimeMillis(),
     ): CatalogSubscription? {
         val clean = cleanValue(value)
-        if (clean.isEmpty()) return null
+        if (clean.isEmptyDirect()) return null
         val cur = loadRaw(context)
         val existing = cur.firstDirect {
             it.key == "${kind.id}:${normalizeSubscriptionValue(clean)}"
@@ -571,7 +571,7 @@ object CatalogSubscriptionStore {
                 alertedKeys.add(alert.subscription.key)
             }
         }
-        if (real.isEmpty()) return 0
+        if (real.isEmptyDirect()) return 0
         var written = 0
         for (alert in real) {
             val ids = ArrayList<String>(
@@ -639,7 +639,7 @@ object CatalogSubscriptionStore {
         context: Context,
         imported: List<CatalogSubscription>,
     ): Int {
-        if (imported.isEmpty()) return 0
+        if (imported.isEmptyDirect()) return 0
         // Perf (v6.64.0): map + toSet + concat + count
         // copied the store four times; collect the
         // keys, the merged list and the new count
@@ -735,11 +735,11 @@ val ok: Boolean = true,
 /** "目录本地加载 128 ms（缓存，46 个应用）" */
 fun summaryLine(): String {
 val parts = ArrayList<String>()
-if (detail.isNotBlank()) parts.add(detail)
+if (detail.isNotBlankDirect()) parts.add(detail)
 if (appCount >= 0) parts.add("$appCount 个应用")
 if (!ok) parts.add("失败")
 return "${kind.label} ${formatPerfMillis(durationMillis)}" +
-if (parts.isEmpty()) {
+if (parts.isEmptyDirect()) {
 ""
 } else {
 "（${parts.joinDirect("，")}）"
@@ -867,7 +867,7 @@ sb.appendLine(
 )
 }
 }
-if (recentSamples.isNotEmpty()) {
+if (recentSamples.isNotEmptyDirect()) {
 sb.appendLine()
 sb.appendLine("最近记录：")
 for (sample in recentSamples) {
@@ -932,7 +932,7 @@ ok = obj.optBoolean("ok", true),
 
 private fun loadRaw(context: Context): List<PerfSample> {
 val raw = prefs(context).getString(KEY, "")?: ""
-if (raw.isBlank()) return emptyList()
+if (raw.isBlankDirect()) return emptyList()
 return try {
 val arr = JSONArray(raw)
 // Perf (v6.61.0): collect once, sort in place
@@ -961,7 +961,7 @@ capped.sortByDescendingDirect { it.timeMillis}
 if (capped.size > MAX_SAMPLES) {
 capped.subList(MAX_SAMPLES, capped.size).clear()
 }
-if (capped.isEmpty()) {
+if (capped.isEmptyDirect()) {
 prefs(context).edit().remove(KEY).apply()
 return
 }
@@ -1124,7 +1124,7 @@ sampleCount = okSamples.size,
 failureCount = mine.size - okSamples.size,
 lastMillis = okSamples.firstDirectOrNull()?.durationMillis,
 lastAtMillis = mine.firstDirectOrNull()?.timeMillis?: 0L,
-averageMillis = if (durations.isEmpty()) {
+averageMillis = if (durations.isEmptyDirect()) {
 null
 } else {
 // Same accumulation order as average().
@@ -1132,9 +1132,9 @@ var sum = 0.0
 for (value in durations) sum += value
 (sum / durations.size).toLong()
 },
-medianMillis = durations.takeIf { it.isNotEmpty()}
+medianMillis = durations.takeIf { it.isNotEmptyDirect()}
 ?.let { percentile(it, 0.5)},
-p95Millis = durations.takeIf { it.isNotEmpty()}
+p95Millis = durations.takeIf { it.isNotEmptyDirect()}
 ?.let { percentile(it, 0.95)},
 minMillis = durations.firstDirectOrNull(),
 maxMillis = durations.lastDirectOrNull(),
@@ -1360,8 +1360,8 @@ const val FOOTER: String =
 
 /** Official link, same derivation as the v0.9.0 text share. */
 fun officialUrl(app: CatalogApp): String? =
-app.sourceUrl?.takeIf { it.isNotBlank()}
-?: app.sourceRepo?.takeIf { it.isNotBlank()}
+app.sourceUrl?.takeIf { it.isNotBlankDirect()}
+?: app.sourceRepo?.takeIf { it.isNotBlankDirect()}
 ?.let { "https://github.com/$it"}
 
 private fun badges(app: CatalogApp): List<String> {
@@ -1380,7 +1380,7 @@ installed: InstalledInfo?,
 ): List<ShareCardFact> {
 val result = ArrayList<ShareCardFact>()
 val version = app.versionName.ifBlank { app.version}
-if (version.isNotBlank()) {
+if (version.isNotBlankDirect()) {
 result.add(ShareCardFact("版本", version))
 }
 if (app.apkSize > 0) {
@@ -1388,7 +1388,7 @@ result.add(
 ShareCardFact("安装包", formatSize(app.apkSize)),
 )
 }
-if (!app.publishedAt.isNullOrBlank()) {
+if (!app.publishedAt.isNullOrBlankDirect()) {
 result.add(
 ShareCardFact(
 "更新",
@@ -1398,14 +1398,14 @@ ShareCardFact(
 )
 }
 val license = when {
-app.licenseName.isNotBlank() &&
-app.license.isNotBlank() &&
+app.licenseName.isNotBlankDirect() &&
+app.license.isNotBlankDirect() &&
 app.license!= app.licenseName ->
 "${app.licenseName}（${app.license}）"
-app.licenseName.isNotBlank() -> app.licenseName
+app.licenseName.isNotBlankDirect() -> app.licenseName
 else -> app.license
 }
-if (license.isNotBlank()) {
+if (license.isNotBlankDirect()) {
 result.add(ShareCardFact("许可证", license))
 }
 app.stars?.let {
@@ -1421,10 +1421,10 @@ ShareCardFact(
 ),
 )
 }
-if (app.packageName.isNotBlank()) {
+if (app.packageName.isNotBlankDirect()) {
 result.add(ShareCardFact("包名", app.packageName))
 }
-installed?.versionName?.takeIf { it.isNotBlank()}?.let {
+installed?.versionName?.takeIf { it.isNotBlankDirect()}?.let {
 result.add(ShareCardFact("我装的版本", it))
 }
 return result
@@ -1440,7 +1440,7 @@ if (note.isEmpty) return null
 val parts = ArrayList<String>()
 if (note.hasRating) {
 parts.add(
-"我的评分：${"★".repeat(note.rating)}" +
+"我的评分：${"★".repeatDirect(note.rating)}" +
 "（${personalRatingLabel(note.rating)}）",
 )
 }
@@ -1468,9 +1468,9 @@ intro = app.intro.ifBlank { app.description}
 .trimDirect().takeDirect(200),
 author = app.author,
 category = app.category,
-iconUrl = app.iconUrl?.takeIf { it.isNotBlank()},
+iconUrl = app.iconUrl?.takeIf { it.isNotBlankDirect()},
 screenshotUrl = app.screenshots
-.firstOrNull { it.isNotBlank()},
+.firstOrNull { it.isNotBlankDirect()},
 badges = badges(app),
 facts = facts(app, installed),
 officialUrl = officialUrl(app),

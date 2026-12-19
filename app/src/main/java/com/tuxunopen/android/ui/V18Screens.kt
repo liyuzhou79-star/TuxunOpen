@@ -80,6 +80,9 @@ import com.tuxunopen.android.data.joinDirect
 import com.tuxunopen.android.data.maxOfDirectOrNull
 import com.tuxunopen.android.data.firstDirectOrNull
 import com.tuxunopen.android.data.sortByDescendingDirect
+import com.tuxunopen.android.data.isNotBlankDirect
+import com.tuxunopen.android.data.isEmptyDirect
+import com.tuxunopen.android.data.isNotEmptyDirect
 
 /**
  * Storage & traffic monthly report (v1.8.0).
@@ -443,7 +446,7 @@ fun MonthlyReportScreen(
                         )
                     }
                 }
-                if (report.byApp.isNotEmpty()) {
+                if (report.byApp.isNotEmptyDirect()) {
                     item(key = "month-top") {
                         ReportCard {
                             Text(
@@ -467,7 +470,7 @@ fun MonthlyReportScreen(
                         }
                     }
                 }
-                if (activeDays.isNotEmpty()) {
+                if (activeDays.isNotEmptyDirect()) {
                     item(key = "month-days") {
                         ReportCard {
                             Text(
@@ -554,7 +557,7 @@ fun MonthlyReportScreen(
                                     }
                                     kept to maxBytes
                                 }
-                            if (slices.isEmpty()) {
+                            if (slices.isEmptyDirect()) {
                                 Text(
                                     "现在几乎不占地方，" +
                                         "缓存和记录都是空的。",
@@ -645,7 +648,7 @@ fun MonthlyReportScreen(
                     }
                 }
             }
-            if (report.isCurrentMonth && packages.isNotEmpty()) {
+            if (report.isCurrentMonth && packages.isNotEmptyDirect()) {
                 item(key = "storage-largest-title") {
                     SectionTitle("占地方的离线包")
                 }
@@ -705,7 +708,7 @@ fun MonthlyReportScreen(
                     }
                 }
             }
-            if (entries.isNotEmpty()) {
+            if (entries.isNotEmptyDirect()) {
                 item(key = "month-detail-title") {
                     SectionTitle("这个月的下载明细")
                 }
@@ -759,7 +762,7 @@ fun MonthlyReportScreen(
                                         } else {
                                             "没下完"
                                         } +
-                                        if (entry.version.isNotBlank()) {
+                                        if (entry.version.isNotBlankDirect()) {
                                             " · 版本 " + entry.version
                                         } else {
                                             ""
@@ -1060,7 +1063,7 @@ fun WidgetScreen(
                             val lines = run {
                                 val out = ArrayList<String>()
                                 if (snapshot.updates
-                                        .isNotEmpty()
+                                        .isNotEmptyDirect()
                                 ) {
                                     for (item in
                                         snapshot.updates) {
@@ -1086,7 +1089,7 @@ fun WidgetScreen(
                             }
                             Spacer(Modifier.height(10.dp))
                             Text(
-                                if (lines.isEmpty()) {
+                                if (lines.isEmptyDirect()) {
                                     "打开 TuxunOpen 看看开源应用"
                                 } else {
                                     lines.joinDirect("\n")
@@ -1245,7 +1248,7 @@ fun WidgetScreen(
                     )
                 }
             }
-            if (snapshot.updates.isNotEmpty()) {
+            if (snapshot.updates.isNotEmptyDirect()) {
                 item(key = "widget-updates-title") {
                     SectionTitle("小部件里的待更新")
                 }
@@ -1309,7 +1312,7 @@ fun WidgetScreen(
                     }
                 }
             }
-            if (snapshot.recommendations.isNotEmpty()) {
+            if (snapshot.recommendations.isNotEmptyDirect()) {
                 item(key = "widget-rec-title") {
                     SectionTitle("小部件里的推荐")
                 }
@@ -1362,8 +1365,8 @@ fun WidgetScreen(
                     }
                 }
             }
-            if (snapshot.updates.isEmpty() &&
-                snapshot.recommendations.isEmpty()
+            if (snapshot.updates.isEmptyDirect() &&
+                snapshot.recommendations.isEmptyDirect()
             ) {
                 item(key = "widget-empty") {
                     EmptyState(

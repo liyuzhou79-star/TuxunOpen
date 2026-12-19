@@ -108,6 +108,9 @@ import java.net.URL
 import com.tuxunopen.android.data.hasSchemePrefixDirect
 import com.tuxunopen.android.data.trimDirect
 import com.tuxunopen.android.data.lowercaseDirect
+import com.tuxunopen.android.data.isNotBlankDirect
+import com.tuxunopen.android.data.isEmptyDirect
+import com.tuxunopen.android.data.startsWithDirect
 
 /**
  * In-memory image cache (v2.1.0 performance pass). Before this,
@@ -255,8 +258,8 @@ private suspend fun loadImageFromDiskOrNetwork(
     if (com.tuxunopen.android.data.SettingsStore.offlineModeEnabled(context)) return@withContext null
     // Catalog image URLs are remote data: http/https only, so a
     // file:/ftp: URL can never make the store read local files.
-    if (!url.startsWith("https://", true) &&
-        !url.startsWith("http://", true)
+    if (!url.startsWithDirect("https://", true) &&
+        !url.startsWithDirect("http://", true)
     ) {
         return@withContext null
     }
@@ -505,7 +508,7 @@ private fun Modifier.lazyScrollbar(
         val info = state.layoutInfo
         val total = info.totalItemsCount
         val visible = info.visibleItemsInfo
-        if (total <= 0 || visible.isEmpty()) {
+        if (total <= 0 || visible.isEmptyDirect()) {
             return@drawWithContent
         }
         val track = if (vertical) size.height else size.width
@@ -712,7 +715,7 @@ fun SourceBadge(app: CatalogApp) {
         if (app.origin == "auto") add("自动发现")
         if (isStale(app)) add("久未更新")
     }
-    if (labels.isEmpty()) return
+    if (labels.isEmptyDirect()) return
     // FlowRow, not a horizontal scroll: long labels wrap to the
     // next line instead of hiding off the right edge (v1.8.0).
     FlowRow(
@@ -736,7 +739,7 @@ fun SourceBadge(app: CatalogApp) {
 
 fun android.content.Context.safeOpenUrl(rawUrl: String?) {
     val url = rawUrl?.trimDirect().orEmpty()
-    if (url.isEmpty()) {
+    if (url.isEmptyDirect()) {
         // External-jump audit (v3.3.0): an empty link used to
         // fail silently; say so plainly instead.
         try {
@@ -769,8 +772,8 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
         }
     }
     if (dirty || (schemeLike &&
-        !lower.startsWith("https://") &&
-        !lower.startsWith("http://"))
+        !lower.startsWithDirect("https://") &&
+        !lower.startsWithDirect("http://"))
     ) {
         try {
             android.widget.Toast.makeText(
@@ -782,8 +785,8 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
         return
     }
     val normalized = when {
-        lower.startsWith("https://") ||
-            lower.startsWith("http://") -> url
+        lower.startsWithDirect("https://") ||
+            lower.startsWithDirect("http://") -> url
         else -> "https://$url"
     }
     try {
@@ -1175,7 +1178,7 @@ fun AppRow(
                         }
                     }
                 }
-                if (app.intro.isNotBlank()) {
+                if (app.intro.isNotBlankDirect()) {
                     Text(
                         text = app.intro,
                         style = MaterialTheme.typography.bodyMedium,

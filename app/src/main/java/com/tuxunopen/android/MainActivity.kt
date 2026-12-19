@@ -66,6 +66,7 @@ import com.tuxunopen.android.ui.StoreState
 import com.tuxunopen.android.ui.TuxunOpenTheme
 import com.tuxunopen.android.ui.UpdatesScreen
 import com.tuxunopen.android.data.takeDirect
+import com.tuxunopen.android.data.isEmptyDirect
 
 class TuxunOpenApp : Application() {
     override fun onCreate() {
@@ -241,7 +242,7 @@ private fun StoreRoot(shortcut: String? = null) {
         state.installedTick,
         state.favorites,
     ) {
-        if (state.apps.isEmpty()) return@LaunchedEffect
+        if (state.apps.isEmptyDirect()) return@LaunchedEffect
         try {
             kotlinx.coroutines.withContext(
                 kotlinx.coroutines.Dispatchers.IO,

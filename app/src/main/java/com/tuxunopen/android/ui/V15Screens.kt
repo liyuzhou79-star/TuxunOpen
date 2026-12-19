@@ -94,6 +94,9 @@ import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.firstDirectOrNull
 import com.tuxunopen.android.data.sortByDirect
 import com.tuxunopen.android.data.lowercaseDirect
+import com.tuxunopen.android.data.isNotBlankDirect
+import com.tuxunopen.android.data.isEmptyDirect
+import com.tuxunopen.android.data.isNotEmptyDirect
 
 /**
  * v1.5.0 screens: batch management for installed apps,
@@ -307,7 +310,7 @@ fun BatchManageScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("批量管理", onBack)
-        if (installedApps.isEmpty()) {
+        if (installedApps.isEmptyDirect()) {
             EmptyState(
                 icon = Icons.Filled.Apps,
                 title = "还没装目录里的 App",
@@ -328,7 +331,7 @@ fun BatchManageScreen(
                             "已装 ${installedApps.size} 个，" +
                                 "其中 ${updatableIds.size} 个有新版。" +
                                 "已勾选 ${selected.size} 个" +
-                                if (selectedUpdatable.isNotEmpty()) {
+                                if (selectedUpdatable.isNotEmptyDirect()) {
                                     "，里面 ${selectedUpdatable.size} 个能更新。"
                                 } else {
                                     "。"
@@ -398,7 +401,7 @@ fun BatchManageScreen(
                                 },
                                 label = { Text("反选") },
                             )
-                            if (selected.isNotEmpty()) {
+                            if (selected.isNotEmptyDirect()) {
                                 FilterChip(
                                     selected = false,
                                     onClick = {
@@ -421,7 +424,7 @@ fun BatchManageScreen(
                                     showUpdateConfirm = true
                                 },
                                 enabled =
-                                    selectedUpdatable.isNotEmpty(),
+                                    selectedUpdatable.isNotEmptyDirect(),
                                 shapes = ButtonDefaults.shapes(),
                             ) {
                                 Icon(
@@ -438,7 +441,7 @@ fun BatchManageScreen(
                                 onClick = {
                                     showUninstallConfirm = true
                                 },
-                                enabled = selected.isNotEmpty(),
+                                enabled = selected.isNotEmptyDirect(),
                                 shapes = ButtonDefaults.shapes(),
                             ) {
                                 Icon(
@@ -641,7 +644,7 @@ exit = androidx.compose.animation.fadeOut(),
                                                 state.download(app)
                                             }
                                             feedback = if (
-                                                remaining.isEmpty()
+                                                remaining.isEmptyDirect()
                                             ) {
                                                 "剩下的都已经是" +
                                                     "最新版了，" +
@@ -677,7 +680,7 @@ exit = androidx.compose.animation.fadeOut(),
                     }
                 }
             }
-            if (visible.isEmpty()) {
+            if (visible.isEmptyDirect()) {
                 item(key = "batch-empty") {
                     EmptyState(
                         icon = Icons.Filled.CheckCircle,
@@ -1001,7 +1004,7 @@ exit = androidx.compose.animation.fadeOut(),
     }
 
     if (showExport) {
-        val exportApps = if (selected.isNotEmpty()) {
+        val exportApps = if (selected.isNotEmptyDirect()) {
             selected
         } else {
             installedApps
@@ -1030,7 +1033,7 @@ exit = androidx.compose.animation.fadeOut(),
                         Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        (if (selected.isNotEmpty()) {
+                        (if (selected.isNotEmptyDirect()) {
                             "导出勾选的 ${entries.size} 个。"
                         } else {
                             "没勾选，导出全部已装的 " +
@@ -1204,7 +1207,7 @@ fun NotificationCenterScreen(
                 GroupCard {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Text(
-                            if (all.isEmpty()) {
+                            if (all.isEmptyDirect()) {
                                 "暂时没有通知"
                             } else if (unread > 0) {
                                 "有 $unread 条未读，共 ${all.size} 条"
@@ -1231,7 +1234,7 @@ fun NotificationCenterScreen(
                                 label = { Text("只看未读") },
                             )
                         }
-                        if (all.isNotEmpty()) {
+                        if (all.isNotEmptyDirect()) {
                             Spacer(Modifier.height(10.dp))
                             FlowRow(
                                 horizontalArrangement =
@@ -1327,12 +1330,12 @@ exit = androidx.compose.animation.fadeOut(),
                     }
                 }
             }
-            if (visible.isEmpty()) {
+            if (visible.isEmptyDirect()) {
                 item(key = "inbox-empty") {
                     EmptyState(
                         icon = Icons.Filled.Notifications,
                         title = when {
-                            all.isEmpty() -> "还没有通知"
+                            all.isEmptyDirect() -> "还没有通知"
                             unreadOnly -> "没有未读通知"
                             else -> "这类通知还没有"
                         },
@@ -1426,7 +1429,7 @@ exit = androidx.compose.animation.fadeOut(),
                                     ) { Text("未读") }
                                 }
                             }
-                            if (entry.body.isNotBlank()) {
+                            if (entry.body.isNotBlankDirect()) {
                                 Text(
                                     entry.body,
                                     style = MaterialTheme.typography

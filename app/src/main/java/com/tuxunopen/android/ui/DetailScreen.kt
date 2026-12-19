@@ -109,6 +109,13 @@ import com.tuxunopen.android.data.trimEndDirect
 import com.tuxunopen.android.data.stripMdLinksDirect
 import com.tuxunopen.android.data.stripMdBulletDirect
 import com.tuxunopen.android.data.replaceDirect
+import com.tuxunopen.android.data.isBlankDirect
+import com.tuxunopen.android.data.isNotBlankDirect
+import com.tuxunopen.android.data.isNullOrBlankDirect
+import com.tuxunopen.android.data.isNotEmptyDirect
+import com.tuxunopen.android.data.startsWithDirect
+import com.tuxunopen.android.data.removePrefixDirect
+import com.tuxunopen.android.data.equalsIgnoreCaseDirect
 
 /**
  * Detail page, written for people who have never heard of GitHub:
@@ -462,10 +469,10 @@ fun DetailScreen(
             // compute once. Text unchanged.
             val restDescription = remember(app) {
                 app.description.trimDirect()
-                    .removePrefix(app.intro.trimDirect())
+                    .removePrefixDirect(app.intro.trimDirect())
                     .trimDirect()
             }
-            if (restDescription.isNotBlank()) {
+            if (restDescription.isNotBlankDirect()) {
                 SectionTitle("介绍")
                 Text(
                     restDescription,
@@ -536,7 +543,7 @@ fun DetailScreen(
             if (showShareCard) {
                 ShareCardDialog(state, app) { showShareCard = false }
             }
-            if (app.screenshots.isNotEmpty()) {
+            if (app.screenshots.isNotEmptyDirect()) {
                 SectionTitle("截图")
                 var viewerIndex by remember(app.id) {
                     mutableStateOf<Int?>(null)
@@ -619,7 +626,7 @@ fun DetailScreen(
                     HelpRow(
                         label = "开源许可证",
                         value = app.licenseName +
-                            if (app.license.isNotBlank()) "（${app.license}）" else "",
+                            if (app.license.isNotBlankDirect()) "（${app.license}）" else "",
                         helpTitle = app.licenseName,
                         helpBody = licenseExplanation(app.license),
                     )
@@ -670,7 +677,7 @@ fun DetailScreen(
                                 label = { Text("发布页面") },
                             )
                         }
-                        if (!app.isExternal && app.downloadUrl.isNotBlank()) {
+                        if (!app.isExternal && app.downloadUrl.isNotBlankDirect()) {
                             AssistChip(
                                 onClick = {
                                     linkContext.safeCopyText(
@@ -714,7 +721,7 @@ exit = androidx.compose.animation.fadeOut(),
                             // (v4.1.0): a blank 下载文件 row and an
                             // install-time 校验值 note only mislead.
                             if (!app.isExternal &&
-                                app.apkName.isNotBlank()
+                                app.apkName.isNotBlankDirect()
                             ) {
                                 InfoRow("下载文件", app.apkName)
                                 InfoRow(
@@ -732,12 +739,12 @@ exit = androidx.compose.animation.fadeOut(),
             }
             // No permission data and not installed = no section
             // (v4.1.0), same rule as screenshots above.
-            if (installed != null || app.permissions.isNotEmpty()) {
+            if (installed != null || app.permissions.isNotEmptyDirect()) {
             SectionTitle("权限")
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     if (installed != null &&
-                        installed.permissions.isNotEmpty()
+                        installed.permissions.isNotEmptyDirect()
                     ) {
                         val installedGroups = remember(
                             installed.permissions,
@@ -762,7 +769,7 @@ exit = androidx.compose.animation.fadeOut(),
             }
             }
 
-            if (app.releaseNotes.isNotBlank()) {
+            if (app.releaseNotes.isNotBlankDirect()) {
                 SectionTitle("更新说明")
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -834,18 +841,18 @@ exit = androidx.compose.animation.fadeOut(),
                 app.history, app.versionName, app.releaseNotes,
             ) {
                 val current = app.versionName.trimDirect()
-                    .removePrefix("v").removePrefix("V")
+                    .removePrefixDirect("v").removePrefixDirect("V")
                 val older =
                     ArrayList<com.tuxunopen.android.data
                         .HistoryEntry>()
                 val notes = ArrayList<String>()
                 for (entry in app.history) {
-                    if (entry.version.trimDirect().removePrefix("v")
-                            .removePrefix("V") == current
+                    if (entry.version.trimDirect().removePrefixDirect("v")
+                            .removePrefixDirect("V") == current
                     ) continue
                     older.add(entry)
                     notes.add(
-                        if (entry.notes.isBlank() ||
+                        if (entry.notes.isBlankDirect() ||
                             app.releaseNotes.contains(
                                 entry.notes.takeDirect(80),
                             )
@@ -865,7 +872,7 @@ exit = androidx.compose.animation.fadeOut(),
                 older to notes
             }
             val olderHistory = historyPair.first
-            if (olderHistory.isNotEmpty()) {
+            if (olderHistory.isNotEmptyDirect()) {
                 val historyNotes = historyPair.second
                 SectionTitle("版本历史")
                 val historyContext =
@@ -907,7 +914,7 @@ exit = androidx.compose.animation.fadeOut(),
                                     .bodyMedium,
                                 fontWeight = FontWeight.Medium,
                             )
-                            if (historyNotes[index].isNotBlank()) {
+                            if (historyNotes[index].isNotBlankDirect()) {
                                 Text(
                                     historyNotes[index],
                                     style = MaterialTheme.typography
@@ -984,7 +991,7 @@ exit = androidx.compose.animation.fadeOut(),
             // both; scoring, order and the 4-row caps
             // (v4.4.0) are unchanged.
             val detailRelated = remember(state.apps, app.id) {
-                val authorBlank = app.author.isBlank()
+                val authorBlank = app.author.isBlankDirect()
                 val appFamily = licenseFamily(app.license)
                 val sameAuthor = mutableListOf<CatalogApp>()
                 val scored =
@@ -1003,8 +1010,8 @@ exit = androidx.compose.animation.fadeOut(),
                     if (rel.category == app.category) {
                         score += 3
                     }
-                    if (rel.license.isNotBlank() &&
-                        rel.license.equals(
+                    if (rel.license.isNotBlankDirect() &&
+                        rel.license.equalsIgnoreCaseDirect(
                             app.license, ignoreCase = true,
                         )
                     ) {
@@ -1012,7 +1019,7 @@ exit = androidx.compose.animation.fadeOut(),
                     } else if (
                         licenseFamily(rel.license) ==
                         appFamily &&
-                        app.license.isNotBlank()
+                        app.license.isNotBlankDirect()
                     ) {
                         score += 1
                     }
@@ -1040,7 +1047,7 @@ exit = androidx.compose.animation.fadeOut(),
                 sameAuthor to scored.takeDirect(4)
             }
             val sameAuthor = detailRelated.first
-            if (sameAuthor.isNotEmpty()) {
+            if (sameAuthor.isNotEmptyDirect()) {
                 SectionTitle("同一作者")
                 GroupCard {
                     Column {
@@ -1068,7 +1075,7 @@ exit = androidx.compose.animation.fadeOut(),
             // narration under rows). Same-author apps are
             // already listed above, not repeated.
             val related = detailRelated.second
-            if (related.isNotEmpty()) {
+            if (related.isNotEmptyDirect()) {
                 SectionTitle("同类推荐")
                 GroupCard {
                     Column {
@@ -1455,7 +1462,7 @@ fun shareText(app: CatalogApp): String {
         ?: app.sourceRepo?.let { "https://github.com/$it" }
     return buildString {
         appendLine("【" + app.name + "】" + app.intro)
-        if (app.description.isNotBlank() &&
+        if (app.description.isNotBlankDirect() &&
             app.description.trimDirect() != app.intro.trimDirect()
         ) {
             appendLine(app.description.trimDirect().takeDirect(300))
@@ -1477,7 +1484,7 @@ fun shareText(app: CatalogApp): String {
         )
         appendLine(
             "许可证：" + app.licenseName +
-                if (app.license.isNotBlank() &&
+                if (app.license.isNotBlankDirect() &&
                     app.license != app.licenseName
                 ) {
                     "（" + app.license + "）"
@@ -1489,7 +1496,7 @@ fun shareText(app: CatalogApp): String {
         app.stars?.let {
             appendLine("GitHub 星标：" + formatStars(it))
         }
-        if (app.packageName.isNotBlank()) {
+        if (app.packageName.isNotBlankDirect()) {
             appendLine("包名：" + app.packageName)
         }
         appendLine()
@@ -1505,7 +1512,7 @@ fun shareText(app: CatalogApp): String {
             )
             appendLine("官方页面：")
         }
-        if (!link.isNullOrBlank()) appendLine(link)
+        if (!link.isNullOrBlankDirect()) appendLine(link)
         append("—— 来自 TuxunOpen · GitHub 与 F-Droid 开源 App 精选")
     }
 }
@@ -1513,25 +1520,25 @@ fun shareText(app: CatalogApp): String {
 fun licenseExplanation(spdx: String): String {
     val noWarranty = "作者不提供任何担保，出了问题不能找作者索赔。"
     return when {
-        spdx.startsWith("AGPL") ->
+        spdx.startsWithDirect("AGPL") ->
             "这是最严格的开源许可证之一。你可以免费使用、复制、修改，甚至拿去商用；" +
                 "但只要你把改过的版本给别人用（哪怕只是放在网上让人用），" +
                 "就必须把源代码也公开，并且继续用同一个许可证。$noWarranty"
-        spdx.startsWith("GPL") ->
+        spdx.startsWithDirect("GPL") ->
             "最常见的开源许可证。你可以免费使用、复制、修改、商用；" +
                 "但如果你把改过的版本分发给别人，必须同时公开源代码，" +
                 "并继续用同一个许可证，不能改成闭源。$noWarranty"
-        spdx.startsWith("LGPL") ->
+        spdx.startsWithDirect("LGPL") ->
             "GPL 的宽松版。你可以免费使用、复制、修改、商用；" +
                 "如果只是调用这个库做自己的 App，你的 App 可以闭源；" +
                 "但改了这个库本身并分发，就要公开库的源代码。$noWarranty"
-        spdx.startsWith("MPL") ->
+        spdx.startsWithDirect("MPL") ->
             "你可以免费使用、复制、修改、商用。改过的文件要公开源代码并保留许可证，" +
                 "但你自己新写的文件可以闭源。$noWarranty"
-        spdx.startsWith("EPL") ->
+        spdx.startsWithDirect("EPL") ->
             "你可以免费使用、复制、修改、商用。分发改过的版本时要公开源代码，" +
                 "并保留版权声明。$noWarranty"
-        spdx.startsWith("EUPL") ->
+        spdx.startsWithDirect("EUPL") ->
             "欧盟的开源许可证。你可以免费使用、复制、修改、商用；" +
                 "分发改过的版本要公开源代码并用兼容的开源许可证。$noWarranty"
         spdx == "Apache-2.0" ->
@@ -1540,7 +1547,7 @@ fun licenseExplanation(spdx: String): String {
         spdx == "MIT" || spdx == "ISC" ->
             "最宽松的许可证之一。随便用、随便改、可以商用也可以闭源，" +
                 "只要保留作者的版权声明就行。$noWarranty"
-        spdx.startsWith("BSD") ->
+        spdx.startsWithDirect("BSD") ->
             "很宽松的许可证。可以免费使用、复制、修改、商用、闭源；" +
                 "保留版权声明即可，不能拿作者名字给你的产品打广告。$noWarranty"
         spdx == "Zlib" ->
@@ -1549,7 +1556,7 @@ fun licenseExplanation(spdx: String): String {
         spdx == "Unlicense" || spdx == "CC0-1.0" ->
             "作者把权利基本都放弃了，等于公共领域。随便用、随便改、可以商用，" +
                 "连署名都不强制。$noWarranty"
-        spdx.isBlank() ->
+        spdx.isBlankDirect() ->
             "这个 App 没有标注明确的开源许可证，所以商店不会在店内提供下载，" +
                 "只能跳到作者的官方页面，由你自己判断。"
         else ->
@@ -1569,11 +1576,11 @@ fun cleanReleaseNotes(raw: String): String {
     var kept = 0
     for (line in raw.lineSequence()) {
         val cleaned = line.trimDirect()
-            .removePrefix("##").removePrefix("#").trimDirect()
+            .removePrefixDirect("##").removePrefixDirect("#").trimDirect()
             .stripMdLinksDirect()
             .replaceDirect("**", "").replaceDirect("`", "")
             .stripMdBulletDirect()
-        if (cleaned.isBlank()) continue
+        if (cleaned.isBlankDirect()) continue
         if (kept > 0) out.append('\n')
         out.append(cleaned)
         kept++

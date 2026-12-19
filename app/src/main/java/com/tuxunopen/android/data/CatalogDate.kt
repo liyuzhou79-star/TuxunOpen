@@ -52,7 +52,7 @@ private val catalogEpochDayCache =
  * freshness code calls this per app per recomposition.
  */
 fun catalogEpochDay(raw: String?): Long? {
-    if (raw.isNullOrBlank()) return null
+    if (raw.isNullOrBlankDirect()) return null
     // Perf (v6.30.0): catalog timestamps carry no padding,
     // so the raw string is almost always the cache key.
     // Hit first; only a miss pays for trim/size/parse.
@@ -117,7 +117,7 @@ fun formatCatalogDay(millis: Long): String {
             Locale.US, "%04d-%02d-%02d", year, month, day,
         )
     }
-    return year.toString().padStart(4, '0') + "-" +
+    return year.toString().padStartDirect(4, '0') + "-" +
         pad2(month) + "-" + pad2(day)
 }
 
@@ -132,7 +132,7 @@ fun formatCatalogMonth(millis: Long): String {
             Locale.US, "%04d-%02d", year, month,
         )
     }
-    return year.toString().padStart(4, '0') + "-" +
+    return year.toString().padStartDirect(4, '0') + "-" +
         pad2(month)
 }
 
@@ -142,13 +142,13 @@ fun formatCatalogMonth(millis: Long): String {
  * Howard Hinnant's days-from-civil algorithm.
  */
 private fun parseCatalogEpochDay(raw: String): Long? {
-    val head = raw.substringBefore('T')
-        .substringBefore(' ').trimDirect()
-    val firstDash = head.indexOf('-')
+    val head = raw.substringBeforeDirect('T')
+        .substringBeforeDirect(' ').trimDirect()
+    val firstDash = head.indexOfDirect('-')
     val secondDash = if (firstDash < 0) {
         -1
     } else {
-        head.indexOf('-', firstDash + 1)
+        head.indexOfDirect('-', firstDash + 1)
     }
     if (firstDash != 4 || secondDash < 0) return null
     fun num(from: Int, until: Int): Int? {

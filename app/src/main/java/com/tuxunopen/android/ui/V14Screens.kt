@@ -93,6 +93,11 @@ import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.lastDirect
 import com.tuxunopen.android.data.indexOfDirect
 import com.tuxunopen.android.data.trimDirect
+import com.tuxunopen.android.data.isNotBlankDirect
+import com.tuxunopen.android.data.isEmptyDirect
+import com.tuxunopen.android.data.isNotEmptyDirect
+import com.tuxunopen.android.data.isNullOrEmptyDirect
+import com.tuxunopen.android.data.repeatDirect
 
 /**
  * v1.4.0 screens: personal rating notes (detail card + list),
@@ -107,8 +112,8 @@ import com.tuxunopen.android.data.trimDirect
 private const val MAX_NOTE_LENGTH = 2000
 
 fun starsText(stars: Int): String =
-    "★".repeat(stars.coerceIn(0, 5)) +
-        "☆".repeat(5 - stars.coerceIn(0, 5))
+    "★".repeatDirect(stars.coerceIn(0, 5)) +
+        "☆".repeatDirect(5 - stars.coerceIn(0, 5))
 
 /**
  * Detail-page rating + note card. Stars apply on save together
@@ -211,7 +216,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                     justSaved = false
                 },
                 label = { Text("笔记") },
-                supportingText = if (draft.isNotEmpty()) {
+                supportingText = if (draft.isNotEmptyDirect()) {
                     {
                         Text(
                             "${draft.length} / $MAX_NOTE_LENGTH 字",
@@ -220,8 +225,8 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                 } else {
                     null
                 },
-                minLines = if (draft.isEmpty() &&
-                    saved?.note.isNullOrEmpty()
+                minLines = if (draft.isEmptyDirect() &&
+                    saved?.note.isNullOrEmptyDirect()
                 ) {
                     1
                 } else {
@@ -262,7 +267,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                     label = "rating-note-status",
                 transitionSpec = { fadeIn() togetherWith fadeOut() },
                 ) { status ->
-                    if (status.isNotEmpty()) {
+                    if (status.isNotEmptyDirect()) {
                         Text(
                             status,
                             style = MaterialTheme.typography.bodyMedium,
@@ -393,7 +398,7 @@ fun RatingsScreen(
                 ) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Text(
-                            if (state.ratingNotes.isEmpty()) {
+                            if (state.ratingNotes.isEmptyDirect()) {
                                 "还没给任何 App 打过分"
                             } else {
                                 "打过分 $ratedCount 个 · " +
@@ -425,7 +430,7 @@ fun RatingsScreen(
                     }
                 }
             }
-            if (sorted.isEmpty()) {
+            if (sorted.isEmptyDirect()) {
                 item(key = "empty") {
                     EmptyState(
                         icon = Icons.Filled.StarBorder,
@@ -485,7 +490,7 @@ fun RatingsScreen(
                                         }
                                 },
                             )
-                            if (entry.note.isNotBlank()) {
+                            if (entry.note.isNotBlankDirect()) {
                                 Spacer(Modifier.height(4.dp))
                                 Text(
                                     entry.note,
@@ -947,7 +952,7 @@ fun CatalogChangesScreen(
                 }
             }
             if (changelog != null && !changelog.isEmpty) {
-                if (changelog.addedIds.isNotEmpty()) {
+                if (changelog.addedIds.isNotEmptyDirect()) {
                     item(key = "title-added") {
                         SectionTitle("这次新增（${changelog.addedIds.size}）")
                     }
@@ -998,7 +1003,7 @@ fun CatalogChangesScreen(
                         }
                     }
                 }
-                if (changelog.updatedIds.isNotEmpty()) {
+                if (changelog.updatedIds.isNotEmptyDirect()) {
                     item(key = "title-updated") {
                         SectionTitle("这次更新（${changelog.updatedIds.size}）")
                     }
@@ -1047,7 +1052,7 @@ fun CatalogChangesScreen(
                         }
                     }
                 }
-                if (changelog.removedIds.isNotEmpty()) {
+                if (changelog.removedIds.isNotEmptyDirect()) {
                     item(key = "title-removed") {
                         SectionTitle("这次下架（${changelog.removedIds.size}）")
                     }
@@ -1119,7 +1124,7 @@ fun CatalogChangesScreen(
                             "变更历史（记了 ${state.changeHistory.size} 次）",
                         )
                     }
-                    if (state.changeHistory.isNotEmpty()) {
+                    if (state.changeHistory.isNotEmptyDirect()) {
                         TextButton(
                             onClick = { confirmClearHistory = true },
                             shapes = ButtonDefaults.shapes(),
@@ -1127,7 +1132,7 @@ fun CatalogChangesScreen(
                     }
                 }
             }
-            if (state.changeHistory.isEmpty()) {
+            if (state.changeHistory.isEmptyDirect()) {
                 item(key = "history-empty") {
                     EmptyState(
                         icon = Icons.Filled.History,
@@ -1246,21 +1251,21 @@ fun CatalogChangesScreen(
                                     append(appOf(id)?.name ?: id)
                                 }
                             }
-                            if (record.addedIds.isNotEmpty()) {
+                            if (record.addedIds.isNotEmptyDirect()) {
                                 Text(
                                     nameLine("新增：", record.addedIds),
                                     style = MaterialTheme.typography
                                         .bodyMedium,
                                 )
                             }
-                            if (record.updatedIds.isNotEmpty()) {
+                            if (record.updatedIds.isNotEmptyDirect()) {
                                 Text(
                                     nameLine("更新：", record.updatedIds),
                                     style = MaterialTheme.typography
                                         .bodyMedium,
                                 )
                             }
-                            if (record.removedIds.isNotEmpty()) {
+                            if (record.removedIds.isNotEmptyDirect()) {
                                 Text(
                                     nameLine("下架：", record.removedIds),
                                     style = MaterialTheme.typography
@@ -1291,7 +1296,7 @@ fun CatalogChangesScreen(
                     }
                 }
             }
-            if (state.dataNewlyAddedIds.isNotEmpty()) {
+            if (state.dataNewlyAddedIds.isNotEmptyDirect()) {
                 item(key = "title-newly-log") {
                     SectionTitle("这台手机见证的新收录")
                 }

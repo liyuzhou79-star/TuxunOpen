@@ -90,7 +90,7 @@ installed: InstalledInfo?,
 ): String {
 if (installed == null) return "没装"
 val version = installed.versionName?.takeIf {
-it.isNotBlank()
+it.isNotBlankDirect()
 }?: "版本未知"
 return if (hasUpdate(app, installed)) {
 "已装 $version，有新版 ${app.versionName}"
@@ -100,8 +100,8 @@ return if (hasUpdate(app, installed)) {
 }
 
 private fun sourceLine(app: CatalogApp): String {
-val where = app.sourceUrl?.takeIf { it.isNotBlank()}
-?: app.sourceRepo?.takeIf { it.isNotBlank()}
+val where = app.sourceUrl?.takeIf { it.isNotBlankDirect()}
+?: app.sourceRepo?.takeIf { it.isNotBlankDirect()}
 return if (where == null) {
 "${app.sourceLabel}（目录里没给链接）"
 } else {
@@ -149,9 +149,9 @@ sb.appendLine(
 " | ${installedText(right, installedRight)}",
 )
 }
-if (comparison.commonPermissions.isNotEmpty() ||
-comparison.onlyLeftPermissions.isNotEmpty() ||
-comparison.onlyRightPermissions.isNotEmpty()
+if (comparison.commonPermissions.isNotEmptyDirect() ||
+comparison.onlyLeftPermissions.isNotEmptyDirect() ||
+comparison.onlyRightPermissions.isNotEmptyDirect()
 ) {
 sb.appendLine()
 sb.appendLine("权限差在哪（目录里登记的原始权限名）：")
@@ -170,8 +170,8 @@ sb.appendLine(
 comparison.onlyRightPermissions
 .joinDirect("、").ifBlank { "无"},
 )
-} else if (left.permissions.isEmpty() ||
-right.permissions.isEmpty()
+} else if (left.permissions.isEmptyDirect() ||
+right.permissions.isEmptyDirect()
 ) {
 sb.appendLine()
 sb.appendLine(
@@ -233,9 +233,9 @@ sb.appendLine(
 "${cell(installedText(right, installedRight))} |",
 )
 }
-if (comparison.commonPermissions.isNotEmpty() ||
-comparison.onlyLeftPermissions.isNotEmpty() ||
-comparison.onlyRightPermissions.isNotEmpty()
+if (comparison.commonPermissions.isNotEmptyDirect() ||
+comparison.onlyLeftPermissions.isNotEmptyDirect() ||
+comparison.onlyRightPermissions.isNotEmptyDirect()
 ) {
 sb.appendLine()
 sb.appendLine("## 权限差在哪")
@@ -370,8 +370,8 @@ fun monthKeyOf(millis: Long): String = formatCatalogMonth(millis)
 /** "2026-12" -> "2026 年 12 月"; odd keys pass through. */
 fun monthLabel(monthKey: String): String {
     val parts = monthKey.splitDirect("-")
-    val year = parts.getOrNull(0)?.toIntOrNull()
-    val month = parts.getOrNull(1)?.toIntOrNull()
+    val year = parts.getOrNull(0)?.toIntOrNullDirect()
+    val month = parts.getOrNull(1)?.toIntOrNullDirect()
     return if (year != null && month in 1..12) {
         "$year 年 $month 月"
     } else {
@@ -447,7 +447,7 @@ object MonthlyStorageSnapshotStore {
     /** All snapshots, newest month first. */
     fun list(context: Context): List<MonthlyStorageSnapshot> {
         val raw = prefs(context).getString(KEY, "") ?: ""
-        if (raw.isBlank()) return emptyList()
+        if (raw.isBlankDirect()) return emptyList()
         return try {
             parseJsonArray(JSONArray(raw))
         } catch (_: Exception) {
@@ -516,7 +516,7 @@ object MonthlyStorageSnapshotStore {
         context: Context,
         snapshots: List<MonthlyStorageSnapshot>,
     ) {
-        if (snapshots.isEmpty()) {
+        if (snapshots.isEmptyDirect()) {
             clear(context)
             return
         }
@@ -596,7 +596,7 @@ object MonthlyStorageSnapshotStore {
         context: Context,
         imported: List<MonthlyStorageSnapshot>,
     ): Int {
-        if (imported.isEmpty()) return 0
+        if (imported.isEmptyDirect()) return 0
         // Perf (v6.65.0): associateBy + toMutableMap
         // copied twice; fill the map directly (later
         // duplicate month still wins).
@@ -1120,7 +1120,7 @@ object MonthlyUsageReports {
                         formatTrafficSize(largest.bytes),
                 )
             }
-            if (report.byApp.isNotEmpty()) {
+            if (report.byApp.isNotEmptyDirect()) {
                 sb.appendLine("  下载最多的应用：")
                 for (bucket in report.byApp) {
                     sb.appendLine(
@@ -1369,7 +1369,7 @@ data class WidgetSnapshot(
                 "更新一共约 ${formatSize(updateTotalBytes)}，" +
                     "点开看看"
             updateCount > 0 -> "点开看看是哪些"
-            recommendations.isNotEmpty() ->
+            recommendations.isNotEmptyDirect() ->
                 "给你推荐了 ${recommendations.size} 个应用"
             catalogCount > 0 ->
                 "目录里有 $catalogCount 个开源应用"
@@ -1420,7 +1420,7 @@ object WidgetSnapshotStore {
     /** The stored snapshot, or null when never built/corrupt. */
     fun load(context: Context): WidgetSnapshot? {
         val raw = prefs(context).getString(KEY, "") ?: ""
-        if (raw.isBlank()) return null
+        if (raw.isBlankDirect()) return null
         return try {
             parseJson(JSONObject(raw))
         } catch (_: Exception) {
@@ -1500,7 +1500,7 @@ object WidgetSnapshotStore {
             for (i in 0 until minOf(updatesArr.length(), 50)) {
                 val obj = updatesArr.optJSONObject(i) ?: continue
                 val appId = obj.optString("appId").trimDirect()
-                if (appId.isBlank()) continue
+                if (appId.isBlankDirect()) continue
                 updates.add(
                     WidgetUpdateItem(
                         appId = appId.takeDirect(128),
@@ -1516,7 +1516,7 @@ object WidgetSnapshotStore {
                         apkSize = obj.optLong("apkSize")
                             .coerceAtLeast(0L),
                         iconUrl = obj.optString("iconUrl")
-                            .takeIf { it.isNotBlank() },
+                            .takeIf { it.isNotBlankDirect() },
                         subscribed = obj.optBoolean("subscribed"),
                     ),
                 )
@@ -1528,7 +1528,7 @@ object WidgetSnapshotStore {
             for (i in 0 until minOf(recArr.length(), 50)) {
                 val obj = recArr.optJSONObject(i) ?: continue
                 val appId = obj.optString("appId").trimDirect()
-                if (appId.isBlank()) continue
+                if (appId.isBlankDirect()) continue
                 recommendations.add(
                     WidgetRecommendedItem(
                         appId = appId.takeDirect(128),
@@ -1541,7 +1541,7 @@ object WidgetSnapshotStore {
                         apkSize = obj.optLong("apkSize")
                             .coerceAtLeast(0L),
                         iconUrl = obj.optString("iconUrl")
-                            .takeIf { it.isNotBlank() },
+                            .takeIf { it.isNotBlankDirect() },
                         reason = obj.optString("reason").takeDirect(300),
                         score = obj.optInt("score"),
                     ),
@@ -1660,7 +1660,7 @@ object WidgetDataProvider {
                         packageName = app.packageName,
                         installedVersion =
                             info.versionName?.takeIf {
-                                it.isNotBlank()
+                                it.isNotBlankDirect()
                             } ?: "版本未知",
                         catalogVersion = app.versionName,
                         apkSize = app.apkSize,

@@ -154,8 +154,8 @@ data class FeatureChecklistItem(
     /** True when [query] hits title/description/entry/note. */
     fun matches(query: String): Boolean {
         val q = query.trimDirect().lowercase(Locale.ROOT)
-        if (q.isEmpty()) return true
-        return searchHaystack.contains(q)
+        if (q.isEmptyDirect()) return true
+        return searchHaystack.containsDirect(q)
     }
 }
 
@@ -1130,7 +1130,7 @@ object FeatureChecklist {
         group: FeatureGroup?,
     ): List<FeatureChecklistItem> {
         val pool = if (group == null) items else byGroup(group)
-        if (query.isBlank()) return pool
+        if (query.isBlankDirect()) return pool
         // Perf (v6.65.0): filter copied the hits;
         // collect directly. Same items, same order.
         val out = ArrayList<
@@ -1157,7 +1157,7 @@ object FeatureChecklist {
         val sb = StringBuilder()
         sb.appendLine(
             "TuxunOpen 全功能清单" +
-                if (versionLabel.isBlank()) {
+                if (versionLabel.isBlankDirect()) {
                     ""
                 } else {
                     "（v$versionLabel）"
@@ -1166,7 +1166,7 @@ object FeatureChecklist {
         sb.appendLine(summaryLine())
         for (group in FeatureGroup.entries) {
             val groupItems = byGroup(group)
-            if (groupItems.isEmpty()) continue
+            if (groupItems.isEmptyDirect()) continue
             sb.appendLine()
             sb.appendLine("「${group.label}」${group.description}")
             for (item in groupItems) {
@@ -1174,7 +1174,7 @@ object FeatureChecklist {
                     "- ${item.title}（${item.sinceLabel}）" +
                     "：${item.description}。入口：${item.entry}",
                 )
-                if (item.note.isNotBlank()) {
+                if (item.note.isNotBlankDirect()) {
                     sb.appendLine("  ${item.note}")
                 }
             }
@@ -1187,7 +1187,7 @@ object FeatureChecklist {
         val sb = StringBuilder()
         sb.appendLine(
             "# TuxunOpen 全功能清单" +
-                if (versionLabel.isBlank()) {
+                if (versionLabel.isBlankDirect()) {
                     ""
                 } else {
                     "（v$versionLabel）"
@@ -1197,7 +1197,7 @@ object FeatureChecklist {
         sb.appendLine(summaryLine())
         for (group in FeatureGroup.entries) {
             val groupItems = byGroup(group)
-            if (groupItems.isEmpty()) continue
+            if (groupItems.isEmptyDirect()) continue
             sb.appendLine()
             sb.appendLine("## ${group.label}")
             sb.appendLine()
@@ -1207,7 +1207,7 @@ object FeatureChecklist {
                 sb.appendLine(
                     "- **${item.title}**（${item.sinceLabel}）" +
                     "：${item.description}。入口：${item.entry}" +
-                    if (item.note.isNotBlank()) {
+                    if (item.note.isNotBlankDirect()) {
                         "（${item.note}）"
                     } else {
                         ""
@@ -1303,7 +1303,7 @@ data class CoverageMetric(
         }
 
     val isComplete: Boolean
-        get() = applicableCount > 0 && missingApps.isEmpty()
+        get() = applicableCount > 0 && missingApps.isEmptyDirect()
 
     /** 0f..1f for a progress bar; 0 when not applicable. */
     val fraction: Float
@@ -1494,7 +1494,7 @@ data class CatalogCoverageReport(
                 "（${weakest.countLabel}）。",
             )
         }
-        if (duplicateGroups.isNotEmpty()) {
+        if (duplicateGroups.isNotEmptyDirect()) {
             sb.append(
                 "另有 ${duplicateGroups.size} 组重复条目要修。",
             )
@@ -1519,16 +1519,16 @@ data class CatalogCoverageReport(
     ): String {
         val sb = StringBuilder()
         sb.appendLine("TuxunOpen 目录覆盖报告")
-        if (storeVersion.isNotBlank()) {
+        if (storeVersion.isNotBlankDirect()) {
             sb.appendLine("商店版本 v$storeVersion，目录共 $totalCount 个 App")
         }
-        if (generatedAt.isNotBlank()) {
+        if (generatedAt.isNotBlankDirect()) {
             sb.appendLine("目录生成于 ${formatDate(generatedAt)}")
         }
-        if (sourceLabel.isNotBlank()) {
+        if (sourceLabel.isNotBlankDirect()) {
             sb.appendLine(
                 "目录来源 $sourceLabel" +
-                    if (fetchedAtLabel.isNotBlank()) {
+                    if (fetchedAtLabel.isNotBlankDirect()) {
                         "，本机拉取于 $fetchedAtLabel"
                     } else {
                         ""
@@ -1538,7 +1538,7 @@ data class CatalogCoverageReport(
         if (sourceFellBack) {
             sb.appendLine("镜像回退：所选镜像拉取失败，这份目录来自官方源")
         }
-        if (refreshError.isNotBlank()) {
+        if (refreshError.isNotBlankDirect()) {
             sb.appendLine("最近刷新：$refreshError")
         }
         sb.appendLine(summaryLine())
@@ -1592,7 +1592,7 @@ data class CatalogCoverageReport(
                 "- ${metric.label}：${metric.countLabel}" +
                 if (metric.isCore) "（核心）" else "",
             )
-            if (metric.missingApps.isNotEmpty() && gapLimit > 0) {
+            if (metric.missingApps.isNotEmptyDirect() && gapLimit > 0) {
                 val names = metric.missingApps
                     .takeDirect(gapLimit).joinDirect("、") { it.name }
                 val more = metric.missingApps.size - gapLimit
@@ -1602,7 +1602,7 @@ data class CatalogCoverageReport(
                 )
             }
         }
-        if (duplicateGroups.isNotEmpty()) {
+        if (duplicateGroups.isNotEmptyDirect()) {
             sb.appendLine()
             sb.appendLine("「重复条目」")
             for (group in duplicateGroups) {
@@ -1625,18 +1625,18 @@ data class CatalogCoverageReport(
         val sb = StringBuilder()
         sb.appendLine("# TuxunOpen 目录覆盖报告")
         sb.appendLine()
-        if (storeVersion.isNotBlank()) {
+        if (storeVersion.isNotBlankDirect()) {
             sb.appendLine("商店版本 v$storeVersion，目录共 $totalCount 个 App")
             sb.appendLine()
         }
-        if (generatedAt.isNotBlank()) {
+        if (generatedAt.isNotBlankDirect()) {
             sb.appendLine("目录生成于 ${formatDate(generatedAt)}")
             sb.appendLine()
         }
-        if (sourceLabel.isNotBlank()) {
+        if (sourceLabel.isNotBlankDirect()) {
             sb.appendLine(
                 "目录来源 $sourceLabel" +
-                    if (fetchedAtLabel.isNotBlank()) {
+                    if (fetchedAtLabel.isNotBlankDirect()) {
                         "，本机拉取于 $fetchedAtLabel"
                     } else {
                         ""
@@ -1690,11 +1690,11 @@ data class CatalogCoverageReport(
         // collect directly. Same metrics, same order.
         val gaps = ArrayList<CoverageMetric>()
         for (metric in metrics) {
-            if (metric.missingApps.isNotEmpty()) {
+            if (metric.missingApps.isNotEmptyDirect()) {
                 gaps.add(metric)
             }
         }
-        if (gaps.isNotEmpty() && gapLimit > 0) {
+        if (gaps.isNotEmptyDirect() && gapLimit > 0) {
             sb.appendLine()
             sb.appendLine("## 缺口名单")
             for (metric in gaps) {
@@ -1707,7 +1707,7 @@ data class CatalogCoverageReport(
                 )
             }
         }
-        if (duplicateGroups.isNotEmpty()) {
+        if (duplicateGroups.isNotEmptyDirect()) {
             sb.appendLine()
             sb.appendLine("## 重复条目")
             for (group in duplicateGroups) {
@@ -1817,7 +1817,7 @@ object CatalogCoverageReports {
         for (app in apps) {
             if (!app.isExternal) inStore.add(app)
             if (app.sourceType.trimDirect()
-                    .equals("github", ignoreCase = true)
+                    .equalsIgnoreCaseDirect("github", ignoreCase = true)
             ) {
                 github.add(app)
             }
@@ -1869,64 +1869,64 @@ object CatalogCoverageReports {
                 id = "icon", label = "官方图标",
                 applicable = apps, isCore = true,
                 note = "缺图标的卡片显示占位图，多半是官方没提供",
-            ) {!it.iconUrl.isNullOrBlank()},
+            ) {!it.iconUrl.isNullOrBlankDirect()},
             metric(
                 id = "screenshots", label = "官方截图",
                 applicable = apps, isCore = true,
                 note = "缺截图的详情页没有画廊，不生成假截图",
-            ) { it.screenshots.isNotEmpty()},
+            ) { it.screenshots.isNotEmptyDirect()},
             metric(
                 id = "intro", label = "一句话介绍",
                 applicable = apps, isCore = true,
                 note = "卡片上那句介绍，缺了只能看名字猜",
-            ) { it.intro.isNotBlank()},
+            ) { it.intro.isNotBlankDirect()},
             metric(
                 id = "description", label = "完整介绍",
                 applicable = apps, isCore = true,
                 note = "详情页的完整介绍，缺了只能看一句话",
-            ) { it.description.isNotBlank()},
+            ) { it.description.isNotBlankDirect()},
             metric(
                 id = "package-name", label = "包名",
                 applicable = apps, isCore = true,
                 note = "装前核对和更新对比都靠它，缺了没法核",
-            ) { it.packageName.isNotBlank()},
+            ) { it.packageName.isNotBlankDirect()},
             metric(
                 id = "release-notes", label = "更新说明",
                 applicable = apps, isCore = true,
                 note = "这次更新了什么，缺了多半是作者没写",
-            ) { it.releaseNotes.isNotBlank()},
+            ) { it.releaseNotes.isNotBlankDirect()},
             metric(
                 id = "permissions", label = "权限清单",
                 applicable = apps, isCore = true,
                 note = "空清单是还没收集到，不代表不申请权限",
-            ) { it.permissions.isNotEmpty()},
+            ) { it.permissions.isNotEmptyDirect()},
             metric(
                 id = "history", label = "版本历史",
                 applicable = apps, isCore = true,
                 note = "以前的版本记录，缺了只能看当前版",
-            ) { it.history.isNotEmpty()},
+            ) { it.history.isNotEmptyDirect()},
             metric(
                 id = "license", label = "许可证标注",
                 applicable = apps, isCore = true,
                 note = "没标清许可证的装之前可去官方页确认",
             ) {
                 val raw = it.license.trimDirect()
-                raw.isNotEmpty() &&
-                !raw.equals("NOASSERTION", ignoreCase = true)
+                raw.isNotEmptyDirect() &&
+                !raw.equalsIgnoreCaseDirect("NOASSERTION", ignoreCase = true)
             },
             metric(
                 id = "source-link", label = "官方来源链接",
                 applicable = apps, isCore = true,
                 note = "能跳回作者官方页自己核对的链接",
             ) {
-                !it.sourceUrl.isNullOrBlank() ||
-                !it.sourceRepo.isNullOrBlank()
+                !it.sourceUrl.isNullOrBlankDirect() ||
+                !it.sourceRepo.isNullOrBlankDirect()
             },
             metric(
                 id = "download-url", label = "商店内下载直链",
                 applicable = inStore,
                 note = "只算商店内下载的；外链项目本就不在商店下",
-            ) { it.downloadUrl.isNotBlank()},
+            ) { it.downloadUrl.isNotBlankDirect()},
             metric(
                 id = "apk-size", label = "安装包大小",
                 applicable = inStore,
@@ -1936,12 +1936,12 @@ object CatalogCoverageReports {
                 id = "digest", label = "校验值",
                 applicable = inStore,
                 note = "官方给的 sha256，缺了靠包名和签名校验兜底",
-            ) {!it.digest.isNullOrBlank()},
+            ) {!it.digest.isNullOrBlankDirect()},
             metric(
                 id = "published-at", label = "发布时间",
                 applicable = apps,
                 note = "缺了看不出这个版本新不新",
-            ) {!it.publishedAt.isNullOrBlank()},
+            ) {!it.publishedAt.isNullOrBlankDirect()},
             metric(
                 id = "version-code", label = "版本号代码",
                 applicable = apps,
@@ -1977,7 +1977,7 @@ object CatalogCoverageReports {
                 LinkedHashMap<String, MutableList<CatalogApp>>()
             for (app in apps) {
                 val key = keyOf(app).trimDirect()
-                if (key.isEmpty()) continue
+                if (key.isEmptyDirect()) continue
                 val group = dupes[key]
                 if (group != null) {
                     group.add(app)
@@ -2031,12 +2031,12 @@ object CatalogCoverageReports {
         var historyEntryTotal = 0
         for (app in apps) {
             val category = app.category.trimDirect()
-            if (category.isNotEmpty()) categories.add(category)
+            if (category.isNotEmptyDirect()) categories.add(category)
             val author = app.author.trimDirect().lowercase(Locale.ROOT)
-            if (author.isNotEmpty()) authors.add(author)
+            if (author.isNotEmptyDirect()) authors.add(author)
             val license = app.license.trimDirect()
-            if (license.isNotEmpty() &&
-                !license.equals("NOASSERTION", ignoreCase = true)
+            if (license.isNotEmptyDirect() &&
+                !license.equalsIgnoreCaseDirect("NOASSERTION", ignoreCase = true)
             ) {
                 licenses.add(license)
             }

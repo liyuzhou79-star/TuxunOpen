@@ -95,6 +95,9 @@ import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.maxOfDirectOrNull
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.firstDirectOrNull
+import com.tuxunopen.android.data.isNotBlankDirect
+import com.tuxunopen.android.data.isEmptyDirect
+import com.tuxunopen.android.data.isNotEmptyDirect
 
 /**
  * v1.6.0 UI: installed-app health check, local smart
@@ -360,7 +363,7 @@ fun AppHealthScreen(
                     }
                 }
             }
-            if (shown.isEmpty()) {
+            if (shown.isEmptyDirect()) {
                 item(key = "health-empty") {
                     EmptyState(
                         icon = Icons.Filled.CheckCircle,
@@ -617,7 +620,7 @@ private fun RecommendCard(
                     )
                 }
             }
-            if (rec.app.intro.isNotBlank()) {
+            if (rec.app.intro.isNotBlankDirect()) {
                 Spacer(Modifier.height(8.dp))
                 Text(
                     rec.app.intro,
@@ -679,7 +682,7 @@ fun SmartRecommendSection(
             state.apps, recommendationSignals(state), limit = 8,
         )
     }
-    if (result.items.isEmpty()) return
+    if (result.items.isEmptyDirect()) return
     Column {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -735,7 +738,7 @@ fun SmartRecommendScreen(
     val shown = result.items
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("为你推荐", onBack)
-        if (result.items.isEmpty()) {
+        if (result.items.isEmptyDirect()) {
             EmptyState(
                 icon = Icons.Filled.AutoAwesome,
                 title = "暂时没有可推荐的",
@@ -1053,7 +1056,7 @@ fun TrafficStatsScreen(
                     }
                 }
             }
-            if (stats.byApp.isNotEmpty()) {
+            if (stats.byApp.isNotEmptyDirect()) {
                 item(key = "traffic-top-title") {
                     SectionTitle("最费流量的 App")
                 }
@@ -1242,7 +1245,7 @@ private fun RankingRows(
     rows: List<CategoryRankingEntry>,
     onApp: (CatalogApp) -> Unit,
 ) {
-    if (rows.isEmpty()) return
+    if (rows.isEmptyDirect()) return
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SectionTitle(title)
         for (row in rows) {
@@ -1302,7 +1305,7 @@ fun CategoryDepthScreen(
     }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("分类深度", onBack)
-        if (present.isEmpty()) {
+        if (present.isEmptyDirect()) {
             EmptyState(
                 icon = Icons.Filled.Insights,
                 title = "目录还没加载出来",
@@ -1520,7 +1523,7 @@ fun CategoryDepthScreen(
                         RankingRows(
                             state, "质量榜", board.qualityBoard, onApp,
                         )
-                        if (board.qualityBoard.isEmpty()) {
+                        if (board.qualityBoard.isEmptyDirect()) {
                             InfoCard(
                                 title = "质量榜暂时是空的",
                                 body = "这个分类的 App 还没打质量分，" +

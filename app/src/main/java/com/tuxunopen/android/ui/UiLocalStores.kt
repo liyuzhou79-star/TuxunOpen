@@ -13,6 +13,16 @@ import com.tuxunopen.android.data.lastDirectOrNull
 import com.tuxunopen.android.data.sortByDescendingDirect
 import com.tuxunopen.android.data.trimDirect
 import com.tuxunopen.android.data.splitDirect
+import com.tuxunopen.android.data.isBlankDirect
+import com.tuxunopen.android.data.isNotBlankDirect
+import com.tuxunopen.android.data.isEmptyDirect
+import com.tuxunopen.android.data.isNotEmptyDirect
+import com.tuxunopen.android.data.startsWithDirect
+import com.tuxunopen.android.data.endsWithDirect
+import com.tuxunopen.android.data.removePrefixDirect
+import com.tuxunopen.android.data.removeSuffixDirect
+import com.tuxunopen.android.data.substringAfterLastDirect
+import com.tuxunopen.android.data.toLongOrNullDirect
 
 /**
  * UI-local persistence for v0.7.0 features that the data layer does not
@@ -93,7 +103,7 @@ object CatalogSnapshotStore {
         context: Context,
         apps: List<CatalogApp>,
     ): Pair<List<NewlyAddedEntry>, List<SnapshotPoint>> {
-        if (apps.isEmpty()) return log(context) to points(context)
+        if (apps.isEmptyDirect()) return log(context) to points(context)
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val knownRaw = p.getString(KEY_IDS, null)
         // Perf (v6.55.0): split + filter + toSet was
@@ -103,13 +113,13 @@ object CatalogSnapshotStore {
         } else {
             val out = LinkedHashSet<String>()
             for (id in knownRaw.splitDirect("\n")) {
-                if (id.isNotBlank()) out.add(id)
+                if (id.isNotBlankDirect()) out.add(id)
             }
             out
         }
         val now = System.currentTimeMillis()
         val editor = p.edit()
-        if (knownRaw != null && known.isNotEmpty()) {
+        if (knownRaw != null && known.isNotEmptyDirect()) {
             // Perf (v6.57.0): filter + map + concat +
             // take + join was five passes; build the
             // capped log text in one pass, and skip
@@ -121,7 +131,7 @@ object CatalogSnapshotStore {
                 rows.add("$now$SEP${app.id}$SEP${app.name}")
                 if (rows.size >= 80) break
             }
-            if (rows.isNotEmpty()) {
+            if (rows.isNotEmptyDirect()) {
                 if (rows.size < 80) {
                     for (entry in log(context)) {
                         rows.add(
@@ -191,7 +201,7 @@ object CatalogSnapshotStore {
     fun log(context: Context): List<NewlyAddedEntry> {
         val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY_LOG, "") ?: ""
-        if (raw.isBlank()) return emptyList()
+        if (raw.isBlankDirect()) return emptyList()
         // Perf (v6.56.0): split + mapNotNull was two
         // passes; collect once. Same entries, bad rows
         // still skipped.
@@ -199,7 +209,7 @@ object CatalogSnapshotStore {
         for (row in raw.splitDirect(ROW)) {
             val parts = row.splitDirect(SEP)
             if (parts.size < 3) continue
-            val time = parts[0].toLongOrNull() ?: continue
+            val time = parts[0].toLongOrNullDirect() ?: continue
             out.add(NewlyAddedEntry(time, parts[1], parts[2]))
         }
         return out
@@ -208,7 +218,7 @@ object CatalogSnapshotStore {
     fun points(context: Context): List<SnapshotPoint> {
         val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY_POINTS, "") ?: ""
-        if (raw.isBlank()) return emptyList()
+        if (raw.isBlankDirect()) return emptyList()
         // Perf (v6.56.0): one pass, numbers straight
         // into slots (unparseable fields still dropped,
         // rows under five numbers still skipped).
@@ -217,7 +227,7 @@ object CatalogSnapshotStore {
             val n = LongArray(5)
             var count = 0
             for (field in row.splitDirect(",")) {
-                val v = field.toLongOrNull() ?: continue
+                val v = field.toLongOrNullDirect() ?: continue
                 if (count < 5) n[count] = v
                 count++
             }
@@ -272,25 +282,25 @@ object OfflinePackages {
         for (file in files) {
             val name = file.name
             if (!file.isFile ||
-                (!name.endsWith(".apk") &&
-                    !name.endsWith(".apk.part"))
+                (!name.endsWithDirect(".apk") &&
+                    !name.endsWithDirect(".apk.part"))
             ) {
                 continue
             }
-            val partial = name.endsWith(".part")
-            val base = name.removeSuffix(".part")
-                .removeSuffix(".apk")
+            val partial = name.endsWithDirect(".part")
+            val base = name.removeSuffixDirect(".part")
+                .removeSuffixDirect(".apk")
             var app: CatalogApp? = null
             var version = ""
             for (i in apps.indices) {
-                if (base.startsWith(prefixes[i])) {
+                if (base.startsWithDirect(prefixes[i])) {
                     app = apps[i]
-                    version = base.removePrefix(prefixes[i])
+                    version = base.removePrefixDirect(prefixes[i])
                     break
                 }
             }
             if (app == null) {
-                version = base.substringAfterLast("-", "")
+                version = base.substringAfterLastDirect("-", "")
             }
             out.add(
                 OfflinePackage(
@@ -492,7 +502,7 @@ object UiPrefsStore {
             .getString(KEY_NOTIFIED_UPDATES, "") ?: return emptySet()
         val out = LinkedHashSet<String>()
         for (key in raw.splitDirect("\n")) {
-            if (key.isNotBlank()) out.add(key)
+            if (key.isNotBlankDirect()) out.add(key)
         }
         return out
     }
@@ -544,7 +554,7 @@ object UpdateNotifier {
     private const val NOTIFICATION_ID = 9101
 
     fun notifyUpdates(context: Context, apps: List<CatalogApp>) {
-        if (apps.isEmpty()) return
+        if (apps.isEmptyDirect()) return
         try {
             val manager = context.getSystemService(
                 Context.NOTIFICATION_SERVICE,
@@ -630,7 +640,7 @@ object SubscriptionNotifier {
         for (alert in alerts) {
             if (!alert.isEmpty) real.add(alert)
         }
-        if (real.isEmpty()) return
+        if (real.isEmptyDirect()) return
         try {
             val manager = context.getSystemService(
                 Context.NOTIFICATION_SERVICE,
@@ -720,7 +730,7 @@ object FavoriteTagsStore {
         val seen = HashSet<String>()
         for (raw in tags) {
             val tag = raw.trimDirect().takeDirect(MAX_TAG_LENGTH)
-            if (tag.isEmpty() || !seen.add(tag)) continue
+            if (tag.isEmptyDirect() || !seen.add(tag)) continue
             out.add(tag)
             if (out.size >= MAX_TAGS_PER_APP) break
         }
@@ -744,7 +754,7 @@ object FavoriteTagsStore {
                     rawTags.add(arr.optString(i))
                 }
                 val tags = clean(rawTags)
-                if (tags.isNotEmpty()) out[id] = tags
+                if (tags.isNotEmptyDirect()) out[id] = tags
             }
             out
         } catch (_: Exception) {
@@ -756,7 +766,7 @@ object FavoriteTagsStore {
         val root = JSONObject()
         for ((id, tags) in tagsById) {
             val cleaned = clean(tags)
-            if (cleaned.isEmpty()) continue
+            if (cleaned.isEmptyDirect()) continue
             val arr = JSONArray()
             cleaned.forEach { arr.put(it) }
             root.put(id, arr)
@@ -788,7 +798,7 @@ object V12Prefs {
             .getString(KEY_COMPARE_IDS, "") ?: return emptyList()
         val out = ArrayList<String>(2)
         for (id in raw.splitDirect("\n")) {
-            if (id.isBlank() || id in out) continue
+            if (id.isBlankDirect() || id in out) continue
             out.add(id)
             if (out.size >= 2) break
         }

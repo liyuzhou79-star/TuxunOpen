@@ -71,6 +71,10 @@ import com.tuxunopen.android.data.compareApps
 import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.replaceCompareUnsafeDirect
 import com.tuxunopen.android.data.trimDirect
+import com.tuxunopen.android.data.isNotBlankDirect
+import com.tuxunopen.android.data.isEmptyDirect
+import com.tuxunopen.android.data.isNotEmptyDirect
+import com.tuxunopen.android.data.containsDirect
 
 
 /**
@@ -146,11 +150,11 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
         // list; collect directly. Same candidates.
         val out = ArrayList<CatalogApp>()
         for (app in state.apps) {
-            if (q.isEmpty() ||
-                app.name.contains(q, ignoreCase = true) ||
-                app.author.contains(q, ignoreCase = true) ||
-                app.category.contains(q) ||
-                app.intro.contains(q)
+            if (q.isEmptyDirect() ||
+                app.name.containsDirect(q, ignoreCase = true) ||
+                app.author.containsDirect(q, ignoreCase = true) ||
+                app.category.containsDirect(q) ||
+                app.intro.containsDirect(q)
             ) {
                 out.add(app)
             }
@@ -183,7 +187,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
         item(key = "picker-head") {
             Column {
                 Text(
-                    if (picked.isEmpty()) {
+                    if (picked.isEmptyDirect()) {
                         "选两个 App 并排比一比"
                     } else {
                         "已选「${picked[0].name}」，再选一个"
@@ -191,7 +195,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                 )
-                if (picked.isNotEmpty()) {
+                if (picked.isNotEmptyDirect()) {
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         for (app in picked) {
@@ -229,7 +233,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                 )
             }
         }
-        if (candidates.isEmpty()) {
+        if (candidates.isEmptyDirect()) {
             item(key = "picker-empty") {
                 EmptyState(
                     icon = Icons.Filled.CompareArrows,
@@ -268,7 +272,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        if (app.intro.isNotBlank()) {
+                        if (app.intro.isNotBlankDirect()) {
                             Text(
                                 app.intro,
                                 style = MaterialTheme.typography
@@ -466,8 +470,8 @@ private fun CompareTable(
             }
         }
         val comparison = compareApps(a, b)
-        if (comparison.onlyLeftPermissions.isNotEmpty() ||
-            comparison.onlyRightPermissions.isNotEmpty()
+        if (comparison.onlyLeftPermissions.isNotEmptyDirect() ||
+            comparison.onlyRightPermissions.isNotEmptyDirect()
         ) {
             item(key = "compare-permissions") {
                 GroupCard {
@@ -486,7 +490,7 @@ private fun CompareTable(
                             for (group in
                                 groupPermissions(raw)) {
                                 for (name in group.items) {
-                                    if (sb.isNotEmpty()) {
+                                    if (sb.isNotEmptyDirect()) {
                                         sb.append("、")
                                     }
                                     sb.append(name)
@@ -922,7 +926,7 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
         }
         out
     }
-    if (picked.isEmpty()) return
+    if (picked.isEmptyDirect()) return
     Card(
         modifier = Modifier.fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 10.dp),

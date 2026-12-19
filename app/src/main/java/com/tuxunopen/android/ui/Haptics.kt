@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import com.tuxunopen.android.data.isEmptyDirect
 
 /**
  * 全 App 唯一震动入口（标准写法，见 DESIGN.md §5b）。
@@ -63,7 +64,7 @@ object Haptics {
 
     /** 波形震动：pattern 为 [震, 停, 震, 停…] 毫秒序列，repeat = -1 不重复 */
     fun waveform(pattern: LongArray, repeat: Int = -1) {
-        if (pattern.isEmpty()) return
+        if (pattern.isEmptyDirect()) return
         val amps = IntArray(pattern.size) { i ->
             if (i % 2 == 0) amplitude() else 0
         }

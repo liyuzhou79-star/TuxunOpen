@@ -47,7 +47,7 @@ private fun medianPositive(values: List<Long>): Long {
         if (value > 0) sorted.add(value)
     }
     sorted.sort()
-    if (sorted.isEmpty()) return 0L
+    if (sorted.isEmptyDirect()) return 0L
     val mid = sorted.size / 2
     return if (sorted.size % 2 == 1) {
         sorted[mid]
@@ -103,7 +103,7 @@ data class AppHealthEntry(
     val highRiskPermissions: List<String>,
     val catalogAgeDays: Long?,
 ) {
-    val isHealthy: Boolean get() = issues.isEmpty()
+    val isHealthy: Boolean get() = issues.isEmptyDirect()
     val worstSeverity: AppHealthSeverity?
         get() = issues.minByDirectOrNull { it.severity.ordinal }?.severity
     val gradeLabel: String
@@ -162,7 +162,7 @@ data class AppHealthReport(
             if (hasUpdate) out.update++
             if (hasStale) out.stale++
             if (hasOversized) out.oversized++
-            if (entry.highRiskPermissions.isNotEmpty()) {
+            if (entry.highRiskPermissions.isNotEmptyDirect()) {
                 out.permissionRisk++
             }
             out.scoreSum += entry.score
@@ -179,7 +179,7 @@ data class AppHealthReport(
     val permissionRiskCount: Int get() = totals.permissionRisk
     val oversizedCount: Int get() = totals.oversized
     val averageScore: Int
-        get() = if (entries.isEmpty()) {
+        get() = if (entries.isEmptyDirect()) {
             100
         } else {
             totals.scoreSum / entries.size
@@ -269,7 +269,7 @@ val healthHighRiskPermissions: Set<String> = setOf(
 fun isPermissionLight(app: CatalogApp): Boolean {
     // Perf (v6.66.0): none{} lambda pass; scan
     // directly to a high-risk permission.
-    if (app.permissions.isEmpty() ||
+    if (app.permissions.isEmptyDirect() ||
         app.permissions.size > 12
     ) {
         return false
@@ -293,13 +293,13 @@ fun isPermissiveLicense(app: CatalogApp): Boolean {
     // Perf (v6.36.0): no uppercase copy per app;
     // case-insensitive prefix checks, same verdict.
     val id = app.license.trimDirect()
-    return id.startsWith("MIT", true) ||
-        id.startsWith("APACHE", true) ||
-        id.startsWith("BSD", true) ||
-        id.startsWith("ISC", true) ||
-        id.startsWith("ZLIB", true) ||
-        id.startsWith("UNLICENSE", true) ||
-        id.startsWith("CC0", true)
+    return id.startsWithDirect("MIT", true) ||
+        id.startsWithDirect("APACHE", true) ||
+        id.startsWithDirect("BSD", true) ||
+        id.startsWithDirect("ISC", true) ||
+        id.startsWithDirect("ZLIB", true) ||
+        id.startsWithDirect("UNLICENSE", true) ||
+        id.startsWithDirect("CC0", true)
 }
 
 /** Small-app ceiling (v3.0.0 小体积): under 10 MiB. */
@@ -372,25 +372,25 @@ fun isDescriptionRich(app: CatalogApp): Boolean {
  * up a thin record.
  */
 fun isProfileComplete(app: CatalogApp): Boolean =
-    !app.iconUrl.isNullOrBlank() &&
-        app.screenshots.isNotEmpty() &&
+    !app.iconUrl.isNullOrBlankDirect() &&
+        app.screenshots.isNotEmptyDirect() &&
         !licenseUnknown(app) &&
-        app.description.isNotBlank()
+        app.description.isNotBlankDirect()
 
 /** Plain-words list of which profile parts are missing. */
 fun profileMissingParts(app: CatalogApp): List<String> =
     buildList {
-        if (app.iconUrl.isNullOrBlank()) add("官方图标")
-        if (app.screenshots.isEmpty()) add("官方截图")
+        if (app.iconUrl.isNullOrBlankDirect()) add("官方图标")
+        if (app.screenshots.isEmptyDirect()) add("官方截图")
         if (licenseUnknown(app)) add("明确的许可证")
-        if (app.description.isBlank()) add("介绍")
+        if (app.description.isBlankDirect()) add("介绍")
     }
 
 /** True when the catalog recorded no usable license id. */
 fun licenseUnknown(app: CatalogApp): Boolean {
     val id = app.license.trimDirect()
-    return id.isEmpty() ||
-        id.equals("NOASSERTION", ignoreCase = true)
+    return id.isEmptyDirect() ||
+        id.equalsIgnoreCaseDirect("NOASSERTION", ignoreCase = true)
 }
 
 /**
@@ -406,7 +406,7 @@ fun isValidPackageName(name: String): Boolean {
     var parts = 0
     var partStart = 0
     while (true) {
-        val dot = name.indexOf('.', partStart)
+        val dot = name.indexOfDirect('.', partStart)
         val partEnd = if (dot < 0) name.length else dot
         if (partEnd == partStart) return false
         val first = name[partStart]
@@ -601,7 +601,7 @@ object AppHealthCheck {
             }
         }
         highRisk.sort()
-        if (highRisk.isNotEmpty()) {
+        if (highRisk.isNotEmptyDirect()) {
             score -= minOf(24, 6 + highRisk.size * 4)
             issues.add(
                 AppHealthIssue(
@@ -739,8 +739,8 @@ data class RecommendationSignals(
         get() {
             // Perf (v6.66.0): none{} lambda pass;
             // scan directly to a rating.
-            if (favoriteIds.isNotEmpty() ||
-                installedIds.isNotEmpty()
+            if (favoriteIds.isNotEmptyDirect() ||
+                installedIds.isNotEmptyDirect()
             ) {
                 return false
             }
@@ -830,7 +830,7 @@ object LocalRecommendationEngine {
         nowMillis: Long = System.currentTimeMillis(),
     ): RecommendationResult {
         val profile = tasteProfile(apps, signals)
-        if (limit <= 0 || apps.isEmpty()) {
+        if (limit <= 0 || apps.isEmptyDirect()) {
             return RecommendationResult(emptyList(), profile)
         }
         // Perf (v6.65.0): associateBy built the index
@@ -849,7 +849,7 @@ object LocalRecommendationEngine {
         val licenseWeight = HashMap<String, Int>()
 
         fun bump(map: HashMap<String, Int>, key: String, by: Int) {
-            if (key.isNotBlank()) map[key] = (map[key] ?: 0) + by
+            if (key.isNotBlankDirect()) map[key] = (map[key] ?: 0) + by
         }
 
         for (id in signals.favoriteIds) {
@@ -950,7 +950,7 @@ object LocalRecommendationEngine {
             }
 
             val licWeight = licenseWeight[app.license] ?: 0
-            if (licWeight > 0 && app.license.isNotBlank()) {
+            if (licWeight > 0 && app.license.isNotBlankDirect()) {
                 score += licWeight
                 reasons.add(
                     RecommendationReason(
@@ -1026,7 +1026,7 @@ object LocalRecommendationEngine {
             if (app.stale) score -= 20
             if (app.isExternal) score -= 4
 
-            if (reasons.isEmpty()) {
+            if (reasons.isEmptyDirect()) {
                 reasons.add(
                     RecommendationReason(
                         RecommendationReasonKind.COLD_START,
@@ -1091,7 +1091,7 @@ object LocalRecommendationEngine {
         val categoryScore = HashMap<String, Int>()
         val authorScore = HashMap<String, Int>()
         fun bump(map: HashMap<String, Int>, key: String, by: Int) {
-            if (key.isNotBlank()) map[key] = (map[key] ?: 0) + by
+            if (key.isNotBlankDirect()) map[key] = (map[key] ?: 0) + by
         }
         // Perf (v6.49.0): favorite/installed counts
         // used to rescan both id lists after these
@@ -1369,7 +1369,7 @@ fun downloadTrafficStats(
         todayBytes = todayBytes,
         last7DaysBytes = last7DaysBytes,
         last30DaysBytes = last30DaysBytes,
-        averageBytes = if (entries.isEmpty()) {
+        averageBytes = if (entries.isEmptyDirect()) {
             0L
         } else {
             totalBytes / entries.size
@@ -1403,7 +1403,7 @@ object DownloadTrafficStore {
 
     fun list(context: Context): List<DownloadTrafficEntry> {
         val raw = prefs(context).getString(KEY, "") ?: ""
-        if (raw.isBlank()) return emptyList()
+        if (raw.isBlankDirect()) return emptyList()
         return try {
             parseJsonArray(JSONArray(raw))
         } catch (_: Exception) {
@@ -1493,7 +1493,7 @@ object DownloadTrafficStore {
         context: Context,
         entries: List<DownloadTrafficEntry>,
     ) {
-        if (entries.isEmpty()) {
+        if (entries.isEmptyDirect()) {
             clear(context)
             return
         }
@@ -1517,7 +1517,7 @@ object DownloadTrafficStore {
             val appId = obj.optString("appId").trimDirect()
             val bytes = obj.optLong("bytes")
             val time = obj.optLong("timeMillis")
-            if (appId.isBlank() || bytes <= 0 || time <= 0) continue
+            if (appId.isBlankDirect() || bytes <= 0 || time <= 0) continue
             result.add(
                 DownloadTrafficEntry(
                     appId = appId.takeDirect(128),
@@ -1546,7 +1546,7 @@ object DownloadTrafficStore {
         context: Context,
         imported: List<DownloadTrafficEntry>,
     ): Int {
-        if (imported.isEmpty()) return 0
+        if (imported.isEmptyDirect()) return 0
         fun key(e: DownloadTrafficEntry): String =
             "${e.appId}|${e.timeMillis}|${e.bytes}|${e.ok}"
         val current = list(context)
@@ -1559,7 +1559,7 @@ object DownloadTrafficStore {
         for (entry in imported) {
             if (seen.add(key(entry))) fresh.add(entry)
         }
-        if (fresh.isEmpty()) return 0
+        if (fresh.isEmptyDirect()) return 0
         // Perf (v6.60.0): one collect + in-place stable
         // sort + trim, same merged traffic log.
         val merged = ArrayList<DownloadTrafficEntry>(
@@ -1666,7 +1666,7 @@ object DownloadHistoryExport {
                     "（${bucket.count} 次）",
             )
         }
-        if (stats.byApp.isNotEmpty()) {
+        if (stats.byApp.isNotEmptyDirect()) {
             sb.appendLine()
             sb.appendLine("下载最多的应用")
             for (bucket in stats.byApp) {
@@ -1678,7 +1678,7 @@ object DownloadHistoryExport {
         }
         sb.appendLine()
         sb.appendLine("下载记录（${records.size} 条）")
-        if (records.isEmpty()) {
+        if (records.isEmptyDirect()) {
             sb.appendLine("  还没有下载记录。")
         }
         for (r in records) {
@@ -1898,7 +1898,7 @@ fun categoryBoard(
         }
         out
     }
-    if (group.isEmpty()) return null
+    if (group.isEmptyDirect()) return null
     val limit = limitPerBoard.coerceAtLeast(0)
     // Slim (v6.9.0): the scored filter, total bytes, the
     // stale/featured/external counts and the newest date
@@ -1937,7 +1937,7 @@ fun categoryBoard(
                 sizes
             },
         ),
-        averageQuality = if (scored.isEmpty()) {
+        averageQuality = if (scored.isEmptyDirect()) {
             null
         } else {
             // Perf (v6.65.0): sumOf lambda pass; add

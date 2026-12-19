@@ -126,6 +126,11 @@ import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.trimDirect
+import com.tuxunopen.android.data.isBlankDirect
+import com.tuxunopen.android.data.isNotBlankDirect
+import com.tuxunopen.android.data.isNullOrBlankDirect
+import com.tuxunopen.android.data.isEmptyDirect
+import com.tuxunopen.android.data.isNotEmptyDirect
 
 /**
 * v2.0.0 milestone pages: expanded help centre, catalog scale /
@@ -336,7 +341,7 @@ private fun V20Bar(
         .semantics(mergeDescendants = true) {
             contentDescription = label + "，" + count + " / " + total +
             "，约 " + (fraction * 100).toInt() + "%" +
-            if (note.isNullOrBlank()) "" else "。" + note
+            if (note.isNullOrBlankDirect()) "" else "。" + note
         }
         .padding(vertical = 6.dp),
     ) {
@@ -359,7 +364,7 @@ private fun V20Bar(
             progress = { fraction },
             modifier = Modifier.fillMaxWidth().height(6.dp),
         )
-        if (!note.isNullOrBlank()) {
+        if (!note.isNullOrBlankDirect()) {
             Spacer(Modifier.height(3.dp))
             Text(
                 note,
@@ -1900,6 +1905,16 @@ private val HELP_FAQS: List<FaqItem> = listOf(
     "和样子不变。",
     "打开我的", V20Action.TAB_MY,
 ),
+    FaqItem(
+    "顺滑",
+    "空白和前后缀怎么更顺了？",
+    "v6.71.0 继续删重复活：空白" +
+    "和空判、前后缀与子串、忽略" +
+    "大小写比对和数字解析改逐字" +
+    "直扫。内容、顺序和样子" +
+    "不变。",
+    "打开我的", V20Action.TAB_MY,
+),
 )
 
 @Composable
@@ -1937,7 +1952,7 @@ fun HelpCenterScreen(
             LinkedHashMap<String, ArrayList<FaqItem>>()
         for (faq in HELP_FAQS) {
             if (!((group == null || faq.group == group) &&
-                (q.isEmpty() ||
+                (q.isEmptyDirect() ||
                     faq.question.contains(
                         q, ignoreCase = true,
                     ) ||
@@ -1956,7 +1971,7 @@ fun HelpCenterScreen(
     }
     val shown = shownPair.first
     val groupedShown = shownPair.second
-    val browsingAll = query.isBlank() && group == null
+    val browsingAll = query.isBlankDirect() && group == null
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("帮助中心", onBack)
         ScrollbarLazyColumn(
@@ -2040,7 +2055,7 @@ fun HelpCenterScreen(
                     )
                 }
                 val note = state.refreshNote
-                if (!note.isNullOrBlank()) {
+                if (!note.isNullOrBlankDirect()) {
                     Spacer(Modifier.height(6.dp))
                     Text(
                         note,
@@ -2112,7 +2127,7 @@ fun HelpCenterScreen(
                     }
                 }
             }
-            if (shown.isEmpty()) {
+            if (shown.isEmptyDirect()) {
                 item(key = "help-empty") {
                     EmptyState(
                         icon = Icons.Filled.SearchOff,
@@ -2132,7 +2147,7 @@ fun HelpCenterScreen(
             }
             for (groupName in groups) {
                 val inGroupAll = groupedShown[groupName].orEmpty()
-                if (inGroupAll.isEmpty()) continue
+                if (inGroupAll.isEmptyDirect()) continue
                 val inGroup = if (browsingAll && !showAllFaq) {
                     inGroupAll.takeDirect(3)
                 } else {
@@ -2424,7 +2439,7 @@ fun CatalogCoverageScreen(
                                 )
                             }
                             val refreshError = cs?.refreshError
-                            if (!refreshError.isNullOrBlank()) {
+                            if (!refreshError.isNullOrBlankDirect()) {
                                 V20FactRow("最近刷新", refreshError)
                             }
                             V20FactRow(
@@ -2517,7 +2532,7 @@ fun CatalogCoverageScreen(
                                 }
                             }
                             val fb = feedback
-                            if (!fb.isNullOrBlank()) {
+                            if (!fb.isNullOrBlankDirect()) {
                                 Text(
                                     fb,
                                     style = MaterialTheme.typography
@@ -2616,7 +2631,7 @@ fun CatalogCoverageScreen(
                         }
                     }
                 }
-                if (report.duplicateGroups.isNotEmpty()) {
+                if (report.duplicateGroups.isNotEmptyDirect()) {
                     item(key = "coverage-dup-title") {
                         SectionTitle("重复条目（要修）")
                     }
@@ -3107,7 +3122,7 @@ fun FeatureListScreen(
         }
         out
     }
-    val browsingAll = query.isBlank() && group == null
+    val browsingAll = query.isBlankDirect() && group == null
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("全功能清单", onBack)
         ScrollbarLazyColumn(
@@ -3213,7 +3228,7 @@ fun FeatureListScreen(
                     Text("复制 Markdown")
                 }
                 val fb = feedback
-                if (!fb.isNullOrBlank()) {
+                if (!fb.isNullOrBlankDirect()) {
                     Spacer(Modifier.height(6.dp))
                     Text(
                         fb,
@@ -3234,7 +3249,7 @@ fun FeatureListScreen(
             item(key = "features-groups") {
                 V20ChipRow(groups, group) { group = it }
             }
-            if (shown.isEmpty()) {
+            if (shown.isEmptyDirect()) {
                 item(key = "features-empty") {
                     EmptyState(
                         icon = Icons.Filled.SearchOff,
@@ -3253,7 +3268,7 @@ fun FeatureListScreen(
             }
             for (featureGroup in FeatureGroup.entries) {
                 val inGroupAll = groupedShown[featureGroup].orEmpty()
-                if (inGroupAll.isEmpty()) continue
+                if (inGroupAll.isEmptyDirect()) continue
                 val inGroup = if (browsingAll && !showAllFeatures) {
                     inGroupAll.takeDirect(4)
                 } else {
@@ -3332,7 +3347,7 @@ fun FeatureListScreen(
                                     color = MaterialTheme.colorScheme
                                         .onSurfaceVariant,
                                 )
-                                if (item.note.isNotBlank()) {
+                                if (item.note.isNotBlankDirect()) {
                                     Spacer(Modifier.height(2.dp))
                                     Text(
                                         item.note,

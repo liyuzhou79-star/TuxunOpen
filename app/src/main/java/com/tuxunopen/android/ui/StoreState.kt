@@ -61,6 +61,10 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import com.tuxunopen.android.data.joinDirect
 import com.tuxunopen.android.data.firstDirectOrNull
+import com.tuxunopen.android.data.isNotBlankDirect
+import com.tuxunopen.android.data.isEmptyDirect
+import com.tuxunopen.android.data.isNotEmptyDirect
+import com.tuxunopen.android.data.equalsIgnoreCaseDirect
 
 /** Single UI state holder for the whole store. */
 class StoreState(private val context: Context, private val scope: CoroutineScope) {
@@ -197,7 +201,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     fun clearCompare() {
-        if (compareIds.isEmpty()) return
+        if (compareIds.isEmptyDirect()) return
         compareIds = emptyList()
         V12Prefs.saveCompareIds(context, compareIds)
         Haptics.tick()
@@ -317,7 +321,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // directly to the hit. Same answer.
         for (sub in catalogSubscriptions) {
             if (sub.kind == kind &&
-                sub.value.equals(value, ignoreCase = true)
+                sub.value.equalsIgnoreCaseDirect(value, ignoreCase = true)
             ) {
                 return true
             }
@@ -340,7 +344,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     ) {
         if (!settings.notifyCatalogChanges) return
         val subs = CatalogSubscriptionStore.list(context)
-        if (subs.isEmpty()) return
+        if (subs.isEmptyDirect()) return
         val entry = changeHistory.firstDirectOrNull() ?: return
         // Perf (v6.62.0): filter copied the eligible
         // subscriptions; collect directly. Same list.
@@ -352,11 +356,11 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 eligible.add(sub)
             }
         }
-        if (eligible.isEmpty()) return
+        if (eligible.isEmptyDirect()) return
         val alerts = CatalogSubscriptionAlerts.detect(
             eligible, apps, entry,
         )
-        if (alerts.isEmpty()) return
+        if (alerts.isEmptyDirect()) return
         CatalogSubscriptionStore.recordAlerts(context, alerts)
         SubscriptionNotifier.notifyAlerts(context, alerts)
         // Slim (v6.18.0): read both lists here on IO; the
@@ -530,7 +534,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     fun setFavoriteTags(app: CatalogApp, tags: Collection<String>) {
         val cleaned = FavoriteTagsStore.clean(tags)
-        favoriteTags = if (cleaned.isEmpty()) {
+        favoriteTags = if (cleaned.isEmptyDirect()) {
             favoriteTags - app.id
         } else {
             favoriteTags + (app.id to cleaned)
@@ -541,13 +545,13 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     /** Merge imported tags (backup restore); never wipes existing. */
     fun mergeFavoriteTags(incoming: Map<String, List<String>>) {
-        if (incoming.isEmpty()) return
+        if (incoming.isEmptyDirect()) return
         val merged = favoriteTags.toMutableMap()
         for ((id, tags) in incoming) {
             val union = FavoriteTagsStore.clean(
                 (merged[id] ?: emptyList()) + tags,
             )
-            if (union.isEmpty()) merged.remove(id) else merged[id] = union
+            if (union.isEmptyDirect()) merged.remove(id) else merged[id] = union
         }
         favoriteTags = merged
         FavoriteTagsStore.save(context, favoriteTags)
@@ -682,7 +686,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun queuePendingUpdates(): Int {
         val pending = pendingUpdateApps()
         pending.forEach { download(it) }
-        lastPolicyNote = if (pending.isEmpty()) {
+        lastPolicyNote = if (pending.isEmptyDirect()) {
             "现在没有等着更新的 App。"
         } else {
             "已把 ${pending.size} 个更新排进下载队列，" +
@@ -999,7 +1003,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     /** Automatic pass, policy-gated inside IconPreloader. */
     fun autoPreload() {
         val current = apps
-        if (current.isEmpty() || preloadRunning) return
+        if (current.isEmptyDirect() || preloadRunning) return
         scope.launch(Dispatchers.IO) {
             IconPreloader.preloadCatalogImages(context, current)
         }
@@ -1017,7 +1021,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             return
         }
         val current = apps
-        if (current.isEmpty()) {
+        if (current.isEmptyDirect()) {
             preloadNote = "目录还没加载好，等目录出来再预加载。"
             return
         }
@@ -1030,7 +1034,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 limit = settings.imagePreloadCount
                     .takeIf { it > 0 } ?: 300,
             )
-            val fetched = if (urls.isEmpty()) {
+            val fetched = if (urls.isEmptyDirect()) {
                 0
             } else {
                 IconPreloader.preload(
@@ -1041,7 +1045,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             withContext(Dispatchers.Main) {
                 preloadRunning = false
                 preloadNote = when {
-                    urls.isEmpty() ->
+                    urls.isEmptyDirect() ->
                         "该预加载的图片都已经在缓存里了，" +
                             "不用再拉。"
                     fetched > 0 ->
@@ -1170,44 +1174,44 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             val loadedIgnored = com.tuxunopen.android.data
                 .IgnoredUpdatesStore.list(context)
             withContext(Dispatchers.Main) {
-                if (compareIds.isEmpty()) compareIds = loadedCompare
-                if (subscriptions.isEmpty()) {
+                if (compareIds.isEmptyDirect()) compareIds = loadedCompare
+                if (subscriptions.isEmptyDirect()) {
                     subscriptions = loadedSubs
                 }
-                if (catalogSubscriptions.isEmpty()) {
+                if (catalogSubscriptions.isEmptyDirect()) {
                     catalogSubscriptions = loadedCatalogSubs
                 }
-                if (favoriteGroups.isEmpty()) {
+                if (favoriteGroups.isEmptyDirect()) {
                     favoriteGroups = loadedGroups
                 }
-                if (savedSearches.isEmpty()) {
+                if (savedSearches.isEmptyDirect()) {
                     savedSearches = loadedSaved
                 }
-                if (favoriteTags.isEmpty()) favoriteTags = loadedTags
-                if (ratingNotes.isEmpty()) ratingNotes = loadedNotes
-                if (changeHistory.isEmpty()) {
+                if (favoriteTags.isEmptyDirect()) favoriteTags = loadedTags
+                if (ratingNotes.isEmptyDirect()) ratingNotes = loadedNotes
+                if (changeHistory.isEmptyDirect()) {
                     changeHistory = loadedHistory
                 }
-                if (catalogCountSnapshots.isEmpty()) {
+                if (catalogCountSnapshots.isEmptyDirect()) {
                     catalogCountSnapshots = loadedCounts
                 }
-                if (dataNewlyAddedIds.isEmpty()) {
+                if (dataNewlyAddedIds.isEmptyDirect()) {
                     dataNewlyAddedIds = loadedNewIds
                 }
-                if (inbox.isEmpty()) inbox = loadedInbox
-                if (batchSelection.isEmpty()) {
+                if (inbox.isEmptyDirect()) inbox = loadedInbox
+                if (batchSelection.isEmptyDirect()) {
                     batchSelection = loadedBatchSel
                 }
                 if (batchOperation == null) {
                     batchOperation = loadedBatchOp
                 }
-                if (newlyAddedLog.isEmpty()) {
+                if (newlyAddedLog.isEmptyDirect()) {
                     newlyAddedLog = loadedLog
                 }
-                if (snapshotPoints.isEmpty()) {
+                if (snapshotPoints.isEmptyDirect()) {
                     snapshotPoints = loadedPoints
                 }
-                if (ignoredUpdates.isEmpty()) {
+                if (ignoredUpdates.isEmptyDirect()) {
                     ignoredUpdates = loadedIgnored
                 }
             }
@@ -1325,7 +1329,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      */
     fun importFavorites(ids: Set<String>): Int {
         val added = ids - favorites
-        if (added.isNotEmpty()) {
+        if (added.isNotEmptyDirect()) {
             favorites = favorites + added
             FavoritesStore.save(context, favorites)
             Haptics.doubleClick()
@@ -1466,7 +1470,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                         }
                 }
                 val unchanged = oldCatalog != null &&
-                    oldCatalog.generatedAt.isNotBlank() &&
+                    oldCatalog.generatedAt.isNotBlankDirect() &&
                     oldCatalog.generatedAt ==
                         fresh.catalog.generatedAt &&
                     oldCatalog.apps.size ==
@@ -1482,7 +1486,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 var removed = 0
                 var inboxWrote = false
                 val oldEmpty = oldCatalog == null ||
-                    oldCatalog.apps.isEmpty()
+                    oldCatalog.apps.isEmptyDirect()
                 if (!unchanged) {
                     // Perf (v6.65.0): associate lambda
                     // pass; fill the version table
@@ -1522,7 +1526,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     if (settings.notifyCatalogChanges &&
                         (added > 0 || updated > 0 ||
                             removed > 0) &&
-                        oldVersions.isNotEmpty()
+                        oldVersions.isNotEmptyDirect()
                     ) {
                         NotificationInboxStore.addCatalogChange(
                             context, added, updated, removed,
@@ -1629,7 +1633,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      * comes back notifies again, and repeats stay quiet.
      */
     private fun notifyNewUpdates(apps: List<CatalogApp>) {
-        if (!updateNotify && subscriptions.isEmpty()) return
+        if (!updateNotify && subscriptions.isEmptyDirect()) return
         // Filter: ignored wins over everything, a subscription
         // notifies even with the global switch off, otherwise
         // the global switch decides. Either way the app must
@@ -1667,7 +1671,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             if (key !in already) fresh.add(update)
         }
         UiPrefsStore.saveNotifiedUpdates(context, keys)
-        if (fresh.isNotEmpty()) {
+        if (fresh.isNotEmptyDirect()) {
             // Perf (v6.65.0): map copied the apps;
             // collect directly. Same apps, same order.
             val freshApps =
@@ -1746,7 +1750,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     private suspend fun acquireDownloadSlot() {
         val waiter = gateMutex.withLock {
-            if (activeDownloads < downloadLimit() && gateWaiters.isEmpty()) {
+            if (activeDownloads < downloadLimit() && gateWaiters.isEmptyDirect()) {
                 activeDownloads++
                 null
             } else {
@@ -1795,7 +1799,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private suspend fun wakeDownloadQueue() {
         gateMutex.withLock {
             while (activeDownloads < downloadLimit() &&
-                gateWaiters.isNotEmpty()
+                gateWaiters.isNotEmptyDirect()
             ) {
                 activeDownloads++
                 val next = gateWaiters.removeFirst()

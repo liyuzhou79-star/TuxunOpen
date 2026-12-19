@@ -333,7 +333,7 @@ object AutoUpdatePolicy {
             reasons.add(AutoUpdateBlockReason.OUTSIDE_WINDOW)
         }
         return AutoUpdateDecision(
-            allowed = reasons.isEmpty(),
+            allowed = reasons.isEmptyDirect(),
             blockReasons = reasons,
             conditions = conditions,
             windowLabel = windowLabel(settings),
@@ -455,8 +455,8 @@ val groupName: String?,
 ) {
 /** Best display name: catalog first, then the export's. */
 val displayName: String
-get() = catalogName?.takeIf { it.isNotBlank()}
-?: exportedName?.takeIf { it.isNotBlank()}
+get() = catalogName?.takeIf { it.isNotBlankDirect()}
+?: exportedName?.takeIf { it.isNotBlankDirect()}
 ?: appId
 }
 
@@ -514,7 +514,7 @@ out
 val newCount: Int get() = counts[0]
 val alreadyCount: Int get() = counts[1]
 val unknownCount: Int get() = counts[2]
-val isEmpty: Boolean get() = items.isEmpty()
+val isEmpty: Boolean get() = items.isEmptyDirect()
 
 /** Ids the import would newly favorite, in preview order. */
 val newIds: List<String>
@@ -543,7 +543,7 @@ parts.add("$alreadyCount 个已经收藏了")
 if (unknownCount > 0) {
 parts.add("$unknownCount 个目录里没有、会跳过")
 }
-if (groups.isNotEmpty()) {
+if (groups.isNotEmptyDirect()) {
 parts.add("${groups.size} 个分组")
 }
 return parts.joinDirect("，") + "。"
@@ -762,7 +762,7 @@ cleanIds.add(id)
 val grouped = HashSet<String>()
 val sb = StringBuilder()
 sb.appendLine("${title.trimDirect().ifBlank { "我的收藏"}}")
-if (note.isNotBlank()) sb.appendLine(note.trimDirect())
+if (note.isNotBlankDirect()) sb.appendLine(note.trimDirect())
 sb.appendLine("共 ${cleanIds.size} 个开源 App：")
 fun line(id: String): String {
 val app = byId[id]
@@ -781,7 +781,7 @@ val out = ArrayList<String>()
 for (id in group.appIds) if (id in idSet) out.add(id)
 out
 }
-if (members.isEmpty()) continue
+if (members.isEmptyDirect()) continue
 grouped.addAll(members)
 sb.appendLine()
 sb.appendLine("「${group.name}」${members.size} 个")
@@ -795,8 +795,8 @@ val out = ArrayList<String>()
 for (id in cleanIds) if (id !in grouped) out.add(id)
 out
 }
-if (ungrouped.isNotEmpty()) {
-if (grouped.isNotEmpty()) {
+if (ungrouped.isNotEmptyDirect()) {
+if (grouped.isNotEmptyDirect()) {
 sb.appendLine()
 sb.appendLine("「未分组」${ungrouped.size} 个")
 }
@@ -878,20 +878,20 @@ val groups: List<FavoriteGroup>,
 
 private fun extractJsonText(text: String): String {
 var raw = text.trimDirect()
-val markerAt = raw.indexOf(SHARE_DATA_MARKER)
+val markerAt = raw.indexOfDirect(SHARE_DATA_MARKER)
 if (markerAt >= 0) {
 raw = raw.substring(markerAt + SHARE_DATA_MARKER.length)
 .trimDirect()
 }
-if (raw.startsWith("```")) {
-raw = raw.removePrefix("```json").removePrefix("```")
-.removeSuffix("```").trimDirect()
+if (raw.startsWithDirect("```")) {
+raw = raw.removePrefixDirect("```json").removePrefixDirect("```")
+.removeSuffixDirect("```").trimDirect()
 }
-if (raw.startsWith("{") || raw.startsWith("[")) return raw
+if (raw.startsWithDirect("{") || raw.startsWithDirect("[")) return raw
 // Surrounding prose (chat apps love adding some): take
 // the outermost object, like the backup importer does.
-val start = raw.indexOf('{')
-val end = raw.lastIndexOf('}')
+val start = raw.indexOfDirect('{')
+val end = raw.lastIndexOfDirect('}')
 if (start >= 0 && end > start) {
 return raw.substring(start, end + 1)
 }
@@ -901,7 +901,7 @@ throw IllegalArgumentException(
 }
 
 private fun parseRaw(text: String): ParsedShare {
-val compactAt = text.indexOf(COMPACT_PREFIX)
+val compactAt = text.indexOfDirect(COMPACT_PREFIX)
 if (compactAt >= 0 && !text.contains(SHARE_DATA_MARKER)) {
 val tail = text.substring(compactAt + COMPACT_PREFIX.length)
 // Perf (v6.55.0): split + map + filter + distinct +
@@ -920,7 +920,7 @@ if (out.size >= MAX_IMPORT) break
 }
 out
 }
-if (ids.isEmpty()) {
+if (ids.isEmptyDirect()) {
 throw IllegalArgumentException("短码里没有读到收藏名单。")
 }
 return ParsedShare(
@@ -939,10 +939,10 @@ groups = emptyList(),
 )
 }
 val raw = extractJsonText(text)
-if (raw.isBlank()) {
+if (raw.isBlankDirect()) {
 throw IllegalArgumentException("导入内容是空的。")
 }
-if (raw.startsWith("[")) {
+if (raw.startsWithDirect("[")) {
 val array = try {
 JSONArray(raw)
 } catch (_: Exception) {
@@ -967,7 +967,7 @@ throw IllegalArgumentException(
 )
 }
 val type = root.optString("type").trimDirect()
-if (type.isNotBlank() && type!= "favorites" &&
+if (type.isNotBlankDirect() && type!= "favorites" &&
 type!= "favorite-collection" &&
 type!= "settings-backup"
 ) {
@@ -992,9 +992,9 @@ root.optJSONArray("groups")
 )
 val collection = root.optJSONObject("collection")
 val title = collection?.optString("title")?.trimDirect()
-?.takeIf { it.isNotEmpty()}
+?.takeIf { it.isNotEmptyDirect()}
 ?: root.optString("title").trimDirect()
-.takeIf { it.isNotEmpty()}
+.takeIf { it.isNotEmptyDirect()}
 ?: if (type == "settings-backup") {
 "设置备份里的收藏"
 } else {
@@ -1035,13 +1035,13 @@ name = null
 is JSONObject -> {
 id = entry.optString("id").trimDirect()
 name = entry.optString("name").trimDirect()
-.takeIf { it.isNotEmpty()}
+.takeIf { it.isNotEmptyDirect()}
 }
 else -> throw IllegalArgumentException(
 "第 ${i + 1} 条收藏格式不对。",
 )
 }
-if (id.isBlank()) continue
+if (id.isBlankDirect()) continue
 if (id.length > 128 ||!isValidIdDirect(id)) {
 throw IllegalArgumentException(
 "第 ${i + 1} 条收藏的 id 不合法：$id",
@@ -1103,7 +1103,7 @@ throw IllegalArgumentException(
 val items = ArrayList<FavoriteImportPreviewItem>()
 val itemById = HashMap<String, FavoriteImportPreviewItem>()
 for ((id, exportedName) in entries) {
-val inCatalog = if (catalog.isEmpty()) {
+val inCatalog = if (catalog.isEmptyDirect()) {
 null
 } else {
 id in byId
@@ -1234,12 +1234,12 @@ throw IllegalArgumentException(
 "一个都没选，先勾上要导入的再点导入。",
 )
 }
-if (importableIds.isEmpty()) {
+if (importableIds.isEmptyDirect()) {
 throw IllegalArgumentException(
 "这些 App 在当前目录里一个都对不上，没法导入。",
 )
 }
-val validIds = if (catalog.isEmpty()) {
+val validIds = if (catalog.isEmptyDirect()) {
 null
 } else {
 val out = HashSet<String>()
@@ -1258,7 +1258,7 @@ val members = ArrayList<String>()
 for (id in group.appIds) {
 if (id in importableIds) members.add(id)
 }
-if (members.isNotEmpty() || selectedIds == null) {
+if (members.isNotEmptyDirect() || selectedIds == null) {
 groups.add(group.copy(appIds = members))
 }
 }
@@ -1280,7 +1280,7 @@ keptMembers += group.appIds.size
 members.addAll(group.appIds)
 }
 groupMembersAdded = keptMembers
-if (members.isNotEmpty()) {
+if (members.isNotEmptyDirect()) {
 FavoritesStore.save(
 context,
 FavoritesStore.load(context) + members,
@@ -1501,8 +1501,8 @@ data class CatalogDistributionStats(
 /** Normalized license key; blank/NOASSERTION = unknown. */
 private fun licenseKey(app: CatalogApp): String {
     val raw = app.license.trimDirect()
-    return if (raw.isEmpty() ||
-        raw.equals("NOASSERTION", ignoreCase = true)
+    return if (raw.isEmptyDirect() ||
+        raw.equalsIgnoreCaseDirect("NOASSERTION", ignoreCase = true)
     ) {
         "unknown"
     } else {
@@ -1517,24 +1517,24 @@ private fun licenseFamily(app: CatalogApp): Pair<String, String> {
     // license instead of an uppercase copy per app.
     return when {
         key == "unknown" -> "unknown" to "未标注许可证"
-        key.startsWith("AGPL", ignoreCase = true) ->
+        key.startsWithDirect("AGPL", ignoreCase = true) ->
             "agpl" to "AGPL（网络也须开源）"
-        key.startsWith("LGPL", ignoreCase = true) ->
+        key.startsWithDirect("LGPL", ignoreCase = true) ->
             "lgpl" to "LGPL（弱传染）"
-        key.startsWith("GPL", ignoreCase = true) ->
+        key.startsWithDirect("GPL", ignoreCase = true) ->
             "gpl" to "GPL（强传染）"
-        key.startsWith("APACHE", ignoreCase = true) ->
+        key.startsWithDirect("APACHE", ignoreCase = true) ->
             "apache" to "Apache"
-        key.startsWith("MPL", ignoreCase = true) ||
-            key.startsWith("EPL", ignoreCase = true) ||
-            key.startsWith("EUPL", ignoreCase = true) ->
+        key.startsWithDirect("MPL", ignoreCase = true) ||
+            key.startsWithDirect("EPL", ignoreCase = true) ||
+            key.startsWithDirect("EUPL", ignoreCase = true) ->
             "weak-copyleft" to "MPL/EPL 等（弱传染）"
-        key.equals("MIT", ignoreCase = true) ||
-            key.startsWith("BSD", ignoreCase = true) ||
-            key.equals("ISC", ignoreCase = true) ||
-            key.equals("ZLIB", ignoreCase = true) ||
-            key.equals("UNLICENSE", ignoreCase = true) ||
-            key.startsWith("CC0", ignoreCase = true) ->
+        key.equalsIgnoreCaseDirect("MIT", ignoreCase = true) ||
+            key.startsWithDirect("BSD", ignoreCase = true) ||
+            key.equalsIgnoreCaseDirect("ISC", ignoreCase = true) ||
+            key.equalsIgnoreCaseDirect("ZLIB", ignoreCase = true) ||
+            key.equalsIgnoreCaseDirect("UNLICENSE", ignoreCase = true) ||
+            key.startsWithDirect("CC0", ignoreCase = true) ->
             "permissive" to "MIT/BSD 等（宽松）"
         else -> "other" to "其他许可证"
     }
@@ -1545,7 +1545,7 @@ private fun distributionSlices(
     keyOf: (CatalogApp) -> String,
     labelOf: (String, CatalogApp) -> Pair<String, String>,
 ): List<DistributionSlice> {
-    if (apps.isEmpty()) return emptyList()
+    if (apps.isEmptyDirect()) return emptyList()
     // Perf (v6.39.0): one accumulating pass instead of
     // groupBy building a list per slice plus a sumOf
     // re-scan per group. First-appearance order, counts,
@@ -1594,7 +1594,7 @@ private fun distributionSlices(
 
 /** Nearest-rank percentile of sorted values; 0 when empty. */
 private fun percentileOf(sorted: List<Long>, percent: Int): Long {
-    if (sorted.isEmpty()) return 0L
+    if (sorted.isEmptyDirect()) return 0L
     val rank = ((percent * sorted.size + 99) / 100)
         .coerceIn(1, sorted.size)
     return sorted[rank - 1]
@@ -1730,7 +1730,7 @@ fun catalogDistributionStats(
             key = bucket.key,
             label = bucket.label,
             count = count,
-            percent = if (apps.isEmpty()) {
+            percent = if (apps.isEmptyDirect()) {
                 0.0
             } else {
                 count * 100.0 / apps.size
@@ -1748,7 +1748,7 @@ fun catalogDistributionStats(
         totalKnownBytes = totalKnownBytes,
         knownSizeCount = knownSizes.size,
         unknownSizeCount = apps.size - knownSizes.size,
-        averageSizeBytes = if (knownSizes.isEmpty()) {
+        averageSizeBytes = if (knownSizes.isEmptyDirect()) {
             0L
         } else {
             totalKnownBytes / knownSizes.size

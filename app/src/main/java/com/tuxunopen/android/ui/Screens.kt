@@ -134,6 +134,10 @@ import com.tuxunopen.android.data.sortByDescendingDirect
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.trimDirect
 import com.tuxunopen.android.data.lowercaseDirect
+import com.tuxunopen.android.data.isNotBlankDirect
+import com.tuxunopen.android.data.isNullOrBlankDirect
+import com.tuxunopen.android.data.isEmptyDirect
+import com.tuxunopen.android.data.isNotEmptyDirect
 
 /** Curated （精选） apps pinned first; input order kept inside each
  *  group, so the chosen sort mode still applies within both groups. */
@@ -454,11 +458,11 @@ fun HomeScreen(
             modifier = Modifier.fillMaxSize(),
         ) {
             val apps = state.apps
-            if (apps.isEmpty() &&
+            if (apps.isEmptyDirect() &&
                 (state.refreshing || state.catalogState == null)
             ) {
                 HomeSkeleton()
-            } else if (apps.isEmpty()) {
+            } else if (apps.isEmptyDirect()) {
                 EmptyState(
                     icon = Icons.Filled.Storefront,
                     title = "目录还没加载出来",
@@ -764,7 +768,7 @@ fun HomeScreen(
                         },
                         featuredPool = if (!needPicks) {
                             emptyList()
-                        } else if (picks.isNotEmpty()) {
+                        } else if (picks.isNotEmptyDirect()) {
                             picks
                         } else {
                             // Perf (v6.62.0): filter
@@ -834,7 +838,7 @@ fun HomeScreen(
                         light = topByStars(light, 5),
                         permissive = topByStars(permissive, 5),
                         smallApps = topByStars(smallApps, 5),
-                        curatedTop = if (picks.isNotEmpty()) {
+                        curatedTop = if (picks.isNotEmptyDirect()) {
                             // Perf (v6.62.0): take(5)
                             // copied; collect to the cap.
                             val out = ArrayList<CatalogApp>()
@@ -1114,7 +1118,7 @@ fun HomeScreen(
                             Triple(
                                 Icons.Filled.CompareArrows,
                                 "应用对比",
-                                if (state.compareIds.isEmpty()) {
+                                if (state.compareIds.isEmptyDirect()) {
                                     "选两个比一比"
                                 } else {
                                     "已选 ${state.compareIds.size} 个"
@@ -1228,7 +1232,7 @@ fun HomeScreen(
                     // Category shortcut grid (v0.8.0): two columns,
                     // tap jumps to the category tab pre-selected.
                     val gridCategories = homeGridCategories
-                    if (gridCategories.isNotEmpty()) {
+                    if (gridCategories.isNotEmptyDirect()) {
                         item(key = "title-category-grid") {
                             SectionTitle("按分类逛")
                         }
@@ -1384,7 +1388,7 @@ fun HomeScreen(
                                                 overflow =
                                                     TextOverflow.Ellipsis,
                                             )
-                                            if (app.intro.isNotBlank()) {
+                                            if (app.intro.isNotBlankDirect()) {
                                                 Text(
                                                     app.intro,
                                                     style = MaterialTheme
@@ -1432,7 +1436,7 @@ fun HomeScreen(
                             },
                             HomeSection.NEWLY_ADDED to {
                     val newlyAdded = homeNewlyAdded
-                    if (newlyAdded.isNotEmpty()) {
+                    if (newlyAdded.isNotEmptyDirect()) {
                         item(key = "title-newly") {
                             SectionTitle("新收录")
                         }
@@ -1476,7 +1480,7 @@ fun HomeScreen(
                     }
                             },
                             HomeSection.TODAY_PICK to {
-                    if (featuredPool.isNotEmpty()) {
+                    if (featuredPool.isNotEmptyDirect()) {
                         val day = (System.currentTimeMillis() / 86_400_000L)
                             .toInt()
                         val featured = featuredPool[
@@ -1519,7 +1523,7 @@ fun HomeScreen(
                                                 TextOverflow.Ellipsis,
                                         )
                                         if (featured.intro
-                                                .isNotBlank()
+                                                .isNotBlankDirect()
                                         ) {
                                             Text(
                                                 featured.intro,
@@ -1554,7 +1558,7 @@ fun HomeScreen(
                             },
                             HomeSection.RECENTLY_VIEWED to {
                     val recentViewed = homeRecentViewed
-                    if (recentViewed.isNotEmpty()) {
+                    if (recentViewed.isNotEmptyDirect()) {
                         item(key = "title-viewed") {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -1590,7 +1594,7 @@ fun HomeScreen(
                             },
                             HomeSection.CURATED to {
                     val curatedTop = homeCuratedTop
-                    if (curatedTop.isNotEmpty()) {
+                    if (curatedTop.isNotEmptyDirect()) {
                         item(key = "title-curated") {
                             SectionTitle("精选推荐")
                         }
@@ -1615,7 +1619,7 @@ fun HomeScreen(
                             },
                             HomeSection.EXTERNAL to {
                     val externalApps = homeExternal
-                    if (externalApps.isNotEmpty()) {
+                    if (externalApps.isNotEmptyDirect()) {
                         item(key = "title-external") {
                             SectionTitle("官方外链专区")
                         }
@@ -1650,7 +1654,7 @@ fun HomeScreen(
                             },
                             HomeSection.AUTO_NEW to {
                     val newAuto = homeNewAuto
-                    if (newAuto.isNotEmpty()) {
+                    if (newAuto.isNotEmptyDirect()) {
                         item(key = "title-auto") {
                             SectionTitle("自动发现新货")
                         }
@@ -1679,7 +1683,7 @@ fun HomeScreen(
                         // shots) for home/category/search/
                         // updates/detail.
                         val shotRich = homeShotRich
-                        if (shotRich.isNotEmpty()) {
+                        if (shotRich.isNotEmptyDirect()) {
                             item(key = "title-shot-rich") {
                                 SectionTitle("截图齐全精选")
                             }
@@ -1712,7 +1716,7 @@ fun HomeScreen(
                         // chars) for home/category/search/
                         // updates/detail.
                         val descRich = homeDescRich
-                        if (descRich.isNotEmpty()) {
+                        if (descRich.isNotEmptyDirect()) {
                             item(key = "title-desc-rich") {
                                 SectionTitle("介绍清楚精选")
                             }
@@ -1745,7 +1749,7 @@ fun HomeScreen(
                         // known license + intro) for home/
                         // category/search/updates/detail.
                         val profileComplete = homeProfileComplete
-                        if (profileComplete.isNotEmpty()) {
+                        if (profileComplete.isNotEmptyDirect()) {
                             item(key = "title-profile-complete") {
                                 SectionTitle("资料齐全精选")
                             }
@@ -1777,7 +1781,7 @@ fun HomeScreen(
                         // health + quality, not installed yet, so
                         // the row is always something new to try.
                         val healthy = homeHealthy
-                        if (healthy.isNotEmpty()) {
+                        if (healthy.isNotEmptyDirect()) {
                             item(key = "title-healthy") {
                                 SectionTitle("状态健康精选")
                             }
@@ -1810,7 +1814,7 @@ fun HomeScreen(
                         // stale penalized) top five, wrapping rows
                         // like every other home section.
                         val active = homeActive
-                        if (active.isNotEmpty()) {
+                        if (active.isNotEmptyDirect()) {
                             item(key = "title-active") {
                                 SectionTitle("维护活跃精选")
                             }
@@ -1842,7 +1846,7 @@ fun HomeScreen(
                         // from the last 7 days, newest first;
                         // hidden entirely when none qualify.
                         val fresh = homeFresh
-                        if (fresh.isNotEmpty()) {
+                        if (fresh.isNotEmptyDirect()) {
                             item(key = "title-fresh-week") {
                                 SectionTitle("本周新版")
                             }
@@ -1874,7 +1878,7 @@ fun HomeScreen(
                         // recorded permissions <=12 and none
                         // high-risk; unknown never qualifies.
                         val light = homeLight
-                        if (light.isNotEmpty()) {
+                        if (light.isNotEmptyDirect()) {
                             item(key = "title-permission-light") {
                                 SectionTitle("权限克制精选")
                             }
@@ -1906,7 +1910,7 @@ fun HomeScreen(
                         // MIT/Apache/BSD family only; unknown
                         // licenses never qualify.
                         val permissive = homePermissive
-                        if (permissive.isNotEmpty()) {
+                        if (permissive.isNotEmptyDirect()) {
                             item(key = "title-permissive-picks") {
                                 SectionTitle("许可证宽松精选")
                             }
@@ -1938,7 +1942,7 @@ fun HomeScreen(
                         // isSmallApp rule everywhere; unknown
                         // size / external never qualifies.
                         val smallApps = homeSmallApps
-                        if (smallApps.isNotEmpty()) {
+                        if (smallApps.isNotEmptyDirect()) {
                             item(key = "title-small") {
                                 SectionTitle("轻量小应用")
                             }
@@ -1967,7 +1971,7 @@ fun HomeScreen(
                             },
                             HomeSection.RECENTLY_UPDATED to {
                     val recent = homeRecent
-                    if (recent.isNotEmpty()) {
+                    if (recent.isNotEmptyDirect()) {
                         item(key = "title-recent") { SectionTitle("最近更新") }
                         items(recent, key = { "recent-" + it.id }, contentType = { "app" }) { app ->
                             AppRow(
@@ -1993,7 +1997,7 @@ fun HomeScreen(
                     // rule (>=10k recorded stars) everywhere;
                     // unknown stars never qualifies.
                     val popular = homePopular
-                    if (popular.isNotEmpty()) {
+                    if (popular.isNotEmptyDirect()) {
                         item(key = "title-popular") { SectionTitle("大家都在用") }
                         items(popular, key = { "pop-" + it.id }, contentType = { "app" }) { app ->
                             AppRow(
@@ -2079,7 +2083,7 @@ fun HomeScreen(
                     for (section in visibleSections) {
                         homeSections[section]?.invoke(this)
                     }
-                    if (visibleSections.isEmpty()) {
+                    if (visibleSections.isEmptyDirect()) {
                         item(key = "home-sections-empty") {
                             EmptyState(
                                 icon = Icons.Filled.Tune,
@@ -2116,14 +2120,14 @@ fun CategoryScreen(
 ) {
     var selected by remember {
         mutableStateOf(
-            initialCategory?.takeIf { it.isNotBlank() }
+            initialCategory?.takeIf { it.isNotBlankDirect() }
                 ?: CATEGORIES.firstDirect(),
         )
     }
     // Home shortcut grid jump: honor a changed target even if this
     // screen was already composed once.
     androidx.compose.runtime.LaunchedEffect(initialCategory) {
-        if (!initialCategory.isNullOrBlank()) {
+        if (!initialCategory.isNullOrBlankDirect()) {
             selected = initialCategory
         }
     }
@@ -2221,7 +2225,7 @@ fun CategoryScreen(
             val featured = remember(group) {
                 categoryFeatured(group)
             }
-            if (group.isEmpty()) {
+            if (group.isEmptyDirect()) {
                 EmptyState(
                     icon = Icons.Filled.SearchOff,
                     title = "这个分类暂时是空的",
@@ -2242,7 +2246,7 @@ fun CategoryScreen(
                             state, category, group, onOpenDepth,
                         )
                     }
-                    if (featured.isNotEmpty()) {
+                    if (featured.isNotEmptyDirect()) {
                         item(key = "category-featured-" + category) {
                             CategoryFeaturedRow(
                                 state = state,
@@ -2505,7 +2509,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             placeholder = { Text("名称、作者或包名") },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-            trailingIcon = if (query.isNotEmpty()) {
+            trailingIcon = if (query.isNotEmptyDirect()) {
                 {
                     IconButton(onClick = { query = "" }) {
                         Icon(Icons.Filled.Close, contentDescription = "清空搜索")
@@ -2517,7 +2521,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             singleLine = true,
             shape = MaterialTheme.shapes.extraLarge,
         )
-        if (query.isEmpty() && history.isNotEmpty()) {
+        if (query.isEmptyDirect() && history.isNotEmptyDirect()) {
             FlowRow(
                 modifier = Modifier.fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp),
@@ -2557,7 +2561,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 )
             }
         }
-        if (query.isEmpty()) {
+        if (query.isEmptyDirect()) {
             FlowRow(
                 modifier = Modifier.fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp),
@@ -2605,10 +2609,10 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 saved.summary() + "。"
             Haptics.tick()
         }
-        val conditionMeaningful = query.isNotBlank() || anyFilter
+        val conditionMeaningful = query.isNotBlankDirect() || anyFilter
         AnimatedVisibility(
             visible = searchTopVisible &&
-                (state.savedSearches.isNotEmpty() ||
+                (state.savedSearches.isNotEmptyDirect() ||
                     conditionMeaningful),
             enter = expandVertically() + fadeIn(),
             exit = shrinkVertically() + fadeOut(),
@@ -2656,7 +2660,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     )
                 },
             )
-            if (state.savedSearches.isNotEmpty()) {
+            if (state.savedSearches.isNotEmptyDirect()) {
                 FilterChip(
                     selected = false,
                     onClick = { showSavedManager = true },
@@ -2783,7 +2787,7 @@ exit = androidx.compose.animation.fadeOut(),
                         verticalArrangement =
                             Arrangement.spacedBy(10.dp),
                     ) {
-                        if (state.savedSearches.isEmpty()) {
+                        if (state.savedSearches.isEmptyDirect()) {
                             Text(
                                 "还没有保存的搜索。选好筛选后点" +
                                     "「保存当前条件」就能存下来。",
@@ -2950,7 +2954,7 @@ exit = androidx.compose.animation.fadeOut(),
             // Keyword = relevance order (exact and
             // initials hits first, fuzzy typo hits last);
             // no keyword = catalog order, as before.
-            if (q.isNotEmpty()) {
+            if (q.isNotEmptyDirect()) {
                 SearchMatch.search(inCategory, query)
             } else {
                 inCategory
@@ -2979,7 +2983,7 @@ exit = androidx.compose.animation.fadeOut(),
         }
         // "Did you mean" for typo'd queries with no/weak hits.
         val suggestions = remember(results, query, state.apps) {
-            if (results.isEmpty() && query.isNotBlank()) {
+            if (results.isEmptyDirect() && query.isNotBlankDirect()) {
                 SearchMatch.suggestions(state.apps, query)
             } else {
                 emptyList()
@@ -2992,7 +2996,7 @@ exit = androidx.compose.animation.fadeOut(),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
         )
-        if (suggestions.isNotEmpty()) {
+        if (suggestions.isNotEmptyDirect()) {
             FlowRow(
                 modifier = Modifier.fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp),
@@ -3016,7 +3020,7 @@ exit = androidx.compose.animation.fadeOut(),
             }
         }
         AnimatedContent(
-            targetState = results.isEmpty(),
+            targetState = results.isEmptyDirect(),
             label = "search-results",
         transitionSpec = { fadeIn() togetherWith fadeOut() },
         ) { empty ->
@@ -3271,7 +3275,7 @@ fun BatchProgressCard(state: StoreState) {
                         text = when {
                             active > 0 ->
                                 "正在批量更新：下载中 ${downloading.size} 个" +
-                                    if (queuedIds.isNotEmpty()) {
+                                    if (queuedIds.isNotEmptyDirect()) {
                                         "，排队 ${queuedIds.size} 个"
                                     } else {
                                         ""
@@ -3316,8 +3320,8 @@ fun BatchProgressCard(state: StoreState) {
                         )
                     }
                 }
-                if (downloading.isNotEmpty() ||
-                    queuedIds.isNotEmpty()
+                if (downloading.isNotEmptyDirect() ||
+                    queuedIds.isNotEmptyDirect()
                 ) {
                     androidx.compose.material3.TextButton(
                         onClick = {
@@ -3457,7 +3461,7 @@ fun UpdatesScreen(
         // by size); only 可更新/全部 remain, auto-hiding.
         AnimatedVisibility(
             visible = updatesTopVisible &&
-                installedApps.isNotEmpty(),
+                installedApps.isNotEmptyDirect(),
             enter = expandVertically() + fadeIn(),
             exit = shrinkVertically() + fadeOut(),
         ) {
@@ -3557,15 +3561,15 @@ fun UpdatesScreen(
             out
         }
         when {
-            updates.isEmpty() && onlyUpdatable -> {
+            updates.isEmptyDirect() && onlyUpdatable -> {
                 EmptyState(
                     icon = Icons.Filled.CheckCircle,
                     title = "都已经是最新版",
-                    subtitle = if (installedApps.isEmpty()) {
+                    subtitle = if (installedApps.isEmptyDirect()) {
                         "你还没装过目录里的 App，去首页逛逛吧。"
                     } else {
                         "目录里你装了 ${installedApps.size} 个 App，暂时没有新版。" +
-                            if (ignored.isNotEmpty()) {
+                            if (ignored.isNotEmptyDirect()) {
                                 "（有 ${ignored.size} 个更新被你忽略了）"
                             } else {
                                 ""
@@ -3590,11 +3594,11 @@ fun UpdatesScreen(
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(
-                                text = if (updates.isEmpty()) {
+                                text = if (updates.isEmptyDirect()) {
                                     "没有可更新的，下面是你装的全部 App"
                                 } else {
                                     "${updates.size} 个 App 有新版" +
-                                        if (inStoreUpdates.isNotEmpty()) {
+                                        if (inStoreUpdates.isNotEmptyDirect()) {
                                             "，店内可直接更新 " +
                                                 inStoreUpdates.size +
                                                 " 个共 " +
@@ -3606,7 +3610,7 @@ fun UpdatesScreen(
                                             ""
                                         } +
                                         if (externalUpdates
-                                                .isNotEmpty()
+                                                .isNotEmptyDirect()
                                         ) {
                                             "；官方外链 " +
                                                 externalUpdates.size +
@@ -3619,7 +3623,7 @@ fun UpdatesScreen(
                                 fontWeight = FontWeight.SemiBold,
                             )
                             val batchUpdates = inStoreUpdates
-                            if (batchUpdates.isNotEmpty()) {
+                            if (batchUpdates.isNotEmptyDirect()) {
                                 Spacer(Modifier.height(10.dp))
                                 Button(
                                     onClick = {
@@ -3638,7 +3642,7 @@ fun UpdatesScreen(
                                 }
                             }
                         }
-                        if (updates.isNotEmpty()) {
+                        if (updates.isNotEmptyDirect()) {
                             androidx.compose.material3.TextButton(
                                 onClick = {
                                     state.setIgnored(
@@ -3667,8 +3671,8 @@ fun UpdatesScreen(
                             ) { Text("更新日志聚合") }
                         }
                     }
-                    if (updates.isNotEmpty() &&
-                        shownUpdates.isEmpty()
+                    if (updates.isNotEmptyDirect() &&
+                        shownUpdates.isEmptyDirect()
                     ) {
                         item(key = "updates-filter-empty") {
                             Text(
@@ -3734,7 +3738,7 @@ fun UpdatesScreen(
                             }
                         }
                     }
-                    if (ignored.isNotEmpty()) {
+                    if (ignored.isNotEmptyDirect()) {
                         item(key = "ignored-title") {
                             Column {
                                 SectionTitle("已忽略的更新")
@@ -3789,7 +3793,7 @@ fun UpdatesScreen(
                             }
                         }
                     }
-                    if (!onlyUpdatable && upToDate.isNotEmpty()) {
+                    if (!onlyUpdatable && upToDate.isNotEmptyDirect()) {
                         item(key = "uptodate-title") {
                             SectionTitle("已是最新版")
                         }

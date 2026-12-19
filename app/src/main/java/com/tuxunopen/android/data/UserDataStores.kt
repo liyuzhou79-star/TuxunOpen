@@ -69,7 +69,7 @@ object FavoriteGroups {
     private fun groupFromJson(obj: JSONObject): FavoriteGroup? {
         val id = obj.optString("id").trimDirect()
         val name = obj.optString("name").trimDirect()
-        if (id.isBlank() || name.isBlank()) return null
+        if (id.isBlankDirect() || name.isBlankDirect()) return null
         val rawIds = obj.optJSONArray("appIds")
         // Perf (v6.58.0): map + filter + distinct + take
         // was four passes; collect valid ids in one
@@ -103,7 +103,7 @@ object FavoriteGroups {
 
     private fun loadRaw(context: Context): List<FavoriteGroup> {
         val raw = prefs(context).getString(KEY, "") ?: ""
-        if (raw.isBlank()) return emptyList()
+        if (raw.isBlankDirect()) return emptyList()
         return try {
             val arr = JSONArray(raw)
             // Perf (v6.61.0): mapNotNull built an
@@ -143,7 +143,7 @@ object FavoriteGroups {
 
     private fun cleanName(name: String): String {
         val clean = name.trimDirect()
-        if (clean.isEmpty()) {
+        if (clean.isEmptyDirect()) {
             throw IllegalArgumentException("分组名字不能为空。")
         }
         if (clean.length > MAX_NAME) {
@@ -164,7 +164,7 @@ object FavoriteGroups {
         var taken = false
         for (group in groups) {
             if (group.id != exceptId &&
-                group.name.equals(name, ignoreCase = true)
+                group.name.equalsIgnoreCaseDirect(name, ignoreCase = true)
             ) {
                 taken = true
                 break
@@ -566,7 +566,7 @@ object FavoriteGroups {
         nowMillis: Long = System.currentTimeMillis(),
     ): FavoriteGroupImportResult {
         val incoming = normalizeImported(imported, validIds)
-        if (incoming.isEmpty()) {
+        if (incoming.isEmptyDirect()) {
             return FavoriteGroupImportResult(0, 0, 0)
         }
         val groups = ArrayList(loadRaw(context))
@@ -576,7 +576,7 @@ object FavoriteGroups {
         val favorites = LinkedHashSet(FavoritesStore.load(context))
         for (group in incoming) {
             val byName = groups.indexOfFirst {
-                it.name.equals(group.name, ignoreCase = true)
+                it.name.equalsIgnoreCaseDirect(group.name, ignoreCase = true)
             }
             if (byName >= 0) {
                 val current = groups[byName]
@@ -680,7 +680,7 @@ object FavoriteGroups {
         val result = ArrayList<FavoriteGroup>()
         for (group in groups) {
             val name = group.name.trimDirect().takeDirect(MAX_NAME)
-            if (name.isEmpty()) continue
+            if (name.isEmptyDirect()) continue
             if (!seenNames.add(name.lowercaseDirect())) continue
             // First group to claim an app keeps it (one-group rule).
             // Perf (v6.64.0): map + filter + take copied
@@ -763,8 +763,8 @@ data class SavedSearch(
 ) {
     /** True when this condition restricts anything at all. */
     val isMeaningful: Boolean
-        get() = query.isNotBlank() || filter.isActive ||
-            favoritesOnly || !category.isNullOrBlank()
+        get() = query.isNotBlankDirect() || filter.isActive ||
+            favoritesOnly || !category.isNullOrBlankDirect()
 
     /**
      * Facet/category/favorites match. Keyword matching stays with
@@ -786,8 +786,8 @@ data class SavedSearch(
         favoriteIds: Set<String> = emptySet(),
     ): Boolean {
         if (favoritesOnly && app.id !in favoriteIds) return false
-        if (wantedCategory.isNotEmpty() &&
-            !app.category.equals(wantedCategory, ignoreCase = true)
+        if (wantedCategory.isNotEmptyDirect() &&
+            !app.category.equalsIgnoreCaseDirect(wantedCategory, ignoreCase = true)
         ) {
             return false
         }
@@ -797,21 +797,21 @@ data class SavedSearch(
     /** Plain substring keyword match on name/author/package/id. */
     fun matchesQuery(app: CatalogApp): Boolean {
         val q = queryKey
-        if (q.isEmpty()) return true
+        if (q.isEmptyDirect()) return true
         // Perf (v6.38.0): case-insensitive contains on
         // the raw fields; lowercase() copied all four
         // strings for every app checked.
-        return app.name.contains(q, ignoreCase = true) ||
-            app.author.contains(q, ignoreCase = true) ||
-            app.packageName.contains(q, ignoreCase = true) ||
-            app.id.contains(q, ignoreCase = true)
+        return app.name.containsDirect(q, ignoreCase = true) ||
+            app.author.containsDirect(q, ignoreCase = true) ||
+            app.packageName.containsDirect(q, ignoreCase = true) ||
+            app.id.containsDirect(q, ignoreCase = true)
     }
 
     /** "关键词 · GitHub · MIT · ≤50MB · 只看收藏" style summary. */
     fun summary(): String {
         val parts = ArrayList<String>()
-        if (query.isNotBlank()) parts.add(query.trimDirect())
-        category?.trimDirect()?.takeIf { it.isNotEmpty() }?.let { parts.add(it) }
+        if (query.isNotBlankDirect()) parts.add(query.trimDirect())
+        category?.trimDirect()?.takeIf { it.isNotEmptyDirect() }?.let { parts.add(it) }
         for (source in filter.sources.sortedDirect()) {
             parts.add(
                 when (CatalogSearchFilter.normalizeSource(source)) {
@@ -833,7 +833,7 @@ data class SavedSearch(
             parts.add("≥${formatSize(lo)}")
         }
         if (favoritesOnly) parts.add("只看收藏")
-        return if (parts.isEmpty()) "全部应用" else parts.joinDirect(" · ")
+        return if (parts.isEmptyDirect()) "全部应用" else parts.joinDirect(" · ")
     }
 }
 
@@ -867,7 +867,7 @@ object SavedSearches {
         val licenses = LinkedHashSet<String>()
         for (license in filter.licenses) {
             val trimmed = license.trimDirect()
-            if (trimmed.isNotEmpty()) licenses.add(trimmed)
+            if (trimmed.isNotEmptyDirect()) licenses.add(trimmed)
         }
         return CatalogSearchFilter(
             sources = sources,
@@ -886,10 +886,10 @@ object SavedSearches {
     }
 
     private fun sameCondition(a: SavedSearch, b: SavedSearch): Boolean =
-        a.query.trimDirect().equals(b.query.trimDirect(), ignoreCase = true) &&
+        a.query.trimDirect().equalsIgnoreCaseDirect(b.query.trimDirect(), ignoreCase = true) &&
             a.favoritesOnly == b.favoritesOnly &&
             a.category?.trimDirect().orEmpty()
-                .equals(b.category?.trimDirect().orEmpty(), ignoreCase = true) &&
+                .equalsIgnoreCaseDirect(b.category?.trimDirect().orEmpty(), ignoreCase = true) &&
             a.sort?.trimDirect().orEmpty() == b.sort?.trimDirect().orEmpty() &&
             normalizeFilter(a.filter) == normalizeFilter(b.filter)
 
@@ -921,14 +921,14 @@ object SavedSearches {
         val out = LinkedHashSet<String>()
         for (i in 0 until arr.length()) {
             val value = arr.optString(i).trimDirect()
-            if (value.isNotEmpty()) out.add(value)
+            if (value.isNotEmptyDirect()) out.add(value)
         }
         return out
     }
 
     private fun searchFromJson(obj: JSONObject): SavedSearch? {
         val id = obj.optString("id").trimDirect()
-        if (id.isBlank()) return null
+        if (id.isBlankDirect()) return null
         val filterObj = obj.optJSONObject("filter")
         val filter = normalizeFilter(
             CatalogSearchFilter(
@@ -959,9 +959,9 @@ object SavedSearches {
             filter = filter,
             favoritesOnly = obj.optBoolean("favoritesOnly"),
             category = obj.optString("category").trimDirect()
-                .takeIf { it.isNotEmpty() && it != "null" },
+                .takeIf { it.isNotEmptyDirect() && it != "null" },
             sort = obj.optString("sort").trimDirect()
-                .takeIf { it.isNotEmpty() && it != "null" },
+                .takeIf { it.isNotEmptyDirect() && it != "null" },
             pinned = obj.optBoolean("pinned"),
             createdAtMillis = obj.optLong("createdAt"),
             updatedAtMillis = obj.optLong("updatedAt"),
@@ -980,7 +980,7 @@ object SavedSearches {
 
     private fun loadRaw(context: Context): List<SavedSearch> {
         val raw = prefs(context).getString(KEY, "") ?: ""
-        if (raw.isBlank()) return emptyList()
+        if (raw.isBlankDirect()) return emptyList()
         return try {
             val arr = JSONArray(raw)
             // Perf (v6.61.0): collect directly.
@@ -1056,8 +1056,8 @@ object SavedSearches {
             query = query.trimDirect().takeDirect(MAX_QUERY),
             filter = normalizeFilter(filter),
             favoritesOnly = favoritesOnly,
-            category = category?.trimDirect()?.takeIf { it.isNotEmpty() },
-            sort = sort?.trimDirect()?.takeIf { it.isNotEmpty() },
+            category = category?.trimDirect()?.takeIf { it.isNotEmptyDirect() },
+            sort = sort?.trimDirect()?.takeIf { it.isNotEmptyDirect() },
             pinned = pinned,
         )
         if (!draft.isMeaningful) {
@@ -1119,19 +1119,19 @@ object SavedSearches {
         val current = searches.firstDirect { it.id == id } ?: return null
         val updated = current.copy(
             name = name?.trimDirect()?.takeDirect(MAX_NAME)
-                ?.takeIf { it.isNotEmpty() } ?: current.name,
+                ?.takeIf { it.isNotEmptyDirect() } ?: current.name,
             query = query?.trimDirect()?.takeDirect(MAX_QUERY) ?: current.query,
             filter = filter?.let { normalizeFilter(it) } ?: current.filter,
             favoritesOnly = favoritesOnly ?: current.favoritesOnly,
             category = when {
                 clearCategory -> null
                 category != null -> category.trimDirect()
-                    .takeIf { it.isNotEmpty() }
+                    .takeIf { it.isNotEmptyDirect() }
                 else -> current.category
             },
             sort = when {
                 clearSort -> null
-                sort != null -> sort.trimDirect().takeIf { it.isNotEmpty() }
+                sort != null -> sort.trimDirect().takeIf { it.isNotEmptyDirect() }
                 else -> current.sort
             },
             pinned = pinned ?: current.pinned,
@@ -1153,7 +1153,7 @@ object SavedSearches {
     }
 
     fun rename(context: Context, id: String, name: String): SavedSearch? {
-        if (name.isBlank()) {
+        if (name.isBlankDirect()) {
             throw IllegalArgumentException("名字不能为空。")
         }
         return update(context, id, name = name)
@@ -1234,7 +1234,7 @@ object SavedSearches {
         imported: List<SavedSearch>,
     ): Int {
         val incoming = normalizeImported(imported)
-        if (incoming.isEmpty()) return 0
+        if (incoming.isEmptyDirect()) return 0
         val searches = ArrayList(loadRaw(context))
         var added = 0
         for (search in incoming) {
@@ -1291,8 +1291,8 @@ object SavedSearches {
                 query = search.query.trimDirect().takeDirect(MAX_QUERY),
                 filter = normalizeFilter(search.filter),
                 category = search.category?.trimDirect()
-                    ?.takeIf { it.isNotEmpty() },
-                sort = search.sort?.trimDirect()?.takeIf { it.isNotEmpty() },
+                    ?.takeIf { it.isNotEmptyDirect() },
+                sort = search.sort?.trimDirect()?.takeIf { it.isNotEmptyDirect() },
                 useCount = search.useCount.coerceAtLeast(0),
             )
             if (!clean.isMeaningful) continue
@@ -1351,7 +1351,7 @@ data class PersonalAppNote(
     val updatedAtMillis: Long = 0L,
 ) {
     val hasRating: Boolean get() = rating in 1..5
-    val hasNote: Boolean get() = note.isNotBlank()
+    val hasNote: Boolean get() = note.isNotBlankDirect()
     val isEmpty: Boolean get() = !hasRating && !hasNote
 }
 
@@ -1441,7 +1441,7 @@ object PersonalNotesStore {
 
     private fun loadRaw(context: Context): List<PersonalAppNote> {
         val raw = prefs(context).getString(KEY, "") ?: ""
-        if (raw.isBlank()) return emptyList()
+        if (raw.isBlankDirect()) return emptyList()
         return try {
             val arr = JSONArray(raw)
             val seen = HashSet<String>()
@@ -1888,7 +1888,7 @@ object HomeSectionsStore {
 
     private fun loadStored(context: Context): List<HomeSectionSetting> {
         val raw = prefs(context).getString(KEY, "") ?: ""
-        if (raw.isBlank()) return emptyList()
+        if (raw.isBlankDirect()) return emptyList()
         return try {
             val arr = JSONArray(raw)
             // Perf (v6.64.0): range + mapNotNull copied
@@ -2084,7 +2084,7 @@ object HomeSectionsStore {
         context: Context,
         imported: List<HomeSectionSetting>,
     ): Boolean {
-        if (imported.isEmpty()) return false
+        if (imported.isEmptyDirect()) return false
         persist(context, imported)
         return true
     }
@@ -2182,7 +2182,7 @@ object NotificationInboxStore {
         val kind = InboxKind.fromId(obj.optString("kind"))
             ?: return null
         val title = obj.optString("title").trimDirect()
-        if (title.isBlank()) return null
+        if (title.isBlankDirect()) return null
         val appId = obj.optString("appId").trimDirect()
             .takeIf { it.length in 1..128 && isValidIdDirect(it) }
         return InboxEntry(
@@ -2200,7 +2200,7 @@ object NotificationInboxStore {
 
     private fun loadRaw(context: Context): List<InboxEntry> {
         val raw = prefs(context).getString(KEY, "") ?: ""
-        if (raw.isBlank()) return emptyList()
+        if (raw.isBlankDirect()) return emptyList()
         return try {
             val arr = JSONArray(raw)
             // Perf (v6.61.0): collect once, sort in
@@ -2231,7 +2231,7 @@ object NotificationInboxStore {
         if (capped.size > MAX_ENTRIES) {
             capped.subList(MAX_ENTRIES, capped.size).clear()
         }
-        if (capped.isEmpty()) {
+        if (capped.isEmptyDirect()) {
             prefs(context).edit().remove(KEY).apply()
             return
         }
@@ -2304,13 +2304,13 @@ object NotificationInboxStore {
         nowMillis: Long = System.currentTimeMillis(),
     ): InboxEntry? {
         val cleanTitle = title.trimDirect().takeDirect(MAX_TITLE)
-        if (cleanTitle.isBlank()) return null
+        if (cleanTitle.isBlankDirect()) return null
         val cleanBody = body.trimDirect().takeDirect(MAX_BODY)
         val cleanAppId = appId?.trimDirect()
             ?.takeIf { it.length in 1..128 && isValidIdDirect(it) }
         val key = dedupeKey.trimDirect().takeDirect(200)
         val entries = ArrayList(loadRaw(context))
-        val existing = if (key.isBlank()) {
+        val existing = if (key.isBlankDirect()) {
             null
         } else {
             entries.firstDirect { it.dedupeKey == key }
@@ -2359,7 +2359,7 @@ object NotificationInboxStore {
         context = context,
         kind = InboxKind.UPDATE,
         title = "${app.name} 有新版 ${app.version}",
-        body = if (installedVersion.isNullOrBlank()) {
+        body = if (installedVersion.isNullOrBlankDirect()) {
             "点开可以看这次更新了什么，再决定装不装。"
         } else {
             "你装的是 $installedVersion，目录里是 ${app.version}。"
@@ -2569,13 +2569,13 @@ object NotificationInboxStore {
         context: Context,
         imported: List<InboxEntry>,
     ): Int {
-        if (imported.isEmpty()) return 0
+        if (imported.isEmptyDirect()) return 0
         val entries = ArrayList(loadRaw(context))
         var added = 0
         for (incoming in imported) {
             val index = entries.indexOfFirst { local ->
                 local.id == incoming.id ||
-                    (incoming.dedupeKey.isNotBlank() &&
+                    (incoming.dedupeKey.isNotBlankDirect() &&
                         local.dedupeKey == incoming.dedupeKey)
             }
             if (index < 0) {
@@ -2761,8 +2761,8 @@ object InstalledListExport {
      * "没读到清单" in its own words.
      */
     fun parseJson(text: String): List<InstalledListEntry> {
-        val start = text.indexOf('{')
-        val end = text.lastIndexOf('}')
+        val start = text.indexOfDirect('{')
+        val end = text.lastIndexOfDirect('}')
         if (start < 0 || end <= start) return emptyList()
         val root = try {
             JSONObject(text.substring(start, end + 1))
@@ -2770,7 +2770,7 @@ object InstalledListExport {
             return emptyList()
         }
         val type = root.optString("type")
-        if (type.isNotBlank() && type != EXPORT_TYPE) return emptyList()
+        if (type.isNotBlankDirect() && type != EXPORT_TYPE) return emptyList()
         val arr = root.optJSONArray("apps") ?: return emptyList()
         // Perf (v6.66.0): range + mapNotNull
         // copied; collect directly. Same entries.
@@ -2779,7 +2779,7 @@ object InstalledListExport {
             val obj = arr.optJSONObject(i) ?: continue
             val appId = obj.optString("appId").trimDirect()
             val name = obj.optString("name").trimDirect()
-            if (appId.isBlank() && name.isBlank()) {
+            if (appId.isBlankDirect() && name.isBlankDirect()) {
                 continue
             }
             out.add(InstalledListEntry(
@@ -2909,7 +2909,7 @@ data class BatchOperationState(
         if (failedCount > 0) extras.add("$failedCount 个失败")
         if (skippedCount > 0) extras.add("$skippedCount 个跳过")
         if (pendingCount > 0) extras.add("$pendingCount 个等待中")
-        return if (extras.isEmpty()) {
+        return if (extras.isEmptyDirect()) {
             base
         } else {
             base + "（" + extras.joinDirect("，") + "）"
@@ -2946,14 +2946,14 @@ object BatchSelectionStore {
         val out = LinkedHashSet<String>()
         val raw = prefs(context).getString(KEY, "") ?: ""
         for (id in raw.splitDirect("\n")) {
-            if (id.isNotBlank()) out.add(id)
+            if (id.isNotBlankDirect()) out.add(id)
         }
         return out
     }
 
     fun save(context: Context, ids: Set<String>) {
         val cleaned = clean(ids)
-        if (cleaned.isEmpty()) {
+        if (cleaned.isEmptyDirect()) {
             prefs(context).edit().remove(KEY).apply()
         } else {
             prefs(context).edit()
@@ -3055,7 +3055,7 @@ object BatchOperationStore {
                 appIds.add(id)
             }
         }
-        if (appIds.isEmpty()) return null
+        if (appIds.isEmptyDirect()) return null
         val rawStatuses = obj.optJSONObject("statuses")
         val statuses = LinkedHashMap<String, BatchItemStatus>()
         if (rawStatuses != null) {
@@ -3078,7 +3078,7 @@ object BatchOperationStore {
 
     fun load(context: Context): BatchOperationState? {
         val raw = prefs(context).getString(KEY, "") ?: ""
-        if (raw.isBlank()) return null
+        if (raw.isBlankDirect()) return null
         return try {
             stateFromJson(JSONObject(raw))
         } catch (_: Exception) {

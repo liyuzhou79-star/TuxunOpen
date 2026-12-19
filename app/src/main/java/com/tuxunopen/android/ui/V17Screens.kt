@@ -95,6 +95,12 @@ import com.tuxunopen.android.data.maxOfDirectOrNull
 import com.tuxunopen.android.data.sortByDirect
 import com.tuxunopen.android.data.trimDirect
 import com.tuxunopen.android.data.lowercaseDirect
+import com.tuxunopen.android.data.isNotBlankDirect
+import com.tuxunopen.android.data.isNullOrBlankDirect
+import com.tuxunopen.android.data.isEmptyDirect
+import com.tuxunopen.android.data.isNotEmptyDirect
+import com.tuxunopen.android.data.startsWithDirect
+import com.tuxunopen.android.data.equalsIgnoreCaseDirect
 
 /**
  * v1.7.0 UI: favorites share page with import preview,
@@ -161,7 +167,7 @@ private fun CompactAppRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (app.intro.isNotBlank()) {
+            if (app.intro.isNotBlankDirect()) {
                 Text(
                     app.intro,
                     style = MaterialTheme.typography.bodySmall,
@@ -330,7 +336,7 @@ fun FavoritesShareScreen(
                     Spacer(Modifier.height(8.dp))
                     Text(
                         "分享出去的是收藏清单（App 名字、id" +
-                            if (state.favoriteGroups.isEmpty()) {
+                            if (state.favoriteGroups.isEmptyDirect()) {
                                 "），不含安装包。"
                             } else {
                                 "，加上 ${state.favoriteGroups.size} 个分组），" +
@@ -371,7 +377,7 @@ fun FavoritesShareScreen(
                                 )
                                 Haptics.tick()
                             },
-                            enabled = favoriteApps.isNotEmpty(),
+                            enabled = favoriteApps.isNotEmptyDirect(),
                             shapes = ButtonDefaults.shapes(),
                         ) {
                             Icon(Icons.Filled.Share, contentDescription = null)
@@ -394,7 +400,7 @@ fun FavoritesShareScreen(
                                 note = "收藏夹清单已复制，粘贴给朋友就行。"
                                 Haptics.tick()
                             },
-                            enabled = favoriteApps.isNotEmpty(),
+                            enabled = favoriteApps.isNotEmptyDirect(),
                             shapes = ButtonDefaults.shapes(),
                         ) {
                             Icon(
@@ -432,7 +438,7 @@ fun FavoritesShareScreen(
                                 "也能拿去做二维码。"
                             Haptics.tick()
                         },
-                        enabled = favoriteApps.isNotEmpty(),
+                        enabled = favoriteApps.isNotEmptyDirect(),
                         shapes = ButtonDefaults.shapes(),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
@@ -445,7 +451,7 @@ fun FavoritesShareScreen(
                     }
                 }
             }
-            if (state.favoriteGroups.isNotEmpty()) {
+            if (state.favoriteGroups.isNotEmptyDirect()) {
                 item(key = "fav-share-groups") {
                     V17Card {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -510,7 +516,7 @@ fun FavoritesShareScreen(
                     }
                 }
             }
-            if (favoriteApps.isEmpty()) {
+            if (favoriteApps.isEmptyDirect()) {
                 item(key = "fav-share-empty") {
                     EmptyState(
                         icon = Icons.Filled.Favorite,
@@ -582,7 +588,7 @@ fun FavoritesShareScreen(
                         OutlinedButton(
                             onClick = {
                                 val pasted = clipboard.getText()?.text
-                                if (pasted.isNullOrBlank()) {
+                                if (pasted.isNullOrBlankDirect()) {
                                     error = "剪贴板里没有文字，" +
                                         "先复制朋友分享的清单再回来。"
                                 } else {
@@ -603,7 +609,7 @@ fun FavoritesShareScreen(
                         }
                         Button(
                             onClick = { buildPreview() },
-                            enabled = importText.isNotBlank(),
+                            enabled = importText.isNotBlankDirect(),
                             shapes = ButtonDefaults.shapes(),
                         ) {
                             Text("预览导入内容")
@@ -653,7 +659,7 @@ fun FavoritesShareScreen(
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
-                        if (currentPreview.note.isNotBlank()) {
+                        if (currentPreview.note.isNotBlankDirect()) {
                             Spacer(Modifier.height(4.dp))
                             Text(
                                 currentPreview.note,
@@ -675,7 +681,7 @@ fun FavoritesShareScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        if (currentPreview.groups.isNotEmpty()) {
+                        if (currentPreview.groups.isNotEmptyDirect()) {
                             Spacer(Modifier.height(8.dp))
                             currentPreview.groups.forEach { group ->
                                 Text(
@@ -688,7 +694,7 @@ fun FavoritesShareScreen(
                     }
                 }
                 val newItems = importPartition.first
-                if (newItems.isNotEmpty()) {
+                if (newItems.isNotEmptyDirect()) {
                     item(key = "fav-import-new-title") {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
@@ -806,7 +812,7 @@ fun FavoritesShareScreen(
                     }
                 }
                 val otherItems = importPartition.second
-                if (otherItems.isNotEmpty()) {
+                if (otherItems.isNotEmptyDirect()) {
                     item(key = "fav-import-other") {
                         V17Card {
                             Text(
@@ -899,7 +905,7 @@ fun FavoritesShareScreen(
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Button(
                                 onClick = { applyImport(replace = false) },
-                                enabled = selectedIds.isNotEmpty(),
+                                enabled = selectedIds.isNotEmptyDirect(),
                                 shapes = ButtonDefaults.shapes(),
                             ) {
                                 Text("合并导入勾选的")
@@ -1020,7 +1026,7 @@ fun UpdatePolicyScreen(
                     Spacer(Modifier.height(12.dp))
                     Text(
                         "现在有 ${pending.size} 个更新等着" +
-                            if (pending.isEmpty()) {
+                            if (pending.isEmptyDirect()) {
                                 "。"
                             } else {
                                 "，安装包合计约 ${formatSize(pendingBytes)}。"
@@ -1035,7 +1041,7 @@ fun UpdatePolicyScreen(
                                 state.queuePendingUpdates()
                                 checkTick++
                             },
-                            enabled = pending.isNotEmpty(),
+                            enabled = pending.isNotEmptyDirect(),
                             shapes = ButtonDefaults.shapes(),
                         ) {
                             Icon(
@@ -1104,7 +1110,7 @@ fun UpdatePolicyScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    if (decision.blockReasons.isNotEmpty()) {
+                    if (decision.blockReasons.isNotEmptyDirect()) {
                         Spacer(Modifier.height(10.dp))
                         decision.blockReasons.forEach { reason ->
                             Row(
@@ -1276,7 +1282,7 @@ fun UpdatePolicyScreen(
             item(key = "policy-pending-title") {
                 SectionTitle("等着更新的 App")
             }
-            if (pending.isEmpty()) {
+            if (pending.isEmptyDirect()) {
                 item(key = "policy-pending-empty") {
                     EmptyState(
                         icon = Icons.Filled.CheckCircle,
@@ -1359,8 +1365,8 @@ private fun appsForSlice(
         val ok = when (dimension) {
             0 -> {
                 val raw = app.license.trimDirect()
-                val key = if (raw.isEmpty() ||
-                    raw.equals(
+                val key = if (raw.isEmptyDirect() ||
+                    raw.equalsIgnoreCaseDirect(
                         "NOASSERTION", ignoreCase = true,
                     )
                 ) {
@@ -1402,8 +1408,8 @@ private fun appsForSlice(
 
 private fun licenseFamilyKey(app: CatalogApp): String {
     val raw = app.license.trimDirect()
-    val key = if (raw.isEmpty() ||
-        raw.equals("NOASSERTION", ignoreCase = true)
+    val key = if (raw.isEmptyDirect() ||
+        raw.equalsIgnoreCaseDirect("NOASSERTION", ignoreCase = true)
     ) {
         "unknown"
     } else {
@@ -1413,20 +1419,20 @@ private fun licenseFamilyKey(app: CatalogApp): String {
     // license instead of an uppercase copy per app.
     return when {
         key == "unknown" -> "unknown"
-        key.startsWith("AGPL", ignoreCase = true) -> "agpl"
-        key.startsWith("LGPL", ignoreCase = true) -> "lgpl"
-        key.startsWith("GPL", ignoreCase = true) -> "gpl"
-        key.startsWith("APACHE", ignoreCase = true) -> "apache"
-        key.startsWith("MPL", ignoreCase = true) ||
-            key.startsWith("EPL", ignoreCase = true) ||
-            key.startsWith("EUPL", ignoreCase = true) ->
+        key.startsWithDirect("AGPL", ignoreCase = true) -> "agpl"
+        key.startsWithDirect("LGPL", ignoreCase = true) -> "lgpl"
+        key.startsWithDirect("GPL", ignoreCase = true) -> "gpl"
+        key.startsWithDirect("APACHE", ignoreCase = true) -> "apache"
+        key.startsWithDirect("MPL", ignoreCase = true) ||
+            key.startsWithDirect("EPL", ignoreCase = true) ||
+            key.startsWithDirect("EUPL", ignoreCase = true) ->
             "weak-copyleft"
-        key.equals("MIT", ignoreCase = true) ||
-            key.startsWith("BSD", ignoreCase = true) ||
-            key.equals("ISC", ignoreCase = true) ||
-            key.equals("ZLIB", ignoreCase = true) ||
-            key.equals("UNLICENSE", ignoreCase = true) ||
-            key.startsWith("CC0", ignoreCase = true) ->
+        key.equalsIgnoreCaseDirect("MIT", ignoreCase = true) ||
+            key.startsWithDirect("BSD", ignoreCase = true) ||
+            key.equalsIgnoreCaseDirect("ISC", ignoreCase = true) ||
+            key.equalsIgnoreCaseDirect("ZLIB", ignoreCase = true) ||
+            key.equalsIgnoreCaseDirect("UNLICENSE", ignoreCase = true) ||
+            key.startsWithDirect("CC0", ignoreCase = true) ->
             "permissive"
         else -> "other"
     }
@@ -1459,7 +1465,7 @@ private fun localSlices(
     labelsInOrder: List<String>,
     labelOf: (CatalogApp) -> String,
 ): List<DistributionSlice> {
-    if (apps.isEmpty()) return emptyList()
+    if (apps.isEmptyDirect()) return emptyList()
     // Slim (v6.21.0): one pass accumulates count + bytes per
     // label instead of groupBy plus a sumOf per group.
     val counts = HashMap<String, Int>()
@@ -1535,7 +1541,7 @@ private fun VizSliceCard(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (slice.subLabel.isNotBlank()) {
+            if (slice.subLabel.isNotBlankDirect()) {
                 Spacer(Modifier.height(2.dp))
                 Text(
                     slice.subLabel,
@@ -1567,7 +1573,7 @@ private fun VizSliceCard(
         if (expanded) {
             Spacer(Modifier.height(8.dp))
             HorizontalDivider()
-            if (apps.isEmpty()) {
+            if (apps.isEmptyDirect()) {
                 Text(
                     "这一组是合并出来的「其他」，细项在完整分布里。",
                     style = MaterialTheme.typography.bodySmall,
@@ -1685,7 +1691,7 @@ fun CatalogVizScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("目录分布", onBack)
-        if (apps.isEmpty()) {
+        if (apps.isEmptyDirect()) {
             EmptyState(
                 icon = Icons.Filled.PieChart,
                 title = "目录还没加载出来",

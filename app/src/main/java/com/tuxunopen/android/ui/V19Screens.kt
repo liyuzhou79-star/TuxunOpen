@@ -126,6 +126,11 @@ import com.tuxunopen.android.data.minOfDirectOrNull
 import com.tuxunopen.android.data.firstDirectOrNull
 import com.tuxunopen.android.data.trimDirect
 import com.tuxunopen.android.data.lowercaseDirect
+import com.tuxunopen.android.data.isBlankDirect
+import com.tuxunopen.android.data.isNotBlankDirect
+import com.tuxunopen.android.data.isNullOrBlankDirect
+import com.tuxunopen.android.data.isEmptyDirect
+import com.tuxunopen.android.data.isNotEmptyDirect
 
 /**
  * v1.9.0 screens: catalog subscription management (category /
@@ -258,7 +263,7 @@ fun SubscriptionManageScreen(
         val categoryList = ArrayList<String>()
         val seenCategoryList = HashSet<String>()
         for (category in CATEGORIES) {
-            if (category.isBlank() || category == "全部") {
+            if (category.isBlankDirect() || category == "全部") {
                 continue
             }
             if (seenCategoryList.add(category)) {
@@ -266,7 +271,7 @@ fun SubscriptionManageScreen(
             }
         }
         for (category in seenCategories) {
-            if (category.isBlank() || category == "全部") {
+            if (category.isBlankDirect() || category == "全部") {
                 continue
             }
             if (seenCategoryList.add(category)) {
@@ -276,7 +281,7 @@ fun SubscriptionManageScreen(
         val authorList =
             ArrayList<Triple<String, List<CatalogApp>, String>>()
         for ((author, apps) in byAuthor) {
-            if (author.isBlank()) continue
+            if (author.isBlankDirect()) continue
             authorList.add(
                 Triple(author, apps, author.lowercaseDirect()),
             )
@@ -300,7 +305,7 @@ fun SubscriptionManageScreen(
     val categories = subIndex.second
     val authors = subIndex.third
     val matchedAuthors = remember(authors, authorQuery) {
-        if (authorQuery.isBlank()) {
+        if (authorQuery.isBlankDirect()) {
             authors
         } else {
             // Perf (v6.37.0): trim once, not per author.
@@ -328,7 +333,7 @@ fun SubscriptionManageScreen(
     val shownAuthors = remember(
         matchedAuthors, authorQuery, authorsExpanded,
     ) {
-        if (authorQuery.isNotBlank() || authorsExpanded) {
+        if (authorQuery.isNotBlankDirect() || authorsExpanded) {
             matchedAuthors
         } else {
             // Perf (v6.63.0): take copied; cap-stop collect.
@@ -360,7 +365,7 @@ fun SubscriptionManageScreen(
                     eligible.add(sub)
                 }
             }
-            if (eligible.isEmpty()) continue
+            if (eligible.isEmptyDirect()) continue
             val alerts = CatalogSubscriptionAlerts.detect(
                 eligible, state.apps, entry,
             )
@@ -408,7 +413,7 @@ fun SubscriptionManageScreen(
                             modifier = Modifier.weight(1f),
                         )
                     }
-                    if (recentHits.isNotEmpty()) {
+                    if (recentHits.isNotEmptyDirect()) {
                         Spacer(Modifier.height(6.dp))
                         Text(
                             "最近命中 ${recentHits.size} 个，往下翻就能看。",
@@ -457,7 +462,7 @@ fun SubscriptionManageScreen(
                 }
             }
 
-            if (subs.isNotEmpty()) {
+            if (subs.isNotEmptyDirect()) {
                 item(key = "sub-mine-title") {
                     V19SectionTitle("我的分类与作者订阅")
                 }
@@ -519,7 +524,7 @@ fun SubscriptionManageScreen(
                 }
             }
 
-            if (recentHits.isNotEmpty()) {
+            if (recentHits.isNotEmptyDirect()) {
                 item(key = "sub-hits-title") {
                     V19SectionTitle("最近命中的新应用")
                 }
@@ -606,7 +611,7 @@ fun SubscriptionManageScreen(
             }
             item(key = "sub-categories") {
                 GroupCard {
-                    if (state.apps.isEmpty()) {
+                    if (state.apps.isEmptyDirect()) {
                         Text(
                             "目录还没加载好，分类先列出来，" +
                                 "订阅开关照样能开。",
@@ -675,7 +680,7 @@ fun SubscriptionManageScreen(
                     )
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        if (authors.isEmpty()) {
+                        if (authors.isEmptyDirect()) {
                             "目录还没加载好，作者列表等目录出来再看。"
                         } else {
                             "目录里共 ${authors.size} 位作者，" +
@@ -688,7 +693,7 @@ fun SubscriptionManageScreen(
                     )
                 }
             }
-            if (authors.isNotEmpty() && shownAuthors.isEmpty()) {
+            if (authors.isNotEmptyDirect() && shownAuthors.isEmptyDirect()) {
                 item(key = "sub-author-empty") {
                     EmptyState(
                         icon = Icons.Filled.Search,
@@ -752,7 +757,7 @@ fun SubscriptionManageScreen(
                 }
             }
 
-            if (authorQuery.isBlank() && authors.size > 12) {
+            if (authorQuery.isBlankDirect() && authors.size > 12) {
                 item(key = "sub-authors-toggle") {
                     TextButton(
                         onClick = {
@@ -787,7 +792,7 @@ fun SubscriptionManageScreen(
             }
             item(key = "sub-single") {
                 GroupCard {
-                    if (singleApps.isEmpty()) {
+                    if (singleApps.isEmptyDirect()) {
                         Text(
                             "还没订阅单个 App。在任意 App 详情页打开" +
                                 "「更新提醒订阅」，装着的它有新版就" +
@@ -1033,7 +1038,7 @@ exit = androidx.compose.animation.fadeOut(),
                             },
                         )
                     }
-                    if (matching.isEmpty()) {
+                    if (matching.isEmptyDirect()) {
                         Text(
                             "目录里现在还没有这个订阅下的 App，" +
                                 "有新收录会第一时间提醒你。",
@@ -1330,7 +1335,7 @@ fun PerformanceScreen(
             var cached = 0
             for (app in apps) {
                 val url = app.iconUrl
-                if (!url.isNullOrBlank()) {
+                if (!url.isNullOrBlankDirect()) {
                     total++
                     if (IconPreloader.isCached(context, url)) {
                         cached++
@@ -1424,7 +1429,7 @@ fun PerformanceScreen(
             ) { summary ->
                 PerfKindCard(summary)
             }
-            if (report.recentSamples.isNotEmpty()) {
+            if (report.recentSamples.isNotEmptyDirect()) {
                 item(key = "perf-recent") {
                     V19Card {
                         Text(
@@ -2116,13 +2121,13 @@ private fun renderShareCardBitmap(
     val headerHeight = margin + maxOf(
         iconSize, titleHeight + 14f + authorHeight,
     ) + 56f
-    val introHeight = if (card.intro.isBlank()) {
+    val introHeight = if (card.intro.isBlankDirect()) {
         0
     } else {
         wrappedLayout(card.intro, introPaint, contentWidth, 4).height
     }
     val screenshotHeight = if (screenshot != null) 420f else 0f
-    val personalHeight = if (card.personalLine.isNullOrBlank()) {
+    val personalHeight = if (card.personalLine.isNullOrBlankDirect()) {
         0
     } else {
         wrappedLayout(
@@ -2137,7 +2142,7 @@ private fun renderShareCardBitmap(
         ).height
         factsHeight += maxOf(58f, valueHeight + 14f)
     }
-    val linkHeight = if (card.officialUrl.isNullOrBlank()) {
+    val linkHeight = if (card.officialUrl.isNullOrBlankDirect()) {
         0
     } else {
         wrappedLayout(
@@ -2232,7 +2237,7 @@ private fun renderShareCardBitmap(
     }
     y = maxOf(y, badgeRowTop) + 60f + 36f
 
-    if (card.intro.isNotBlank()) {
+    if (card.intro.isNotBlankDirect()) {
         y = drawWrapped(
             canvas, card.intro, introPaint,
             margin, y, contentWidth, 4,
@@ -2248,7 +2253,7 @@ private fun renderShareCardBitmap(
         )
         y += screenshotHeight + 36f
     }
-    if (!card.personalLine.isNullOrBlank()) {
+    if (!card.personalLine.isNullOrBlankDirect()) {
         val boxHeight = personalHeight.toFloat()
         val boxPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = colors.personalBox
@@ -2278,7 +2283,7 @@ private fun renderShareCardBitmap(
         y += maxOf(58f, valueHeight + 14f)
     }
     y += 36f
-    if (!card.officialUrl.isNullOrBlank()) {
+    if (!card.officialUrl.isNullOrBlankDirect()) {
         y = drawWrapped(
             canvas, card.officialUrl, linkPaint,
             margin, y, contentWidth, 2,

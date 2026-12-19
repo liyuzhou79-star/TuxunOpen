@@ -69,6 +69,9 @@ import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.offlineRetentionDayPresets
 import com.tuxunopen.android.data.takeDirect
+import com.tuxunopen.android.data.isBlankDirect
+import com.tuxunopen.android.data.isEmptyDirect
+import com.tuxunopen.android.data.isNotEmptyDirect
 
 /**
  * v1.3.0 screens: catalog mirror source picker, storage usage
@@ -402,7 +405,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                 }
             }
             AnimatedVisibility(
-visible = feedback.isNotEmpty(),
+visible = feedback.isNotEmptyDirect(),
 enter = androidx.compose.animation.fadeIn(),
 exit = androidx.compose.animation.fadeOut(),
 ) {
@@ -700,7 +703,7 @@ fun ChangelogScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("更新日志聚合", onBack)
-        if (updates.isEmpty()) {
+        if (updates.isEmptyDirect()) {
             EmptyState(
                 icon = Icons.Filled.CheckCircle,
                 title = "没有可更新的 App",
@@ -746,7 +749,7 @@ fun ChangelogScreen(
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.weight(1f),
                             )
-                            if (active.isNotEmpty()) {
+                            if (active.isNotEmptyDirect()) {
                                 Button(
                                     onClick = {
                                         active.forEach {
@@ -868,7 +871,7 @@ exit = androidx.compose.animation.fadeOut(),
                                     modifier = Modifier.padding(16.dp),
                                 ) {
                                     Text(
-                                        if (app.releaseNotes.isBlank()) {
+                                        if (app.releaseNotes.isBlankDirect()) {
                                             "作者这次没有写更新说明。" +
                                                 "点上面的卡片进详情，" +
                                                 "能看版本历史和官方发布页。"

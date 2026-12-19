@@ -267,7 +267,7 @@ internal fun <T> List<T>.indexOfDirect(element: T): Int {
 // Same verdict as ^[A-Za-z0-9][A-Za-z0-9._-]*$ scanned
 // directly, no regex engine per id.
 internal fun isValidIdDirect(id: String): Boolean {
-    if (id.isEmpty()) return false
+    if (id.isEmptyDirect()) return false
     for (index in id.indices) {
         val ch = id[index]
         val ok = ch in 'A'..'Z' || ch in 'a'..'z' ||
@@ -317,7 +317,7 @@ internal fun String.collapseWhitespaceDirect(): String {
 // .containsMatchIn(lower) scanned directly; the
 // external-link guard still only lets http/https out.
 internal fun hasSchemePrefixDirect(lower: String): Boolean {
-    if (lower.isEmpty() || lower[0] !in 'a'..'z') return false
+    if (lower.isEmptyDirect() || lower[0] !in 'a'..'z') return false
     for (index in 1 until lower.length) {
         val ch = lower[index]
         if (ch == ':') return true
@@ -420,6 +420,409 @@ internal fun String.uppercaseDirect(): String {
         }
     }
     return this
+}
+
+// Perf (v6.71.0): blank/empty checks, prefix/suffix and
+// substring scans, ignore-case compare/contains and
+// number parsing scan directly and return the same
+// values. Non-ASCII ignore-case and non-ASCII digits
+// still go through the original stdlib check.
+internal fun CharSequence.isBlankDirect(): Boolean {
+    for (index in indices) {
+        if (!this[index].isWhitespace()) return false
+    }
+    return true
+}
+
+internal fun CharSequence.isNotBlankDirect(): Boolean =
+    !isBlankDirect()
+
+internal fun CharSequence?.isNullOrBlankDirect(): Boolean =
+    this == null || isBlankDirect()
+
+internal fun CharSequence.isEmptyDirect(): Boolean = length == 0
+
+internal fun CharSequence.isNotEmptyDirect(): Boolean = length != 0
+
+internal fun Collection<*>.isEmptyDirect(): Boolean = size == 0
+
+internal fun Collection<*>.isNotEmptyDirect(): Boolean = size != 0
+
+internal fun Map<*, *>.isEmptyDirect(): Boolean = size == 0
+
+internal fun Map<*, *>.isNotEmptyDirect(): Boolean = size != 0
+
+internal fun Array<*>.isEmptyDirect(): Boolean = size == 0
+
+internal fun Array<*>.isNotEmptyDirect(): Boolean = size != 0
+
+internal fun LongArray.isEmptyDirect(): Boolean = size == 0
+
+internal fun LongArray.isNotEmptyDirect(): Boolean = size != 0
+
+internal fun IntArray.isEmptyDirect(): Boolean = size == 0
+
+internal fun IntArray.isNotEmptyDirect(): Boolean = size != 0
+
+internal fun ByteArray.isEmptyDirect(): Boolean = size == 0
+
+internal fun ByteArray.isNotEmptyDirect(): Boolean = size != 0
+
+internal fun CharSequence?.isNullOrEmptyDirect(): Boolean =
+    this == null || length == 0
+
+internal fun Collection<*>?.isNullOrEmptyDirect(): Boolean =
+    this == null || size == 0
+
+internal fun Map<*, *>?.isNullOrEmptyDirect(): Boolean =
+    this == null || size == 0
+
+internal fun Array<*>?.isNullOrEmptyDirect(): Boolean =
+    this == null || size == 0
+
+private fun foldAscii(ch: Char): Char =
+    if (ch in 'A'..'Z') ch + 32 else ch
+
+private fun hasNonAscii(text: CharSequence): Boolean {
+    for (index in text.indices) {
+        if (text[index].code > 127) return true
+    }
+    return false
+}
+
+internal fun String.startsWithDirect(
+    prefix: String,
+    ignoreCase: Boolean = false,
+): Boolean {
+    if (prefix.length > length) return false
+    if (ignoreCase &&
+        (hasNonAscii(this) || hasNonAscii(prefix))
+    ) {
+        return startsWith(prefix, ignoreCase = true)
+    }
+    for (index in prefix.indices) {
+        val a = this[index]
+        val b = prefix[index]
+        val same = if (ignoreCase) {
+            foldAscii(a) == foldAscii(b)
+        } else {
+            a == b
+        }
+        if (!same) return false
+    }
+    return true
+}
+
+internal fun String.endsWithDirect(
+    suffix: String,
+    ignoreCase: Boolean = false,
+): Boolean {
+    if (suffix.length > length) return false
+    if (ignoreCase &&
+        (hasNonAscii(this) || hasNonAscii(suffix))
+    ) {
+        return endsWith(suffix, ignoreCase = true)
+    }
+    val offset = length - suffix.length
+    for (index in suffix.indices) {
+        val a = this[offset + index]
+        val b = suffix[index]
+        val same = if (ignoreCase) {
+            foldAscii(a) == foldAscii(b)
+        } else {
+            a == b
+        }
+        if (!same) return false
+    }
+    return true
+}
+
+internal fun String.removePrefixDirect(prefix: String): String =
+    if (startsWithDirect(prefix)) {
+        substring(prefix.length)
+    } else {
+        this
+    }
+
+internal fun String.removeSuffixDirect(suffix: String): String =
+    if (endsWithDirect(suffix)) {
+        substring(0, length - suffix.length)
+    } else {
+        this
+    }
+
+internal fun String.equalsIgnoreCaseDirect(
+    other: String,
+    ignoreCase: Boolean = true,
+): Boolean {
+    if (!ignoreCase) return this == other
+    if (length != other.length) return false
+    if (hasNonAscii(this) || hasNonAscii(other)) {
+        return equals(other, ignoreCase = true)
+    }
+    for (index in indices) {
+        if (foldAscii(this[index]) !=
+            foldAscii(other[index])
+        ) {
+            return false
+        }
+    }
+    return true
+}
+
+internal fun String.containsDirect(
+    other: String,
+    ignoreCase: Boolean = false,
+): Boolean {
+    if (other.isEmpty()) return true
+    if (other.length > length) return false
+    if (ignoreCase &&
+        (hasNonAscii(this) || hasNonAscii(other))
+    ) {
+        return contains(other, ignoreCase = true)
+    }
+    val lastStart = length - other.length
+    for (start in 0..lastStart) {
+        var same = true
+        for (index in other.indices) {
+            val a = this[start + index]
+            val b = other[index]
+            val eq = if (ignoreCase) {
+                foldAscii(a) == foldAscii(b)
+            } else {
+                a == b
+            }
+            if (!eq) {
+                same = false
+                break
+            }
+        }
+        if (same) return true
+    }
+    return false
+}
+
+internal fun String.indexOfDirect(
+    ch: Char,
+    startIndex: Int = 0,
+): Int {
+    var index = if (startIndex < 0) 0 else startIndex
+    while (index < length) {
+        if (this[index] == ch) return index
+        index++
+    }
+    return -1
+}
+
+internal fun String.indexOfDirect(
+    other: String,
+    startIndex: Int = 0,
+): Int {
+    if (other.isEmpty()) {
+        return when {
+            startIndex < 0 -> 0
+            startIndex > length -> length
+            else -> startIndex
+        }
+    }
+    var start = if (startIndex < 0) 0 else startIndex
+    val lastStart = length - other.length
+    while (start <= lastStart) {
+        var same = true
+        for (index in other.indices) {
+            if (this[start + index] != other[index]) {
+                same = false
+                break
+            }
+        }
+        if (same) return start
+        start++
+    }
+    return -1
+}
+
+internal fun String.lastIndexOfDirect(ch: Char): Int {
+    var index = length - 1
+    while (index >= 0) {
+        if (this[index] == ch) return index
+        index--
+    }
+    return -1
+}
+
+internal fun String.substringBeforeDirect(
+    delimiter: Char,
+    missingDelimiterValue: String = this,
+): String {
+    val hit = indexOfDirect(delimiter)
+    return if (hit < 0) {
+        missingDelimiterValue
+    } else {
+        substring(0, hit)
+    }
+}
+
+internal fun String.substringBeforeDirect(
+    delimiter: String,
+    missingDelimiterValue: String = this,
+): String {
+    val hit = indexOfDirect(delimiter)
+    return if (hit < 0) {
+        missingDelimiterValue
+    } else {
+        substring(0, hit)
+    }
+}
+
+internal fun String.substringAfterDirect(
+    delimiter: Char,
+    missingDelimiterValue: String = this,
+): String {
+    val hit = indexOfDirect(delimiter)
+    return if (hit < 0) {
+        missingDelimiterValue
+    } else {
+        substring(hit + 1)
+    }
+}
+
+internal fun String.substringAfterDirect(
+    delimiter: String,
+    missingDelimiterValue: String = this,
+): String {
+    val hit = indexOfDirect(delimiter)
+    return if (hit < 0) {
+        missingDelimiterValue
+    } else {
+        substring(hit + delimiter.length)
+    }
+}
+
+internal fun String.substringBeforeLastDirect(
+    delimiter: Char,
+    missingDelimiterValue: String = this,
+): String {
+    val hit = lastIndexOfDirect(delimiter)
+    return if (hit < 0) {
+        missingDelimiterValue
+    } else {
+        substring(0, hit)
+    }
+}
+
+internal fun String.substringBeforeLastDirect(
+    delimiter: String,
+    missingDelimiterValue: String = this,
+): String {
+    if (delimiter.isEmpty()) return this
+    var hit = -1
+    var from = 0
+    while (true) {
+        val next = indexOfDirect(delimiter, from)
+        if (next < 0) break
+        hit = next
+        from = next + 1
+    }
+    return if (hit < 0) {
+        missingDelimiterValue
+    } else {
+        substring(0, hit)
+    }
+}
+
+internal fun String.substringAfterLastDirect(
+    delimiter: Char,
+    missingDelimiterValue: String = this,
+): String {
+    val hit = lastIndexOfDirect(delimiter)
+    return if (hit < 0) {
+        missingDelimiterValue
+    } else {
+        substring(hit + 1)
+    }
+}
+
+internal fun String.substringAfterLastDirect(
+    delimiter: String,
+    missingDelimiterValue: String = this,
+): String {
+    if (delimiter.isEmpty()) return ""
+    var hit = -1
+    var from = 0
+    while (true) {
+        val next = indexOfDirect(delimiter, from)
+        if (next < 0) break
+        hit = next
+        from = next + 1
+    }
+    return if (hit < 0) {
+        missingDelimiterValue
+    } else {
+        substring(hit + delimiter.length)
+    }
+}
+
+// Same result as toLongOrNull: optional sign, digits
+// only, overflow or junk gives null. Non-ASCII digits
+// keep the original parser.
+internal fun String.toLongOrNullDirect(): Long? {
+    if (isEmpty()) return null
+    if (hasNonAscii(this)) return toLongOrNull()
+    var index = 0
+    var negative = false
+    when (this[0]) {
+        '-' -> {
+            negative = true
+            index = 1
+        }
+        '+' -> index = 1
+    }
+    if (index >= length) return null
+    var result = 0L
+    while (index < length) {
+        val ch = this[index]
+        if (ch !in '0'..'9') return null
+        val digit = ch - '0'
+        if (result < (Long.MIN_VALUE + digit) / 10) {
+            return null
+        }
+        result = result * 10 - digit
+        index++
+    }
+    if (!negative) {
+        if (result == Long.MIN_VALUE) return null
+        result = -result
+    }
+    return result
+}
+
+internal fun String.toIntOrNullDirect(): Int? {
+    if (hasNonAscii(this)) return toIntOrNull()
+    val value = toLongOrNullDirect() ?: return null
+    if (value < Int.MIN_VALUE || value > Int.MAX_VALUE) {
+        return null
+    }
+    return value.toInt()
+}
+
+internal fun String.repeatDirect(n: Int): String {
+    require(n >= 0) { "Count 'n' must be non-negative, but was $n." }
+    if (n == 0 || isEmpty()) return ""
+    if (n == 1) return this
+    val out = StringBuilder(length * n)
+    for (i in 0 until n) out.append(this)
+    return out.toString()
+}
+
+internal fun String.padStartDirect(
+    length: Int,
+    padChar: Char = ' ',
+): String {
+    if (length <= this.length) return this
+    val out = StringBuilder(length)
+    for (i in 0 until length - this.length) out.append(padChar)
+    out.append(this)
+    return out.toString()
 }
 
 // Same parts as split(sep), empty and trailing parts
@@ -781,7 +1184,7 @@ object CatalogParser {
         val apps = ArrayList<CatalogApp>(arr.length())
         val interned = HashMap<String, String>()
         fun intern(value: String): String =
-            if (value.isEmpty()) {
+            if (value.isEmptyDirect()) {
                 value
             } else {
                 interned.getOrPut(value) { value }
@@ -794,7 +1197,7 @@ object CatalogParser {
             // ids and duplicate ids.
             val a = arr.optJSONObject(i) ?: continue
             val entryId = a.optString("id").trimDirect()
-            if (entryId.isEmpty() || !seenIds.add(entryId)) continue
+            if (entryId.isEmptyDirect() || !seenIds.add(entryId)) continue
             val source = a.optJSONObject("source")
             val apk = a.optJSONObject("apk")
             val description = a.optString("description")
@@ -832,7 +1235,7 @@ object CatalogParser {
                         ?.ifBlank { null },
                     sourceUrl = a.optString("sourceUrl").ifBlank { null },
                     version = version,
-                    versionName = if (versionNameRaw.isBlank() ||
+                    versionName = if (versionNameRaw.isBlankDirect() ||
                         versionNameRaw == version
                     ) {
                         version
@@ -859,7 +1262,7 @@ object CatalogParser {
                         a.optString("licenseName")
                             .ifBlank { license },
                     ),
-                    intro = if (introRaw.isBlank() ||
+                    intro = if (introRaw.isBlankDirect() ||
                         introRaw == description
                     ) {
                         description
@@ -930,7 +1333,7 @@ object CatalogParser {
         for (i in 0 until minOf(arr.length(), cap)) {
             val raw = arr.optString(i)
             val value = if (trim) raw.trimDirect() else raw
-            if (value.isNotBlank()) out.add(value)
+            if (value.isNotBlankDirect()) out.add(value)
         }
         return out
     }
@@ -949,9 +1352,9 @@ object CatalogParser {
         val out = ArrayList<String>(minOf(arr.length(), 12))
         for (i in 0 until minOf(arr.length(), 12)) {
             val value = arr.optString(i).trimDirect()
-            if (value.isEmpty()) continue
-            if (!value.startsWith("https://", true) &&
-                !value.startsWith("http://", true)
+            if (value.isEmptyDirect()) continue
+            if (!value.startsWithDirect("https://", true) &&
+                !value.startsWithDirect("http://", true)
             ) {
                 continue
             }
@@ -974,7 +1377,7 @@ object CatalogParser {
         for (i in 0 until minOf(arr.length(), 50)) {
             val h = arr.optJSONObject(i) ?: continue
             val versionRaw = h.optString("version")
-            if (versionRaw.isBlank()) continue
+            if (versionRaw.isBlankDirect()) continue
             val publishedRaw = h.optString("publishedAt")
             val notesRaw = h.optString("notes")
             out.add(
@@ -1019,12 +1422,12 @@ object CatalogParser {
                 is JSONObject -> entry.optString("name")
                 else -> ""
             }
-            val name = raw.trimDirect().removePrefix("android.permission.")
+            val name = raw.trimDirect().removePrefixDirect("android.permission.")
             // Perf (v6.45.0): 3808 permission entries hold
             // only ~484 distinct names; intern like
             // category/author/license so apps share one
             // String per name instead of one per entry.
-            if (name.isNotBlank() && seen.add(name)) {
+            if (name.isNotBlankDirect() && seen.add(name)) {
                 out.add(intern(name))
             }
         }
@@ -1198,7 +1601,7 @@ object CatalogRepository {
     }
 
     private fun readCacheText(file: File): String =
-        if (file.name.endsWith(".gz")) {
+        if (file.name.endsWithDirect(".gz")) {
             readBounded(
                 GZIPInputStream(file.inputStream().buffered()),
             )
@@ -1305,7 +1708,7 @@ object CatalogRepository {
                 // parsed fine is rewritten gzipped (~76% smaller)
                 // and the plain file removed. Failure here must
                 // never fail the load — the plain file stays.
-                if (!f.name.endsWith(".gz")) {
+                if (!f.name.endsWithDirect(".gz")) {
                     runCatching { writeCacheText(context, text) }
                 }
                 synchronized(memoLock) {
@@ -1320,7 +1723,7 @@ object CatalogRepository {
                 parsed
             }
             val fetchedAt = cacheMetaFile(context)
-                .takeIf { it.exists() }?.readText()?.trimDirect()?.toLongOrNull() ?: 0L
+                .takeIf { it.exists() }?.readText()?.trimDirect()?.toLongOrNullDirect() ?: 0L
             CatalogState(
                 catalog, CatalogOrigin.CACHE,
                 fetchedAt,
@@ -1331,7 +1734,7 @@ object CatalogRepository {
             AppLog.log(context, "缓存目录读取失败：${e.message}")
             // Corrupt .gz must not shadow a good legacy plain
             // cache forever (v2.7.0): try the plain file once.
-            if (f.name.endsWith(".gz")) {
+            if (f.name.endsWithDirect(".gz")) {
                 val plain = cacheFile(context)
                 if (plain.exists()) {
                     try {
@@ -1389,7 +1792,7 @@ object CatalogRepository {
             readTimeout = 30_000
             setRequestProperty("User-Agent", "TuxunOpen/0.5.0 (Android)")
             setRequestProperty("Accept", "application/json")
-            if (!etag.isNullOrBlank() && cacheIsFromSource &&
+            if (!etag.isNullOrBlankDirect() && cacheIsFromSource &&
                 hasCatalogCache(context)
             ) {
                 setRequestProperty("If-None-Match", etag)
@@ -1425,7 +1828,7 @@ object CatalogRepository {
             // A mirror answering 200 with an error page fails here,
             // exactly like a network failure: caller falls back.
             val catalog = CatalogParser.parse(text)
-            if (catalog.apps.isEmpty()) {
+            if (catalog.apps.isEmptyDirect()) {
                 throw IllegalStateException("${source.label}给的目录是空的")
             }
             writeCacheText(context, text)
@@ -2037,7 +2440,7 @@ object InstalledApps {
         // Same permissions, same order.
         val perms = ArrayList<String>()
         for (perm in pkg.requestedPermissions ?: emptyArray()) {
-            perms.add(perm.removePrefix("android.permission."))
+            perms.add(perm.removePrefixDirect("android.permission."))
         }
         perms.sort()
         return InstalledInfo(pkg.versionName, code, cert, apkBytes, perms)
@@ -2092,7 +2495,7 @@ object InstalledApps {
         }
 
     private fun apkBytesOf(sourceDir: String?): Long = try {
-        if (sourceDir.isNullOrBlank()) 0L else File(sourceDir).length()
+        if (sourceDir.isNullOrBlankDirect()) 0L else File(sourceDir).length()
     } catch (_: Exception) {
         0L
     }
@@ -2132,8 +2535,8 @@ object InstalledApps {
         // same de-duplicated sorted result.
         val names = HashSet<String>()
         for (raw in pkg.requestedPermissions ?: emptyArray()) {
-            val name = raw.removePrefix("android.permission.")
-            if (name.isNotBlank()) names.add(name)
+            val name = raw.removePrefixDirect("android.permission.")
+            if (name.isNotBlankDirect()) names.add(name)
         }
         return ArrayList(names).apply { sort() }
     }
@@ -2160,7 +2563,7 @@ fun compareVersions(a: String, b: String): Int {
     // Semantics identical: numeric runs in order, anything
     // else is a separator, overflowing runs are dropped.
     fun parts(v: String): List<Int> {
-        val s = v.trimDirect().removePrefix("v").removePrefix("V")
+        val s = v.trimDirect().removePrefixDirect("v").removePrefixDirect("V")
         val out = ArrayList<Int>(4)
         var i = 0
         while (i < s.length) {
@@ -2245,13 +2648,13 @@ fun formatRetentionDays(days: Int): String =
 
 /** "2026-12-18T17:56:45Z" -> "2026-12-18" for display; raw text if odd. */
 fun formatDate(iso: String?): String {
-    if (iso.isNullOrBlank()) return "未知"
-    return iso.substringBefore('T').ifBlank { iso }
+    if (iso.isNullOrBlankDirect()) return "未知"
+    return iso.substringBeforeDirect('T').ifBlank { iso }
 }
 
 /** Plain age: 今天 / 3 天前 / 2 个月前 / 1 年前. */
 fun formatAge(iso: String?): String {
-    if (iso.isNullOrBlank()) return "时间未知"
+    if (iso.isNullOrBlankDirect()) return "时间未知"
     val days = publishedAgeDays(iso) ?: return formatDate(iso)
     return when {
         days == 0L -> "今天更新"
@@ -2346,7 +2749,7 @@ object FavoritesStore {
         sortedIds.sort()
         for (id in sortedIds) {
             val entry = JSONObject().put("id", id)
-            names[id]?.takeIf { it.isNotBlank() }?.let { entry.put("name", it) }
+            names[id]?.takeIf { it.isNotBlankDirect() }?.let { entry.put("name", it) }
             favorites.put(entry)
         }
         return JSONObject()
@@ -2380,11 +2783,11 @@ object FavoritesStore {
      */
     fun parseImportGroups(text: String): List<FavoriteGroup> {
         var raw = text.trimDirect()
-        if (raw.startsWith("```")) {
-            raw = raw.removePrefix("```json").removePrefix("```")
-                .removeSuffix("```").trimDirect()
+        if (raw.startsWithDirect("```")) {
+            raw = raw.removePrefixDirect("```json").removePrefixDirect("```")
+                .removeSuffixDirect("```").trimDirect()
         }
-        if (!raw.startsWith("{")) return emptyList()
+        if (!raw.startsWithDirect("{")) return emptyList()
         val root = try {
             JSONObject(raw)
         } catch (_: Exception) {
@@ -2404,20 +2807,20 @@ object FavoritesStore {
      */
     fun parseImportIds(text: String): List<String> {
         var raw = text.trimDirect()
-        if (raw.startsWith("```")) {
-            raw = raw.removePrefix("```json").removePrefix("```")
-                .removeSuffix("```").trimDirect()
+        if (raw.startsWithDirect("```")) {
+            raw = raw.removePrefixDirect("```json").removePrefixDirect("```")
+                .removeSuffixDirect("```").trimDirect()
         }
-        if (raw.isBlank()) {
+        if (raw.isBlankDirect()) {
             throw IllegalArgumentException("导入内容是空的。")
         }
         val array: JSONArray = try {
             when {
-                raw.startsWith("[") -> JSONArray(raw)
-                raw.startsWith("{") -> {
+                raw.startsWithDirect("[") -> JSONArray(raw)
+                raw.startsWithDirect("{") -> {
                     val root = JSONObject(raw)
                     val type = root.optString("type")
-                    if (type.isNotBlank() && type != "favorites") {
+                    if (type.isNotBlankDirect() && type != "favorites") {
                         throw IllegalArgumentException(
                             "这不是 TuxunOpen 的收藏导出内容。",
                         )
@@ -2459,7 +2862,7 @@ object FavoritesStore {
                     "第 ${i + 1} 条收藏格式不对。",
                 )
             }
-            if (id.isBlank()) continue
+            if (id.isBlankDirect()) continue
             if (id.length > 128 || !isValidIdDirect(id)) {
                 throw IllegalArgumentException(
                     "第 ${i + 1} 条收藏的 id 不合法：$id",
@@ -2498,7 +2901,7 @@ object FavoritesStore {
             }
         }
         val groups = parseImportGroups(text)
-        if (parsed.isEmpty() && groups.isEmpty()) return 0
+        if (parsed.isEmptyDirect() && groups.isEmptyDirect()) return 0
         val current = load(context)
         val result = if (replace) {
             save(context, parsed.toSetDirect())
@@ -2508,7 +2911,7 @@ object FavoritesStore {
             save(context, merged)
             merged.size - current.size
         }
-        if (groups.isNotEmpty()) {
+        if (groups.isNotEmptyDirect()) {
             if (replace) {
                 // Perf (v6.62.0): map + filter copied the
                 // groups; build them directly. Same groups.
@@ -2535,7 +2938,7 @@ object FavoritesStore {
                 for (group in kept) {
                     for (id in group.appIds) members.add(id)
                 }
-                if (members.isNotEmpty()) {
+                if (members.isNotEmptyDirect()) {
                     save(context, load(context) + members)
                 }
             } else {
@@ -2557,13 +2960,13 @@ object SearchHistoryStore {
             .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString("queries", "") ?: ""
         for (q in raw.splitDirect("\n")) {
-            if (q.isNotBlank()) out.add(q)
+            if (q.isNotBlankDirect()) out.add(q)
         }
         return out
     }
     fun add(context: Context, query: String): List<String> {
         val q = query.trimDirect()
-        if (q.isEmpty()) return load(context)
+        if (q.isEmptyDirect()) return load(context)
         // Perf (v6.51.0): listOf + filter + take built
         // three lists; collect once, stop at the cap.
         // Same newest-first 12.
@@ -2592,7 +2995,7 @@ object SearchHistoryStore {
         val seen = HashSet<String>()
         for (query in queries) {
             val clean = query.trimDirect()
-            if (clean.isNotEmpty() && seen.add(clean)) {
+            if (clean.isNotEmptyDirect() && seen.add(clean)) {
                 next.add(clean)
                 if (next.size >= 12) break
             }
@@ -2623,7 +3026,7 @@ object RecentlyViewedStore {
             .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString("ids", "") ?: ""
         for (id in raw.splitDirect(",")) {
-            if (id.isNotBlank()) out.add(id)
+            if (id.isNotBlankDirect()) out.add(id)
         }
         return out
     }
@@ -2654,7 +3057,7 @@ object RecentlyViewedStore {
         val seen = HashSet<String>()
         for (id in ids) {
             val clean = id.trimDirect()
-            if (clean.isNotEmpty() && seen.add(clean)) {
+            if (clean.isNotEmptyDirect() && seen.add(clean)) {
                 next.add(clean)
                 if (next.size >= 10) break
             }
@@ -2676,7 +3079,7 @@ object IgnoredUpdatesStore {
             .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString("ids", "") ?: ""
         for (id in raw.splitDirect(",")) {
-            if (id.isNotBlank()) out.add(id)
+            if (id.isNotBlankDirect()) out.add(id)
         }
         return out
     }
@@ -2714,11 +3117,11 @@ object UpdateSubscriptionStore {
         val out = LinkedHashMap<String, Long>()
         val raw = prefs(context).getString("entries", "") ?: ""
         for (row in raw.splitDirect("\n")) {
-            if (row.isBlank()) continue
+            if (row.isBlankDirect()) continue
             val parts = row.splitDirect("\t")
             val id = parts[0].trimDirect()
-            if (id.isNotEmpty()) {
-                out[id] = parts.getOrNull(1)?.toLongOrNull() ?: 0L
+            if (id.isNotEmptyDirect()) {
+                out[id] = parts.getOrNull(1)?.toLongOrNullDirect() ?: 0L
             }
         }
         return out
@@ -2758,7 +3161,7 @@ object UpdateSubscriptionStore {
         nowMillis: Long = System.currentTimeMillis(),
     ): Set<String> {
         val clean = id.trimDirect()
-        if (clean.isEmpty()) return list(context)
+        if (clean.isEmptyDirect()) return list(context)
         val cur = entries(context)
         if (clean !in cur) persist(context, cur + (clean to nowMillis))
         return list(context)
@@ -2790,7 +3193,7 @@ object UpdateSubscriptionStore {
         val now = System.currentTimeMillis()
         for (id in ids) {
             val clean = id.trimDirect()
-            if (clean.isNotEmpty() && clean !in cur) cur[clean] = now
+            if (clean.isNotEmptyDirect() && clean !in cur) cur[clean] = now
         }
         persist(context, cur)
         return cur.size - before
@@ -2806,7 +3209,7 @@ object UpdateSubscriptionStore {
         val next = LinkedHashMap<String, Long>()
         for (id in ids) {
             val clean = id.trimDirect()
-            if (clean.isNotEmpty() && clean !in next) {
+            if (clean.isNotEmptyDirect() && clean !in next) {
                 next[clean] = cur[clean] ?: now
             }
         }
@@ -2900,8 +3303,8 @@ fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
         catalogEpochDay(left.publishedAt),
         catalogEpochDay(right.publishedAt),
     )
-    val permsKnown = left.permissions.isNotEmpty() &&
-        right.permissions.isNotEmpty()
+    val permsKnown = left.permissions.isNotEmptyDirect() &&
+        right.permissions.isNotEmptyDirect()
     // Perf (v6.44.0): the two permission sets were
     // rebuilt eight times below (differs, only-left,
     // only-right, common). Build each once, and only
@@ -2926,7 +3329,7 @@ fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
         -1
     }
     fun permText(app: CatalogApp) =
-        if (app.permissions.isEmpty()) "未知" else "${app.permissions.size} 个"
+        if (app.permissions.isEmptyDirect()) "未知" else "${app.permissions.size} 个"
     val rows = listOf(
         row("name", "名称", known(left.name), known(right.name)),
         row("author", "作者", known(left.author), known(right.author)),
@@ -3051,11 +3454,11 @@ private fun comparePerms(
 
 /** Full license name for display; SPDX id stays the machine key. */
 fun licenseFullName(spdx: String): String = when {
-    spdx.startsWith("AGPL-3") -> "GNU Affero General Public License v3.0"
-    spdx.startsWith("GPL-3") -> "GNU General Public License v3.0"
-    spdx.startsWith("GPL-2") -> "GNU General Public License v2.0"
-    spdx.startsWith("LGPL-3") -> "GNU Lesser General Public License v3.0"
-    spdx.startsWith("LGPL-2.1") -> "GNU Lesser General Public License v2.1"
+    spdx.startsWithDirect("AGPL-3") -> "GNU Affero General Public License v3.0"
+    spdx.startsWithDirect("GPL-3") -> "GNU General Public License v3.0"
+    spdx.startsWithDirect("GPL-2") -> "GNU General Public License v2.0"
+    spdx.startsWithDirect("LGPL-3") -> "GNU Lesser General Public License v3.0"
+    spdx.startsWithDirect("LGPL-2.1") -> "GNU Lesser General Public License v2.1"
     spdx == "Apache-2.0" -> "Apache License 2.0"
     spdx == "MIT" -> "MIT License"
     spdx == "MPL-2.0" -> "Mozilla Public License 2.0"
@@ -3063,12 +3466,12 @@ fun licenseFullName(spdx: String): String = when {
     spdx == "BSD-3-Clause" -> "BSD 3-Clause License"
     spdx == "EPL-1.0" -> "Eclipse Public License 1.0"
     spdx == "EPL-2.0" -> "Eclipse Public License 2.0"
-    spdx.startsWith("EUPL") -> "European Union Public Licence"
+    spdx.startsWithDirect("EUPL") -> "European Union Public Licence"
     spdx == "ISC" -> "ISC License"
     spdx == "Zlib" -> "zlib License"
     spdx == "Unlicense" -> "The Unlicense"
     spdx == "CC0-1.0" -> "Creative Commons Zero v1.0 Universal"
-    spdx.isBlank() -> "未标注许可证"
+    spdx.isBlankDirect() -> "未标注许可证"
     else -> spdx
 }
 
@@ -3098,8 +3501,8 @@ data class CatalogDiff(
     val historyEntry: CatalogChangeEntry? = null,
 ) {
     val isEmpty: Boolean
-        get() = newlyAddedIds.isEmpty() && removedIds.isEmpty() &&
-            updatedIds.isEmpty()
+        get() = newlyAddedIds.isEmptyDirect() && removedIds.isEmptyDirect() &&
+            updatedIds.isEmptyDirect()
 }
 
 /**
@@ -3121,18 +3524,18 @@ data class CatalogChangeEntry(
     val previousGeneratedAt: String? = null,
 ) {
     val isEmpty: Boolean
-        get() = addedIds.isEmpty() && removedIds.isEmpty() &&
-            updatedIds.isEmpty()
+        get() = addedIds.isEmptyDirect() && removedIds.isEmptyDirect() &&
+            updatedIds.isEmptyDirect()
     val totalCount: Int
         get() = addedIds.size + removedIds.size + updatedIds.size
 
     /** One plain-language line, e.g. "新收录 2 个，更新 5 个". */
     fun summary(): String {
         val parts = ArrayList<String>()
-        if (addedIds.isNotEmpty()) parts.add("新收录 ${addedIds.size} 个")
-        if (updatedIds.isNotEmpty()) parts.add("更新 ${updatedIds.size} 个")
-        if (removedIds.isNotEmpty()) parts.add("下架 ${removedIds.size} 个")
-        return if (parts.isEmpty()) "目录没有变化" else parts.joinDirect("，")
+        if (addedIds.isNotEmptyDirect()) parts.add("新收录 ${addedIds.size} 个")
+        if (updatedIds.isNotEmptyDirect()) parts.add("更新 ${updatedIds.size} 个")
+        if (removedIds.isNotEmptyDirect()) parts.add("下架 ${removedIds.size} 个")
+        return if (parts.isEmptyDirect()) "目录没有变化" else parts.joinDirect("，")
     }
 }
 
@@ -3144,7 +3547,7 @@ data class CatalogChangeEntry(
  */
 fun catalogReleaseSignature(app: CatalogApp): String {
     val version = app.version.trimDirect().lowercaseDirect()
-        .removePrefix("v")
+        .removePrefixDirect("v")
     val digest = app.digest?.trimDirect()?.lowercaseDirect().orEmpty()
     return "${app.versionCode ?: ""}|$version|$digest"
 }
@@ -3176,7 +3579,7 @@ object CatalogSnapshotStore {
         val out = LinkedHashSet<String>()
         val raw = prefs(context).getString("lastSeenIds", "") ?: ""
         for (id in raw.splitDirect("\n")) {
-            if (id.isNotBlank()) out.add(id)
+            if (id.isNotBlankDirect()) out.add(id)
         }
         return out
     }
@@ -3194,7 +3597,7 @@ object CatalogSnapshotStore {
             val raw = prefs(context)
                 .getString("lastNewlyAddedIds", "") ?: ""
             for (id in raw.splitDirect("\n")) {
-                if (id.isNotBlank() && seen.add(id)) out.add(id)
+                if (id.isNotBlankDirect() && seen.add(id)) out.add(id)
             }
             out
         }
@@ -3207,11 +3610,11 @@ object CatalogSnapshotStore {
         val raw = prefs(context)
             .getString("countSnapshots", "") ?: ""
         for (row in raw.splitDirect("\n")) {
-            if (row.isBlank()) continue
+            if (row.isBlankDirect()) continue
             val parts = row.splitDirect(":")
             if (parts.size != 2) continue
-            val date = parts[0].toLongOrNull() ?: continue
-            val count = parts[1].toIntOrNull() ?: continue
+            val date = parts[0].toLongOrNullDirect() ?: continue
+            val count = parts[1].toIntOrNullDirect() ?: continue
             out.add(CatalogCountSnapshot(date, count))
         }
         return out
@@ -3220,14 +3623,14 @@ object CatalogSnapshotStore {
     /** Release signatures from the last recorded catalog, by id. */
     fun lastSeenReleases(context: Context): Map<String, String> {
         val raw = prefs(context).getString("lastSeenReleases", "") ?: ""
-        if (raw.isBlank()) return emptyMap()
+        if (raw.isBlankDirect()) return emptyMap()
         return try {
             val obj = JSONObject(raw)
             val result = LinkedHashMap<String, String>()
             val keys = obj.keys()
             while (keys.hasNext()) {
                 val id = keys.next()
-                if (id.isNotBlank()) result[id] = obj.optString(id)
+                if (id.isNotBlankDirect()) result[id] = obj.optString(id)
             }
             result
         } catch (_: Exception) {
@@ -3296,7 +3699,7 @@ object CatalogSnapshotStore {
         limit: Int = MAX_HISTORY,
     ): List<CatalogChangeEntry> {
         val raw = prefs(context).getString("changeHistory", "") ?: ""
-        if (raw.isBlank() || limit <= 0) return emptyList()
+        if (raw.isBlankDirect() || limit <= 0) return emptyList()
         return try {
             val arr = JSONArray(raw)
             // Perf (v6.61.0): mapNotNull +
@@ -3365,7 +3768,7 @@ object CatalogSnapshotStore {
         context: Context,
         imported: List<CatalogChangeEntry>,
     ): Int {
-        if (imported.isEmpty()) return 0
+        if (imported.isEmptyDirect()) return 0
         fun key(e: CatalogChangeEntry): String =
             "${e.timeMillis}|${e.addedIds.joinDirect(",")}" +
                 "|${e.removedIds.joinDirect(",")}" +
@@ -3382,7 +3785,7 @@ object CatalogSnapshotStore {
                 fresh.add(entry)
             }
         }
-        if (fresh.isEmpty()) return 0
+        if (fresh.isEmptyDirect()) return 0
         // Perf (v6.60.0): concat + sortedByDescending +
         // take built three lists; collect once and sort
         // in place (stable, fresh still first on ties),
@@ -3416,7 +3819,7 @@ object CatalogSnapshotStore {
      */
     fun newlyAddedIds(context: Context, catalog: Catalog): List<String> {
         val previous = lastSeenIds(context)
-        if (previous.isEmpty()) return emptyList()
+        if (previous.isEmptyDirect()) return emptyList()
         // Perf (v6.44.0): map+filter+distinct was three
         // passes over the catalog; one pass, first
         // occurrence order kept.
@@ -3424,7 +3827,7 @@ object CatalogSnapshotStore {
         val out = mutableListOf<String>()
         for (app in catalog.apps) {
             val id = app.id
-            if (id.isNotBlank() && id !in previous &&
+            if (id.isNotBlankDirect() && id !in previous &&
                 seen.add(id)
             ) {
                 out.add(id)
@@ -3460,11 +3863,11 @@ object CatalogSnapshotStore {
         val currentReleases = LinkedHashMap<String, String>()
         for (app in catalog.apps) {
             val id = app.id
-            if (id.isBlank() || !current.add(id)) continue
+            if (id.isBlankDirect() || !current.add(id)) continue
             currentIds.add(id)
             currentReleases[id] = catalogReleaseSignature(app)
         }
-        val isFirst = previous.isEmpty()
+        val isFirst = previous.isEmptyDirect()
         val previousReleases = lastSeenReleases(context)
         // Updated = same id, different release fingerprint. When
         // the previous snapshot predates signature storage the map
@@ -3477,7 +3880,7 @@ object CatalogSnapshotStore {
         val newlyAdded = ArrayList<String>()
         val updated = ArrayList<String>()
         if (!isFirst) {
-            val checkUpdated = previousReleases.isNotEmpty()
+            val checkUpdated = previousReleases.isNotEmptyDirect()
             for (id in currentIds) {
                 if (id !in previous) {
                     newlyAdded.add(id)
@@ -3519,8 +3922,8 @@ object CatalogSnapshotStore {
         // and never twice for the same catalog timestamp + diff
         // (mirror/official double-fetch of one catalog).
         val historyEntry = if (isFirst ||
-            (newlyAdded.isEmpty() && removed.isEmpty() &&
-                updated.isEmpty())
+            (newlyAdded.isEmptyDirect() && removed.isEmptyDirect() &&
+                updated.isEmptyDirect())
         ) {
             null
         } else {
@@ -3574,7 +3977,7 @@ object CatalogSnapshotStore {
                     }
                 },
             )
-        if (newlyAdded.isNotEmpty()) {
+        if (newlyAdded.isNotEmptyDirect()) {
             editor.putString(
                 "lastNewlyAddedIds", newlyAdded.joinDirect("\n"),
             ).putLong("lastNewlyAddedAt", nowMillis)
@@ -3837,8 +4240,8 @@ object SettingsBackup {
         text: String,
         validIds: Set<String>? = null,
     ): BackupImportResult {
-        val start = text.indexOf('{')
-        val end = text.lastIndexOf('}')
+        val start = text.indexOfDirect('{')
+        val end = text.lastIndexOfDirect('}')
         if (start < 0 || end <= start) {
             throw IllegalArgumentException("没读到备份内容，请粘贴导出的完整文本。")
         }
@@ -3848,7 +4251,7 @@ object SettingsBackup {
             throw IllegalArgumentException("备份内容读不懂，请粘贴导出的完整文本。")
         }
         val type = root.optString("type")
-        if (type.isNotBlank() && type != "settings-backup") {
+        if (type.isNotBlankDirect() && type != "settings-backup") {
             throw IllegalArgumentException("这不是 TuxunOpen 的设置备份。")
         }
         if (root.optInt("version", 1) > BACKUP_VERSION) {
@@ -3906,7 +4309,7 @@ object SettingsBackup {
             for (i in 0 until arr.length()) {
                 val o = arr.optJSONObject(i) ?: continue
                 val appId = o.optString("appId").trimDirect()
-                if (appId.isBlank()) continue
+                if (appId.isBlankDirect()) continue
                 out.add(
                     DownloadRecord(
                         appId = appId,
@@ -3920,14 +4323,14 @@ object SettingsBackup {
             }
             out
         }
-        if (settingsObj == null && favorites.isEmpty() && ignored.isEmpty() &&
-            subscriptions.isEmpty() && favoriteGroups.isEmpty() &&
-            savedSearches.isEmpty() && personalNotes.isEmpty() &&
-            homeSections.isEmpty() && catalogChanges.isEmpty() &&
-            inboxEntries.isEmpty() && batchSelection.isEmpty() &&
-            batchOperation == null && downloadTraffic.isEmpty() &&
-            monthlyStorageSnapshots.isEmpty() &&
-            catalogSubscriptions.isEmpty() &&
+        if (settingsObj == null && favorites.isEmptyDirect() && ignored.isEmptyDirect() &&
+            subscriptions.isEmptyDirect() && favoriteGroups.isEmptyDirect() &&
+            savedSearches.isEmptyDirect() && personalNotes.isEmptyDirect() &&
+            homeSections.isEmptyDirect() && catalogChanges.isEmptyDirect() &&
+            inboxEntries.isEmptyDirect() && batchSelection.isEmptyDirect() &&
+            batchOperation == null && downloadTraffic.isEmptyDirect() &&
+            monthlyStorageSnapshots.isEmptyDirect() &&
+            catalogSubscriptions.isEmptyDirect() &&
             search == null && recent == null && downloads == null
         ) {
             throw IllegalArgumentException("备份里没有可导入的内容。")
@@ -4134,11 +4537,11 @@ object SettingsBackup {
             settingsApplied = true
         }
         val curFavorites = FavoritesStore.load(context)
-        if (favorites.isNotEmpty()) {
+        if (favorites.isNotEmptyDirect()) {
             FavoritesStore.save(context, curFavorites + favorites)
         }
         val curIgnored = IgnoredUpdatesStore.list(context)
-        if (ignored.isNotEmpty()) {
+        if (ignored.isNotEmptyDirect()) {
             IgnoredUpdatesStore.save(context, curIgnored + ignored)
         }
         // Groups merge after plain favorites; their members are
@@ -4162,7 +4565,7 @@ object SettingsBackup {
             context, inboxEntries,
         )
         val selectionBefore = BatchSelectionStore.load(context)
-        if (batchSelection.isNotEmpty()) {
+        if (batchSelection.isNotEmptyDirect()) {
             BatchSelectionStore.save(
                 context, selectionBefore + batchSelection,
             )
@@ -4258,7 +4661,7 @@ fun List<CatalogApp>.featuredOrTop(limit: Int = 8): List<CatalogApp> {
     // Perf (v6.61.0): the fallback filter + sort +
     // take built three lists; collect, sort in
     // place, trim. Same row.
-    val pool = if (picks.isNotEmpty()) {
+    val pool = if (picks.isNotEmptyDirect()) {
         ArrayList(picks)
     } else {
         val list = ArrayList<CatalogApp>()
@@ -4291,8 +4694,8 @@ data class CatalogChangelog(
     val previousGeneratedAt: String? = null,
 ) {
     val isEmpty: Boolean
-        get() = addedIds.isEmpty() && removedIds.isEmpty() &&
-            updatedIds.isEmpty()
+        get() = addedIds.isEmptyDirect() && removedIds.isEmptyDirect() &&
+            updatedIds.isEmptyDirect()
     val totalCount: Int
         get() = addedIds.size + removedIds.size + updatedIds.size
 }
@@ -4406,7 +4809,7 @@ object CatalogChangelogParser {
                 }
                 if (anyKey) break
             }
-            if (a.isEmpty() && r.isEmpty() && u.isEmpty() && !anyKey) {
+            if (a.isEmptyDirect() && r.isEmptyDirect() && u.isEmptyDirect() && !anyKey) {
                 return null
             }
             added += a
@@ -4467,7 +4870,7 @@ fun catalogChangelogBetween(
     fun byId(catalog: Catalog): Map<String, CatalogApp> {
         val map = LinkedHashMap<String, CatalogApp>()
         for (app in catalog.apps) {
-            if (app.id.isNotBlank() && app.id !in map) map[app.id] = app
+            if (app.id.isNotBlankDirect() && app.id !in map) map[app.id] = app
         }
         return map
     }
@@ -4483,7 +4886,7 @@ fun catalogChangelogBetween(
         // Unnumbered version strings ("beta" -> "stable") compare
         // equal numerically; a literal change still counts.
         fun plain(v: String) =
-            v.trimDirect().removePrefix("v").removePrefix("V").lowercaseDirect()
+            v.trimDirect().removePrefixDirect("v").removePrefixDirect("V").lowercaseDirect()
         // Perf (v6.44.0): plain(new.version) was
         // normalized twice; each side once now.
         val plainNew = plain(new.version)
@@ -4502,7 +4905,7 @@ fun catalogChangelogBetween(
         val oldDigest = old.digest
         val newDigest = new.digest
         return oldDigest != null && newDigest != null &&
-            !oldDigest.equals(newDigest, ignoreCase = true)
+            !oldDigest.equalsIgnoreCaseDirect(newDigest, ignoreCase = true)
     }
     // Slim (v6.10.0): added and updated each scanned the
     // new catalog; one pass now collects both, order and
@@ -4561,10 +4964,10 @@ data class CatalogSearchFilter(
             // Perf (v6.66.0): any{} lambda passes;
             // scan directly to the hit.
             for (source in sources) {
-                if (source.isNotBlank()) return true
+                if (source.isNotBlankDirect()) return true
             }
             for (license in licenses) {
-                if (license.isNotBlank()) return true
+                if (license.isNotBlankDirect()) return true
             }
             return minSizeBytes != null ||
                 maxSizeBytes != null
@@ -4589,7 +4992,7 @@ data class CatalogSearchFilter(
         val out = ArrayList<String>()
         for (license in licenses) {
             val trimmed = license.trimDirect()
-            if (trimmed.isNotEmpty()) out.add(trimmed)
+            if (trimmed.isNotEmptyDirect()) out.add(trimmed)
         }
         out
     }
@@ -4611,7 +5014,7 @@ data class CatalogSearchFilter(
     }
 
     fun matches(app: CatalogApp): Boolean {
-        if (wantedSources.isNotEmpty() &&
+        if (wantedSources.isNotEmptyDirect() &&
             normalizeSource(app.sourceType) !in wantedSources &&
             normalizeSource(app.sourceLabel) !in wantedSources
         ) {
@@ -4619,7 +5022,7 @@ data class CatalogSearchFilter(
         }
         // Perf (v6.66.0): none{} lambda pass;
         // scan directly to the match.
-        if (wantedLicenses.isNotEmpty()) {
+        if (wantedLicenses.isNotEmptyDirect()) {
             var matched = false
             for (license in wantedLicenses) {
                 if (licenseMatches(license, app)) {
@@ -4656,19 +5059,19 @@ data class CatalogSearchFilter(
 
         private fun licenseMatches(wanted: String, app: CatalogApp): Boolean {
             val license = app.license.trimDirect()
-            val unstated = license.isEmpty() ||
-                license.equals("NOASSERTION", ignoreCase = true)
-            if (wanted.equals("NOASSERTION", ignoreCase = true) ||
-                wanted.equals("unknown", ignoreCase = true) ||
+            val unstated = license.isEmptyDirect() ||
+                license.equalsIgnoreCaseDirect("NOASSERTION", ignoreCase = true)
+            if (wanted.equalsIgnoreCaseDirect("NOASSERTION", ignoreCase = true) ||
+                wanted.equalsIgnoreCaseDirect("unknown", ignoreCase = true) ||
                 wanted == "未标注" || wanted == "未标注许可证"
             ) {
                 return unstated
             }
             if (unstated) return false
-            return license.equals(wanted, ignoreCase = true) ||
+            return license.equalsIgnoreCaseDirect(wanted, ignoreCase = true) ||
                 app.licenseName.trimDirect()
-                    .equals(wanted, ignoreCase = true) ||
-                license.startsWith("$wanted-", ignoreCase = true)
+                    .equalsIgnoreCaseDirect(wanted, ignoreCase = true) ||
+                license.startsWithDirect("$wanted-", ignoreCase = true)
         }
     }
 }
@@ -4838,7 +5241,7 @@ object SearchMatch {
                 prevSpace = false
             }
         }
-        if (prevSpace && text.isNotEmpty()) {
+        if (prevSpace && text.isNotEmptyDirect()) {
             return text.trimDirect().lowercaseDirect()
                 .collapseWhitespaceDirect()
         }
@@ -4881,10 +5284,10 @@ object SearchMatch {
             if (ch == '\u0130' || ch == '\u03A3' ||
                 ch == '\u03C2' || ch == '\u017F'
             ) {
-                return normalize(text).contains(q)
+                return normalize(text).containsDirect(q)
             }
         }
-        return text.contains(q, ignoreCase = true)
+        return text.containsDirect(q, ignoreCase = true)
     }
 
     private fun pinyinInitial(ch: Char): Char? {
@@ -5050,8 +5453,8 @@ object SearchMatch {
      * name all over again per app per keystroke.
      */
     private fun fuzzyCompact(q: String, t: String): Boolean {
-        if (q.length < 3 || t.isEmpty()) return false
-        if (t.contains(q)) return true
+        if (q.length < 3 || t.isEmptyDirect()) return false
+        if (t.containsDirect(q)) return true
         // Subsequence: every query char in order ("txopn").
         var i = 0
         for (ch in t) {
@@ -5105,7 +5508,7 @@ object SearchMatch {
         val out = ArrayList<PreparedWord>(words.size)
         for (word in words) {
             val qc = compact(word)
-            var latin = qc.isNotEmpty()
+            var latin = qc.isNotEmptyDirect()
             if (latin) {
                 for (ch in qc) {
                     if (ch !in 'a'..'z' && !ch.isDigit()) {
@@ -5130,30 +5533,30 @@ object SearchMatch {
         // per app. compact(name) is computed once below and
         // reused (was up to three times per app per word).
         val q = word
-        if (q.isEmpty()) return 0
+        if (q.isEmptyDirect()) return 0
         val name = normalizedName(app.name)
         if (name == q) return 100
-        if (name.startsWith(q)) return 90
-        if (name.contains(q)) return 80
+        if (name.startsWithDirect(q)) return 90
+        if (name.containsDirect(q)) return 80
         val qc = prepared.compact
         val compactName = compactedText(app.name)
-        if (qc.isNotEmpty() && compactName.startsWith(qc)) {
+        if (qc.isNotEmptyDirect() && compactName.startsWithDirect(qc)) {
             return 78
         }
         // Initials / pinyin only make sense for latin queries.
         if (prepared.latin) {
             val nameInitials = initials(app.name)
             if (nameInitials == qc) return 75
-            if (nameInitials.startsWith(qc)) return 70
-            if (nameInitials.contains(qc)) return 62
+            if (nameInitials.startsWithDirect(qc)) return 70
+            if (nameInitials.containsDirect(qc)) return 62
             val namePinyin = pinyin(app.name)
-            if (namePinyin.isNotEmpty() && namePinyin != compactName) {
-                if (namePinyin.startsWith(qc)) return 68
-                if (namePinyin.contains(qc)) return 60
+            if (namePinyin.isNotEmptyDirect() && namePinyin != compactName) {
+                if (namePinyin.startsWithDirect(qc)) return 68
+                if (namePinyin.containsDirect(qc)) return 60
             }
             // Anchored subsequence: "tx" -> TuxunOpen (t..x..),
             // the way people abbreviate a pinyin-ish name.
-            if (qc.length >= 2 && compactName.isNotEmpty() &&
+            if (qc.length >= 2 && compactName.isNotEmptyDirect() &&
                 qc.firstDirect() == compactName.firstDirect() &&
                 isSubsequence(qc, compactName)
             ) {
@@ -5163,11 +5566,11 @@ object SearchMatch {
                 return 56
             }
             val authorInitials = initials(app.author)
-            if (authorInitials.startsWith(qc) && qc.length >= 2) {
+            if (authorInitials.startsWithDirect(qc) && qc.length >= 2) {
                 return 45
             }
             val categoryInitials = initials(app.category)
-            if (categoryInitials == qc || categoryInitials.startsWith(qc)) {
+            if (categoryInitials == qc || categoryInitials.startsWithDirect(qc)) {
                 return 42
             }
         }
@@ -5224,7 +5627,7 @@ object SearchMatch {
         // the non-blank words directly. Same words.
         val out = ArrayList<String>()
         for (part in normalize(query).splitDirect(' ')) {
-            if (part.isNotBlank()) out.add(part)
+            if (part.isNotBlankDirect()) out.add(part)
         }
         return out
     }
@@ -5233,7 +5636,7 @@ object SearchMatch {
         words: List<PreparedWord>,
         app: CatalogApp,
     ): Int {
-        if (words.isEmpty()) return 0
+        if (words.isEmptyDirect()) return 0
         var total = 0
         for (word in words) {
             val s = wordScore(word, app)
@@ -5257,7 +5660,7 @@ object SearchMatch {
         limit: Int = Int.MAX_VALUE,
     ): List<CatalogApp> {
         val words = prepareWords(queryWords(query))
-        if (words.isEmpty()) return apps.takeDirect(limit)
+        if (words.isEmptyDirect()) return apps.takeDirect(limit)
         // Perf (v6.38.0): one pass collecting only the
         // hits, sorted in place; the old map/filter/
         // sortedWith/map/take chain copied the whole
