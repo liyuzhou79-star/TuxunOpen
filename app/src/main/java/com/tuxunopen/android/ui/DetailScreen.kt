@@ -77,6 +77,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -150,8 +151,14 @@ fun DetailScreen(
     state.installedTick
     val installed = state.installed(app)
     val download = state.downloads[app.id] ?: DownloadState.Idle
-    var techExpanded by remember(app.id) { mutableStateOf(false) }
-    var historyExpanded by remember(app.id) { mutableStateOf(false) }
+    // State restore (v7.7.0): expanded 技术细节/版本历史
+    // survive back and process restore, per app.
+    var techExpanded by rememberSaveable(app.id) {
+        mutableStateOf(false)
+    }
+    var historyExpanded by rememberSaveable(app.id) {
+        mutableStateOf(false)
+    }
     var showShareCard by remember(app.id) { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxSize()) {
