@@ -102,17 +102,28 @@ object CatalogSnapshotStore {
         val now = System.currentTimeMillis()
         val editor = p.edit()
         if (knownRaw != null && known.isNotEmpty()) {
-            val fresh = apps.filter { it.id !in known }
-            if (fresh.isNotEmpty()) {
-                val entries = fresh.map {
-                    NewlyAddedEntry(now, it.id, it.name)
-                } + log(context)
-                editor.putString(
-                    KEY_LOG,
-                    entries.take(80).joinToString(ROW) {
-                        "${it.timeMillis}$SEP${it.appId}$SEP${it.appName}"
-                    },
-                )
+            // Perf (v6.57.0): filter + map + concat +
+            // take + join was five passes; build the
+            // capped log text in one pass, and skip
+            // reading the old log when fresh entries
+            // already fill all 80 slots. Same log.
+            val rows = ArrayList<String>()
+            for (app in apps) {
+                if (app.id in known) continue
+                rows.add("$now$SEP${app.id}$SEP${app.name}")
+                if (rows.size >= 80) break
+            }
+            if (rows.isNotEmpty()) {
+                if (rows.size < 80) {
+                    for (entry in log(context)) {
+                        rows.add(
+                            "${entry.timeMillis}$SEP" +
+                                "${entry.appId}$SEP${entry.appName}",
+                        )
+                        if (rows.size >= 80) break
+                    }
+                }
+                editor.putString(KEY_LOG, rows.joinToString(ROW))
             }
         }
         editor.putString(KEY_IDS, apps.joinToString("\n") { it.id })
@@ -382,17 +393,27 @@ fun groupPermissions(raw: List<String>): List<PermissionGroup> {
             }.add(name)
         }
     }
-    return PERMISSION_GROUP_ORDER.mapNotNull { title ->
-        val names = grouped[title] ?: return@mapNotNull null
-        PermissionGroup(
-            title = title,
-            explanation =
-                PERMISSION_EXPLANATIONS.getValue(title),
-            items = names.map {
-                PERMISSION_PLAIN[it] ?: it
-            }.sorted(),
+    // Perf (v6.57.0): mapNotNull + map + sorted was
+    // three passes; collect groups directly and sort
+    // plain names in place. Same groups and order.
+    val groups = ArrayList<PermissionGroup>()
+    for (title in PERMISSION_GROUP_ORDER) {
+        val names = grouped[title] ?: continue
+        val items = ArrayList<String>(names.size)
+        for (name in names) {
+            items.add(PERMISSION_PLAIN[name] ?: name)
+        }
+        items.sort()
+        groups.add(
+            PermissionGroup(
+                title = title,
+                explanation =
+                    PERMISSION_EXPLANATIONS.getValue(title),
+                items = items,
+            ),
         )
     }
+    return groups
 }
 
 

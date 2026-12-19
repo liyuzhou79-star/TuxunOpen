@@ -1558,13 +1558,19 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             ) ?: continue
             if (hasUpdate(app, info)) updates.add(app to info)
         }
-        val keys = updates
-            .map { it.first.id + "@" + it.first.version }.toSet()
+        // Perf (v6.57.0): keys map + toSet, then fresh
+        // filter rebuilt every key again. One pass
+        // computes each key once, fills the set and
+        // picks the fresh updates. Same notifications.
         val already = UiPrefsStore.notifiedUpdates(context)
-        UiPrefsStore.saveNotifiedUpdates(context, keys)
-        val fresh = updates.filter {
-            (it.first.id + "@" + it.first.version) !in already
+        val keys = LinkedHashSet<String>()
+        val fresh = ArrayList<Pair<CatalogApp, InstalledInfo>>()
+        for (update in updates) {
+            val key = update.first.id + "@" + update.first.version
+            keys.add(key)
+            if (key !in already) fresh.add(update)
         }
+        UiPrefsStore.saveNotifiedUpdates(context, keys)
         if (fresh.isNotEmpty()) {
             UpdateNotifier.notifyUpdates(
                 context, fresh.map { it.first },

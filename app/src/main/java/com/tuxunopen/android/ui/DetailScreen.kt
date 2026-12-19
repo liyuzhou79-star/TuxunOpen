@@ -1536,16 +1536,23 @@ private val MD_LINK_REGEX = Regex("\\[(.*?)\\]\\(.*?\\)")
 private val MD_BULLET_REGEX = Regex("^[-*]\\s+")
 
 /** Strip markdown noise so release notes read like plain text. */
-fun cleanReleaseNotes(raw: String): String =
-    // Perf (v6.34.0): lazy line sequence stops after the
-    // 60 shown lines instead of cleaning the whole notes
-    // text first. Same output.
-    raw.lineSequence().map { line ->
-        line.trim()
+fun cleanReleaseNotes(raw: String): String {
+    // Perf (v6.57.0): map + filter + take + join was
+    // four passes; clean line by line straight into
+    // the output and stop at 60 lines. Same output.
+    val out = StringBuilder()
+    var kept = 0
+    for (line in raw.lineSequence()) {
+        val cleaned = line.trim()
             .removePrefix("##").removePrefix("#").trim()
             .replace(MD_LINK_REGEX, "$1")
             .replace("**", "").replace("`", "")
             .replace(MD_BULLET_REGEX, "· ")
-    }.filter { it.isNotBlank() }
-        .take(60)
-        .joinToString("\n")
+        if (cleaned.isBlank()) continue
+        if (kept > 0) out.append('\n')
+        out.append(cleaned)
+        kept++
+        if (kept >= 60) break
+    }
+    return out.toString()
+}

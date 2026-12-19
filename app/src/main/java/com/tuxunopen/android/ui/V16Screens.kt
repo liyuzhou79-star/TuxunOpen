@@ -537,18 +537,25 @@ private fun HealthEntryCard(
 // 智能推荐 (local smart recommendations, data engine)
 // ---------------------------------------------------------------------
 
-private fun recommendationSignals(state: StoreState): RecommendationSignals =
-    RecommendationSignals(
+private fun recommendationSignals(state: StoreState): RecommendationSignals {
+    // Perf (v6.57.0): filter + associate and filter +
+    // map + toSet were multi-pass; fill the map and
+    // set directly (later rating still wins).
+    val ratings = LinkedHashMap<String, Int>()
+    for (note in state.ratingNotes) {
+        if (note.hasRating) ratings[note.appId] = note.rating
+    }
+    val installedIds = LinkedHashSet<String>()
+    for (app in state.apps) {
+        if (state.installed(app) != null) installedIds.add(app.id)
+    }
+    return RecommendationSignals(
         favoriteIds = state.favorites,
-        ratings = state.ratingNotes
-            .filter { it.hasRating }
-            .associate { it.appId to it.rating },
-        installedIds = state.apps
-            .filter { state.installed(it) != null }
-            .map { it.id }
-            .toSet(),
+        ratings = ratings,
+        installedIds = installedIds,
         recentlyViewedIds = state.recentlyViewed,
     )
+}
 
 @Composable
 private fun RecommendCard(
