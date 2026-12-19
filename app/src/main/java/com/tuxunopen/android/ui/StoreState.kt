@@ -1242,7 +1242,8 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         if (!silent) refreshing = true
         scope.launch(Dispatchers.IO) {
             try {
-                val oldVersions = catalogState?.catalog?.apps
+                val oldCatalog = catalogState?.catalog
+                val oldVersions = oldCatalog?.apps
                     ?.associate { it.id to it.version } ?: emptyMap()
                 var freshSource = ""
                 var freshCount = -1
@@ -1263,11 +1264,6 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                             freshCount = loaded.catalog.apps.size
                         }
                 }
-                recordCatalog(fresh.catalog)
-                checkCatalogSubscriptionAlerts(fresh.catalog.apps)
-                com.tuxunopen.android.StoreWidgetProvider
-                    .rebuildAndRefresh(context)
-                notifyNewUpdates(fresh.catalog.apps)
                 // Diff banner (v1.1.0): 新增 X / 更新 Y / 下架 Z,
                 // counted against the catalog on screen before
                 // this refresh, version string compared per id.
@@ -1304,8 +1300,17 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                         generatedAt = fresh.catalog.generatedAt,
                     )
                 }
+                val unchanged = oldCatalog != null &&
+                    oldCatalog.generatedAt.isNotBlank() &&
+                    oldCatalog.generatedAt ==
+                        fresh.catalog.generatedAt &&
+                    oldCatalog.apps.size ==
+                        fresh.catalog.apps.size
                 withContext(Dispatchers.Main) {
-                    catalogState = fresh
+                    // Perf (v6.16.0): unchanged catalog keeps
+                    // the on-screen instance, so home lists
+                    // and icons do not recompute for nothing.
+                    if (!unchanged) catalogState = fresh
                     refreshInbox()
                     // Update policy auto-download (v1.7.0):
                     // no-op unless enabled + conditions hold.
@@ -1322,7 +1327,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                         oldVersions.isEmpty() ->
                             sourceNote.ifBlank { null }
                         added == 0 && updated == 0 && removed == 0 ->
-                            "目录已是最新，没有变化" + sourceNote
+                            sourceNote.ifBlank { null }
                         else -> buildString {
                             append("目录刚更新：")
                             val parts = mutableListOf<String>()
@@ -1339,9 +1344,21 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 // the loading indicator. It now runs after
                 // the catalog is on screen, in background.
                 scope.launch(Dispatchers.IO) {
-                    IconPreloader.preloadCatalogImages(
-                        context, fresh.catalog.apps,
+                    // Perf (v6.16.0): snapshot/subscription/
+                    // widget/notify bookkeeping also moved
+                    // after publish; none of it gates screen.
+                    recordCatalog(fresh.catalog)
+                    checkCatalogSubscriptionAlerts(
+                        fresh.catalog.apps,
                     )
+                    com.tuxunopen.android.StoreWidgetProvider
+                        .rebuildAndRefresh(context)
+                    notifyNewUpdates(fresh.catalog.apps)
+                    if (!unchanged) {
+                        IconPreloader.preloadCatalogImages(
+                            context, fresh.catalog.apps,
+                        )
+                    }
                 }
             } catch (e: Exception) {
                 AppLog.log(context, "目录刷新失败：${e.message}")

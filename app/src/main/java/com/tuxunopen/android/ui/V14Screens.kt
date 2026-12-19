@@ -346,9 +346,16 @@ fun RatingsScreen(
         )
             RatingSort.RECENT ->
             entries.sortedByDescending { it.updatedAtMillis }
-            RatingSort.NAME -> entries.sortedBy { entry ->
-                appById[entry.appId]?.name ?: entry.appId
-            }
+            // Slim (v6.16.0): name looked up per
+            // comparison; precompute once. Stable sort
+            // keeps the same order.
+            RatingSort.NAME -> entries
+                .map { entry ->
+                    (appById[entry.appId]?.name
+                        ?: entry.appId) to entry
+                }
+                .sortedBy { it.first }
+                .map { it.second }
         }
     }
     val shownRatings = if (ratingsExpanded) {

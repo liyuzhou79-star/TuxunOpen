@@ -672,6 +672,11 @@ fun ChangelogScreen(
     val active = remember(updates, state.ignoredUpdates) {
         updates.filter { it.id !in state.ignoredUpdates }
     }
+    // Slim (v6.16.0): summary total re-summed on every
+    // recomposition; remember it. Number unchanged.
+    val activeBytes = remember(active) {
+        active.sumOf { it.apkSize }
+    }
     var expanded by remember { mutableStateOf<Set<String>>(emptySet()) }
     // Slim (v5.4.0): list defaults to first 15; expand-all /
     // collapse-all for the notes still cover every update.
@@ -719,9 +724,7 @@ fun ChangelogScreen(
                                         ""
                                     } +
                                     "，共 " +
-                                    formatSize(
-                                        active.sumOf { it.apkSize },
-                                    ),
+                                    formatSize(activeBytes),
                                 style = MaterialTheme.typography
                                     .titleMedium,
                                 fontWeight = FontWeight.SemiBold,

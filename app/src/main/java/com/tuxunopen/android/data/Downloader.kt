@@ -1446,6 +1446,11 @@ object IconPreloader {
     // everything already cached and returns quickly.
     private val preloadMutex = Mutex()
 
+    // Perf (v6.16.0): dead icon URLs are remembered for
+    // this process so automatic preload does not re-wait
+    // their timeouts every refresh. Manual force retries.
+    private val failedUrls = HashSet<String>()
+
     fun cacheDir(context: Context): File =
         File(context.cacheDir, "icons").apply {
             // mkdirs() stats every path segment; this is called
@@ -1647,7 +1652,13 @@ object IconPreloader {
                 val clean = url.trim()
                 if (clean.isEmpty() || !seen.add(clean)) continue
                 if (isCached(context, clean)) continue
-                if (downloadOne(context, clean)) downloaded++
+                if (!force && clean in failedUrls) continue
+                if (downloadOne(context, clean)) {
+                    downloaded++
+                    failedUrls.remove(clean)
+                } else if (!isCached(context, clean)) {
+                    failedUrls.add(clean)
+                }
             }
             downloaded
         }

@@ -506,12 +506,16 @@ fun PermissionRiskCard(app: CatalogApp, installed: InstalledInfo?) {
             var expanded by remember(app.id) {
                 mutableStateOf(false)
             }
-            val shown = if (expanded) {
-                report.items
-            } else {
-                report.items.filter {
-                    it.risk != PermissionRisk.LOW
-                }.ifEmpty { report.items.take(3) }
+            // Slim (v6.16.0): filtered on every
+            // recomposition; remember it.
+            val shown = remember(report, expanded) {
+                if (expanded) {
+                    report.items
+                } else {
+                    report.items.filter {
+                        it.risk != PermissionRisk.LOW
+                    }.ifEmpty { report.items.take(3) }
+                }
             }
             for (item in shown) {
                 Spacer(Modifier.height(10.dp))
@@ -874,7 +878,10 @@ fun SizeCompositionCard(
         OfflinePackages.list(context, listOf(app))
             .filter { it.app?.id == app.id }
     }
-    val cachedBytes = cached.sumOf { it.sizeBytes }
+    // Slim (v6.16.0): remembered; number unchanged.
+    val cachedBytes = remember(cached) {
+        cached.sumOf { it.sizeBytes }
+    }
     val iconBytes = remember(app.id, app.iconUrl) {
         val url = app.iconUrl
         if (url != null && IconPreloader.isCached(context, url)) {
@@ -1457,11 +1464,14 @@ exit = androidx.compose.animation.fadeOut(),
                                                 operation
                                                     .remainingIds
                                                     .mapNotNull { id ->
-                                                        state.apps
-                                                            .firstOrNull {
-                                                                it.id ==
-                                                                    id
-                                                            }
+                                                        // Slim
+                                                        // (v6.16.0):
+                                                        // remembered
+                                                        // id index
+                                                        // instead of
+                                                        // a catalog
+                                                        // scan per id.
+                                                        appsById[id]
                                                     }
                                                     .filter {
                                                         updatable(it)

@@ -499,8 +499,22 @@ fun MonthlyReportScreen(
                     val snapshot = report.storageSnapshot
                     when {
                         live != null -> {
-                            val slices = storageSlices(live)
-                                .filter { it.bytes > 0L }
+                            // Slim (v6.16.0): slices and
+                            // their max rebuilt on every
+                            // recomposition; remember both.
+                            val (slices, maxBytes) =
+                                remember(live) {
+                                    val kept =
+                                        storageSlices(live)
+                                            .filter {
+                                                it.bytes > 0L
+                                            }
+                                    kept to (
+                                        kept.maxOfOrNull {
+                                            it.bytes
+                                        } ?: 0L
+                                        )
+                                }
                             if (slices.isEmpty()) {
                                 Text(
                                     "现在几乎不占地方，" +
@@ -511,8 +525,6 @@ fun MonthlyReportScreen(
                                         .onSurfaceVariant,
                                 )
                             } else {
-                                val maxBytes = slices
-                                    .maxOfOrNull { it.bytes } ?: 0L
                                 for (slice in slices) {
                                     ReportBar(
                                         slice.label + " · " +

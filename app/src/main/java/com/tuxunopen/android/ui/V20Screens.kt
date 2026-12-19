@@ -1353,6 +1353,15 @@ private val HELP_FAQS: List<FaqItem> = listOf(
     "样子不变。",
     "打开我的", V20Action.TAB_MY,
 ),
+    FaqItem(
+    "顺滑",
+    "列表滑动为什么更跟手了？",
+    "v6.16.0 继续做减法：目录没变就保留正在看的" +
+    "这份不整页重排，坏图标链接不再反复等超时；" +
+    "批量重试、更新日志、评分排序等反复重算也改" +
+    "成记住结果。内容、样子和数字不变。",
+    "打开我的", V20Action.TAB_MY,
+),
 )
 
 @Composable
@@ -1373,12 +1382,15 @@ fun HelpCenterScreen(
     var showAllFaq by remember { mutableStateOf(false) }
     val groups = remember { HELP_FAQS.map { it.group }.distinct() }
     val shown = remember(query, group) {
+        // Slim (v6.16.0): query was trimmed again for
+        // every FAQ; trim once. Hits unchanged.
+        val q = query.trim()
         HELP_FAQS.filter { faq ->
             (group == null || faq.group == group) &&
-            (query.isBlank() ||
-                faq.question.contains(query.trim(), ignoreCase = true) ||
-                faq.answer.contains(query.trim(), ignoreCase = true) ||
-                faq.group.contains(query.trim(), ignoreCase = true))
+            (q.isEmpty() ||
+                faq.question.contains(q, ignoreCase = true) ||
+                faq.answer.contains(q, ignoreCase = true) ||
+                faq.group.contains(q, ignoreCase = true))
         }
     }
     val groupedShown = remember(shown) { shown.groupBy { it.group } }
