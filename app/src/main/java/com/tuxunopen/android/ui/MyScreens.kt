@@ -2206,7 +2206,12 @@ fun SwitchRow(
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             Text(
                 subtitle,
                 style = MaterialTheme.typography.bodyMedium,
@@ -2961,6 +2966,13 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v5.2.0" to "继续精简：我" +
+                            "的收藏默认只露" +
+                            "前二十个、订阅" +
+                            "作者默认前十二" +
+                            "位，都能展开看" +
+                            "全；筛选与计数" +
+                            "计算缓存。",
                         "v5.1.0" to "继续精简：离" +
                             "线安装包与新收" +
                             "录日志默认各十" +
@@ -3423,25 +3435,56 @@ private fun FavoritesScreen(
     var favFeedback by remember { mutableStateOf<String?>(null) }
     val favContext = LocalContext.current
     val favClipboard = androidx.compose.ui.platform.LocalClipboardManager.current
-    val favoritesRaw = state.apps.filter { it.id in state.favorites }
-    val favoritesSorted = when (favSort) {
-        1 -> favoritesRaw.sortedByDescending { it.stars ?: 0L }
-        2 -> favoritesRaw.sortedBy { it.name.lowercase() }
-        else -> favoritesRaw
+    // Slim (v5.2.0): filter/sort/tag summary used to re-run
+    // over the whole list on every recomposition; cache them
+    // and only recompute when favorites/tags/groups change.
+    val favoritesRaw = remember(state.apps, state.favorites) {
+        state.apps.filter { it.id in state.favorites }
     }
-    val allTags = favoritesRaw
-        .flatMap { state.tagsOf(it) }
-        .distinct()
-        .sorted()
-    val tagFiltered = when (val filter = tagFilter) {
-        null -> favoritesSorted
-        "" -> favoritesSorted.filter { state.tagsOf(it).isEmpty() }
-        else -> favoritesSorted.filter { filter in state.tagsOf(it) }
+    val favoritesSorted = remember(favoritesRaw, favSort) {
+        when (favSort) {
+            1 -> favoritesRaw.sortedByDescending { it.stars ?: 0L }
+            2 -> favoritesRaw.sortedBy { it.name.lowercase() }
+            else -> favoritesRaw
+        }
     }
-    val favorites = when (val filter = groupFilter) {
-        null -> tagFiltered
-        "" -> tagFiltered.filter { state.groupOf(it) == null }
-        else -> tagFiltered.filter { state.groupOf(it)?.id == filter }
+    val allTags = remember(favoritesRaw, state.favoriteTags) {
+        favoritesRaw
+            .flatMap { state.tagsOf(it) }
+            .distinct()
+            .sorted()
+    }
+    val favorites = remember(
+        favoritesSorted, tagFilter, groupFilter,
+        state.favoriteTags, state.favoriteGroups,
+    ) {
+        val tagFiltered = when (val filter = tagFilter) {
+            null -> favoritesSorted
+            "" -> favoritesSorted.filter {
+                state.tagsOf(it).isEmpty()
+            }
+            else -> favoritesSorted.filter {
+                filter in state.tagsOf(it)
+            }
+        }
+        when (val filter = groupFilter) {
+            null -> tagFiltered
+            "" -> tagFiltered.filter { state.groupOf(it) == null }
+            else -> tagFiltered.filter {
+                state.groupOf(it)?.id == filter
+            }
+        }
+    }
+    // Slim (v5.2.0): every favorite used to render as a big
+    // card plus its tag/group button row; show the first 20
+    // until expanded. Batch actions still cover all of them.
+    var favoritesExpanded by remember(
+        favSort, tagFilter, groupFilter,
+    ) { mutableStateOf(false) }
+    val shownFavorites = if (favoritesExpanded) {
+        favorites
+    } else {
+        favorites.take(20)
     }
     val selectedGroup = state.favoriteGroups
         .firstOrNull { it.id == groupFilter }
@@ -4178,7 +4221,7 @@ exit = androidx.compose.animation.fadeOut(),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(favorites, key = { it.id }, contentType = { "app" }) { app ->
+                items(shownFavorites, key = { it.id }, contentType = { "app" }) { app ->
                     Column(modifier = Modifier.animateItem()) {
                         AppRow(
                             app = app,
@@ -4257,6 +4300,35 @@ exit = androidx.compose.animation.fadeOut(),
                             TextButton(onClick = {
                                 moveGroupApp = app
                             }, shapes = ButtonDefaults.shapes()) { Text("移动分组") }
+                        }
+                    }
+                }
+                if (favorites.size > 20) {
+                    item(key = "favorites-toggle") {
+                        TextButton(
+                            onClick = {
+                                favoritesExpanded = !favoritesExpanded
+                                Haptics.tick()
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Icon(
+                                if (favoritesExpanded) {
+                                    Icons.Filled.ExpandLess
+                                } else {
+                                    Icons.Filled.ExpandMore
+                                },
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                if (favoritesExpanded) {
+                                    "收起，只看前二十个"
+                                } else {
+                                    "展开全部 ${favorites.size} 个"
+                                },
+                            )
                         }
                     }
                 }

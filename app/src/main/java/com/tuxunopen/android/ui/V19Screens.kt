@@ -182,7 +182,15 @@ fun SubscriptionManageScreen(
     val authorSubs = subs.filter {
         it.kind == CatalogSubscriptionKind.AUTHOR
     }
-    val singleApps = state.apps.filter { it.id in state.subscriptions }
+    val singleApps = remember(state.apps, state.subscriptions) {
+        state.apps.filter { it.id in state.subscriptions }
+    }
+    // Slim (v5.2.0): category counts in one pass instead of
+    // scanning the whole catalog once per category row.
+    val categoryCounts = remember(state.apps) {
+        state.apps.groupingBy { it.category }.eachCount()
+    }
+    var authorsExpanded by remember { mutableStateOf(false) }
     var authorQuery by remember { mutableStateOf("") }
     var expandedKey by remember { mutableStateOf<String?>(null) }
     var confirmClear by remember { mutableStateOf(false) }
@@ -203,12 +211,27 @@ fun SubscriptionManageScreen(
                 }.thenBy { it.first.lowercase() },
             )
     }
-    val shownAuthors = if (authorQuery.isBlank()) {
-        authors
-    } else {
-        authors.filter {
-            it.first.contains(authorQuery.trim(), ignoreCase = true)
+    val matchedAuthors = remember(authors, authorQuery) {
+        if (authorQuery.isBlank()) {
+            authors
+        } else {
+            authors.filter {
+                it.first.contains(
+                    authorQuery.trim(), ignoreCase = true,
+                )
+            }
         }
+    }
+    // Slim (v5.2.0): every author in the catalog used to
+    // render as a switch card (and the catalog keeps
+    // growing); browsing shows the top 12 until expanded,
+    // searching always shows every match.
+    val shownAuthors = if (
+        authorQuery.isNotBlank() || authorsExpanded
+    ) {
+        matchedAuthors
+    } else {
+        matchedAuthors.take(12)
     }
     // Recent hits: replay stored change-history entries through
     // the data detector, only entries after each subscription
@@ -435,9 +458,7 @@ fun SubscriptionManageScreen(
                         )
                     }
                     for (category in categories) {
-                        val count = state.apps.count {
-                            it.category == category
-                        }
+                        val count = categoryCounts[category] ?: 0
                         val checked = categorySubs.any {
                             it.value.equals(
                                 category, ignoreCase = true,
@@ -557,6 +578,36 @@ fun SubscriptionManageScreen(
                 }
             }
 
+            if (authorQuery.isBlank() && authors.size > 12) {
+                item(key = "sub-authors-toggle") {
+                    TextButton(
+                        onClick = {
+                            authorsExpanded = !authorsExpanded
+                            Haptics.tick()
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Icon(
+                            if (authorsExpanded) {
+                                Icons.Filled.ExpandLess
+                            } else {
+                                Icons.Filled.ExpandMore
+                            },
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            if (authorsExpanded) {
+                                "收起，只看前十二位"
+                            } else {
+                                "展开全部 ${authors.size} 位"
+                            },
+                        )
+                    }
+                }
+            }
+
             item(key = "sub-single-title") {
                 V19SectionTitle("单应用更新订阅")
             }
@@ -593,6 +644,8 @@ fun SubscriptionManageScreen(
                                     app.name,
                                     style = MaterialTheme.typography
                                         .titleMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
                                     "目录版本 ${app.versionName} · " +
@@ -601,6 +654,8 @@ fun SubscriptionManageScreen(
                                         .bodyMedium,
                                     color = MaterialTheme.colorScheme
                                         .onSurfaceVariant,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
                             Switch(
