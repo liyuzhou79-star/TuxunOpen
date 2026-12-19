@@ -3023,6 +3023,14 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v5.9.0" to "继续精简：详" +
+                            "情截图滑到哪加" +
+                            "载到哪、收藏标" +
+                            "签默认前十二个" +
+                            "能展开看全；统" +
+                            "计与标签计数做" +
+                            "了缓存，进页面" +
+                            "更顺。",
                         "v5.8.0" to "继续精简：更" +
                             "新页主列表默认" +
                             "前十五个、对比" +
@@ -3561,6 +3569,28 @@ private fun FavoritesScreen(
             .flatMap { state.tagsOf(it) }
             .distinct()
             .sorted()
+    }
+    // Slim (v5.9.0): tag counts cached once (each chip used
+    // to recount every favorite on every recomposition) and
+    // the chip wall defaults to the first 12 tags; the
+    // selected tag always stays visible even in the tail.
+    val tagCounts = remember(favoritesRaw, state.favoriteTags) {
+        favoritesRaw.flatMap { state.tagsOf(it) }
+            .groupingBy { it }.eachCount()
+    }
+    var tagsExpanded by remember { mutableStateOf(false) }
+    val shownTags = if (tagsExpanded || allTags.size <= 12) {
+        allTags
+    } else {
+        val head = allTags.take(12)
+        val selected = tagFilter
+        if (selected != null && selected.isNotEmpty() &&
+            selected !in head
+        ) {
+            head + selected
+        } else {
+            head
+        }
     }
     val favorites = remember(
         favoritesSorted, tagFilter, groupFilter,
@@ -4197,7 +4227,7 @@ exit = androidx.compose.animation.fadeOut(),
                         )
                     },
                 )
-                for (tag in allTags) {
+                for (tag in shownTags) {
                     FilterChip(
                         selected = tagFilter == tag,
                         onClick = {
@@ -4207,8 +4237,25 @@ exit = androidx.compose.animation.fadeOut(),
                         },
                         label = {
                             Text(
-                                "$tag " + favoritesRaw.count {
-                                    tag in state.tagsOf(it)
+                                "$tag " + (tagCounts[tag] ?: 0),
+                            )
+                        },
+                    )
+                }
+                if (allTags.size > 12) {
+                    FilterChip(
+                        selected = false,
+                        onClick = {
+                            tagsExpanded = !tagsExpanded
+                            Haptics.tick()
+                        },
+                        label = {
+                            Text(
+                                if (tagsExpanded) {
+                                    "收起标签"
+                                } else {
+                                    "展开全部 " +
+                                        allTags.size + " 个标签"
                                 },
                             )
                         },
@@ -4711,11 +4758,15 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                     .onSurfaceVariant,
                             )
                         }
-                        val topApps = records
-                            .groupingBy { it.appName }
-                            .eachCount().entries
-                            .sortedByDescending { it.value }
-                            .take(5)
+                        // Slim (v5.9.0): cached on the
+                        // records; download ticks no longer
+                        // re-group everything each recompose.
+                        val topApps = remember(records) {
+                            records.groupingBy { it.appName }
+                                .eachCount().entries
+                                .sortedByDescending { it.value }
+                                .take(5)
+                        }
                         if (topApps.isNotEmpty()) {
                             Spacer(Modifier.height(10.dp))
                             Text(
@@ -4728,12 +4779,16 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 StatRow(name, count, records.size)
                             }
                         }
-                        val failNotes = records
-                            .filter { !it.ok && it.note.isNotBlank() }
-                            .groupingBy { it.note }
-                            .eachCount().entries
-                            .sortedByDescending { it.value }
-                            .take(3)
+                        val failNotes = remember(records) {
+                            records
+                                .filter {
+                                    !it.ok && it.note.isNotBlank()
+                                }
+                                .groupingBy { it.note }
+                                .eachCount().entries
+                                .sortedByDescending { it.value }
+                                .take(3)
+                        }
                         if (failNotes.isNotEmpty()) {
                             Spacer(Modifier.height(10.dp))
                             Text(
@@ -4759,13 +4814,17 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             fontWeight = FontWeight.Bold,
                         )
                         Spacer(Modifier.height(8.dp))
-                        val dayMs = 86_400_000L
-                        val todayStart = now - now % dayMs
-                        val perDay = (13 downTo 0).map { back ->
-                            val start = todayStart - back * dayMs
-                            start to records.count {
-                                it.timeMillis in start until
-                                    start + dayMs
+                        val perDay = remember(records) {
+                            val dayMs = 86_400_000L
+                            val todayStart =
+                                now - now % dayMs
+                            (13 downTo 0).map { back ->
+                                val start =
+                                    todayStart - back * dayMs
+                                start to records.count {
+                                    it.timeMillis in start until
+                                        start + dayMs
+                                }
                             }
                         }
                         val maxPerDay = perDay.maxOf { it.second }
@@ -4987,8 +5046,12 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             SectionTitle("来源分布")
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
-                    for ((label, count) in apps.groupingBy { it.sourceLabel }
-                        .eachCount().entries.sortedByDescending { it.value }) {
+                    val sourceSpread = remember(apps) {
+                        apps.groupingBy { it.sourceLabel }
+                            .eachCount().entries
+                            .sortedByDescending { it.value }
+                    }
+                    for ((label, count) in sourceSpread) {
                         StatRow(label, count, apps.size)
                     }
                 }
@@ -4996,8 +5059,12 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             SectionTitle("分类分布")
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
-                    for ((label, count) in apps.groupingBy { it.category }
-                        .eachCount().entries.sortedByDescending { it.value }) {
+                    val categorySpread = remember(apps) {
+                        apps.groupingBy { it.category }
+                            .eachCount().entries
+                            .sortedByDescending { it.value }
+                    }
+                    for ((label, count) in categorySpread) {
                         StatRow(label, count, apps.size)
                     }
                 }

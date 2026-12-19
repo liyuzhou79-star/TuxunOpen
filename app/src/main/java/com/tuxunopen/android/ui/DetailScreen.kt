@@ -13,6 +13,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -519,12 +520,18 @@ fun DetailScreen(
                 var viewerIndex by remember(app.id) {
                     mutableStateOf<Int?>(null)
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth()
-                        .horizontalScrollWithScrollbar(),
+                // Slim (v5.9.0): lazy row instead of an eager
+                // Row, so opening a detail page only composes
+                // the screenshots on screen, not all of them.
+                // Look, spacing and tap-to-fullscreen unchanged.
+                ScrollbarLazyRow(
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    for ((index, shot) in app.screenshots.withIndex()) {
+                    items(
+                        app.screenshots.withIndex().toList(),
+                        key = { "shot-" + it.index },
+                    ) { (index, shot) ->
                         Card(
                             onClick = {
                                 viewerIndex = index
