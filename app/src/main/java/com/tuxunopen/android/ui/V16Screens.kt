@@ -194,6 +194,11 @@ fun AppHealthScreen(
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
     var filter by remember { mutableStateOf(0) } // 0 全部 1 要处理 2 没问题
+    // Slim (v5.7.0): every installed catalog app listed in
+    // full; default to first 15, reset on filter change.
+    var showAllHealth by remember(filter) {
+        mutableStateOf(false)
+    }
     var recheckTick by remember { mutableStateOf(0) }
     // Installed map comes from StoreState's live read; the
     // report itself is the data layer's AppHealthCheck.
@@ -205,10 +210,12 @@ fun AppHealthScreen(
         }.toMap()
         AppHealthCheck.check(state.apps, installed)
     }
-    val shown = when (filter) {
-        1 -> report.entries.filter { !it.isHealthy }
-        2 -> report.entries.filter { it.isHealthy }
-        else -> report.entries
+    val shown = remember(report, filter) {
+        when (filter) {
+            1 -> report.entries.filter { !it.isHealthy }
+            2 -> report.entries.filter { it.isHealthy }
+            else -> report.entries
+        }
     }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("应用健康体检", onBack)
@@ -353,8 +360,33 @@ fun AppHealthScreen(
                     )
                 }
             }
-            items(shown, key = { "health-" + it.app.id }, contentType = { "app" }) { entry ->
+            val shownHealth = if (showAllHealth) {
+                shown
+            } else {
+                shown.take(15)
+            }
+            items(shownHealth, key = { "health-" + it.app.id }, contentType = { "app" }) { entry ->
                 HealthEntryCard(state, entry, onApp)
+            }
+            if (shown.size > 15) {
+                item(key = "health-expand") {
+                    TextButton(
+                        onClick = {
+                            showAllHealth = !showAllHealth
+                            Haptics.tick()
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Text(
+                            if (showAllHealth) {
+                                "收起，只看前十五个"
+                            } else {
+                                "展开全部 " +
+                                    shown.size + " 个"
+                            },
+                        )
+                    }
+                }
             }
             item(key = "health-foot") {
                 Text(

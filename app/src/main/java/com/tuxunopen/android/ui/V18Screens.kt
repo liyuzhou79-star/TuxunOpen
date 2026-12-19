@@ -182,6 +182,13 @@ fun MonthlyReportScreen(
         DownloadTrafficStore.list(context)
             .filter { monthKeyOf(it.timeMillis) == report.monthKey }
     }
+    // Slim (v5.7.0): the whole month's download detail
+    // listed in full and buried the export card below;
+    // default to first 15, reset on month change. The
+    // export still covers the whole month.
+    var showAllEntries by remember(selectedKey) {
+        mutableStateOf(false)
+    }
     val packages = remember(state.apps) {
         OfflinePackages.list(context, state.apps)
     }
@@ -628,8 +635,13 @@ fun MonthlyReportScreen(
                 item(key = "month-detail-title") {
                     SectionTitle("这个月的下载明细")
                 }
+                val shownEntries = if (showAllEntries) {
+                    entries
+                } else {
+                    entries.take(15)
+                }
                 items(
-                    entries,
+                    shownEntries,
                     key = {
                         "entry-" + it.timeMillis + "-" + it.appId +
                             "-" + it.bytes
@@ -691,6 +703,26 @@ fun MonthlyReportScreen(
                                 fontWeight = FontWeight.SemiBold,
                             )
                         }
+                    }
+                }
+            }
+            if (entries.size > 15) {
+                item(key = "month-detail-expand") {
+                    TextButton(
+                        onClick = {
+                            showAllEntries = !showAllEntries
+                            Haptics.tick()
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Text(
+                            if (showAllEntries) {
+                                "收起，只看前十五条"
+                            } else {
+                                "展开全部 " +
+                                    entries.size + " 条"
+                            },
+                        )
                     }
                 }
             }

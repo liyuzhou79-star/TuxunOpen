@@ -1773,6 +1773,10 @@ private fun InstalledScreen(
     var selecting by remember { mutableStateOf(false) }
     var selectedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showBatchConfirm by remember { mutableStateOf(false) }
+    // Slim (v5.7.0): the size-ranked installed list was
+    // shown in full; default to first 15. Select-all and
+    // batch uninstall still cover everything.
+    var showAllInstalled by remember { mutableStateOf(false) }
     var uninstallQueue by remember {
         mutableStateOf<List<CatalogApp>>(emptyList())
     }
@@ -1954,8 +1958,13 @@ private fun InstalledScreen(
                         }
                     }
                 }
+                val shownInstalled = if (showAllInstalled) {
+                    installed
+                } else {
+                    installed.take(15)
+                }
                 itemsIndexed(
-                    installed,
+                    shownInstalled,
                     key = { _, app -> app.id },
                 ) { index, app ->
                     val info = state.installed(app)
@@ -2108,6 +2117,26 @@ private fun InstalledScreen(
                                 }
                             }
                             }
+                        }
+                    }
+                }
+                if (installed.size > 15) {
+                    item(key = "installed-expand") {
+                        TextButton(
+                            onClick = {
+                                showAllInstalled = !showAllInstalled
+                                Haptics.tick()
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(
+                                if (showAllInstalled) {
+                                    "收起，只看前十五个"
+                                } else {
+                                    "展开全部 " +
+                                        installed.size + " 个"
+                                },
+                            )
                         }
                     }
                 }
@@ -2994,6 +3023,14 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v5.7.0" to "继续精简：应" +
+                            "用健康体检、月" +
+                            "报下载明细、已" +
+                            "装清单默认都只" +
+                            "露前十五个，能" +
+                            "展开看全；导出" +
+                            "与批量卸载仍按" +
+                            "全部算。",
                         "v5.6.0" to "继续精简：首" +
                             "页分类列表每类" +
                             "默认前五个，目" +
