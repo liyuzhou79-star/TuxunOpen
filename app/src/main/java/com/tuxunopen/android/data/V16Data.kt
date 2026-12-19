@@ -324,6 +324,18 @@ const val SMALL_APP_MAX_BYTES: Long = 10_485_760L
 fun isSmallApp(app: CatalogApp): Boolean =
     !app.isExternal && app.apkSize in 1 until SMALL_APP_MAX_BYTES
 
+/** Popular-app floor (v3.1.0 人气高): at least 10k stars. */
+const val POPULAR_MIN_STARS: Int = 10_000
+
+/**
+ * Popular app (v3.1.0 人气高): the catalog recorded at least
+ * 10,000 GitHub stars. An unrecorded star count (F-Droid-only
+ * entries) never counts as popular, and popularity says nothing
+ * about quality or safety — it only means many people starred it.
+ */
+fun isPopularApp(app: CatalogApp): Boolean =
+    (app.stars ?: 0) >= POPULAR_MIN_STARS
+
 /** True when the catalog recorded no usable license id. */
 fun licenseUnknown(app: CatalogApp): Boolean {
     val id = app.license.trim()

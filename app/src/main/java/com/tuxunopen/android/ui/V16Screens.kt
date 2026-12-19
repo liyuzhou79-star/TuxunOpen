@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -654,7 +655,7 @@ fun SmartRecommendSection(
                     state = state,
                     rec = rec,
                     onApp = onApp,
-                    modifier = Modifier.width(272.dp),
+                    modifier = Modifier.widthIn(min = 240.dp, max = 300.dp),
                 )
             }
         }

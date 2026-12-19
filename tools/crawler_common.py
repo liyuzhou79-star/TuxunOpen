@@ -74,7 +74,12 @@ EXPANDED_SCREENSHOT_DIRS = (
     # v3.0: repo-root / releases / wiki screenshot layouts.
     "screenshots/mobile", "mobile/screenshots",
     "releases/screenshots", "wiki/screenshots",
-    "docs/wiki/screenshots", "screenshots/app")
+    "docs/wiki/screenshots", "screenshots/app",
+    # v3.1: readme/assets/storefront screenshot layouts.
+    "readme/screenshots", "screenshots/readme",
+    "assets/readme/screenshots", "docs/readme/screenshots",
+    "storefront/assets/screenshots",
+    "screenshots/storefront")
 # Mixed-content folders: only files actually named like screenshots
 # count there, unlike folders named screenshots (taken as-is minus
 # icon/logo/banner files).

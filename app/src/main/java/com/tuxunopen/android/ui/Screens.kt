@@ -123,6 +123,7 @@ import com.tuxunopen.android.data.isFreshThisWeek
 import com.tuxunopen.android.data.isPermissionLight
 import com.tuxunopen.android.data.isPermissiveLicense
 import com.tuxunopen.android.data.isSmallApp
+import com.tuxunopen.android.data.isPopularApp
 import com.tuxunopen.android.data.sortedCatalog
 import kotlinx.coroutines.launch
 
@@ -802,7 +803,7 @@ fun HomeScreen(
                                                 .colorScheme
                                                 .surfaceContainerLow,
                                         ),
-                                        modifier = Modifier.width(252.dp),
+                                        modifier = Modifier.widthIn(min = 220.dp, max = 280.dp),
                                     ) {
                                         Column(
                                             modifier = Modifier
@@ -1477,11 +1478,29 @@ fun HomeScreen(
                     }
                             },
                             HomeSection.POPULAR to {
+                    // Popular (v3.1.0): one shared isPopularApp
+                    // rule (>=10k recorded stars) everywhere;
+                    // unknown stars never qualifies.
                     val popular = sortApps(
-                        apps.filter { it.stars != null }, SortMode.STARS,
+                        apps.filter { isPopularApp(it) },
+                        SortMode.STARS,
                     ).take(5)
                     if (popular.isNotEmpty()) {
                         item(key = "title-popular") { SectionTitle("大家都在用") }
+                        item(key = "popular-note") {
+                            Text(
+                                "星标过万的人气 App，星标多" +
+                                    "说明用的人多，不代表一定" +
+                                    "适合你，装之前先看详情。",
+                                style = MaterialTheme.typography
+                                    .bodyMedium,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                                modifier = Modifier.padding(
+                                    horizontal = 4.dp,
+                                ),
+                            )
+                        }
                         items(popular, key = { "pop-" + it.id }, contentType = { "app" }) { app ->
                             AppRow(
                                 modifier = Modifier.animateItem(),
@@ -1663,6 +1682,10 @@ fun CategoryScreen(
                     inCategory.count {
                         isSmallApp(it)
                     }),
+                "popular" to ("人气高 " +
+                    inCategory.count {
+                        isPopularApp(it)
+                    }),
             )
             for ((value, label) in options) {
                 FilterChip(
@@ -1709,6 +1732,8 @@ fun CategoryScreen(
                                 isPermissiveLicense(app)
                             "small" ->
                                 isSmallApp(app)
+                            "popular" ->
+                                isPopularApp(app)
                             else -> true
                         }
                     },
@@ -2064,6 +2089,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         var onlyHasShots by remember { mutableStateOf(false) }
         var onlyFreshWeek by remember { mutableStateOf(false) }
         var onlyPermLight by remember { mutableStateOf(false) }
+        var onlyPopular by remember { mutableStateOf(false) }
         // Exact license / custom size bounds from an applied saved
         // search that the family/bucket chips cannot express.
         var exactLicenses by remember {
@@ -2086,7 +2112,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         var authorFilter by remember { mutableStateOf<String?>(null) }
         val anyFilter = favoritesOnly || onlyInStore ||
             onlyExternal || onlyNotInstalled || onlyHasShots ||
-            onlyFreshWeek || onlyPermLight ||
+            onlyFreshWeek || onlyPermLight || onlyPopular ||
             sizeFilter != null || licenseFilter != null ||
             sourceFilter != null || categoryFilter != null ||
             authorFilter != null || exactLicenses.isNotEmpty() ||
@@ -2568,6 +2594,20 @@ exit = androidx.compose.animation.fadeOut(),
                     )
                 },
             )
+            FilterChip(
+                selected = onlyPopular,
+                onClick = {
+                    onlyPopular = !onlyPopular
+                    Haptics.tick()
+                },
+                label = {
+                    Text(
+                        "只看人气高 " + state.apps.count {
+                            isPopularApp(it)
+                        },
+                    )
+                },
+            )
             for (bucket in listOf("<10MB", "10–50MB", ">50MB")) {
                 FilterChip(
                     selected = sizeFilter == bucket,
@@ -2614,6 +2654,7 @@ exit = androidx.compose.animation.fadeOut(),
                         onlyHasShots = false
                         onlyFreshWeek = false
                         onlyPermLight = false
+                        onlyPopular = false
                         sizeFilter = null
                         licenseFilter = null
                         sourceFilter = null
@@ -2697,6 +2738,7 @@ exit = androidx.compose.animation.fadeOut(),
             state.apps, query, favoritesOnly, state.favorites,
             onlyInStore, onlyExternal, onlyNotInstalled,
             onlyHasShots, onlyFreshWeek, onlyPermLight,
+            onlyPopular,
             state.installedTick, sizeFilter, licenseFilter,
             exactLicenseFilter,
             customSizeFilter, sourceFilter, categoryFilter,
@@ -2714,6 +2756,7 @@ exit = androidx.compose.animation.fadeOut(),
                     isFreshThisWeek(app.publishedAt)) &&
                 (!onlyPermLight ||
                     isPermissionLight(app)) &&
+                (!onlyPopular || isPopularApp(app)) &&
                 (sizeFilter == null || when (sizeFilter) {
                     "<10MB" -> app.apkSize in 1 until 10_485_760L
                     "10–50MB" ->
@@ -2806,6 +2849,7 @@ exit = androidx.compose.animation.fadeOut(),
                     if (onlyHasShots) "只看有截图" else null,
                     if (onlyFreshWeek) "只看本周更新" else null,
                     if (onlyPermLight) "只看权限克制" else null,
+                    if (onlyPopular) "只看人气高" else null,
                     sizeFilter?.let { "体积 $it" },
                     licenseFilter?.let { "许可证 $it" },
                     exactLicenses.takeIf { it.isNotEmpty() }
@@ -2921,6 +2965,7 @@ exit = androidx.compose.animation.fadeOut(),
                             onlyHasShots = false
                             onlyFreshWeek = false
                             onlyPermLight = false
+                            onlyPopular = false
                             sizeFilter = null
                             licenseFilter = null
                             sourceFilter = null
@@ -3260,6 +3305,7 @@ fun UpdatesScreen(
         var permLightUpdatesOnly by remember { mutableStateOf(false) }
         var permissiveUpdatesOnly by remember { mutableStateOf(false) }
         var smallUpdatesOnly by remember { mutableStateOf(false) }
+        var popularUpdatesOnly by remember { mutableStateOf(false) }
         val sortedUpdates = sortUpdates(updates, updateSort)
         val sortedIgnored = sortUpdates(ignored, updateSort)
         val sortedUpToDate = sortUpdates(upToDate, updateSort)
@@ -3397,6 +3443,22 @@ fun UpdatesScreen(
                         )
                     },
                 )
+                FilterChip(
+                    selected = popularUpdatesOnly,
+                    onClick = {
+                        popularUpdatesOnly =
+                            !popularUpdatesOnly
+                        Haptics.tick()
+                    },
+                    label = {
+                        Text(
+                            "只看人气高的更新 " +
+                                updates.count {
+                                    isPopularApp(it)
+                                },
+                        )
+                    },
+                )
                 for ((value, label) in options) {
                     FilterChip(
                         selected = updateFilter == value,
@@ -3418,6 +3480,7 @@ fun UpdatesScreen(
             (!permissiveUpdatesOnly ||
                 isPermissiveLicense(app)) &&
             (!smallUpdatesOnly || isSmallApp(app)) &&
+            (!popularUpdatesOnly || isPopularApp(app)) &&
             when (updateFilter) {
                 "instore" -> !app.isExternal
                 "external" -> app.isExternal
@@ -3503,7 +3566,9 @@ fun UpdatesScreen(
                                         (!permissiveUpdatesOnly ||
                                             isPermissiveLicense(it)) &&
                                         (!smallUpdatesOnly ||
-                                            isSmallApp(it))
+                                            isSmallApp(it)) &&
+                                        (!popularUpdatesOnly ||
+                                            isPopularApp(it))
                                 }
                             if (batchUpdates.isNotEmpty()) {
                                 Spacer(Modifier.height(10.dp))
@@ -3518,6 +3583,8 @@ fun UpdatesScreen(
                                 ) {
                                     Text(
                                         (when {
+                                            popularUpdatesOnly ->
+                                                "更新人气高的（店内 "
                                             smallUpdatesOnly ->
                                                 "更新小体积的（店内 "
                                             permissiveUpdatesOnly ->

@@ -849,6 +849,20 @@ private fun OfflineScreen(
                                                         ),
                                                     )
                                                 } catch (_: Exception) {
+                                                    // v3.1.0 external
+                                                    // audit: never
+                                                    // stay silent
+                                                    // when the
+                                                    // settings jump
+                                                    // failed.
+                                                    note = "还没允许 " +
+                                                        "TuxunOpen 安装" +
+                                                        "应用，系统设置" +
+                                                        "也没打开。请到" +
+                                                        "系统设置里允许" +
+                                                        " TuxunOpen " +
+                                                        "安装应用，再回" +
+                                                        "来装。"
                                                 }
                                             } else {
                                                 try {
@@ -2745,6 +2759,12 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v3.1.0" to "人气高全站统一口径" +
+                            "——首页大家都在用改星标过" +
+                            "万门槛并说明、分类与搜索人" +
+                            "气高筛选、更新只看人气高、" +
+                            "详情人气高吗；离线包安装权" +
+                            "限设置打不开明说不装成功。",
                         "v3.0.0" to "里程碑版：小体积全站" +
                             "统一口径——首页轻量小应用、" +
                             "分类与搜索小体积筛选、更新" +

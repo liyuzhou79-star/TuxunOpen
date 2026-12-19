@@ -95,6 +95,7 @@ import com.tuxunopen.android.data.highRiskPermissionCount
 import com.tuxunopen.android.data.isPermissionLight
 import com.tuxunopen.android.data.isPermissiveLicense
 import com.tuxunopen.android.data.isSmallApp
+import com.tuxunopen.android.data.isPopularApp
 import com.tuxunopen.android.data.licenseUnknown
 
 /**
@@ -1152,6 +1153,48 @@ fun DetailScreen(
                             "10 MB 算小体积；首页「轻量" +
                             "小应用」和各页筛选用的都是" +
                             "这个口径。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                }
+            }
+
+            // Popular verdict (v3.1.0): >=10k recorded stars
+            // counts as popular; unknown stars is said plainly
+            // and never dressed up as popular or unpopular.
+            SectionTitle("人气高吗")
+            GroupCard {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    val line = when {
+                        app.stars == null ->
+                            "判断不了：目录里还没记录这个" +
+                                " App 的星标数（多半是只在" +
+                                " F-Droid 上架），人气高不" +
+                                "高不能光看这个。"
+                        isPopularApp(app) ->
+                            "人气高：已经有 " + app.stars +
+                                " 个星标，过万了，说明用" +
+                                "的人很多。星标多不代表一" +
+                                "定适合你，装之前先看权限" +
+                                "和截图。"
+                        else ->
+                            "还没到人气高：现在有 " +
+                                app.stars + " 个星标，没过" +
+                                "万。星标少不代表不好，小" +
+                                "众 App 也可能正合你用。"
+                    }
+                    Text(
+                        line,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "口径：记录到的星标过万算人气" +
+                            "高；首页「大家都在用」和各" +
+                            "页筛选用的都是这个口径。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,

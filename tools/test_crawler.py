@@ -749,6 +749,14 @@ class ScreenshotGapStrengtheningTest(unittest.TestCase):
             len(set(common.EXPANDED_SCREENSHOT_DIRS)))
         self.assertTrue(any(
             u.endswith("/docs/icon.png") for u in std_icons))
+        # v3.1: readme/storefront screenshot layouts.
+        for d in ("readme/screenshots",
+                  "screenshots/readme",
+                  "assets/readme/screenshots",
+                  "docs/readme/screenshots",
+                  "storefront/assets/screenshots",
+                  "screenshots/storefront"):
+            self.assertIn(d, common.EXPANDED_SCREENSHOT_DIRS)
         # v2.9: store-listing/play/fdroid screenshot layouts.
         self.assertIn("store-listing/screenshots",
                       common.EXPANDED_SCREENSHOT_DIRS)
