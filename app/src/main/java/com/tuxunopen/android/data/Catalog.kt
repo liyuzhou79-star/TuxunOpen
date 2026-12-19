@@ -1967,7 +1967,15 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObject(i) ?: continue
-            val rawId = a.optString("id").trimDirect()
+            // Cap (v9.3.0): id/package/version/url/
+            // license fields were uncapped; a hostile
+            // mirror could park megabyte strings per
+            // app. Caps sit far above real entries
+            // (id<=64, package<=56, version<=54,
+            // urls<=162), so real text is identical.
+            val rawId = capText(
+                a.optString("id").trimDirect(), 200,
+            )
             if (rawId.isEmptyDirect()) continue
             val source = a.optJSONObject("source")
             // Fix (v6.88.0): three real entries shared the
@@ -2009,15 +2017,21 @@ object CatalogParser {
                 a.optString("description")
             val description =
                 capText(descriptionRaw, 4000)
-            val license = intern(a.optString("license").trimDirect())
-            val version = a.optString("version").trimDirect()
+            val license = intern(capText(
+                a.optString("license").trimDirect(), 200,
+            ))
+            val version = capText(
+                a.optString("version").trimDirect(), 200,
+            )
             // Perf (v6.45.0): intro repeats description for
             // 244 of 342 apps and versionName repeats
             // version for 206; share one String object
             // instead of keeping two equal copies per app
             // from startup on. Values unchanged; search
             // also skips the duplicate scan by identity.
-            val versionNameRaw = a.optString("versionName").trimDirect()
+            val versionNameRaw = capText(
+                a.optString("versionName").trimDirect(), 200,
+            )
             val introRaw = a.optString("intro")
             // Perf (v6.48.0): the first history entry
             // repeats the top-level version (338/340),
@@ -2061,19 +2075,27 @@ object CatalogParser {
                             },
                     ),
                     description = description,
-                    packageName = a.optString("packageName").trimDirect(),
+                    packageName = capText(
+                        a.optString("packageName")
+                            .trimDirect(), 200,
+                    ),
                     license = license,
-                    iconUrl = a.optString("iconUrl").trimDirect()
-                        .ifBlankOrNullDirect(),
+                    iconUrl = capText(
+                        a.optString("iconUrl").trimDirect(),
+                        2048,
+                    ).ifBlankOrNullDirect(),
                     sourceType = intern(
                         (source?.optString("type") ?: "")
                             .trimDirect(),
                     ),
                     sourceRepo = source?.optString("repo")
                         ?.trimDirect()
+                        ?.letDirect { capText(it, 200) }
                         ?.ifBlankOrNullDirect(),
-                    sourceUrl = a.optString("sourceUrl").trimDirect()
-                        .ifBlankOrNullDirect(),
+                    sourceUrl = capText(
+                        a.optString("sourceUrl").trimDirect(),
+                        2048,
+                    ).ifBlankOrNullDirect(),
                     version = version,
                     versionName = if (versionNameRaw.isBlankDirect() ||
                         versionNameRaw == version
@@ -2086,17 +2108,29 @@ object CatalogParser {
                     publishedAt = publishedAtRaw
                         .ifBlankOrNullDirect(),
                     releaseNotes = releaseNotes,
-                    apkName = (apk?.optString("name") ?: "").trimDirect(),
+                    apkName = capText(
+                        (apk?.optString("name") ?: "")
+                            .trimDirect(), 200,
+                    ),
+                    // Clamp (v9.3.0): an absurd size
+                    // (near Long.MAX) overflowed the
+                    // disk pre-check into negative and
+                    // disabled it. Real max is 530MB.
                     apkSize = (apk?.optLong("size") ?: 0L)
-                        .coerceAtLeastDirect(0L),
-                    downloadUrl = (apk?.optString("downloadUrl") ?: "")
-                        .trimDirect(),
+                        .coerceInDirect(
+                            0L, 8L * 1024 * 1024 * 1024,
+                        ),
+                    downloadUrl = capText(
+                        (apk?.optString("downloadUrl") ?: "")
+                            .trimDirect(), 2048,
+                    ),
                     // Normalize (v8.8.0): algorithm
                     // name and hex are case-insensitive;
                     // one lowercase form so verify()
                     // can never skip a "SHA256:" digest.
                     digest = apk?.optString("digest")
                         ?.trimDirect()?.lowercaseDirect()
+                        ?.letDirect { capText(it, 200) }
                         ?.ifBlankOrNullDirect(),
                     origin = intern(
                         a.optString("origin").trimDirect()
@@ -2107,8 +2141,10 @@ object CatalogParser {
                     // intern it too instead of one String
                     // object per app. Value unchanged.
                     licenseName = intern(
-                        a.optString("licenseName").trimDirect()
-                            .ifBlankDirect { license },
+                        capText(
+                            a.optString("licenseName")
+                                .trimDirect(), 200,
+                        ).ifBlankDirect { license },
                     ),
                     intro = if (introRaw.isBlankDirect() ||
                         introRaw == descriptionRaw
@@ -2196,7 +2232,12 @@ object CatalogParser {
         val out = ArrayList<String>(minDirect(arr.length(), cap))
         for (i in 0 until minDirect(arr.length(), cap)) {
             val raw = arr.optString(i)
-            val value = if (trim) raw.trimDirect() else raw
+            // Cap (v9.3.0): one list item (permission
+            // names <= 93 real) must not park a
+            // megabyte string in memory/layout.
+            val value = capText(
+                if (trim) raw.trimDirect() else raw, 200,
+            )
             if (value.isNotBlankDirect()) out.add(value)
         }
         return out
@@ -2217,8 +2258,11 @@ object CatalogParser {
         for (i in 0 until minDirect(arr.length(), 12)) {
             val value = arr.optString(i).trimDirect()
             if (value.isEmptyDirect()) continue
-            if (!value.startsWithDirect("https://", true) &&
-                !value.startsWithDirect("http://", true)
+            // https-only (v9.3.0): every real shot
+            // (7072) is https; plain-http images and
+            // absurd URLs never reach the loader.
+            if (value.length > 2048 ||
+                !value.startsWithDirect("https://", true)
             ) {
                 continue
             }
@@ -2267,7 +2311,9 @@ object CatalogParser {
                     },
                     apkSize = (h.optJSONObject("apk")
                         ?.optLong("size") ?: 0L)
-                        .coerceAtLeastDirect(0L),
+                        .coerceInDirect(
+                            0L, 8L * 1024 * 1024 * 1024,
+                        ),
                 ),
             )
         }
@@ -6941,10 +6987,20 @@ object SearchMatch {
             // reshuffled ranking against other words.
             // Each distinct word counts once; the
             // word list is tiny, contains is fine.
+            // Cap (v9.3.0): pasting a huge text into
+            // search made every keystroke scan the
+            // whole catalog once per word. First 12
+            // distinct words, each at most 128 chars;
+            // normal queries are untouched.
             if (part.isNotBlankDirect() &&
-                part !in out
+                out.size < 12
             ) {
-                out.add(part)
+                val word = if (part.length > 128) {
+                    part.substring(0, 128)
+                } else {
+                    part
+                }
+                if (word !in out) out.add(word)
             }
         }
         return out

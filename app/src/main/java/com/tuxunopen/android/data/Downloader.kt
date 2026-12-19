@@ -1387,8 +1387,15 @@ object Downloader {
             try {
                 val code = conn.responseCode
                 if (code in 300..399) {
-                    val location = conn.getHeaderField("Location")
-                        ?: throw IllegalStateException("下载地址跳转失败")
+                    val location = conn
+                        .getHeaderField("Location")
+                        ?.trimDirect()
+                        ?.takeIfDirect {
+                            it.isNotEmptyDirect()
+                        }
+                        ?: throw IllegalStateException(
+                            "下载地址跳转失败",
+                        )
                     if (++redirects > 8) {
                         throw IllegalStateException("下载地址跳转太多")
                     }
@@ -1417,6 +1424,22 @@ object Downloader {
                 val rangeHeader = conn.getHeaderField("Content-Range")
                 if (code == 206) {
                     val start = contentRangeStart(rangeHeader)
+                    // Fail-safe (v9.3.0): a 206 with no
+                    // readable Content-Range start used
+                    // to append blindly, splicing bytes
+                    // at an unknown offset into a corrupt
+                    // package that then resume-looped.
+                    // Restart clean instead.
+                    if (existing > 0 && start == null) {
+                        if (restartClean) {
+                            throw IOException(
+                                "服务器续传响应异常",
+                            )
+                        }
+                        tmp.delete()
+                        restartClean = true
+                        continue
+                    }
                     if (start != null && start != existing) {
                         if (restartClean) {
                             throw IOException("服务器续传响应异常")
@@ -1461,6 +1484,26 @@ object Downloader {
                             output.write(buffer, 0, read)
                             done += read
                             sessionBytes += read
+                            // Early abort (v9.3.0): bytes
+                            // beyond the catalog size can
+                            // never be this package. Stop
+                            // now and drop the bad .part
+                            // instead of writing until the
+                            // disk fills (unknown total
+                            // used to stream unbounded).
+                            // Non-transient: no retries.
+                            if (expectedTotal > 0 &&
+                                done > expectedTotal
+                            ) {
+                                tmp.delete()
+                                throw IllegalStateException(
+                                    "服务器发来的数据比目录里" +
+                                        "的安装包还大，已拦下" +
+                                        "不下。稍后再试，或去" +
+                                        "详情页的官方页面手动" +
+                                        "下载。",
+                                )
+                            }
                             progress(done, total, sessionBytes)
                             // After progress, so time spent paused
                             // inside it earns no pacing credit. The
@@ -1551,6 +1594,28 @@ object Downloader {
         // same signing certificate or Android will refuse the overwrite;
         // say so plainly instead of letting the system fail silently.
         val installed = InstalledApps.info(context, app.packageName)
+        // Downgrade (v9.3.0): Android refuses to
+        // install an older versionCode over a newer
+        // one and fails silently in the installer;
+        // say so plainly here. Same version (a
+        // reinstall) is untouched.
+        val archiveCode =
+            if (Build.VERSION.SDK_INT >=
+                Build.VERSION_CODES.P
+            ) {
+                archive.longVersionCode
+            } else {
+                @Suppress("DEPRECATION")
+                archive.versionCode.toLong()
+            }
+        if (installed != null &&
+            archiveCode < installed.versionCode
+        ) {
+            return "这个包比你手机里已装的版本还旧，" +
+                "系统不让降级覆盖安装。已拦下；" +
+                "真要装旧版得先卸载现在的版本" +
+                "（数据会清掉）。"
+        }
         val newCert = InstalledApps.signingCertSha256(archive)
         if (installed?.certSha256 != null && newCert != null &&
             installed.certSha256 != newCert
@@ -1944,9 +2009,9 @@ object IconPreloader {
         // preload at startup (v2.7.1): scheme gate + conn
         // creation inside the try.
         val lower = url.lowercaseDirect()
-        if (!lower.startsWithDirect("https://") &&
-            !lower.startsWithDirect("http://")
-        ) {
+        // https-only (v9.3.0): every catalog icon
+        // is https; plain-http icons never load.
+        if (!lower.startsWithDirect("https://")) {
             return false
         }
         var conn: HttpURLConnection? = null

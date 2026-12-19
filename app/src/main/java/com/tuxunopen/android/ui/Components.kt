@@ -272,11 +272,11 @@ private suspend fun loadImageFromDiskOrNetwork(
     // Offline mode (v1.2.0): cache hits above still show, but
     // nothing new is fetched over the network.
     if (com.tuxunopen.android.data.SettingsStore.offlineModeEnabled(context)) return@withContext null
-    // Catalog image URLs are remote data: http/https only, so a
-    // file:/ftp: URL can never make the store read local files.
-    if (!url.startsWithDirect("https://", true) &&
-        !url.startsWithDirect("http://", true)
-    ) {
+    // Catalog image URLs are remote data: https only
+    // (v9.3.0; every real icon/shot is https), so a
+    // file:/ftp:/plain-http URL can never make the
+    // store read local files or fetch cleartext.
+    if (!url.startsWithDirect("https://", true)) {
         return@withContext null
     }
     try {
@@ -916,6 +916,11 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
                             break
                         }
                     }
+                    // Port 0 is never a real web link
+                    // (v9.3.0).
+                    if (!dirty && port == 0) {
+                        dirty = true
+                    }
                 }
                 if (!dirty) {
                     if (hostEnd > 253) dirty = true
@@ -952,7 +957,15 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
                                 }
                                 if (!numeric) {
                                     allNumeric = false
-                                } else if (value > 255) {
+                                } else if (value > 255 ||
+                                    // Leading-zero octet
+                                    // (010...) is re-read
+                                    // as octal by some
+                                    // resolvers (v9.3.0).
+                                    (len > 1 &&
+                                        afterScheme[labelStart]
+                                        == '0')
+                                ) {
                                     octetOver = true
                                 }
                             }
@@ -963,6 +976,13 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
                     if (!dirty && allNumeric &&
                         (labels != 4 || octetOver)
                     ) {
+                        dirty = true
+                    }
+                    // Hardening (v9.3.0): a single-label
+                    // host (localhost-style intranet
+                    // name) is never an official link;
+                    // catalog links are real domains.
+                    if (!dirty && labels < 2) {
                         dirty = true
                     }
                 }
