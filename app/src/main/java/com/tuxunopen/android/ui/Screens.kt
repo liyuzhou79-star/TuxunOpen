@@ -1095,10 +1095,12 @@ fun HomeScreen(
                                         .headlineSmall,
                                     fontWeight = FontWeight.Bold,
                                 )
+                                // Simpler (v7.5.0): one short
+                                // line; freshness card above
+                                // already carries total +
+                                // updated-at + refresh.
                                 Text(
-                                    "GitHub 与 F-Droid 开源 App " +
-                                        "精选，全部直连作者官方渠道，" +
-                                        "商店不存包、不镜像。",
+                                    "GitHub 与 F-Droid 精选，直连官方渠道。",
                                     style = MaterialTheme.typography
                                         .bodyMedium,
                                 )
@@ -1108,14 +1110,15 @@ fun HomeScreen(
                                         Arrangement.SpaceBetween,
                                 ) {
                                     HomeStat(
-                                        "${apps.size}", "已收录",
-                                    )
-                                    HomeStat(
                                         "${apps.size - externalCount}",
                                         "店内直装",
                                     )
                                     HomeStat(
                                         "$externalCount", "官方外链",
+                                    )
+                                    HomeStat(
+                                        "${CATEGORIES.size - 1}",
+                                        "分类",
                                     )
                                 }
                                 Button(
