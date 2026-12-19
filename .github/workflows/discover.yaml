@@ -43,61 +43,35 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 tools/discover.py
 
+      - name: Commit finds first (fast, before long catalog refresh)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3 4 5; do
+            git add catalog/discovered.json catalog/candidates.json
+            if git diff --cached --quiet; then echo "finds unchanged"; break; fi
+            git commit -m "discovery: new auto-discovered apps and candidates"
+            if git push; then break; fi
+            if [ "$attempt" = "5" ]; then exit 1; fi
+            git fetch origin main
+            git rebase origin/main || { git rebase --abort; sleep 10; }
+          done
+
       - name: Refresh catalog with any new finds
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 tools/crawl.py
 
-      - name: Commit discovery results if they changed
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Commit catalog if it changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # The finds are the irreplaceable part; catalog.json
-          # can always be regenerated from them + origin/main.
-          mkdir -p /tmp/keep
-          cp catalog/discovered.json /tmp/keep/ 2>/dev/null || true
-          cp catalog/candidates.json /tmp/keep/ 2>/dev/null || true
-          for attempt in 1 2 3; do
-            git add catalog/discovered.json catalog/candidates.json catalog/catalog.json catalog/etags.json
-            if git diff --cached --quiet; then
-              echo "discovery unchanged"
-              break
-            fi
-            git commit -m "discovery: refresh auto-discovered apps and candidates"
-            if git push; then
-              break
-            fi
-            if [ "$attempt" = "3" ]; then exit 1; fi
-            # Someone pushed meanwhile (or a rebase is wedged):
-            # never retry inside a conflicted tree. Abort, reset
-            # to the new origin/main, put the finds back and
-            # regenerate the catalog on top of it, then retry.
-            git rebase --abort 2>/dev/null || true
+          for attempt in 1 2 3 4 5; do
+            git add catalog/catalog.json catalog/etags.json
+            if git diff --cached --quiet; then echo "catalog unchanged"; break; fi
+            git commit -m "catalog: refresh with discovery finds"
+            if git push; then break; fi
+            if [ "$attempt" = "5" ]; then exit 1; fi
             git fetch origin main
-            git reset --hard origin/main
-            cp /tmp/keep/discovered.json catalog/discovered.json 2>/dev/null || true
-            cp /tmp/keep/candidates.json catalog/candidates.json 2>/dev/null || true
-            # Fast path (2026-12-19): regenerating the catalog
-            # here takes ~20min while version pushes land every
-            # few minutes, so every retry was invalidated and
-            # finds never committed. Commit the finds alone
-            # immediately; catalog.json is regenerated from
-            # them by the crawl workflow / next discover run.
-            git add catalog/discovered.json catalog/candidates.json
-            if git diff --cached --quiet; then
-              echo "discovery unchanged"
-              break
-            fi
-            git commit -m "discovery: refresh auto-discovered apps and candidates"
-            if git push; then
-              break
-            fi
-            if [ "$attempt" = "3" ]; then exit 1; fi
-            git fetch origin main
-            git reset --hard origin/main
-            cp /tmp/keep/discovered.json catalog/discovered.json 2>/dev/null || true
-            cp /tmp/keep/candidates.json catalog/candidates.json 2>/dev/null || true
-            sleep $((attempt * 5))
+            git rebase origin/main || { git rebase --abort; sleep 10; }
           done

@@ -33,29 +33,15 @@ jobs:
         run: python3 tools/crawl.py
 
       - name: Commit catalog if it changed
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for attempt in 1 2 3; do
+          for attempt in 1 2 3 4 5; do
             git add catalog/catalog.json catalog/etags.json
-            if git diff --cached --quiet; then
-              echo "catalog unchanged"
-              break
-            fi
+            if git diff --cached --quiet; then echo "catalog unchanged"; break; fi
             git commit -m "catalog: refresh from official sources"
-            if git push; then
-              break
-            fi
-            if [ "$attempt" = "3" ]; then exit 1; fi
-            # Conflict-safe retry (v3.4.0): abort any wedged
-            # rebase, reset to the new origin/main and
-            # regenerate the catalog there instead of fighting
-            # a conflicted tree.
-            git rebase --abort 2>/dev/null || true
+            if git push; then break; fi
+            if [ "$attempt" = "5" ]; then exit 1; fi
             git fetch origin main
-            git reset --hard origin/main
-            python3 tools/crawl.py
-            sleep $((attempt * 10))
+            git rebase origin/main || { git rebase --abort; sleep 10; }
           done
