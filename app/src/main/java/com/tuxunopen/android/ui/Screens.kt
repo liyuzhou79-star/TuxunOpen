@@ -122,6 +122,7 @@ import com.tuxunopen.android.data.catalogActivityScore
 import com.tuxunopen.android.data.isFreshThisWeek
 import com.tuxunopen.android.data.isPermissionLight
 import com.tuxunopen.android.data.isPermissiveLicense
+import com.tuxunopen.android.data.isSmallApp
 import com.tuxunopen.android.data.sortedCatalog
 import kotlinx.coroutines.launch
 
@@ -1405,17 +1406,34 @@ fun HomeScreen(
                         }
                             },
                             HomeSection.SMALL_APPS to {
+                        // Small apps (v3.0.0): one shared
+                        // isSmallApp rule everywhere; unknown
+                        // size / external never qualifies.
                         val smallApps = apps.filter {
-                            !it.isExternal &&
-                                it.apkSize in 1 until 10_485_760L
+                            isSmallApp(it)
                         }.sortedByDescending { it.stars ?: 0 }.take(5)
                         if (smallApps.isNotEmpty()) {
                             item(key = "title-small") {
                                 SectionTitle("轻量小应用")
                             }
+                            item(key = "small-note") {
+                                Text(
+                                    "安装包不到 10 MB 的店内" +
+                                        " App：省流量、省空间，" +
+                                        "空间紧张先看这几个。",
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                    modifier = Modifier.padding(
+                                        horizontal = 4.dp,
+                                    ),
+                                )
+                            }
                             items(
                                 smallApps,
                                 key = { "small-" + it.id },
+                                contentType = { "app" },
                             ) { app ->
                                 AppRow(
                                     modifier = Modifier.animateItem(),
@@ -1641,6 +1659,10 @@ fun CategoryScreen(
                     inCategory.count {
                         isPermissiveLicense(it)
                     }),
+                "small" to ("小体积 " +
+                    inCategory.count {
+                        isSmallApp(it)
+                    }),
             )
             for ((value, label) in options) {
                 FilterChip(
@@ -1685,6 +1707,8 @@ fun CategoryScreen(
                                 isPermissionLight(app)
                             "permissive" ->
                                 isPermissiveLicense(app)
+                            "small" ->
+                                isSmallApp(app)
                             else -> true
                         }
                     },
@@ -2523,6 +2547,27 @@ exit = androidx.compose.animation.fadeOut(),
                     )
                 },
             )
+            // Small-app shortcut (v3.0.0): reuses the existing
+            // 体积 <10MB bucket state, so this chip and the
+            // bucket chip below always agree and 清除筛选
+            // turns both off together.
+            FilterChip(
+                selected = sizeFilter == "<10MB",
+                onClick = {
+                    sizeFilter =
+                        if (sizeFilter == "<10MB") null else "<10MB"
+                    customSizeMin = null
+                    customSizeMax = null
+                    Haptics.tick()
+                },
+                label = {
+                    Text(
+                        "只看小体积 " + state.apps.count {
+                            isSmallApp(it)
+                        },
+                    )
+                },
+            )
             for (bucket in listOf("<10MB", "10–50MB", ">50MB")) {
                 FilterChip(
                     selected = sizeFilter == bucket,
@@ -3214,6 +3259,7 @@ fun UpdatesScreen(
         var freshUpdatesOnly by remember { mutableStateOf(false) }
         var permLightUpdatesOnly by remember { mutableStateOf(false) }
         var permissiveUpdatesOnly by remember { mutableStateOf(false) }
+        var smallUpdatesOnly by remember { mutableStateOf(false) }
         val sortedUpdates = sortUpdates(updates, updateSort)
         val sortedIgnored = sortUpdates(ignored, updateSort)
         val sortedUpToDate = sortUpdates(upToDate, updateSort)
@@ -3336,6 +3382,21 @@ fun UpdatesScreen(
                         )
                     },
                 )
+                FilterChip(
+                    selected = smallUpdatesOnly,
+                    onClick = {
+                        smallUpdatesOnly = !smallUpdatesOnly
+                        Haptics.tick()
+                    },
+                    label = {
+                        Text(
+                            "只看小体积的更新 " +
+                                updates.count {
+                                    isSmallApp(it)
+                                },
+                        )
+                    },
+                )
                 for ((value, label) in options) {
                     FilterChip(
                         selected = updateFilter == value,
@@ -3356,6 +3417,7 @@ fun UpdatesScreen(
                 isPermissionLight(app)) &&
             (!permissiveUpdatesOnly ||
                 isPermissiveLicense(app)) &&
+            (!smallUpdatesOnly || isSmallApp(app)) &&
             when (updateFilter) {
                 "instore" -> !app.isExternal
                 "external" -> app.isExternal
@@ -3439,7 +3501,9 @@ fun UpdatesScreen(
                                         (!permLightUpdatesOnly ||
                                             isPermissionLight(it)) &&
                                         (!permissiveUpdatesOnly ||
-                                            isPermissiveLicense(it))
+                                            isPermissiveLicense(it)) &&
+                                        (!smallUpdatesOnly ||
+                                            isSmallApp(it))
                                 }
                             if (batchUpdates.isNotEmpty()) {
                                 Spacer(Modifier.height(10.dp))
@@ -3454,6 +3518,8 @@ fun UpdatesScreen(
                                 ) {
                                     Text(
                                         (when {
+                                            smallUpdatesOnly ->
+                                                "更新小体积的（店内 "
                                             permissiveUpdatesOnly ->
                                                 "更新许可证宽松的（店内 "
                                             permLightUpdatesOnly ->

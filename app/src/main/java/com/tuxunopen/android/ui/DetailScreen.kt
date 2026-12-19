@@ -94,6 +94,7 @@ import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.highRiskPermissionCount
 import com.tuxunopen.android.data.isPermissionLight
 import com.tuxunopen.android.data.isPermissiveLicense
+import com.tuxunopen.android.data.isSmallApp
 import com.tuxunopen.android.data.licenseUnknown
 
 /**
@@ -1105,6 +1106,52 @@ fun DetailScreen(
                             "Zlib、Unlicense、CC0 算宽松；" +
                             "首页「许可证宽松精选」和各页" +
                             "筛选用的都是这个口径。",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                }
+            }
+
+            // Small-app verdict (v3.0.0): under 10 MiB in-store
+            // counts as small; external / unknown size is said
+            // plainly and never dressed up as small.
+            SectionTitle("小体积吗")
+            GroupCard {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    val line = when {
+                        app.isExternal ->
+                            "判断不了：这个 App 是官方外链，" +
+                                "商店里没有它的安装包大小，" +
+                                "去官方页面能看到实际体积。"
+                        app.apkSize <= 0L ->
+                            "判断不了：目录里还没记录这个" +
+                                " App 的安装包大小，刷新目录" +
+                                "后再看看。"
+                        isSmallApp(app) ->
+                            "小体积：安装包只有 " +
+                                formatSize(app.apkSize) +
+                                "，不到 10 MB，省流量也" +
+                                "省空间。"
+                        else ->
+                            "不算小：安装包有 " +
+                                formatSize(app.apkSize) +
+                                "，超过 10 MB。功能多的" +
+                                " App 大一点很正常，空间" +
+                                "紧张可以看看同类小体积的。"
+                    }
+                    Text(
+                        line,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme
+                            .onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "口径：店内下载且安装包不到 " +
+                            "10 MB 算小体积；首页「轻量" +
+                            "小应用」和各页筛选用的都是" +
+                            "这个口径。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,

@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -840,7 +841,9 @@ private fun CompareRow(label: String, left: String, right: String) {
             label,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(84.dp),
+            // widthIn, not fixed 84dp (v3.0.0 squeeze audit):
+            // long labels wrap instead of squeezing the values.
+            modifier = Modifier.widthIn(min = 72.dp, max = 110.dp),
         )
         Text(
             left,

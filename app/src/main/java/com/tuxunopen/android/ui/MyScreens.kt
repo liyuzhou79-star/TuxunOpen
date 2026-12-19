@@ -2327,6 +2327,21 @@ private fun SettingsScreen(
                                         ),
                                     )
                                 } catch (_: Exception) {
+                                    // Never silent (v3.0.0
+                                    // external-jump audit).
+                                    try {
+                                        android.widget.Toast
+                                            .makeText(
+                                                notifContext,
+                                                "没打开通知设置，" +
+                                                    "请到系统设置里" +
+                                                    "给 TuxunOpen " +
+                                                    "开通知",
+                                                android.widget.Toast
+                                                    .LENGTH_SHORT,
+                                            ).show()
+                                    } catch (_: Exception) {
+                                    }
                                 }
                             },
                             shapes = ButtonDefaults.shapes(),
@@ -2730,6 +2745,12 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v3.0.0" to "里程碑版：小体积全站" +
+                            "统一口径——首页轻量小应用、" +
+                            "分类与搜索小体积筛选、更新" +
+                            "只看小体积、详情小体积吗；" +
+                            "功能清单破百；安装权限与通知" +
+                            "设置跳转失败明说不装成功。",
                         "v2.9.0" to "首页许可证宽松精选、分类与" +
                             "搜索许可证宽松筛选、更新只看" +
                             "许可证宽松、详情许可证宽松吗、" +

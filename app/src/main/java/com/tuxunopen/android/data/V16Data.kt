@@ -312,6 +312,18 @@ fun isPermissiveLicense(app: CatalogApp): Boolean {
         id.startsWith("CC0")
 }
 
+/** Small-app ceiling (v3.0.0 小体积): under 10 MiB. */
+const val SMALL_APP_MAX_BYTES: Long = 10_485_760L
+
+/**
+ * Small app (v3.0.0 小体积): in-store download with a recorded
+ * package under 10 MiB. An unknown size or an official-external
+ * entry never counts as small — the store cannot promise a size
+ * it does not know.
+ */
+fun isSmallApp(app: CatalogApp): Boolean =
+    !app.isExternal && app.apkSize in 1 until SMALL_APP_MAX_BYTES
+
 /** True when the catalog recorded no usable license id. */
 fun licenseUnknown(app: CatalogApp): Boolean {
     val id = app.license.trim()

@@ -739,6 +739,11 @@ class ScreenshotGapStrengtheningTest(unittest.TestCase):
                       common.EXPANDED_SCREENSHOT_DIRS)
         self.assertIn("preview/screenshots",
                       common.EXPANDED_SCREENSHOT_DIRS)
+        # v3.0: mobile/releases/wiki screenshot layouts.
+        for d in ("screenshots/mobile", "mobile/screenshots",
+                  "releases/screenshots", "wiki/screenshots",
+                  "docs/wiki/screenshots", "screenshots/app"):
+            self.assertIn(d, common.EXPANDED_SCREENSHOT_DIRS)
         self.assertEqual(
             len(common.EXPANDED_SCREENSHOT_DIRS),
             len(set(common.EXPANDED_SCREENSHOT_DIRS)))

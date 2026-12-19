@@ -1319,7 +1319,14 @@ object InstalledApps {
     }
 
     fun launchIntent(context: Context, packageName: String) =
-        context.packageManager.getLaunchIntentForPackage(packageName)
+        // Catalog package names are validated before they reach
+        // PackageManager (v3.0.0 external-jump audit).
+        if (isValidPackageName(packageName)) {
+            context.packageManager
+                .getLaunchIntentForPackage(packageName)
+        } else {
+            null
+        }
 
     private fun apkBytesOf(sourceDir: String?): Long = try {
         if (sourceDir.isNullOrBlank()) 0L else File(sourceDir).length()

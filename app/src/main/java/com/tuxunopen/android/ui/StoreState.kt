@@ -1635,7 +1635,11 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun install(app: CatalogApp) {
         val state = downloads[app.id] as? DownloadState.ReadyToInstall ?: return
         if (!Downloader.canInstall(context)) {
-            // Send the user to the system toggle, plainly.
+            // Send the user to the system toggle, plainly; the
+            // wording follows what actually happened (v3.0.0
+            // external-jump audit: never claim 已打开 when the
+            // jump failed).
+            var opened = false
             try {
                 context.startActivity(
                     Intent(
@@ -1643,11 +1647,16 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                         Uri.parse("package:${context.packageName}"),
                     ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 )
+                opened = true
             } catch (e: Exception) {
                 AppLog.log(context, "打开安装权限设置失败：${e.message}")
             }
             downloads[app.id] = DownloadState.Failed(
-                "还没允许 TuxunOpen 安装应用。已打开系统设置，允许后回来点「待安装」。",
+                if (opened) {
+                    "还没允许 TuxunOpen 安装应用。已打开系统设置，允许后回来点「待安装」。"
+                } else {
+                    "还没允许 TuxunOpen 安装应用，系统设置也没打开。请到系统设置里允许 TuxunOpen 安装应用，再回来点「待安装」。"
+                },
             )
             return
         }
