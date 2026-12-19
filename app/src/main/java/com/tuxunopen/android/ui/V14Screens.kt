@@ -356,8 +356,26 @@ fun RatingsScreen(
     } else {
         sorted.take(15)
     }
-    val rated = state.ratingNotes.filter { it.hasRating }
-    val noted = state.ratingNotes.count { it.hasNote }
+    // Slim (v6.8.0): the rated list, the noted count
+    // and the average below were three uncached passes
+    // over the notes on every recomposition. One
+    // remembered pass now serves all three; wording
+    // and the average are unchanged.
+    val ratingSummary = remember(state.ratingNotes) {
+        var ratedCount = 0
+        var notedCount = 0
+        var ratingSum = 0
+        for (note in state.ratingNotes) {
+            if (note.hasRating) {
+                ratedCount++
+                ratingSum += note.rating
+            }
+            if (note.hasNote) notedCount++
+        }
+        Triple(ratedCount, notedCount, ratingSum)
+    }
+    val ratedCount = ratingSummary.first
+    val noted = ratingSummary.second
 
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("我的评分", onBack)
@@ -380,7 +398,7 @@ fun RatingsScreen(
                             if (state.ratingNotes.isEmpty()) {
                                 "还没给任何 App 打过分"
                             } else {
-                                "打过分 ${rated.size} 个 · " +
+                                "打过分 $ratedCount 个 · " +
                                     "写了笔记 $noted 个"
                             },
                             style = MaterialTheme.typography.titleLarge,
@@ -389,7 +407,7 @@ fun RatingsScreen(
                                 .onPrimaryContainer,
                         )
                         Text(
-                            if (rated.isEmpty()) {
+                            if (ratedCount == 0) {
                                 "打开任意 App 的详情页，" +
                                     "在「我的评分和笔记」里打星写字，" +
                                     "就会出现在这里。"
@@ -398,8 +416,8 @@ fun RatingsScreen(
                                     String.format(
                                         java.util.Locale.US,
                                         "%.1f",
-                                        rated.sumOf { it.rating }
-                                            .toDouble() / rated.size,
+                                        ratingSummary.third
+                                            .toDouble() / ratedCount,
                                     ) +
                                     " 星。评分和笔记只存在这台手机上。"
                             },

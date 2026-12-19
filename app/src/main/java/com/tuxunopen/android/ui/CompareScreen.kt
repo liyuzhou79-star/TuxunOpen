@@ -343,7 +343,13 @@ private fun CompareTable(
     b: CatalogApp,
     onApp: (CatalogApp) -> Unit,
 ) {
-    val rows = compareRows(state, a, b)
+    // Slim (v6.8.0): the compare rows (incl. installed
+    // lookups) rebuilt uncached on every
+    // recomposition; remember them on the two apps and
+    // the installed state, verdict unchanged.
+    val rows = remember(a, b, state.installedTick) {
+        compareRows(state, a, b)
+    }
     // Slim (v6.7.0): two count passes over the rows; one
     // loop counts both sides, numbers unchanged.
     var leftWins = 0

@@ -193,7 +193,20 @@ fun MonthlyReportScreen(
     val packages = remember(state.apps) {
         OfflinePackages.list(context, state.apps)
     }
-    val exportText = MonthlyUsageReports.exportText(report)
+    // Slim (v6.8.0): the export text was rebuilt whole
+    // on every recomposition, and the busiest-days
+    // filter+sort plus its max re-ran inside the list
+    // scope. Remember both on the report; wording and
+    // order unchanged.
+    val exportText = remember(report) {
+        MonthlyUsageReports.exportText(report)
+    }
+    val activeDays = remember(report) {
+        report.byDay
+            .filter { it.bytes > 0L }
+            .sortedByDescending { it.bytes }
+            .take(5)
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("存储与流量月报", onBack)
@@ -421,10 +434,6 @@ fun MonthlyReportScreen(
                         }
                     }
                 }
-                val activeDays = report.byDay
-                    .filter { it.bytes > 0L }
-                    .sortedByDescending { it.bytes }
-                    .take(5)
                 if (activeDays.isNotEmpty()) {
                     item(key = "month-days") {
                         ReportCard {

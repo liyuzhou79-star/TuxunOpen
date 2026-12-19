@@ -79,6 +79,7 @@ import com.tuxunopen.android.data.DistributionSlice
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.FavoriteImportItemStatus
 import com.tuxunopen.android.data.FavoriteImportPreview
+import com.tuxunopen.android.data.FavoriteImportPreviewItem
 import com.tuxunopen.android.data.FavoritesShare
 import com.tuxunopen.android.data.autoUpdateWindowPresets
 import com.tuxunopen.android.data.catalogDistributionStats
@@ -207,6 +208,31 @@ fun FavoritesShareScreen(
     var showAllImportNew by remember { mutableStateOf(false) }
     var showAllImportOther by remember {
         mutableStateOf(false)
+    }
+    // Slim (v6.8.0): the import preview's new/other
+    // filters ran uncached inside the list scope on
+    // every recomposition, and each preview row
+    // scanned the whole catalog for its app. One
+    // remembered partition plus an id index now serve
+    // both; selection and wording unchanged.
+    val importPartition = remember(preview) {
+        val newItems =
+            mutableListOf<FavoriteImportPreviewItem>()
+        val otherItems =
+            mutableListOf<FavoriteImportPreviewItem>()
+        for (item in preview?.items.orEmpty()) {
+            if (item.status ==
+                FavoriteImportItemStatus.NEW
+            ) {
+                newItems.add(item)
+            } else {
+                otherItems.add(item)
+            }
+        }
+        newItems to otherItems
+    }
+    val appById = remember(state.apps) {
+        state.apps.associateBy { it.id }
     }
     val shownFavApps = if (showAllFavShare) {
         favoriteApps
@@ -624,9 +650,7 @@ fun FavoritesShareScreen(
                         }
                     }
                 }
-                val newItems = currentPreview.items.filter {
-                    it.status == FavoriteImportItemStatus.NEW
-                }
+                val newItems = importPartition.first
                 if (newItems.isNotEmpty()) {
                     item(key = "fav-import-new-title") {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -666,8 +690,7 @@ fun FavoritesShareScreen(
                     }
                     items(shownNewItems, key = { "import-new-" + it.appId }, contentType = { "app" }) {
                         item ->
-                        val app = state.apps
-                            .firstOrNull { it.id == item.appId }
+                        val app = appById[item.appId]
                         V17Card {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Checkbox(
@@ -735,9 +758,7 @@ fun FavoritesShareScreen(
                         }
                     }
                 }
-                val otherItems = currentPreview.items.filter {
-                    it.status != FavoriteImportItemStatus.NEW
-                }
+                val otherItems = importPartition.second
                 if (otherItems.isNotEmpty()) {
                     item(key = "fav-import-other") {
                         V17Card {
