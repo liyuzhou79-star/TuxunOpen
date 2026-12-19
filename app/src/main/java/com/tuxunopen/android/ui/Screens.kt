@@ -2906,9 +2906,14 @@ exit = androidx.compose.animation.fadeOut(),
             ) {
                 state.apps
             } else {
-                state.apps.filter { app ->
-                    app.category == categoryFilter
+                // Perf (v6.63.0): filter copied the list.
+                val out = ArrayList<CatalogApp>()
+                for (app in state.apps) {
+                    if (app.category == categoryFilter) {
+                        out.add(app)
+                    }
                 }
+                out
             }
             // Keyword = relevance order (exact and
             // initials hits first, fuzzy typo hits last);
@@ -2928,7 +2933,17 @@ exit = androidx.compose.animation.fadeOut(),
         // Perf (v6.37.0): take(30) copied on every
         // recomposition; cache it on its inputs.
         val shownResults = remember(results, showAllResults) {
-            if (showAllResults) results else results.take(30)
+            if (showAllResults) {
+                results
+            } else {
+                // Perf (v6.63.0): take copied; cap-stop.
+                val out = ArrayList<CatalogApp>()
+                for (app in results) {
+                    if (out.size >= 30) break
+                    out.add(app)
+                }
+                out
+            }
         }
         // "Did you mean" for typo'd queries with no/weak hits.
         val suggestions = remember(results, query, state.apps) {
@@ -3303,10 +3318,20 @@ fun BatchProgressCard(state: StoreState) {
                 if (active > 0) {
                     androidx.compose.material3.TextButton(
                         onClick = {
-                            val ids = (downloading.map { it.first } +
-                                queuedIds).toSet()
-                            state.apps.filter { it.id in ids }
-                                .forEach { state.cancelDownload(it) }
+                            // Perf (v6.63.0): map+plus+toSet+
+                            // filter built three collections;
+                            // one id set, cancel in catalog
+                            // order exactly as before.
+                            val ids = HashSet<String>()
+                            for (item in downloading) {
+                                ids.add(item.first)
+                            }
+                            ids.addAll(queuedIds)
+                            for (app in state.apps) {
+                                if (app.id in ids) {
+                                    state.cancelDownload(app)
+                                }
+                            }
                         },
                         shapes = ButtonDefaults.shapes(),
                     ) { Text("全部取消") }
@@ -3437,15 +3462,27 @@ fun UpdatesScreen(
         // the real updates listed every installed app as a
         // full card; default to ten each with an expand
         // toggle, same pattern as the other slim lists.
+        // Perf (v6.63.0): take copied both tails per
+        // recomposition; cap-stop collect, same first 10.
         val shownIgnored = if (ignoredExpanded) {
             ignored
         } else {
-            ignored.take(10)
+            val out = ArrayList<CatalogApp>()
+            for (app in ignored) {
+                if (out.size >= 10) break
+                out.add(app)
+            }
+            out
         }
         val shownUpToDate = if (upToDateExpanded) {
             upToDate
         } else {
-            upToDate.take(10)
+            val out = ArrayList<CatalogApp>()
+            for (app in upToDate) {
+                if (out.size >= 10) break
+                out.add(app)
+            }
+            out
         }
         // Slim (v5.8.0): counts cached; download ticks
         // recomposing the page no longer re-filter the list.
@@ -3454,7 +3491,18 @@ fun UpdatesScreen(
         // plus a remembered byte total now, numbers unchanged.
         val (inStoreUpdates, externalUpdates) =
             remember(updates) {
-                updates.partition { !it.isExternal }
+                // Perf (v6.63.0): partition chain -> one
+                // direct split pass, same lists/order.
+                val inStore = ArrayList<CatalogApp>()
+                val external = ArrayList<CatalogApp>()
+                for (app in updates) {
+                    if (app.isExternal) {
+                        external.add(app)
+                    } else {
+                        inStore.add(app)
+                    }
+                }
+                inStore to external
             }
         val inStoreUpdateBytes = remember(inStoreUpdates) {
             inStoreUpdates.sumOf { it.apkSize }
@@ -3462,7 +3510,13 @@ fun UpdatesScreen(
         val visibleUpdates = if (showAllUpdates) {
             shownUpdates
         } else {
-            shownUpdates.take(15)
+            // Perf (v6.63.0): take copied; cap-stop.
+            val out = ArrayList<CatalogApp>()
+            for (app in shownUpdates) {
+                if (out.size >= 15) break
+                out.add(app)
+            }
+            out
         }
         when {
             updates.isEmpty() && onlyUpdatable -> {

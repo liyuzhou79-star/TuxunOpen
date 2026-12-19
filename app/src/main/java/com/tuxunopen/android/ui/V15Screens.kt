@@ -1055,7 +1055,17 @@ fun NotificationCenterScreen(
     // Slim (v6.21.0): per-kind filter chips deleted; only
     // the unread toggle remains.
     val visible = remember(all, unreadOnly) {
-        if (unreadOnly) all.filter { !it.read } else all
+        // Perf (v6.63.0): filter copied; collect directly.
+        if (unreadOnly) {
+            val out = ArrayList<
+                com.tuxunopen.android.data.InboxEntry>()
+            for (entry in all) {
+                if (!entry.read) out.add(entry)
+            }
+            out
+        } else {
+            all
+        }
     }
     val unread = remember(all) { all.count { !it.read } }
 

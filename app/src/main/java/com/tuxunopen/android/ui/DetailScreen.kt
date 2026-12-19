@@ -871,7 +871,16 @@ exit = androidx.compose.animation.fadeOut(),
                         val shownHistory = if (historyExpanded) {
                             olderHistory
                         } else {
-                            olderHistory.take(3)
+                            // Perf (v6.63.0): take copied per
+                            // recomposition; cap-stop collect.
+                            val out = ArrayList<
+                                com.tuxunopen.android.data
+                                    .HistoryEntry>()
+                            for (entry in olderHistory) {
+                                if (out.size >= 3) break
+                                out.add(entry)
+                            }
+                            out
                         }
                         for ((index, entry) in
                             shownHistory.withIndex()) {

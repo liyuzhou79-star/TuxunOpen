@@ -2266,7 +2266,12 @@ private fun InstalledScreen(
     if (showBatchConfirm) {
         // Slim (v6.11.0): remembered on its real inputs.
         val targets = remember(installed, selectedIds) {
-            installed.filter { it.id in selectedIds }
+            // Perf (v6.63.0): filter copied; collect direct.
+            val out = ArrayList<CatalogApp>()
+            for (app in installed) {
+                if (app.id in selectedIds) out.add(app)
+            }
+            out
         }
         AlertDialog(
             onDismissRequest = { showBatchConfirm = false },
@@ -2610,14 +2615,25 @@ private fun SettingsScreen(
                         // Slim (v6.11.0): filter+map reran on
                         // every recomposition; remembered on
                         // the catalog and subscriptions now.
-                        val subscribedNames = remember(
+                        // Perf (v6.63.0): filter+map built
+                        // every name; only count + first 5
+                        // show. Count and cap in one pass.
+                        val subscribed = remember(
                             state.apps, state.subscriptions,
                         ) {
-                            state.apps
-                                .filter {
-                                    it.id in state.subscriptions
+                            var count = 0
+                            val names = ArrayList<String>()
+                            for (app in state.apps) {
+                                if (app.id in
+                                    state.subscriptions
+                                ) {
+                                    count++
+                                    if (names.size < 5) {
+                                        names.add(app.name)
+                                    }
                                 }
-                                .map { it.name }
+                            }
+                            count to names
                         }
                         Text(
                             if (state.subscriptions.isEmpty()) {
@@ -2626,11 +2642,10 @@ private fun SettingsScreen(
                                     "有新版就发通知。"
                             } else {
                                 "已订阅 ${state.subscriptions.size} 个" +
-                                    if (subscribedNames.isNotEmpty()) {
-                                        "：" + subscribedNames
-                                            .take(5)
+                                    if (subscribed.first > 0) {
+                                        "：" + subscribed.second
                                             .joinToString("、") +
-                                            if (subscribedNames.size > 5) {
+                                            if (subscribed.first > 5) {
                                                 "等"
                                             } else {
                                                 ""
@@ -3155,6 +3170,9 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.63.0" to "更顺：" +
+                            "订阅搜索一" +
+                            "趟，目录 385。",
                         "v6.62.0" to "更顺：" +
                             "对比收藏一" +
                             "趟。",

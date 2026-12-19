@@ -210,7 +210,12 @@ fun SubscriptionManageScreen(
         authorSubs.mapTo(HashSet()) { it.value.lowercase() }
     }
     val singleApps = remember(state.apps, state.subscriptions) {
-        state.apps.filter { it.id in state.subscriptions }
+        // Perf (v6.63.0): filter copied; collect directly.
+        val out = ArrayList<CatalogApp>()
+        for (app in state.apps) {
+            if (app.id in state.subscriptions) out.add(app)
+        }
+        out
     }
     // Slim (v6.5.0): category counts, the category table and
     // the author table below each scanned the whole catalog
@@ -285,9 +290,18 @@ fun SubscriptionManageScreen(
         } else {
             // Perf (v6.37.0): trim once, not per author.
             val needle = authorQuery.trim()
-            authors.filter {
-                it.first.contains(needle, ignoreCase = true)
+            // Perf (v6.63.0): filter copied; collect directly.
+            val out = ArrayList<
+                Triple<String, List<CatalogApp>, String>>()
+            for (author in authors) {
+                if (author.first.contains(
+                        needle, ignoreCase = true,
+                    )
+                ) {
+                    out.add(author)
+                }
             }
+            out
         }
     }
     // Slim (v5.2.0): every author in the catalog used to
@@ -302,7 +316,14 @@ fun SubscriptionManageScreen(
         if (authorQuery.isNotBlank() || authorsExpanded) {
             matchedAuthors
         } else {
-            matchedAuthors.take(12)
+            // Perf (v6.63.0): take copied; cap-stop collect.
+            val out = ArrayList<
+                Triple<String, List<CatalogApp>, String>>()
+            for (author in matchedAuthors) {
+                if (out.size >= 12) break
+                out.add(author)
+            }
+            out
         }
     }
     // Recent hits: replay stored change-history entries through
@@ -317,8 +338,12 @@ fun SubscriptionManageScreen(
             ?: return@remember hits
         for (entry in state.changeHistory) {
             if (entry.timeMillis <= earliestSub) continue
-            val eligible = subs.filter {
-                entry.timeMillis > it.createdAtMillis
+            // Perf (v6.63.0): filter copied per entry.
+            val eligible = ArrayList<CatalogSubscription>()
+            for (sub in subs) {
+                if (entry.timeMillis > sub.createdAtMillis) {
+                    eligible.add(sub)
+                }
             }
             if (eligible.isEmpty()) continue
             val alerts = CatalogSubscriptionAlerts.detect(
@@ -326,13 +351,16 @@ fun SubscriptionManageScreen(
             )
             for (app in CatalogSubscriptionAlerts
                 .allAlertedApps(alerts)) {
+                // Perf (v6.63.0): cap while collecting,
+                // no take(20) copy; same first 20.
+                if (hits.size >= 20) break
                 if (seen.add(app.id)) {
                     hits.add(app to entry.timeMillis)
                 }
             }
             if (hits.size >= 20) break
         }
-        hits.take(20)
+        hits
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -863,7 +891,12 @@ private fun SubscriptionRow(
     onNote: (String) -> Unit,
 ) {
     val matching = remember(state.apps, sub.key) {
-        state.apps.filter { sub.matches(it) }
+        // Perf (v6.63.0): filter copied; collect directly.
+        val out = ArrayList<CatalogApp>()
+        for (app in state.apps) {
+            if (sub.matches(app)) out.add(app)
+        }
+        out
     }
     // Slim (v4.8.0): default 12, expandable to every match
     // (previously the rest were only a count, names hidden).
@@ -987,7 +1020,14 @@ exit = androidx.compose.animation.fadeOut(),
                     val shownMatching = if (showAllMatching) {
                         matching
                     } else {
-                        matching.take(12)
+                        // Perf (v6.63.0): take copied per
+                        // recomposition; cap-stop collect.
+                        val out = ArrayList<CatalogApp>()
+                        for (app in matching) {
+                            if (out.size >= 12) break
+                            out.add(app)
+                        }
+                        out
                     }
                     for (app in shownMatching) {
                         Row(

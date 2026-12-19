@@ -218,10 +218,17 @@ fun AppHealthScreen(
         AppHealthCheck.check(state.apps, installed)
     }
     val shown = remember(report, filter) {
-        when (filter) {
-            1 -> report.entries.filter { !it.isHealthy }
-            2 -> report.entries.filter { it.isHealthy }
-            else -> report.entries
+        // Perf (v6.63.0): filter copied; collect directly.
+        if (filter == 1 || filter == 2) {
+            val out = ArrayList<AppHealthEntry>()
+            for (entry in report.entries) {
+                if (entry.isHealthy == (filter == 2)) {
+                    out.add(entry)
+                }
+            }
+            out
+        } else {
+            report.entries
         }
     }
     Column(modifier = Modifier.fillMaxSize()) {

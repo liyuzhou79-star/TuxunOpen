@@ -179,8 +179,18 @@ fun MonthlyReportScreen(
     val report = reports.firstOrNull { it.monthKey == selectedKey }
         ?: reports.first()
     val entries = remember(state.apps, report.monthKey) {
-        DownloadTrafficStore.list(context)
-            .filter { monthKeyOf(it.timeMillis) == report.monthKey }
+        // Perf (v6.63.0): filter copied; collect directly.
+        val out = ArrayList<
+            com.tuxunopen.android.data
+                .DownloadTrafficEntry>()
+        for (entry in DownloadTrafficStore.list(context)) {
+            if (monthKeyOf(entry.timeMillis) ==
+                report.monthKey
+            ) {
+                out.add(entry)
+            }
+        }
+        out
     }
     // Slim (v5.7.0): the whole month's download detail
     // listed in full and buried the export card below;
@@ -507,16 +517,27 @@ fun MonthlyReportScreen(
                             // recomposition; remember both.
                             val (slices, maxBytes) =
                                 remember(live) {
-                                    val kept =
+                                    // Perf (v6.63.0): filter +
+                                    // maxOfOrNull two passes;
+                                    // keep + max in one pass.
+                                    val kept = ArrayList<
+                                        com.tuxunopen.android
+                                            .data.StorageSlice>()
+                                    var maxBytes = 0L
+                                    for (slice in
                                         storageSlices(live)
-                                            .filter {
-                                                it.bytes > 0L
+                                    ) {
+                                        if (slice.bytes > 0L) {
+                                            kept.add(slice)
+                                            if (slice.bytes >
+                                                maxBytes
+                                            ) {
+                                                maxBytes =
+                                                    slice.bytes
                                             }
-                                    kept to (
-                                        kept.maxOfOrNull {
-                                            it.bytes
-                                        } ?: 0L
-                                        )
+                                        }
+                                    }
+                                    kept to maxBytes
                                 }
                             if (slices.isEmpty()) {
                                 Text(
