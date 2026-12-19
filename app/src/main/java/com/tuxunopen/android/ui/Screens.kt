@@ -1988,12 +1988,18 @@ fun CategoryScreen(
                 mutableStateOf(false)
             }
             val group = remember(category, state.apps) {
-                pinCuratedFirst(
-                    state.apps.filter { app ->
-                        category == "全部" ||
+                // Perf (v6.33.0): "全部" used to copy the
+                // whole catalog through filter{} before
+                // the curated partition copied it again.
+                if (category == "全部") {
+                    pinCuratedFirst(state.apps)
+                } else {
+                    pinCuratedFirst(
+                        state.apps.filter { app ->
                             app.category == category
-                    },
-                )
+                        },
+                    )
+                }
             }
             val shownGroup = if (showAllCat) {
                 group
@@ -2719,10 +2725,17 @@ exit = androidx.compose.animation.fadeOut(),
         val results = remember(
             state.apps, query, categoryFilter,
         ) {
-            val inCategory = state.apps.filter { app ->
-                categoryFilter == null ||
-                    categoryFilter == "全部" ||
+            // Perf (v6.33.0): no category filter used to
+            // copy the whole catalog through filter{}
+            // before searching; search never mutates it.
+            val inCategory = if (categoryFilter == null ||
+                categoryFilter == "全部"
+            ) {
+                state.apps
+            } else {
+                state.apps.filter { app ->
                     app.category == categoryFilter
+                }
             }
             // Keyword = relevance order (exact and
             // initials hits first, fuzzy typo hits last);

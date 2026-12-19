@@ -3539,12 +3539,55 @@ object SearchMatch {
     }
 
     /** Lowercase, trimmed, inner whitespace collapsed. */
-    fun normalize(text: String): String =
-        text.trim().lowercase().replace(WHITESPACE, " ")
+    fun normalize(text: String): String {
+        // Perf (v6.33.0): text that is already normalized
+        // (package names, ids, licenses, most intros) used
+        // to pay trim + lowercase + regex replace, three
+        // allocations per field per app per keystroke. One
+        // scan proves it is already in final form and it
+        // is returned as-is; anything else takes the
+        // original path, so the result is identical.
+        var prevSpace = true
+        for (ch in text) {
+            if (ch == ' ') {
+                if (prevSpace) {
+                    return text.trim().lowercase()
+                        .replace(WHITESPACE, " ")
+                }
+                prevSpace = true
+            } else if (ch.isWhitespace() ||
+                ch == '\u0130' ||
+                ch.lowercaseChar() != ch
+            ) {
+                return text.trim().lowercase()
+                    .replace(WHITESPACE, " ")
+            } else {
+                prevSpace = false
+            }
+        }
+        if (prevSpace && text.isNotEmpty()) {
+            return text.trim().lowercase()
+                .replace(WHITESPACE, " ")
+        }
+        return text
+    }
 
     /** Letters/digits only, lowercase: "Tuxun Open!" -> "tuxunopen". */
-    fun compact(text: String): String =
-        text.lowercase().filter { it.isLetterOrDigit() }
+    fun compact(text: String): String {
+        // Perf (v6.33.0): already-compact text (ids,
+        // package names, latin query words) returns as-is
+        // instead of lowercase + filter allocations.
+        for (ch in text) {
+            if (!ch.isLetterOrDigit() ||
+                ch == '\u0130' ||
+                ch.lowercaseChar() != ch
+            ) {
+                return text.lowercase()
+                    .filter { it.isLetterOrDigit() }
+            }
+        }
+        return text
+    }
 
     private fun pinyinInitial(ch: Char): Char? {
         fallbackInitials[ch]?.let { return it }
@@ -3753,9 +3796,21 @@ object SearchMatch {
      * Relevance of [app] for [query]; 0 = not a match. Every
      * whitespace-separated word must match somewhere.
      */
-    fun score(query: String, app: CatalogApp): Int {
-        val words = normalize(query).split(' ')
+    fun score(query: String, app: CatalogApp): Int =
+        scoreWords(queryWords(query), app)
+
+    // Perf (v6.33.0): the query used to be normalized and
+    // split again for every app scored (176x per
+    // keystroke). Split once, score every app with the
+    // same words; scores and order are unchanged.
+    private fun queryWords(query: String): List<String> =
+        normalize(query).split(' ')
             .filter { it.isNotBlank() }
+
+    private fun scoreWords(
+        words: List<String>,
+        app: CatalogApp,
+    ): Int {
         if (words.isEmpty()) return 0
         var total = 0
         for (word in words) {
@@ -3779,8 +3834,9 @@ object SearchMatch {
         query: String,
         limit: Int = Int.MAX_VALUE,
     ): List<CatalogApp> {
-        if (normalize(query).isEmpty()) return apps.take(limit)
-        return apps.map { it to score(query, it) }
+        val words = queryWords(query)
+        if (words.isEmpty()) return apps.take(limit)
+        return apps.map { it to scoreWords(words, it) }
             .filter { it.second > 0 }
             .sortedWith(
                 compareByDescending<Pair<CatalogApp, Int>> { it.second }
@@ -3807,7 +3863,10 @@ object SearchMatch {
     ): List<CatalogApp> {
         val q = compact(query)
         if (q.length < 3 || limit <= 0) return emptyList()
-        if (apps.any { score(query, it) >= 60 }) return emptyList()
+        val words = queryWords(query)
+        if (apps.any { scoreWords(words, it) >= 60 }) {
+            return emptyList()
+        }
         val budget = fuzzyBudget(q.length).coerceAtLeast(1)
         return apps.map { app ->
             app to editDistance(q, compact(app.name), budget + 1)
