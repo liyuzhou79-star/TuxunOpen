@@ -640,12 +640,16 @@ fun HomeScreen(
                                     app.id !in state.ignoredUpdates
                             }
                         }
-                        val queueActive = state.downloads.values
-                            .count {
+                        // Slim (v6.10.0): counted on every
+                        // recomposition; remembered on the
+                        // downloads map now.
+                        val queueActive = remember(state.downloads) {
+                            state.downloads.values.count {
                                 it is DownloadState.Downloading ||
                                     it is DownloadState.Verifying ||
                                     it == DownloadState.Queued
                             }
+                        }
                         val offlineCount = remember(apps) {
                             OfflinePackages
                                 .list(quickContext, apps).size
@@ -3975,11 +3979,15 @@ fun UpdatesScreen(
         }
         // Slim (v5.8.0): counts cached; download ticks
         // recomposing the page no longer re-filter the list.
-        val inStoreUpdates = remember(updates) {
-            updates.filter { !it.isExternal }
-        }
-        val externalUpdates = remember(updates) {
-            updates.filter { it.isExternal }
+        // Slim (v6.10.0): two filters over the updates and a
+        // summary sumOf on every recomposition; one partition
+        // plus a remembered byte total now, numbers unchanged.
+        val (inStoreUpdates, externalUpdates) =
+            remember(updates) {
+                updates.partition { !it.isExternal }
+            }
+        val inStoreUpdateBytes = remember(inStoreUpdates) {
+            inStoreUpdates.sumOf { it.apkSize }
         }
         val visibleUpdates = if (showAllUpdates) {
             shownUpdates
@@ -4029,10 +4037,7 @@ fun UpdatesScreen(
                                                 " 个共 " +
                                                 com.tuxunopen.android
                                                     .data.formatSize(
-                                                        inStoreUpdates
-                                                            .sumOf {
-                                                                it.apkSize
-                                                            },
+                                                        inStoreUpdateBytes,
                                                     )
                                         } else {
                                             ""
@@ -4050,7 +4055,22 @@ fun UpdatesScreen(
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                             )
-                            val batchUpdates =
+                            // Slim (v6.10.0): this nine-toggle
+                            // filter reran on every recomposition
+                            // of the summary item; remembered on
+                            // the toggles now, selection unchanged.
+                            val batchUpdates = remember(
+                                inStoreUpdates, favUpdatesOnly,
+                                freshUpdatesOnly,
+                                permLightUpdatesOnly,
+                                permissiveUpdatesOnly,
+                                smallUpdatesOnly,
+                                popularUpdatesOnly,
+                                shotRichUpdatesOnly,
+                                profileUpdatesOnly,
+                                descRichUpdatesOnly,
+                                state.favorites,
+                            ) {
                                 inStoreUpdates.filter {
                                     (!favUpdatesOnly ||
                                         it.id in state.favorites) &&
@@ -4073,6 +4093,7 @@ fun UpdatesScreen(
                                         (!descRichUpdatesOnly ||
                                             isDescriptionRich(it))
                                 }
+                            }
                             if (batchUpdates.isNotEmpty()) {
                                 Spacer(Modifier.height(10.dp))
                                 Button(

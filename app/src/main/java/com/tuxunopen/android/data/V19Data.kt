@@ -673,8 +673,18 @@ val generatedAtMillis: Long,
 val summaries: List<PerfKindSummary>,
 val recentSamples: List<PerfSample>,
 ) {
-val totalSamples: Int get() = summaries.sumOf { it.sampleCount}
-val totalFailures: Int get() = summaries.sumOf { it.failureCount}
+// Slim (v6.10.0): each total rescanned the summaries;
+// one lazy pass now serves both, numbers unchanged.
+private val totals: IntArray by lazy {
+val out = IntArray(2)
+for (summary in summaries) {
+out[0] += summary.sampleCount
+out[1] += summary.failureCount
+}
+out
+}
+val totalSamples: Int get() = totals[0]
+val totalFailures: Int get() = totals[1]
 val isEmpty: Boolean get() = totalSamples == 0 && totalFailures == 0
 
 /**

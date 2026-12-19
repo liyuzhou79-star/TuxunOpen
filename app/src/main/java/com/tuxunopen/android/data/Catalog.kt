@@ -3334,14 +3334,23 @@ fun catalogChangelogBetween(
         return oldDigest != null && newDigest != null &&
             !oldDigest.equals(newDigest, ignoreCase = true)
     }
+    // Slim (v6.10.0): added and updated each scanned the
+    // new catalog; one pass now collects both, order and
+    // meaning unchanged.
+    val addedIds = mutableListOf<String>()
+    val updatedIds = mutableListOf<String>()
+    for ((id, app) in after) {
+        val old = before[id]
+        if (old == null) {
+            addedIds += id
+        } else if (releaseChanged(old, app)) {
+            updatedIds += id
+        }
+    }
     return CatalogChangelog(
-        addedIds = after.keys.filter { it !in before },
+        addedIds = addedIds,
         removedIds = before.keys.filter { it !in after }.sorted(),
-        updatedIds = after.entries
-            .filter { (id, app) ->
-                before[id]?.let { releaseChanged(it, app) } == true
-            }
-            .map { it.key },
+        updatedIds = updatedIds,
         generatedAt = current.generatedAt.ifBlank { null },
         previousGeneratedAt = previous.generatedAt.ifBlank { null },
     )

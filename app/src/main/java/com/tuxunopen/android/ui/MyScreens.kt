@@ -3049,6 +3049,12 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.10.0" to "继续精简：更" +
+                            "新页分拣筛选、" +
+                            "统计页尾数星标" +
+                            "与目录变化对比" +
+                            "合并成单趟计" +
+                            "算，样子不变。",
                         "v6.9.0" to "继续精简：体" +
                             "检、权限风险、" +
                             "覆盖报告与分类" +
@@ -4942,10 +4948,17 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 val sizeById = apps.associate {
                                     it.id to it.apkSize
                                 }
-                                records.filter { it.ok }
-                                    .sumOf {
-                                        sizeById[it.appId] ?: 0L
+                                // Slim (v6.10.0): filter then
+                                // sum was two passes; one loop.
+                                var bytes = 0L
+                                for (record in records) {
+                                    if (record.ok) {
+                                        bytes +=
+                                            sizeById[record.appId]
+                                                ?: 0L
                                     }
+                                }
+                                bytes
                             }
                         if (estimatedBytes > 0) {
                             Spacer(Modifier.height(6.dp))
@@ -5382,10 +5395,17 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             modifier = Modifier.padding(bottom = 6.dp),
                         )
                     }
-                    val otherLicenses = if (licensesExpanded) {
-                        0
-                    } else {
-                        licenseGroups.drop(5).sumOf { it.value.size }
+                    // Slim (v6.10.0): tail sum recomputed on
+                    // every recomposition; remembered now.
+                    val otherLicenses = remember(
+                        licenseGroups, licensesExpanded,
+                    ) {
+                        if (licensesExpanded) {
+                            0
+                        } else {
+                            licenseGroups.drop(5)
+                                .sumOf { it.value.size }
+                        }
                     }
                     if (otherLicenses > 0) {
                         StatRow("其他许可证", otherLicenses, apps.size)
@@ -5455,9 +5475,18 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     } else {
                         authorGroups.take(5)
                     }
+                    // Slim (v6.10.0): each shown author's stars
+                    // were re-summed per recomposition; one
+                    // remembered map now, numbers unchanged.
+                    val authorStarsByName = remember(authorGroups) {
+                        authorGroups.associate { (name, group) ->
+                            name to group.sumOf { it.stars ?: 0L }
+                        }
+                    }
                     for ((author, group) in shownAuthors) {
                         StatRow(author, group.size, apps.size)
-                        val authorStars = group.sumOf { it.stars ?: 0L }
+                        val authorStars =
+                            authorStarsByName[author] ?: 0L
                         Text(
                             group.take(3).joinToString("、") { it.name } +
                                 if (authorStars > 0) {
@@ -5472,10 +5501,15 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             modifier = Modifier.padding(bottom = 6.dp),
                         )
                     }
-                    val otherAuthors = if (authorsExpanded) {
-                        0
-                    } else {
-                        authorGroups.drop(5).sumOf { it.value.size }
+                    val otherAuthors = remember(
+                        authorGroups, authorsExpanded,
+                    ) {
+                        if (authorsExpanded) {
+                            0
+                        } else {
+                            authorGroups.drop(5)
+                                .sumOf { it.value.size }
+                        }
                     }
                     if (otherAuthors > 0) {
                         StatRow("其他作者", otherAuthors, apps.size)
@@ -5510,8 +5544,22 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             SectionTitle("质量分布")
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
-                    val scored = apps.filter { it.quality >= 0 }
-                    if (scored.isEmpty()) {
+                    // Slim (v6.10.0): filter plus sum reran on
+                    // every recomposition; remembered count and
+                    // total now, average unchanged.
+                    val (scoredCount, scoredTotal) =
+                        remember(apps) {
+                            var count = 0
+                            var total = 0
+                            for (app in apps) {
+                                if (app.quality >= 0) {
+                                    count++
+                                    total += app.quality
+                                }
+                            }
+                            count to total
+                        }
+                    if (scoredCount == 0) {
                         Text(
                             "目录还没给 App 打质量分，" +
                                 "下次目录更新后这里会有分布。",
@@ -5523,9 +5571,8 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     } else {
                         Text(
                             "平均质量分 " +
-                                (scored.sumOf { it.quality } /
-                                    scored.size) +
-                                " 分（已评分 ${scored.size} 个）。" +
+                                (scoredTotal / scoredCount) +
+                                " 分（已评分 ${scoredCount} 个）。" +
                                 "看的是资料齐不齐：" +
                                 "图标、截图、权限、版本历史、" +
                                 "校验值和介绍。",
