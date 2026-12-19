@@ -62,6 +62,26 @@ object DownloadRecords {
     private const val SEP = "\u0001"
     private const val ROW = "\u0002"
 
+    /**
+     * Record count without building every record (v6.81.0):
+     * storage usage and clear-records only need the number.
+     * Same validity rule as [list]: non-blank row with at
+     * least 6 separator-delimited fields.
+     */
+    fun count(context: Context): Int {
+        val raw = context.cachedPrefs(PREFS)
+            .getString(KEY, "") ?: ""
+        if (raw.isBlankDirect()) return 0
+        var total = 0
+        for (row in raw.splitDirect(ROW)) {
+            if (row.isBlankDirect()) continue
+            var seps = 0
+            for (ch in row) if (ch == '\u0001') seps++
+            if (seps >= 5) total++
+        }
+        return total
+    }
+
     fun list(context: Context): List<DownloadRecord> {
         val raw = context.cachedPrefs(PREFS)
             .getString(KEY, "") ?: ""
@@ -353,7 +373,7 @@ object StorageManager {
             catalogCacheBytes = CatalogRepository.catalogCacheBytes(context),
             logBytes = fileBytes(File(context.filesDir, "tuxunopen.log")),
             recordsBytes = recordsBytes(context),
-            downloadRecordCount = DownloadRecords.list(context).size,
+            downloadRecordCount = DownloadRecords.count(context),
             otherCacheBytes = otherCache,
         )
     }
@@ -545,7 +565,7 @@ object StorageManager {
      * settings are not records and are never touched here.
      */
     fun clearRecords(context: Context): StorageCleanResult {
-        val count = DownloadRecords.list(context).size
+        val count = DownloadRecords.count(context)
         DownloadRecords.clear(context)
         SearchHistoryStore.clear(context)
         RecentlyViewedStore.clear(context)
@@ -1541,23 +1561,18 @@ object OfflinePackages {
      */
     private fun parseName(
         baseName: String,
-        knownIds: List<String>,
+        knownIds: Set<String>,
     ): Pair<String?, String?> {
-        // Perf (v6.44.0): the known-id list used to be
-        // rebuilt from the whole catalog for every cache
-        // file, with a "$id-" string built per id. The
-        // caller builds it once; longest prefix wins in
-        // one pass (first of equal length, as maxByOrNull
-        // did), checking the hyphen in place.
+        // Perf (v6.81.0): longest known-id prefix wins, as
+        // before, but candidates are only the substrings
+        // ending at a hyphen, looked up in the id set
+        // instead of scanning the whole catalog per file.
         var known: String? = null
-        for (id in knownIds) {
-            if (id.length > (known?.length ?: 0) &&
-                baseName.length > id.length &&
-                baseName[id.length] == '-' &&
-                baseName.startsWithDirect(id)
-            ) {
-                known = id
-            }
+        for (i in baseName.indices) {
+            if (baseName[i] != '-' || i == 0) continue
+            if (i <= (known?.length ?: 0)) continue
+            val candidate = baseName.substringDirect(0, i)
+            if (candidate in knownIds) known = candidate
         }
         if (known != null) {
             return known to baseName
@@ -1594,7 +1609,10 @@ object OfflinePackages {
         // of two filters, a map and a sorting copy.
         // Perf (v6.65.0): mapNotNull copied the ids;
         // collect directly. Same ids, same order.
-        val knownIds = ArrayList<String>(catalog.size)
+        // Perf (v6.81.0): id set for candidate lookup in
+        // parseName instead of scanning every catalog id
+        // per cache file (catalog is ~1000 apps now).
+        val knownIds = HashSet<String>(catalog.size * 2)
         for (app in catalog) {
             if (app.id.isNotBlankDirect()) knownIds.add(app.id)
         }

@@ -3,6 +3,7 @@ package com.tuxunopen.android.ui
 import android.content.Context
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.cachedPrefs
+import com.tuxunopen.android.data.substringDirect
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -291,8 +292,15 @@ object OfflinePackages {
         // before; same list, same order.
         // Perf (v6.59.0): direct presized fill, same
         // prefixes in the same order.
-        val prefixes = ArrayList<String>(apps.size)
-        for (app in apps) prefixes.add(app.id + "-")
+        // Perf (v6.81.0): prefix -> first catalog index,
+        // so each file checks only its hyphen candidates
+        // instead of scanning ~1000 prefixes. First-match
+        // owner semantics are unchanged.
+        val prefixIndex = HashMap<String, Int>(apps.size * 2)
+        for (i in apps.indices) {
+            val prefix = apps[i].id + "-"
+            if (prefix !in prefixIndex) prefixIndex[prefix] = i
+        }
         val out = ArrayList<OfflinePackage>(files.size)
         for (file in files) {
             val name = file.name
@@ -307,12 +315,20 @@ object OfflinePackages {
                 .removeSuffixDirect(".apk")
             var app: CatalogApp? = null
             var version = ""
-            for (i in apps.indices) {
-                if (base.startsWithDirect(prefixes[i])) {
-                    app = apps[i]
-                    version = base.removePrefixDirect(prefixes[i])
-                    break
+            var bestIndex = Int.MAX_VALUE
+            var bestPrefix: String? = null
+            for (i in base.indices) {
+                if (base[i] != '-') continue
+                val prefix = base.substringDirect(0, i + 1)
+                val index = prefixIndex[prefix] ?: continue
+                if (index < bestIndex) {
+                    bestIndex = index
+                    bestPrefix = prefix
                 }
+            }
+            if (bestPrefix != null) {
+                app = apps[bestIndex]
+                version = base.removePrefixDirect(bestPrefix)
             }
             if (app == null) {
                 version = base.substringAfterLastDirect("-", "")
