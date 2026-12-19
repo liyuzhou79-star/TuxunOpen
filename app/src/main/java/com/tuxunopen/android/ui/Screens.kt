@@ -449,6 +449,21 @@ exit = androidx.compose.animation.fadeOut(),
 
 @OptIn(ExperimentalMaterial3Api::class)
 /** Home quick-entry destinations (v1.2.0), routed by MainActivity. */
+@Composable
+private fun HomeStat(value: String, label: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            value,
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+        )
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+        )
+    }
+}
+
 enum class QuickEntry {
     UPDATES, FAVORITES, QUEUE, OFFLINE_PACKAGES, COMPARE, SETTINGS,
 }
@@ -663,19 +678,23 @@ fun HomeScreen(
                         HashMap<String, CatalogApp>(apps.size * 2)
                     val nonExternal =
                         ArrayList<CatalogApp>(apps.size)
-                    val popular = ArrayList<CatalogApp>()
-                    val shotRich = ArrayList<CatalogApp>()
-                    val descRich = ArrayList<CatalogApp>()
-                    val profileComplete = ArrayList<CatalogApp>()
-                    val active = ArrayList<Pair<CatalogApp, Int>>()
-                    val fresh = ArrayList<CatalogApp>()
-                    val light = ArrayList<CatalogApp>()
-                    val permissive = ArrayList<CatalogApp>()
-                    val smallApps = ArrayList<CatalogApp>()
-                    val curated = ArrayList<CatalogApp>()
-                    val featuredApps = ArrayList<CatalogApp>()
-                    val external = ArrayList<CatalogApp>()
-                    val newAuto = ArrayList<CatalogApp>()
+                    // Perf (v6.91.0): presized for a
+                    // 2000+ catalog; contents/order same.
+                    val popular = ArrayList<CatalogApp>(256)
+                    val shotRich = ArrayList<CatalogApp>(256)
+                    val descRich = ArrayList<CatalogApp>(256)
+                    val profileComplete =
+                        ArrayList<CatalogApp>(256)
+                    val active =
+                        ArrayList<Pair<CatalogApp, Int>>(256)
+                    val fresh = ArrayList<CatalogApp>(256)
+                    val light = ArrayList<CatalogApp>(256)
+                    val permissive = ArrayList<CatalogApp>(256)
+                    val smallApps = ArrayList<CatalogApp>(256)
+                    val curated = ArrayList<CatalogApp>(64)
+                    val featuredApps = ArrayList<CatalogApp>(64)
+                    val external = ArrayList<CatalogApp>(8)
+                    val newAuto = ArrayList<CatalogApp>(8)
                     val byCategory =
                         HashMap<String, ArrayList<CatalogApp>>(16)
                     for (app in apps) {
@@ -1004,6 +1023,77 @@ fun HomeScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     item(key = "freshness") { CatalogFreshness(state) }
+                    // 大换新第三波 (v6.91.0): home hero with
+                    // real catalog counts and a full-width
+                    // search entry; official M3E tokens only,
+                    // same look family as the My-page hero.
+                    item(key = "home-hero") {
+                        val externalCount = remember(apps) {
+                            var n = 0
+                            for (app in apps) {
+                                if (app.isExternal) n++
+                            }
+                            n
+                        }
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.extraLarge,
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme
+                                    .colorScheme.primaryContainer,
+                                contentColor = MaterialTheme
+                                    .colorScheme.onPrimaryContainer,
+                            ),
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(20.dp),
+                                verticalArrangement =
+                                    Arrangement.spacedBy(12.dp),
+                            ) {
+                                Text(
+                                    "图寻开源商店",
+                                    style = MaterialTheme.typography
+                                        .headlineSmall,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                Text(
+                                    "GitHub 与 F-Droid 开源 App " +
+                                        "精选，全部直连作者官方渠道，" +
+                                        "商店不存包、不镜像。",
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement =
+                                        Arrangement.SpaceBetween,
+                                ) {
+                                    HomeStat(
+                                        "${apps.size}", "已收录",
+                                    )
+                                    HomeStat(
+                                        "${apps.size - externalCount}",
+                                        "店内直装",
+                                    )
+                                    HomeStat(
+                                        "$externalCount", "官方外链",
+                                    )
+                                }
+                                Button(
+                                    onClick = onSearch,
+                                    shapes = ButtonDefaults.shapes(),
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Icon(
+                                        Icons.Filled.Search,
+                                        contentDescription = null,
+                                    )
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("搜索 App")
+                                }
+                            }
+                        }
+                    }
                     // Offline-mode banner (v1.2.0): honest state,
                     // one tap to the switch that turns it off.
                     if (state.offlineMode) {
@@ -1195,19 +1285,34 @@ fun HomeScreen(
                                         modifier = Modifier
                                             .padding(14.dp),
                                     ) {
-                                        Icon(
-                                            icon,
-                                            contentDescription = label,
-                                            tint = MaterialTheme
-                                                .colorScheme.primary,
+                                        Box(
                                             modifier = Modifier
-                                                .size(26.dp),
-                                        )
+                                                .size(44.dp)
+                                                .clip(
+                                                    MaterialTheme.shapes
+                                                        .large,
+                                                )
+                                                .background(
+                                                    MaterialTheme
+                                                        .colorScheme
+                                                        .secondaryContainer,
+                                                ),
+                                            contentAlignment =
+                                                Alignment.Center,
+                                        ) {
+                                            Icon(
+                                                icon,
+                                                contentDescription = label,
+                                                tint = MaterialTheme
+                                                    .colorScheme
+                                                    .onSecondaryContainer,
+                                            )
+                                        }
                                         Spacer(Modifier.height(8.dp))
                                         Text(
                                             label,
                                             style = MaterialTheme
-                                                .typography.titleSmall,
+                                                .typography.titleMedium,
                                             fontWeight =
                                                 FontWeight.Bold,
                                             maxLines = 2,
@@ -1240,18 +1345,31 @@ fun HomeScreen(
                                 Column(
                                     modifier = Modifier.padding(14.dp),
                                 ) {
-                                    Icon(
-                                        Icons.Filled.Shuffle,
-                                        contentDescription = "随便逛逛",
-                                        tint = MaterialTheme.colorScheme
-                                            .primary,
-                                        modifier = Modifier.size(26.dp),
-                                    )
+                                    Box(
+                                        modifier = Modifier.size(44.dp)
+                                            .clip(
+                                                MaterialTheme.shapes.large,
+                                            )
+                                            .background(
+                                                MaterialTheme.colorScheme
+                                                    .secondaryContainer,
+                                            ),
+                                        contentAlignment =
+                                            Alignment.Center,
+                                    ) {
+                                        Icon(
+                                            Icons.Filled.Shuffle,
+                                            contentDescription = "随便逛逛",
+                                            tint = MaterialTheme
+                                                .colorScheme
+                                                .onSecondaryContainer,
+                                        )
+                                    }
                                     Spacer(Modifier.height(8.dp))
                                     Text(
                                         "随便逛逛",
                                         style = MaterialTheme.typography
-                                            .titleSmall,
+                                            .titleMedium,
                                         fontWeight = FontWeight.Bold,
                                         maxLines = 2,
                                     )
@@ -1282,7 +1400,7 @@ fun HomeScreen(
                                 // + eachCount built extra
                                 // tables; count in one pass.
                                 val counts =
-                                    HashMap<String, Int>()
+                                    HashMap<String, Int>(16)
                                 for (app in apps) {
                                     counts[app.category] =
                                         (counts[app.category]
@@ -1333,16 +1451,31 @@ fun HomeScreen(
                                                     modifier = Modifier
                                                         .padding(16.dp),
                                                 ) {
-                                                    Icon(
-                                                        categoryIcon(cat),
-                                                        contentDescription =
-                                                            null,
-                                                        tint = MaterialTheme
-                                                            .colorScheme
-                                                            .primary,
+                                                    Box(
                                                         modifier = Modifier
-                                                            .size(28.dp),
-                                                    )
+                                                            .size(44.dp)
+                                                            .clip(
+                                                                MaterialTheme
+                                                                    .shapes
+                                                                    .large,
+                                                            )
+                                                            .background(
+                                                                MaterialTheme
+                                                                    .colorScheme
+                                                                    .secondaryContainer,
+                                                            ),
+                                                        contentAlignment =
+                                                            Alignment.Center,
+                                                    ) {
+                                                        Icon(
+                                                            categoryIcon(cat),
+                                                            contentDescription =
+                                                                null,
+                                                            tint = MaterialTheme
+                                                                .colorScheme
+                                                                .onSecondaryContainer,
+                                                        )
+                                                    }
                                                     Spacer(
                                                         Modifier.height(8.dp),
                                                     )
@@ -1358,7 +1491,7 @@ fun HomeScreen(
                                                         "$count 个 App",
                                                         style = MaterialTheme
                                                             .typography
-                                                            .bodySmall,
+                                                            .bodyMedium,
                                                         color = MaterialTheme
                                                             .colorScheme
                                                             .onSurfaceVariant,

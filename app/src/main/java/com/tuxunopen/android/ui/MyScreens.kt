@@ -3411,6 +3411,9 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v6.91.0" to "首页：" +
+                            "大卡真数字、" +
+                            "图标换新。",
                         "v6.90.0" to "目录：离线 2168，" +
                             "列表卡大换新第二波。",
                         "v6.89.0" to "目录：" +
