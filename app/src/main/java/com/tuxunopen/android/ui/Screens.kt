@@ -1035,21 +1035,41 @@ fun HomeScreen(
                             apps, state.installedTick,
                             state.ignoredUpdates,
                         ) {
-                            apps.count { app ->
+                            // Perf (v6.65.0): count{}
+                            // lambda pass; count directly.
+                            var count = 0
+                            for (app in apps) {
                                 val info = state.installed(app)
-                                info != null && hasUpdate(app, info) &&
-                                    app.id !in state.ignoredUpdates
+                                if (info != null &&
+                                    hasUpdate(app, info) &&
+                                    app.id !in
+                                    state.ignoredUpdates
+                                ) {
+                                    count++
+                                }
                             }
+                            count
                         }
                         // Slim (v6.10.0): counted on every
                         // recomposition; remembered on the
                         // downloads map now.
                         val queueActive = remember(state.downloads) {
-                            state.downloads.values.count {
-                                it is DownloadState.Downloading ||
-                                    it is DownloadState.Verifying ||
-                                    it == DownloadState.Queued
+                            // Perf (v6.65.0): count{}
+                            // lambda pass; count directly.
+                            var count = 0
+                            for (download in
+                                state.downloads.values) {
+                                if (download is
+                                    DownloadState.Downloading ||
+                                    download is
+                                    DownloadState.Verifying ||
+                                    download ==
+                                    DownloadState.Queued
+                                ) {
+                                    count++
+                                }
                             }
+                            count
                         }
                         val offlineCount = remember(apps) {
                             OfflinePackages
@@ -3505,7 +3525,13 @@ fun UpdatesScreen(
                 inStore to external
             }
         val inStoreUpdateBytes = remember(inStoreUpdates) {
-            inStoreUpdates.sumOf { it.apkSize }
+            // Perf (v6.65.0): sumOf lambda pass; add
+            // directly. Same total.
+            var total = 0L
+            for (app in inStoreUpdates) {
+                total += app.apkSize
+            }
+            total
         }
         val visibleUpdates = if (showAllUpdates) {
             shownUpdates
@@ -3605,7 +3631,20 @@ fun UpdatesScreen(
                                 onClick = {
                                     state.setIgnored(
                                         state.ignoredUpdates +
-                                            updates.map { it.id }.toSet(),
+                                            // Perf (v6.65.0):
+                                            // map + toSet
+                                            // copied twice;
+                                            // fill directly.
+                                            run {
+                                                val ids =
+                                                    LinkedHashSet<
+                                                        String>()
+                                                for (app in
+                                                    updates) {
+                                                    ids.add(app.id)
+                                                }
+                                                ids
+                                            },
                                     )
                                 },
                                 shapes = ButtonDefaults.shapes(),

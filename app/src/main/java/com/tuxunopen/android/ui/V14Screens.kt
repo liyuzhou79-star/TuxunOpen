@@ -854,7 +854,12 @@ fun CatalogChangesScreen(
     // Slim (v6.14.0): every row scanned the whole catalog
     // by id; one remembered index serves them all.
     val appsById = remember(state.apps) {
-        state.apps.associateBy { it.id }
+        // Perf (v6.65.0): associateBy lambda pass;
+        // fill the id index directly (later duplicate
+        // id still wins).
+        val byId = LinkedHashMap<String, CatalogApp>()
+        for (app in state.apps) byId[app.id] = app
+        byId
     }
     fun appOf(id: String): CatalogApp? = appsById[id]
 

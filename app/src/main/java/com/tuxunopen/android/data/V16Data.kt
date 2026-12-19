@@ -786,7 +786,11 @@ object LocalRecommendationEngine {
         if (limit <= 0 || apps.isEmpty()) {
             return RecommendationResult(emptyList(), profile)
         }
-        val byId = apps.associateBy { it.id }
+        // Perf (v6.65.0): associateBy built the index
+        // through a lambda pass; fill it directly
+        // (later duplicate id still wins).
+        val byId = LinkedHashMap<String, CatalogApp>()
+        for (app in apps) byId[app.id] = app
 
         // Affinity tallies, with the raw counts kept for reasons.
         val categoryWeight = HashMap<String, Int>()
@@ -834,9 +838,15 @@ object LocalRecommendationEngine {
             bump(categoryInstalled, app.category, 1)
             bump(authorWeight, app.author, 6)
         }
-        val recentCategories = signals.recentlyViewedIds
-            .mapNotNull { byId[it]?.category }
-            .toSet()
+        // Perf (v6.65.0): mapNotNull + toSet copied
+        // twice; fill the set directly.
+        val recentCategories = LinkedHashSet<String>()
+        for (id in signals.recentlyViewedIds) {
+            val category = byId[id]?.category
+            if (category != null) {
+                recentCategories.add(category)
+            }
+        }
 
         val scored = ArrayList<AppRecommendation>()
         for (app in apps) {
@@ -1026,7 +1036,11 @@ object LocalRecommendationEngine {
         apps: List<CatalogApp>,
         signals: RecommendationSignals,
     ): TasteProfile {
-        val byId = apps.associateBy { it.id }
+        // Perf (v6.65.0): associateBy built the index
+        // through a lambda pass; fill it directly
+        // (later duplicate id still wins).
+        val byId = LinkedHashMap<String, CatalogApp>()
+        for (app in apps) byId[app.id] = app
         val categoryScore = HashMap<String, Int>()
         val authorScore = HashMap<String, Int>()
         fun bump(map: HashMap<String, Int>, key: String, by: Int) {
@@ -1481,8 +1495,15 @@ object DownloadTrafficStore {
         fun key(e: DownloadTrafficEntry): String =
             "${e.appId}|${e.timeMillis}|${e.bytes}|${e.ok}"
         val current = list(context)
-        val seen = current.map { key(it) }.toMutableSet()
-        val fresh = imported.filter { seen.add(key(it)) }
+        // Perf (v6.65.0): map + toMutableSet + filter
+        // copied three times; fill the seen set and
+        // collect the fresh entries directly.
+        val seen = LinkedHashSet<String>()
+        for (entry in current) seen.add(key(entry))
+        val fresh = ArrayList<DownloadTrafficEntry>()
+        for (entry in imported) {
+            if (seen.add(key(entry))) fresh.add(entry)
+        }
         if (fresh.isEmpty()) return 0
         // Perf (v6.60.0): one collect + in-place stable
         // sort + trim, same merged traffic log.
@@ -1814,7 +1835,13 @@ fun categoryBoard(
     val group = if (category == "全部") {
         apps
     } else {
-        apps.filter { it.category == category }
+        // Perf (v6.65.0): filter copied the group;
+        // collect directly. Same apps, same order.
+        val out = ArrayList<CatalogApp>()
+        for (app in apps) {
+            if (app.category == category) out.add(app)
+        }
+        out
     }
     if (group.isEmpty()) return null
     val limit = limitPerBoard.coerceAtLeast(0)
@@ -1858,7 +1885,11 @@ fun categoryBoard(
         averageQuality = if (scored.isEmpty()) {
             null
         } else {
-            scored.sumOf { it.quality } / scored.size
+            // Perf (v6.65.0): sumOf lambda pass; add
+            // directly. Same average.
+            var total = 0
+            for (app in scored) total += app.quality
+            total / scored.size
         },
         scoredCount = scored.size,
         staleCount = staleCount,

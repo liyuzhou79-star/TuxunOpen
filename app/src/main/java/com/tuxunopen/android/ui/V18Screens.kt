@@ -205,7 +205,12 @@ fun MonthlyReportScreen(
     // Slim (v6.13.0): id index remembered; each list row
     // used to scan the whole catalog to find its app.
     val appById = remember(state.apps) {
-        state.apps.associateBy { it.id }
+        // Perf (v6.65.0): associateBy lambda pass;
+        // fill the id index directly (later duplicate
+        // id still wins).
+        val byId = LinkedHashMap<String, CatalogApp>()
+        for (app in state.apps) byId[app.id] = app
+        byId
     }
     // Slim (v6.8.0): the export text was rebuilt whole
     // on every recomposition, and the busiest-days
@@ -574,7 +579,15 @@ fun MonthlyReportScreen(
                             )
                         }
                         snapshot != null -> {
-                            val rows = listOf(
+                            // Perf (v6.65.0): listOf +
+                            // filter + maxOfOrNull walked
+                            // the rows three times; keep
+                            // the positive rows and the
+                            // max in one pass.
+                            val rows =
+                                ArrayList<Pair<String, Long>>()
+                            var maxBytes = 0L
+                            for (row in arrayOf(
                                 "缓存" to snapshot.cacheBytes,
                                 "离线安装包" to
                                     snapshot.offlineBytes,
@@ -582,9 +595,14 @@ fun MonthlyReportScreen(
                                     snapshot.catalogCacheBytes,
                                 "记录" to snapshot.recordsBytes,
                                 "日志" to snapshot.logBytes,
-                            ).filter { it.second > 0L }
-                            val maxBytes = rows
-                                .maxOfOrNull { it.second } ?: 0L
+                            )) {
+                                if (row.second > 0L) {
+                                    rows.add(row)
+                                    if (row.second > maxBytes) {
+                                        maxBytes = row.second
+                                    }
+                                }
+                            }
                             for ((label, bytes) in rows) {
                                 ReportBar(label, bytes, maxBytes)
                                 Spacer(Modifier.height(10.dp))
@@ -934,7 +952,12 @@ fun WidgetScreen(
     // Slim (v6.13.0): id index remembered; each list row
     // used to scan the whole catalog to find its app.
     val appById = remember(state.apps) {
-        state.apps.associateBy { it.id }
+        // Perf (v6.65.0): associateBy lambda pass;
+        // fill the id index directly (later duplicate
+        // id still wins).
+        val byId = LinkedHashMap<String, CatalogApp>()
+        for (app in state.apps) byId[app.id] = app
+        byId
     }
     val placedCount = remember(tick) {
         try {
@@ -1021,19 +1044,35 @@ fun WidgetScreen(
                                 color = MaterialTheme.colorScheme
                                     .onPrimaryContainer,
                             )
-                            val lines = if (
-                                snapshot.updates.isNotEmpty()
-                            ) {
-                                snapshot.updates.take(3).map {
-                                    "↑ " + it.name + "  " +
-                                        it.subLabel
-                                }
-                            } else {
-                                snapshot.recommendations.take(3)
-                                    .map {
-                                        "★ " + it.name + "  " +
-                                            it.subLabel
+                            // Perf (v6.65.0): take + map
+                            // copied the preview lines;
+                            // build capped lines directly.
+                            val lines = run {
+                                val out = ArrayList<String>()
+                                if (snapshot.updates
+                                        .isNotEmpty()
+                                ) {
+                                    for (item in
+                                        snapshot.updates) {
+                                        if (out.size >= 3) break
+                                        out.add(
+                                            "↑ " + item.name +
+                                                "  " +
+                                                item.subLabel,
+                                        )
                                     }
+                                } else {
+                                    for (item in snapshot
+                                        .recommendations) {
+                                        if (out.size >= 3) break
+                                        out.add(
+                                            "★ " + item.name +
+                                                "  " +
+                                                item.subLabel,
+                                        )
+                                    }
+                                }
+                                out
                             }
                             Spacer(Modifier.height(10.dp))
                             Text(

@@ -598,8 +598,14 @@ object MonthlyStorageSnapshotStore {
         imported: List<MonthlyStorageSnapshot>,
     ): Int {
         if (imported.isEmpty()) return 0
-        val byMonth = list(context)
-            .associateBy { it.monthKey }.toMutableMap()
+        // Perf (v6.65.0): associateBy + toMutableMap
+        // copied twice; fill the map directly (later
+        // duplicate month still wins).
+        val byMonth =
+            LinkedHashMap<String, MonthlyStorageSnapshot>()
+        for (snapshot in list(context)) {
+            byMonth[snapshot.monthKey] = snapshot
+        }
         var changed = 0
         for (snapshot in imported) {
             val existing = byMonth[snapshot.monthKey]
@@ -936,6 +942,17 @@ object MonthlyUsageReports {
         val prevSnapshot = snapshots
             .firstOrNull { it.monthKey == prevKey }
         val isCurrent = monthKey == monthKeyOf(nowMillis)
+        // Perf (v6.65.0): values.toList() + count{}
+        // walked the day buckets twice; build the list
+        // and count active days in one pass.
+        val byDayList = ArrayList<TrafficBucket>(
+            byDayMap.size,
+        )
+        var activeDayCount = 0
+        for (bucket in byDayMap.values) {
+            byDayList.add(bucket)
+            if (bucket.count > 0) activeDayCount++
+        }
         return MonthlyUsageReport(
             monthKey = monthKey,
             isCurrentMonth = isCurrent,
@@ -993,8 +1010,8 @@ object MonthlyUsageReports {
                 }
                 buckets
             },
-            byDay = byDayMap.values.toList(),
-            activeDays = byDayMap.values.count { it.count > 0 },
+            byDay = byDayList,
+            activeDays = activeDayCount,
             largestDownload = largestDownload,
             downloadRecordCount = recordCount,
             downloadRecordSuccessCount = recordSuccessCount,
@@ -1050,16 +1067,24 @@ object MonthlyUsageReports {
         val traffic = DownloadTrafficStore.list(context)
         val records = DownloadRecords.list(context)
         val snapshots = MonthlyStorageSnapshotStore.list(context)
-        return (0 until count).map { ago ->
-            report(
-                monthKey = monthKeyMonthsAgo(ago, nowMillis),
-                traffic = traffic,
-                downloadRecords = records,
-                snapshots = snapshots,
-                liveStorage = live,
-                nowMillis = nowMillis,
+        // Perf (v6.65.0): range + map copied; build
+        // the month reports directly. Same months.
+        val out = ArrayList<MonthlyUsageReport>(count)
+        for (ago in 0 until count) {
+            out.add(
+                report(
+                    monthKey = monthKeyMonthsAgo(
+                        ago, nowMillis,
+                    ),
+                    traffic = traffic,
+                    downloadRecords = records,
+                    snapshots = snapshots,
+                    liveStorage = live,
+                    nowMillis = nowMillis,
+                ),
             )
         }
+        return out
     }
 
     /** Plain-text monthly report for the share sheet. */
@@ -1612,8 +1637,15 @@ object WidgetDataProvider {
             updateCount = waiting.size,
             ignoredUpdateCount = ignoredCount,
             externalUpdateCount = externalCount,
-            updateTotalBytes = waiting.sumOf {
-                it.first.apkSize.coerceAtLeast(0L)
+            updateTotalBytes = run {
+                // Perf (v6.65.0): sumOf lambda pass; add
+                // directly. Same total.
+                var total = 0L
+                for (pair in waiting) {
+                    total += pair.first.apkSize
+                        .coerceAtLeast(0L)
+                }
+                total
             },
             // Perf (v6.61.0): take + map copied the
             // widget rows; build capped rows directly.
@@ -1682,9 +1714,19 @@ object WidgetDataProvider {
         val installed = AppHealthCheck.installedById(context, apps)
         val signals = RecommendationSignals(
             favoriteIds = FavoritesStore.load(context),
-            ratings = PersonalNotesStore.list(context)
-                .filter { it.hasRating }
-                .associate { it.appId to it.rating },
+            ratings = run {
+                // Perf (v6.65.0): filter + associate
+                // copied twice; fill the map directly
+                // (later duplicate id still wins).
+                val out = LinkedHashMap<String, Int>()
+                for (note in PersonalNotesStore
+                    .list(context)) {
+                    if (note.hasRating) {
+                        out[note.appId] = note.rating
+                    }
+                }
+                out
+            },
             installedIds = installed.keys,
             recentlyViewedIds = RecentlyViewedStore.list(context),
         )

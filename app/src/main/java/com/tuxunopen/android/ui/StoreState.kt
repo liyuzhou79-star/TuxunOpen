@@ -806,7 +806,13 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     // the whole inbox; derivedStateOf recounts only when
     // the inbox list itself changes. Same number.
     val inboxUnread: Int by derivedStateOf {
-        inbox.count { !it.read }
+        // Perf (v6.65.0): count{} lambda pass; count
+        // directly. Same number.
+        var count = 0
+        for (entry in inbox) {
+            if (!entry.read) count++
+        }
+        count
     }
 
     fun refreshInbox() {
@@ -1429,9 +1435,21 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 val oldEmpty = oldCatalog == null ||
                     oldCatalog.apps.isEmpty()
                 if (!unchanged) {
-                    val oldVersions = oldCatalog?.apps
-                        ?.associate { it.id to it.version }
-                        ?: emptyMap()
+                    // Perf (v6.65.0): associate lambda
+                    // pass; fill the version table
+                    // directly (later duplicate still
+                    // wins).
+                    val oldVersions = run {
+                        val out =
+                            LinkedHashMap<String, String>()
+                        val oldApps = oldCatalog?.apps
+                        if (oldApps != null) {
+                            for (app in oldApps) {
+                                out[app.id] = app.version
+                            }
+                        }
+                        out
+                    }
                     val freshIds = HashSet<String>()
                     for (app in fresh.catalog.apps) {
                         freshIds.add(app.id)
@@ -1442,9 +1460,13 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                             updated++
                         }
                     }
-                    removed = oldVersions.keys.count { id ->
-                        id !in freshIds
+                    // Perf (v6.65.0): count{} lambda
+                    // pass; count directly.
+                    var removedCount = 0
+                    for (id in oldVersions.keys) {
+                        if (id !in freshIds) removedCount++
                     }
+                    removed = removedCount
                     // Notification inbox (v1.5.0): one entry
                     // per catalog change, deduped by the
                     // store, gated by its own switch.
@@ -1597,8 +1619,13 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         }
         UiPrefsStore.saveNotifiedUpdates(context, keys)
         if (fresh.isNotEmpty()) {
+            // Perf (v6.65.0): map copied the apps;
+            // collect directly. Same apps, same order.
+            val freshApps =
+                ArrayList<CatalogApp>(fresh.size)
+            for (pair in fresh) freshApps.add(pair.first)
             UpdateNotifier.notifyUpdates(
-                context, fresh.map { it.first },
+                context, freshApps,
             )
             // Same events into the inbox (v1.5.0), deduped
             // per app+version by the store.

@@ -1057,24 +1057,61 @@ object FeatureChecklist {
     val totalCount: Int get() = items.size
 
     /** Rows that navigate somewhere when tapped. */
-    val navigableCount: Int by lazy { items.count { it.isNavigable } }
+    val navigableCount: Int by lazy {
+        // Perf (v6.65.0): count{} lambda pass; count
+        // directly. Same number.
+        var count = 0
+        for (item in items) {
+            if (item.isNavigable) count++
+        }
+        count
+    }
 
     // Built once: the page asks per recomposition / keystroke,
     // and re-filtering the whole list per group each time is
     // pure waste for a static inventory.
     private val groupedCache: Map<FeatureGroup, List<FeatureChecklistItem>>
-        by lazy { items.groupBy { it.group } }
+        by lazy {
+            // Perf (v6.65.0): groupBy copied through a
+            // lambda pass; bucket directly (group order
+            // and row order unchanged).
+            val out = LinkedHashMap<
+                FeatureGroup,
+                ArrayList<
+            com.tuxunopen.android.data
+                .FeatureChecklistItem>>()
+            for (item in items) {
+                out.getOrPut(item.group) { ArrayList() }
+                    .add(item)
+            }
+            out
+        }
 
     private val byIdCache: Map<String, FeatureChecklistItem>
-        by lazy { items.associateBy { it.id } }
+        by lazy {
+            // Perf (v6.65.0): associateBy lambda pass;
+            // fill the index directly.
+            val out =
+                LinkedHashMap<String, FeatureChecklistItem>()
+            for (item in items) out[item.id] = item
+            out
+        }
 
     /** Items of one group, in checklist order. */
     fun byGroup(group: FeatureGroup): List<FeatureChecklistItem> =
         groupedCache[group] ?: emptyList()
 
     /** Group -> items, every group present even if empty. */
-    fun grouped(): Map<FeatureGroup, List<FeatureChecklistItem>> =
-        FeatureGroup.entries.associateWith { byGroup(it) }
+    fun grouped(): Map<FeatureGroup, List<FeatureChecklistItem>> {
+        // Perf (v6.65.0): associateWith lambda pass;
+        // fill the map directly. Same groups/order.
+        val out = LinkedHashMap<
+            FeatureGroup, List<FeatureChecklistItem>>()
+        for (group in FeatureGroup.entries) {
+            out[group] = byGroup(group)
+        }
+        return out
+    }
 
     /** One item by its stable id, or null. */
     fun item(id: String): FeatureChecklistItem? = byIdCache[id]
@@ -1094,7 +1131,15 @@ object FeatureChecklist {
     ): List<FeatureChecklistItem> {
         val pool = if (group == null) items else byGroup(group)
         if (query.isBlank()) return pool
-        return pool.filter { it.matches(query) }
+        // Perf (v6.65.0): filter copied the hits;
+        // collect directly. Same items, same order.
+        val out = ArrayList<
+            com.tuxunopen.android.data
+                .FeatureChecklistItem>()
+        for (item in pool) {
+            if (item.matches(query)) out.add(item)
+        }
+        return out
     }
 
     /** "共 71 项功能，分 7 组" headline. */
@@ -1641,7 +1686,14 @@ data class CatalogCoverageReport(
                 "${metric.note} |",
             )
         }
-        val gaps = metrics.filter { it.missingApps.isNotEmpty()}
+        // Perf (v6.65.0): filter copied the gaps;
+        // collect directly. Same metrics, same order.
+        val gaps = ArrayList<CoverageMetric>()
+        for (metric in metrics) {
+            if (metric.missingApps.isNotEmpty()) {
+                gaps.add(metric)
+            }
+        }
         if (gaps.isNotEmpty() && gapLimit > 0) {
             sb.appendLine()
             sb.appendLine("## 缺口名单")
@@ -1794,7 +1846,14 @@ object CatalogCoverageReports {
                 }
             }
             missingPairs.sortBy { it.first }
-            val missing = missingPairs.map { it.second }
+            // Perf (v6.65.0): map copied the missing
+            // apps; collect directly. Same list/order.
+            val missing = ArrayList<CatalogApp>(
+                missingPairs.size,
+            )
+            for (pair in missingPairs) {
+                missing.add(pair.second)
+            }
             return CoverageMetric(
                 id = id,
                 label = label,

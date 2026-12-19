@@ -1837,6 +1837,16 @@ private val HELP_FAQS: List<FaqItem> = listOf(
     "内容、顺序和样子不变。",
     "打开我的", V20Action.TAB_MY,
 ),
+    FaqItem(
+    "顺滑",
+    "目录搜索和月报怎么更顺了？",
+    "v6.65.0 继续删重复活：目录搜索、" +
+    "备份导入、下载记录、推荐、" +
+    "分类榜单、月报、功能清单和" +
+    "各页索引，以前都要绕几趟，现在" +
+    "一趟做好。内容、顺序和样子不变。",
+    "打开我的", V20Action.TAB_MY,
+),
 )
 
 @Composable
@@ -2699,7 +2709,19 @@ fun CatalogCoverageScreen(
                         )
                         Spacer(Modifier.height(10.dp))
                         V20ChipRow(
-                            labels = report.metrics.map { it.label },
+                            labels = run {
+                                // Perf (v6.65.0): map copied
+                                // the labels; collect
+                                // directly.
+                                val out = ArrayList<String>(
+                                    report.metrics.size,
+                                )
+                                for (metric in
+                                    report.metrics) {
+                                    out.add(metric.label)
+                                }
+                                out
+                            },
                             selected = gapMetric?.label,
                         ) { picked ->
                             gapMetricId = report.metrics
@@ -2978,15 +3000,48 @@ fun FeatureListScreen(
     // Slim (v4.5.0): same as help centre — browsing shows
     // 4 per group until expanded; search/filter shows all.
     var showAllFeatures by remember { mutableStateOf(false) }
-    val groups = remember { FeatureGroup.entries.map { it.label } }
+    val groups = remember {
+        // Perf (v6.65.0): map copied the labels;
+        // collect directly. Same labels, same order.
+        val out = ArrayList<String>(
+            FeatureGroup.entries.size,
+        )
+        for (group in FeatureGroup.entries) {
+            out.add(group.label)
+        }
+        out
+    }
     // Search itself lives in the data layer (title/description/
     // entry/note/group); the page only narrows by the picked group.
     val shown = remember(query, group) {
-        FeatureChecklist.search(query).filter { item ->
-            group == null || item.group.label == group
+        // Perf (v6.65.0): filter copied the hits;
+        // collect directly. Same items, same order.
+        val out = ArrayList<
+            com.tuxunopen.android.data
+                .FeatureChecklistItem>()
+        for (item in FeatureChecklist.search(query)) {
+            if (group == null ||
+                item.group.label == group
+            ) {
+                out.add(item)
+            }
         }
+        out
     }
-    val groupedShown = remember(shown) { shown.groupBy { it.group } }
+    val groupedShown = remember(shown) {
+        // Perf (v6.65.0): groupBy lambda pass; bucket
+        // directly (group/row order unchanged).
+        val out = LinkedHashMap<
+            FeatureGroup,
+            ArrayList<
+            com.tuxunopen.android.data
+                .FeatureChecklistItem>>()
+        for (item in shown) {
+            out.getOrPut(item.group) { ArrayList() }
+                .add(item)
+        }
+        out
+    }
     val browsingAll = query.isBlank() && group == null
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("全功能清单", onBack)

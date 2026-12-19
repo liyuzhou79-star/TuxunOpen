@@ -451,7 +451,13 @@ private fun MyRoot(
                 // Slim (v6.11.0): total bytes re-summed on
                 // every recomposition for the subtitle.
                 val offlineBytes = remember(offlinePackages) {
-                    offlinePackages.sumOf { it.sizeBytes }
+                    // Perf (v6.65.0): sumOf lambda pass;
+                    // add directly. Same total.
+                    var total = 0L
+                    for (pkg in offlinePackages) {
+                        total += pkg.sizeBytes
+                    }
+                    total
                 }
                 MenuRow(
                     Icons.Filled.Download,
@@ -817,7 +823,13 @@ private fun OfflineScreen(
             ) {
                 item(key = "offline-summary") {
                     val packagesBytes = remember(packages) {
-                        packages.sumOf { it.sizeBytes }
+                        // Perf (v6.65.0): sumOf lambda
+                        // pass; add directly.
+                        var total = 0L
+                        for (pkg in packages) {
+                            total += pkg.sizeBytes
+                        }
+                        total
                     }
                     GroupCard {
                         Column(modifier = Modifier.padding(18.dp)) {
@@ -1121,7 +1133,12 @@ private fun NewlyScreen(
     // an expand toggle, app lookup via an id index.
     var newlyExpanded by remember { mutableStateOf(false) }
     val appById = remember(state.apps) {
-        state.apps.associateBy { it.id }
+        // Perf (v6.65.0): associateBy lambda pass;
+        // fill the id index directly (later duplicate
+        // id still wins).
+        val byId = LinkedHashMap<String, CatalogApp>()
+        for (app in state.apps) byId[app.id] = app
+        byId
     }
     val shownNewly = if (newlyExpanded) {
         state.newlyAddedLog
@@ -1723,11 +1740,24 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
     // Slim (v4.7.0): up to 50 record cards fully expanded made
     // recent downloads hard to reach; show the newest 15 first.
     var recordsExpanded by remember { mutableStateOf(false) }
-    val okCount = remember(records) { records.count { it.ok } }
+    val okCount = remember(records) {
+        // Perf (v6.65.0): count{} lambda pass; count
+        // directly. Same number.
+        var count = 0
+        for (record in records) {
+            if (record.ok) count++
+        }
+        count
+    }
     // Slim (v6.13.0): id index remembered; each record row
     // used to scan the whole catalog to find its app.
     val appById = remember(state.apps) {
-        state.apps.associateBy { it.id }
+        // Perf (v6.65.0): associateBy lambda pass;
+        // fill the id index directly (later duplicate
+        // id still wins).
+        val byId = LinkedHashMap<String, CatalogApp>()
+        for (app in state.apps) byId[app.id] = app
+        byId
     }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("下载记录", onBack)
@@ -3170,6 +3200,9 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.65.0" to "更顺：" +
+                            "搜索月报一" +
+                            "趟。",
                         "v6.64.0" to "更顺：" +
                             "导入提醒一" +
                             "趟。",

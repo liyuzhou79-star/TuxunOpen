@@ -470,11 +470,23 @@ private fun CompareTable(
                             fontWeight = FontWeight.Bold,
                         )
                         Spacer(Modifier.height(6.dp))
-                        fun plainNames(raw: List<String>): String =
-                            groupPermissions(raw)
-                                .flatMap { it.items }
-                                .joinToString("、")
+                        fun plainNames(raw: List<String>): String {
+                            // Perf (v6.65.0): flatMap +
+                            // joinToString copied the
+                            // names; join directly.
+                            val sb = StringBuilder()
+                            for (group in
+                                groupPermissions(raw)) {
+                                for (name in group.items) {
+                                    if (sb.isNotEmpty()) {
+                                        sb.append("、")
+                                    }
+                                    sb.append(name)
+                                }
+                            }
+                            return sb.toString()
                                 .ifBlank { "无" }
+                        }
                         Text(
                             "两边都要的：" +
                                 plainNames(

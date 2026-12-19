@@ -128,7 +128,12 @@ fun BatchManageScreen(
     // Slim (v6.14.0): operation progress rows scanned the
     // whole catalog per id on every progress tick.
     val appsById = remember(state.apps) {
-        state.apps.associateBy { it.id }
+        // Perf (v6.65.0): associateBy lambda pass;
+        // fill the id index directly (later duplicate
+        // id still wins).
+        val byId = LinkedHashMap<String, CatalogApp>()
+        for (app in state.apps) byId[app.id] = app
+        byId
     }
 
     // Slim (v5.5.0): filter+sort re-ran over the whole
@@ -156,13 +161,33 @@ fun BatchManageScreen(
             keyed.add(app.name.lowercase() to (app to info))
         }
         keyed.sortBy { it.first }
-        keyed.map { it.second }
+        // Perf (v6.65.0): map copied the pairs;
+        // collect directly. Same pairs, same order.
+        val pairs =
+            ArrayList<Pair<CatalogApp, InstalledInfo>>(
+                keyed.size,
+            )
+        for (entry in keyed) pairs.add(entry.second)
+        pairs
     }
     val installedApps = remember(installedPairs) {
-        installedPairs.map { it.first }
+        // Perf (v6.65.0): map copied the apps;
+        // collect directly. Same apps, same order.
+        val out = ArrayList<CatalogApp>(
+            installedPairs.size,
+        )
+        for (pair in installedPairs) out.add(pair.first)
+        out
     }
     val installedById = remember(installedPairs) {
-        installedPairs.toMap()
+        // Perf (v6.65.0): toMap lambda pass; fill the
+        // table directly (later duplicate still wins).
+        val out = LinkedHashMap<
+            CatalogApp, InstalledInfo>()
+        for (pair in installedPairs) {
+            out[pair.first] = pair.second
+        }
+        out
     }
     // Slim (v6.6.0): updatable() used to look installed()
     // up again on every call, and the visible / selected /
@@ -212,8 +237,14 @@ fun BatchManageScreen(
     // Drop stale picks (uninstalled / left the catalog) once,
     // so the persisted selection never points at ghosts.
     LaunchedEffect(installedApps.size) {
+        // Perf (v6.65.0): map + toSet copied twice;
+        // fill the id set directly.
+        val installedIds = LinkedHashSet<String>()
+        for (app in installedApps) {
+            installedIds.add(app.id)
+        }
         val pruned = BatchSelectionStore.prune(
-            context, installedApps.map { it.id }.toSet(),
+            context, installedIds,
         )
         if (pruned > 0) state.refreshBatch()
     }
@@ -555,22 +586,29 @@ exit = androidx.compose.animation.fadeOut(),
                                 ) {
                                     OutlinedButton(
                                         onClick = {
-                                            val remaining =
-                                                operation
-                                                    .remainingIds
-                                                    .mapNotNull { id ->
-                                                        // Slim
-                                                        // (v6.16.0):
-                                                        // remembered
-                                                        // id index
-                                                        // instead of
-                                                        // a catalog
-                                                        // scan per id.
+                                            // Perf (v6.65.0):
+                                            // mapNotNull + filter
+                                            // copied twice;
+                                            // collect the
+                                            // updatable remainder
+                                            // directly (id index
+                                            // from v6.16.0).
+                                            val remaining = run {
+                                                val out =
+                                                    ArrayList<
+                                                        CatalogApp>()
+                                                for (id in operation
+                                                    .remainingIds) {
+                                                    val app =
                                                         appsById[id]
+                                                    if (app != null &&
+                                                        updatable(app)
+                                                    ) {
+                                                        out.add(app)
                                                     }
-                                                    .filter {
-                                                        updatable(it)
-                                                    }
+                                                }
+                                                out
+                                            }
                                             state
                                                 .retryBatchUnfinished()
                                             for (app in remaining) {
@@ -1044,7 +1082,12 @@ fun NotificationCenterScreen(
     // Slim (v6.14.0): each inbox row scanned the whole
     // catalog by id; one remembered index serves them.
     val appsById = remember(state.apps) {
-        state.apps.associateBy { it.id }
+        // Perf (v6.65.0): associateBy lambda pass;
+        // fill the id index directly (later duplicate
+        // id still wins).
+        val byId = LinkedHashMap<String, CatalogApp>()
+        for (app in state.apps) byId[app.id] = app
+        byId
     }
     // Slim (v5.5.0): inbox keeps up to 100 entries and all
     // were listed; default to first 15, mark-all-read and
@@ -1067,7 +1110,15 @@ fun NotificationCenterScreen(
             all
         }
     }
-    val unread = remember(all) { all.count { !it.read } }
+    val unread = remember(all) {
+        // Perf (v6.65.0): count{} lambda pass; count
+        // directly. Same number.
+        var count = 0
+        for (entry in all) {
+            if (!entry.read) count++
+        }
+        count
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("通知中心", onBack)

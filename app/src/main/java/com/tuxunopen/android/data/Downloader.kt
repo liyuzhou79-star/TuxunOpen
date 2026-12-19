@@ -282,9 +282,13 @@ object StorageManager {
 
     private fun recordsBytes(context: Context): Long {
         val dir = File(context.dataDir, "shared_prefs")
-        return PREFS_NAMES.sumOf { name ->
-            fileBytes(File(dir, "$name.xml"))
+        // Perf (v6.65.0): sumOf lambda pass; add the
+        // record files directly. Same bytes.
+        var total = 0L
+        for (name in PREFS_NAMES) {
+            total += fileBytes(File(dir, "$name.xml"))
         }
+        return total
     }
 
     /** Itemized usage right now; see [StorageUsage]. */
@@ -370,9 +374,13 @@ object StorageManager {
 
     private fun deleteDirContents(dir: File): Pair<Long, Int> {
         if (!dir.exists()) return 0L to 0
-        return deleteFiles(
-            dir.walkTopDown().filter { it.isFile }.toList(),
-        )
+        // Perf (v6.65.0): filter + toList copied the
+        // walk; collect the files directly.
+        val files = ArrayList<File>()
+        for (file in dir.walkTopDown()) {
+            if (file.isFile) files.add(file)
+        }
+        return deleteFiles(files)
     }
 
     /** Delete the icon cache; icons re-download on demand. */
@@ -1533,8 +1541,11 @@ object OfflinePackages {
         // whole listing; files collected in one pass and
         // sorted in place (stable, same order) instead
         // of two filters, a map and a sorting copy.
-        val knownIds = catalog.mapNotNull {
-            it.id.takeIf { id -> id.isNotBlank() }
+        // Perf (v6.65.0): mapNotNull copied the ids;
+        // collect directly. Same ids, same order.
+        val knownIds = ArrayList<String>(catalog.size)
+        for (app in catalog) {
+            if (app.id.isNotBlank()) knownIds.add(app.id)
         }
         val out = ArrayList<CachedApk>(files.size)
         for (file in files) {

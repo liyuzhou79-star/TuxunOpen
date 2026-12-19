@@ -537,9 +537,18 @@ object CatalogRepository {
         activeCacheFile(context) != null
 
     /** Bytes the catalog cache occupies, gz + legacy + meta. */
-    fun catalogCacheBytes(context: Context): Long =
-        listOf(cacheGzFile(context), cacheFile(context), cacheMetaFile(context))
-            .sumOf { if (it.exists()) it.length() else 0L }
+    fun catalogCacheBytes(context: Context): Long {
+        // Perf (v6.65.0): listOf + sumOf built a list
+        // just to add three lengths; add directly.
+        var total = 0L
+        for (file in arrayOf(
+            cacheGzFile(context), cacheFile(context),
+            cacheMetaFile(context),
+        )) {
+            if (file.exists()) total += file.length()
+        }
+        return total
+    }
 
     /** Delete every catalog-cache file; returns bytes freed. */
     fun clearCatalogCacheFiles(context: Context): Long {
@@ -2759,7 +2768,13 @@ object CatalogSnapshotStore {
         prefs(context).edit()
             .putString("changeHistory", arr.toString())
             .apply()
-        return fresh.count { it in merged }
+        // Perf (v6.65.0): count{} lambda pass; count
+        // directly. Same kept number.
+        var kept = 0
+        for (entry in fresh) {
+            if (entry in merged) kept++
+        }
+        return kept
     }
 
     /**
@@ -3139,7 +3154,13 @@ object SettingsBackup {
 
     private fun stringList(arr: JSONArray?): List<String>? =
         arr?.let {
-            (0 until it.length()).map { i -> it.optString(i) }
+            // Perf (v6.65.0): range + map copied; collect
+            // directly. Same strings, same order.
+            val out = ArrayList<String>(it.length())
+            for (i in 0 until it.length()) {
+                out.add(it.optString(i))
+            }
+            out
         }
 
     /**
@@ -3216,12 +3237,14 @@ object SettingsBackup {
         val recent = history?.optJSONArray("recentlyViewed")
             ?.let { idList(it, validIds) }
         val downloads = history?.optJSONArray("downloads")?.let { arr ->
-            (0 until arr.length()).mapNotNull { i ->
-                val o = arr.optJSONObject(i) ?: return@mapNotNull null
+            // Perf (v6.65.0): range + mapNotNull copied;
+            // collect directly. Same records, same order.
+            val out = ArrayList<DownloadRecord>()
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
                 val appId = o.optString("appId").trim()
-                if (appId.isBlank()) {
-                    null
-                } else {
+                if (appId.isBlank()) continue
+                out.add(
                     DownloadRecord(
                         appId = appId,
                         appName = o.optString("appName"),
@@ -3229,9 +3252,10 @@ object SettingsBackup {
                         timeMillis = o.optLong("timeMillis"),
                         ok = o.optBoolean("ok"),
                         note = o.optString("note"),
-                    )
-                }
+                    ),
+                )
             }
+            out
         }
         if (settingsObj == null && favorites.isEmpty() && ignored.isEmpty() &&
             subscriptions.isEmpty() && favoriteGroups.isEmpty() &&
@@ -3656,20 +3680,43 @@ object CatalogChangelogParser {
         }
         if (!found) {
             // Top-level id arrays, with or without the changelog prefix.
-            fun top(keys: List<String>): List<String> =
-                idsOf(root, keys + keys.map {
-                    "changelog" + it.replaceFirstChar { c -> c.uppercase() }
-                })
+            fun top(keys: List<String>): List<String> {
+                // Perf (v6.65.0): concat + map built two
+                // lists; build the key list once. Same keys.
+                val all = ArrayList<String>(keys.size * 2)
+                all.addAll(keys)
+                for (key in keys) {
+                    all.add(
+                        "changelog" + key.replaceFirstChar {
+                            c -> c.uppercase()
+                        },
+                    )
+                }
+                return idsOf(root, all)
+            }
             val a = top(ADDED_KEYS)
             val r = top(REMOVED_KEYS)
             val u = top(UPDATED_KEYS)
-            val anyKey = (ADDED_KEYS + REMOVED_KEYS + UPDATED_KEYS)
-                .any { key ->
-                    root.has(key) || root.has(
-                        "changelog" +
-                            key.replaceFirstChar { it.uppercase() },
-                    )
+            // Perf (v6.65.0): concat + any{} built a list
+            // to scan it; scan the three key lists and
+            // stop at the first hit. Same answer.
+            var anyKey = false
+            for (keys in arrayOf(
+                ADDED_KEYS, REMOVED_KEYS, UPDATED_KEYS,
+            )) {
+                for (key in keys) {
+                    if (root.has(key) || root.has(
+                            "changelog" + key.replaceFirstChar {
+                                it.uppercase()
+                            },
+                        )
+                    ) {
+                        anyKey = true
+                        break
+                    }
                 }
+                if (anyKey) break
+            }
             if (a.isEmpty() && r.isEmpty() && u.isEmpty() && !anyKey) {
                 return null
             }
@@ -4097,8 +4144,14 @@ object SearchMatch {
                 ch == '\u0130' ||
                 ch.lowercaseChar() != ch
             ) {
-                return text.lowercase()
-                    .filter { it.isLetterOrDigit() }
+                // Perf (v6.65.0): filter copied the lowered
+                // text; build the compact form directly.
+                val lowered = text.lowercase()
+                val sb = StringBuilder(lowered.length)
+                for (ch in lowered) {
+                    if (ch.isLetterOrDigit()) sb.append(ch)
+                }
+                return sb.toString()
             }
         }
         return text
@@ -4176,7 +4229,19 @@ object SearchMatch {
         val result = if (latin != null) {
             compact(latin)
         } else {
-            compact(text.filter { it.code !in 0x4E00..0x9FFF })
+            compact(
+                // Perf (v6.65.0): filter copied the text;
+                // drop the CJK range while building.
+                run {
+                    val sb = StringBuilder(text.length)
+                    for (ch in text) {
+                        if (ch.code !in 0x4E00..0x9FFF) {
+                            sb.append(ch)
+                        }
+                    }
+                    sb.toString()
+                },
+            )
         }
         if (pinyinCache.size > 512) pinyinCache.clear()
         pinyinCache[text] = result
@@ -4318,15 +4383,24 @@ object SearchMatch {
 
     private fun prepareWords(
         words: List<String>,
-    ): List<PreparedWord> = words.map { word ->
-        val qc = compact(word)
-        PreparedWord(
-            word,
-            qc,
-            qc.isNotEmpty() && qc.all {
-                it in 'a'..'z' || it.isDigit()
-            },
-        )
+    ): List<PreparedWord> {
+        // Perf (v6.65.0): map + all{} copied and
+        // rescanned; prepare each word in one pass.
+        val out = ArrayList<PreparedWord>(words.size)
+        for (word in words) {
+            val qc = compact(word)
+            var latin = qc.isNotEmpty()
+            if (latin) {
+                for (ch in qc) {
+                    if (ch !in 'a'..'z' && !ch.isDigit()) {
+                        latin = false
+                        break
+                    }
+                }
+            }
+            out.add(PreparedWord(word, qc, latin))
+        }
+        return out
     }
 
     /** Score of one query word against one app; 0 = no match. */
@@ -4429,9 +4503,15 @@ object SearchMatch {
     // split again for every app scored (176x per
     // keystroke). Split once, score every app with the
     // same words; scores and order are unchanged.
-    private fun queryWords(query: String): List<String> =
-        normalize(query).split(' ')
-            .filter { it.isNotBlank() }
+    private fun queryWords(query: String): List<String> {
+        // Perf (v6.65.0): split + filter copied; keep
+        // the non-blank words directly. Same words.
+        val out = ArrayList<String>()
+        for (part in normalize(query).split(' ')) {
+            if (part.isNotBlank()) out.add(part)
+        }
+        return out
+    }
 
     private fun scoreWords(
         words: List<PreparedWord>,
@@ -4505,8 +4585,12 @@ object SearchMatch {
         val q = compact(query)
         if (q.length < 3 || limit <= 0) return emptyList()
         val words = prepareWords(queryWords(query))
-        if (apps.any { scoreWords(words, it) >= 60 }) {
-            return emptyList()
+        // Perf (v6.65.0): any{} lambda pass; stop at
+        // the first strong match directly.
+        for (app in apps) {
+            if (scoreWords(words, app) >= 60) {
+                return emptyList()
+            }
         }
         val budget = fuzzyBudget(q.length).coerceAtLeast(1)
         // Perf (v6.38.0): collect only in-range names
