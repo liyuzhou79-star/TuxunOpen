@@ -53,7 +53,20 @@ def main():
         print(f"FAIL: no non-blank nullable fields exercised: {hits}")
         return 1
 
+    # v6.88.0: the 8MB read cap rejected the whole
+    # 10.7MB / 1760-app catalog on refresh; pin the
+    # raised cap and the duplicate-id rescue so neither
+    # regresses. Bundled catalog must fit under the cap.
+    if FALLBACK.stat().st_size > 64 * 1024 * 1024:
+        print("FAIL: bundled catalog exceeds 64MB read cap")
+        return 1
     src = CATALOG_KT.read_text()
+    if "MAX_CATALOG_BYTES = 64 * 1024 * 1024" not in src:
+        print("FAIL: catalog read cap regressed below 64MB")
+        return 1
+    if "8 * 1024 * 1024" in src:
+        print("FAIL: old 8MB catalog cap is back")
+        return 1
     if "fun String.ifBlankOrNullDirect(): String?" not in src or "fun String.ifBlankDirect(" not in src:
         print("FAIL: ifBlankDirect/ifBlankOrNullDirect split lost")
         return 1

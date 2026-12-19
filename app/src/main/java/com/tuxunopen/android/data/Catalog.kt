@@ -1739,9 +1739,43 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObject(i) ?: continue
-            val entryId = a.optString("id").trimDirect()
-            if (entryId.isEmptyDirect() || !seenIds.add(entryId)) continue
+            val rawId = a.optString("id").trimDirect()
+            if (rawId.isEmptyDirect()) continue
             val source = a.optJSONObject("source")
+            // Fix (v6.88.0): three real entries shared the
+            // id "auto-android" (repo name only, different
+            // owners) and dedupe silently dropped two.
+            // A duplicate id now derives a unique one from
+            // source.repo so every entry survives; first
+            // occurrence keeps the original id.
+            var entryId = rawId
+            if (!seenIds.add(entryId)) {
+                val repoSlug = buildStringDirect {
+                    for (ch in (source?.optString("repo") ?: "")
+                        .lowercaseDirect()) {
+                        if (ch in 'a'..'z' || ch in '0'..'9') {
+                            append(ch)
+                        } else if (isNotEmpty() &&
+                            last() != '-'
+                        ) {
+                            append('-')
+                        }
+                    }
+                    while (isNotEmpty() && last() == '-') {
+                        deleteCharAt(length - 1)
+                    }
+                }
+                entryId = if (repoSlug.isEmptyDirect()) {
+                    rawId + "-" + i
+                } else {
+                    rawId + "-" + repoSlug
+                }
+                var suffix = 2
+                while (!seenIds.add(entryId)) {
+                    entryId = rawId + "-" + repoSlug + "-" + suffix
+                    suffix++
+                }
+            }
             val apk = a.optJSONObject("apk")
             val description = a.optString("description")
             val license = intern(a.optString("license"))
@@ -2128,7 +2162,14 @@ object CatalogRepository {
         return freed
     }
 
-    /** Bounded read (v2.7.0): catalog text over 8MB is not a
+    // Fix (v6.88.0): the 8MB cap (v2.7.0, catalog then
+    // ~390KB) silently rejected every refresh once the
+    // catalog passed 8MB (1760 apps = 10.7MB), leaving
+    // the old catalog on screen. 64MB stays a hard OOM
+    // bound with years of headroom at current growth.
+    private const val MAX_CATALOG_BYTES = 64 * 1024 * 1024
+
+    /** Bounded read: catalog text over the cap is not a
      *  catalog we can trust; refuse instead of OOM. */
     private fun readBounded(
         input: java.io.InputStream,
@@ -2139,7 +2180,7 @@ object CatalogRepository {
         // instead of doubling-and-copying up from a small
         // buffer on every cold read.
         val out = java.io.ByteArrayOutputStream(
-            expectedBytes.coerceInDirect(64 * 1024, 8 * 1024 * 1024),
+            expectedBytes.coerceInDirect(64 * 1024, MAX_CATALOG_BYTES),
         )
         val buf = ByteArray(64 * 1024)
         input.use { stream ->
@@ -2147,8 +2188,10 @@ object CatalogRepository {
                 val n = stream.read(buf)
                 if (n < 0) break
                 out.write(buf, 0, n)
-                if (out.size() > 8 * 1024 * 1024) {
-                    throw java.io.IOException("catalog too large")
+                if (out.size() > MAX_CATALOG_BYTES) {
+                    throw java.io.IOException(
+                        "目录文件超过 64MB 上限，已拒绝",
+                    )
                 }
             }
         }
@@ -2161,13 +2204,17 @@ object CatalogRepository {
                 GZIPInputStream(file.inputStream().buffered()),
                 // Gzipped catalog inflates roughly 4x.
                 (file.length() * 4)
-                    .coerceAtMostDirect(8L * 1024 * 1024).toInt(),
+                    .coerceAtMostDirect(
+                        MAX_CATALOG_BYTES.toLong(),
+                    ).toInt(),
             )
         } else {
             readBounded(
                 file.inputStream().buffered(),
                 file.length()
-                    .coerceAtMostDirect(8L * 1024 * 1024).toInt(),
+                    .coerceAtMostDirect(
+                        MAX_CATALOG_BYTES.toLong(),
+                    ).toInt(),
             )
         }
 
@@ -2355,10 +2402,15 @@ object CatalogRepository {
                     lastSuccessfulSource(context) == null)
         val conn = (URL(source.url).openConnection()
             as HttpURLConnection).applyDirect {
-            connectTimeout = 15_000
-            readTimeout = 30_000
+            connectTimeout = 20_000
+            readTimeout = 90_000
             setRequestProperty("User-Agent", USER_AGENT)
             setRequestProperty("Accept", "application/json")
+            // Fix (v6.88.0): ask for gzip explicitly; the
+            // 10.7MB catalog transfers as ~1MB. Manual
+            // header disables HttpURLConnection's implicit
+            // decompression, so fetchFrom unwraps below.
+            setRequestProperty("Accept-Encoding", "gzip")
             if (!etag.isNullOrBlankDirect() && cacheIsFromSource &&
                 hasCatalogCache(context)
             ) {
@@ -2391,10 +2443,26 @@ object CatalogRepository {
             if (code !in 200..299) {
                 throw IllegalStateException("${source.label}返回 $code")
             }
+            val gzipped = conn.contentEncoding
+                ?.containsDirect("gzip", ignoreCase = true) == true
             val text = readBounded(
-                conn.inputStream,
-                conn.contentLengthLong
-                    .coerceAtMostDirect(8L * 1024 * 1024).toInt(),
+                if (gzipped) {
+                    GZIPInputStream(conn.inputStream.buffered())
+                } else {
+                    conn.inputStream
+                },
+                if (gzipped) {
+                    // Inflates roughly 10x for this catalog.
+                    (conn.contentLengthLong * 12)
+                        .coerceAtMostDirect(
+                            MAX_CATALOG_BYTES.toLong(),
+                        ).toInt()
+                } else {
+                    conn.contentLengthLong
+                        .coerceAtMostDirect(
+                            MAX_CATALOG_BYTES.toLong(),
+                        ).toInt()
+                },
             )
             // A mirror answering 200 with an error page fails here,
             // exactly like a network failure: caller falls back.
@@ -2431,6 +2499,20 @@ object CatalogRepository {
         }
     }
 
+    /** Plain-language reason a catalog fetch failed. */
+    private fun plainCatalogError(e: Exception): String =
+        when (e) {
+            is java.net.SocketTimeoutException ->
+                "连接超时，目录有十几 MB，网络慢时容易断，换个网络再试"
+            is java.net.UnknownHostException ->
+                "找不到目录服务器，多半是没网或 DNS 被拦"
+            is java.net.ConnectException ->
+                "连不上目录服务器，检查网络或代理后再试"
+            is javax.net.ssl.SSLException ->
+                "安全连接失败，可能是网络拦截，换个网络再试"
+            else -> e.message ?: "网络出错"
+        }
+
     /**
      * Fetch the freshest catalog from the source picked in settings
      * ([StoreSettings.catalogSource]). A picked mirror that fails
@@ -2450,7 +2532,15 @@ object CatalogRepository {
             )
         }
         val selected = selectedSource(context)
-        if (!selected.isMirror) return fetchFrom(context, selected, false)
+        if (!selected.isMirror) {
+            return try {
+                fetchFrom(context, selected, false)
+            } catch (e: Exception) {
+                throw IllegalStateException(
+                    plainCatalogError(e), e,
+                )
+            }
+        }
         return try {
             fetchFrom(context, selected, false)
         } catch (e: Exception) {
@@ -2463,8 +2553,8 @@ object CatalogRepository {
             } catch (officialError: Exception) {
                 throw IllegalStateException(
                     "${selected.label}和官方源都没拉到目录：" +
-                        "${officialError.message ?: "网络出错"}。" +
-                        "先用着本地目录，检查网络后再刷新。",
+                        plainCatalogError(officialError) +
+                        "。先用着本地目录，检查网络后再刷新。",
                     officialError,
                 )
             }

@@ -17,6 +17,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -350,6 +352,47 @@ private fun MyRoot(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             CatalogFreshness(state)
+            // 大换新第一波 (v6.88.0): overview hero with
+            // real counts, official M3E tokens only.
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLarge,
+                colors = CardDefaults.cardColors(
+                    containerColor =
+                        MaterialTheme.colorScheme.primaryContainer,
+                    contentColor =
+                        MaterialTheme.colorScheme.onPrimaryContainer,
+                ),
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(
+                        "我的开源商店",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement =
+                            Arrangement.SpaceBetween,
+                    ) {
+                        MyStat("${state.apps.size}", "已收录")
+                        MyStat("${state.favorites.size}", "我的收藏")
+                        MyStat(
+                            "${state.inboxUnread}",
+                            "未读通知",
+                        )
+                    }
+                }
+            }
+            Text(
+                "常用",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(start = 4.dp, top = 4.dp),
+            )
             GroupCard {
                 // Slim (v6.7.0): this built a filtered list
                 // just for its size, then counted it again,
@@ -446,6 +489,17 @@ private fun MyRoot(
                 MenuRow(Icons.Filled.Info, "关于", "版本、源码、日志") {
                     onPage(MyPage.ABOUT)
                 }
+                val helpContext = LocalContext.current
+                MenuRow(
+                    Icons.Filled.Info,
+                    "获取帮助",
+                    "遇到问题去 GitHub 提 Issue，作者能直接看到",
+                ) {
+                    helpContext.safeOpenUrl(
+                        "https://github.com/liyuzhou79-star/" +
+                            "TuxunOpen/issues",
+                    )
+                }
             }
             var moreTools by rememberSaveable { mutableStateOf(false) }
             GroupCard {
@@ -462,8 +516,8 @@ private fun MyRoot(
             }
             AnimatedVisibility(
                 visible = moreTools,
-                enter = fadeIn(),
-                exit = fadeOut(),
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut(),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             GroupCard {
@@ -759,6 +813,21 @@ private fun MyRoot(
 }
 
 @Composable
+private fun MyStat(value: String, label: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            value,
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+        )
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+        )
+    }
+}
+
+@Composable
 fun GroupCard(content: @Composable () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -782,7 +851,21 @@ fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> U
             .padding(horizontal = 18.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Box(
+            modifier = Modifier.size(44.dp)
+                .clip(MaterialTheme.shapes.large)
+                .background(
+                    MaterialTheme.colorScheme.secondaryContainer,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme
+                    .onSecondaryContainer,
+            )
+        }
         Spacer(Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -2508,7 +2591,21 @@ fun SwitchRow(
             .padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Box(
+            modifier = Modifier.size(44.dp)
+                .clip(MaterialTheme.shapes.large)
+                .background(
+                    MaterialTheme.colorScheme.secondaryContainer,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme
+                    .onSecondaryContainer,
+            )
+        }
         Spacer(Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -3325,6 +3422,8 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v6.88.0" to "目录：离线 1760，" +
+                            "刷新急修+我的页大换新。",
                         "v6.87.0" to "目录：" +
                             "离线 1760，" +
                             "缓存预分配。",

@@ -3914,6 +3914,15 @@ def main():
         if not claim_or_report(record):
             continue
         slug = re.sub(r"[^a-z0-9]+", "-", repo["name"].lower()).strip("-")
+        # Fix (v6.88.0): repo-name-only ids collided
+        # (three "auto-android"); prefix the owner when
+        # the plain id is already taken.
+        existing_ids = {e.get("id") for e in curated + discovered}
+        if f"auto-{slug}" in existing_ids:
+            owner = re.sub(
+                r"[^a-z0-9]+", "-",
+                repo["owner"]["login"].lower()).strip("-")
+            slug = f"{owner}-{slug}"
         filed_category, filed_source = \
             filed_category_or_fallback(
                 record.get("topics"), repo["name"],
