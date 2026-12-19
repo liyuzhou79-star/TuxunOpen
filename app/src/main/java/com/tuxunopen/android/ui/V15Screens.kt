@@ -708,7 +708,7 @@ exit = androidx.compose.animation.fadeOut(),
             } else {
                 visible.takeDirect(15)
             }
-            items(shownBatch, key = { it.id }, contentType = { "app" }) { app ->
+            items(shownBatch, key = { it.listKey }, contentType = { "app" }) { app ->
                 val info = installedById[app]
                 val canUpdate = updatable(app)
                 val checked = app.id in state.batchSelection

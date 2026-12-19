@@ -930,7 +930,7 @@ private fun OfflineScreen(
     // catalog change, or a newly finished download.
     // Default to fifteen packages with an expand toggle;
     // clean-all still clears every package, not just shown.
-    var offlineExpanded by remember { mutableStateOf(false) }
+    var offlineExpanded by rememberSaveable { mutableStateOf(false) }
     // Slim (v6.7.0): the ready count and the active-id set
     // below were two uncached passes over the downloads on
     // every progress tick; one loop gathers both.
@@ -1281,7 +1281,7 @@ private fun NewlyScreen(
     // Slim (v5.1.0): the log only grows as the crawler
     // finds new apps; default to the newest fifteen with
     // an expand toggle, app lookup via an id index.
-    var newlyExpanded by remember { mutableStateOf(false) }
+    var newlyExpanded by rememberSaveable { mutableStateOf(false) }
     val appById = remember(state.apps) {
         // Perf (v6.65.0): associateBy lambda pass;
         // fill the id index directly (later duplicate
@@ -1690,7 +1690,7 @@ private fun DownloadQueueScreen(
                 } else {
                     entries.takeDirect(15)
                 }
-                items(shownEntries, key = { it.first.id }, contentType = { "app" }) { (app, download) ->
+                items(shownEntries, key = { it.first.listKey }, contentType = { "app" }) { (app, download) ->
                     Card(
                         onClick = { onApp(app) },
                         modifier = Modifier.animateItem().fillMaxWidth(),
@@ -1904,7 +1904,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
     val records = remember(recordsTick) { DownloadRecords.list(context) }
     // Slim (v4.7.0): up to 50 record cards fully expanded made
     // recent downloads hard to reach; show the newest 15 first.
-    var recordsExpanded by remember { mutableStateOf(false) }
+    var recordsExpanded by rememberSaveable { mutableStateOf(false) }
     val okCount = remember(records) {
         // Perf (v6.65.0): count{} lambda pass; count
         // directly. Same number.
@@ -2079,7 +2079,7 @@ private fun InstalledScreen(
     // Slim (v5.7.0): the size-ranked installed list was
     // shown in full; default to first 15. Select-all and
     // batch uninstall still cover everything.
-    var showAllInstalled by remember { mutableStateOf(false) }
+    var showAllInstalled by rememberSaveable { mutableStateOf(false) }
     var uninstallQueue by remember {
         mutableStateOf<List<CatalogApp>>(emptyListDirect())
     }
@@ -3442,6 +3442,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v8.1.0 · 2829" to "重复 id 不闪退+状态保留打包。",
                         "v8.0.0 · 2829" to "数字排序不装箱+预分配。",
                         "v7.9.0 · 2829" to "搜索状态保留、分类计数、图标不裁切、外链更严。",
                         "v7.8.0 · 2829" to "我的页更简去重复。",
@@ -4372,9 +4373,9 @@ private fun FavoritesScreen(
     onBack: () -> Unit,
 ) {
     // Tag filter (v0.8.0): null = all, "" = untagged, else tag name.
-    var tagFilter by remember { mutableStateOf<String?>(null) }
+    var tagFilter by rememberSaveable { mutableStateOf<String?>(null) }
     // Group filter (v1.3.0): null = all, "" = ungrouped, else group id.
-    var groupFilter by remember { mutableStateOf<String?>(null) }
+    var groupFilter by rememberSaveable { mutableStateOf<String?>(null) }
     var showCreateGroup by remember { mutableStateOf(false) }
     var groupNameText by remember { mutableStateOf("") }
     var groupError by remember { mutableStateOf<String?>(null) }
@@ -4466,7 +4467,7 @@ private fun FavoritesScreen(
     }
     val ungroupedCount = groupIndex.first
     val groupCounts = groupIndex.second
-    var tagsExpanded by remember { mutableStateOf(false) }
+    var tagsExpanded by rememberSaveable { mutableStateOf(false) }
     val shownTags = if (tagsExpanded || allTags.size <= 12) {
         allTags
     } else {
@@ -5301,7 +5302,7 @@ exit = androidx.compose.animation.fadeOut(),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(shownFavorites, key = { it.id }, contentType = { "app" }) { app ->
+                items(shownFavorites, key = { it.listKey }, contentType = { "app" }) { app ->
                     Column(modifier = Modifier.animateItem()) {
                         AppRow(
                             app = app,
@@ -5525,8 +5526,8 @@ private data class CatalogStatsCounts(
 private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
     val apps = state.apps
     // Slim (v4.7.0): license/author rankings default to top 5.
-    var licensesExpanded by remember { mutableStateOf(false) }
-    var authorsExpanded by remember { mutableStateOf(false) }
+    var licensesExpanded by rememberSaveable { mutableStateOf(false) }
+    var authorsExpanded by rememberSaveable { mutableStateOf(false) }
     // Slim (v6.1.0): header/distribution numbers used to be
     // about fifteen separate remembers, each scanning the
     // whole catalog; one pass now computes them all.

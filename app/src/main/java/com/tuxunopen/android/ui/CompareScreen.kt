@@ -52,6 +52,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -142,12 +143,12 @@ fun CompareScreen(
 /** Pick the (second) app: search + tap rows, max two selected. */
 @Composable
 private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
     // Slim (v5.8.0): first 20 by default whether searching
     // or not (a common search word used to wall the page
     // with every match); expand shows all, changing the
     // query collapses again. Nothing is hidden for good.
-    var pickerExpanded by remember(query) {
+    var pickerExpanded by rememberSaveable(query) {
         mutableStateOf(false)
     }
     val q = query.trimDirect()
@@ -251,7 +252,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                 )
             }
         }
-        items(shownCandidates, key = { "pick-" + it.id }) { app ->
+        items(shownCandidates, key = { "pick-" + it.listKey }) { app ->
             val selected = app.id in state.compareIds
             Card(
                 onClick = { state.toggleCompare(app) },
@@ -580,7 +581,7 @@ private fun CompareExportCard(
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     var note by remember { mutableStateOf<String?>(null) }
-    var includeInstalled by remember { mutableStateOf(false) }
+    var includeInstalled by rememberSaveable { mutableStateOf(false) }
     var pendingSave by remember { mutableStateOf("") }
     val saveLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("*/*"),

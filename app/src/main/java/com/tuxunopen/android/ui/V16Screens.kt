@@ -393,7 +393,7 @@ fun AppHealthScreen(
             } else {
                 shown.takeDirect(15)
             }
-            items(shownHealth, key = { "health-" + it.app.id }, contentType = { "app" }) { entry ->
+            items(shownHealth, key = { "health-" + it.app.listKey }, contentType = { "app" }) { entry ->
                 HealthEntryCard(state, entry, onApp)
             }
             if (shown.size > 15) {
@@ -711,7 +711,7 @@ fun SmartRecommendSection(
             contentPadding = PaddingValues(horizontal = 2.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            items(result.items, key = { "rec-" + it.app.id }, contentType = { "app" }) { rec ->
+            items(result.items, key = { "rec-" + it.app.listKey }, contentType = { "app" }) { rec ->
                 RecommendCard(
                     state = state,
                     rec = rec,
@@ -766,7 +766,7 @@ fun SmartRecommendScreen(
             } else {
                 shown.takeDirect(15)
             }
-            items(shownRec, key = { "recpage-" + it.app.id }, contentType = { "app" }) { rec ->
+            items(shownRec, key = { "recpage-" + it.app.listKey }, contentType = { "app" }) { rec ->
                 RecommendCard(
                     state = state,
                     rec = rec,

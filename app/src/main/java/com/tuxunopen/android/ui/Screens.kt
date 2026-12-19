@@ -1575,7 +1575,7 @@ fun HomeScreen(
                             ) {
                                 items(
                                     featuredCards,
-                                    key = { "card-" + it.id },
+                                    key = { "card-" + it.listKey },
                                 ) { app ->
                                     Card(
                                         onClick = { onApp(app) },
@@ -1788,7 +1788,7 @@ fun HomeScreen(
                                 ) { Text("清空") }
                             }
                         }
-                        items(recentViewed, key = { "viewed-" + it.id }, contentType = { "app" }) { app ->
+                        items(recentViewed, key = { "viewed-" + it.listKey }, contentType = { "app" }) { app ->
                             AppRow(
                                 modifier = Modifier.animateItem(),
                                 app = app,
@@ -1813,7 +1813,7 @@ fun HomeScreen(
                         item(key = "title-curated") {
                             SectionTitle("精选推荐")
                         }
-                        items(curatedTop, key = { "cur-" + it.id }, contentType = { "app" }) { app ->
+                        items(curatedTop, key = { "cur-" + it.listKey }, contentType = { "app" }) { app ->
                             AppRow(
                                 modifier = Modifier.animateItem(),
                                 app = app,
@@ -1838,7 +1838,7 @@ fun HomeScreen(
                         item(key = "title-external") {
                             SectionTitle("官方外链专区")
                         }
-                        items(externalApps, key = { "ext-" + it.id }, contentType = { "app" }) { app ->
+                        items(externalApps, key = { "ext-" + it.listKey }, contentType = { "app" }) { app ->
                             AppRow(
                                 modifier = Modifier.animateItem(),
                                 app = app,
@@ -1879,7 +1879,7 @@ fun HomeScreen(
                         item(key = "title-auto") {
                             SectionTitle("自动发现新货")
                         }
-                        items(newAuto, key = { "auto-" + it.id }, contentType = { "app" }) { app ->
+                        items(newAuto, key = { "auto-" + it.listKey }, contentType = { "app" }) { app ->
                             AppRow(
                                 modifier = Modifier.animateItem(),
                                 app = app,
@@ -1910,7 +1910,7 @@ fun HomeScreen(
                             }
                             items(
                                 shotRich,
-                                key = { "shotrich-" + it.id },
+                                key = { "shotrich-" + it.listKey },
                                 contentType = { "app" },
                             ) { app ->
                                 AppRow(
@@ -1943,7 +1943,7 @@ fun HomeScreen(
                             }
                             items(
                                 descRich,
-                                key = { "desrich-" + it.id },
+                                key = { "desrich-" + it.listKey },
                                 contentType = { "app" },
                             ) { app ->
                                 AppRow(
@@ -1976,7 +1976,7 @@ fun HomeScreen(
                             }
                             items(
                                 profileComplete,
-                                key = { "profile-" + it.id },
+                                key = { "profile-" + it.listKey },
                                 contentType = { "app" },
                             ) { app ->
                                 AppRow(
@@ -2008,7 +2008,7 @@ fun HomeScreen(
                             }
                             items(
                                 healthy,
-                                key = { "healthy-" + it.id },
+                                key = { "healthy-" + it.listKey },
                                 contentType = { "app" },
                             ) { app ->
                                 AppRow(
@@ -2041,7 +2041,7 @@ fun HomeScreen(
                             }
                             items(
                                 active,
-                                key = { "active-" + it.id },
+                                key = { "active-" + it.listKey },
                                 contentType = { "app" },
                             ) { app ->
                                 AppRow(
@@ -2073,7 +2073,7 @@ fun HomeScreen(
                             }
                             items(
                                 fresh,
-                                key = { "freshweek-" + it.id },
+                                key = { "freshweek-" + it.listKey },
                                 contentType = { "app" },
                             ) { app ->
                                 AppRow(
@@ -2105,7 +2105,7 @@ fun HomeScreen(
                             }
                             items(
                                 light,
-                                key = { "permlight-" + it.id },
+                                key = { "permlight-" + it.listKey },
                                 contentType = { "app" },
                             ) { app ->
                                 AppRow(
@@ -2137,7 +2137,7 @@ fun HomeScreen(
                             }
                             items(
                                 permissive,
-                                key = { "permissive-" + it.id },
+                                key = { "permissive-" + it.listKey },
                                 contentType = { "app" },
                             ) { app ->
                                 AppRow(
@@ -2169,7 +2169,7 @@ fun HomeScreen(
                             }
                             items(
                                 smallApps,
-                                key = { "small-" + it.id },
+                                key = { "small-" + it.listKey },
                                 contentType = { "app" },
                             ) { app ->
                                 AppRow(
@@ -2194,7 +2194,7 @@ fun HomeScreen(
                     val recent = homeRecent
                     if (recent.isNotEmptyDirect()) {
                         item(key = "title-recent") { SectionTitle("最近更新") }
-                        items(recent, key = { "recent-" + it.id }, contentType = { "app" }) { app ->
+                        items(recent, key = { "recent-" + it.listKey }, contentType = { "app" }) { app ->
                             AppRow(
                                 modifier = Modifier.animateItem(),
                                 app = app,
@@ -2220,7 +2220,7 @@ fun HomeScreen(
                     val popular = homePopular
                     if (popular.isNotEmptyDirect()) {
                         item(key = "title-popular") { SectionTitle("大家都在用") }
-                        items(popular, key = { "pop-" + it.id }, contentType = { "app" }) { app ->
+                        items(popular, key = { "pop-" + it.listKey }, contentType = { "app" }) { app ->
                             AppRow(
                                 modifier = Modifier.animateItem(),
                                 app = app,
@@ -2248,7 +2248,7 @@ fun HomeScreen(
                             } else {
                                 group.takeDirect(5)
                             }
-                        items(shownCatGroup, key = { it.id }, contentType = { "app" }) { app ->
+                        items(shownCatGroup, key = { it.listKey }, contentType = { "app" }) { app ->
                             AppRow(
                                 modifier = Modifier.animateItem(),
                                 app = app,
@@ -2485,7 +2485,7 @@ fun CategoryScreen(
                             )
                         }
                     }
-                    items(shownGroup, key = { it.id }, contentType = { "app" }) { app ->
+                    items(shownGroup, key = { it.listKey }, contentType = { "app" }) { app ->
                         AppRow(
                             modifier = Modifier.animateItem(),
                             app = app,
@@ -2731,7 +2731,7 @@ private fun CategoryFeaturedRow(
             contentPadding = PaddingValues(horizontal = 2.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            items(apps, key = { "cat-card-" + it.id }, contentType = { "app" }) { app ->
+            items(apps, key = { "cat-card-" + it.listKey }, contentType = { "app" }) { app ->
                 Card(
                     onClick = { onApp(app) },
                     shape = MaterialTheme.shapes.extraLarge,
@@ -3487,7 +3487,7 @@ exit = androidx.compose.animation.fadeOut(),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(shownResults, key = { it.id }, contentType = { "app" }) { app ->
+                items(shownResults, key = { it.listKey }, contentType = { "app" }) { app ->
                     AppRow(
                         modifier = Modifier.animateItem(),
                         app = app,
@@ -4118,7 +4118,7 @@ fun UpdatesScreen(
                             )
                         }
                     }
-                    items(visibleUpdates, key = { it.id }, contentType = { "app" }) { app ->
+                    items(visibleUpdates, key = { it.listKey }, contentType = { "app" }) { app ->
                         val info = state.installed(app)
                         Column(modifier = Modifier.animateItem()) {
                             AppRow(
@@ -4178,7 +4178,7 @@ fun UpdatesScreen(
                                 ) { Text("全部恢复提醒") }
                             }
                         }
-                        items(shownIgnored, key = { "ig-" + it.id }, contentType = { "app" }) { app ->
+                        items(shownIgnored, key = { "ig-" + it.listKey }, contentType = { "app" }) { app ->
                             Column(modifier = Modifier.animateItem()) {
                                 AppRow(
                                     app = app,
@@ -4229,7 +4229,7 @@ fun UpdatesScreen(
                         }
                         items(
                             shownUpToDate,
-                            key = { "ok-" + it.id },
+                            key = { "ok-" + it.listKey },
                         ) { app ->
                             Column(modifier = Modifier.animateItem()) {
                                 AppRow(

@@ -50,6 +50,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -705,7 +706,7 @@ fun ChangelogScreen(
     var expanded by remember { mutableStateOf<Set<String>>(emptySetDirect()) }
     // Slim (v5.4.0): list defaults to first 15; expand-all /
     // collapse-all for the notes still cover every update.
-    var showAllChangelog by remember { mutableStateOf(false) }
+    var showAllChangelog by rememberSaveable { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("更新日志聚合", onBack)
@@ -796,7 +797,7 @@ fun ChangelogScreen(
                 } else {
                     updates.takeDirect(15)
                 }
-                items(shownUpdates, key = { it.id }, contentType = { "app" }) { app ->
+                items(shownUpdates, key = { it.listKey }, contentType = { "app" }) { app ->
                     val info = state.installed(app)
                     val ignored = app.id in state.ignoredUpdates
                     val isExpanded = app.id in expanded

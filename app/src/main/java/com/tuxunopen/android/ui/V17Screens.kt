@@ -544,7 +544,7 @@ fun FavoritesShareScreen(
                 item(key = "fav-share-list-title") {
                     SectionTitle("收藏夹里有什么")
                 }
-                items(shownFavApps, key = { "fav-" + it.id }, contentType = { "app" }) { app ->
+                items(shownFavApps, key = { "fav-" + it.listKey }, contentType = { "app" }) { app ->
                     V17Card {
                         CompactAppRow(
                             app,
@@ -1312,7 +1312,7 @@ fun UpdatePolicyScreen(
                 } else {
                     pending.takeDirect(15)
                 }
-                items(shownPending, key = { "pending-" + it.id }, contentType = { "app" }) { app ->
+                items(shownPending, key = { "pending-" + it.listKey }, contentType = { "app" }) { app ->
                     AppRow(
                         app = app,
                         installed = state.installed(app),

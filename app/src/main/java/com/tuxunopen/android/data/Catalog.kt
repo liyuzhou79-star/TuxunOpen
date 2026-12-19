@@ -1795,6 +1795,12 @@ data class CatalogApp(
     val healthScore: Int = -1,
     val healthFlags: List<String> = emptyListDirect(),
 ) {
+    // Crash hardening (v8.1.0): catalog ids are not
+    // unique (auto-android x3, same category), but
+    // id+packageName is; lazy lists must key on this,
+    // never on bare id, or Compose throws duplicate
+    // key when same-id apps share one list.
+    val listKey: String get() = id + "|" + packageName
     val isExternal: Boolean get() = downloadPolicy == "external"
     val isFeatured: Boolean get() = featured
     val isStale: Boolean get() = stale
@@ -1950,8 +1956,9 @@ object CatalogParser {
             apps.add(
                 CatalogApp(
                     id = entryId,
-                    name = a.optString("name").ifBlankDirect { entryId },
-                    author = intern(a.optString("author")),
+                    name = a.optString("name").trimDirect()
+                        .ifBlankDirect { entryId },
+                    author = intern(a.optString("author").trimDirect()),
                     // Classification (v7.9.0): trim,
                     // and a real category literally
                     // named 全部 would collide with
@@ -1971,7 +1978,7 @@ object CatalogParser {
                             },
                     ),
                     description = description,
-                    packageName = a.optString("packageName"),
+                    packageName = a.optString("packageName").trimDirect(),
                     license = license,
                     iconUrl = a.optString("iconUrl").ifBlankOrNullDirect(),
                     sourceType = intern(source?.optString("type") ?: ""),

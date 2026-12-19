@@ -60,6 +60,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -336,7 +337,7 @@ fun RatingsScreen(
     // deleted; fixed best-first order (the old default).
     // Default to the first fifteen entries with an expand
     // toggle; per-row app lookup uses an id index.
-    var ratingsExpanded by remember {
+    var ratingsExpanded by rememberSaveable {
         mutableStateOf(false)
     }
     // Perf (v6.61.0): associateBy and sortedWith built
