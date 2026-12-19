@@ -1964,6 +1964,15 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "能正常读出，不用清数据。",
     "打开我的", V20Action.TAB_MY,
 ),
+    FaqItem(
+    "顺滑",
+    "日志和缓存清理怎么更顺了？",
+    "v6.76.0 继续删重复活：日志" +
+    "只读尾部不再整份读入，缓存" +
+    "遍历直走，文件大小一查。内" +
+    "容、顺序和样子不变。",
+    "打开我的", V20Action.TAB_MY,
+),
 )
 
 @Composable

@@ -2069,7 +2069,7 @@ object CatalogRepository {
             cacheGzFile(context), cacheFile(context),
             cacheMetaFile(context),
         )) {
-            if (file.exists()) total += file.length()
+            total += file.length()
         }
         return total
     }
@@ -2081,7 +2081,7 @@ object CatalogRepository {
             cacheGzFile(context), cacheFile(context), cacheMetaFile(context),
             File(context.filesDir, "catalog-cache.json.gz.tmp"),
         )) {
-            val size = if (f.exists()) f.length() else 0L
+            val size = f.length()
             if (f.delete()) freed += size
         }
         synchronized(memoLock) {
@@ -2828,12 +2828,31 @@ object AppLog {
             // Keep the log bounded.
             val f = file(context)
             if (f.length() > 512 * 1024) {
-                val tail = f.readText().takeLastDirect(256 * 1024)
+                // Perf (v6.76.0): seek straight to the tail
+                // instead of reading the whole log into
+                // memory to keep its last 256K chars (1MB of
+                // bytes always covers 256K UTF-8 chars).
+                val tail = readTailText(f, 1024 * 1024)
+                    .takeLastDirect(256 * 1024)
                 f.writeText(tail)
             }
         } catch (_: Exception) {
             // Logging must never crash the store.
         }
+    }
+
+    /** Last [maxBytes] bytes of [f] as UTF-8 text, by seek. */
+    private fun readTailText(f: File, maxBytes: Int): String {
+        val length = f.length()
+        val start = if (length > maxBytes) length - maxBytes else 0L
+        val size = (length - start).toInt()
+        if (size <= 0) return ""
+        val bytes = ByteArray(size)
+        java.io.RandomAccessFile(f, "r").use { raf ->
+            raf.seek(start)
+            raf.readFully(bytes)
+        }
+        return String(bytes, Charsets.UTF_8)
     }
 
     fun read(context: Context): String {
@@ -2846,10 +2865,10 @@ object AppLog {
             } else if (f.length() <= 512 * 1024) {
                 f.readText()
             } else {
-                f.inputStream().use { input ->
-                    input.skip(f.length() - 512 * 1024)
-                    input.readBytes().decodeToString()
-                }
+                // Perf (v6.76.0): seek to the tail; the old
+                // InputStream.skip could legally skip fewer
+                // bytes than asked and read past the cap.
+                readTailText(f, 512 * 1024)
             }
         } catch (_: Exception) {
             "（日志读取失败）"

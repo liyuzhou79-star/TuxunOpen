@@ -278,7 +278,7 @@ object StorageManager {
     )
 
     private fun fileBytes(file: File): Long =
-        if (file.exists()) file.length() else 0L
+        file.length()
 
     private fun recordsBytes(context: Context): Long {
         val dir = File(context.dataDir, "shared_prefs")
@@ -327,8 +327,7 @@ object StorageManager {
         var iconCount = 0
         var downloadDirBytes = 0L
         if (context.cacheDir.exists()) {
-            for (file in context.cacheDir.walkTopDown()) {
-                if (!file.isFile) continue
+            walkFilesDirect(context.cacheDir) { file ->
                 val size = file.length()
                 cacheBytes += size
                 when {
@@ -372,14 +371,41 @@ object StorageManager {
         return freed to deleted
     }
 
+    // Perf (v6.76.0): explicit-stack file walk instead of
+    // the walkTopDown sequence machinery per file. Only
+    // files are reported; symlinked directories are not
+    // entered, so a link out of the cache is never swept
+    // through its target (same rule as cleanOtherCache).
+    private fun walkFilesDirect(
+        root: File,
+        action: (File) -> Unit,
+    ) {
+        val stack = ArrayList<File>()
+        stack.add(root)
+        while (stack.isNotEmpty()) {
+            val dir = stack.removeAt(stack.size - 1)
+            val children = dir.listFiles() ?: continue
+            for (child in children) {
+                if (child.isDirectory) {
+                    if (!java.nio.file.Files.isSymbolicLink(
+                            child.toPath(),
+                        )
+                    ) {
+                        stack.add(child)
+                    }
+                } else if (child.isFile) {
+                    action(child)
+                }
+            }
+        }
+    }
+
     private fun deleteDirContents(dir: File): Pair<Long, Int> {
         if (!dir.exists()) return 0L to 0
         // Perf (v6.65.0): filter + toList copied the
         // walk; collect the files directly.
         val files = ArrayList<File>()
-        for (file in dir.walkTopDown()) {
-            if (file.isFile) files.add(file)
-        }
+        walkFilesDirect(dir) { file -> files.add(file) }
         return deleteFiles(files)
     }
 
@@ -496,8 +522,7 @@ object StorageManager {
             downloadsDir.path + File.separator
         val targets = ArrayList<File>()
         if (context.cacheDir.exists()) {
-            for (file in context.cacheDir.walkTopDown()) {
-                if (!file.isFile) continue
+            walkFilesDirect(context.cacheDir) { file ->
                 val path = file.path
                 when {
                     path.startsWithDirect(iconsPrefix) -> Unit
@@ -689,14 +714,41 @@ object StorageManager {
  * same files, now counted through the shared implementation.
  */
 object StorageCleaner {
+    // Perf (v6.76.0): same explicit-stack walk as
+    // StorageManager (no walkTopDown sequence, symlinked
+    // directories not entered).
+    private fun walkFilesDirect(
+        root: File,
+        action: (File) -> Unit,
+    ) {
+        val stack = ArrayList<File>()
+        stack.add(root)
+        while (stack.isNotEmpty()) {
+            val dir = stack.removeAt(stack.size - 1)
+            val children = dir.listFiles() ?: continue
+            for (child in children) {
+                if (child.isDirectory) {
+                    if (!java.nio.file.Files.isSymbolicLink(
+                            child.toPath(),
+                        )
+                    ) {
+                        stack.add(child)
+                    }
+                } else if (child.isFile) {
+                    action(child)
+                }
+            }
+        }
+    }
+
     fun cacheBytes(context: Context): Long {
         // Perf (v6.48.0): no listOf + filter + sumOf
         // chains; each dir is walked once, directly.
         var total = 0L
         for (name in arrayOfDirect("downloads", "icons")) {
             val dir = File(context.cacheDir, name)
-            for (file in dir.walkTopDown()) {
-                if (file.isFile) total += file.length()
+            walkFilesDirect(dir) { file ->
+                total += file.length()
             }
         }
         return total
@@ -706,8 +758,7 @@ object StorageCleaner {
         var freed = 0L
         for (name in arrayOfDirect("downloads", "icons")) {
             val dir = File(context.cacheDir, name)
-            for (file in dir.walkTopDown()) {
-                if (!file.isFile) continue
+            walkFilesDirect(dir) { file ->
                 // Hardening (v6.48.0): only files that
                 // actually deleted count as freed; a
                 // failed delete used to inflate the
@@ -906,7 +957,7 @@ object Downloader {
         // Kept .part bytes already occupy space, so only the
         // remainder plus a safety margin must be free.
         if (app.apkSize > 0) {
-            val keptBytes = if (part.exists()) part.length() else 0L
+            val keptBytes = part.length()
             val needed = (app.apkSize - keptBytes)
                 .coerceAtLeastDirect(0L) + 8L * 1024 * 1024
             val usable = try {
@@ -950,7 +1001,7 @@ object Downloader {
                 // then a new download): wait here instead of opening
                 // a connection just to block inside it.
                 if (isPausedAll) {
-                    val keptPaused = if (part.exists()) part.length() else 0L
+                    val keptPaused = part.length()
                     onState(
                         DownloadState.Downloading(
                             percentOf(keptPaused, app.apkSize), keptPaused,
@@ -989,7 +1040,7 @@ object Downloader {
                             "连上 Wi-Fi，或去设置里关掉这个开关。",
                     )
                 }
-                val kept = if (part.exists()) part.length() else 0L
+                val kept = part.length()
                 onState(
                     DownloadState.Downloading(
                         percentOf(kept, app.apkSize), kept, app.apkSize,
@@ -1066,7 +1117,7 @@ object Downloader {
                         context,
                         "下载第 $attempt 次失败，准备重试 ${app.name}：${e.message}",
                     )
-                    val keptNow = if (part.exists()) part.length() else 0L
+                    val keptNow = part.length()
                     onState(
                         DownloadState.Downloading(
                             percentOf(keptNow, app.apkSize), keptNow,
@@ -1146,7 +1197,7 @@ object Downloader {
             // Network failure keeps the .part file on purpose: the next
             // manual retry resumes from it instead of starting over.
             AppLog.log(context, "下载失败 ${app.name}：${e.message}")
-            val kept = if (part.exists()) part.length() else 0L
+            val kept = part.length()
             val reason = if (kept > 0) {
                 "下载失败：${e.message ?: "网络出错"}。" +
                     "已保留下载进度，检查网络后点重试可接着下。"

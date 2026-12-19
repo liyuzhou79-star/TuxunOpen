@@ -3262,6 +3262,9 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v6.76.0" to "更顺：" +
+                            "日志尾读缓" +
+                            "存直走。",
                         "v6.75.0" to "修复：" +
                             "目录读不" +
                             "出已修。",
