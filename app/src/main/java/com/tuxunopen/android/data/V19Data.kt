@@ -611,9 +611,7 @@ if (parts.isEmpty()) {
 fun formatPerfMillis(millis: Long): String = when {
 millis < 0 -> "未知"
 millis < 1_000 -> "$millis ms"
-millis < 10_000 -> String.format(
-Locale.US, "%.1f 秒", millis / 1000.0,
-)
+millis < 10_000 -> formatFixed(millis / 1000.0, 1) + " 秒"
 else -> "${millis / 1000} 秒"
 }
 

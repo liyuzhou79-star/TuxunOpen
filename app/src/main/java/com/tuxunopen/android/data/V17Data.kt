@@ -7,7 +7,6 @@ import android.os.BatteryManager
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Calendar
-import java.util.Locale
 
 /**
  * v1.7.0 data layer: automatic-update policy (daily window /
@@ -86,7 +85,7 @@ data class AutoUpdateConditions(
     val clockLabel: String
         get() {
             val m = ((minuteOfDay % 1440) + 1440) % 1440
-            return String.format(Locale.US, "%02d:%02d", m / 60, m % 60)
+            return formatPad2(m / 60) + ":" + formatPad2(m % 60)
         }
 
     /** One plain line: 现在 02:30 · 充电中 80% · Wi-Fi. */
@@ -231,8 +230,8 @@ object AutoUpdatePolicy {
         val start = normalizeHour(startHour)
         val end = normalizeHour(endHour)
         if (start == end) return "全天"
-        val from = String.format(Locale.US, "%02d:00", start)
-        val to = String.format(Locale.US, "%02d:00", end)
+        val from = formatPad2(start) + ":00"
+        val to = formatPad2(end) + ":00"
         return if (start < end) {
             "每天 $from–$to"
         } else {
@@ -1373,24 +1372,40 @@ private fun licenseFamily(app: CatalogApp): Pair<String, String> {
 private fun distributionSlices(
     apps: List<CatalogApp>,
     keyOf: (CatalogApp) -> String,
-    labelOf: (String, List<CatalogApp>) -> Pair<String, String>,
+    labelOf: (String, CatalogApp) -> Pair<String, String>,
 ): List<DistributionSlice> {
     if (apps.isEmpty()) return emptyList()
-    return apps.groupBy(keyOf).map { (key, group) ->
-        val (label, subLabel) = labelOf(key, group)
-        val bytes = group.sumOf { it.apkSize.coerceAtLeast(0L) }
+    // Perf (v6.39.0): one accumulating pass instead of
+    // groupBy building a list per slice plus a sumOf
+    // re-scan per group. First-appearance order, counts,
+    // bytes and the sort below are unchanged; labelOf
+    // only ever read the group's first app.
+    val order = ArrayList<String>()
+    val counts = HashMap<String, Int>()
+    val byteSums = HashMap<String, Long>()
+    val firsts = HashMap<String, CatalogApp>()
+    for (app in apps) {
+        val key = keyOf(app)
+        if (key !in counts) {
+            order.add(key)
+            firsts[key] = app
+        }
+        counts[key] = (counts[key] ?: 0) + 1
+        byteSums[key] = (byteSums[key] ?: 0L) +
+            app.apkSize.coerceAtLeast(0L)
+    }
+    return order.map { key ->
+        val count = counts.getValue(key)
+        val bytes = byteSums.getValue(key)
+        val (label, subLabel) = labelOf(key, firsts.getValue(key))
         DistributionSlice(
             key = key,
             label = label,
             subLabel = subLabel,
-            count = group.size,
-            percent = group.size * 100.0 / apps.size,
+            count = count,
+            percent = count * 100.0 / apps.size,
             totalBytes = bytes,
-            averageBytes = if (group.isEmpty()) {
-                0L
-            } else {
-                bytes / group.size
-            },
+            averageBytes = bytes / count,
         )
     }.sortedWith(
         compareByDescending<DistributionSlice> { it.count }
@@ -1432,13 +1447,13 @@ fun catalogDistributionStats(
     val byLicenseFamily = distributionSlices(
         apps,
         keyOf = { licenseFamily(it).first },
-        labelOf = { _, group -> licenseFamily(group.first()).second to "" },
+        labelOf = { _, first -> licenseFamily(first).second to "" },
     )
     val bySource = distributionSlices(
         apps,
         keyOf = { it.sourceType.trim().lowercase().ifBlank { "unknown" } },
-        labelOf = { key, group ->
-            val label = group.first().sourceLabel
+        labelOf = { key, first ->
+            val label = first.sourceLabel
                 .ifBlank { "未知来源" }
             val sub = when (key) {
                 "github" -> "从作者的 GitHub 发布页下载"

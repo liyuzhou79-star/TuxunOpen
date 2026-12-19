@@ -233,14 +233,9 @@ object CatalogParser {
                     // the detail strip composes every shot
                     // at once, so an unbounded/hostile list
                     // is a card-tap OOM vector.
-                    screenshots = stringList(
+                    screenshots = screenshotList(
                         a.optJSONArray("screenshots"),
-                        trim = true,
-                        cap = 12,
-                    ).filter {
-                        it.startsWith("https://", true) ||
-                            it.startsWith("http://", true)
-                    }.distinct(),
+                    ),
                     history = historyList(a.optJSONArray("history")),
                     // Tolerate both plain strings and {"name": "..."}
                     // objects, whichever shape the crawler emits.
@@ -292,9 +287,37 @@ object CatalogParser {
         return out
     }
 
+    /**
+     * Screenshots in one pass (v6.39.0 startup): only the
+     * first 12 raw entries are considered, exactly as the
+     * old stringList(cap = 12).filter{}.distinct() chain;
+     * trimmed, http(s)-only, first occurrence wins. The
+     * old chain built three lists per app before first
+     * frame; this builds one (<= 12, so contains-dedupe
+     * beats a HashSet).
+     */
+    private fun screenshotList(arr: JSONArray?): List<String> {
+        if (arr == null || arr.length() == 0) return emptyList()
+        val out = ArrayList<String>(minOf(arr.length(), 12))
+        for (i in 0 until minOf(arr.length(), 12)) {
+            val value = arr.optString(i).trim()
+            if (value.isEmpty()) continue
+            if (!value.startsWith("https://", true) &&
+                !value.startsWith("http://", true)
+            ) {
+                continue
+            }
+            if (value !in out) out.add(value)
+        }
+        return out
+    }
+
     private fun historyList(arr: JSONArray?): List<HistoryEntry> {
         if (arr == null || arr.length() == 0) return emptyList()
-        val out = ArrayList<HistoryEntry>(arr.length())
+        // Capacity capped like the scan below (v6.39.0):
+        // a hostile history array must not pre-size a huge
+        // list on the startup path.
+        val out = ArrayList<HistoryEntry>(minOf(arr.length(), 50))
         for (i in 0 until minOf(arr.length(), 50)) {
             val h = arr.optJSONObject(i) ?: continue
             val version = h.optString("version")
@@ -1467,6 +1490,14 @@ fun formatFixed(value: Double, decimals: Int): String {
         scaled.toString()
     }
 }
+
+/**
+ * Two-digit zero pad without String.format (v6.39.0).
+ * Callers pass clock/day values in 0..59, where this is
+ * exactly "%02d"; anything else prints as-is.
+ */
+fun formatPad2(value: Int): String =
+    if (value in 0..9) "0$value" else value.toString()
 
 fun formatSize(bytes: Long): String {
     if (bytes <= 0) return "大小未知"

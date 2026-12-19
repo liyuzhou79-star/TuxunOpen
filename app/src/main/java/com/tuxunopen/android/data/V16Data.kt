@@ -573,7 +573,7 @@ object AppHealthCheck {
                         title = "体积异常大",
                         detail = "安装包 ${formatSize(installedBytes)}，" +
                             "是「${app.category}」分类中位体积的" +
-                            "约 ${"%.1f".format(ratio)} 倍。" +
+                            "约 ${formatFixed(ratio, 1)} 倍。" +
                             "空间紧张时可以考虑同类小体积替代。",
                         actionLabel = "看看替代品",
                     ),
@@ -589,7 +589,7 @@ object AppHealthCheck {
                         title = "体积偏大",
                         detail = "安装包 ${formatSize(installedBytes)}，" +
                             "是「${app.category}」分类中位体积的" +
-                            "约 ${"%.1f".format(ratio)} 倍。",
+                            "约 ${formatFixed(ratio, 1)} 倍。",
                         actionLabel = "看看详情",
                     ),
                 )

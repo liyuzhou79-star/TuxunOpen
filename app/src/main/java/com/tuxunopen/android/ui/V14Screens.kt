@@ -83,6 +83,7 @@ import com.tuxunopen.android.data.downloadRetrySummary
 import com.tuxunopen.android.data.personalRatingLabel
 import com.tuxunopen.android.data.formatDate
 import com.tuxunopen.android.data.formatDateTime
+import com.tuxunopen.android.data.formatFixed
 import com.tuxunopen.android.data.formatSize
 
 /**
@@ -390,11 +391,10 @@ fun RatingsScreen(
                                     "就会出现在这里。"
                             } else {
                                 "平均 " +
-                                    String.format(
-                                        java.util.Locale.US,
-                                        "%.1f",
+                                    formatFixed(
                                         ratingSummary.third
                                             .toDouble() / ratedCount,
+                                        1,
                                     ) +
                                     " 星。评分和笔记只存在这台手机上。"
                             },

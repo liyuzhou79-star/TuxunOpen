@@ -4,7 +4,6 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Calendar
-import java.util.Locale
 
 /**
 * v1.8.0 data layer: app-compare export text, storage/traffic
@@ -849,9 +848,7 @@ object MonthlyUsageReports {
                 .sumOf { it.bytes }
         val byDayMap = LinkedHashMap<String, TrafficBucket>()
         for (day in 1..daysInMonth) {
-            val label = String.format(
-                Locale.US, "%s-%02d", monthKey, day,
-            )
+            val label = monthKey + "-" + formatPad2(day)
             byDayMap[label] = TrafficBucket(label, 0L, 0)
         }
         for (entry in entries) {
