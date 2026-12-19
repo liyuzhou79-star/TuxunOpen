@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T02:46:37Z",
+  "generatedAt": "2026-12-19T02:55:18Z",
   "appCount": 56,
   "featuredCount": 12,
   "staleCount": 1,
@@ -32,7 +32,7 @@
     {
       "name": "LocalSend",
       "count": 1,
-      "totalStars": 104745
+      "totalStars": 104746
     },
     {
       "name": "Team NewPipe",
@@ -42,7 +42,7 @@
     {
       "name": "RikkaApps",
       "count": 1,
-      "totalStars": 37130
+      "totalStars": 37132
     },
     {
       "name": "KOReader",
@@ -311,30 +311,24 @@
     }
   ],
   "changelog": {
-    "previousGeneratedAt": "2026-12-19T02:25:07Z",
-    "added": [
-      "auto-fd-ac-mdiq-podcini-a",
-      "auto-fd-app-atrium",
-      "auto-fd-app-chompass",
-      "auto-fd-app-fedilab-castlab",
-      "auto-fd-app-getknit-knit"
-    ],
+    "previousGeneratedAt": "2026-12-19T02:46:37Z",
+    "added": [],
     "removed": [],
     "updated": [],
-    "addedCount": 5,
+    "addedCount": 0,
     "removedCount": 0,
     "updatedCount": 0
   },
   "changelogSummary": {
-    "previousGeneratedAt": "2026-12-19T02:25:07Z",
-    "previousAppCount": 51,
+    "previousGeneratedAt": "2026-12-19T02:46:37Z",
+    "previousAppCount": 56,
     "appCount": 56,
-    "netChange": 5,
-    "addedCount": 5,
+    "netChange": 0,
+    "addedCount": 0,
     "removedCount": 0,
     "updatedCount": 0,
-    "unchangedCount": 51,
-    "text": "新增 5 个，更新 0 个，移除 0 个"
+    "unchangedCount": 56,
+    "text": "目录无变化"
   },
   "gapBackfill": {
     "cap": 12,
@@ -366,11 +360,11 @@
       "auto-textbee",
       "antennapod",
       "aurora-store",
+      "auto-fd-ac-mdiq-podcini-a",
+      "auto-fd-app-getknit-knit",
       "kde-connect",
       "tor-browser",
-      "vlc",
-      "auto-fd-ac-mdiq-podcini-a",
-      "auto-fd-app-getknit-knit"
+      "vlc"
     ],
     "stillMissingScreenshotsCount": 19,
     "deadIconRemoved": [],
@@ -545,14 +539,14 @@
     "totalLinks": 352,
     "uniqueLinks": 352,
     "statusCounts": {
-      "ok": 344,
+      "ok": 345,
       "dead": 6,
-      "unknown": 2
+      "unknown": 1
     },
     "deadCount": 6,
-    "unknownCount": 2,
+    "unknownCount": 1,
     "missingCount": 23,
-    "knownCount": 350,
+    "knownCount": 351,
     "okPercentOfKnown": 98.3,
     "deadPercentOfKnown": 1.7,
     "byKind": {
@@ -572,9 +566,9 @@
       },
       "download": {
         "total": 52,
-        "ok": 51,
+        "ok": 52,
         "dead": 0,
-        "unknown": 1,
+        "unknown": 0,
         "missing": 0
       },
       "source": {
@@ -728,13 +722,6 @@
         "name": "Cromite",
         "kind": "icon",
         "url": "https://www.cromite.org/app_icon.png"
-      },
-      {
-        "id": "auto-client",
-        "name": "client",
-        "kind": "download",
-        "url": "https://github.com/Droid-ify/client/releases/download/v0.7.8/app-release.apk",
-        "reason": "network-error"
       }
     ],
     "unknownTruncated": false,
@@ -2128,10 +2115,10 @@
       "links": {
         "score": 92.2,
         "weight": 25,
-        "okCount": 344,
+        "okCount": 345,
         "deadCount": 6,
         "missingCount": 23,
-        "unknownCount": 2
+        "unknownCount": 1
       },
       "integrity": {
         "score": 98.2,
@@ -2720,7 +2707,7 @@
       "origin": "curated",
       "intro": "让普通 App 直接调用系统 API，免 root 玩转高级功能。",
       "licenseName": "Apache License 2.0",
-      "stars": 37130,
+      "stars": 37132,
       "forks": 4063,
       "permissions": [],
       "downloadPolicy": "in-store",
@@ -2961,7 +2948,7 @@
       "origin": "curated",
       "intro": "局域网内跨平台传文件，不用注册、不用云端。",
       "licenseName": "Apache License 2.0",
-      "stars": 104745,
+      "stars": 104746,
       "forks": 6112,
       "permissions": [],
       "downloadPolicy": "in-store",
