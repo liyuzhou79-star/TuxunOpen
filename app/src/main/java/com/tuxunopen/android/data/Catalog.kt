@@ -1722,10 +1722,13 @@ object CatalogParser {
         val arr = root.optJSONArray("apps")
             ?: throw org.json.JSONException("catalog has no apps array")
         val apps = ArrayList<CatalogApp>(arr.length())
-        // Perf (v6.84.0): presized for a 1000+ catalog;
-        // default tables rehashed repeatedly on the
+        // Perf (v6.84.0/v6.99.0): presized for the
+        // grown catalog; distinct interned keys
+        // (authors, licenses, permission names...)
+        // already ~4665 at 2690 apps, so the old
+        // 256 table rehashed repeatedly on the
         // startup parse path. Values unchanged.
-        val interned = HashMap<String, String>(256)
+        val interned = HashMap<String, String>(8192)
         fun intern(value: String): String =
             if (value.isEmptyDirect()) {
                 value
@@ -1992,7 +1995,12 @@ object CatalogParser {
     ): List<String> {
         if (arr == null || arr.length() == 0) return emptyListDirect()
         val out = ArrayList<String>(minDirect(arr.length(), 200))
-        val seen = HashSet<String>()
+        // Perf (v6.99.0): presized like out; the
+        // default table rehashed for apps with
+        // more than a dozen permissions.
+        val seen = HashSet<String>(
+            minDirect(arr.length(), 200) * 2,
+        )
         for (i in 0 until minDirect(arr.length(), 200)) {
             val raw = when (val entry = arr.opt(i)) {
                 is String -> entry
@@ -2330,8 +2338,15 @@ object CatalogRepository {
         // Never crash-loop on a damaged bundled asset: empty
         // catalog renders the existing empty state (v2.7.0).
         val catalog = try {
+            // Perf (v6.99.0): the bundled fallback
+            // is 16.6MB at 2690 apps; the 1MB
+            // default buffer doubled-and-copied
+            // about five times on every cold
+            // start. Presize past today's size;
+            // readBounded still enforces the cap.
             val text = readBounded(
                 context.assets.open("catalog-fallback.json"),
+                24 * 1024 * 1024,
             )
             CatalogParser.parse(text)
         } catch (e: Exception) {
@@ -4348,8 +4363,14 @@ object CatalogSnapshotStore {
     fun lastSeenIds(context: Context): Set<String> {
         // Perf (v6.54.0): split + filter + toSet was
         // three passes; fill the set directly.
-        val out = LinkedHashSet<String>()
         val raw = prefs(context).getString("lastSeenIds", "") ?: ""
+        // Perf (v6.99.0): one id per line, ~2690 of
+        // them; presize from the raw length instead
+        // of rehashing up from the default table on
+        // every refresh record.
+        val out = LinkedHashSet<String>(
+            (raw.length / 8).coerceAtLeastDirect(16),
+        )
         for (id in raw.splitDirect("\n")) {
             if (id.isNotBlankDirect()) out.add(id)
         }
@@ -4398,7 +4419,12 @@ object CatalogSnapshotStore {
         if (raw.isBlankDirect()) return emptyMapDirect()
         return try {
             val obj = JSONObject(raw)
-            val result = LinkedHashMap<String, String>()
+            // Perf (v6.99.0): one signature per app;
+            // presize instead of rehashing ~2690
+            // entries up from the default table.
+            val result = LinkedHashMap<String, String>(
+                obj.length() * 2,
+            )
             val keys = obj.keys()
             while (keys.hasNext()) {
                 val id = keys.next()
@@ -4630,9 +4656,14 @@ object CatalogSnapshotStore {
         // all three; first occurrence of an id wins,
         // exactly as distinct() and the fingerprint
         // guard did.
-        val currentIds = mutableListOfDirect<String>()
-        val current = HashSet<String>()
-        val currentReleases = LinkedHashMap<String, String>()
+        // Perf (v6.99.0): all three hold one entry
+        // per app (~2690); presize instead of
+        // growing/rehashing on every refresh.
+        val currentIds = ArrayList<String>(catalog.apps.size)
+        val current = HashSet<String>(catalog.apps.size * 2)
+        val currentReleases = LinkedHashMap<String, String>(
+            catalog.apps.size * 2,
+        )
         for (app in catalog.apps) {
             val id = app.id
             if (id.isBlankDirect() || !current.add(id)) continue
@@ -5642,7 +5673,12 @@ fun catalogChangelogBetween(
     current: Catalog,
 ): CatalogChangelog {
     fun byId(catalog: Catalog): Map<String, CatalogApp> {
-        val map = LinkedHashMap<String, CatalogApp>()
+        // Perf (v6.99.0): one entry per app on both
+        // sides of the diff; presize instead of
+        // rehashing ~2690 entries twice per refresh.
+        val map = LinkedHashMap<String, CatalogApp>(
+            catalog.apps.size * 2,
+        )
         for (app in catalog.apps) {
             if (app.id.isNotBlankDirect() && app.id !in map) map[app.id] = app
         }
