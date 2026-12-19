@@ -246,8 +246,7 @@ fun SubscriptionManageScreen(
                         > {
                         it.second.size
                     }.thenBy { it.third },
-                )
-                .map { it.first to it.second },
+                ),
         )
     }
     val categoryCounts = subIndex.first
@@ -263,10 +262,10 @@ fun SubscriptionManageScreen(
         if (authorQuery.isBlank()) {
             authors
         } else {
+            // Perf (v6.37.0): trim once, not per author.
+            val needle = authorQuery.trim()
             authors.filter {
-                it.first.contains(
-                    authorQuery.trim(), ignoreCase = true,
-                )
+                it.first.contains(needle, ignoreCase = true)
             }
         }
     }
@@ -274,12 +273,16 @@ fun SubscriptionManageScreen(
     // render as a switch card (and the catalog keeps
     // growing); browsing shows the top 12 until expanded,
     // searching always shows every match.
-    val shownAuthors = if (
-        authorQuery.isNotBlank() || authorsExpanded
+    // Perf (v6.37.0): take(12) copied on every
+    // recomposition; cache it on its inputs.
+    val shownAuthors = remember(
+        matchedAuthors, authorQuery, authorsExpanded,
     ) {
-        matchedAuthors
-    } else {
-        matchedAuthors.take(12)
+        if (authorQuery.isNotBlank() || authorsExpanded) {
+            matchedAuthors
+        } else {
+            matchedAuthors.take(12)
+        }
     }
     // Recent hits: replay stored change-history entries through
     // the data detector, only entries after each subscription
@@ -638,12 +641,12 @@ fun SubscriptionManageScreen(
             itemsIndexed(
                 shownAuthors,
                 key = { index, entry ->
-                    "author-" + entry.first.lowercase() +
-                        "-" + index
+                    // Perf (v6.37.0): precomputed lowercase
+                    // (entry.third), same key as before.
+                    "author-" + entry.third + "-" + index
                 },
-            ) { _, (author, apps) ->
-                val checked =
-                    author.lowercase() in checkedAuthors
+            ) { _, (author, apps, authorKey) ->
+                val checked = authorKey in checkedAuthors
                 GroupCard {
                     SwitchRow(
                         Icons.Filled.Person,

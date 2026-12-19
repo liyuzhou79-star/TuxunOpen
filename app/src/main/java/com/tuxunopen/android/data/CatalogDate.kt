@@ -96,27 +96,44 @@ fun catalogMonthKey(raw: String?): String? {
     return formatCatalogMonth(millis)
 }
 
+// Perf (v6.37.0): String.format re-parses its pattern on
+// every call and these labels are built per entry/bar in
+// stats loops. Manual zero-padding produces the identical
+// label for years 0..9999; anything outside keeps the
+// original format call. Calendar (and the fresh default
+// time zone it reads) is unchanged.
+private fun pad2(value: Int): String =
+    if (value < 10) "0$value" else value.toString()
+
 /** Local `yyyy-MM-dd` label for [millis] (a day-bucket key). */
 fun formatCatalogDay(millis: Long): String {
     val cal = Calendar.getInstance()
     cal.timeInMillis = millis
-    return String.format(
-        Locale.US, "%04d-%02d-%02d",
-        cal.get(Calendar.YEAR),
-        cal.get(Calendar.MONTH) + 1,
-        cal.get(Calendar.DAY_OF_MONTH),
-    )
+    val year = cal.get(Calendar.YEAR)
+    val month = cal.get(Calendar.MONTH) + 1
+    val day = cal.get(Calendar.DAY_OF_MONTH)
+    if (year !in 0..9999) {
+        return String.format(
+            Locale.US, "%04d-%02d-%02d", year, month, day,
+        )
+    }
+    return year.toString().padStart(4, '0') + "-" +
+        pad2(month) + "-" + pad2(day)
 }
 
 /** Local `yyyy-MM` label for [millis] (a month-bucket key). */
 fun formatCatalogMonth(millis: Long): String {
     val cal = Calendar.getInstance()
     cal.timeInMillis = millis
-    return String.format(
-        Locale.US, "%04d-%02d",
-        cal.get(Calendar.YEAR),
-        cal.get(Calendar.MONTH) + 1,
-    )
+    val year = cal.get(Calendar.YEAR)
+    val month = cal.get(Calendar.MONTH) + 1
+    if (year !in 0..9999) {
+        return String.format(
+            Locale.US, "%04d-%02d", year, month,
+        )
+    }
+    return year.toString().padStart(4, '0') + "-" +
+        pad2(month)
 }
 
 /**

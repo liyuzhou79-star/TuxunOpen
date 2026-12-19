@@ -302,15 +302,20 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
             contentScale = ContentScale.Crop,
         )
     } else {
-        val containers = listOf(
-            MaterialTheme.colorScheme.primaryContainer to
-                MaterialTheme.colorScheme.onPrimaryContainer,
-            MaterialTheme.colorScheme.secondaryContainer to
-                MaterialTheme.colorScheme.onSecondaryContainer,
-            MaterialTheme.colorScheme.tertiaryContainer to
-                MaterialTheme.colorScheme.onTertiaryContainer,
-        )
-        val (bg, fg) = containers[(app.id.hashCode() and Int.MAX_VALUE) % containers.size]
+        // Perf (v6.37.0): pick the placeholder colors
+        // directly instead of building a list of pairs
+        // on every recomposition. Same three pairs.
+        val scheme = MaterialTheme.colorScheme
+        val (bg, fg) = when (
+            (app.id.hashCode() and Int.MAX_VALUE) % 3
+        ) {
+            0 -> scheme.primaryContainer to
+                scheme.onPrimaryContainer
+            1 -> scheme.secondaryContainer to
+                scheme.onSecondaryContainer
+            else -> scheme.tertiaryContainer to
+                scheme.onTertiaryContainer
+        }
         // No official icon source for this app: honest generic placeholder,
         // never a redrawn fake brand mark.
         Box(

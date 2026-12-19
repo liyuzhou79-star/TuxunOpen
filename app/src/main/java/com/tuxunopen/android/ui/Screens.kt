@@ -2026,10 +2026,10 @@ fun CategoryScreen(
                     )
                 }
             }
-            val shownGroup = if (showAllCat) {
-                group
-            } else {
-                group.take(20)
+            // Perf (v6.37.0): take(20) copied on every
+            // recomposition (download ticks included).
+            val shownGroup = remember(group, showAllCat) {
+                if (showAllCat) group else group.take(20)
             }
             // Slim (v5.8.0): featured sort cached on the
             // group instead of re-sorting on every
@@ -2777,10 +2777,10 @@ exit = androidx.compose.animation.fadeOut(),
         var showAllResults by remember(results) {
             mutableStateOf(false)
         }
-        val shownResults = if (showAllResults) {
-            results
-        } else {
-            results.take(30)
+        // Perf (v6.37.0): take(30) copied on every
+        // recomposition; cache it on its inputs.
+        val shownResults = remember(results, showAllResults) {
+            if (showAllResults) results else results.take(30)
         }
         // "Did you mean" for typo'd queries with no/weak hits.
         val suggestions = remember(results, query, state.apps) {
