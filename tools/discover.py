@@ -11,8 +11,9 @@ Gates (all must pass):
 - License: OSI-approved only (see ALLOWED_LICENSES). No license, proprietary,
   source-available non-OSI (BUSL/BSL, SSPL, Elastic, Commons Clause, FSL),
   CC BY-NC/BY-ND/NC-SA, or custom/personal-use terms => candidate only.
-- Not a fork, not archived/disabled, owner is not the store owner
-  (own apps are added by hand, never auto-discovered).
+- Not a fork, not archived/disabled. The store owner's repos are
+  seeded in catalog/apps.json like any other curated entry, so
+  auto-discovery skips that owner to avoid duplicate listings.
 - Quality signals: >=200 stars, pushed within 180 days, has a description.
 - Latest stable release within 365 days with a real APK asset
   (arm64/universal, no debug/x86-only builds), size 0.5-300 MB. The
@@ -301,14 +302,16 @@ ALLOWED_LICENSES = {
 MIN_STARS = 200
 MAX_PUSH_AGE_DAYS = 180
 MAX_RELEASE_AGE_DAYS = 365
-MAX_ADD_PER_RUN = 40
+MAX_ADD_PER_RUN = 120
 # Manual dispatch may raise the per-run add cap via the
 # workflow_dispatch max_add input (env DISCOVERY_MAX_ADD);
 # scheduled runs never set it and stay at MAX_ADD_PER_RUN.
 # Clamped so one manual run cannot blow the GitHub core
-# budget (4500/hr limiter; ~120 adds + 300 checks measured
-# well under it) or the catalog refresh that follows.
-MAX_ADD_MANUAL_CEILING = 200
+# budget (4500/hr limiter; the limiter, not this ceiling, is
+# what paces API calls) or the catalog refresh that follows.
+# Full-force order 2026-12-20: content first, crawl as fast
+# as the rate limits safely allow.
+MAX_ADD_MANUAL_CEILING = 400
 
 
 def max_add_per_run():
@@ -320,14 +323,15 @@ def max_add_per_run():
     except ValueError:
         return MAX_ADD_PER_RUN
     return max(1, min(MAX_ADD_MANUAL_CEILING, value))
-MAX_EXTERNAL_PER_RUN = 20
-# Continuous mode deadline (user order 2026-12-19): keep crawling hourly
-# until 2026-12-20 09:00 Asia/Taipei (= 01:00 UTC), then scheduled runs
-# skip. To re-enable continuous mode, move this deadline forward (or set
-# DISCOVERY_DEADLINE_UTC env). Manual dispatch always runs.
-DEADLINE_UTC = os.environ.get(
-    "DISCOVERY_DEADLINE_UTC", "2026-12-20T01:00:00Z")
-MAX_CHECK_PER_RUN = 300
+MAX_EXTERNAL_PER_RUN = 40
+# Continuous mode (user order 2026-12-20 01:49 CST, overriding the
+# earlier 2026-12-20 09:00 Asia/Taipei deadline): keep crawling at
+# full force until the user says stop. There is NO default deadline;
+# scheduled runs never skip on time. Setting DISCOVERY_DEADLINE_UTC
+# to an ISO instant re-arms a stop time if ever wanted. Manual
+# dispatch always runs either way.
+DEADLINE_UTC = os.environ.get("DISCOVERY_DEADLINE_UTC", "")
+MAX_CHECK_PER_RUN = 700
 OWNER_EXCLUDE = {"liyuzhou79-star"}
 BAD_WORDS = re.compile(
     r"\b(modded|mod apk|cracked|crack|premium unlocked|unlocked premium|"
@@ -458,12 +462,12 @@ QUERIES = [
     "android topic:clipboard",
     "android topic:automation",
 ]
-QUERIES_PER_RUN = 12
+QUERIES_PER_RUN = 24
 # Of each run's QUERIES_PER_RUN slots, this many are seeded by
 # category gaps (underrepresented store categories first, one query
 # each); the remaining slots keep the rotating general window, so
 # proven generic queries never stop sweeping entirely.
-GAP_QUERIES_PER_RUN = 6
+GAP_QUERIES_PER_RUN = 12
 # Store content categories in canonical order (mirrors
 # FDROID_CATEGORY_PRIORITY below). 自动发现/官方外链 are deliberately
 # absent: they say where an app came from / how it downloads, not
@@ -1057,9 +1061,9 @@ class TokenBucket:
 
 
 # Shared budgets under the official caps (search 30/min,
-# core 5000/hr): 24/min and 4500/hr leave headroom for the
+# core 5000/hr): 28/min and 4500/hr leave headroom for the
 # crawl step that runs right after discovery.
-SEARCH_LIMITER = TokenBucket(24, 24 / 60)
+SEARCH_LIMITER = TokenBucket(28, 28 / 60)
 CORE_LIMITER = TokenBucket(4500, 4500 / 3600)
 SEARCH_WORKERS = 6
 
@@ -2519,12 +2523,15 @@ def probe_expanded_screenshots(entry):
 
 def recent_run_skip(now=None, generated_at=None):
     """True when a scheduled run should skip because the previous
-    discovery report is under 45 minutes old (v2.7.0).
+    discovery report is under 20 minutes old.
 
     GitHub schedule triggers are often delayed or dropped, so the
-    workflow carries two hourly crons (:23 and :53); this guard
-    keeps the pair from double-running in the same hour. Manual
-    dispatch never skips. Pure given its arguments for tests."""
+    workflow carries two hourly crons (:23 and :53, i.e. a trigger
+    every 30 minutes); this guard only stops a delayed duplicate
+    trigger from double-running right behind the previous run, so
+    scheduled discovery effectively runs every ~30 minutes at full
+    force. Manual dispatch never skips. Pure given its arguments
+    for tests."""
     if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
         return False
     if generated_at is None:
@@ -2541,10 +2548,14 @@ def recent_run_skip(now=None, generated_at=None):
     except (TypeError, ValueError):
         return False
     now = now or datetime.now(timezone.utc)
-    return 0 <= (now - last).total_seconds() < 45 * 60
+    return 0 <= (now - last).total_seconds() < 20 * 60
 
 
 def deadline_passed():
+    # No deadline configured (the default since 2026-12-20):
+    # continuous crawling until the user says stop.
+    if not DEADLINE_UTC:
+        return False
     if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
         return False
     try:
@@ -3614,14 +3625,14 @@ def discovery_quality_report(candidates, added, added_external,
 
 def main():
     if recent_run_skip():
-        print("previous discovery report is under 45 minutes "
+        print("previous discovery report is under 20 minutes "
               "old; skipping this scheduled trigger "
               "(manual dispatch still runs)")
         return 0
     if deadline_passed():
         print(f"continuous discovery deadline {DEADLINE_UTC} passed; "
               "skipping scheduled run (manual dispatch still works, "
-              "move DISCOVERY_DEADLINE_UTC to re-enable)")
+              "unset DISCOVERY_DEADLINE_UTC to re-enable)")
         return 0
     curated = json.loads(APPS_FILE.read_text(encoding="utf-8"))["apps"]
     discovered = []
@@ -3781,7 +3792,7 @@ def main():
         if repo.get("archived") or repo.get("disabled"):
             reasons.append("archived/disabled")
         if repo["owner"]["login"].lower() in OWNER_EXCLUDE:
-            reasons.append("store owner's own app (added by hand only)")
+            reasons.append("seeded in curated list; not auto-discovered")
         if repo.get("stargazers_count", 0) < MIN_STARS:
             reasons.append(f"stars < {MIN_STARS}")
         pushed = parse_time(repo.get("pushed_at"))

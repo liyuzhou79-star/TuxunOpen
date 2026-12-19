@@ -2,22 +2,24 @@ name: Discover new apps
 
 on:
   schedule:
-    # Continuous discovery (user order): hourly until the deadline guard
-    # in tools/discover.py (2026-12-20 09:00 Asia/Taipei) stops scheduled
-    # runs. Manual dispatch always runs.
-    # Two triggers per hour: GitHub schedule delivery is often
-    # delayed or dropped entirely (observed 2026-12-19: no
-    # scheduled run fired for hours). discover.py skips a
-    # scheduled run when the previous report is <45min old, so
-    # the pair cannot double-run; deadline guard unchanged.
+    # Continuous discovery at full force (user order 2026-12-20
+    # 01:49 CST): keep crawling until the user says stop. The old
+    # 2026-12-20 09:00 Asia/Taipei deadline guard is removed
+    # (tools/discover.py has no default deadline). Manual dispatch
+    # always runs.
+    # Two triggers per hour (:23/:53 = every 30min): GitHub schedule
+    # delivery is often delayed or dropped entirely (observed
+    # 2026-12-19: no scheduled run fired for hours). discover.py
+    # skips a scheduled run only when the previous report is
+    # <20min old, so a delayed duplicate cannot double-run.
     - cron: "23 * * * *"
     - cron: "53 * * * *"
   workflow_dispatch:
     inputs:
       max_add:
-        description: "Manual run: max new apps to add (scheduled runs always use 40)"
+        description: "Manual run: max new apps to add (scheduled runs use 120, ceiling 400)"
         required: false
-        default: "120"
+        default: "400"
         type: string
 
 permissions:
@@ -35,7 +37,7 @@ concurrency:
 jobs:
   discover:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -56,7 +58,7 @@ jobs:
       - name: Discover new open-source apps on GitHub
         env:
           # Empty on schedule events -> discover.py falls back to
-          # the scheduled cap of 40. Manual dispatch defaults 120.
+          # the scheduled cap of 120. Manual dispatch defaults 400.
           DISCOVERY_MAX_ADD: ${{ inputs.max_add }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 tools/discover.py

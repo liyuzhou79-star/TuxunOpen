@@ -98,14 +98,16 @@ def bare_entry(**overrides):
 
 
 class GateAndGuardTest(unittest.TestCase):
-    """门槛 / 无镜像 / 截止守卫: pinned exactly as shipped."""
+    """门槛 / 无镜像 / 持续爬取守卫: pinned exactly as shipped."""
 
     def test_discovery_gates_unchanged(self):
         self.assertEqual(discover.MIN_STARS, 200)
         self.assertEqual(discover.MAX_PUSH_AGE_DAYS, 180)
         self.assertEqual(discover.MAX_RELEASE_AGE_DAYS, 365)
-        self.assertEqual(discover.MAX_ADD_PER_RUN, 40)
-        self.assertEqual(discover.MAX_EXTERNAL_PER_RUN, 20)
+        self.assertEqual(discover.MAX_ADD_PER_RUN, 120)
+        self.assertEqual(discover.MAX_EXTERNAL_PER_RUN, 40)
+        self.assertEqual(discover.MAX_CHECK_PER_RUN, 700)
+        self.assertEqual(discover.MAX_ADD_MANUAL_CEILING, 400)
         self.assertIn("MIT", discover.ALLOWED_LICENSES)
         self.assertIn("GPL-3.0-or-later", discover.ALLOWED_LICENSES)
         self.assertNotIn("Proprietary", discover.ALLOWED_LICENSES)
@@ -119,10 +121,15 @@ class GateAndGuardTest(unittest.TestCase):
         self.assertEqual(crawl.SCREENSHOT_MIN_LONG_SIDE, 480)
 
     def test_deadline_default_and_guard(self):
-        # The default lives in the source (env may override it at
-        # import time); 2026-12-20 09:00 Asia/Taipei = 01:00 UTC.
+        # Full-force order 2026-12-20: no default deadline, crawl
+        # continuously until the user says stop. An env-set
+        # deadline still guards scheduled runs.
         source = (TOOLS / "discover.py").read_text(encoding="utf-8")
-        self.assertIn('"2026-12-20T01:00:00Z"', source)
+        self.assertNotIn('"2026-12-20T01:00:00Z")', source)
+        with mock.patch.dict(os.environ,
+                             {"GITHUB_EVENT_NAME": "schedule"}):
+            with mock.patch.object(discover, "DEADLINE_UTC", ""):
+                self.assertFalse(discover.deadline_passed())
         with mock.patch.dict(os.environ,
                              {"GITHUB_EVENT_NAME": "schedule"}):
             with mock.patch.object(discover, "DEADLINE_UTC",
@@ -139,13 +146,15 @@ class GateAndGuardTest(unittest.TestCase):
                 self.assertFalse(discover.deadline_passed())
 
     def test_recent_run_skip_guard(self):
-        # v2.7: dual hourly crons must not double-run; manual
+        # Dual crons (30min apart) must not double-run back-to-back; manual
         # dispatch never skips.
         from datetime import datetime, timezone
         now = datetime(2026, 12, 19, 5, 53, tzinfo=timezone.utc)
         with mock.patch.dict(os.environ,
                              {"GITHUB_EVENT_NAME": "schedule"}):
             self.assertTrue(discover.recent_run_skip(
+                now, "2026-12-19T05:43:00Z"))
+            self.assertFalse(discover.recent_run_skip(
                 now, "2026-12-19T05:23:00Z"))
             self.assertFalse(discover.recent_run_skip(
                 now, "2026-12-19T04:23:00Z"))
@@ -1077,11 +1086,11 @@ class ManualSpeedTest(unittest.TestCase):
         common.PROBE_CACHE.clear()
 
     def test_manual_max_add_env(self):
-        # Scheduled runs never set the env: cap stays 40.
+        # Scheduled runs never set the env: cap stays 120.
         with mock.patch.dict(os.environ, {}, clear=False):
             os.environ.pop("DISCOVERY_MAX_ADD", None)
-            self.assertEqual(discover.max_add_per_run(), 40)
-        for raw, expected in (("120", 120), ("", 40), ("junk", 40),
+            self.assertEqual(discover.max_add_per_run(), 120)
+        for raw, expected in (("400", 400), ("", 120), ("junk", 120),
                               ("9999", discover.MAX_ADD_MANUAL_CEILING),
                               ("0", 1), ("-5", 1)):
             with mock.patch.dict(os.environ,
