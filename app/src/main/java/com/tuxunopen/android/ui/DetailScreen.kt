@@ -474,6 +474,9 @@ fun DetailScreen(
             }
 
             }
+            // GitHub star (v6.85.0): GitHub-sourced apps only,
+            // the button hides itself for other sources.
+            GitHubStarButton(app)
             // Intro already shown at the top; the 介绍 section
             // only carries what the intro does not repeat.
             // Perf (v6.32.0): long descriptions were

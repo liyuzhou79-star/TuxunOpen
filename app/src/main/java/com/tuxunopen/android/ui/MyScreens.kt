@@ -134,6 +134,7 @@ import org.json.JSONObject
 import com.tuxunopen.android.BuildConfig
 import com.tuxunopen.android.R
 import com.tuxunopen.android.data.AppLog
+import com.tuxunopen.android.data.GitHubAuth
 import com.tuxunopen.android.data.USER_AGENT
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.firstDirect
@@ -205,7 +206,7 @@ enum class MyPage {
     APP_HEALTH, TRAFFIC, RECOMMEND,
     FAV_SHARE, UPDATE_POLICY, CATALOG_VIZ, MONTHLY, WIDGET,
     SUBSCRIPTIONS, PERFORMANCE,
-    HELP, COVERAGE, FEATURES,
+    HELP, COVERAGE, FEATURES, GITHUB,
 }
 
 // Perf (v6.60.0): the four stat spreads (top apps,
@@ -326,6 +327,9 @@ fun MyScreen(
         MyPage.FEATURES -> FeatureListScreen(
             state, onPage, onOpenTab, onCompare, onCategoryDepth,
         ) { onPage(MyPage.ROOT) }
+        MyPage.GITHUB -> GitHubScreen(state, onApp) {
+            onPage(MyPage.ROOT)
+        }
     }
 }
 
@@ -416,6 +420,25 @@ private fun MyRoot(
                     "收藏了 ${state.favorites.size} 个 App",
                 ) {
                     onPage(MyPage.FAVORITES)
+                }
+                val ghContext = LocalContext.current
+                val ghUser = remember {
+                    GitHubAuth.cachedUser(ghContext)
+                }
+                val ghSignedIn = remember {
+                    GitHubAuth.token(ghContext) != null
+                }
+                MenuRow(
+                    Icons.Filled.Star,
+                    "GitHub 账号",
+                    when {
+                        ghSignedIn && ghUser != null ->
+                            "已登录 @${ghUser.login}，看我星标的"
+                        ghSignedIn -> "已登录，看我星标的"
+                        else -> "登录后能给 App 点星标"
+                    },
+                ) {
+                    onPage(MyPage.GITHUB)
                 }
                 MenuRow(Icons.Filled.Settings, "设置", "刷新、下载、提醒") {
                     onPage(MyPage.SETTINGS)
@@ -3232,6 +3255,12 @@ private fun AboutScreen(
                                 setRequestProperty(
                                     "User-Agent", USER_AGENT,
                                 )
+                                // v6.85.0: signed-in requests
+                                // carry the token (api.github.com
+                                // only) for a higher rate limit.
+                                GitHubAuth.applyAuthHeader(
+                                    context, this,
+                                )
                             }
                             // Hardening (v6.82.0): bounded read
                             // (a hostile/huge response must not
@@ -3296,6 +3325,9 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v6.85.0" to "GitHub：" +
+                            "登录点星标、" +
+                            "我星标的。",
                         "v6.84.0" to "目录：" +
                             "离线 1760，" +
                             "切换不拉伸。",

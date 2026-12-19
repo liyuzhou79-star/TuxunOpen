@@ -2038,6 +2038,13 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "不再拉伸挤压，搜索缓存也" +
     "装得下整个目录。名单不变。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "账号",
+    "怎么给 App 点星标？",
+    "v6.85.0 起在「我的 → GitHub 账号」用验证码登录" +
+    " GitHub，详情页就能点星标，还能看「我星标的」。" +
+    "密码不经过本店，令牌加密存在手机上，退出就删。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 

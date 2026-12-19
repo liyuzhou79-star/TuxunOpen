@@ -1,0 +1,683 @@
+@file:OptIn(
+    androidx.compose.material3.ExperimentalMaterial3Api::class,
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+)
+
+package com.tuxunopen.android.ui
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.GitHubAuth
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * GitHub account page (v6.85.0): device-code sign-in, the
+ * signed-in account, and the "我星标的" shelf matched against
+ * the catalog. One scroll column, plain words, every failure
+ * said out loud with a way to retry.
+ */
+@Composable
+fun GitHubScreen(
+    state: StoreState,
+    onApp: (CatalogApp) -> Unit,
+    onBack: () -> Unit,
+) {
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    val scope = rememberCoroutineScope()
+    var user by remember { mutableStateOf(GitHubAuth.cachedUser(context)) }
+    var signedIn by remember {
+        mutableStateOf(GitHubAuth.token(context) != null)
+    }
+    var device by remember { mutableStateOf<GitHubAuth.DeviceCode?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+    var starredApps by remember { mutableStateOf<List<CatalogApp>?>(null) }
+    var unmatchedCount by remember { mutableStateOf(0) }
+    var pollJob by remember { mutableStateOf<Job?>(null) }
+
+    fun stopPolling() {
+        pollJob?.cancel()
+        pollJob = null
+        device = null
+        busy = false
+    }
+
+    fun loadStarred() {
+        val token = GitHubAuth.token(context) ?: return
+        busy = true
+        scope.launch {
+            try {
+                val repos = withContext(Dispatchers.IO) {
+                    GitHubAuth.starredRepos(token)
+                }
+                val byRepo = HashMap<String, CatalogApp>()
+                for (app in state.apps) {
+                    val repo = GitHubAuth.repoOf(app)?.lowercase()
+                    if (repo != null && repo !in byRepo) {
+                        byRepo[repo] = app
+                    }
+                }
+                val matched = ArrayList<CatalogApp>()
+                var unmatched = 0
+                for (repo in repos) {
+                    val app = byRepo[repo]
+                    if (app != null) matched.add(app) else unmatched++
+                }
+                starredApps = matched
+                unmatchedCount = unmatched
+                message = null
+            } catch (e: GitHubAuth.HttpError) {
+                if (e.code == 401) {
+                    GitHubAuth.clear(context)
+                    signedIn = false
+                    user = null
+                    starredApps = null
+                    message = "登录过期了，请重新登录"
+                } else {
+                    message = "星标名单没拉下来（${e.code}），点重试"
+                }
+            } catch (_: Exception) {
+                message = "连不上 GitHub，检查一下网络，再点重试"
+            } finally {
+                busy = false
+            }
+        }
+    }
+
+    fun refreshUser() {
+        val token = GitHubAuth.token(context) ?: return
+        scope.launch {
+            try {
+                val fresh = withContext(Dispatchers.IO) {
+                    GitHubAuth.fetchUser(token)
+                }
+                if (fresh.login.isNotBlank()) {
+                    user = fresh
+                    GitHubAuth.saveUser(context, fresh)
+                }
+            } catch (e: GitHubAuth.HttpError) {
+                if (e.code == 401) {
+                    GitHubAuth.clear(context)
+                    signedIn = false
+                    user = null
+                    starredApps = null
+                    message = "登录过期了，请重新登录"
+                }
+            } catch (_: Exception) {
+                // Cached name stays; the shelf load reports
+                // network trouble plainly on its own.
+            }
+        }
+    }
+
+    fun startLogin() {
+        message = null
+        busy = true
+        pollJob = scope.launch {
+            val code = try {
+                withContext(Dispatchers.IO) {
+                    GitHubAuth.requestDeviceCode()
+                }
+            } catch (_: Exception) {
+                busy = false
+                message = "没拿到验证码，连不上 GitHub，检查网络再试"
+                return@launch
+            }
+            device = code
+            var interval = code.intervalSeconds
+            val deadline = System.currentTimeMillis() +
+                code.expiresInSeconds * 1000L
+            while (System.currentTimeMillis() < deadline) {
+                delay(interval * 1000L)
+                when (val result = withContext(Dispatchers.IO) {
+                    GitHubAuth.pollToken(code.deviceCode)
+                }) {
+                    is GitHubAuth.PollResult.Granted -> {
+                        GitHubAuth.saveToken(context, result.token)
+                        signedIn = true
+                        stopPolling()
+                        message = "登录成功"
+                        refreshUser()
+                        loadStarred()
+                        return@launch
+                    }
+                    GitHubAuth.PollResult.Pending -> Unit
+                    GitHubAuth.PollResult.SlowDown -> interval += 5
+                    GitHubAuth.PollResult.Expired -> {
+                        stopPolling()
+                        message = "验证码过期了，重新获取一个"
+                        return@launch
+                    }
+                    GitHubAuth.PollResult.Denied -> {
+                        stopPolling()
+                        message = "你在 GitHub 上拒绝了登录"
+                        return@launch
+                    }
+                    is GitHubAuth.PollResult.Failed -> {
+                        stopPolling()
+                        message = result.message
+                        return@launch
+                    }
+                }
+            }
+            stopPolling()
+            message = "验证码过期了，重新获取一个"
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (signedIn) {
+            refreshUser()
+            loadStarred()
+        }
+    }
+    DisposableEffect(Unit) {
+        onDispose { pollJob?.cancel() }
+    }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        SubTopBar("GitHub 账号", onBack)
+        Column(
+            modifier = Modifier.fillMaxSize()
+                .verticalScrollWithScrollbar()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            val currentDevice = device
+            when {
+                currentDevice != null -> {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.extraLarge,
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme
+                                .colorScheme.surfaceContainerLow,
+                        ),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(22.dp),
+                            horizontalAlignment =
+                                Alignment.CenterHorizontally,
+                        ) {
+                            Text(
+                                "在 GitHub 页面输入这个验证码",
+                                style = MaterialTheme.typography
+                                    .titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            Spacer(Modifier.height(16.dp))
+                            Text(
+                                currentDevice.userCode,
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 40.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 4.sp,
+                                color = MaterialTheme.colorScheme
+                                    .onSurface,
+                            )
+                            Spacer(Modifier.height(16.dp))
+                            Button(
+                                onClick = {
+                                    Haptics.tick()
+                                    context.safeOpenUrl(
+                                        currentDevice.verificationUri,
+                                    )
+                                },
+                                shapes = ButtonDefaults.shapes(),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text("打开 GitHub 输入页")
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            OutlinedButton(
+                                onClick = {
+                                    context.safeCopyText(
+                                        clipboard,
+                                        currentDevice.userCode,
+                                        "验证码已复制",
+                                    )
+                                },
+                                shapes = ButtonDefaults.shapes(),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text("复制验证码")
+                            }
+                            Spacer(Modifier.height(16.dp))
+                            Row(
+                                verticalAlignment =
+                                    Alignment.CenterVertically,
+                            ) {
+                                LoadingIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                )
+                                Spacer(Modifier.width(10.dp))
+                                Text(
+                                    "等你在 GitHub 上确认…",
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                )
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            TextButton(onClick = {
+                                stopPolling()
+                                message = "已取消登录"
+                            }) {
+                                Text("取消")
+                            }
+                        }
+                    }
+                }
+                signedIn -> {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.extraLarge,
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme
+                                .colorScheme.surfaceContainerLow,
+                        ),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(18.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            GitHubAvatar(user?.avatarUrl)
+                            Spacer(Modifier.width(14.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    user?.login?.let { "@$it" }
+                                        ?: "已登录 GitHub",
+                                    style = MaterialTheme.typography
+                                        .titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                Text(
+                                    "能给店里的 App 点星标了",
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+                    SectionTitle("我星标的")
+                    val shelf = starredApps
+                    when {
+                        shelf == null && busy -> Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            LoadingIndicator(
+                                modifier = Modifier.size(20.dp),
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Text("正在拉你的星标名单…")
+                        }
+                        shelf == null -> OutlinedButton(
+                            onClick = { loadStarred() },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text("重试拉星标名单")
+                        }
+                        shelf.isEmpty() && unmatchedCount == 0 -> Text(
+                            "还没星标过店里的 App。去任意 App 的" +
+                                "详情页点「给它点星标」。",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                        else -> {
+                            GroupCard {
+                                for (app in shelf) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth()
+                                            .clickable(
+                                                role = Role.Button,
+                                            ) { onApp(app) }
+                                            .padding(
+                                                horizontal = 16.dp,
+                                                vertical = 10.dp,
+                                            ),
+                                        verticalAlignment =
+                                            Alignment.CenterVertically,
+                                    ) {
+                                        AppIcon(app, size = 44)
+                                        Spacer(Modifier.width(12.dp))
+                                        Column(
+                                            modifier =
+                                                Modifier.weight(1f),
+                                        ) {
+                                            Text(
+                                                app.name,
+                                                style = MaterialTheme
+                                                    .typography.titleMedium,
+                                                fontWeight =
+                                                    FontWeight.SemiBold,
+                                            )
+                                            Text(
+                                                app.intro.ifBlank {
+                                                    app.description
+                                                },
+                                                style = MaterialTheme
+                                                    .typography.bodyMedium,
+                                                color = MaterialTheme
+                                                    .colorScheme
+                                                    .onSurfaceVariant,
+                                                maxLines = 2,
+                                            )
+                                        }
+                                        Icon(
+                                            Icons.Filled.Star,
+                                            contentDescription = "已星标",
+                                            tint = MaterialTheme
+                                                .colorScheme.primary,
+                                        )
+                                    }
+                                }
+                            }
+                            if (unmatchedCount > 0) {
+                                Text(
+                                    "还有 $unmatchedCount 个星标的" +
+                                        "项目不在本店目录里，这里" +
+                                        "就不列了。",
+                                    style = MaterialTheme.typography
+                                        .bodyMedium,
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+                    OutlinedButton(
+                        onClick = { loadStarred() },
+                        enabled = !busy,
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("刷新星标名单")
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            GitHubAuth.clear(context)
+                            signedIn = false
+                            user = null
+                            starredApps = null
+                            unmatchedCount = 0
+                            message = "已退出登录，本机令牌已删除"
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("退出登录")
+                    }
+                }
+                else -> {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.extraLarge,
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme
+                                .colorScheme.surfaceContainerLow,
+                        ),
+                    ) {
+                        Column(modifier = Modifier.padding(22.dp)) {
+                            Text(
+                                "登录 GitHub 后，能直接在店里给" +
+                                    "喜欢的 App 点星标，还能看到" +
+                                    "自己星标过的 App。",
+                                style = MaterialTheme.typography
+                                    .bodyLarge,
+                            )
+                            Spacer(Modifier.height(10.dp))
+                            Text(
+                                "登录在 GitHub 自己的页面完成，" +
+                                    "密码不经过本店。只申请两个" +
+                                    "权限：看你的账号名和头像、" +
+                                    "给公开项目点星标。登录令牌" +
+                                    "加密存在这台手机上，退出" +
+                                    "登录就删掉。",
+                                style = MaterialTheme.typography
+                                    .bodyMedium,
+                                color = MaterialTheme.colorScheme
+                                    .onSurfaceVariant,
+                            )
+                            Spacer(Modifier.height(18.dp))
+                            Button(
+                                onClick = {
+                                    Haptics.tick()
+                                    startLogin()
+                                },
+                                enabled = !busy,
+                                shapes = ButtonDefaults.shapes(),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text("用 GitHub 登录")
+                            }
+                        }
+                    }
+                }
+            }
+            val shownMessage = message
+            if (shownMessage != null) {
+                Text(
+                    shownMessage,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun GitHubAvatar(url: String?) {
+    val context = LocalContext.current
+    var bitmap by remember(url) {
+        mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null)
+    }
+    LaunchedEffect(url) {
+        if (url != null) {
+            bitmap = loadImageCached(context, url, maxDimensionPx = 256)
+        }
+    }
+    val bmp = bitmap
+    if (bmp != null) {
+        Image(
+            bitmap = bmp,
+            contentDescription = "GitHub 头像",
+            modifier = Modifier.size(56.dp).clip(CircleShape),
+            contentScale = ContentScale.Crop,
+        )
+    } else {
+        Box(
+            modifier = Modifier.size(56.dp).clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                Icons.Filled.Star,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.size(28.dp),
+            )
+        }
+    }
+}
+
+/**
+ * Star / unstar button for the detail page. Only GitHub-sourced
+ * apps get one; signed-out taps say where to sign in instead of
+ * pretending. State is checked against GitHub on entry.
+ */
+@Composable
+fun GitHubStarButton(app: CatalogApp) {
+    val repo = GitHubAuth.repoOf(app) ?: return
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var starred by remember(app.id) { mutableStateOf<Boolean?>(null) }
+    var busy by remember(app.id) { mutableStateOf(false) }
+    var note by remember(app.id) { mutableStateOf<String?>(null) }
+    var showLoginPrompt by remember(app.id) { mutableStateOf(false) }
+
+    LaunchedEffect(app.id) {
+        val token = GitHubAuth.token(context) ?: return@LaunchedEffect
+        val owner = repo.substringBefore('/')
+        val name = repo.substringAfter('/')
+        try {
+            starred = withContext(Dispatchers.IO) {
+                GitHubAuth.isStarred(token, owner, name)
+            }
+        } catch (_: Exception) {
+            note = "星标状态没查到，点按钮再试"
+        }
+    }
+
+    Column {
+        OutlinedButton(
+            onClick = {
+                Haptics.tick()
+                val token = GitHubAuth.token(context)
+                if (token == null) {
+                    showLoginPrompt = true
+                    return@OutlinedButton
+                }
+                if (busy) return@OutlinedButton
+                val target = starred != true
+                val owner = repo.substringBefore('/')
+                val name = repo.substringAfter('/')
+                busy = true
+                note = null
+                scope.launch {
+                    try {
+                        withContext(Dispatchers.IO) {
+                            GitHubAuth.setStarred(
+                                token, owner, name, target,
+                            )
+                        }
+                        starred = target
+                        note = if (target) {
+                            "已给 $repo 点上星标"
+                        } else {
+                            "已取消 $repo 的星标"
+                        }
+                    } catch (e: GitHubAuth.HttpError) {
+                        note = if (e.code == 401) {
+                            GitHubAuth.clear(context)
+                            "登录过期了，去「我的 → GitHub 账号」" +
+                                "重新登录"
+                        } else {
+                            "没成功（${e.code}），再试一次"
+                        }
+                    } catch (_: Exception) {
+                        note = "连不上 GitHub，检查一下网络再试"
+                    } finally {
+                        busy = false
+                    }
+                }
+            },
+            enabled = !busy,
+            shapes = ButtonDefaults.shapes(),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Icon(
+                if (starred == true) {
+                    Icons.Filled.Star
+                } else {
+                    Icons.Filled.StarBorder
+                },
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                when {
+                    busy -> "正在处理…"
+                    starred == true -> "已星标，点按取消"
+                    else -> "给它点星标（GitHub）"
+                },
+            )
+        }
+        val shownNote = note
+        if (shownNote != null) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                shownNote,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+
+    if (showLoginPrompt) {
+        AlertDialog(
+            onDismissRequest = { showLoginPrompt = false },
+            title = { Text("先登录 GitHub") },
+            text = {
+                Text(
+                    "点星标要用你的 GitHub 账号。去「我的 → " +
+                        "GitHub 账号」登录，回来就能点了。",
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { showLoginPrompt = false },
+                ) {
+                    Text("知道了")
+                }
+            },
+        )
+    }
+}
