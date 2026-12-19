@@ -703,7 +703,24 @@ private fun OfflineScreen(
     var note by remember { mutableStateOf<String?>(null) }
     @Suppress("UNUSED_EXPRESSION")
     tick
-    val packages = OfflinePackages.list(context, state.apps)
+    // Slim (v5.1.0): the cache-dir scan used to re-run on
+    // every recomposition (each download-progress tick);
+    // cache it and only rescan after delete/clean, a
+    // catalog change, or a newly finished download.
+    // Default to fifteen packages with an expand toggle;
+    // clean-all still clears every package, not just shown.
+    var offlineExpanded by remember { mutableStateOf(false) }
+    val readyCount = state.downloads.values.count {
+        it is DownloadState.ReadyToInstall
+    }
+    val packages = remember(tick, state.apps, readyCount) {
+        OfflinePackages.list(context, state.apps)
+    }
+    val shownPackages = if (offlineExpanded) {
+        packages
+    } else {
+        packages.take(15)
+    }
     val activeIds = state.downloads.entries.filter {
         it.value is DownloadState.Downloading ||
             it.value == DownloadState.Queued ||
@@ -775,7 +792,7 @@ private fun OfflineScreen(
                         }
                     }
                 }
-                items(packages, key = { it.file.absolutePath }, contentType = { "app" }) { pkg ->
+                items(shownPackages, key = { it.file.absolutePath }, contentType = { "app" }) { pkg ->
                     val isActive = pkg.app?.id in activeIds
                     Card(
                         modifier = Modifier.fillMaxWidth()
@@ -810,6 +827,8 @@ private fun OfflineScreen(
                                         style = MaterialTheme.typography
                                             .titleMedium,
                                         fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
                                     Text(
                                         text = listOf(
@@ -838,6 +857,8 @@ private fun OfflineScreen(
                                             .bodyMedium,
                                         color = MaterialTheme.colorScheme
                                             .onSurfaceVariant,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
                                 }
                             }
@@ -944,6 +965,35 @@ private fun OfflineScreen(
                         }
                     }
                 }
+                if (packages.size > 15) {
+                    item(key = "offline-toggle") {
+                        TextButton(
+                            onClick = {
+                                offlineExpanded = !offlineExpanded
+                                Haptics.tick()
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Icon(
+                                if (offlineExpanded) {
+                                    Icons.Filled.ExpandLess
+                                } else {
+                                    Icons.Filled.ExpandMore
+                                },
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                if (offlineExpanded) {
+                                    "收起，只看前十五个"
+                                } else {
+                                    "展开全部 ${packages.size} 个"
+                                },
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -998,6 +1048,18 @@ private fun NewlyScreen(
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
 ) {
+    // Slim (v5.1.0): the log only grows as the crawler
+    // finds new apps; default to the newest fifteen with
+    // an expand toggle, app lookup via an id index.
+    var newlyExpanded by remember { mutableStateOf(false) }
+    val appById = remember(state.apps) {
+        state.apps.associateBy { it.id }
+    }
+    val shownNewly = if (newlyExpanded) {
+        state.newlyAddedLog
+    } else {
+        state.newlyAddedLog.take(15)
+    }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("新收录日志", onBack)
         if (state.newlyAddedLog.isEmpty()) {
@@ -1015,12 +1077,10 @@ private fun NewlyScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 items(
-                    state.newlyAddedLog,
+                    shownNewly,
                     key = { it.timeMillis.toString() + "-" + it.appId },
                 ) { entry ->
-                    val app = state.apps.firstOrNull {
-                        it.id == entry.appId
-                    }
+                    val app = appById[entry.appId]
                     if (app != null) {
                         Column(modifier = Modifier.animateItem()) {
                             AppRow(
@@ -1062,6 +1122,8 @@ private fun NewlyScreen(
                                     style = MaterialTheme.typography
                                         .titleMedium,
                                     fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
                                     "新收录于 " + formatDateTime(
@@ -1073,6 +1135,37 @@ private fun NewlyScreen(
                                         .onSurfaceVariant,
                                 )
                             }
+                        }
+                    }
+                }
+                if (state.newlyAddedLog.size > 15) {
+                    item(key = "newly-toggle") {
+                        TextButton(
+                            onClick = {
+                                newlyExpanded = !newlyExpanded
+                                Haptics.tick()
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Icon(
+                                if (newlyExpanded) {
+                                    Icons.Filled.ExpandLess
+                                } else {
+                                    Icons.Filled.ExpandMore
+                                },
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                if (newlyExpanded) {
+                                    "收起，只看最近十五条"
+                                } else {
+                                    "展开全部 " +
+                                        state.newlyAddedLog.size +
+                                        " 条"
+                                },
+                            )
                         }
                     }
                 }
@@ -1677,13 +1770,25 @@ private fun InstalledScreen(
             }
         }
     }
-    val installed = state.apps.filter { state.installed(it) != null }
-        .sortedByDescending { state.installed(it)?.apkBytes ?: 0L }
-    val total = installed.sumOf { state.installed(it)?.apkBytes ?: 0L }
-    val updateCount = installed.count { app ->
-        val info = state.installed(app)
-        info != null && hasUpdate(app, info) &&
-            app.id !in state.ignoredUpdates
+    // Slim (v5.1.0): filter/sort/total/update-count used
+    // to re-query every app's install info several times
+    // per recomposition; compute once and cache on the
+    // catalog, installed tick and ignored set. The list
+    // itself stays full (batch uninstall needs it).
+    val (installed, total, updateCount) = remember(
+        state.apps, state.installedTick, state.ignoredUpdates,
+    ) {
+        val rows = state.apps.mapNotNull { app ->
+            state.installed(app)?.let { app to it }
+        }.sortedByDescending { it.second.apkBytes }
+        Triple(
+            rows.map { it.first },
+            rows.sumOf { it.second.apkBytes },
+            rows.count { (app, info) ->
+                hasUpdate(app, info) &&
+                    app.id !in state.ignoredUpdates
+            },
+        )
     }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("已装清单", onBack)
@@ -2856,6 +2961,13 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v5.1.0" to "继续精简：离" +
+                            "线安装包与新收" +
+                            "录日志默认各十" +
+                            "五、都能展开看" +
+                            "全；离线扫描与" +
+                            "已装清单计算缓" +
+                            "存。",
                         "v5.0.0" to "继续精简：更" +
                             "新页已忽略/已是" +
                             "最新版默认各十" +
