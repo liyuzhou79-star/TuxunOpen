@@ -2825,6 +2825,13 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v4.6.0" to "继续精简：许可证" +
+                            "说明页默认只显目录里" +
+                            "真有的许可证、其余常" +
+                            "见的折叠可展开；详情" +
+                            "权限每组超过六项默认" +
+                            "收短可展开，计数缓存" +
+                            "滚动更顺。",
                         "v4.5.0" to "继续精简：帮助" +
                             "中心与全功能清单默认" +
                             "每组只露前几条可展开" +
@@ -4846,12 +4853,29 @@ private fun StatRow(label: String, count: Int, total: Int) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
-    val present = state.apps.map { it.license }.distinct().sorted()
-    val all = (present + listOf(
-        "MIT", "Apache-2.0", "GPL-2.0", "GPL-3.0", "LGPL-2.1", "LGPL-3.0",
-        "AGPL-3.0", "MPL-2.0", "BSD-2-Clause", "BSD-3-Clause", "EPL-1.0",
-        "EPL-2.0", "EUPL-1.2", "ISC", "Zlib", "Unlicense", "CC0-1.0",
-    )).distinct()
+    // Slim (v4.6.0): only licenses actually in the catalog show
+    // by default (most-used first); the other common ones fold
+    // behind a toggle instead of twenty-plus full cards.
+    // Counts are cached instead of recounting per card.
+    val counts = remember(state.apps) {
+        state.apps.groupingBy { it.license }.eachCount()
+    }
+    val present = remember(counts) {
+        counts.keys.sortedWith(
+            compareByDescending<String> { counts[it] ?: 0 }
+                .thenBy { it },
+        )
+    }
+    val others = remember(present) {
+        listOf(
+            "MIT", "Apache-2.0", "GPL-2.0", "GPL-3.0", "LGPL-2.1",
+            "LGPL-3.0", "AGPL-3.0", "MPL-2.0", "BSD-2-Clause",
+            "BSD-3-Clause", "EPL-1.0", "EPL-2.0", "EUPL-1.2",
+            "ISC", "Zlib", "Unlicense", "CC0-1.0",
+        ).filter { it !in present }
+    }
+    var showOthers by remember { mutableStateOf(false) }
+    val shown = if (showOthers) present + others else present
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("许可证说明", onBack)
         Column(
@@ -4867,8 +4891,8 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            for (spdx in all) {
-                val count = state.apps.count { it.license == spdx }
+            for (spdx in shown) {
+                val count = counts[spdx] ?: 0
                 GroupCard {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Text(
@@ -4887,6 +4911,23 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
+                }
+            }
+            if (others.isNotEmpty()) {
+                TextButton(
+                    onClick = {
+                        showOthers = !showOthers
+                        Haptics.tick()
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) {
+                    Text(
+                        if (showOthers) {
+                            "收起其他许可证"
+                        } else {
+                            "展开其他 ${others.size} 种常见许可证"
+                        },
+                    )
                 }
             }
             Spacer(Modifier.height(24.dp))

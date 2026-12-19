@@ -1201,6 +1201,18 @@ private fun ScreenshotGallery(
 @Composable
 private fun PermissionGroupRow(group: PermissionGroup) {
     var show by remember { mutableStateOf(false) }
+    // Slim (v4.6.0): a group can hold dozens of items; show
+    // the first six plus a count until expanded. The title
+    // count and the help dialog are unchanged.
+    var itemsExpanded by remember(group) { mutableStateOf(false) }
+    val itemsText = remember(group, itemsExpanded) {
+        if (itemsExpanded || group.items.size <= 6) {
+            group.items.joinToString("、")
+        } else {
+            group.items.take(6).joinToString("、") +
+                " 等 ${group.items.size} 项"
+        }
+    }
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp),
         verticalAlignment = Alignment.Top,
@@ -1212,10 +1224,27 @@ private fun PermissionGroupRow(group: PermissionGroup) {
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                text = group.items.joinToString("、"),
+                text = itemsText,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (group.items.size > 6) {
+                TextButton(
+                    onClick = {
+                        itemsExpanded = !itemsExpanded
+                        Haptics.tick()
+                    },
+                    shapes = ButtonDefaults.shapes(),
+                ) {
+                    Text(
+                        if (itemsExpanded) {
+                            "收起"
+                        } else {
+                            "展开全部 ${group.items.size} 项"
+                        },
+                    )
+                }
+            }
         }
         IconButton(onClick = { show = true }) {
             Icon(
