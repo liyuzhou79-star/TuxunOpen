@@ -1454,9 +1454,6 @@ internal inline fun checkDirect(
     )
 }
 
-internal fun errorDirect(message: Any): Nothing =
-    throw IllegalStateException(message.toString())
-
 internal inline fun repeatDirect(
     times: Int,
     action: (Int) -> Unit,

@@ -2440,6 +2440,31 @@ fun CategoryScreen(
         saver = LazyListState.Saver,
     ) { LazyListState() }
     val catTopVisible = rememberTopBarVisible(catListState)
+    // Perf (v9.5.0): the chip counts used to be
+    // remembered inside the auto-hiding
+    // AnimatedVisibility below; hiding the bar
+    // disposed that composition and showing it
+    // again recounted all 2919 apps. Hoisted
+    // out, they live as long as the page does.
+    // Chip order and counts unchanged.
+    val categoryCounts = remember(state.apps) {
+        countCategories(state.apps)
+    }
+    val orderedCategories = remember(categoryCounts) {
+        val pairs = ArrayList<Pair<String, Int>>()
+        for (category in orderedCategories(
+            categoryCounts, true,
+        )) {
+            pairs.add(
+                category to
+                    (categoryCounts[category] ?: 0),
+            )
+        }
+        pairs.sortByIntDescendingDirect { it.second }
+        val out = ArrayList<String>(pairs.size)
+        for (pair in pairs) out.add(pair.first)
+        out
+    }
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
             title = { Text("分类", fontWeight = FontWeight.Bold) },
@@ -2457,36 +2482,6 @@ fun CategoryScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            // Perf (v6.46.0): one HashMap pass (same as
-            // the search page) instead of groupingBy +
-            // eachCount + a copied map; the sort key is
-            // computed once per category, not per
-            // comparison. Chip order and counts unchanged.
-            val categoryCounts = remember(state.apps) {
-                countCategories(state.apps)
-            }
-            val orderedCategories = remember(categoryCounts) {
-                // Perf (v6.49.0): map + sorted copy + map
-                // was three passes over the chips; pair
-                // once, sort in place (stable), read off.
-                // Perf (v6.53.0): map + toMutableList +
-                // sort + map was four passes; collect
-                // pairs once, sort in place (stable),
-                // read off. Chip order unchanged.
-                val pairs = ArrayList<Pair<String, Int>>()
-                for (category in orderedCategories(
-                    categoryCounts, true,
-                )) {
-                    pairs.add(
-                        category to
-                            (categoryCounts[category] ?: 0),
-                    )
-                }
-                pairs.sortByIntDescendingDirect { it.second }
-                val out = ArrayList<String>(pairs.size)
-                for (pair in pairs) out.add(pair.first)
-                out
-            }
             for (category in orderedCategories) {
                 FilterChip(
                     selected = selected == category,
@@ -3302,6 +3297,19 @@ exit = androidx.compose.animation.fadeOut(),
         // v6.19.0: every toggle/bucket/license/source filter
         // deleted (user feedback); category chips are the only
         // filter left, auto-hiding on scroll down.
+        // Perf (v9.5.0): chip counts hoisted out of
+        // the auto-hiding AnimatedVisibility, same
+        // as the category page; hiding the bar no
+        // longer throws the count away and recounts
+        // all 2919 apps on the way back up. Chip
+        // order and counts unchanged.
+        val searchCatCounts = remember(state.apps) {
+            countCategories(state.apps)
+        }
+        val searchCategories =
+            remember(searchCatCounts) {
+                orderedCategories(searchCatCounts, true)
+            }
         AnimatedVisibility(
             visible = searchTopVisible,
             enter = expandVertically() + fadeIn(),
@@ -3313,16 +3321,6 @@ exit = androidx.compose.animation.fadeOut(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            // Classification (v7.9.0): every chip
-            // shows its real count, not only 全部,
-            // from the same one-pass count.
-            val searchCatCounts = remember(state.apps) {
-                countCategories(state.apps)
-            }
-            val searchCategories =
-                remember(searchCatCounts) {
-                    orderedCategories(searchCatCounts, true)
-                }
             for (cat in searchCategories) {
                 FilterChip(
                     selected = categoryFilter == cat,
@@ -3623,23 +3621,17 @@ exit = androidx.compose.animation.fadeOut(),
 fun BatchProgressCard(state: StoreState) {
     // Slim (v6.4.0): this card recomposes on every progress
     // tick and used to run toList/mapNotNull/filter, two
-    // counts and three sumOf passes, with queued bytes
-    // rescanning the catalog per queued app. One pass now
-    // accumulates everything; queued sizes come from a
-    // remembered id->size table (first app wins, as the
-    // old firstOrNull did).
-    val apkSizeById = remember(state.apps) {
-        // Perf (v8.6.0): one entry per catalog
-        // app; presized instead of rehashing
-        // from the default table on first show.
-        val sizes = HashMap<String, Long>(
-            state.apps.size * 2,
-        )
-        for (app in state.apps) {
-            if (app.id !in sizes) sizes[app.id] = app.apkSize
-        }
-        sizes
-    }
+    // counts and three sumOf passes. One pass now
+    // accumulates everything.
+    // Perf (v9.5.0): queued sizes used to come from
+    // a remembered id->size table built for all
+    // 2919 apps on entering the updates page,
+    // even with nothing downloading. Only the
+    // queued few are summed now, and only when
+    // something is actually queued; first app
+    // wins and a missing id counts 0, exactly
+    // like the old table. Cached on the queued
+    // list, so progress ticks do not rescan.
     val downloading =
         mutableListOfDirect<Pair<String, DownloadState.Downloading>>()
     val queuedIds = mutableListOfDirect<String>()
@@ -3647,7 +3639,6 @@ fun BatchProgressCard(state: StoreState) {
     var ready = 0
     var doneBytes = 0L
     var downloadingTotalBytes = 0L
-    var queuedBytes = 0L
     var speed = 0L
     for ((id, download) in state.downloads) {
         when (download) {
@@ -3659,13 +3650,27 @@ fun BatchProgressCard(state: StoreState) {
                 )
                 speed += download.bytesPerSecond
             }
-            DownloadState.Queued -> {
-                queuedIds.add(id)
-                queuedBytes += apkSizeById[id] ?: 0L
-            }
+            DownloadState.Queued -> queuedIds.add(id)
             DownloadState.Verifying -> verifying++
             is DownloadState.ReadyToInstall -> ready++
             else -> Unit
+        }
+    }
+    val queuedBytes = remember(state.apps, queuedIds) {
+        if (queuedIds.isEmptyDirect()) {
+            0L
+        } else {
+            val want = HashSet<String>(queuedIds)
+            val seen = HashSet<String>()
+            var total = 0L
+            for (app in state.apps) {
+                if (app.id in want && app.id !in seen) {
+                    seen.add(app.id)
+                    total += app.apkSize
+                    if (seen.size == want.size) break
+                }
+            }
+            total
         }
     }
     val active = downloading.size + queuedIds.size + verifying
@@ -3958,25 +3963,37 @@ fun UpdatesScreen(
         // toggle, same pattern as the other slim lists.
         // Perf (v6.63.0): take copied both tails per
         // recomposition; cap-stop collect, same first 10.
-        val shownIgnored = if (ignoredExpanded) {
-            ignored
-        } else {
-            val out = ArrayList<CatalogApp>()
-            for (app in ignored) {
-                if (out.size >= 10) break
-                out.add(app)
+        // Perf (v9.5.0): both tails used to recopy
+        // their first 10 on every recomposition,
+        // download ticks included; cached on their
+        // inputs now, same lists and order.
+        val shownIgnored = remember(
+            ignored, ignoredExpanded,
+        ) {
+            if (ignoredExpanded) {
+                ignored
+            } else {
+                val out = ArrayList<CatalogApp>()
+                for (app in ignored) {
+                    if (out.size >= 10) break
+                    out.add(app)
+                }
+                out
             }
-            out
         }
-        val shownUpToDate = if (upToDateExpanded) {
-            upToDate
-        } else {
-            val out = ArrayList<CatalogApp>()
-            for (app in upToDate) {
-                if (out.size >= 10) break
-                out.add(app)
+        val shownUpToDate = remember(
+            upToDate, upToDateExpanded,
+        ) {
+            if (upToDateExpanded) {
+                upToDate
+            } else {
+                val out = ArrayList<CatalogApp>()
+                for (app in upToDate) {
+                    if (out.size >= 10) break
+                    out.add(app)
+                }
+                out
             }
-            out
         }
         // Slim (v5.8.0): counts cached; download ticks
         // recomposing the page no longer re-filter the list.
@@ -4007,16 +4024,21 @@ fun UpdatesScreen(
             }
             total
         }
-        val visibleUpdates = if (showAllUpdates) {
-            shownUpdates
-        } else {
-            // Perf (v6.63.0): take copied; cap-stop.
-            val out = ArrayList<CatalogApp>()
-            for (app in shownUpdates) {
-                if (out.size >= 15) break
-                out.add(app)
+        // Perf (v9.5.0): same caching for the main
+        // list head; same first 15, same order.
+        val visibleUpdates = remember(
+            shownUpdates, showAllUpdates,
+        ) {
+            if (showAllUpdates) {
+                shownUpdates
+            } else {
+                val out = ArrayList<CatalogApp>()
+                for (app in shownUpdates) {
+                    if (out.size >= 15) break
+                    out.add(app)
+                }
+                out
             }
-            out
         }
         when {
             updates.isEmptyDirect() && onlyUpdatable -> {
