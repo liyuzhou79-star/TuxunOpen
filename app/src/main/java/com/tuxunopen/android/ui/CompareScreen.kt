@@ -137,10 +137,13 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                 app.intro.contains(q)
         }
     }
-    val shownCandidates = if (pickerExpanded) {
-        candidates
-    } else {
-        candidates.take(20)
+    // Perf (v6.50.0): take(20) copied on every
+    // recomposition; cache it on its inputs.
+    val shownCandidates = remember(
+        candidates, pickerExpanded,
+    ) {
+        if (pickerExpanded) candidates
+        else candidates.take(20)
     }
     ScrollbarLazyColumn(
         modifier = Modifier.fillMaxSize(),

@@ -1371,10 +1371,19 @@ data class CatalogCoverageReport(
      */
     val averageCoveragePercent: Int
         get() {
-            val applicable = metrics.filter { it.applicableCount > 0 }
-            if (applicable.isEmpty()) return -1
-            return applicable.map { it.percent }.average()
-                .toInt().coerceIn(0, 100)
+            // Perf (v6.50.0): filter + map + average
+            // was three passes; sum in one, in the
+            // same order, so the mean is identical.
+            var sum = 0.0
+            var count = 0
+            for (metric in metrics) {
+                if (metric.applicableCount > 0) {
+                    sum += metric.percent
+                    count++
+                }
+            }
+            if (count == 0) return -1
+            return (sum / count).toInt().coerceIn(0, 100)
         }
 
     /**
@@ -1384,19 +1393,37 @@ data class CatalogCoverageReport(
      */
     val completenessScore: Int
         get() {
-            val core = metrics.filter {
-                it.isCore && it.applicableCount > 0
+            // Perf (v6.50.0): one pass, as above.
+            var sum = 0.0
+            var count = 0
+            for (metric in metrics) {
+                if (metric.isCore &&
+                    metric.applicableCount > 0
+                ) {
+                    sum += metric.percent
+                    count++
+                }
             }
-            if (core.isEmpty()) return -1
-            return core.map { it.percent }.average()
-                .toInt().coerceIn(0, 100)
+            if (count == 0) return -1
+            return (sum / count).toInt().coerceIn(0, 100)
         }
 
     /** Core metrics with gaps, worst coverage first. */
     val weakestCoreMetrics: List<CoverageMetric>
-        get() = metrics
-            .filter { it.isCore && it.applicableCount > 0 }
-            .sortedBy { it.percent }
+        get() {
+            // Perf (v6.50.0): collect in one pass and
+            // sort in place (stable); same order.
+            val core = ArrayList<CoverageMetric>()
+            for (metric in metrics) {
+                if (metric.isCore &&
+                    metric.applicableCount > 0
+                ) {
+                    core.add(metric)
+                }
+            }
+            core.sortBy { it.percent }
+            return core
+        }
 
     fun metric(id: String): CoverageMetric? =
         metrics.firstOrNull { it.id == id }
@@ -1904,9 +1931,18 @@ object CatalogCoverageReports {
                     }
                 }
             }
-            return dupes.map { (key, group) ->
-                CatalogDuplicateGroup(kind, key, group)
-            }.sortedBy { it.key }
+            // Perf (v6.50.0): map + sorted copy; collect
+            // once and sort in place (stable).
+            val groups = ArrayList<CatalogDuplicateGroup>(
+                dupes.size,
+            )
+            for ((key, group) in dupes) {
+                groups.add(
+                    CatalogDuplicateGroup(kind, key, group),
+                )
+            }
+            groups.sortBy { it.key }
+            return groups
         }
         // Score averages + freshness in one pass. Unscored
         // (-1) apps are excluded from averages, never averaged

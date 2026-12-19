@@ -701,19 +701,39 @@ fun HomeScreen(
                     val categoryGroups = if (!needCategories) {
                         emptyList()
                     } else {
-                        CATEGORIES.mapNotNull {
-                        category ->
-                        if (category == "全部") {
-                            category to apps
-                        } else {
-                            byCategory[category]?.let {
-                                category to it
+                        // Perf (v6.50.0): known groups were
+                        // one mapNotNull list, unknown
+                        // groups a filter + sorted + map
+                        // chain, then plus copied both.
+                        // Build once: known in fixed order,
+                        // unknown collected in one pass and
+                        // sorted in place (stable), then
+                        // appended. Same groups/order.
+                        val groups = ArrayList<
+                            Pair<String, List<CatalogApp>>,
+                        >()
+                        for (category in CATEGORIES) {
+                            if (category == "全部") {
+                                groups.add(category to apps)
+                            } else {
+                                byCategory[category]?.let {
+                                    groups.add(category to it)
+                                }
                             }
                         }
-                        } + byCategory.entries
-                            .filter { it.key !in CATEGORIES }
-                            .sortedByDescending { it.value.size }
-                            .map { it.key to it.value }
+                        val unknown = ArrayList<
+                            Pair<String, List<CatalogApp>>,
+                        >()
+                        for ((name, list) in byCategory) {
+                            if (name !in CATEGORIES) {
+                                unknown.add(name to list)
+                            }
+                        }
+                        unknown.sortByDescending {
+                            it.second.size
+                        }
+                        groups.addAll(unknown)
+                        groups
                     }
                     HomeLists(
                         preloadUrls = topByStars(nonExternal, 12)
