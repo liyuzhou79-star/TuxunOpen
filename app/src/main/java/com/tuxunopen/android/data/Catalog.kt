@@ -2084,6 +2084,20 @@ fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
     )
     val permsKnown = left.permissions.isNotEmpty() &&
         right.permissions.isNotEmpty()
+    // Perf (v6.44.0): the two permission sets were
+    // rebuilt eight times below (differs, only-left,
+    // only-right, common). Build each once, and only
+    // when both sides are known.
+    val leftPerms = if (permsKnown) {
+        left.permissions.toSet()
+    } else {
+        emptySet()
+    }
+    val rightPerms = if (permsKnown) {
+        right.permissions.toSet()
+    } else {
+        emptySet()
+    }
     val permBetter = if (!permsKnown ||
         left.permissions.size == right.permissions.size
     ) {
@@ -2153,8 +2167,7 @@ fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
         row(
             "permissions", "权限", permText(left), permText(right),
             better = permBetter,
-            differs = permsKnown &&
-                left.permissions.toSet() != right.permissions.toSet(),
+            differs = permsKnown && leftPerms != rightPerms,
         ),
         row(
             "screenshots", "截图", "${left.screenshots.size} 张",
@@ -2181,18 +2194,17 @@ fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
         right = right,
         rows = rows,
         onlyLeftPermissions = if (permsKnown) {
-            (left.permissions.toSet() - right.permissions.toSet()).sorted()
+            (leftPerms - rightPerms).sorted()
         } else {
             emptyList()
         },
         onlyRightPermissions = if (permsKnown) {
-            (right.permissions.toSet() - left.permissions.toSet()).sorted()
+            (rightPerms - leftPerms).sorted()
         } else {
             emptyList()
         },
         commonPermissions = if (permsKnown) {
-            left.permissions.toSet()
-                .intersect(right.permissions.toSet()).sorted()
+            leftPerms.intersect(rightPerms).sorted()
         } else {
             emptyList()
         },
@@ -2501,9 +2513,20 @@ object CatalogSnapshotStore {
     fun newlyAddedIds(context: Context, catalog: Catalog): List<String> {
         val previous = lastSeenIds(context)
         if (previous.isEmpty()) return emptyList()
-        return catalog.apps.map { it.id }
-            .filter { it.isNotBlank() && it !in previous }
-            .distinct()
+        // Perf (v6.44.0): map+filter+distinct was three
+        // passes over the catalog; one pass, first
+        // occurrence order kept.
+        val seen = HashSet<String>()
+        val out = mutableListOf<String>()
+        for (app in catalog.apps) {
+            val id = app.id
+            if (id.isNotBlank() && id !in previous &&
+                seen.add(id)
+            ) {
+                out.add(id)
+            }
+        }
+        return out
     }
 
     /**
@@ -2521,9 +2544,22 @@ object CatalogSnapshotStore {
         nowMillis: Long = System.currentTimeMillis(),
     ): CatalogDiff {
         val previous = lastSeenIds(context)
-        val currentIds = catalog.apps.map { it.id }
-            .filter { it.isNotBlank() }.distinct()
-        val current = currentIds.toSet()
+        // Perf (v6.44.0): id list, id set and release
+        // fingerprints used to take four passes over
+        // the catalog (map, filter, distinct, toSet,
+        // then a fingerprint loop). One pass collects
+        // all three; first occurrence of an id wins,
+        // exactly as distinct() and the fingerprint
+        // guard did.
+        val currentIds = mutableListOf<String>()
+        val current = HashSet<String>()
+        val currentReleases = LinkedHashMap<String, String>()
+        for (app in catalog.apps) {
+            val id = app.id
+            if (id.isBlank() || !current.add(id)) continue
+            currentIds.add(id)
+            currentReleases[id] = catalogReleaseSignature(app)
+        }
         val isFirst = previous.isEmpty()
         val newlyAdded = if (isFirst) {
             emptyList()
@@ -2536,12 +2572,6 @@ object CatalogSnapshotStore {
             previous.filter { it !in current }.sorted()
         }
         val previousReleases = lastSeenReleases(context)
-        val currentReleases = LinkedHashMap<String, String>()
-        for (app in catalog.apps) {
-            if (app.id.isNotBlank() && app.id !in currentReleases) {
-                currentReleases[app.id] = catalogReleaseSignature(app)
-            }
-        }
         // Updated = same id, different release fingerprint. When
         // the previous snapshot predates signature storage the map
         // is empty and nothing is claimed as updated.
@@ -3403,8 +3433,11 @@ fun catalogChangelogBetween(
         // equal numerically; a literal change still counts.
         fun plain(v: String) =
             v.trim().removePrefix("v").removePrefix("V").lowercase()
-        if (plain(new.version) != plain(old.version) &&
-            plain(new.version).none { it.isDigit() }
+        // Perf (v6.44.0): plain(new.version) was
+        // normalized twice; each side once now.
+        val plainNew = plain(new.version)
+        if (plainNew != plain(old.version) &&
+            plainNew.none { it.isDigit() }
         ) {
             return true
         }

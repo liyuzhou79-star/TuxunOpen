@@ -1377,13 +1377,27 @@ object OfflinePackages {
      */
     private fun parseName(
         baseName: String,
-        catalog: List<CatalogApp>,
+        knownIds: List<String>,
     ): Pair<String?, String?> {
-        val known = catalog.map { it.id }.filter { it.isNotBlank() }
-            .filter { baseName.startsWith("$it-") }
-            .maxByOrNull { it.length }
+        // Perf (v6.44.0): the known-id list used to be
+        // rebuilt from the whole catalog for every cache
+        // file, with a "$id-" string built per id. The
+        // caller builds it once; longest prefix wins in
+        // one pass (first of equal length, as maxByOrNull
+        // did), checking the hyphen in place.
+        var known: String? = null
+        for (id in knownIds) {
+            if (id.length > (known?.length ?: 0) &&
+                baseName.length > id.length &&
+                baseName[id.length] == '-' &&
+                baseName.startsWith(id)
+            ) {
+                known = id
+            }
+        }
         if (known != null) {
-            return known to baseName.removePrefix("$known-")
+            return known to baseName
+                .substring(known.length + 1)
                 .ifBlank { null }
         }
         val cut = baseName.lastIndexOf('-')
@@ -1410,15 +1424,27 @@ object OfflinePackages {
         catalog: List<CatalogApp> = emptyList(),
     ): List<CachedApk> {
         val files = downloadDir(context).listFiles() ?: return emptyList()
-        return files.filter { it.isFile }
-            .filter {
-                it.name.endsWith(".apk") || it.name.endsWith(".apk.part")
+        // Perf (v6.44.0): known ids built once for the
+        // whole listing; files collected in one pass and
+        // sorted in place (stable, same order) instead
+        // of two filters, a map and a sorting copy.
+        val knownIds = catalog.mapNotNull {
+            it.id.takeIf { id -> id.isNotBlank() }
+        }
+        val out = ArrayList<CachedApk>(files.size)
+        for (file in files) {
+            if (!file.isFile) continue
+            val name = file.name
+            if (!name.endsWith(".apk") &&
+                !name.endsWith(".apk.part")
+            ) {
+                continue
             }
-            .map { file ->
-                val isPartial = file.name.endsWith(".part")
-                val baseName = file.name
-                    .removeSuffix(".part").removeSuffix(".apk")
-                val (appId, version) = parseName(baseName, catalog)
+            val isPartial = name.endsWith(".part")
+            val baseName = name
+                .removeSuffix(".part").removeSuffix(".apk")
+            val (appId, version) = parseName(baseName, knownIds)
+            out.add(
                 CachedApk(
                     file = file,
                     appId = appId,
@@ -1426,18 +1452,34 @@ object OfflinePackages {
                     sizeBytes = file.length(),
                     modifiedMillis = file.lastModified(),
                     isPartial = isPartial,
-                )
-            }
-            .sortedByDescending { it.modifiedMillis }
+                ),
+            )
+        }
+        out.sortByDescending { it.modifiedMillis }
+        return out
     }
 
     /** Total cache bytes; partial downloads count unless excluded. */
     fun totalBytes(
         context: Context,
         includePartial: Boolean = true,
-    ): Long = list(context)
-        .filter { includePartial || !it.isPartial }
-        .sumOf { it.sizeBytes }
+    ): Long {
+        // Perf (v6.44.0): this used to build and sort
+        // every CachedApk just to add up sizes. Sum the
+        // same files directly; partials are the ".part"
+        // ones, exactly as list() marked them.
+        val files = downloadDir(context).listFiles() ?: return 0L
+        var total = 0L
+        for (file in files) {
+            if (!file.isFile) continue
+            val name = file.name
+            val isPartial = name.endsWith(".apk.part")
+            if (!isPartial && !name.endsWith(".apk")) continue
+            if (isPartial && !includePartial) continue
+            total += file.length()
+        }
+        return total
+    }
 
     /**
      * Delete one cached package. Refuses anything outside the download

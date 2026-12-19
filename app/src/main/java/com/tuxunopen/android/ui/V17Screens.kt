@@ -1318,18 +1318,24 @@ private fun appsForSlice(
         5 -> apps.filter {
             it.category.trim().ifBlank { "未分类" } == slice.key
         }
-        6 -> apps.filter { app ->
-            com.tuxunopen.android.data.catalogSizeBuckets
+        6 -> {
+            // Perf (v6.44.0): the target bucket was
+            // looked up again for every app; find it
+            // once before filtering.
+            val bucket = com.tuxunopen.android.data
+                .catalogSizeBuckets
                 .firstOrNull { it.key == slice.key }
-                ?.let { bucket ->
-                    if (bucket.key == "unknown") {
-                        app.apkSize <= 0
-                    } else {
-                        app.apkSize >= bucket.minBytes &&
-                            (bucket.maxBytesExclusive == null ||
-                                app.apkSize < bucket.maxBytesExclusive)
-                    }
-                } == true
+            if (bucket == null) {
+                emptyList()
+            } else if (bucket.key == "unknown") {
+                apps.filter { it.apkSize <= 0 }
+            } else {
+                apps.filter { app ->
+                    app.apkSize >= bucket.minBytes &&
+                        (bucket.maxBytesExclusive == null ||
+                            app.apkSize < bucket.maxBytesExclusive)
+                }
+            }
         }
         7 -> apps.filter { qualityBucketLabel(it.quality) == slice.key }
         else -> apps.filter { ageBucketLabel(it) == slice.key }
