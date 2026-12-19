@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
@@ -1495,7 +1496,15 @@ private fun DownloadQueueScreen(
     }
     // Slim (v5.4.0): queue defaults to first 15; pause-all
     // and clear-finished still cover the whole queue.
-    var showAllQueue by remember { mutableStateOf(false) }
+    var showAllQueue by rememberSaveable {
+        mutableStateOf(false)
+    }
+    // State restore (v7.1.0): queue scroll survives
+    // rotation/process death like the other tabs.
+    val queueListState = rememberSaveable(
+        key = "queue-scroll",
+        saver = LazyListState.Saver,
+    ) { LazyListState() }
     // Slim (v6.0.0): one pass over the queue instead of two
     // filters plus six separate counts; progress ticks
     // recompose this screen constantly.
@@ -1542,6 +1551,7 @@ private fun DownloadQueueScreen(
         } else {
             ScrollbarLazyColumn(
                 modifier = Modifier.fillMaxSize(),
+                state = queueListState,
                 contentPadding = androidx.compose.foundation.layout
                     .PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -1557,7 +1567,7 @@ private fun DownloadQueueScreen(
                                         ""
                                     },
                                 style = MaterialTheme.typography
-                                    .titleMedium,
+                                    .titleLarge,
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
@@ -1685,10 +1695,11 @@ private fun DownloadQueueScreen(
                     Card(
                         onClick = { onApp(app) },
                         modifier = Modifier.animateItem().fillMaxWidth(),
-                        shape = MaterialTheme.shapes.large,
+                        shape = MaterialTheme.shapes
+                            .extraLarge,
                         colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme
-                                .surfaceContainerLow,
+                            containerColor = MaterialTheme
+                                .colorScheme.surfaceContainer,
                         ),
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
@@ -1696,14 +1707,17 @@ private fun DownloadQueueScreen(
                                 verticalAlignment =
                                     Alignment.CenterVertically,
                             ) {
-                                AppIcon(app, size = 48)
+                                AppIcon(app, size = 56)
                                 Spacer(Modifier.width(12.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         app.name,
-                                        style = MaterialTheme.typography
-                                            .titleMedium,
-                                        fontWeight = FontWeight.SemiBold,
+                                        style = MaterialTheme
+                                            .typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow =
+                                            TextOverflow.Ellipsis,
                                     )
                                     Text(
                                         app.versionName + " · " +
@@ -1757,7 +1771,7 @@ private fun DownloadQueueScreen(
                                             download.percent / 100f
                                         },
                                         modifier = Modifier.fillMaxWidth()
-                                            .height(6.dp)
+                                            .height(8.dp)
                                             .clip(
                                                 MaterialTheme.shapes
                                                     .extraSmall,
@@ -1769,7 +1783,7 @@ private fun DownloadQueueScreen(
                                     Spacer(Modifier.height(8.dp))
                                     LinearProgressIndicator(
                                         modifier = Modifier.fillMaxWidth()
-                                            .height(6.dp)
+                                            .height(8.dp)
                                             .clip(
                                                 MaterialTheme.shapes
                                                     .extraSmall,
@@ -3429,6 +3443,8 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v7.1.0 · 2690" to "更新/" +
+                            "队列大换新，状态恢复。",
                         "v7.0.0 · 2690" to "爬虫" +
                             "15分钟一轮。",
                         "v6.99.0" to "目录：" +

@@ -3538,114 +3538,122 @@ fun BatchProgressCard(state: StoreState) {
         ),
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = when {
-                            active > 0 ->
-                                "正在批量更新：下载中 ${downloading.size} 个" +
-                                    if (queuedIds.isNotEmptyDirect()) {
-                                        "，排队 ${queuedIds.size} 个"
-                                    } else {
-                                        ""
-                                    } +
-                                    if (verifying > 0) {
-                                        "，校验中 $verifying 个"
-                                    } else {
-                                        ""
-                                    } +
-                                    if (ready > 0) {
-                                        "，已下好 $ready 个"
-                                    } else {
-                                        ""
-                                    }
-                            else -> "已下好 $ready 个，等你安装"
-                        },
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme
-                            .onPrimaryContainer,
-                    )
-                    Text(
-                        text = "已下 " + formatSize(doneBytes) +
-                            " / 共 " + formatSize(totalBytes) +
-                            if (speed > 0) {
-                                " · " + formatSize(speed) + "/s"
+            // Modern (v7.1.0): pause/cancel used to sit
+            // beside the title column and squeeze it on
+            // narrow screens; they now wrap in a FlowRow
+            // under the texts. Same actions and words.
+            Text(
+                text = when {
+                    active > 0 ->
+                        "正在批量更新：下载中 ${downloading.size} 个" +
+                            if (queuedIds.isNotEmptyDirect()) {
+                                "，排队 ${queuedIds.size} 个"
                             } else {
                                 ""
                             } +
-                            " · " + etaText,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme
-                            .onPrimaryContainer,
-                    )
-                    if (retryNote != null) {
-                        Text(
-                            text = retryNote,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme
-                                .onPrimaryContainer,
-                        )
-                    }
-                }
-                if (downloading.isNotEmptyDirect() ||
-                    queuedIds.isNotEmptyDirect()
+                            if (verifying > 0) {
+                                "，校验中 $verifying 个"
+                            } else {
+                                ""
+                            } +
+                            if (ready > 0) {
+                                "，已下好 $ready 个"
+                            } else {
+                                ""
+                            }
+                    else -> "已下好 $ready 个，等你安装"
+                },
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme
+                    .onPrimaryContainer,
+            )
+            Text(
+                text = "已下 " + formatSize(doneBytes) +
+                    " / 共 " + formatSize(totalBytes) +
+                    if (speed > 0) {
+                        " · " + formatSize(speed) + "/s"
+                    } else {
+                        ""
+                    } +
+                    " · " + etaText,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme
+                    .onPrimaryContainer,
+            )
+            if (retryNote != null) {
+                Text(
+                    text = retryNote,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme
+                        .onPrimaryContainer,
+                )
+            }
+            if (downloading.isNotEmptyDirect() ||
+                queuedIds.isNotEmptyDirect() || active > 0
+            ) {
+                FlowRow(
+                    horizontalArrangement =
+                        Arrangement.spacedBy(8.dp),
+                    verticalArrangement =
+                        Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
-                    androidx.compose.material3.TextButton(
-                        onClick = {
-                            if (state.pausedAll) {
-                                state.resumePausedDownloads()
-                            } else {
-                                state.pauseAllDownloads()
-                            }
-                        },
-                        shapes = ButtonDefaults.shapes(),
+                    if (downloading.isNotEmptyDirect() ||
+                        queuedIds.isNotEmptyDirect()
                     ) {
-                        Icon(
-                            if (state.pausedAll) {
-                                Icons.Filled.PlayArrow
-                            } else {
-                                Icons.Filled.Pause
-                            },
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Text(
-                            if (state.pausedAll) {
-                                "继续全部"
-                            } else {
-                                "全部暂停"
-                            },
-                        )
-                    }
-                }
-                if (active > 0) {
-                    androidx.compose.material3.TextButton(
-                        onClick = {
-                            // Perf (v6.63.0): map+plus+toSet+
-                            // filter built three collections;
-                            // one id set, cancel in catalog
-                            // order exactly as before.
-                            val ids = HashSet<String>()
-                            for (item in downloading) {
-                                ids.add(item.first)
-                            }
-                            ids.addAll(queuedIds)
-                            for (app in state.apps) {
-                                if (app.id in ids) {
-                                    state.cancelDownload(app)
+                        androidx.compose.material3.TextButton(
+                            onClick = {
+                                if (state.pausedAll) {
+                                    state.resumePausedDownloads()
+                                } else {
+                                    state.pauseAllDownloads()
                                 }
-                            }
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text("全部取消") }
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Icon(
+                                if (state.pausedAll) {
+                                    Icons.Filled.PlayArrow
+                                } else {
+                                    Icons.Filled.Pause
+                                },
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Text(
+                                if (state.pausedAll) {
+                                    "继续全部"
+                                } else {
+                                    "全部暂停"
+                                },
+                            )
+                        }
+                    }
+                    if (active > 0) {
+                        androidx.compose.material3.TextButton(
+                            onClick = {
+                                val ids = HashSet<String>()
+                                for (item in downloading) {
+                                    ids.add(item.first)
+                                }
+                                ids.addAll(queuedIds)
+                                for (app in state.apps) {
+                                    if (app.id in ids) {
+                                        state.cancelDownload(app)
+                                    }
+                                }
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) { Text("全部取消") }
+                    }
                 }
             }
             Spacer(Modifier.height(10.dp))
             LinearProgressIndicator(
                 progress = { fraction },
-                modifier = Modifier.fillMaxWidth().height(8.dp)
+                modifier = Modifier.fillMaxWidth().height(10.dp)
                     .clip(MaterialTheme.shapes.extraSmall),
             )
             Text(
@@ -3712,21 +3720,29 @@ fun UpdatesScreen(
         val updates = updateLists[1]
         val ignored = updateLists[2]
         val upToDate = updateLists[3]
-        var onlyUpdatable by remember { mutableStateOf(true) }
+        var onlyUpdatable by rememberSaveable {
+            mutableStateOf(true)
+        }
         val updatesListState = rememberSaveable(
             key = "updates-scroll",
             saver = LazyListState.Saver,
         ) { LazyListState() }
         val updatesTopVisible =
             rememberTopBarVisible(updatesListState)
-        var ignoredExpanded by remember { mutableStateOf(false) }
-        var upToDateExpanded by remember { mutableStateOf(false) }
+        var ignoredExpanded by rememberSaveable {
+            mutableStateOf(false)
+        }
+        var upToDateExpanded by rememberSaveable {
+            mutableStateOf(false)
+        }
         // Slim (v5.8.0): the main updatable list itself was
         // shown in full (only the ignored / up-to-date tails
         // were slimmed); default to first 15, reset when the
         // filter or sort changes. Batch update and ignore-all
         // still cover everything.
-        var showAllUpdates by remember { mutableStateOf(false) }
+        var showAllUpdates by rememberSaveable {
+            mutableStateOf(false)
+        }
         BatchProgressCard(state)
         // v6.19.0: all update sorts (size/newest/oldest) and
         // eleven filters deleted (user: nobody sorts updates
@@ -3862,85 +3878,143 @@ fun UpdatesScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     item(key = "summary") {
-                        Column(
+                        // Modern (v7.1.0): summary was a
+                        // plain column; now an extraLarge
+                        // surfaceContainer card like the
+                        // rest of the redesign, batch
+                        // button 52dp tall, secondary
+                        // actions wrap in a FlowRow.
+                        Card(
                             modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes
+                                .extraLarge,
+                            colors = CardDefaults.cardColors(
+                                containerColor =
+                                    MaterialTheme.colorScheme
+                                        .surfaceContainer,
+                            ),
                         ) {
-                            Text(
-                                text = if (updates.isEmptyDirect()) {
-                                    "没有可更新的，下面是你装的全部 App"
-                                } else {
-                                    "${updates.size} 个 App 有新版" +
-                                        if (inStoreUpdates.isNotEmptyDirect()) {
-                                            "，店内可直接更新 " +
-                                                inStoreUpdates.size +
-                                                " 个共 " +
-                                                com.tuxunopen.android
-                                                    .data.formatSize(
-                                                        inStoreUpdateBytes,
-                                                    )
-                                        } else {
-                                            ""
-                                        } +
-                                        if (externalUpdates
-                                                .isNotEmptyDirect()
-                                        ) {
-                                            "；官方外链 " +
-                                                externalUpdates.size +
-                                                " 个要去官方页下"
-                                        } else {
-                                            ""
-                                        }
-                                },
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                            val batchUpdates = inStoreUpdates
-                            if (batchUpdates.isNotEmptyDirect()) {
-                                Spacer(Modifier.height(10.dp))
-                                Button(
-                                    onClick = {
-                                        batchUpdates.forEachDirect {
-                                            state.download(it)
-                                        }
+                            Column(
+                                modifier = Modifier
+                                    .padding(18.dp),
+                            ) {
+                                Text(
+                                    text = if (updates
+                                            .isEmptyDirect()
+                                    ) {
+                                        "没有可更新的，下面是你装的全部 App"
+                                    } else {
+                                        "${updates.size} 个 App 有新版" +
+                                            if (inStoreUpdates
+                                                    .isNotEmptyDirect()
+                                            ) {
+                                                "，店内可直接更新 " +
+                                                    inStoreUpdates.size +
+                                                    " 个共 " +
+                                                    com.tuxunopen
+                                                        .android.data
+                                                        .formatSize(
+                                                            inStoreUpdateBytes,
+                                                        )
+                                            } else {
+                                                ""
+                                            } +
+                                            if (externalUpdates
+                                                    .isNotEmptyDirect()
+                                            ) {
+                                                "；官方外链 " +
+                                                    externalUpdates
+                                                        .size +
+                                                    " 个要去官方页下"
+                                            } else {
+                                                ""
+                                            }
                                     },
-                                    shapes = ButtonDefaults.shapes(),
-                                    modifier = Modifier.fillMaxWidth(),
+                                    style = MaterialTheme
+                                        .typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                val batchUpdates =
+                                    inStoreUpdates
+                                if (batchUpdates
+                                        .isNotEmptyDirect()
                                 ) {
-                                    Text(
-                                        "全部更新（店内 " +
-                                            batchUpdates.size +
-                                            " 个）",
+                                    Spacer(
+                                        Modifier.height(12.dp),
                                     )
+                                    Button(
+                                        onClick = {
+                                            batchUpdates
+                                                .forEachDirect {
+                                                    state
+                                                        .download(it)
+                                                }
+                                        },
+                                        shapes = ButtonDefaults
+                                            .shapes(),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(min = 52.dp),
+                                    ) {
+                                        Text(
+                                            "全部更新（店内 " +
+                                                batchUpdates.size +
+                                                " 个）",
+                                        )
+                                    }
+                                }
+                                if (updates
+                                        .isNotEmptyDirect()
+                                ) {
+                                    FlowRow(
+                                        horizontalArrangement =
+                                            Arrangement
+                                                .spacedBy(8.dp),
+                                        verticalArrangement =
+                                            Arrangement
+                                                .spacedBy(4.dp),
+                                        modifier = Modifier
+                                            .fillMaxWidth(),
+                                    ) {
+                                        androidx.compose
+                                            .material3.TextButton(
+                                            onClick = {
+                                                state.setIgnored(
+                                                    state
+                                                        .ignoredUpdates +
+                                                        run {
+                                                            val ids =
+                                                                LinkedHashSet<
+                                                                    String>()
+                                                            for (app in
+                                                                updates) {
+                                                                ids.add(
+                                                                    app.id,
+                                                                )
+                                                            }
+                                                            ids
+                                                        },
+                                                )
+                                            },
+                                            shapes =
+                                                ButtonDefaults
+                                                    .shapes(),
+                                        ) {
+                                            Text("这些都先不更新")
+                                        }
+                                        androidx.compose
+                                            .material3.TextButton(
+                                            onClick =
+                                                onOpenChangelog,
+                                            shapes =
+                                                ButtonDefaults
+                                                    .shapes(),
+                                        ) {
+                                            Text("更新日志聚合")
+                                        }
+                                    }
                                 }
                             }
-                        }
-                        if (updates.isNotEmptyDirect()) {
-                            androidx.compose.material3.TextButton(
-                                onClick = {
-                                    state.setIgnored(
-                                        state.ignoredUpdates +
-                                            // Perf (v6.65.0):
-                                            // map + toSet
-                                            // copied twice;
-                                            // fill directly.
-                                            run {
-                                                val ids =
-                                                    LinkedHashSet<
-                                                        String>()
-                                                for (app in
-                                                    updates) {
-                                                    ids.add(app.id)
-                                                }
-                                                ids
-                                            },
-                                    )
-                                },
-                                shapes = ButtonDefaults.shapes(),
-                            ) { Text("这些都先不更新") }
-                            androidx.compose.material3.TextButton(
-                                onClick = onOpenChangelog,
-                                shapes = ButtonDefaults.shapes(),
-                            ) { Text("更新日志聚合") }
                         }
                     }
                     if (updates.isNotEmptyDirect() &&
