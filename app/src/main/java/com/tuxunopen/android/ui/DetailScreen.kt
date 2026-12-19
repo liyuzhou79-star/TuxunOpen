@@ -462,8 +462,9 @@ fun DetailScreen(
                     InfoChip(formatSize(app.apkSize), Icons.Filled.Scale)
                 }
                 InfoChip(
-                    com.tuxunopen.android.data
-                        .formatAge(app.publishedAt),
+                    formatDate(app.publishedAt) + " · " +
+                        com.tuxunopen.android.data
+                            .formatAge(app.publishedAt),
                     Icons.Filled.CalendarMonth,
                 )
                 InfoChip(app.category, Icons.Filled.Folder)
@@ -477,13 +478,6 @@ fun DetailScreen(
                 Text(
                     app.description,
                     style = MaterialTheme.typography.bodyLarge,
-                )
-            }
-            if (app.isExternal) {
-                Text(
-                    "许可证不允许店内下载，去作者官方页面获取。",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             // Compact actions (v3.4.0 redesign): compare and
@@ -596,29 +590,11 @@ fun DetailScreen(
                     )
                 }
             } else {
-                SectionTitle("截图")
                 Text(
                     "官方暂时没放截图。",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                val shotContext =
-                    androidx.compose.ui.platform.LocalContext.current
-                val officialUrl = app.sourceUrl
-                    ?: app.sourceRepo?.let { "https://github.com/$it" }
-                if (!officialUrl.isNullOrBlank()) {
-                    OutlinedButton(
-                        onClick = { shotContext.safeOpenUrl(officialUrl) },
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
-                        Icon(
-                            Icons.Filled.OpenInNew,
-                            contentDescription = null,
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text("去官方页面看")
-                    }
-                }
             }
 
             // Source & license in plain words; technical details expandable.
@@ -644,21 +620,6 @@ fun DetailScreen(
                         )
                     }
                     Spacer(Modifier.height(4.dp))
-                    InfoRow("版本", app.versionName)
-                    InfoRow(
-                        "大小",
-                        if (app.isExternal) {
-                            "去官方页面看"
-                        } else {
-                            formatSize(app.apkSize)
-                        },
-                    )
-                    InfoRow(
-                        "最近更新",
-                        formatDate(app.publishedAt) + " · " +
-                            formatAge(app.publishedAt),
-                    )
-                    InfoRow("分类", app.category)
                     HelpRow(
                         label = "开源许可证",
                         value = app.licenseName +
@@ -897,10 +858,12 @@ exit = androidx.compose.animation.fadeOut(),
                 }
             }
 
-            val sameAuthor = state.apps.filter {
-                it.author == app.author && it.id != app.id &&
-                    app.author.isNotBlank()
-            }.take(8)
+            val sameAuthor = remember(state.apps, app.id) {
+                state.apps.filter {
+                    it.author == app.author && it.id != app.id &&
+                        app.author.isNotBlank()
+                }.take(8)
+            }
             if (sameAuthor.isNotEmpty()) {
                 SectionTitle("同一作者")
                 GroupCard {
@@ -928,7 +891,8 @@ exit = androidx.compose.animation.fadeOut(),
             // license and similar size (v3.4.0: no reason
             // narration under rows). Same-author apps are
             // already listed above, not repeated.
-            val related = state.apps
+            val related = remember(state.apps, app.id) {
+                state.apps
                 .filter {
                     it.id != app.id &&
                         !(it.author == app.author &&
@@ -980,6 +944,7 @@ exit = androidx.compose.animation.fadeOut(),
                         .thenByDescending { it.first.stars ?: 0L },
                 )
                 .take(6)
+            }
             if (related.isNotEmpty()) {
                 SectionTitle("同类推荐")
                 GroupCard {

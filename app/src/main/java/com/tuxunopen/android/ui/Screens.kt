@@ -247,26 +247,13 @@ fun CatalogFreshness(state: StoreState) {
                 )
                 Text(
                     text = cs.refreshError
-                        ?: ("精选 " +
-                            cs.catalog.apps.count { it.origin == "curated" } +
-                            " · 自动发现 " +
-                            cs.catalog.apps.count {
-                                it.origin == "auto" && !it.isExternal
-                            } +
-                            " · 官方外链 " +
-                            cs.catalog.apps.count { it.isExternal } +
-                            "，目录生成于 ${formatDate(cs.catalog.generatedAt)}") +
-                        if (cs.fetchedAtMillis > 0) {
-                            "，本机更新于 ${formatDateTime(cs.fetchedAtMillis)}"
-                        } else {
-                            "（包内自带，联网后自动更新）"
-                        } +
-                        " · 目录来自${cs.sourceLabel}" +
-                        if (cs.sourceFellBack) {
-                            "（镜像没拉到，已自动切回官方源）"
-                        } else {
-                            ""
-                        },
+                        ?: ("目录更新于 " +
+                            formatDate(cs.catalog.generatedAt) +
+                            if (cs.fetchedAtMillis > 0) {
+                                ""
+                            } else {
+                                "（包内自带，联网后自动更新）"
+                            }),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1774,15 +1761,12 @@ private fun CategoryHeaderStats(
 ) {
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
-    val curated = group.count { it.origin == "curated" }
     val installedCount = group.count { state.installed(it) != null }
     val updateCount = group.count { app ->
         val info = state.installed(app)
         info != null && hasUpdate(app, info) &&
             app.id !in state.ignoredUpdates
     }
-    val sized = group.filter { it.apkSize > 0 }
-    val freshest = group.maxByOrNull { it.publishedAt ?: "" }
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
@@ -1808,40 +1792,22 @@ private fun CategoryHeaderStats(
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                text = buildString {
-                    append("精选 " + curated + " 个")
-                    append(" · 你已装 " + installedCount + " 个")
+                text = "你已装 " + installedCount + " 个" +
                     if (updateCount > 0) {
-                        append(" · " + updateCount + " 个有新版")
-                    }
-                    if (sized.isNotEmpty()) {
-                        append(
-                            " · 平均安装包 " + formatSize(
-                                sized.sumOf { it.apkSize } / sized.size,
-                            ),
-                        )
-                    }
-                },
+                        " · " + updateCount + " 个有新版"
+                    } else {
+                        ""
+                    },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
-            if (freshest != null && !freshest.publishedAt.isNullOrBlank()) {
-                Text(
-                    "最近更新：" + freshest.name + "（" +
-                        com.tuxunopen.android.data
-                            .formatAge(freshest.publishedAt) + "）",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                )
-            }
-            Spacer(Modifier.height(10.dp))
-            Button(
+            TextButton(
                 onClick = {
                     Haptics.tick()
                     onOpenDepth(category)
                 },
                 shapes = ButtonDefaults.shapes(),
-            ) { Text("看分类深度：趋势 / 活跃榜 / 质量榜") }
+            ) { Text("趋势 / 活跃榜 / 质量榜") }
         }
     }
 }
@@ -1952,7 +1918,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             value = query,
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            placeholder = { Text("名称、作者、包名、拼音首字母，打错字也能找") },
+            placeholder = { Text("名称、作者或包名") },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
             trailingIcon = if (query.isNotEmpty()) {
                 {
@@ -3358,16 +3324,10 @@ fun UpdatesScreen(
                 modifier = Modifier.fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 4.dp),
             ) {
-                Text(
-                    "想一次看完所有更新说明？",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(
+                androidx.compose.material3.AssistChip(
                     onClick = onOpenChangelog,
-                    shapes = ButtonDefaults.shapes(),
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text("更新日志聚合") }
+                    label = { Text("更新日志聚合") },
+                )
             }
         }
         if (installedApps.isNotEmpty()) {
