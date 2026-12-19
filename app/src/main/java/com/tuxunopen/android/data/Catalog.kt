@@ -6088,7 +6088,8 @@ object SearchMatch {
      */
     fun initials(text: String): String {
         initialsCache[text]?.letDirect { return it }
-        val out = StringBuilder()
+        // Perf (v6.93.0): presized; same initials.
+        val out = StringBuilder(minDirect(text.length, 32))
         var wordStart = true
         for (ch in text) {
             when {
@@ -6146,14 +6147,35 @@ object SearchMatch {
         return result
     }
 
+    // Perf (v6.93.0): fuzzy scoring runs editDistance
+    // per app per keystroke and allocated two IntArrays
+    // every call. Reuse per-thread scratch rows instead;
+    // prev is fully re-initialised and cur fully
+    // overwritten each row, so distances are identical.
+    // Never re-entered (fuzzy calls run sequentially).
+    private val editScratch =
+        ThreadLocal<Array<IntArray>>()
+
+    private fun editBuffers(size: Int): Array<IntArray> {
+        var bufs = editScratch.get()
+        if (bufs == null || bufs[0].size < size) {
+            val cap = if (size > 64) size else 64
+            bufs = arrayOf(IntArray(cap), IntArray(cap))
+            editScratch.set(bufs)
+        }
+        return bufs
+    }
+
     /** Edit distance, capped: returns > [maxDistance] early. */
     fun editDistance(a: String, b: String, maxDistance: Int = 3): Int {
         if (a == b) return 0
         if (kotlin.math.abs(a.length - b.length) > maxDistance) {
             return maxDistance + 1
         }
-        var prev = IntArray(b.length + 1) { it }
-        var cur = IntArray(b.length + 1)
+        val bufs = editBuffers(b.length + 1)
+        var prev = bufs[0]
+        var cur = bufs[1]
+        for (j in 0..b.length) prev[j] = j
         for (i in 1..a.length) {
             cur[0] = i
             var rowMin = cur[0]
@@ -6188,8 +6210,12 @@ object SearchMatch {
         if (kotlin.math.abs(a.length - bLength) > maxDistance) {
             return maxDistance + 1
         }
-        var prev = IntArray(bLength + 1) { it }
-        var cur = IntArray(bLength + 1)
+        // Perf (v6.93.0): same scratch rows as
+        // editDistance; identical distances.
+        val bufs = editBuffers(bLength + 1)
+        var prev = bufs[0]
+        var cur = bufs[1]
+        for (j in 0..bLength) prev[j] = j
         for (i in 1..a.length) {
             cur[0] = i
             var rowMin = cur[0]
@@ -6404,7 +6430,8 @@ object SearchMatch {
     private fun queryWords(query: String): List<String> {
         // Perf (v6.65.0): split + filter copied; keep
         // the non-blank words directly. Same words.
-        val out = ArrayList<String>()
+        // Perf (v6.93.0): presized; same words.
+        val out = ArrayList<String>(4)
         for (part in normalize(query).splitDirect(' ')) {
             if (part.isNotBlankDirect()) out.add(part)
         }
@@ -6493,27 +6520,44 @@ object SearchMatch {
             }
         }
         val budget = fuzzyBudget(q.length).coerceAtLeastDirect(1)
-        // Perf (v6.38.0): collect only in-range names
-        // in one pass and sort in place, as in search().
-        val near = ArrayList<Pair<CatalogApp, Int>>(64)
+        // Perf (v6.93.0): only the top [limit] (3)
+        // suggestions ever show; bounded insertion keeps
+        // just those instead of collecting every near
+        // name and full-sorting. Strict comparison with
+        // the same keys (distance, quality, name) keeps
+        // the stable-sort tie order (catalog order).
+        val near = ArrayList<Pair<CatalogApp, Int>>(limit)
         for (app in apps) {
             val d = editDistance(
                 q, compactedText(app.name), budget + 1,
             )
-            if (d in 1..budget + 1) near.add(app to d)
+            if (d in 1..budget + 1) {
+                var pos = near.size
+                while (pos > 0) {
+                    val prev = near[pos - 1]
+                    val better = d < prev.second ||
+                        (d == prev.second &&
+                            (app.quality > prev.first.quality ||
+                                (app.quality ==
+                                    prev.first.quality &&
+                                    String.CASE_INSENSITIVE_ORDER
+                                        .compare(
+                                            app.name,
+                                            prev.first.name,
+                                        ) < 0)))
+                    if (!better) break
+                    pos--
+                }
+                if (pos < limit) {
+                    near.add(pos, app to d)
+                    if (near.size > limit) {
+                        near.removeAtDirect(near.lastIndex)
+                    }
+                }
+            }
         }
-        near.sortWithDirect(
-            compareBy<Pair<CatalogApp, Int>> { it.second }
-                .thenByDescending { it.first.quality }
-                .thenBy(String.CASE_INSENSITIVE_ORDER) {
-                    it.first.name
-                },
-        )
-        // Perf (v6.48.0): as in search(), no take copy.
-        val out = ArrayList<CatalogApp>(
-            minDirect(limit, near.size),
-        )
-        for (i in 0 until minDirect(limit, near.size)) {
+        val out = ArrayList<CatalogApp>(near.size)
+        for (i in 0 until near.size) {
             out.add(near[i].first)
         }
         return out
