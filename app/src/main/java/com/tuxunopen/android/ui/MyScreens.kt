@@ -2825,6 +2825,13 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v4.4.0" to "继续精简：关于" +
+                            "页版本历程默认只露最" +
+                            "近五条可展开，侦错区" +
+                            "不再被埋；为你推荐卡" +
+                            "限高整齐，详情同类推" +
+                            "荐收短，首页默认区计" +
+                            "算缓存。",
                         "v4.3.0" to "继续精简：详情" +
                             "信息卡问号收成小图标，" +
                             "权限区删重复计数，版本" +
@@ -2990,7 +2997,18 @@ private fun AboutScreen(
                         "v0.1.0" to "首版：GitHub 与 F-Droid 开源精选，" +
                             "店内直连官方渠道下载，安装前核对。",
                     )
-                    for ((version, notes) in history) {
+                    // Slim (v4.4.0): 41 history entries fully
+                    // expanded buried the 侦错 section far below;
+                    // show the latest 5, expand on demand.
+                    var historyExpanded by remember {
+                        mutableStateOf(false)
+                    }
+                    val shownHistory = if (historyExpanded) {
+                        history
+                    } else {
+                        history.take(5)
+                    }
+                    for ((version, notes) in shownHistory) {
                         // Stacked (v2.5.0): fixed 64dp version
                         // column squeezed notes at large fonts.
                         Column(
@@ -3014,10 +3032,35 @@ private fun AboutScreen(
                             )
                         }
                     }
+                    if (history.size > 5) {
+                        TextButton(
+                            onClick = {
+                                historyExpanded = !historyExpanded
+                                Haptics.tick()
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(
+                                if (historyExpanded) {
+                                    "收起历程"
+                                } else {
+                                    "展开全部历程（共 " +
+                                        "${history.size} 条）"
+                                },
+                            )
+                            Icon(
+                                if (historyExpanded) {
+                                    Icons.Filled.ExpandLess
+                                } else {
+                                    Icons.Filled.ExpandMore
+                                },
+                                contentDescription = null,
+                            )
+                        }
+                    }
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "当前版本 v${BuildConfig.VERSION_NAME}。" +
-                            "完整更新说明在发布页。",
+                        "完整更新说明在发布页。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme
                             .onSurfaceVariant,

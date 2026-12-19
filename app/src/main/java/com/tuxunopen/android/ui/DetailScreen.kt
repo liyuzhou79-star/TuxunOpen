@@ -893,7 +893,10 @@ exit = androidx.compose.animation.fadeOut(),
                 state.apps.filter {
                     it.author == app.author && it.id != app.id &&
                         app.author.isNotBlank()
-                }.take(8)
+                // Slim (v4.4.0): 4 rows are plenty; the
+                // detail body should not be buried under
+                // recommendation lists.
+                }.take(4)
             }
             if (sameAuthor.isNotEmpty()) {
                 SectionTitle("同一作者")
@@ -969,7 +972,7 @@ exit = androidx.compose.animation.fadeOut(),
                     }.thenByDescending { it.first.quality }
                         .thenByDescending { it.first.stars ?: 0L },
                 )
-                .take(6)
+                .take(4)
             }
             if (related.isNotEmpty()) {
                 SectionTitle("同类推荐")

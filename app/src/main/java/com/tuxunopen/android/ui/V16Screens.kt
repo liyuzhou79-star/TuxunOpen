@@ -55,6 +55,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -540,10 +541,15 @@ private fun RecommendCard(
                 AppIcon(rec.app, size = 52)
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
+                    // Slim (v4.4.0): cap lines like the featured
+                    // cards/AppRow; unlimited intro made the
+                    // horizontal cards uneven heights.
                     Text(
                         rec.app.name,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         rec.app.category + " · " + rec.app.versionName +
@@ -551,6 +557,8 @@ private fun RecommendCard(
                             " · " + formatAge(rec.app.publishedAt),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 if (rec.app.id in state.favorites) {
@@ -562,12 +570,17 @@ private fun RecommendCard(
                     )
                 }
             }
-            Spacer(Modifier.height(8.dp))
-            Text(
-                rec.app.intro,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            if (rec.app.intro.isNotBlank()) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    rec.app.intro,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme
+                        .onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             Spacer(Modifier.height(8.dp))
             for (reason in rec.reasons.take(2)) {
                 Row {

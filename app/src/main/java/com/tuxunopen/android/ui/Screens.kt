@@ -380,6 +380,23 @@ fun HomeScreen(
                 val featuredPool = remember(apps) {
                     apps.filter { !it.isExternal }.featuredOrTop(8)
                 }
+                // Slim (v4.4.0): the other default sections
+                // re-filtered/re-sorted the whole catalog on
+                // every recompose; cache like the featured pool.
+                val homeRecent = remember(apps) {
+                    sortApps(apps, SortMode.UPDATED).take(5)
+                }
+                val homePopular = remember(apps) {
+                    sortApps(
+                        apps.filter { isPopularApp(it) },
+                        SortMode.STARS,
+                    ).take(5)
+                }
+                val homeGridCategories = remember(apps) {
+                    CATEGORIES.filter { cat ->
+                        apps.any { it.category == cat }
+                    }
+                }
                 ScrollbarLazyColumn(
                     modifier = Modifier.fillMaxSize()
                         .nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -630,9 +647,7 @@ fun HomeScreen(
                             HomeSection.CATEGORY_GRID to {
                     // Category shortcut grid (v0.8.0): two columns,
                     // tap jumps to the category tab pre-selected.
-                    val gridCategories = CATEGORIES.filter { cat ->
-                        apps.any { it.category == cat }
-                    }
+                    val gridCategories = homeGridCategories
                     if (gridCategories.isNotEmpty()) {
                         item(key = "title-category-grid") {
                             SectionTitle("按分类逛")
@@ -770,17 +785,21 @@ fun HomeScreen(
                                                 overflow =
                                                     TextOverflow.Ellipsis,
                                             )
-                                            Text(
-                                                app.intro,
-                                                style = MaterialTheme
-                                                    .typography.bodyMedium,
-                                                color = MaterialTheme
-                                                    .colorScheme
-                                                    .onSurfaceVariant,
-                                                maxLines = 2,
-                                                overflow =
-                                                    TextOverflow.Ellipsis,
-                                            )
+                                            if (app.intro.isNotBlank()) {
+                                                Text(
+                                                    app.intro,
+                                                    style = MaterialTheme
+                                                        .typography
+                                                        .bodyMedium,
+                                                    color = MaterialTheme
+                                                        .colorScheme
+                                                        .onSurfaceVariant,
+                                                    maxLines = 2,
+                                                    overflow =
+                                                        TextOverflow
+                                                            .Ellipsis,
+                                                )
+                                            }
                                             Spacer(Modifier.height(8.dp))
                                             Text(
                                                 text = listOfNotNull(
@@ -902,14 +921,26 @@ fun HomeScreen(
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme
                                                 .onPrimaryContainer,
+                                            maxLines = 2,
+                                            overflow =
+                                                TextOverflow.Ellipsis,
                                         )
-                                        Text(
-                                            featured.intro,
-                                            style = MaterialTheme.typography
-                                                .bodyMedium,
-                                            color = MaterialTheme.colorScheme
-                                                .onPrimaryContainer,
-                                        )
+                                        if (featured.intro
+                                                .isNotBlank()
+                                        ) {
+                                            Text(
+                                                featured.intro,
+                                                style = MaterialTheme
+                                                    .typography.bodyMedium,
+                                                color = MaterialTheme
+                                                    .colorScheme
+                                                    .onPrimaryContainer,
+                                                maxLines = 3,
+                                                overflow =
+                                                    TextOverflow
+                                                        .Ellipsis,
+                                            )
+                                        }
                                         if (featured.stars != null) {
                                             Text(
                                                 "★ " + formatStars(
@@ -1381,7 +1412,7 @@ fun HomeScreen(
                         }
                             },
                             HomeSection.RECENTLY_UPDATED to {
-                    val recent = sortApps(apps, SortMode.UPDATED).take(5)
+                    val recent = homeRecent
                     if (recent.isNotEmpty()) {
                         item(key = "title-recent") { SectionTitle("最近更新") }
                         items(recent, key = { "recent-" + it.id }, contentType = { "app" }) { app ->
@@ -1407,10 +1438,7 @@ fun HomeScreen(
                     // Popular (v3.1.0): one shared isPopularApp
                     // rule (>=10k recorded stars) everywhere;
                     // unknown stars never qualifies.
-                    val popular = sortApps(
-                        apps.filter { isPopularApp(it) },
-                        SortMode.STARS,
-                    ).take(5)
+                    val popular = homePopular
                     if (popular.isNotEmpty()) {
                         item(key = "title-popular") { SectionTitle("大家都在用") }
                         items(popular, key = { "pop-" + it.id }, contentType = { "app" }) { app ->
