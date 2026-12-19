@@ -2595,12 +2595,17 @@ private fun CategoryHeaderStats(
     // Slim (v6.5.0): two uncached counts called installed()
     // twice per app on every recompose; one remembered pass
     // now, same numbers.
-    val (installedCount, updateCount) = remember(
+    // Simpler (v7.6.0): one pass also counts in-store
+    // apps; header title + chip already show the total,
+    // so the old 收录 stat only repeated it.
+    val headerCounts = remember(
         group, state.installedTick, state.ignoredUpdates,
     ) {
         var installed = 0
         var updates = 0
+        var inStore = 0
         for (app in group) {
+            if (!app.isExternal) inStore++
             val info = state.installed(app) ?: continue
             installed++
             if (hasUpdate(app, info) &&
@@ -2609,8 +2614,11 @@ private fun CategoryHeaderStats(
                 updates++
             }
         }
-        installed to updates
+        listOfDirect(inStore, installed, updates)
     }
+    val inStoreCount = headerCounts[0]
+    val installedCount = headerCounts[1]
+    val updateCount = headerCounts[2]
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
@@ -2654,7 +2662,7 @@ private fun CategoryHeaderStats(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 CategoryStat(
-                    "" + group.size, "收录",
+                    "" + inStoreCount, "店内直装",
                 )
                 CategoryStat(
                     "" + installedCount, "你已装",
