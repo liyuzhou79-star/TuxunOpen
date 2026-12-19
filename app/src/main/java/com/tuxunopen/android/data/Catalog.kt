@@ -2073,10 +2073,15 @@ object UpdateSubscriptionStore {
         id in entries(context)
 
     private fun persist(context: Context, entries: Map<String, Long>) {
+        // Perf (v6.61.0): sortedBy copied the entries;
+        // collect and sort in place. Same stored text.
+        val sorted = ArrayList(entries.entries)
+        sorted.sortBy { it.key }
         prefs(context).edit().putString(
             "entries",
-            entries.entries.sortedBy { it.key }
-                .joinToString("\n") { "${it.key}\t${it.value}" },
+            sorted.joinToString("\n") {
+                "${it.key}\t${it.value}"
+            },
         ).apply()
     }
 
@@ -2340,22 +2345,42 @@ fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
         left = left,
         right = right,
         rows = rows,
-        onlyLeftPermissions = if (permsKnown) {
-            (leftPerms - rightPerms).sorted()
-        } else {
-            emptyList()
-        },
-        onlyRightPermissions = if (permsKnown) {
-            (rightPerms - leftPerms).sorted()
-        } else {
-            emptyList()
-        },
-        commonPermissions = if (permsKnown) {
-            leftPerms.intersect(rightPerms).sorted()
-        } else {
-            emptyList()
-        },
+        // Perf (v6.61.0): three set differences/
+        // intersections plus three sorted copies;
+        // one pass over both sets, sort each list
+        // in place. Same permission lists.
+        onlyLeftPermissions = comparePerms(
+            leftPerms, rightPerms, permsKnown, 0,
+        ),
+        onlyRightPermissions = comparePerms(
+            leftPerms, rightPerms, permsKnown, 1,
+        ),
+        commonPermissions = comparePerms(
+            leftPerms, rightPerms, permsKnown, 2,
+        ),
     )
+}
+
+// Perf (v6.61.0): which 0 = only left, 1 = only
+// right, 2 = common. Collects in one pass over the
+// relevant set and sorts in place; empty when the
+// permissions are unknown, as before.
+private fun comparePerms(
+    left: Set<String>,
+    right: Set<String>,
+    known: Boolean,
+    which: Int,
+): List<String> {
+    if (!known) return emptyList()
+    val out = ArrayList<String>()
+    val source = if (which == 1) right else left
+    val other = if (which == 1) left else right
+    for (perm in source) {
+        val inOther = perm in other
+        if (inOther == (which == 2)) out.add(perm)
+    }
+    out.sort()
+    return out
 }
 
 /** Full license name for display; SPDX id stays the machine key. */
@@ -2609,9 +2634,21 @@ object CatalogSnapshotStore {
         if (raw.isBlank() || limit <= 0) return emptyList()
         return try {
             val arr = JSONArray(raw)
-            (0 until arr.length()).mapNotNull { i ->
-                arr.optJSONObject(i)?.let { entryFromJson(it) }
-            }.sortedByDescending { it.timeMillis }.take(limit)
+            // Perf (v6.61.0): mapNotNull +
+            // sortedByDescending + take built three
+            // lists; collect once, sort in place
+            // (stable), trim. Same history.
+            val list = ArrayList<CatalogChangeEntry>()
+            for (i in 0 until arr.length()) {
+                val entry = arr.optJSONObject(i)
+                    ?.let { entryFromJson(it) }
+                if (entry != null) list.add(entry)
+            }
+            list.sortByDescending { it.timeMillis }
+            if (list.size > limit) {
+                list.subList(limit, list.size).clear()
+            }
+            list
         } catch (_: Exception) {
             emptyList()
         }
@@ -2742,27 +2779,39 @@ object CatalogSnapshotStore {
             currentReleases[id] = catalogReleaseSignature(app)
         }
         val isFirst = previous.isEmpty()
-        val newlyAdded = if (isFirst) {
-            emptyList()
-        } else {
-            currentIds.filter { it !in previous }
-        }
-        val removed = if (isFirst) {
-            emptyList()
-        } else {
-            previous.filter { it !in current }.sorted()
-        }
         val previousReleases = lastSeenReleases(context)
         // Updated = same id, different release fingerprint. When
         // the previous snapshot predates signature storage the map
         // is empty and nothing is claimed as updated.
-        val updated = if (isFirst || previousReleases.isEmpty()) {
-            emptyList()
-        } else {
-            currentIds.filter { id ->
-                val before = previousReleases[id]
-                before != null && before != currentReleases[id]
+        // Perf (v6.61.0): newly-added, removed and
+        // updated were three filter passes (removed
+        // plus a sorted copy); one pass over the
+        // current ids builds newly + updated, removed
+        // collects and sorts in place. Same lists.
+        val newlyAdded = ArrayList<String>()
+        val updated = ArrayList<String>()
+        if (!isFirst) {
+            val checkUpdated = previousReleases.isNotEmpty()
+            for (id in currentIds) {
+                if (id !in previous) {
+                    newlyAdded.add(id)
+                }
+                if (checkUpdated) {
+                    val before = previousReleases[id]
+                    if (before != null &&
+                        before != currentReleases[id]
+                    ) {
+                        updated.add(id)
+                    }
+                }
             }
+        }
+        val removed = ArrayList<String>()
+        if (!isFirst) {
+            for (id in previous) {
+                if (id !in current) removed.add(id)
+            }
+            removed.sort()
         }
         val today = formatCatalogDay(nowMillis)
         val snapshots = countSnapshots(context).toMutableList()
@@ -2817,8 +2866,18 @@ object CatalogSnapshotStore {
             )
             .putString(
                 "countSnapshots",
-                snapshots.takeLast(MAX_SNAPSHOTS)
-                    .joinToString("\n") { "${it.dateMillis}:${it.count}" },
+                // Perf (v6.61.0): trim in place instead
+                // of takeLast copying. Same stored text.
+                run {
+                    if (snapshots.size > MAX_SNAPSHOTS) {
+                        snapshots.subList(
+                            0, snapshots.size - MAX_SNAPSHOTS,
+                        ).clear()
+                    }
+                    snapshots.joinToString("\n") {
+                        "${it.dateMillis}:${it.count}"
+                    }
+                },
             )
         if (newlyAdded.isNotEmpty()) {
             editor.putString(
@@ -2826,8 +2885,14 @@ object CatalogSnapshotStore {
             ).putLong("lastNewlyAddedAt", nowMillis)
         }
         if (historyEntry != null) {
-            val entries = (listOf(historyEntry) + history(context))
-                .take(MAX_HISTORY)
+            // Perf (v6.61.0): collect capped directly
+            // instead of concat + take copies.
+            val entries = ArrayList<CatalogChangeEntry>()
+            entries.add(historyEntry)
+            for (old in history(context)) {
+                if (entries.size >= MAX_HISTORY) break
+                entries.add(old)
+            }
             val arr = JSONArray()
             for (entry in entries) arr.put(entryToJson(entry))
             editor.putString("changeHistory", arr.toString())
@@ -3410,12 +3475,25 @@ val catalogQualityComparator: Comparator<CatalogApp> =
         .thenBy { it.id }
 
 /** This list in [catalogQualityComparator] order; receiver untouched. */
-fun List<CatalogApp>.sortedByQuality(): List<CatalogApp> =
-    sortedWith(catalogQualityComparator)
+fun List<CatalogApp>.sortedByQuality(): List<CatalogApp> {
+    // Perf (v6.61.0): sortedWith copied twice
+    // internally; one copy, sorted in place.
+    val list = toMutableList()
+    list.sortWith(catalogQualityComparator)
+    return list
+}
 
 /** Editorial picks only, best quality first; empty on old catalogs. */
-fun List<CatalogApp>.featuredApps(): List<CatalogApp> =
-    filter { it.featured }.sortedByQuality()
+fun List<CatalogApp>.featuredApps(): List<CatalogApp> {
+    // Perf (v6.61.0): filter + sortedByQuality built
+    // two lists; collect once, sort in place.
+    val list = ArrayList<CatalogApp>()
+    for (app in this) {
+        if (app.featured) list.add(app)
+    }
+    list.sortWith(catalogQualityComparator)
+    return list
+}
 
 /**
  * Home featured row: editorial picks when the catalog has any,
@@ -3426,12 +3504,23 @@ fun List<CatalogApp>.featuredApps(): List<CatalogApp> =
 fun List<CatalogApp>.featuredOrTop(limit: Int = 8): List<CatalogApp> {
     if (limit <= 0) return emptyList()
     val picks = featuredApps()
+    // Perf (v6.61.0): the fallback filter + sort +
+    // take built three lists; collect, sort in
+    // place, trim. Same row.
     val pool = if (picks.isNotEmpty()) {
-        picks
+        picks.toMutableList()
     } else {
-        filter { !it.stale }.sortedByQuality()
+        val list = ArrayList<CatalogApp>()
+        for (app in this) {
+            if (!app.stale) list.add(app)
+        }
+        list.sortWith(catalogQualityComparator)
+        list
     }
-    return pool.take(limit)
+    if (pool.size > limit) {
+        pool.subList(limit, pool.size).clear()
+    }
+    return pool
 }
 
 /**

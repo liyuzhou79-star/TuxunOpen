@@ -289,10 +289,17 @@ object CatalogSubscriptionStore {
 
     private fun sorted(
         subs: List<CatalogSubscription>,
-    ): List<CatalogSubscription> = subs.sortedWith(
-        compareBy<CatalogSubscription> { it.kind.ordinal }
-            .thenBy(String.CASE_INSENSITIVE_ORDER) { it.value },
-    )
+    ): MutableList<CatalogSubscription> {
+        // Perf (v6.61.0): one copy, sorted in place.
+        val list = subs.toMutableList()
+        list.sortWith(
+            compareBy<CatalogSubscription> { it.kind.ordinal }
+                .thenBy(String.CASE_INSENSITIVE_ORDER) {
+                    it.value
+                },
+        )
+        return list
+    }
 
     private fun deduped(
         subs: List<CatalogSubscription>,
@@ -319,7 +326,12 @@ object CatalogSubscriptionStore {
                 )
             }
         }
-        return sorted(byKey.values.toList()).take(MAX_SUBSCRIPTIONS)
+        // Perf (v6.61.0): sort in place, trim in place.
+        val list = sorted(byKey.values.toList())
+        if (list.size > MAX_SUBSCRIPTIONS) {
+            list.subList(MAX_SUBSCRIPTIONS, list.size).clear()
+        }
+        return list
     }
 
     private fun loadRaw(context: Context): List<CatalogSubscription> {
@@ -355,8 +367,14 @@ object CatalogSubscriptionStore {
     fun list(
         context: Context,
         kind: CatalogSubscriptionKind,
-    ): List<CatalogSubscription> =
-        loadRaw(context).filter { it.kind == kind }
+    ): List<CatalogSubscription> {
+        // Perf (v6.61.0): collect directly.
+        val out = ArrayList<CatalogSubscription>()
+        for (sub in loadRaw(context)) {
+            if (sub.kind == kind) out.add(sub)
+        }
+        return out
+    }
 
     fun count(context: Context): Int = loadRaw(context).size
 
@@ -447,7 +465,16 @@ object CatalogSubscriptionStore {
         val updated = existing.copy(notifyUpdates = notifyUpdates)
         persist(
             context,
-            loadRaw(context).filter { it.key != updated.key } + updated,
+            // Perf (v6.61.0): collect + append directly
+            // instead of filter + concat copies.
+            run {
+                val kept = ArrayList<CatalogSubscription>()
+                for (sub in loadRaw(context)) {
+                    if (sub.key != updated.key) kept.add(sub)
+                }
+                kept.add(updated)
+                kept
+            },
         )
         return get(context, kind, value)
     }
@@ -469,12 +496,26 @@ object CatalogSubscriptionStore {
         alerts: List<CatalogSubscriptionAlert>,
         nowMillis: Long = System.currentTimeMillis(),
     ): Int {
-        val real = alerts.filter { !it.isEmpty }
+        // Perf (v6.61.0): collect real alerts and the
+        // alerted keys in the same pass; ids collect
+        // and sort in place. Same alerts and keys.
+        val real = ArrayList<CatalogSubscriptionAlert>()
+        val alertedKeys = HashSet<String>()
+        for (alert in alerts) {
+            if (!alert.isEmpty) {
+                real.add(alert)
+                alertedKeys.add(alert.subscription.key)
+            }
+        }
         if (real.isEmpty()) return 0
         var written = 0
         for (alert in real) {
-            val ids = (alert.newApps + alert.updatedApps)
-                .map { it.id }.sorted()
+            val ids = ArrayList<String>(
+                alert.newApps.size + alert.updatedApps.size,
+            )
+            for (app in alert.newApps) ids.add(app.id)
+            for (app in alert.updatedApps) ids.add(app.id)
+            ids.sort()
             val entry = NotificationInboxStore.add(
                 context = context,
                 kind = InboxKind.CATALOG_CHANGE,
@@ -490,17 +531,19 @@ object CatalogSubscriptionStore {
             )
             if (entry != null) written++
         }
-        val alertedKeys = real.map { it.subscription.key }.toSet()
-        persist(
-            context,
-            loadRaw(context).map { sub ->
+        // Perf (v6.61.0): stamp alerted subs directly
+        // instead of map-copying the whole list.
+        val stamped = ArrayList<CatalogSubscription>()
+        for (sub in loadRaw(context)) {
+            stamped.add(
                 if (sub.key in alertedKeys) {
                     sub.copy(lastAlertAtMillis = nowMillis)
                 } else {
                     sub
-                }
-            },
-        )
+                },
+            )
+        }
+        persist(context, stamped)
         return written
     }
 
@@ -814,17 +857,32 @@ val raw = prefs(context).getString(KEY, "")?: ""
 if (raw.isBlank()) return emptyList()
 return try {
 val arr = JSONArray(raw)
-(0 until arr.length()).mapNotNull { i ->
-arr.optJSONObject(i)?.let { sampleFromJson(it)}
-}.sortedByDescending { it.timeMillis}.take(MAX_SAMPLES)
+// Perf (v6.61.0): collect once, sort in place
+// (stable), trim. Same samples.
+val list = ArrayList<PerfSample>()
+for (i in 0 until arr.length()) {
+val sample = arr.optJSONObject(i)
+?.let { sampleFromJson(it)}
+if (sample != null) list.add(sample)
+}
+list.sortByDescending { it.timeMillis}
+if (list.size > MAX_SAMPLES) {
+list.subList(MAX_SAMPLES, list.size).clear()
+}
+list
 } catch (_: Exception) {
 emptyList()
 }
 }
 
 private fun persist(context: Context, samples: List<PerfSample>) {
-val capped = samples.sortedByDescending { it.timeMillis}
-.take(MAX_SAMPLES)
+// Perf (v6.61.0): one copy, sorted in place,
+// trimmed; caller's list untouched.
+val capped = samples.toMutableList()
+capped.sortByDescending { it.timeMillis}
+if (capped.size > MAX_SAMPLES) {
+capped.subList(MAX_SAMPLES, capped.size).clear()
+}
 if (capped.isEmpty()) {
 prefs(context).edit().remove(KEY).apply()
 return
@@ -871,9 +929,14 @@ kind: PerfEventKind? = null,
 limit: Int = MAX_SAMPLES,
 ): List<PerfSample> {
 if (limit <= 0) return emptyList()
-return loadRaw(context)
-.filter { kind == null || it.kind == kind}
-.take(limit)
+// Perf (v6.61.0): one pass, stop at the limit.
+val out = ArrayList<PerfSample>()
+for (sample in loadRaw(context)) {
+if (kind != null && sample.kind != kind) continue
+out.add(sample)
+if (out.size >= limit) break
+}
+return out
 }
 
 fun count(context: Context, kind: PerfEventKind? = null): Int =
@@ -935,18 +998,39 @@ fun summarize(
 kind: PerfEventKind,
 samples: List<PerfSample>,
 ): PerfKindSummary {
-val mine = samples.filter { it.kind == kind}
-.sortedByDescending { it.timeMillis}
-val okSamples = mine.filter { it.ok}
-val durations = okSamples.map { it.durationMillis}.sorted()
+// Perf (v6.61.0): filter + sort + filter + map +
+// sorted + take/drop + map/average walked the
+// samples many times; collect once, sort in
+// place, derive ok/durations in one pass and
+// average by index. Same summary numbers.
+val mine = ArrayList<PerfSample>()
+for (sample in samples) {
+if (sample.kind == kind) mine.add(sample)
+}
+mine.sortByDescending { it.timeMillis}
+val okSamples = ArrayList<PerfSample>()
+val durations = ArrayList<Long>()
+for (sample in mine) {
+if (sample.ok) {
+okSamples.add(sample)
+durations.add(sample.durationMillis)
+}
+}
+durations.sort()
 // Trend: newest half (at most 10) vs the half before it.
-val recent = okSamples.take(10)
-val earlier = okSamples.drop(recent.size).take(10)
-val trend = if (recent.size >= 3 && earlier.size >= 3) {
-val recentAvg = recent.map { it.durationMillis}
-.average()
-val earlierAvg = earlier.map { it.durationMillis}
-.average()
+val recentSize = minOf(10, okSamples.size)
+val earlierSize = minOf(10, okSamples.size - recentSize)
+val trend = if (recentSize >= 3 && earlierSize >= 3) {
+var recentSum = 0.0
+for (i in 0 until recentSize) {
+recentSum += okSamples[i].durationMillis
+}
+val recentAvg = recentSum / recentSize
+var earlierSum = 0.0
+for (i in recentSize until recentSize + earlierSize) {
+earlierSum += okSamples[i].durationMillis
+}
+val earlierAvg = earlierSum / earlierSize
 if (earlierAvg > 0) {
 ((recentAvg - earlierAvg) / earlierAvg * 100)
 .toInt()
@@ -965,7 +1049,10 @@ lastAtMillis = mine.firstOrNull()?.timeMillis?: 0L,
 averageMillis = if (durations.isEmpty()) {
 null
 } else {
-durations.average().toLong()
+// Same accumulation order as average().
+var sum = 0.0
+for (value in durations) sum += value
+(sum / durations.size).toLong()
 },
 medianMillis = durations.takeIf { it.isNotEmpty()}
 ?.let { percentile(it, 0.5)},

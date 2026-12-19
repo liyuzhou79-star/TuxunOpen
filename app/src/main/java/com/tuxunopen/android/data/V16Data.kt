@@ -440,16 +440,23 @@ object AppHealthCheck {
         val categoryMedian = categorySizes.mapValues {
             (_, sizes) -> medianPositive(sizes)
         }
-        val entries = apps.mapNotNull { app ->
-            val info = installed[app.id] ?: return@mapNotNull null
-            checkOne(
-                app = app,
-                info = info,
-                medianBytes = categoryMedian[app.category]
-                    ?.takeIf { it > 0 } ?: overallMedian,
-                nowMillis = nowMillis,
+        // Perf (v6.61.0): mapNotNull + sortedWith
+        // built two lists; collect once, sort in
+        // place. Same report order.
+        val entries = ArrayList<AppHealthEntry>()
+        for (app in apps) {
+            val info = installed[app.id] ?: continue
+            entries.add(
+                checkOne(
+                    app = app,
+                    info = info,
+                    medianBytes = categoryMedian[app.category]
+                        ?.takeIf { it > 0 } ?: overallMedian,
+                    nowMillis = nowMillis,
+                ),
             )
-        }.sortedWith(
+        }
+        entries.sortWith(
             compareBy<AppHealthEntry> { it.score }
                 .thenBy(String.CASE_INSENSITIVE_ORDER) { it.app.name }
                 .thenBy { it.app.id },
@@ -657,10 +664,13 @@ object AppHealthCheck {
             )
         }
 
-        val sortedIssues = issues.sortedWith(
+        // Perf (v6.61.0): sort the issue list in
+        // place instead of copying it.
+        issues.sortWith(
             compareBy<AppHealthIssue> { it.severity.ordinal }
                 .thenBy { it.kind.ordinal },
         )
+        val sortedIssues = issues
         return AppHealthEntry(
             app = app,
             installed = info,
@@ -976,13 +986,16 @@ object LocalRecommendationEngine {
             scored.add(AppRecommendation(app, score, reasons))
         }
 
-        val ranked = scored.sortedWith(
+        // Perf (v6.61.0): scored is already our own
+        // list; sort it in place. Same ranking.
+        scored.sortWith(
             compareByDescending<AppRecommendation> { it.score }
                 .thenByDescending { it.app.quality }
                 .thenByDescending { it.app.stars ?: -1L }
                 .thenBy(String.CASE_INSENSITIVE_ORDER) { it.app.name }
                 .thenBy { it.app.id },
         )
+        val ranked = scored
 
         // Diversity cap, then fill from the leftovers in rank order.
         val perCategoryCap = maxOf(2, (limit + 2) / 3)
@@ -996,7 +1009,10 @@ object LocalRecommendationEngine {
             picked.add(item)
         }
         if (picked.size < limit) {
-            val pickedIds = picked.map { it.app.id }.toSet()
+            // Perf (v6.61.0): build the id set
+            // directly, no intermediate list.
+            val pickedIds = HashSet<String>(picked.size)
+            for (item in picked) pickedIds.add(item.app.id)
             for (item in ranked) {
                 if (picked.size >= limit) break
                 if (item.app.id !in pickedIds) picked.add(item)
@@ -1049,11 +1065,21 @@ object LocalRecommendationEngine {
         }
         val tail = compareByDescending<Pair<String, Int>> { it.second }
             .thenBy { it.first }
+        // Perf (v6.61.0): map + sortedWith copied both
+        // rankings; build pairs directly, sort in place.
+        fun rankedPairs(
+            scores: HashMap<String, Int>,
+        ): List<Pair<String, Int>> {
+            val pairs = ArrayList<Pair<String, Int>>(
+                scores.size,
+            )
+            for ((key, value) in scores) pairs.add(key to value)
+            pairs.sortWith(tail)
+            return pairs
+        }
         return TasteProfile(
-            topCategories = categoryScore.entries
-                .map { it.key to it.value }.sortedWith(tail),
-            topAuthors = authorScore.entries
-                .map { it.key to it.value }.sortedWith(tail),
+            topCategories = rankedPairs(categoryScore),
+            topAuthors = rankedPairs(authorScore),
             favoriteCount = favoriteCount,
             ratedCount = ratedCount,
             highRatedCount = highRatedCount,
@@ -1231,12 +1257,16 @@ fun downloadTrafficStats(
             count = bucket.count + 1,
         )
     }
-    val byApp = appBuckets.values
-        .sortedWith(
-            compareByDescending<TrafficBucket> { it.bytes }
-                .thenBy { it.label },
-        )
-        .take(topApps.coerceAtLeast(0))
+    // Perf (v6.61.0): collect, sort in place, trim.
+    val byApp = ArrayList(appBuckets.values)
+    byApp.sortWith(
+        compareByDescending<TrafficBucket> { it.bytes }
+            .thenBy { it.label },
+    )
+    val byAppLimit = topApps.coerceAtLeast(0)
+    if (byApp.size > byAppLimit) {
+        byApp.subList(byAppLimit, byApp.size).clear()
+    }
     // Perf (v6.49.0): map built all five buckets,
     // filter and sorted copied again. Collect only
     // the used kinds and sort in place (stable).
@@ -1432,7 +1462,10 @@ object DownloadTrafficStore {
                 ),
             )
         }
-        return result.sortedByDescending { it.timeMillis }
+        // Perf (v6.61.0): result is our own list;
+        // sort it in place. Same order.
+        result.sortByDescending { it.timeMillis }
+        return result
     }
 
     /**
@@ -1662,15 +1695,22 @@ private fun rankingEntries(
     apps: List<CatalogApp>,
     scoreOf: (CatalogApp) -> Int,
     labelOf: (CatalogApp) -> String,
-): List<CategoryRankingEntry> =
-    apps.mapIndexed { index, app ->
-        CategoryRankingEntry(
-            rank = index + 1,
-            app = app,
-            score = scoreOf(app),
-            metricLabel = labelOf(app),
+): List<CategoryRankingEntry> {
+    // Perf (v6.61.0): build rows directly instead
+    // of mapIndexed copying. Same ranks and labels.
+    val rows = ArrayList<CategoryRankingEntry>(apps.size)
+    for ((index, app) in apps.withIndex()) {
+        rows.add(
+            CategoryRankingEntry(
+                rank = index + 1,
+                app = app,
+                score = scoreOf(app),
+                metricLabel = labelOf(app),
+            ),
         )
     }
+    return rows
+}
 
 private fun categoryTrend(
     apps: List<CatalogApp>,
@@ -1710,12 +1750,29 @@ private fun categoryTrend(
         buckets[formatCatalogMonth(cal.timeInMillis)] = 0
     }
     for (app in apps) {
-        val dates = app.history.mapNotNull { it.publishedAt }
-            .ifEmpty { listOfNotNull(app.publishedAt) }
-        for (iso in dates) {
+        // Perf (v6.61.0): mapNotNull + ifEmpty built a
+        // date list per app; walk history directly and
+        // fall back to publishedAt only when it has no
+        // dates. Same monthly counts.
+        var sawDate = false
+        for (entry in app.history) {
+            val iso = entry.publishedAt ?: continue
+            sawDate = true
             val month = catalogMonthKey(iso) ?: continue
             val count = buckets[month] ?: continue
             buckets[month] = count + 1
+        }
+        if (!sawDate) {
+            val iso = app.publishedAt
+            if (iso != null) {
+                val month = catalogMonthKey(iso)
+                if (month != null) {
+                    val count = buckets[month]
+                    if (count != null) {
+                        buckets[month] = count + 1
+                    }
+                }
+            }
         }
     }
     return CategoryTrend(
@@ -1725,8 +1782,18 @@ private fun categoryTrend(
         releasedLast365Days = last365,
         olderThanYear = older,
         unknownDate = unknown,
-        releasesPerMonth = buckets.entries.map { (month, count) ->
-            TrafficBucket(month, count.toLong(), count)
+        // Perf (v6.61.0): build the month buckets
+        // directly instead of map-copying.
+        releasesPerMonth = run {
+            val months = ArrayList<TrafficBucket>(
+                buckets.size,
+            )
+            for ((month, count) in buckets) {
+                months.add(
+                    TrafficBucket(month, count.toLong(), count),
+                )
+            }
+            months
         },
     )
 }
@@ -1780,7 +1847,14 @@ fun categoryBoard(
         category = category,
         appCount = group.size,
         totalBytes = totalBytes,
-        medianBytes = medianPositive(group.map { it.apkSize }),
+        // Perf (v6.61.0): collect sizes directly.
+        medianBytes = medianPositive(
+            run {
+                val sizes = ArrayList<Long>(group.size)
+                for (app in group) sizes.add(app.apkSize)
+                sizes
+            },
+        ),
         averageQuality = if (scored.isEmpty()) {
             null
         } else {
@@ -1793,13 +1867,22 @@ fun categoryBoard(
         newestPublishedAt = newestPublishedAt,
         trend = categoryTrend(group, nowMillis, trendMonths),
         activityBoard = rankingEntries(
-            group.sortedWith(
-                compareByDescending<CatalogApp> {
-                    catalogActivityScore(it, nowMillis)
-                }.thenByDescending { it.quality }
-                    .thenByDescending { it.stars ?: -1L }
-                    .then(tail),
-            ).take(limit),
+            // Perf (v6.61.0): boards copy once, sort
+            // in place, trim; group itself untouched.
+            run {
+                val board = group.toMutableList()
+                board.sortWith(
+                    compareByDescending<CatalogApp> {
+                        catalogActivityScore(it, nowMillis)
+                    }.thenByDescending { it.quality }
+                        .thenByDescending { it.stars ?: -1L }
+                        .then(tail),
+                )
+                if (board.size > limit) {
+                    board.subList(limit, board.size).clear()
+                }
+                board
+            },
             scoreOf = { catalogActivityScore(it, nowMillis) },
             labelOf = {
                 "活跃度 ${catalogActivityScore(it, nowMillis)} · " +
@@ -1807,25 +1890,52 @@ fun categoryBoard(
             },
         ),
         qualityBoard = rankingEntries(
-            scored.sortedByQuality().take(limit),
+            run {
+                val board = scored.toMutableList()
+                board.sortWith(catalogQualityComparator)
+                if (board.size > limit) {
+                    board.subList(limit, board.size).clear()
+                }
+                board
+            },
             scoreOf = { it.quality },
             labelOf = { "质量分 ${it.quality}" },
         ),
         starsBoard = rankingEntries(
-            group.filter { (it.stars ?: 0L) > 0 }
-                .sortedWith(
-                    compareByDescending<CatalogApp> { it.stars ?: -1L }
-                        .thenByDescending { it.quality }
+            run {
+                val board = ArrayList<CatalogApp>()
+                for (app in group) {
+                    if ((app.stars ?: 0L) > 0) board.add(app)
+                }
+                board.sortWith(
+                    compareByDescending<CatalogApp> {
+                        it.stars ?: -1L
+                    }.thenByDescending { it.quality }
                         .then(tail),
-                ).take(limit),
+                )
+                if (board.size > limit) {
+                    board.subList(limit, board.size).clear()
+                }
+                board
+            },
             scoreOf = { (it.stars ?: 0L).coerceAtMost(Int.MAX_VALUE.toLong()).toInt() },
             labelOf = { "${formatStars(it.stars ?: 0L)} 星" },
         ),
         smallestBoard = rankingEntries(
-            group.filter { it.apkSize > 0 }
-                .sortedWith(
-                    compareBy<CatalogApp> { it.apkSize }.then(tail),
-                ).take(limit),
+            run {
+                val board = ArrayList<CatalogApp>()
+                for (app in group) {
+                    if (app.apkSize > 0) board.add(app)
+                }
+                board.sortWith(
+                    compareBy<CatalogApp> { it.apkSize }
+                        .then(tail),
+                )
+                if (board.size > limit) {
+                    board.subList(limit, board.size).clear()
+                }
+                board
+            },
             scoreOf = {
                 (it.apkSize / 1024L).coerceAtMost(Int.MAX_VALUE.toLong())
                     .toInt()

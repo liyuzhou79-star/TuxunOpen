@@ -320,19 +320,31 @@ fun RatingsScreen(
     var ratingsExpanded by remember {
         mutableStateOf(false)
     }
+    // Perf (v6.61.0): associateBy and sortedWith built
+    // extra tables/lists and take(15) copied on every
+    // recomposition; build directly, sort a copy in
+    // place, cache the shown slice. Same order.
     val appById = remember(state.apps) {
-        state.apps.associateBy { it.id }
+        val map = LinkedHashMap<String, CatalogApp>(
+            state.apps.size,
+        )
+        for (app in state.apps) map[app.id] = app
+        map
     }
     val sorted = remember(state.ratingNotes) {
-        state.ratingNotes.sortedWith(
+        val list = state.ratingNotes.toMutableList()
+        list.sortWith(
             compareByDescending<PersonalAppNote> { it.rating }
                 .thenByDescending { it.updatedAtMillis },
         )
+        list
     }
-    val shownRatings = if (ratingsExpanded) {
-        sorted
-    } else {
-        sorted.take(15)
+    val shownRatings = remember(sorted, ratingsExpanded) {
+        if (ratingsExpanded || sorted.size <= 15) {
+            sorted
+        } else {
+            sorted.subList(0, 15)
+        }
     }
     // Slim (v6.8.0): the rated list, the noted count
     // and the average below were three uncached passes

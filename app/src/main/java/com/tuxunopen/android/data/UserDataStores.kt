@@ -107,9 +107,15 @@ object FavoriteGroups {
         if (raw.isBlank()) return emptyList()
         return try {
             val arr = JSONArray(raw)
-            (0 until arr.length()).mapNotNull { i ->
-                arr.optJSONObject(i)?.let { groupFromJson(it) }
+            // Perf (v6.61.0): mapNotNull built an
+            // intermediate list; collect directly.
+            val list = ArrayList<FavoriteGroup>()
+            for (i in 0 until arr.length()) {
+                val group = arr.optJSONObject(i)
+                    ?.let { groupFromJson(it) }
+                if (group != null) list.add(group)
             }
+            list
         } catch (_: Exception) {
             // Corrupt storage must not crash the favorites page;
             // the next save rewrites it cleanly.
@@ -123,12 +129,18 @@ object FavoriteGroups {
         prefs(context).edit().putString(KEY, arr.toString()).apply()
     }
 
-    private fun sorted(groups: List<FavoriteGroup>): List<FavoriteGroup> =
-        groups.sortedWith(
+    private fun sorted(
+        groups: List<FavoriteGroup>,
+    ): List<FavoriteGroup> {
+        // Perf (v6.61.0): one copy, sorted in place.
+        val list = groups.toMutableList()
+        list.sortWith(
             compareBy<FavoriteGroup> { it.sortOrder }
                 .thenBy { it.createdAtMillis }
                 .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name },
         )
+        return list
+    }
 
     private fun cleanName(name: String): String {
         val clean = name.trim()
@@ -814,9 +826,14 @@ object SavedSearches {
         if (raw.isBlank()) return emptyList()
         return try {
             val arr = JSONArray(raw)
-            (0 until arr.length()).mapNotNull { i ->
-                arr.optJSONObject(i)?.let { searchFromJson(it) }
+            // Perf (v6.61.0): collect directly.
+            val list = ArrayList<SavedSearch>()
+            for (i in 0 until arr.length()) {
+                val search = arr.optJSONObject(i)
+                    ?.let { searchFromJson(it) }
+                if (search != null) list.add(search)
             }
+            list
         } catch (_: Exception) {
             emptyList()
         }
@@ -832,13 +849,17 @@ object SavedSearches {
      * Saved searches, pinned first, then most recently used,
      * then most used, then newest. This is the display order.
      */
-    fun list(context: Context): List<SavedSearch> =
-        loadRaw(context).sortedWith(
+    fun list(context: Context): List<SavedSearch> {
+        // Perf (v6.61.0): one copy, sorted in place.
+        val list = loadRaw(context).toMutableList()
+        list.sortWith(
             compareByDescending<SavedSearch> { it.pinned }
                 .thenByDescending { it.lastUsedAtMillis }
                 .thenByDescending { it.useCount }
                 .thenByDescending { it.createdAtMillis },
         )
+        return list
+    }
 
     /** Pinned searches only, in [list] order. */
     fun pinned(context: Context): List<SavedSearch> =
@@ -1226,9 +1247,17 @@ object PersonalNotesStore {
         return try {
             val arr = JSONArray(raw)
             val seen = HashSet<String>()
-            (0 until arr.length()).mapNotNull { i ->
-                arr.optJSONObject(i)?.let { noteFromJson(it) }
-            }.filter { seen.add(it.appId) }
+            // Perf (v6.61.0): mapNotNull + filter built
+            // two lists; collect with the dedupe inline.
+            val list = ArrayList<PersonalAppNote>()
+            for (i in 0 until arr.length()) {
+                val note = arr.optJSONObject(i)
+                    ?.let { noteFromJson(it) }
+                if (note != null && seen.add(note.appId)) {
+                    list.add(note)
+                }
+            }
+            list
         } catch (_: Exception) {
             emptyList()
         }
@@ -1242,11 +1271,18 @@ object PersonalNotesStore {
         prefs(context).edit().putString(KEY, arr.toString()).apply()
     }
 
-    private fun sorted(entries: List<PersonalAppNote>) =
-        entries.sortedWith(
-            compareByDescending<PersonalAppNote> { it.updatedAtMillis }
-                .thenBy { it.appId },
+    private fun sorted(
+        entries: List<PersonalAppNote>,
+    ): List<PersonalAppNote> {
+        // Perf (v6.61.0): one copy, sorted in place.
+        val list = entries.toMutableList()
+        list.sortWith(
+            compareByDescending<PersonalAppNote> {
+                it.updatedAtMillis
+            }.thenBy { it.appId },
         )
+        return list
+    }
 
     /** Every stored entry, most recently edited first. */
     fun list(context: Context): List<PersonalAppNote> =
@@ -1902,10 +1938,19 @@ object NotificationInboxStore {
         if (raw.isBlank()) return emptyList()
         return try {
             val arr = JSONArray(raw)
-            (0 until arr.length()).mapNotNull { i ->
-                arr.optJSONObject(i)?.let { entryFromJson(it) }
-            }.sortedByDescending { it.timeMillis }
-                .take(MAX_ENTRIES)
+            // Perf (v6.61.0): collect once, sort in
+            // place (stable), trim. Same inbox.
+            val list = ArrayList<InboxEntry>()
+            for (i in 0 until arr.length()) {
+                val entry = arr.optJSONObject(i)
+                    ?.let { entryFromJson(it) }
+                if (entry != null) list.add(entry)
+            }
+            list.sortByDescending { it.timeMillis }
+            if (list.size > MAX_ENTRIES) {
+                list.subList(MAX_ENTRIES, list.size).clear()
+            }
+            list
         } catch (_: Exception) {
             // Corrupt storage must not crash the inbox page;
             // the next save rewrites it cleanly.
@@ -1914,8 +1959,13 @@ object NotificationInboxStore {
     }
 
     private fun persist(context: Context, entries: List<InboxEntry>) {
-        val capped = entries.sortedByDescending { it.timeMillis }
-            .take(MAX_ENTRIES)
+        // Perf (v6.61.0): one copy, sorted in place,
+        // trimmed; the caller's list is untouched.
+        val capped = entries.toMutableList()
+        capped.sortByDescending { it.timeMillis }
+        if (capped.size > MAX_ENTRIES) {
+            capped.subList(MAX_ENTRIES, capped.size).clear()
+        }
         if (capped.isEmpty()) {
             prefs(context).edit().remove(KEY).apply()
             return
@@ -1933,10 +1983,16 @@ object NotificationInboxStore {
         limit: Int = MAX_ENTRIES,
     ): List<InboxEntry> {
         if (limit <= 0) return emptyList()
-        return loadRaw(context)
-            .filter { kind == null || it.kind == kind }
-            .filter { !unreadOnly || !it.read }
-            .take(limit)
+        // Perf (v6.61.0): two filters + take built
+        // three lists; one pass, stop at the limit.
+        val out = ArrayList<InboxEntry>()
+        for (entry in loadRaw(context)) {
+            if (kind != null && entry.kind != kind) continue
+            if (unreadOnly && entry.read) continue
+            out.add(entry)
+            if (out.size >= limit) break
+        }
+        return out
     }
 
     fun count(context: Context, kind: InboxKind? = null): Int =
@@ -1944,12 +2000,23 @@ object NotificationInboxStore {
 
     fun summary(context: Context): InboxSummary {
         val entries = loadRaw(context)
+        // Perf (v6.61.0): unread plus one count pass
+        // per kind rescanned the inbox; one pass
+        // counts everything. Same summary.
+        var unread = 0
+        val byKind = LinkedHashMap<InboxKind, Int>()
+        for (kind in InboxKind.entries) byKind[kind] = 0
+        for (entry in entries) {
+            if (!entry.read) {
+                unread++
+                byKind[entry.kind] =
+                    (byKind[entry.kind] ?: 0) + 1
+            }
+        }
         return InboxSummary(
             total = entries.size,
-            unread = entries.count { !it.read },
-            unreadByKind = InboxKind.entries.associateWith { kind ->
-                entries.count { !it.read && it.kind == kind }
-            },
+            unread = unread,
+            unreadByKind = byKind,
             latest = entries.firstOrNull(),
         )
     }

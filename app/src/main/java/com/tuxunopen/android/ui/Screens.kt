@@ -1156,8 +1156,17 @@ fun HomeScreen(
                         }
                         item(key = "category-grid") {
                             val gridCounts = remember(apps) {
-                                apps.groupingBy { it.category }
-                                    .eachCount()
+                                // Perf (v6.61.0): groupingBy
+                                // + eachCount built extra
+                                // tables; count in one pass.
+                                val counts =
+                                    HashMap<String, Int>()
+                                for (app in apps) {
+                                    counts[app.category] =
+                                        (counts[app.category]
+                                            ?: 0) + 1
+                                }
+                                counts
                             }
                             Column(
                                 verticalArrangement =

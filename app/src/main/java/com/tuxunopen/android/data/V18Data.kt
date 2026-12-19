@@ -470,10 +470,21 @@ object MonthlyStorageSnapshotStore {
         val snapshot = MonthlyStorageSnapshot.fromUsage(
             StorageManager.usage(context), nowMillis,
         )
-        val next = (listOf(snapshot) + list(context)
-            .filter { it.monthKey != snapshot.monthKey })
-            .sortedByDescending { it.monthKey }
-            .take(MAX_MONTHS)
+        // Perf (v6.61.0): concat + filter + sort +
+        // take built several lists; collect once,
+        // sort in place (stable, new sample first
+        // on ties as before), trim. Same months.
+        val next = ArrayList<MonthlyStorageSnapshot>()
+        next.add(snapshot)
+        for (old in list(context)) {
+            if (old.monthKey != snapshot.monthKey) {
+                next.add(old)
+            }
+        }
+        next.sortByDescending { it.monthKey }
+        if (next.size > MAX_MONTHS) {
+            next.subList(MAX_MONTHS, next.size).clear()
+        }
         persist(context, next)
         return snapshot
     }
@@ -568,9 +579,13 @@ object MonthlyStorageSnapshotStore {
                 byMonth[monthKey] = snapshot
             }
         }
-        return byMonth.values
-            .sortedByDescending { it.monthKey }
-            .take(MAX_MONTHS)
+        // Perf (v6.61.0): collect, sort in place, trim.
+        val months = ArrayList(byMonth.values)
+        months.sortByDescending { it.monthKey }
+        if (months.size > MAX_MONTHS) {
+            months.subList(MAX_MONTHS, months.size).clear()
+        }
+        return months
     }
 
     /**
@@ -597,12 +612,13 @@ object MonthlyStorageSnapshotStore {
             }
         }
         if (changed == 0) return 0
-        persist(
-            context,
-            byMonth.values
-                .sortedByDescending { it.monthKey }
-                .take(MAX_MONTHS),
-        )
+        // Perf (v6.61.0): collect, sort in place, trim.
+        val months = ArrayList(byMonth.values)
+        months.sortByDescending { it.monthKey }
+        if (months.size > MAX_MONTHS) {
+            months.subList(MAX_MONTHS, months.size).clear()
+        }
+        persist(context, months)
         return changed
     }
 }
@@ -639,7 +655,9 @@ fun storageSlices(usage: StorageUsage): List<StorageSlice> {
             0.0
         },
     )
-    return listOf(
+    // Perf (v6.61.0): sort the slice list in place
+    // instead of sortedByDescending copying it.
+    val slices = mutableListOf(
         slice(
             "icons", "图标缓存",
             usage.iconCacheBytes, usage.iconCacheCount,
@@ -665,7 +683,9 @@ fun storageSlices(usage: StorageUsage): List<StorageSlice> {
             "records", "记录（设置/收藏/历史等）",
             usage.recordsBytes, usage.downloadRecordCount,
         ),
-    ).sortedByDescending { it.bytes }
+    )
+    slices.sortByDescending { it.bytes }
+    return slices
 }
 
 /**
@@ -958,12 +978,21 @@ object MonthlyUsageReports {
                 buckets.sortByDescending { it.bytes }
                 buckets
             },
-            byApp = appBuckets.values
-                .sortedWith(
-                    compareByDescending<TrafficBucket> { it.bytes }
-                        .thenBy { it.label },
+            // Perf (v6.61.0): collect, sort in place,
+            // trim. Same buckets.
+            byApp = run {
+                val buckets = ArrayList(appBuckets.values)
+                buckets.sortWith(
+                    compareByDescending<TrafficBucket> {
+                        it.bytes
+                    }.thenBy { it.label },
                 )
-                .take(topApps.coerceAtLeast(0)),
+                val cap = topApps.coerceAtLeast(0)
+                if (buckets.size > cap) {
+                    buckets.subList(cap, buckets.size).clear()
+                }
+                buckets
+            },
             byDay = byDayMap.values.toList(),
             activeDays = byDayMap.values.count { it.count > 0 },
             largestDownload = largestDownload,
@@ -1563,7 +1592,9 @@ object WidgetDataProvider {
                 else -> waiting.add(app to info)
             }
         }
-        val sortedWaiting = waiting.sortedWith(
+        // Perf (v6.61.0): waiting is our own list;
+        // sort it in place. Same widget order.
+        waiting.sortWith(
             compareByDescending<Pair<CatalogApp, InstalledInfo>> {
                 it.first.id in subscribedIds
             }.thenByDescending {
@@ -1584,10 +1615,15 @@ object WidgetDataProvider {
             updateTotalBytes = waiting.sumOf {
                 it.first.apkSize.coerceAtLeast(0L)
             },
-            updates = sortedWaiting
-                .take(updateLimit.coerceAtLeast(0))
-                .map { (app, info) ->
-                    WidgetUpdateItem(
+            // Perf (v6.61.0): take + map copied the
+            // widget rows; build capped rows directly.
+            updates = run {
+                val rows = ArrayList<WidgetUpdateItem>()
+                val cap = updateLimit.coerceAtLeast(0)
+                for ((app, info) in waiting) {
+                    if (rows.size >= cap) break
+                    rows.add(
+                        WidgetUpdateItem(
                         appId = app.id,
                         name = app.name,
                         packageName = app.packageName,
@@ -1599,12 +1635,18 @@ object WidgetDataProvider {
                         apkSize = app.apkSize,
                         iconUrl = app.iconUrl,
                         subscribed = app.id in subscribedIds,
+                        ),
                     )
-                },
-            recommendations = recommendations
-                .take(recommendationLimit.coerceAtLeast(0))
-                .map { item ->
-                    WidgetRecommendedItem(
+                }
+                rows
+            },
+            recommendations = run {
+                val rows = ArrayList<WidgetRecommendedItem>()
+                val cap = recommendationLimit.coerceAtLeast(0)
+                for (item in recommendations) {
+                    if (rows.size >= cap) break
+                    rows.add(
+                        WidgetRecommendedItem(
                         appId = item.app.id,
                         name = item.app.name,
                         intro = item.app.intro,
@@ -1614,8 +1656,11 @@ object WidgetDataProvider {
                         iconUrl = item.app.iconUrl,
                         reason = item.primaryReason,
                         score = item.score,
+                        ),
                     )
-                },
+                }
+                rows
+            },
         )
     }
 

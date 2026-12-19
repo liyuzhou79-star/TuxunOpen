@@ -3155,6 +3155,9 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.61.0" to "更顺：" +
+                            "排行记录一" +
+                            "趟。",
                         "v6.60.0" to "更顺：" +
                             "统计导入一" +
                             "趟。",
@@ -4007,7 +4010,11 @@ private fun FavoritesScreen(
                 counts[tag] = (counts[tag] ?: 0) + 1
             }
         }
-        Triple(counts.keys.sorted(), counts, untagged)
+        // Perf (v6.61.0): keys.sorted() copied the tag
+        // table; collect and sort in place. Same tags.
+        val tags = ArrayList(counts.keys)
+        tags.sort()
+        Triple(tags, counts, untagged)
     }
     val allTags = tagIndex.first
     val tagCounts = tagIndex.second
@@ -5675,9 +5682,17 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     // licenseFamily used to run three times
                     // per app on every recomposition.
                     val familyCounts = remember(apps) {
-                        apps.groupingBy {
-                            licenseFamily(it.license)
-                        }.eachCount()
+                        // Perf (v6.61.0): groupingBy +
+                        // eachCount built extra tables;
+                        // count in one pass. Same numbers.
+                        val counts = HashMap<String, Int>()
+                        for (app in apps) {
+                            val family =
+                                licenseFamily(app.license)
+                            counts[family] =
+                                (counts[family] ?: 0) + 1
+                        }
+                        counts
                     }
                     val permissive = familyCounts["宽松"] ?: 0
                     val copyleft = familyCounts["传染性"] ?: 0
@@ -5714,15 +5729,27 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             val names = reps.getValue(key)
                             if (names.size < 3) names.add(app.name)
                         }
-                        order.map { key ->
-                            GroupSummary(
-                                label = key,
-                                count = counts.getValue(key),
-                                stars = 0L,
-                                representatives = reps.getValue(key)
-                                    .joinToString("、"),
+                        // Perf (v6.61.0): map +
+                        // sortedByDescending copied the
+                        // ranking; build once, sort in
+                        // place (stable). Same ranking.
+                        val groups = ArrayList<GroupSummary>(
+                            order.size,
+                        )
+                        for (key in order) {
+                            groups.add(
+                                GroupSummary(
+                                    label = key,
+                                    count = counts.getValue(key),
+                                    stars = 0L,
+                                    representatives =
+                                        reps.getValue(key)
+                                            .joinToString("、"),
+                                ),
                             )
-                        }.sortedByDescending { it.count }
+                        }
+                        groups.sortByDescending { it.count }
+                        groups
                     }
                     // Perf (v6.51.0): take(5) copied on
                     // every recomposition; cache it.
@@ -5821,19 +5848,30 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             val names = reps.getValue(key)
                             if (names.size < 3) names.add(app.name)
                         }
-                        order.map { key ->
-                            GroupSummary(
-                                label = key,
-                                count = counts.getValue(key),
-                                stars = starSums[key] ?: 0L,
-                                representatives = reps.getValue(key)
-                                    .joinToString("、"),
+                        // Perf (v6.61.0): map + sortedWith
+                        // copied the ranking; build once,
+                        // sort in place (stable).
+                        val groups = ArrayList<GroupSummary>(
+                            order.size,
+                        )
+                        for (key in order) {
+                            groups.add(
+                                GroupSummary(
+                                    label = key,
+                                    count = counts.getValue(key),
+                                    stars = starSums[key] ?: 0L,
+                                    representatives =
+                                        reps.getValue(key)
+                                            .joinToString("、"),
+                                ),
                             )
-                        }.sortedWith(
+                        }
+                        groups.sortWith(
                             compareByDescending<GroupSummary> {
                                 it.count
                             }.thenByDescending { it.stars },
                         )
+                        groups
                     }
                     Text(
                         "共 ${authorGroups.size} 位作者/团队。" +
@@ -6072,25 +6110,52 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
     // by default (most-used first); the other common ones fold
     // behind a toggle instead of twenty-plus full cards.
     // Counts are cached instead of recounting per card.
+    // Perf (v6.61.0): groupingBy + eachCount, keys
+    // sortedWith, filter against a list and present +
+    // others each built extra lists; count in one pass,
+    // sort in place, check a set, join directly. Same
+    // licenses, counts and order.
     val counts = remember(state.apps) {
-        state.apps.groupingBy { it.license }.eachCount()
+        val map = HashMap<String, Int>()
+        for (app in state.apps) {
+            map[app.license] = (map[app.license] ?: 0) + 1
+        }
+        map
     }
     val present = remember(counts) {
-        counts.keys.sortedWith(
+        val keys = ArrayList(counts.keys)
+        keys.sortWith(
             compareByDescending<String> { counts[it] ?: 0 }
                 .thenBy { it },
         )
+        keys
     }
     val others = remember(present) {
-        listOf(
+        val presentSet = HashSet(present)
+        val rest = ArrayList<String>()
+        for (spdx in listOf(
             "MIT", "Apache-2.0", "GPL-2.0", "GPL-3.0", "LGPL-2.1",
             "LGPL-3.0", "AGPL-3.0", "MPL-2.0", "BSD-2-Clause",
             "BSD-3-Clause", "EPL-1.0", "EPL-2.0", "EUPL-1.2",
             "ISC", "Zlib", "Unlicense", "CC0-1.0",
-        ).filter { it !in present }
+        )) {
+            if (spdx !in presentSet) rest.add(spdx)
+        }
+        rest
     }
     var showOthers by remember { mutableStateOf(false) }
-    val shown = if (showOthers) present + others else present
+    val shown = remember(present, others, showOthers) {
+        if (showOthers) {
+            val all = ArrayList<String>(
+                present.size + others.size,
+            )
+            all.addAll(present)
+            all.addAll(others)
+            all
+        } else {
+            present
+        }
+    }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("许可证说明", onBack)
         Column(

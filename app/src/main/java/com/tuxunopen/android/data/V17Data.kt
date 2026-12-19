@@ -652,10 +652,18 @@ title: String = "",
 note: String = "",
 exportedAtMillis: Long = System.currentTimeMillis(),
 ): String {
-val cleanIds = ids.map { it.trim()}
-.filter { it.length in 1..128 && ID_PATTERN.matches(it)}
-.distinct()
-val idSet = cleanIds.toSet()
+// Perf (v6.61.0): map + filter + distinct + toSet
+// built several lists; one pass trims, checks and
+// dedupes into the list and its set together.
+val cleanIds = ArrayList<String>()
+val idSet = LinkedHashSet<String>()
+for (raw in ids) {
+val id = raw.trim()
+if (id.length in 1..128 && ID_PATTERN.matches(id) &&
+idSet.add(id)) {
+cleanIds.add(id)
+}
+}
 val byId = catalog.associateBy { it.id}
 val favorites = JSONArray()
 for (id in cleanIds) {
@@ -720,10 +728,18 @@ note: String = "",
 exportedAtMillis: Long = System.currentTimeMillis(),
 ): String {
 val byId = catalog.associateBy { it.id}
-val cleanIds = ids.map { it.trim()}
-.filter { it.length in 1..128 && ID_PATTERN.matches(it)}
-.distinct()
-val idSet = cleanIds.toSet()
+// Perf (v6.61.0): map + filter + distinct + toSet
+// built several lists; one pass trims, checks and
+// dedupes into the list and its set together.
+val cleanIds = ArrayList<String>()
+val idSet = LinkedHashSet<String>()
+for (raw in ids) {
+val id = raw.trim()
+if (id.length in 1..128 && ID_PATTERN.matches(id) &&
+idSet.add(id)) {
+cleanIds.add(id)
+}
+}
 val grouped = HashSet<String>()
 val sb = StringBuilder()
 sb.appendLine("${title.trim().ifBlank { "我的收藏"}}")
@@ -1442,24 +1458,31 @@ private fun distributionSlices(
         byteSums[key] = (byteSums[key] ?: 0L) +
             app.apkSize.coerceAtLeast(0L)
     }
-    return order.map { key ->
+    // Perf (v6.61.0): map + sortedWith copied the
+    // slices; build once, sort in place. Same slices.
+    val slices = ArrayList<DistributionSlice>(order.size)
+    for (key in order) {
         val count = counts.getValue(key)
         val bytes = byteSums.getValue(key)
         val (label, subLabel) = labelOf(key, firsts.getValue(key))
-        DistributionSlice(
-            key = key,
-            label = label,
-            subLabel = subLabel,
-            count = count,
-            percent = count * 100.0 / apps.size,
-            totalBytes = bytes,
-            averageBytes = bytes / count,
+        slices.add(
+            DistributionSlice(
+                key = key,
+                label = label,
+                subLabel = subLabel,
+                count = count,
+                percent = count * 100.0 / apps.size,
+                totalBytes = bytes,
+                averageBytes = bytes / count,
+            ),
         )
-    }.sortedWith(
+    }
+    slices.sortWith(
         compareByDescending<DistributionSlice> { it.count }
             .thenByDescending { it.totalBytes }
             .thenBy { it.label },
     )
+    return slices
 }
 
 /** Nearest-rank percentile of sorted values; 0 when empty. */
@@ -1478,9 +1501,18 @@ private fun percentileOf(sorted: List<Long>, percent: Int): Long {
 fun catalogDistributionStats(
     apps: List<CatalogApp>,
 ): CatalogDistributionStats {
-    val known = apps.filter { it.apkSize > 0 }
-    val knownSizes = known.map { it.apkSize }.sorted()
-    val totalKnownBytes = knownSizes.sum()
+    // Perf (v6.61.0): filter + map + sorted + sum
+    // walked the catalog four times; collect sizes
+    // and the total in one pass, sort in place.
+    val knownSizes = ArrayList<Long>()
+    var totalKnownBytes = 0L
+    for (app in apps) {
+        if (app.apkSize > 0) {
+            knownSizes.add(app.apkSize)
+            totalKnownBytes += app.apkSize
+        }
+    }
+    knownSizes.sort()
     val byLicense = distributionSlices(
         apps,
         keyOf = { licenseKey(it) },

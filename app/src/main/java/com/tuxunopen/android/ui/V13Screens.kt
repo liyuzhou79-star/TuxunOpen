@@ -660,23 +660,38 @@ fun ChangelogScreen(
     val updates = remember(
         state.apps, state.installedTick, state.ignoredUpdates,
     ) {
-        state.apps.filter { app ->
+        // Perf (v6.61.0): filter + sortedWith copied
+        // the update list; collect once, sort in place
+        // (stable). Same updates, same order.
+        val list = ArrayList<CatalogApp>()
+        for (app in state.apps) {
             val info = state.installed(app)
-            info != null && hasUpdate(app, info)
-        }.sortedWith(
+            if (info != null && hasUpdate(app, info)) {
+                list.add(app)
+            }
+        }
+        list.sortWith(
             compareBy<CatalogApp> {
                 it.id in state.ignoredUpdates
             }.thenByDescending { it.publishedAt ?: "" },
         )
+        list
     }
-    val active = remember(updates, state.ignoredUpdates) {
-        updates.filter { it.id !in state.ignoredUpdates }
+    // Perf (v6.61.0): the active list and its byte
+    // total were two passes; one pass builds both.
+    val activePair = remember(updates, state.ignoredUpdates) {
+        val list = ArrayList<CatalogApp>()
+        var bytes = 0L
+        for (app in updates) {
+            if (app.id !in state.ignoredUpdates) {
+                list.add(app)
+                bytes += app.apkSize
+            }
+        }
+        list to bytes
     }
-    // Slim (v6.16.0): summary total re-summed on every
-    // recomposition; remember it. Number unchanged.
-    val activeBytes = remember(active) {
-        active.sumOf { it.apkSize }
-    }
+    val active = activePair.first
+    val activeBytes = activePair.second
     var expanded by remember { mutableStateOf<Set<String>>(emptySet()) }
     // Slim (v5.4.0): list defaults to first 15; expand-all /
     // collapse-all for the notes still cover every update.
