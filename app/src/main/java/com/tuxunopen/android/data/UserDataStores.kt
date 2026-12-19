@@ -575,7 +575,7 @@ object FavoriteGroups {
         var membersAdded = 0
         val favorites = LinkedHashSet(FavoritesStore.load(context))
         for (group in incoming) {
-            val byName = groups.indexOfFirst {
+            val byName = groups.indexOfFirstDirect {
                 it.name.equalsIgnoreCaseDirect(group.name, ignoreCase = true)
             }
             if (byName >= 0) {
@@ -775,7 +775,7 @@ data class SavedSearch(
     // lowercased keyword used to be rebuilt for every app
     // checked. Fields are vals; cache on the instance.
     private val wantedCategory: String by lazy {
-        category?.trimDirect().orEmpty()
+        category?.trimDirect().orEmptyDirect()
     }
     private val queryKey: String by lazy {
         query.trimDirect().lowercaseDirect()
@@ -811,7 +811,7 @@ data class SavedSearch(
     fun summary(): String {
         val parts = ArrayList<String>()
         if (query.isNotBlankDirect()) parts.add(query.trimDirect())
-        category?.trimDirect()?.takeIf { it.isNotEmptyDirect() }?.let { parts.add(it) }
+        category?.trimDirect()?.takeIfDirect { it.isNotEmptyDirect() }?.let { parts.add(it) }
         for (source in filter.sources.sortedDirect()) {
             parts.add(
                 when (CatalogSearchFilter.normalizeSource(source)) {
@@ -888,9 +888,9 @@ object SavedSearches {
     private fun sameCondition(a: SavedSearch, b: SavedSearch): Boolean =
         a.query.trimDirect().equalsIgnoreCaseDirect(b.query.trimDirect(), ignoreCase = true) &&
             a.favoritesOnly == b.favoritesOnly &&
-            a.category?.trimDirect().orEmpty()
-                .equalsIgnoreCaseDirect(b.category?.trimDirect().orEmpty(), ignoreCase = true) &&
-            a.sort?.trimDirect().orEmpty() == b.sort?.trimDirect().orEmpty() &&
+            a.category?.trimDirect().orEmptyDirect()
+                .equalsIgnoreCaseDirect(b.category?.trimDirect().orEmptyDirect(), ignoreCase = true) &&
+            a.sort?.trimDirect().orEmptyDirect() == b.sort?.trimDirect().orEmptyDirect() &&
             normalizeFilter(a.filter) == normalizeFilter(b.filter)
 
     private fun searchToJson(search: SavedSearch): JSONObject {
@@ -959,9 +959,9 @@ object SavedSearches {
             filter = filter,
             favoritesOnly = obj.optBoolean("favoritesOnly"),
             category = obj.optString("category").trimDirect()
-                .takeIf { it.isNotEmptyDirect() && it != "null" },
+                .takeIfDirect { it.isNotEmptyDirect() && it != "null" },
             sort = obj.optString("sort").trimDirect()
-                .takeIf { it.isNotEmptyDirect() && it != "null" },
+                .takeIfDirect { it.isNotEmptyDirect() && it != "null" },
             pinned = obj.optBoolean("pinned"),
             createdAtMillis = obj.optLong("createdAt"),
             updatedAtMillis = obj.optLong("updatedAt"),
@@ -1056,8 +1056,8 @@ object SavedSearches {
             query = query.trimDirect().takeDirect(MAX_QUERY),
             filter = normalizeFilter(filter),
             favoritesOnly = favoritesOnly,
-            category = category?.trimDirect()?.takeIf { it.isNotEmptyDirect() },
-            sort = sort?.trimDirect()?.takeIf { it.isNotEmptyDirect() },
+            category = category?.trimDirect()?.takeIfDirect { it.isNotEmptyDirect() },
+            sort = sort?.trimDirect()?.takeIfDirect { it.isNotEmptyDirect() },
             pinned = pinned,
         )
         if (!draft.isMeaningful) {
@@ -1119,19 +1119,19 @@ object SavedSearches {
         val current = searches.firstDirect { it.id == id } ?: return null
         val updated = current.copy(
             name = name?.trimDirect()?.takeDirect(MAX_NAME)
-                ?.takeIf { it.isNotEmptyDirect() } ?: current.name,
+                ?.takeIfDirect { it.isNotEmptyDirect() } ?: current.name,
             query = query?.trimDirect()?.takeDirect(MAX_QUERY) ?: current.query,
             filter = filter?.let { normalizeFilter(it) } ?: current.filter,
             favoritesOnly = favoritesOnly ?: current.favoritesOnly,
             category = when {
                 clearCategory -> null
                 category != null -> category.trimDirect()
-                    .takeIf { it.isNotEmptyDirect() }
+                    .takeIfDirect { it.isNotEmptyDirect() }
                 else -> current.category
             },
             sort = when {
                 clearSort -> null
-                sort != null -> sort.trimDirect().takeIf { it.isNotEmptyDirect() }
+                sort != null -> sort.trimDirect().takeIfDirect { it.isNotEmptyDirect() }
                 else -> current.sort
             },
             pinned = pinned ?: current.pinned,
@@ -1238,7 +1238,7 @@ object SavedSearches {
         val searches = ArrayList(loadRaw(context))
         var added = 0
         for (search in incoming) {
-            val index = searches.indexOfFirst {
+            val index = searches.indexOfFirstDirect {
                 sameCondition(it, search)
             }
             if (index >= 0) {
@@ -1291,8 +1291,8 @@ object SavedSearches {
                 query = search.query.trimDirect().takeDirect(MAX_QUERY),
                 filter = normalizeFilter(search.filter),
                 category = search.category?.trimDirect()
-                    ?.takeIf { it.isNotEmptyDirect() },
-                sort = search.sort?.trimDirect()?.takeIf { it.isNotEmptyDirect() },
+                    ?.takeIfDirect { it.isNotEmptyDirect() },
+                sort = search.sort?.trimDirect()?.takeIfDirect { it.isNotEmptyDirect() },
                 useCount = search.useCount.coerceAtLeastDirect(0),
             )
             if (!clean.isMeaningful) continue
@@ -1436,7 +1436,7 @@ object PersonalNotesStore {
             updatedAtMillis = obj.optLong("updatedAtMillis")
                 .coerceAtLeastDirect(0L),
         )
-        return if (entry.isEmpty) null else entry
+        return if (entry.isEmptyDirect()) null else entry
     }
 
     private fun loadRaw(context: Context): List<PersonalAppNote> {
@@ -1464,7 +1464,7 @@ object PersonalNotesStore {
     private fun persist(context: Context, entries: List<PersonalAppNote>) {
         val arr = JSONArray()
         for (entry in entries.takeDirect(MAX_ENTRIES)) {
-            if (!entry.isEmpty) arr.put(noteToJson(entry))
+            if (!entry.isEmptyDirect()) arr.put(noteToJson(entry))
         }
         prefs(context).edit().putString(KEY, arr.toString()).apply()
     }
@@ -1515,17 +1515,17 @@ object PersonalNotesStore {
     ): PersonalAppNote? {
         val cleanId = checkAppId(appId)
         val entries = ArrayList(loadRaw(context))
-        val index = entries.indexOfFirst { it.appId == cleanId }
-        val current = entries.getOrNull(index)
+        val index = entries.indexOfFirstDirect { it.appId == cleanId }
+        val current = entries.getOrNullDirect(index)
         val next = PersonalAppNote(
             appId = cleanId,
             rating = cleanRating(rating),
             note = cleanNote(note),
             createdAtMillis = current?.createdAtMillis
-                ?.takeIf { it > 0 } ?: nowMillis,
+                ?.takeIfDirect { it > 0 } ?: nowMillis,
             updatedAtMillis = nowMillis,
         )
-        if (next.isEmpty) {
+        if (next.isEmptyDirect()) {
             if (index >= 0) {
                 entries.removeAt(index)
                 persist(context, entries)
@@ -1589,7 +1589,7 @@ object PersonalNotesStore {
                 rating = entry.rating.coerceInDirect(0, 5),
                 note = cleanNote(entry.note),
             )
-            if (!clean.isEmpty &&
+            if (!clean.isEmptyDirect() &&
                 clean.appId.length in 1..128 &&
                 isValidIdDirect(clean.appId) &&
                 seen.add(clean.appId)
@@ -1621,7 +1621,7 @@ object PersonalNotesStore {
                 rating = raw.rating.coerceInDirect(0, 5),
                 note = cleanNote(raw.note),
             )
-            if (incoming.isEmpty ||
+            if (incoming.isEmptyDirect() ||
                 incoming.appId.length !in 1..128 ||
                 !isValidIdDirect(incoming.appId) ||
                 (validIds != null && incoming.appId !in validIds) ||
@@ -1629,7 +1629,7 @@ object PersonalNotesStore {
             ) {
                 continue
             }
-            val index = entries.indexOfFirst { it.appId == incoming.appId }
+            val index = entries.indexOfFirstDirect { it.appId == incoming.appId }
             if (index < 0) {
                 if (entries.size < MAX_ENTRIES) {
                     entries.add(incoming)
@@ -1641,9 +1641,9 @@ object PersonalNotesStore {
                 entries[index] = incoming.copy(
                     createdAtMillis = minDirect(
                         entries[index].createdAtMillis
-                            .takeIf { it > 0 } ?: incoming.createdAtMillis,
+                            .takeIfDirect { it > 0 } ?: incoming.createdAtMillis,
                         incoming.createdAtMillis
-                            .takeIf { it > 0 } ?: entries[index].createdAtMillis,
+                            .takeIfDirect { it > 0 } ?: entries[index].createdAtMillis,
                     ),
                 )
                 updated++
@@ -2005,7 +2005,7 @@ object HomeSectionsStore {
         delta: Int,
     ): List<HomeSectionSetting> {
         val current = ArrayList(load(context))
-        val from = current.indexOfFirst { it.section == section }
+        val from = current.indexOfFirstDirect { it.section == section }
         if (from < 0 || delta == 0) return current
         val to = (from + delta).coerceInDirect(0, current.lastIndex)
         if (to == from) return current
@@ -2184,7 +2184,7 @@ object NotificationInboxStore {
         val title = obj.optString("title").trimDirect()
         if (title.isBlankDirect()) return null
         val appId = obj.optString("appId").trimDirect()
-            .takeIf { it.length in 1..128 && isValidIdDirect(it) }
+            .takeIfDirect { it.length in 1..128 && isValidIdDirect(it) }
         return InboxEntry(
             id = obj.optString("id").trimDirect()
                 .ifBlankDirect { UUID.randomUUID().toString() },
@@ -2307,7 +2307,7 @@ object NotificationInboxStore {
         if (cleanTitle.isBlankDirect()) return null
         val cleanBody = body.trimDirect().takeDirect(MAX_BODY)
         val cleanAppId = appId?.trimDirect()
-            ?.takeIf { it.length in 1..128 && isValidIdDirect(it) }
+            ?.takeIfDirect { it.length in 1..128 && isValidIdDirect(it) }
         val key = dedupeKey.trimDirect().takeDirect(200)
         val entries = ArrayList(loadRaw(context))
         val existing = if (key.isBlankDirect()) {
@@ -2404,7 +2404,7 @@ object NotificationInboxStore {
         entry: CatalogChangeEntry,
         nowMillis: Long = entry.timeMillis,
     ): InboxEntry? {
-        if (entry.isEmpty) return null
+        if (entry.isEmptyDirect()) return null
         return add(
             context = context,
             kind = InboxKind.CATALOG_CHANGE,
@@ -2573,7 +2573,7 @@ object NotificationInboxStore {
         val entries = ArrayList(loadRaw(context))
         var added = 0
         for (incoming in imported) {
-            val index = entries.indexOfFirst { local ->
+            val index = entries.indexOfFirstDirect { local ->
                 local.id == incoming.id ||
                     (incoming.dedupeKey.isNotBlankDirect() &&
                         local.dedupeKey == incoming.dedupeKey)
@@ -2765,7 +2765,7 @@ object InstalledListExport {
         val end = text.lastIndexOfDirect('}')
         if (start < 0 || end <= start) return emptyList()
         val root = try {
-            JSONObject(text.substring(start, end + 1))
+            JSONObject(text.substringDirect(start, end + 1))
         } catch (_: Exception) {
             return emptyList()
         }
@@ -3149,7 +3149,7 @@ object BatchOperationStore {
     ): BatchOperationState? {
         val current = load(context) ?: return null
         val next = current.copy(
-            statuses = current.statuses.filterValues {
+            statuses = current.statuses.filterValuesDirect {
                 it == BatchItemStatus.DONE
             },
             updatedAtMillis = nowMillis,

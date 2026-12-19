@@ -25,6 +25,9 @@ import com.tuxunopen.android.data.substringAfterLastDirect
 import com.tuxunopen.android.data.toLongOrNullDirect
 import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.coerceAtLeastDirect
+import com.tuxunopen.android.data.forEachDirect
+import com.tuxunopen.android.data.getOrPutDirect
+import com.tuxunopen.android.data.firstLineDirect
 
 /**
  * UI-local persistence for v0.7.0 features that the data layer does not
@@ -420,7 +423,7 @@ fun groupPermissions(raw: List<String>): List<PermissionGroup> {
         HashMap<String, ArrayList<String>>()
     for (name in raw) {
         if (seen.add(name)) {
-            grouped.getOrPut(permissionBucket(name)) {
+            grouped.getOrPutDirect(permissionBucket(name)) {
                 ArrayList()
             }.add(name)
         }
@@ -640,7 +643,7 @@ object SubscriptionNotifier {
             ArrayList<com.tuxunopen.android.data
                 .CatalogSubscriptionAlert>()
         for (alert in alerts) {
-            if (!alert.isEmpty) real.add(alert)
+            if (!alert.isEmptyDirect()) real.add(alert)
         }
         if (real.isEmptyDirect()) return
         try {
@@ -695,7 +698,7 @@ object SubscriptionNotifier {
                     com.tuxunopen.android.R.mipmap.ic_launcher,
                 )
                 .setContentTitle(headline)
-                .setContentText(lines.lineSequence().firstOrNull() ?: "")
+                .setContentText(lines.firstLineDirect() ?: "")
                 .setStyle(
                     androidx.core.app.NotificationCompat.BigTextStyle()
                         .bigText(
@@ -770,7 +773,7 @@ object FavoriteTagsStore {
             val cleaned = clean(tags)
             if (cleaned.isEmptyDirect()) continue
             val arr = JSONArray()
-            cleaned.forEach { arr.put(it) }
+            cleaned.forEachDirect { arr.put(it) }
             root.put(id, arr)
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()

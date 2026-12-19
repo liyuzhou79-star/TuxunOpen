@@ -1081,7 +1081,7 @@ object FeatureChecklist {
             com.tuxunopen.android.data
                 .FeatureChecklistItem>>()
             for (item in items) {
-                out.getOrPut(item.group) { ArrayList() }
+                out.getOrPutDirect(item.group) { ArrayList() }
                     .add(item)
             }
             out

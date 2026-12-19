@@ -58,21 +58,21 @@ fun catalogEpochDay(raw: String?): Long? {
     // Hit first; only a miss pays for trim/size/parse.
     // Same key, same invalid sentinel, same result.
     catalogEpochDayCache[raw]?.let { hit ->
-        return hit.takeIf { it != Long.MIN_VALUE }
+        return hit.takeIfDirect { it != Long.MIN_VALUE }
     }
     val key = raw.trimDirect()
     if (key != raw) {
         catalogEpochDayCache[key]?.let { hit ->
-            return hit.takeIf { it != Long.MIN_VALUE }
+            return hit.takeIfDirect { it != Long.MIN_VALUE }
         }
     }
     if (catalogEpochDayCache.size > 512) {
         catalogEpochDayCache.clear()
     }
-    val cached = catalogEpochDayCache.getOrPut(key) {
+    val cached = catalogEpochDayCache.getOrPutDirect(key) {
         parseCatalogEpochDay(key) ?: Long.MIN_VALUE
     }
-    return cached.takeIf { it != Long.MIN_VALUE }
+    return cached.takeIfDirect { it != Long.MIN_VALUE }
 }
 
 /**

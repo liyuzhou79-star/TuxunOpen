@@ -168,6 +168,9 @@ import com.tuxunopen.android.data.ifBlankDirect
 import com.tuxunopen.android.data.trimCharsDirect
 import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.coerceAtLeastDirect
+import com.tuxunopen.android.data.takeIfDirect
+import com.tuxunopen.android.data.forEachDirect
+import com.tuxunopen.android.data.substringDirect
 
 
 /**
@@ -593,13 +596,13 @@ private fun MyRoot(
                         appendLine("我在 TuxunOpen 的开源 App 清单")
                         if (favs.isNotEmptyDirect()) {
                             appendLine("收藏：")
-                            favs.forEach {
+                            favs.forEachDirect {
                                 appendLine("· ${it.name} ${it.intro}")
                             }
                         }
                         if (installed.isNotEmptyDirect()) {
                             appendLine("已装：")
-                            installed.forEach {
+                            installed.forEachDirect {
                                 appendLine("· ${it.name} ${it.versionName}")
                             }
                         }
@@ -1506,7 +1509,7 @@ private fun DownloadQueueScreen(
                                     if (active.isNotEmptyDirect()) {
                                         OutlinedButton(
                                             onClick = {
-                                                active.forEach {
+                                                active.forEachDirect {
                                                     state.cancelDownload(
                                                         it.first,
                                                     )
@@ -1526,7 +1529,7 @@ private fun DownloadQueueScreen(
                                     if (finished.isNotEmptyDirect()) {
                                         OutlinedButton(
                                             onClick = {
-                                                finished.forEach {
+                                                finished.forEachDirect {
                                                     state.dismissDownload(
                                                         it.first,
                                                     )
@@ -3248,6 +3251,9 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.73.0" to "更顺：" +
+                            "遍历取位一" +
+                            "趟。",
                         "v6.72.0" to "更顺：" +
                             "兜底钳制一" +
                             "趟。",
@@ -4480,7 +4486,7 @@ exit = androidx.compose.animation.fadeOut(),
                     modifier = Modifier.weight(1f),
                 )
                 Button(
-                    onClick = { notInstalled.forEach { state.download(it) } },
+                    onClick = { notInstalled.forEachDirect { state.download(it) } },
                     shapes = ButtonDefaults.shapes(),
                 ) {
                     Text(
@@ -6892,7 +6898,7 @@ private fun settingsBackupText(
     val tags = JSONObject()
     for ((id, list) in state.favoriteTags) {
         val arr = JSONArray()
-        list.forEach { arr.put(it) }
+        list.forEachDirect { arr.put(it) }
         tags.put(id, arr)
     }
     val ignored = JSONArray()
@@ -6976,7 +6982,7 @@ private fun applySettingsBackup(
     val end = raw.lastIndexOfDirect('}')
     if (start < 0 || end <= start) return null
     val root = try {
-        JSONObject(raw.substring(start, end + 1))
+        JSONObject(raw.substringDirect(start, end + 1))
     } catch (_: Exception) {
         return null
     }
@@ -7226,7 +7232,7 @@ private fun applySettingsBackup(
                 context, personalNotes,
                 // Catalog not loaded yet: keep everything
                 // rather than dropping notes as "unknown".
-                knownIds.takeIf { it.isNotEmptyDirect() },
+                knownIds.takeIfDirect { it.isNotEmptyDirect() },
             )
         addedNotes = result.added + result.updated
         state.refreshRatingNotes()

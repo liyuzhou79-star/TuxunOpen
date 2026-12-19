@@ -914,7 +914,7 @@ fun CatalogChangesScreen(
                                         "所以说不清这次具体变了什么。" +
                                         "下面的新收录日志和规模趋势" +
                                         "是这台手机自己记的。"
-                                changelog.isEmpty ->
+                                changelog.isEmptyDirect() ->
                                     "当前目录生成于 " +
                                         formatDate(catalog.generatedAt) +
                                         "，和上一版比没有增删，" +
@@ -953,7 +953,7 @@ fun CatalogChangesScreen(
                     }
                 }
             }
-            if (changelog != null && !changelog.isEmpty) {
+            if (changelog != null && !changelog.isEmptyDirect()) {
                 if (changelog.addedIds.isNotEmptyDirect()) {
                     item(key = "title-added") {
                         SectionTitle("这次新增（${changelog.addedIds.size}）")

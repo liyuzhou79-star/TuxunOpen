@@ -89,7 +89,7 @@ app: CatalogApp,
 installed: InstalledInfo?,
 ): String {
 if (installed == null) return "没装"
-val version = installed.versionName?.takeIf {
+val version = installed.versionName?.takeIfDirect {
 it.isNotBlankDirect()
 }?: "版本未知"
 return if (hasUpdate(app, installed)) {
@@ -100,8 +100,8 @@ return if (hasUpdate(app, installed)) {
 }
 
 private fun sourceLine(app: CatalogApp): String {
-val where = app.sourceUrl?.takeIf { it.isNotBlankDirect()}
-?: app.sourceRepo?.takeIf { it.isNotBlankDirect()}
+val where = app.sourceUrl?.takeIfDirect { it.isNotBlankDirect()}
+?: app.sourceRepo?.takeIfDirect { it.isNotBlankDirect()}
 return if (where == null) {
 "${app.sourceLabel}（目录里没给链接）"
 } else {
@@ -370,8 +370,8 @@ fun monthKeyOf(millis: Long): String = formatCatalogMonth(millis)
 /** "2026-12" -> "2026 年 12 月"; odd keys pass through. */
 fun monthLabel(monthKey: String): String {
     val parts = monthKey.splitDirect("-")
-    val year = parts.getOrNull(0)?.toIntOrNullDirect()
-    val month = parts.getOrNull(1)?.toIntOrNullDirect()
+    val year = parts.getOrNullDirect(0)?.toIntOrNullDirect()
+    val month = parts.getOrNullDirect(1)?.toIntOrNullDirect()
     return if (year != null && month in 1..12) {
         "$year 年 $month 月"
     } else {
@@ -1516,7 +1516,7 @@ object WidgetSnapshotStore {
                         apkSize = obj.optLong("apkSize")
                             .coerceAtLeastDirect(0L),
                         iconUrl = obj.optString("iconUrl")
-                            .takeIf { it.isNotBlankDirect() },
+                            .takeIfDirect { it.isNotBlankDirect() },
                         subscribed = obj.optBoolean("subscribed"),
                     ),
                 )
@@ -1541,7 +1541,7 @@ object WidgetSnapshotStore {
                         apkSize = obj.optLong("apkSize")
                             .coerceAtLeastDirect(0L),
                         iconUrl = obj.optString("iconUrl")
-                            .takeIf { it.isNotBlankDirect() },
+                            .takeIfDirect { it.isNotBlankDirect() },
                         reason = obj.optString("reason").takeDirect(300),
                         score = obj.optInt("score"),
                     ),
@@ -1659,7 +1659,7 @@ object WidgetDataProvider {
                         name = app.name,
                         packageName = app.packageName,
                         installedVersion =
-                            info.versionName?.takeIf {
+                            info.versionName?.takeIfDirect {
                                 it.isNotBlankDirect()
                             } ?: "版本未知",
                         catalogVersion = app.versionName,

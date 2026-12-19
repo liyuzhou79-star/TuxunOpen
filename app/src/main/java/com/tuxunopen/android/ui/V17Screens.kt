@@ -103,6 +103,9 @@ import com.tuxunopen.android.data.startsWithDirect
 import com.tuxunopen.android.data.equalsIgnoreCaseDirect
 import com.tuxunopen.android.data.ifBlankDirect
 import com.tuxunopen.android.data.coerceAtLeastDirect
+import com.tuxunopen.android.data.orEmptyDirect
+import com.tuxunopen.android.data.forEachDirect
+import com.tuxunopen.android.data.forEachIndexedDirect
 
 /**
  * v1.7.0 UI: favorites share page with import preview,
@@ -249,7 +252,7 @@ fun FavoritesShareScreen(
             mutableListOf<FavoriteImportPreviewItem>()
         val otherItems =
             mutableListOf<FavoriteImportPreviewItem>()
-        for (item in preview?.items.orEmpty()) {
+        for (item in preview?.items.orEmptyDirect()) {
             if (item.status ==
                 FavoriteImportItemStatus.NEW
             ) {
@@ -470,7 +473,7 @@ fun FavoritesShareScreen(
                             )
                         }
                         Spacer(Modifier.height(8.dp))
-                        state.favoriteGroups.forEach { group ->
+                        state.favoriteGroups.forEachDirect { group ->
                             Row(
                                 verticalAlignment =
                                     Alignment.CenterVertically,
@@ -685,7 +688,7 @@ fun FavoritesShareScreen(
                         )
                         if (currentPreview.groups.isNotEmptyDirect()) {
                             Spacer(Modifier.height(8.dp))
-                            currentPreview.groups.forEach { group ->
+                            currentPreview.groups.forEachDirect { group ->
                                 Text(
                                     "· " + group.summary,
                                     style = MaterialTheme.typography
@@ -829,7 +832,7 @@ fun FavoritesShareScreen(
                                 } else {
                                     otherItems.takeDirect(10)
                                 }
-                            shownOtherItems.forEach { item ->
+                            shownOtherItems.forEachDirect { item ->
                                 Row(
                                     verticalAlignment =
                                         Alignment.CenterVertically,
@@ -1114,7 +1117,7 @@ fun UpdatePolicyScreen(
                     )
                     if (decision.blockReasons.isNotEmptyDirect()) {
                         Spacer(Modifier.height(10.dp))
-                        decision.blockReasons.forEach { reason ->
+                        decision.blockReasons.forEachDirect { reason ->
                             Row(
                                 verticalAlignment =
                                     Alignment.CenterVertically,
@@ -1208,7 +1211,7 @@ fun UpdatePolicyScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        autoUpdateWindowPresets.forEach { preset ->
+                        autoUpdateWindowPresets.forEachDirect { preset ->
                             FilterChip(
                                 selected = matchingPreset?.id == preset.id,
                                 onClick = {
@@ -1594,7 +1597,7 @@ private fun VizSliceCard(
                 } else {
                     apps.takeDirect(12)
                 }
-                shownApps.forEach { app ->
+                shownApps.forEachDirect { app ->
                     CompactAppRow(
                         app,
                         trailing = formatSize(app.apkSize),
@@ -1754,7 +1757,7 @@ fun CatalogVizScreen(
                                         dimensions[dimension],
                                 )
                                 appendLine(stats.summary)
-                                slices.forEach { slice ->
+                                slices.forEachDirect { slice ->
                                     appendLine(
                                         "· ${slice.label}：" +
                                             slice.countLabel +
@@ -1784,7 +1787,7 @@ fun CatalogVizScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    dimensions.forEachIndexed { index, label ->
+                    dimensions.forEachIndexedDirect { index, label ->
                         FilterChip(
                             selected = dimension == index,
                             onClick = {

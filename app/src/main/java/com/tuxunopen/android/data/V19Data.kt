@@ -218,7 +218,7 @@ object CatalogSubscriptionAlerts {
                 newApps = newApps,
                 updatedApps = updatedApps,
             )
-            if (!alert.isEmpty) alerts.add(alert)
+            if (!alert.isEmptyDirect()) alerts.add(alert)
         }
         return alerts
     }
@@ -566,7 +566,7 @@ object CatalogSubscriptionStore {
         val real = ArrayList<CatalogSubscriptionAlert>()
         val alertedKeys = HashSet<String>()
         for (alert in alerts) {
-            if (!alert.isEmpty) {
+            if (!alert.isEmptyDirect()) {
                 real.add(alert)
                 alertedKeys.add(alert.subscription.key)
             }
@@ -1132,9 +1132,9 @@ var sum = 0.0
 for (value in durations) sum += value
 (sum / durations.size).toLong()
 },
-medianMillis = durations.takeIf { it.isNotEmptyDirect()}
+medianMillis = durations.takeIfDirect { it.isNotEmptyDirect()}
 ?.let { percentile(it, 0.5)},
-p95Millis = durations.takeIf { it.isNotEmptyDirect()}
+p95Millis = durations.takeIfDirect { it.isNotEmptyDirect()}
 ?.let { percentile(it, 0.95)},
 minMillis = durations.firstDirectOrNull(),
 maxMillis = durations.lastDirectOrNull(),
@@ -1360,8 +1360,8 @@ const val FOOTER: String =
 
 /** Official link, same derivation as the v0.9.0 text share. */
 fun officialUrl(app: CatalogApp): String? =
-app.sourceUrl?.takeIf { it.isNotBlankDirect()}
-?: app.sourceRepo?.takeIf { it.isNotBlankDirect()}
+app.sourceUrl?.takeIfDirect { it.isNotBlankDirect()}
+?: app.sourceRepo?.takeIfDirect { it.isNotBlankDirect()}
 ?.let { "https://github.com/$it"}
 
 private fun badges(app: CatalogApp): List<String> {
@@ -1424,7 +1424,7 @@ ShareCardFact(
 if (app.packageName.isNotBlankDirect()) {
 result.add(ShareCardFact("包名", app.packageName))
 }
-installed?.versionName?.takeIf { it.isNotBlankDirect()}?.let {
+installed?.versionName?.takeIfDirect { it.isNotBlankDirect()}?.let {
 result.add(ShareCardFact("我装的版本", it))
 }
 return result
@@ -1436,7 +1436,7 @@ app: CatalogApp,
 ): String? {
 val note = PersonalNotesStore.get(context, app.id)
 ?: return null
-if (note.isEmpty) return null
+if (note.isEmptyDirect()) return null
 val parts = ArrayList<String>()
 if (note.hasRating) {
 parts.add(
@@ -1468,9 +1468,9 @@ intro = app.intro.ifBlankDirect { app.description}
 .trimDirect().takeDirect(200),
 author = app.author,
 category = app.category,
-iconUrl = app.iconUrl?.takeIf { it.isNotBlankDirect()},
+iconUrl = app.iconUrl?.takeIfDirect { it.isNotBlankDirect()},
 screenshotUrl = app.screenshots
-.firstOrNull { it.isNotBlankDirect()},
+.firstOrNullDirect { it.isNotBlankDirect()},
 badges = badges(app),
 facts = facts(app, installed),
 officialUrl = officialUrl(app),

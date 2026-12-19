@@ -67,6 +67,7 @@ import com.tuxunopen.android.ui.TuxunOpenTheme
 import com.tuxunopen.android.ui.UpdatesScreen
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.isEmptyDirect
+import com.tuxunopen.android.data.takeIfDirect
 
 class TuxunOpenApp : Application() {
     override fun onCreate() {
@@ -229,7 +230,7 @@ private fun StoreRoot(shortcut: String? = null) {
             .recordFirstFrame(
                 context.applicationContext,
                 appCount = state.apps.size
-                    .takeIf { it > 0 } ?: -1,
+                    .takeIfDirect { it > 0 } ?: -1,
             )
     }
     // v1.8.0 widget data: keep the stored snapshot (update

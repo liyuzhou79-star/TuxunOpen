@@ -115,6 +115,8 @@ import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.coerceAtLeastDirect
 import com.tuxunopen.android.data.minDirect
 import com.tuxunopen.android.data.maxDirect
+import com.tuxunopen.android.data.orEmptyDirect
+import com.tuxunopen.android.data.getOrPutDirect
 
 /**
  * In-memory image cache (v2.1.0 performance pass). Before this,
@@ -224,7 +226,7 @@ suspend fun loadImageCached(
 ): ImageBitmap? {
     val cacheKey = url + "@" + maxDimensionPx
     imageMemoryCache.get(cacheKey)?.let { return it }
-    val mutex = imageLoadMutexes.getOrPut(cacheKey) {
+    val mutex = imageLoadMutexes.getOrPutDirect(cacheKey) {
         Mutex()
     }
     try {
@@ -742,7 +744,7 @@ fun SourceBadge(app: CatalogApp) {
  */
 
 fun android.content.Context.safeOpenUrl(rawUrl: String?) {
-    val url = rawUrl?.trimDirect().orEmpty()
+    val url = rawUrl?.trimDirect().orEmptyDirect()
     if (url.isEmptyDirect()) {
         // External-jump audit (v3.3.0): an empty link used to
         // fail silently; say so plainly instead.

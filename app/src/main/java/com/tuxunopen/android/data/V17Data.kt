@@ -455,8 +455,8 @@ val groupName: String?,
 ) {
 /** Best display name: catalog first, then the export's. */
 val displayName: String
-get() = catalogName?.takeIf { it.isNotBlankDirect()}
-?: exportedName?.takeIf { it.isNotBlankDirect()}
+get() = catalogName?.takeIfDirect { it.isNotBlankDirect()}
+?: exportedName?.takeIfDirect { it.isNotBlankDirect()}
 ?: appId
 }
 
@@ -880,7 +880,7 @@ private fun extractJsonText(text: String): String {
 var raw = text.trimDirect()
 val markerAt = raw.indexOfDirect(SHARE_DATA_MARKER)
 if (markerAt >= 0) {
-raw = raw.substring(markerAt + SHARE_DATA_MARKER.length)
+raw = raw.substringDirect(markerAt + SHARE_DATA_MARKER.length)
 .trimDirect()
 }
 if (raw.startsWithDirect("```")) {
@@ -893,7 +893,7 @@ if (raw.startsWithDirect("{") || raw.startsWithDirect("[")) return raw
 val start = raw.indexOfDirect('{')
 val end = raw.lastIndexOfDirect('}')
 if (start >= 0 && end > start) {
-return raw.substring(start, end + 1)
+return raw.substringDirect(start, end + 1)
 }
 throw IllegalArgumentException(
 "没读到收藏数据，请粘贴分享的完整文本。",
@@ -903,7 +903,7 @@ throw IllegalArgumentException(
 private fun parseRaw(text: String): ParsedShare {
 val compactAt = text.indexOfDirect(COMPACT_PREFIX)
 if (compactAt >= 0 && !text.containsDirect(SHARE_DATA_MARKER)) {
-val tail = text.substring(compactAt + COMPACT_PREFIX.length)
+val tail = text.substringDirect(compactAt + COMPACT_PREFIX.length)
 // Perf (v6.55.0): split + map + filter + distinct +
 // take was five passes; collect once, dedupe inline,
 // stop at the cap. Same ids in the same order.
@@ -992,9 +992,9 @@ root.optJSONArray("groups")
 )
 val collection = root.optJSONObject("collection")
 val title = collection?.optString("title")?.trimDirect()
-?.takeIf { it.isNotEmptyDirect()}
+?.takeIfDirect { it.isNotEmptyDirect()}
 ?: root.optString("title").trimDirect()
-.takeIf { it.isNotEmptyDirect()}
+.takeIfDirect { it.isNotEmptyDirect()}
 ?: if (type == "settings-backup") {
 "设置备份里的收藏"
 } else {
@@ -1003,7 +1003,7 @@ val title = collection?.optString("title")?.trimDirect()
 val note = collection?.optString("note")?.trimDirect()
 ?: root.optString("note").trimDirect()
 val exportedAt = root.optLong("exportedAt")
-.takeIf { it > 0}
+.takeIfDirect { it > 0}
 return ParsedShare(
 title = title.takeDirect(60),
 note = note.takeDirect(300),
@@ -1035,7 +1035,7 @@ name = null
 is JSONObject -> {
 id = entry.optString("id").trimDirect()
 name = entry.optString("name").trimDirect()
-.takeIf { it.isNotEmptyDirect()}
+.takeIfDirect { it.isNotEmptyDirect()}
 }
 else -> throw IllegalArgumentException(
 "第 ${i + 1} 条收藏格式不对。",
@@ -1210,7 +1210,7 @@ selectedIds: Set<String>? = null,
 ): FavoriteImportApplyResult {
 val parsed = parseRaw(text)
 val preview = preview(context, text, catalog)
-if (preview.isEmpty) {
+if (preview.isEmptyDirect()) {
 throw IllegalArgumentException(
 "这份收藏是空的，没有可导入的。",
 )

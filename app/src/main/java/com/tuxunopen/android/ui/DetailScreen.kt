@@ -123,6 +123,7 @@ import com.tuxunopen.android.data.coerceAtMostDirect
 import com.tuxunopen.android.data.minDirect
 import com.tuxunopen.android.data.maxDirect
 import com.tuxunopen.android.data.containsDirect
+import com.tuxunopen.android.data.linesDirect
 
 /**
  * Detail page, written for people who have never heard of GitHub:
@@ -1581,7 +1582,7 @@ fun cleanReleaseNotes(raw: String): String {
     // the output and stop at 60 lines. Same output.
     val out = StringBuilder()
     var kept = 0
-    for (line in raw.lineSequence()) {
+    for (line in raw.linesDirect()) {
         val cleaned = line.trimDirect()
             .removePrefixDirect("##").removePrefixDirect("#").trimDirect()
             .stripMdLinksDirect()

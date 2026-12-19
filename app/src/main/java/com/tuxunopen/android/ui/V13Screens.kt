@@ -73,6 +73,7 @@ import com.tuxunopen.android.data.isBlankDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.isNotEmptyDirect
 import com.tuxunopen.android.data.coerceInDirect
+import com.tuxunopen.android.data.forEachDirect
 
 /**
  * v1.3.0 screens: catalog mirror source picker, storage usage
@@ -270,7 +271,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
     val usage = remember(tick) { StorageManager.usage(context) }
 
     fun report(result: StorageCleanResult, what: String) {
-        feedback = if (result.isEmpty) {
+        feedback = if (result.isEmptyDirect()) {
             "$what 没有可清理的，已经是干净的。"
         } else {
             buildString {
@@ -753,7 +754,7 @@ fun ChangelogScreen(
                             if (active.isNotEmptyDirect()) {
                                 Button(
                                     onClick = {
-                                        active.forEach {
+                                        active.forEachDirect {
                                             state.download(it)
                                         }
                                     },

@@ -468,7 +468,7 @@ object AppHealthCheck {
         for (app in apps) {
             if (app.apkSize > 0) {
                 overallSizes.add(app.apkSize)
-                categorySizes.getOrPut(app.category) {
+                categorySizes.getOrPutDirect(app.category) {
                     ArrayList()
                 }.add(app.apkSize)
             }
@@ -488,7 +488,7 @@ object AppHealthCheck {
                     app = app,
                     info = info,
                     medianBytes = categoryMedian[app.category]
-                        ?.takeIf { it > 0 } ?: overallMedian,
+                        ?.takeIfDirect { it > 0 } ?: overallMedian,
                     nowMillis = nowMillis,
                 ),
             )

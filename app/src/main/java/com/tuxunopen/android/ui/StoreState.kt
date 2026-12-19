@@ -68,6 +68,9 @@ import com.tuxunopen.android.data.equalsIgnoreCaseDirect
 import com.tuxunopen.android.data.ifBlankDirect
 import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.coerceAtLeastDirect
+import com.tuxunopen.android.data.takeIfDirect
+import com.tuxunopen.android.data.forEachDirect
+import com.tuxunopen.android.data.getOrPutDirect
 
 /** Single UI state holder for the whole store. */
 class StoreState(private val context: Context, private val scope: CoroutineScope) {
@@ -688,7 +691,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      */
     fun queuePendingUpdates(): Int {
         val pending = pendingUpdateApps()
-        pending.forEach { download(it) }
+        pending.forEachDirect { download(it) }
         lastPolicyNote = if (pending.isEmptyDirect()) {
             "现在没有等着更新的 App。"
         } else {
@@ -722,7 +725,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         scope.launch(Dispatchers.IO) {
             val pending = pendingUpdateApps()
             withContext(Dispatchers.Main) {
-                pending.forEach { app ->
+                pending.forEachDirect { app ->
                     val current = downloads[app.id]
                     if (current !is DownloadState.Downloading &&
                         current !is DownloadState.Verifying &&
@@ -1035,7 +1038,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 context, current,
                 includeScreenshots = settings.preloadScreenshots,
                 limit = settings.imagePreloadCount
-                    .takeIf { it > 0 } ?: 300,
+                    .takeIfDirect { it > 0 } ?: 300,
             )
             val fetched = if (urls.isEmptyDirect()) {
                 0
@@ -1710,7 +1713,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             installedCache.clear()
             installedCacheTick = installedTick
         }
-        return installedCache.getOrPut(app.packageName) {
+        return installedCache.getOrPutDirect(app.packageName) {
             InstalledApps.info(context, app.packageName)
         }
     }

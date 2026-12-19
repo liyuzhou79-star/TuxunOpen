@@ -141,6 +141,11 @@ import com.tuxunopen.android.data.isNotEmptyDirect
 import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.coerceAtLeastDirect
 import com.tuxunopen.android.data.maxDirect
+import com.tuxunopen.android.data.takeIfDirect
+import com.tuxunopen.android.data.forEachDirect
+import com.tuxunopen.android.data.getOrNullDirect
+import com.tuxunopen.android.data.getOrPutDirect
+import com.tuxunopen.android.data.randomOrNullDirect
 
 /** Curated （精选） apps pinned first; input order kept inside each
  *  group, so the chosen sort mode still applies within both groups. */
@@ -697,7 +702,7 @@ fun HomeScreen(
                             smallApps.add(app)
                         }
                         if (needCategories) {
-                            byCategory.getOrPut(app.category) {
+                            byCategory.getOrPutDirect(app.category) {
                                 ArrayList()
                             }.add(app)
                         }
@@ -1190,7 +1195,7 @@ fun HomeScreen(
                             Card(
                                 onClick = {
                                     Haptics.tick()
-                                    apps.randomOrNull()?.let(onApp)
+                                    apps.randomOrNullDirect()?.let(onApp)
                                 },
                                 shape = MaterialTheme.shapes.extraLarge,
                                 colors = CardDefaults.cardColors(
@@ -1264,7 +1269,7 @@ fun HomeScreen(
                                     ) {
                                         for (pairOffset in 0 until 2) {
                                             val cat = gridCategories
-                                                .getOrNull(
+                                                .getOrNullDirect(
                                                     pairStart +
                                                         pairOffset,
                                                 ) ?: break
@@ -1648,7 +1653,7 @@ fun HomeScreen(
                             HomeSection.RANDOM_PICK to {
                     item(key = "random-pick") {
                         androidx.compose.material3.OutlinedButton(
-                            onClick = { apps.randomOrNull()?.let(onApp) },
+                            onClick = { apps.randomOrNullDirect()?.let(onApp) },
                             shapes = androidx.compose.material3
                                 .ButtonDefaults.shapes(),
                             modifier = Modifier.fillMaxWidth(),
@@ -2123,7 +2128,7 @@ fun CategoryScreen(
 ) {
     var selected by remember {
         mutableStateOf(
-            initialCategory?.takeIf { it.isNotBlankDirect() }
+            initialCategory?.takeIfDirect { it.isNotBlankDirect() }
                 ?: CATEGORIES.firstDirect(),
         )
     }
@@ -3630,7 +3635,7 @@ fun UpdatesScreen(
                                 Spacer(Modifier.height(10.dp))
                                 Button(
                                     onClick = {
-                                        batchUpdates.forEach {
+                                        batchUpdates.forEachDirect {
                                             state.download(it)
                                         }
                                     },

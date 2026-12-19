@@ -85,6 +85,7 @@ import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.isNotEmptyDirect
 import com.tuxunopen.android.data.ifBlankDirect
 import com.tuxunopen.android.data.coerceInDirect
+import com.tuxunopen.android.data.orEmptyDirect
 
 /**
  * Storage & traffic monthly report (v1.8.0).
@@ -928,7 +929,7 @@ fun MonthlyReportScreen(
                     if (note != null) {
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            note.orEmpty(),
+                            note.orEmptyDirect(),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -1244,7 +1245,7 @@ fun WidgetScreen(
                 if (note != null) {
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        note.orEmpty(),
+                        note.orEmptyDirect(),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )

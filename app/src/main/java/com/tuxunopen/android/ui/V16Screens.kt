@@ -99,6 +99,9 @@ import com.tuxunopen.android.data.isNotBlankDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.isNotEmptyDirect
 import com.tuxunopen.android.data.coerceInDirect
+import com.tuxunopen.android.data.takeIfDirect
+import com.tuxunopen.android.data.forEachIndexedDirect
+import com.tuxunopen.android.data.substringDirect
 
 /**
  * v1.6.0 UI: installed-app health check, local smart
@@ -352,7 +355,7 @@ fun AppHealthScreen(
                         "要处理 ${report.problemCount}",
                         "没问题 ${report.healthyCount}",
                     )
-                    labels.forEachIndexed { index, label ->
+                    labels.forEachIndexedDirect { index, label ->
                         FilterChip(
                             selected = filter == index,
                             onClick = {
@@ -971,7 +974,7 @@ fun TrafficStatsScreen(
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
-                        if (stats.isEmpty) {
+                        if (stats.isEmptyDirect()) {
                             Text(
                                 "还没有流量记录。在商店里下完一个 App，" +
                                     "这里就会按 Wi-Fi、移动数据分开统计，" +
@@ -1033,7 +1036,7 @@ fun TrafficStatsScreen(
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
-                        if (stats.isEmpty) {
+                        if (stats.isEmptyDirect()) {
                             Text(
                                 "下过 App 之后这里按天出图。",
                                 style = MaterialTheme.typography.bodyMedium,
@@ -1048,7 +1051,7 @@ fun TrafficStatsScreen(
                             )
                             for (bucket in stats.byDay) {
                                 StatBar(
-                                    bucket.label.substring(5),
+                                    bucket.label.substringDirect(5),
                                     formatTrafficSize(bucket.bytes),
                                     bucket.bytes.toFloat() / peak,
                                 )
@@ -1300,7 +1303,7 @@ fun CategoryDepthScreen(
     }
     var selected by remember {
         mutableStateOf(
-            initialCategory?.takeIf { it in present }
+            initialCategory?.takeIfDirect { it in present }
                 ?: present.firstDirectOrNull() ?: CATEGORIES.firstDirect(),
         )
     }

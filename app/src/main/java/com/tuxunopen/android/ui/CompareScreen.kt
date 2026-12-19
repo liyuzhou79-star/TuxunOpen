@@ -77,6 +77,7 @@ import com.tuxunopen.android.data.isNotEmptyDirect
 import com.tuxunopen.android.data.containsDirect
 import com.tuxunopen.android.data.ifBlankDirect
 import com.tuxunopen.android.data.trimCharsDirect
+import com.tuxunopen.android.data.orEmptyDirect
 
 
 /**
@@ -769,7 +770,7 @@ private fun CompareExportCard(
             if (note != null) {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    note.orEmpty(),
+                    note.orEmptyDirect(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )

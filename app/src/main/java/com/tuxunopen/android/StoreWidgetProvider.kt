@@ -13,6 +13,7 @@ import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.joinDirect
 import com.tuxunopen.android.data.isEmptyDirect
+import com.tuxunopen.android.data.forEachDirect
 
 /**
  * Home-screen widget (v1.8.0): update count + recommendations.
@@ -36,7 +37,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
         } catch (e: Exception) {
             WidgetSnapshot.empty()
         }
-        ids.forEach { id ->
+        ids.forEachDirect { id ->
             manager.updateAppWidget(id, buildViews(context, snapshot))
         }
     }
@@ -84,11 +85,11 @@ class StoreWidgetProvider : AppWidgetProvider() {
             R.id.widget_subheadline, snapshot.subHeadline,
         )
         val lines = mutableListOf<String>()
-        snapshot.updates.takeDirect(3).forEach { item ->
+        snapshot.updates.takeDirect(3).forEachDirect { item ->
             lines += "↑ " + item.name + "  " + item.subLabel
         }
         if (lines.isEmptyDirect()) {
-            snapshot.recommendations.takeDirect(3).forEach { item ->
+            snapshot.recommendations.takeDirect(3).forEachDirect { item ->
                 lines += "★ " + item.name + "  " + item.subLabel
             }
         }
@@ -140,7 +141,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
                 if (ids.isEmptyDirect()) return
                 val snapshot = WidgetDataProvider.current(context)
                 val provider = StoreWidgetProvider()
-                ids.forEach { id ->
+                ids.forEachDirect { id ->
                     manager.updateAppWidget(
                         id, provider.buildViews(context, snapshot),
                     )

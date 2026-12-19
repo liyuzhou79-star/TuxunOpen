@@ -134,6 +134,8 @@ import com.tuxunopen.android.data.isNotEmptyDirect
 import com.tuxunopen.android.data.ifBlankDirect
 import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.containsDirect
+import com.tuxunopen.android.data.orEmptyDirect
+import com.tuxunopen.android.data.getOrPutDirect
 
 /**
 * v2.0.0 milestone pages: expanded help centre, catalog scale /
@@ -1928,6 +1930,16 @@ private val HELP_FAQS: List<FaqItem> = listOf(
     "顺序和样子不变。",
     "打开我的", V20Action.TAB_MY,
 ),
+    FaqItem(
+    "顺滑",
+    "遍历和取位怎么更顺了？",
+    "v6.73.0 继续删重复活：条件" +
+    "保留、空兜底、遍历和安全" +
+    "取位改一趟直走，子串直查" +
+    "边界。内容、顺序和样子" +
+    "不变。",
+    "打开我的", V20Action.TAB_MY,
+),
 )
 
 @Composable
@@ -1977,7 +1989,7 @@ fun HelpCenterScreen(
                     )))
             ) continue
             shownList.add(faq)
-            grouped.getOrPut(faq.group) { ArrayList() }
+            grouped.getOrPutDirect(faq.group) { ArrayList() }
                 .add(faq)
         }
         shownList to grouped
@@ -2159,7 +2171,7 @@ fun HelpCenterScreen(
                 }
             }
             for (groupName in groups) {
-                val inGroupAll = groupedShown[groupName].orEmpty()
+                val inGroupAll = groupedShown[groupName].orEmptyDirect()
                 if (inGroupAll.isEmptyDirect()) continue
                 val inGroup = if (browsingAll && !showAllFaq) {
                     inGroupAll.takeDirect(3)
@@ -2379,7 +2391,7 @@ fun CatalogCoverageScreen(
     }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("目录覆盖报告", onBack)
-        if (report.isEmpty) {
+        if (report.isEmptyDirect()) {
             ScrollbarLazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
@@ -3130,7 +3142,7 @@ fun FeatureListScreen(
             com.tuxunopen.android.data
                 .FeatureChecklistItem>>()
         for (item in shown) {
-            out.getOrPut(item.group) { ArrayList() }
+            out.getOrPutDirect(item.group) { ArrayList() }
                 .add(item)
         }
         out
@@ -3280,7 +3292,7 @@ fun FeatureListScreen(
                 }
             }
             for (featureGroup in FeatureGroup.entries) {
-                val inGroupAll = groupedShown[featureGroup].orEmpty()
+                val inGroupAll = groupedShown[featureGroup].orEmptyDirect()
                 if (inGroupAll.isEmptyDirect()) continue
                 val inGroup = if (browsingAll && !showAllFeatures) {
                     inGroupAll.takeDirect(4)

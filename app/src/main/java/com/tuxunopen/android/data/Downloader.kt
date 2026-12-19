@@ -553,7 +553,7 @@ object StorageManager {
             cleanLog(context)
         if (includeCatalogCache) result += cleanCatalogCache(context)
         if (includeRecords) result += clearRecords(context)
-        if (!result.isEmpty) {
+        if (!result.isEmptyDirect()) {
             AppLog.log(
                 context,
                 "存储清理：释放 ${formatSize(result.freedBytes)}",
@@ -673,7 +673,7 @@ object StorageManager {
         result += applyRetentionPolicy(
             context, keep, nowMillis, listed,
         )
-        if (!result.isEmpty) {
+        if (!result.isEmptyDirect()) {
             AppLog.log(
                 context,
                 "下载后自动清理：释放 ${formatSize(result.freedBytes)}",
@@ -1276,7 +1276,7 @@ object Downloader {
                 // official links rot into an HTML notice page.
                 // Say so plainly and do not retry (not transient).
                 val contentType = conn.contentType
-                    ?.lowercaseDirect().orEmpty()
+                    ?.lowercaseDirect().orEmptyDirect()
                 if (contentType.startsWithDirect("text/html")) {
                     throw IllegalStateException(
                         "官方下载地址返回的是网页而不是安装包，" +
@@ -1507,18 +1507,18 @@ object OfflinePackages {
         }
         if (known != null) {
             return known to baseName
-                .substring(known.length + 1)
+                .substringDirect(known.length + 1)
                 .ifBlankDirect { null }
         }
         val cut = baseName.lastIndexOfDirect('-')
         if (cut > 0) {
-            val tail = baseName.substring(cut + 1)
+            val tail = baseName.substringDirect(cut + 1)
             val looksLikeVersion = tail.firstDirectOrNull()?.isDigit() == true ||
                 (tail.length > 1 &&
                     (tail[0] == 'v' || tail[0] == 'V') &&
                     tail[1].isDigit())
             if (looksLikeVersion) {
-                return baseName.substring(0, cut) to tail
+                return baseName.substringDirect(0, cut) to tail
             }
         }
         return baseName.ifBlankDirect { null } to null
@@ -1654,7 +1654,7 @@ object IconPreloader {
 
     private fun cacheName(url: String): String =
         synchronized(nameMemo) {
-            nameMemo.getOrPut(url) {
+            nameMemo.getOrPutDirect(url) {
                 MessageDigest.getInstance("SHA-256")
                     .digest(url.toByteArray(Charsets.UTF_8))
                     .hexString()
@@ -1724,7 +1724,7 @@ object IconPreloader {
         // order, then screenshots), so the result is identical.
         fun offer(url: String?): Boolean {
             if (urls.size >= limit) return false
-            val clean = url?.trimDirect().orEmpty()
+            val clean = url?.trimDirect().orEmptyDirect()
             if (clean.isEmptyDirect() || !seen.add(clean)) return true
             if (!isCached(context, clean)) urls.add(clean)
             return urls.size < limit

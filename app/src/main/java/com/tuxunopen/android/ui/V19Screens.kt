@@ -135,6 +135,7 @@ import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.coerceAtLeastDirect
 import com.tuxunopen.android.data.maxDirect
 import com.tuxunopen.android.data.containsDirect
+import com.tuxunopen.android.data.getOrPutDirect
 
 /**
  * v1.9.0 screens: catalog subscription management (category /
@@ -255,7 +256,7 @@ fun SubscriptionManageScreen(
             counts[app.category] =
                 (counts[app.category] ?: 0) + 1
             seenCategories.add(app.category)
-            byAuthor.getOrPut(app.author) { ArrayList() }
+            byAuthor.getOrPutDirect(app.author) { ArrayList() }
                 .add(app)
         }
         // Perf (v6.59.0): category concat + filter +
@@ -1229,7 +1230,7 @@ private fun PerfKindCard(summary: PerfKindSummary) {
     V19Card {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                if (summary.isEmpty) {
+                if (summary.isEmptyDirect()) {
                     Icons.Filled.Info
                 } else if (summary.withinReference == true) {
                     Icons.Filled.CheckCircle
@@ -1238,7 +1239,7 @@ private fun PerfKindCard(summary: PerfKindSummary) {
                 },
                 contentDescription = null,
                 tint = when {
-                    summary.isEmpty ->
+                    summary.isEmptyDirect() ->
                         MaterialTheme.colorScheme.onSurfaceVariant
                     summary.withinReference == true ->
                         MaterialTheme.colorScheme.primary
@@ -1260,7 +1261,7 @@ private fun PerfKindCard(summary: PerfKindSummary) {
             }
         }
         Spacer(Modifier.height(10.dp))
-        if (summary.isEmpty) {
+        if (summary.isEmptyDirect()) {
             Text(
                 "还没记录过。用几次商店、刷新几次目录后，" +
                     "这里会自己有数。",
@@ -1371,7 +1372,7 @@ fun PerformanceScreen(
                         )
                         Spacer(Modifier.width(10.dp))
                         Text(
-                            if (report.isEmpty) {
+                            if (report.isEmptyDirect()) {
                                 "还没有耗时记录"
                             } else {
                                 "已记录 ${report.totalSamples} 条耗时" +
@@ -1514,7 +1515,7 @@ fun PerformanceScreen(
                         Spacer(Modifier.width(8.dp))
                         Text("分享报告")
                     }
-                    if (!report.isEmpty) {
+                    if (!report.isEmptyDirect()) {
                         OutlinedButton(
                             onClick = { confirmClearPerf = true },
                             shapes = ButtonDefaults.shapes(),
@@ -2371,7 +2372,7 @@ fun ShareCardDialog(
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
     val personal = state.ratingNoteOf(app)
-    val hasPersonal = personal != null && !personal.isEmpty
+    val hasPersonal = personal != null && !personal.isEmptyDirect()
     var includePersonal by remember(app.id) { mutableStateOf(false) }
     var bitmap by remember(app.id) { mutableStateOf<Bitmap?>(null) }
     var busy by remember(app.id) { mutableStateOf(true) }

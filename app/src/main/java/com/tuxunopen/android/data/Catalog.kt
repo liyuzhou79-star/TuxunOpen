@@ -850,6 +850,173 @@ internal fun String.padStartDirect(
     return out.toString()
 }
 
+// Perf (v6.73.0): conditional keep, empty fallback,
+// iteration and safe indexing walk directly and return
+// the same values in the same order.
+internal inline fun <T> T.takeIfDirect(
+    predicate: (T) -> Boolean,
+): T? = if (predicate(this)) this else null
+
+internal fun String?.orEmptyDirect(): String = this ?: ""
+
+internal fun <T> List<T>?.orEmptyDirect(): List<T> =
+    this ?: emptyList()
+
+internal inline fun <T> Iterable<T>.forEachDirect(
+    action: (T) -> Unit,
+) {
+    for (item in this) action(item)
+}
+
+internal inline fun <T> Array<T>.forEachDirect(
+    action: (T) -> Unit,
+) {
+    for (index in indices) action(this[index])
+}
+
+internal inline fun IntArray.forEachDirect(
+    action: (Int) -> Unit,
+) {
+    for (index in indices) action(this[index])
+}
+
+internal inline fun <K, V> Map<K, V>.forEachDirect(
+    action: (Map.Entry<K, V>) -> Unit,
+) {
+    for (entry in entries) action(entry)
+}
+
+internal inline fun <T> Iterable<T>.forEachIndexedDirect(
+    action: (Int, T) -> Unit,
+) {
+    var index = 0
+    for (item in this) action(index++, item)
+}
+
+internal inline fun <T> List<T>.indexOfFirstDirect(
+    predicate: (T) -> Boolean,
+): Int {
+    for (index in indices) {
+        if (predicate(this[index])) return index
+    }
+    return -1
+}
+
+internal fun <T> List<T>.getOrNullDirect(index: Int): T? =
+    if (index in indices) this[index] else null
+
+internal inline fun <T> List<T>.getOrElseDirect(
+    index: Int,
+    defaultValue: (Int) -> T,
+): T = if (index in indices) this[index]
+    else defaultValue(index)
+
+internal inline fun <K, V> Map<K, V>.filterKeysDirect(
+    predicate: (K) -> Boolean,
+): Map<K, V> {
+    val out = LinkedHashMap<K, V>()
+    for (entry in entries) {
+        if (predicate(entry.key)) out[entry.key] = entry.value
+    }
+    return out
+}
+
+internal inline fun <K, V> Map<K, V>.filterValuesDirect(
+    predicate: (V) -> Boolean,
+): Map<K, V> {
+    val out = LinkedHashMap<K, V>()
+    for (entry in entries) {
+        if (predicate(entry.value)) out[entry.key] = entry.value
+    }
+    return out
+}
+
+internal inline fun <K, V> MutableMap<K, V>.getOrPutDirect(
+    key: K,
+    defaultValue: () -> V,
+): V {
+    val existing = this[key]
+    if (existing != null) return existing
+    val created = defaultValue()
+    this[key] = created
+    return created
+}
+
+internal fun <T> List<T>.randomOrNullDirect(): T? =
+    if (isEmpty()) null
+    else this[kotlin.random.Random.Default.nextInt(size)]
+
+internal fun <T> Array<T>.firstOrNullDirect(): T? =
+    if (isEmpty()) null else this[0]
+
+internal inline fun <T> Iterable<T>.firstOrNullDirect(
+    predicate: (T) -> Boolean,
+): T? {
+    for (item in this) {
+        if (predicate(item)) return item
+    }
+    return null
+}
+
+// Same lines as lineSequence: split on \r\n, \n or \r,
+// keeping a trailing empty line.
+internal fun String.linesDirect(): List<String> {
+    val out = ArrayList<String>()
+    var start = 0
+    var index = 0
+    while (index < length) {
+        val ch = this[index]
+        if (ch == '\n' || ch == '\r') {
+            out.add(substring(start, index))
+            if (ch == '\r' && index + 1 < length &&
+                this[index + 1] == '\n'
+            ) {
+                index++
+            }
+            index++
+            start = index
+        } else {
+            index++
+        }
+    }
+    out.add(substring(start))
+    return out
+}
+
+internal fun String.firstLineDirect(): String {
+    for (index in indices) {
+        val ch = this[index]
+        if (ch == '\n' || ch == '\r') {
+            return substring(0, index)
+        }
+    }
+    return this
+}
+
+internal fun String.substringDirect(startIndex: Int): String {
+    if (startIndex < 0 || startIndex > length) {
+        throw StringIndexOutOfBoundsException(
+            "String index out of range: $startIndex",
+        )
+    }
+    return substring(startIndex)
+}
+
+internal fun String.substringDirect(
+    startIndex: Int,
+    endIndex: Int,
+): String {
+    if (startIndex < 0 || endIndex > length ||
+        startIndex > endIndex
+    ) {
+        throw StringIndexOutOfBoundsException(
+            "String index out of range: " +
+                "$startIndex, $endIndex",
+        )
+    }
+    return substring(startIndex, endIndex)
+}
+
 // Same parts as split(sep), empty and trailing parts
 // kept, scanned once.
 internal fun String.splitDirect(sep: String): List<String> {
@@ -1331,7 +1498,7 @@ object CatalogParser {
             if (value.isEmptyDirect()) {
                 value
             } else {
-                interned.getOrPut(value) { value }
+                interned.getOrPutDirect(value) { value }
             }
         val seenIds = HashSet<String>()
         for (i in 0 until arr.length()) {
@@ -1689,8 +1856,8 @@ object CatalogRepository {
 
     /** The cache file actually on disk (gz preferred), or null. */
     private fun activeCacheFile(context: Context): File? =
-        cacheGzFile(context).takeIf { it.exists() }
-            ?: cacheFile(context).takeIf { it.exists() }
+        cacheGzFile(context).takeIfDirect { it.exists() }
+            ?: cacheFile(context).takeIfDirect { it.exists() }
 
     fun hasCatalogCache(context: Context): Boolean =
         activeCacheFile(context) != null
@@ -1844,7 +2011,7 @@ object CatalogRepository {
         return try {
             val stamp = cacheStamp(f)
             val catalog = synchronized(memoLock) {
-                cacheMemo?.takeIf { cacheMemoStamp == stamp }
+                cacheMemo?.takeIfDirect { cacheMemoStamp == stamp }
             } ?: run {
                 val text = readCacheText(f)
                 val parsed = CatalogParser.parse(text)
@@ -1867,7 +2034,7 @@ object CatalogRepository {
                 parsed
             }
             val fetchedAt = cacheMetaFile(context)
-                .takeIf { it.exists() }?.readText()?.trimDirect()?.toLongOrNullDirect() ?: 0L
+                .takeIfDirect { it.exists() }?.readText()?.trimDirect()?.toLongOrNullDirect() ?: 0L
             CatalogState(
                 catalog, CatalogOrigin.CACHE,
                 fetchedAt,
@@ -2533,7 +2700,7 @@ object AppLog {
     /** Last crash text, or null. Reading does not clear it. */
     fun lastCrash(context: Context): String? = try {
         crashFile(context)
-            .takeIf { it.exists() && it.length() in 1..262_144 }
+            .takeIfDirect { it.exists() && it.length() in 1..262_144 }
             ?.readText()
     } catch (_: Exception) {
         null
@@ -2618,10 +2785,10 @@ object InstalledApps {
 
     fun signingCertSha256(pkg: android.content.pm.PackageInfo): String? {
         val bytes: ByteArray? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            pkg.signingInfo?.apkContentsSigners?.firstOrNull()?.toByteArray()
+            pkg.signingInfo?.apkContentsSigners?.firstOrNullDirect()?.toByteArray()
         } else {
             @Suppress("DEPRECATION")
-            pkg.signatures?.firstOrNull()?.toByteArray()
+            pkg.signatures?.firstOrNullDirect()?.toByteArray()
         }
         if (bytes == null) return null
         val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
@@ -2730,8 +2897,8 @@ fun compareVersions(a: String, b: String): Int {
     val pb = parts(b)
     val n = maxDirect(pa.size, pb.size)
     for (i in 0 until n) {
-        val x = pa.getOrElse(i) { 0 }
-        val y = pb.getOrElse(i) { 0 }
+        val x = pa.getOrElseDirect(i) { 0 }
+        val y = pb.getOrElseDirect(i) { 0 }
         if (x != y) return if (x > y) 1 else -1
     }
     return 0
@@ -2893,7 +3060,7 @@ object FavoritesStore {
         sortedIds.sort()
         for (id in sortedIds) {
             val entry = JSONObject().put("id", id)
-            names[id]?.takeIf { it.isNotBlankDirect() }?.let { entry.put("name", it) }
+            names[id]?.takeIfDirect { it.isNotBlankDirect() }?.let { entry.put("name", it) }
             favorites.put(entry)
         }
         return JSONObject()
@@ -3265,7 +3432,7 @@ object UpdateSubscriptionStore {
             val parts = row.splitDirect("\t")
             val id = parts[0].trimDirect()
             if (id.isNotEmptyDirect()) {
-                out[id] = parts.getOrNull(1)?.toLongOrNullDirect() ?: 0L
+                out[id] = parts.getOrNullDirect(1)?.toLongOrNullDirect() ?: 0L
             }
         }
         return out
@@ -3363,7 +3530,7 @@ object UpdateSubscriptionStore {
 
     /** Drop subscriptions the catalog no longer knows. */
     fun prune(context: Context, validIds: Set<String>): Set<String> {
-        persist(context, entries(context).filterKeys { it in validIds })
+        persist(context, entries(context).filterKeysDirect { it in validIds })
         return list(context)
     }
 
@@ -3438,8 +3605,8 @@ fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
         else -> -1
     }
     val qualityBetter = higherWins(
-        left.quality.takeIf { it >= 0 }?.toLong(),
-        right.quality.takeIf { it >= 0 }?.toLong(),
+        left.quality.takeIfDirect { it >= 0 }?.toLong(),
+        right.quality.takeIfDirect { it >= 0 }?.toLong(),
     )
     // Day-granular winner via the shared parser: an invalid
     // date is unknown (no winner), never string-compared.
@@ -3692,7 +3859,7 @@ data class CatalogChangeEntry(
 fun catalogReleaseSignature(app: CatalogApp): String {
     val version = app.version.trimDirect().lowercaseDirect()
         .removePrefixDirect("v")
-    val digest = app.digest?.trimDirect()?.lowercaseDirect().orEmpty()
+    val digest = app.digest?.trimDirect()?.lowercaseDirect().orEmptyDirect()
     return "${app.versionCode ?: ""}|$version|$digest"
 }
 
@@ -3831,7 +3998,7 @@ object CatalogSnapshotStore {
             previousGeneratedAt = obj.optString("previousGeneratedAt")
                 .ifBlankDirect { null },
         )
-        return if (entry.isEmpty) null else entry
+        return if (entry.isEmptyDirect()) null else entry
     }
 
     /**
@@ -3925,7 +4092,7 @@ object CatalogSnapshotStore {
         for (entry in current) known.add(key(entry))
         val fresh = ArrayList<CatalogChangeEntry>()
         for (entry in imported) {
-            if (!entry.isEmpty && known.add(key(entry))) {
+            if (!entry.isEmptyDirect() && known.add(key(entry))) {
                 fresh.add(entry)
             }
         }
@@ -4390,7 +4557,7 @@ object SettingsBackup {
             throw IllegalArgumentException("没读到备份内容，请粘贴导出的完整文本。")
         }
         val root = try {
-            JSONObject(text.substring(start, end + 1))
+            JSONObject(text.substringDirect(start, end + 1))
         } catch (_: Exception) {
             throw IllegalArgumentException("备份内容读不懂，请粘贴导出的完整文本。")
         }
