@@ -153,15 +153,6 @@ data class FeatureChecklistItem(
     }
 }
 
-/** One checklist group with its item count, for filter chips. */
-data class FeatureGroupSummary(
-    val group: FeatureGroup,
-    val count: Int,
-) {
-    /** "找应用（13）" chip / section label. */
-    val labelWithCount: String get() = "${group.label}（$count）"
-}
-
 object FeatureChecklist {
 
     /**
@@ -1079,12 +1070,6 @@ object FeatureChecklist {
     fun grouped(): Map<FeatureGroup, List<FeatureChecklistItem>> =
         FeatureGroup.entries.associateWith { byGroup(it) }
 
-    /** Groups in page order with counts, for filter chips. */
-    fun groupSummaries(): List<FeatureGroupSummary> =
-        FeatureGroup.entries.map {
-            FeatureGroupSummary(it, byGroup(it).size)
-        }
-
     /** One item by its stable id, or null. */
     fun item(id: String): FeatureChecklistItem? = byIdCache[id]
 
@@ -1105,19 +1090,6 @@ object FeatureChecklist {
         if (query.isBlank()) return pool
         return pool.filter { it.matches(query) }
     }
-
-    /**
-     * Search result already split by group (page order, empty
-     * groups dropped) for sectioned rendering.
-     */
-    fun searchGrouped(
-        query: String,
-        group: FeatureGroup? = null,
-    ): List<Pair<FeatureGroup, List<FeatureChecklistItem>>> =
-        FeatureGroup.entries
-            .filter { group == null || it == group }
-            .map { it to search(query, it) }
-            .filter { it.second.isNotEmpty() }
 
     /** "共 71 项功能，分 7 组" headline. */
     fun summaryLine(): String =

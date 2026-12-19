@@ -3393,19 +3393,6 @@ data class CatalogSearchFilter(
     }
 
     companion object {
-        /** Filter from whole-megabyte bounds, as a slider would give. */
-        fun sizeRangeMb(
-            minMb: Long? = null,
-            maxMb: Long? = null,
-            sources: Set<String> = emptySet(),
-            licenses: Set<String> = emptySet(),
-        ): CatalogSearchFilter = CatalogSearchFilter(
-            sources = sources,
-            licenses = licenses,
-            minSizeBytes = minMb?.let { it * 1024L * 1024L },
-            maxSizeBytes = maxMb?.let { it * 1024L * 1024L },
-        )
-
         /** "GitHub"/"F-Droid"/"Tor 官方" and machine types, one form. */
         fun normalizeSource(raw: String): String? =
             when (raw.trim().lowercase()) {

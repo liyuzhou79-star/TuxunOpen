@@ -3079,6 +3079,10 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.26.0" to "更小：" +
+                            "数据层不再" +
+                            "整包保留，" +
+                            "旧函数清掉。",
                         "v6.25.0" to "更准：" +
                             "帮助改对旧" +
                             "筛选说法，" +

@@ -61,19 +61,6 @@ object Haptics {
     /** 轻滴答：TICK（滑块步进、开关切换） */
     fun tick() = predefined(VibrationEffect.EFFECT_TICK, 12)
 
-    /** 重按 / 长按：HEAVY_CLICK */
-    fun heavyClick() = predefined(VibrationEffect.EFFECT_HEAVY_CLICK, 60)
-
-    /** 一次性震动：时长 + 强度 */
-    fun oneShot(durationMs: Long, amp: Int = -1) {
-        vibrate(
-            VibrationEffect.createOneShot(
-                durationMs.coerceIn(1, 2000),
-                if (amp < 0) amplitude() else amp.coerceIn(1, 255),
-            ),
-        )
-    }
-
     /** 波形震动：pattern 为 [震, 停, 震, 停…] 毫秒序列，repeat = -1 不重复 */
     fun waveform(pattern: LongArray, repeat: Int = -1) {
         if (pattern.isEmpty()) return

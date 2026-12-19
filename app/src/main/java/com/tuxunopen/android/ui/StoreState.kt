@@ -406,10 +406,6 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             favoriteGroups.firstOrNull { app.id in it.appIds }
         }
 
-    /** Effective member count of a group (live favorites only). */
-    fun groupMemberCount(group: FavoriteGroup): Int =
-        group.appIds.count { it in favorites }
-
     /** Create a group; returns it, throws plain words on error. */
     fun createFavoriteGroup(name: String): FavoriteGroup {
         val group = FavoriteGroups.create(context, name)
@@ -1145,11 +1141,6 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         }
     }
 
-    /** Kept for source compatibility; true pause needs no
-     *  remembered set, so this now always stays empty. */
-    var pausedDownloads by mutableStateOf<Set<String>>(emptySet())
-        private set
-
     private fun pausableCount(): Int = apps.count { app ->
         val d = downloads[app.id]
         d is DownloadState.Downloading || d == DownloadState.Queued
@@ -1175,13 +1166,6 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         pausedAll = false
         Haptics.tick()
         return count
-    }
-
-    fun dismissPaused(app: CatalogApp) {
-        if (app.id in pausedDownloads) {
-            pausedDownloads = pausedDownloads - app.id
-            Haptics.tick()
-        }
     }
 
     fun cancelDownload(app: CatalogApp) {
@@ -1730,9 +1714,6 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             current is DownloadState.Verifying ||
             current is DownloadState.Queued
         ) return
-        if (app.id in pausedDownloads) {
-            pausedDownloads = pausedDownloads - app.id
-        }
         Haptics.click()
         downloads[app.id] = DownloadState.Queued
         val token = ++nextDownloadToken
