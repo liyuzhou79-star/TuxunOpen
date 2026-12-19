@@ -1728,7 +1728,16 @@ fun CategoryScreen(
             )
         }
         AnimatedContent(targetState = selected, label = "category", transitionSpec = { fadeIn() togetherWith fadeOut() }) { category ->
-            val group = pinCuratedFirst(
+            // Slim (v5.3.0): filter+sort+pin used to re-run over
+            // the whole catalog on every recomposition; cache it.
+            var showAllCat by remember(category, sort, catFilter) {
+                mutableStateOf(false)
+            }
+            val group = remember(
+                category, sort, catFilter, state.apps,
+                state.favorites, state.installedTick,
+            ) {
+                pinCuratedFirst(
                 sortApps(
                     state.apps.filter { app ->
                         app.category == category && when (catFilter) {
@@ -1760,7 +1769,13 @@ fun CategoryScreen(
                     },
                     sort,
                 ),
-            )
+                )
+            }
+            val shownGroup = if (showAllCat) {
+                group
+            } else {
+                group.take(20)
+            }
             if (group.isEmpty()) {
                 EmptyState(
                     icon = Icons.Filled.SearchOff,
@@ -1808,7 +1823,7 @@ fun CategoryScreen(
                             )
                         }
                     }
-                    items(group, key = { it.id }, contentType = { "app" }) { app ->
+                    items(shownGroup, key = { it.id }, contentType = { "app" }) { app ->
                         AppRow(
                             modifier = Modifier.animateItem(),
                             app = app,
@@ -1824,6 +1839,26 @@ fun CategoryScreen(
                             onOpen = { state.open(app) },
                             onCancel = { state.cancelDownload(app) },
                         )
+                    }
+                    if (group.size > 20) {
+                        item(key = "category-expand") {
+                            TextButton(
+                                onClick = {
+                                    showAllCat = !showAllCat
+                                    Haptics.tick()
+                                },
+                                shapes = ButtonDefaults.shapes(),
+                            ) {
+                                Text(
+                                    if (showAllCat) {
+                                        "收起，只看前二十个"
+                                    } else {
+                                        "展开全部 " +
+                                            group.size + " 个"
+                                    },
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -2952,6 +2987,17 @@ exit = androidx.compose.animation.fadeOut(),
             else -> sortApps(authorFiltered, sort)
             }
         }
+        // Slim (v5.3.0): results default to the first 30 with
+        // an expand toggle; any query/filter/sort change makes
+        // a new results list and resets to collapsed.
+        var showAllResults by remember(results) {
+            mutableStateOf(false)
+        }
+        val shownResults = if (showAllResults) {
+            results
+        } else {
+            results.take(30)
+        }
         // "Did you mean" for typo'd queries with no/weak hits.
         val suggestions = remember(results, query, state.apps) {
             if (results.isEmpty() && query.isNotBlank()) {
@@ -3164,7 +3210,7 @@ exit = androidx.compose.animation.fadeOut(),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(results, key = { it.id }, contentType = { "app" }) { app ->
+                items(shownResults, key = { it.id }, contentType = { "app" }) { app ->
                     AppRow(
                         modifier = Modifier.animateItem(),
                         app = app,
@@ -3183,6 +3229,26 @@ exit = androidx.compose.animation.fadeOut(),
                         onOpen = { state.open(app) },
                         onCancel = { state.cancelDownload(app) },
                     )
+                }
+                if (results.size > 30) {
+                    item(key = "search-expand") {
+                        TextButton(
+                            onClick = {
+                                showAllResults = !showAllResults
+                                Haptics.tick()
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(
+                                if (showAllResults) {
+                                    "收起，只看前三十个"
+                                } else {
+                                    "展开全部 " +
+                                        results.size + " 个"
+                                },
+                            )
+                        }
+                    }
                 }
             }
         }

@@ -777,12 +777,19 @@ fun TrafficStatsScreen(
     var tick by remember { mutableStateOf(0) }
     var note by remember { mutableStateOf<String?>(null) }
     var confirmClear by remember { mutableStateOf(false) }
+    // Slim (v5.3.0): traffic ranking defaults to top 15.
+    var showAllTraffic by remember(tick) { mutableStateOf(false) }
     @Suppress("UNUSED_EXPRESSION")
     tick
     val stats = remember(tick) { DownloadTrafficStore.stats(context) }
     val records = remember(tick) { DownloadRecords.list(context) }
     val byName = remember(state.apps) {
         state.apps.associateBy { it.name }
+    }
+    val shownByApp = if (showAllTraffic) {
+        stats.byApp
+    } else {
+        stats.byApp.take(15)
     }
     val currentKind = remember(tick) {
         DownloadTrafficStore.currentNetworkKind(context)
@@ -1019,7 +1026,7 @@ fun TrafficStatsScreen(
                 item(key = "traffic-top-title") {
                     SectionTitle("最费流量的 App")
                 }
-                items(stats.byApp, key = { "traffic-top-" + it.label }, contentType = { "app" }) { bucket ->
+                items(shownByApp, key = { "traffic-top-" + it.label }, contentType = { "app" }) { bucket ->
                     val app = byName[bucket.label]
                     Card(
                         onClick = { app?.let(onApp) },
@@ -1044,6 +1051,8 @@ fun TrafficStatsScreen(
                                     style = MaterialTheme.typography
                                         .titleMedium,
                                     fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
                                     "共 " + formatTrafficSize(bucket.bytes) +
@@ -1064,6 +1073,26 @@ fun TrafficStatsScreen(
                                 tint = MaterialTheme.colorScheme.primary,
                             )
                         }
+                    }
+                }
+            }
+            if (stats.byApp.size > 15) {
+                item(key = "traffic-expand") {
+                    TextButton(
+                        onClick = {
+                            showAllTraffic = !showAllTraffic
+                            Haptics.tick()
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Text(
+                            if (showAllTraffic) {
+                                "收起，只看前十五个"
+                            } else {
+                                "展开全部 " +
+                                    stats.byApp.size + " 个"
+                            },
+                        )
                     }
                 }
             }

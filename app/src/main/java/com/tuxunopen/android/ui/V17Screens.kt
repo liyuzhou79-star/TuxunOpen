@@ -198,6 +198,14 @@ fun FavoritesShareScreen(
     var error by remember { mutableStateOf<String?>(null) }
     var note by remember { mutableStateOf<String?>(null) }
     var confirmReplace by remember { mutableStateOf(false) }
+    // Slim (v5.3.0): favorites list defaults to first 20;
+    // share/import still cover every favorite.
+    var showAllFavShare by remember { mutableStateOf(false) }
+    val shownFavApps = if (showAllFavShare) {
+        favoriteApps
+    } else {
+        favoriteApps.take(20)
+    }
 
     fun buildPreview() {
         error = null
@@ -448,13 +456,33 @@ fun FavoritesShareScreen(
                 item(key = "fav-share-list-title") {
                     SectionTitle("收藏夹里有什么")
                 }
-                items(favoriteApps, key = { "fav-" + it.id }, contentType = { "app" }) { app ->
+                items(shownFavApps, key = { "fav-" + it.id }, contentType = { "app" }) { app ->
                     V17Card {
                         CompactAppRow(
                             app,
                             trailing = app.versionName + " · " +
                                 formatSize(app.apkSize),
                             onApp = onApp,
+                        )
+                    }
+                }
+            }
+            if (favoriteApps.size > 20) {
+                item(key = "fav-share-expand") {
+                    TextButton(
+                        onClick = {
+                            showAllFavShare = !showAllFavShare
+                            Haptics.tick()
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Text(
+                            if (showAllFavShare) {
+                                "收起，只看前二十个"
+                            } else {
+                                "展开全部 " +
+                                    favoriteApps.size + " 个"
+                            },
                         )
                     }
                 }
