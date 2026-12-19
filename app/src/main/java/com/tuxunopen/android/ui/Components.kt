@@ -581,7 +581,10 @@ fun Modifier.verticalScrollWithScrollbar(
     return this
         .verticalScrollbar(state, reverseScrolling)
         .verticalScroll(
-            state, enabled, reverseScrolling, flingBehavior,
+            state = state,
+            enabled = enabled,
+            reverseScrolling = reverseScrolling,
+            flingBehavior = flingBehavior,
         )
 }
 
@@ -596,7 +599,10 @@ fun Modifier.horizontalScrollWithScrollbar(
     return this
         .horizontalScrollbar(state, reverseScrolling)
         .horizontalScroll(
-            state, enabled, reverseScrolling, flingBehavior,
+            state = state,
+            enabled = enabled,
+            reverseScrolling = reverseScrolling,
+            flingBehavior = flingBehavior,
         )
 }
 
