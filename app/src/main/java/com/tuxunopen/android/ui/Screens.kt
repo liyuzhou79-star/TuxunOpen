@@ -360,6 +360,26 @@ fun HomeScreen(
                     onAction = { state.refresh() },
                 )
             } else {
+                // Warm the icon cache for the cards below so the
+                // first scroll does not pop icons in.
+                val preloadContext =
+                    androidx.compose.ui.platform.LocalContext.current
+                val preloadUrls = remember(apps) {
+                    apps.filter { !it.isExternal }
+                        .sortedByDescending { it.stars ?: 0L }
+                        .mapNotNull { it.iconUrl }.take(12)
+                }
+                androidx.compose.runtime.LaunchedEffect(preloadUrls) {
+                    for (url in preloadUrls) {
+                        loadImageCached(preloadContext, url)
+                    }
+                }
+                // One featured pool for 精选大卡 + 今日推荐
+                // (v4.1.0): both sections filtered and sorted
+                // the whole catalog separately every recompose.
+                val featuredPool = remember(apps) {
+                    apps.filter { !it.isExternal }.featuredOrTop(8)
+                }
                 ScrollbarLazyColumn(
                     modifier = Modifier.fillMaxSize()
                         .nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -426,24 +446,9 @@ fun HomeScreen(
                             }
                         }
                     }
-                    item(key = "icon-preload") {
-                        // Warm the icon cache for the cards below so
-                        // the first scroll does not pop icons in.
-                        val preloadContext =
-                            androidx.compose.ui.platform.LocalContext.current
-                        val preloadUrls = remember(apps) {
-                            apps.filter { !it.isExternal }
-                                .sortedByDescending { it.stars ?: 0L }
-                                .mapNotNull { it.iconUrl }.take(12)
-                        }
-                        androidx.compose.runtime.LaunchedEffect(
-                            preloadUrls,
-                        ) {
-                            for (url in preloadUrls) {
-                                loadImageCached(preloadContext, url)
-                            }
-                        }
-                    }
+                    // Icon preload lives at page level above
+                    // (v4.1.0): an empty LazyColumn item still
+                    // took a spacedBy gap on the home page.
                     // Home sections dispatch (v1.4.0): order and
                     // visibility come from HomeSectionsStore via
                     // state.visibleHomeSections; each block below
@@ -716,8 +721,7 @@ fun HomeScreen(
                     // Editorial featured picks first (v1.1.0);
                     // featuredOrTop falls back to top quality on
                     // catalogs that predate the featured flag.
-                    val featuredCards = apps.filter { !it.isExternal }
-                        .featuredOrTop(8)
+                    val featuredCards = featuredPool
                     if (featuredCards.size >= 2) {
                         item(key = "title-featured-cards") {
                             SectionTitle("精选大卡")
@@ -860,8 +864,6 @@ fun HomeScreen(
                     }
                             },
                             HomeSection.TODAY_PICK to {
-                    val featuredPool = apps.filter { !it.isExternal }
-                        .featuredOrTop(8)
                     if (featuredPool.isNotEmpty()) {
                         val day = (System.currentTimeMillis() / 86_400_000L)
                             .toInt()
@@ -910,8 +912,9 @@ fun HomeScreen(
                                         )
                                         if (featured.stars != null) {
                                             Text(
-                                                "★ ${featured.stars} · " +
-                                                    featured.licenseName,
+                                                "★ " + formatStars(
+                                                    featured.stars,
+                                                ),
                                                 style = MaterialTheme
                                                     .typography.bodySmall,
                                                 color = MaterialTheme

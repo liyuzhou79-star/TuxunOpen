@@ -424,9 +424,10 @@ fun DetailScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 InfoChip("版本 ${app.versionName}", Icons.Filled.NewReleases)
-                if (app.isExternal) {
-                    InfoChip("官方外链", Icons.Filled.OpenInNew)
-                } else {
+                // No 官方外链 chip (v4.1.0): the hero button and
+                // license note already say it; a third copy only
+                // wrapped the chip row on narrow screens.
+                if (!app.isExternal) {
                     InfoChip(formatSize(app.apkSize), Icons.Filled.Scale)
                 }
                 InfoChip(
@@ -560,13 +561,10 @@ fun DetailScreen(
                         onDismiss = { viewerIndex = null },
                     )
                 }
-            } else {
-                Text(
-                    "官方暂时没放截图。",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
+            // No screenshots = no section at all (v4.1.0): a
+            // title-less "官方暂时没放截图。" line only took
+            // space on 19 of 56 detail pages.
 
             // Source & license in plain words; technical details expandable.
             Card(
@@ -685,11 +683,19 @@ exit = androidx.compose.animation.fadeOut(),
                                 },
                                 shapes = ButtonDefaults.shapes(),
                             ) { Text("复制包名") }
-                            InfoRow("下载文件", app.apkName)
-                            InfoRow(
-                                "校验值",
-                                app.digest ?: "官方没提供，安装前核对包名与签名",
-                            )
+                            // External apps have no in-store file
+                            // (v4.1.0): a blank 下载文件 row and an
+                            // install-time 校验值 note only mislead.
+                            if (!app.isExternal &&
+                                app.apkName.isNotBlank()
+                            ) {
+                                InfoRow("下载文件", app.apkName)
+                                InfoRow(
+                                    "校验值",
+                                    app.digest
+                                        ?: "官方没提供，安装前核对包名与签名",
+                                )
+                            }
                             if (installed?.certSha256 != null) {
                                 InfoRow("已装版签名指纹", installed.certSha256)
                             }
@@ -697,6 +703,9 @@ exit = androidx.compose.animation.fadeOut(),
                     }
                 }
             }
+            // No permission data and not installed = no section
+            // (v4.1.0), same rule as screenshots above.
+            if (installed != null || app.permissions.isNotEmpty()) {
             SectionTitle("权限")
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
@@ -710,9 +719,10 @@ exit = androidx.compose.animation.fadeOut(),
                                 .onSurfaceVariant,
                         )
                         Spacer(Modifier.height(8.dp))
-                        for (group in groupPermissions(
+                        val installedGroups = remember(
                             installed.permissions,
-                        )) {
+                        ) { groupPermissions(installed.permissions) }
+                        for (group in installedGroups) {
                             PermissionGroupRow(group)
                         }
                     } else if (installed != null) {
@@ -720,7 +730,7 @@ exit = androidx.compose.animation.fadeOut(),
                             "已装版本没有声明任何权限。",
                             style = MaterialTheme.typography.bodyMedium,
                         )
-                    } else if (app.permissions.isNotEmpty()) {
+                    } else {
                         Text(
                             "目录记录 ${app.permissions.size} 项",
                             style = MaterialTheme.typography.bodyMedium,
@@ -728,18 +738,15 @@ exit = androidx.compose.animation.fadeOut(),
                                 .onSurfaceVariant,
                         )
                         Spacer(Modifier.height(8.dp))
-                        for (group in groupPermissions(app.permissions)) {
+                        val catalogGroups = remember(
+                            app.permissions,
+                        ) { groupPermissions(app.permissions) }
+                        for (group in catalogGroups) {
                             PermissionGroupRow(group)
                         }
-                    } else {
-                        Text(
-                            "目录还没记录这个 App 的权限。",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
-                        )
                     }
                 }
+            }
             }
 
             if (app.releaseNotes.isNotBlank()) {
@@ -752,7 +759,9 @@ exit = androidx.compose.animation.fadeOut(),
                     ),
                 ) {
                     Text(
-                        text = cleanReleaseNotes(app.releaseNotes),
+                        text = remember(app.releaseNotes) {
+                            cleanReleaseNotes(app.releaseNotes)
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(18.dp),
                     )
