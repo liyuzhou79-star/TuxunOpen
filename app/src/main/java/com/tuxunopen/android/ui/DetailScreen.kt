@@ -890,6 +890,59 @@ fun DetailScreen(
                 }
             }
 
+            // Pre-install checklist (v2.5.0): the facts that
+            // decide "装不装" in one stacked card, honest about
+            // unknowns (external size, uncollected permissions).
+            SectionTitle("装之前先看一眼")
+            GroupCard {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    val checkLines = listOf(
+                        "来源：" + app.sourceLabel +
+                            if (app.isExternal) {
+                                "（官方外链，去作者页面下载）"
+                            } else {
+                                "（商店内直连官方渠道下载）"
+                            },
+                        "许可证：" + app.licenseName,
+                        if (app.isExternal) {
+                            "安装包大小：去官方页面看，商店不代下"
+                        } else {
+                            "安装包大小：" + formatSize(app.apkSize) +
+                                "，装前会核对包名与校验值"
+                        },
+                        if (app.permissions.isEmpty()) {
+                            "权限：目录里还没记录，不等于不要权限，" +
+                                "装好后详情页能看真实清单"
+                        } else {
+                            "权限：目录记录了 " +
+                                app.permissions.size +
+                                " 项，下面有大白话分组"
+                        },
+                        if (app.screenshots.isEmpty()) {
+                            "截图：作者官方渠道暂时没放"
+                        } else {
+                            "截图：官方截图 " +
+                                app.screenshots.size + " 张"
+                        },
+                        "最近更新：" + formatAge(app.publishedAt) +
+                            if (app.stale || ageDays > 365) {
+                                "，已经很久没更新，装前想清楚"
+                            } else {
+                                ""
+                            },
+                    )
+                    for ((index, line) in checkLines.withIndex()) {
+                        if (index > 0) Spacer(Modifier.height(8.dp))
+                        Text(
+                            line,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+
             if (app.screenshots.isNotEmpty()) {
                 SectionTitle("长什么样（" + app.screenshots.size + " 张）")
                 var viewerIndex by remember {

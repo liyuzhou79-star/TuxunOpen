@@ -698,6 +698,17 @@ class ScreenshotGapStrengtheningTest(unittest.TestCase):
             "sevenInchScreenshots", bases)
         self.assertIn("docs/assets/screenshots",
                       common.EXPANDED_SCREENSHOT_DIRS)
+        # v2.5: app/android/preview screenshot layouts and
+        # docs/static/app icon layouts, deduped.
+        self.assertIn("app/screenshots",
+                      common.EXPANDED_SCREENSHOT_DIRS)
+        self.assertIn("preview/screenshots",
+                      common.EXPANDED_SCREENSHOT_DIRS)
+        self.assertEqual(
+            len(common.EXPANDED_SCREENSHOT_DIRS),
+            len(set(common.EXPANDED_SCREENSHOT_DIRS)))
+        self.assertTrue(any(
+            u.endswith("/docs/icon.png") for u in std_icons))
 
     def test_expanded_files_mixed_dirs_need_screenshot_name(self):
         listing = [

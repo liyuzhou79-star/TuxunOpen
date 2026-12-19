@@ -50,7 +50,11 @@ EXPANDED_SCREENSHOT_DIRS = (
     # v2.4: docs/website screenshot layouts.
     "docs/assets/screenshots", "website/static/img/screenshots",
     "assets/store/screenshots",
-    "distribution/screenshots", ".github/assets/screenshots")
+    "distribution/screenshots", ".github/assets/screenshots",
+    # v2.5: app/android/preview/static screenshot layouts.
+    "app/screenshots", "android/screenshots",
+    "screenshots/android", "preview/screenshots",
+    "docs/img/screenshots", "static/screenshots")
 # Mixed-content folders: only files actually named like screenshots
 # count there, unlike folders named screenshots (taken as-is minus
 # icon/logo/banner files).
@@ -389,7 +393,10 @@ def icon_candidates(repo, package):
                      "app/src/main/ic_launcher-playstore.png",
                      "ic_launcher-playstore.png",
                      "playstore-icon.png", "assets/icon.png",
-                     "images/icon.png"):
+                     "images/icon.png",
+                     # v2.5: docs/static/app icon layouts.
+                     "docs/icon.png", "static/icon.png",
+                     "app/icon.png"):
             candidates.append(
                 f"https://raw.githubusercontent.com/{repo}/HEAD/{path}")
         for density in ("xxxhdpi", "xxhdpi", "xhdpi"):

@@ -661,6 +661,30 @@ private val HELP_FAQS: List<FaqItem> = listOf(
     "按三步引导走。",
     "打开更新", V20Action.TAB_UPDATES,
 ),
+    FaqItem(
+    "找应用",
+    "怎么只看我还没装过的 App？",
+    "分类页和搜索页都有「只看没装过」筛选，数字是" +
+    "还没装的有多少。点开就只剩没装的，找新 App 时" +
+    "不用在一堆已装的里面翻。",
+    "打开分类", V20Action.TAB_CATEGORY,
+),
+    FaqItem(
+    "更新与下载",
+    "更新太多，只想先更收藏的怎么办？",
+    "更新页点「只看收藏的更新」，列表和「更新收藏的」" +
+    "按钮就只算你收藏过的 App；官方外链的仍然要去" +
+    "官方页下，不会混进批量更新里。",
+    "打开更新", V20Action.TAB_UPDATES,
+),
+    FaqItem(
+    "隐私与安全",
+    "详情页「装之前先看一眼」是什么？",
+    "把决定装不装的几件事放一张卡里：来源、许可证、" +
+    "包大小、权限记录了多少、截图几张、最近更新时间。" +
+    "目录没记录的会明说未知，不会假装没有。",
+    null, null,
+),
 )
 
 @Composable
@@ -706,9 +730,11 @@ fun HelpCenterScreen(
                 )
             }
             item(key = "help-actions") {
-                Row(
+                // Stacked (v2.5.0): two half-width buttons
+                // squeezed their labels at large fonts.
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Button(
                         onClick = {
@@ -719,7 +745,7 @@ fun HelpCenterScreen(
                         )
                         },
                         shapes = ButtonDefaults.shapes(),
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
                         Icon(
                             Icons.AutoMirrored.Filled.MenuBook,
@@ -738,7 +764,7 @@ fun HelpCenterScreen(
                         },
                         enabled = !state.refreshing,
                         shapes = ButtonDefaults.shapes(),
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
                         if (state.refreshing) {
                             LoadingIndicator(

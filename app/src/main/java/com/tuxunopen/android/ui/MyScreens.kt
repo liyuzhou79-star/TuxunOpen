@@ -26,6 +26,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -2721,6 +2722,10 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v2.5.0" to "筛选行换行全可见不再横滑藏字、" +
+                            "首页状态健康精选、分类与搜索只看" +
+                            "没装过、更新只看收藏、详情装前" +
+                            "检查卡、关于版本历程不再挤压。",
                         "v2.4.0" to "分类内筛选、搜不到救援、" +
                             "更新分店内/外链、截图完整显示" +
                             "与画廊箭头圆点、首页截图齐全" +
@@ -2776,7 +2781,9 @@ private fun AboutScreen(
                             "店内直连官方渠道下载，安装前核对。",
                     )
                     for ((version, notes) in history) {
-                        Row(
+                        // Stacked (v2.5.0): fixed 64dp version
+                        // column squeezed notes at large fonts.
+                        Column(
                             modifier = Modifier
                                 .padding(vertical = 6.dp),
                         ) {
@@ -2787,7 +2794,6 @@ private fun AboutScreen(
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme
                                     .primary,
-                                modifier = Modifier.width(64.dp),
                             )
                             Text(
                                 notes,
@@ -2795,7 +2801,6 @@ private fun AboutScreen(
                                     .bodyMedium,
                                 color = MaterialTheme.colorScheme
                                     .onSurfaceVariant,
-                                modifier = Modifier.weight(1f),
                             )
                         }
                     }
@@ -3171,12 +3176,12 @@ exit = androidx.compose.animation.fadeOut(),
             }
         }
         // Favorite groups (v1.3.0): filter / create / manage.
-        Row(
+        // FlowRow (v2.5.0): long group names wrap, never squeeze.
+        FlowRow(
             modifier = Modifier.fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text("分组", style = MaterialTheme.typography.labelLarge)
             FilterChip(
@@ -3508,12 +3513,11 @@ exit = androidx.compose.animation.fadeOut(),
             )
         }
         if (favoritesRaw.isNotEmpty()) {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text("标签", style = MaterialTheme.typography.labelLarge)
                 FilterChip(
@@ -3576,12 +3580,11 @@ exit = androidx.compose.animation.fadeOut(),
                             modifier = Modifier.fillMaxWidth(),
                         )
                         Spacer(Modifier.height(8.dp))
-                        Row(
+                        FlowRow(
                             horizontalArrangement =
                                 Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.horizontalScroll(
-                                rememberScrollState(),
-                            ),
+                            verticalArrangement =
+                                Arrangement.spacedBy(8.dp),
                         ) {
                             for (preset in listOf(
                                 "常用", "待试", "工具", "影音", "游戏",

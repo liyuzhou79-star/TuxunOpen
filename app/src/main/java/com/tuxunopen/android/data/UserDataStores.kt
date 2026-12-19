@@ -1420,6 +1420,10 @@ enum class HomeSection(
         "screenshot-rich", "截图齐全精选",
         "官方截图至少三张、先看清长什么样再装的应用。",
     ),
+    HEALTHY_PICKS(
+        "healthy-picks", "状态健康精选",
+        "链接资料齐全、质量靠前且还没装过的应用。",
+    ),
     SMALL_APPS(
         "small-apps", "轻量小应用",
         "体积小的应用列表。",
