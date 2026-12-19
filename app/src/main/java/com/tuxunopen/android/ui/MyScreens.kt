@@ -2441,18 +2441,43 @@ private fun SettingsScreen(
                     }
                 }
             }
-            SectionTitle("存储")
-            GroupCard {
-                StoragePolicyRows(state)
-                MenuRow(
-                    Icons.Filled.Storage,
-                    "存储占用管理",
-                    "缓存、离线包、记录各占多少，分项清理",
-                ) { onOpenStorage() }
+            var moreSettings by rememberSaveable {
+                mutableStateOf(false)
             }
-            SectionTitle("数据管理")
-            DataManagementCard(state)
-            SettingsBackupCard(state)
+            GroupCard {
+                MenuRow(
+                    if (moreSettings) Icons.Filled.ExpandLess
+                    else Icons.Filled.ExpandMore,
+                    "更多设置",
+                    if (moreSettings) "收起存储与数据管理"
+                    else "存储、清理缓存、备份与恢复默认都在这里",
+                ) {
+                    moreSettings = !moreSettings
+                    Haptics.tick()
+                }
+            }
+            AnimatedVisibility(
+                visible = moreSettings,
+                enter = fadeIn(),
+                exit = fadeOut(),
+            ) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    SectionTitle("存储")
+                    GroupCard {
+                        StoragePolicyRows(state)
+                        MenuRow(
+                            Icons.Filled.Storage,
+                            "存储占用管理",
+                            "缓存、离线包、记录各占多少，分项清理",
+                        ) { onOpenStorage() }
+                    }
+                    SectionTitle("数据管理")
+                    DataManagementCard(state)
+                    SettingsBackupCard(state)
+                }
+            }
             Spacer(Modifier.height(24.dp))
         }
     }
@@ -2800,13 +2825,11 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
-                        "v3.6.0" to "继续精简：「我的」" +
-                            "默认只露常用八个入口，" +
-                            "其余收进更多工具一键展开" +
-                            "；入口行高统一，详情截图" +
-                            "高度自适应不再留大片空白；" +
-                            "全站加可见滚动条，日期" +
-                            "口径统一。",
+                        "v3.7.0" to "继续精简：详情" +
+                            "版本历史不再重复当前版本" +
+                            "信息，没历史记录就不出现" +
+                            "；设置页存储与数据管理收" +
+                            "进更多设置。",
                         "v3.4.0" to "精简重构：首页默认" +
                             "只剩精选大卡、最近更新、" +
                             "大家都在用、分类宫格四组" +

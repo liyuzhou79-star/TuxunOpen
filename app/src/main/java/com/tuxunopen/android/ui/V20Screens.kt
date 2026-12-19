@@ -970,6 +970,14 @@ private val HELP_FAQS: List<FaqItem> = listOf(
     "展开，功能一项没删。",
     "打开我的", V20Action.TAB_MY,
 ),
+    FaqItem(
+    "找应用",
+    "设置里的存储和清理去哪了？",
+    "v3.7.0 把存储、数据管理和设置备份收进了设置页" +
+    "底部的「更多设置」，点一下展开。清理缓存、恢复" +
+    "默认这些低频操作都在里面，功能一项没删。",
+    "打开我的", V20Action.TAB_MY,
+),
 )
 
 @Composable

@@ -740,7 +740,6 @@ enter = androidx.compose.animation.fadeIn(),
 exit = androidx.compose.animation.fadeOut(),
 ) {
                         Column {
-                            InfoRow("官方来源", app.sourceLabel)
                             if (app.sourceRepo != null) InfoRow("官方仓库", app.sourceRepo)
                             if (app.sourceUrl != null) InfoRow("发布页面", app.sourceUrl)
                             InfoRow("包名", app.packageName)
@@ -830,68 +829,21 @@ exit = androidx.compose.animation.fadeOut(),
                 }
             }
 
-            // Version history entry: catalog keeps only the newest build,
-            // older releases live on the author's official releases page.
-            SectionTitle("版本历史")
-            val historyContext = androidx.compose.ui.platform.LocalContext.current
-            GroupCard {
-                Column(modifier = Modifier.padding(18.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            Icons.Filled.History,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            "目录里的最新版",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Badge(
-                            containerColor = MaterialTheme.colorScheme
-                                .primaryContainer,
-                            contentColor = MaterialTheme.colorScheme
-                                .onPrimaryContainer,
-                        ) { Text("当前版本") }
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    InfoRow(
-                        "版本",
-                        app.versionName +
-                            (app.versionCode?.let { "（versionCode $it）" } ?: ""),
-                    )
-                    InfoRow(
-                        "发布时间",
-                        formatDate(app.publishedAt) + " · " +
-                            formatAge(app.publishedAt),
-                    )
-                    InfoRow(
-                        "安装包",
-                        (if (app.apkName.isNotBlank()) app.apkName + " · " else "") +
-                            formatSize(app.apkSize),
-                    )
-                    if (installed != null) {
-                        InfoRow(
-                            "你手机里",
-                            (installed.versionName ?: "未知版本") +
-                                if (hasUpdate(app, installed)) {
-                                    "，可以更新到上面这个版本"
-                                } else {
-                                    "，已经是最新版"
-                                },
-                        )
-                    }
-                    if (app.history.isNotEmpty()) {
-                        Spacer(Modifier.height(10.dp))
-                        Text(
-                            "最近几个版本",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        for (entry in app.history) {
-                            Spacer(Modifier.height(6.dp))
+            // Version history (v3.7.0 slim): current version/size/date
+            // already live in the info card above, so this section only
+            // appears when the catalog really has older entries, and
+            // lists just those plus one official releases button.
+            if (app.history.isNotEmpty()) {
+                SectionTitle("版本历史")
+                val historyContext =
+                    androidx.compose.ui.platform.LocalContext.current
+                GroupCard {
+                    Column(modifier = Modifier.padding(18.dp)) {
+                        for ((index, entry) in
+                            app.history.withIndex()) {
+                            if (index > 0) {
+                                Spacer(Modifier.height(10.dp))
+                            }
                             Text(
                                 entry.version + " · " +
                                     formatDate(entry.publishedAt) +
@@ -900,37 +852,28 @@ exit = androidx.compose.animation.fadeOut(),
                                     } else {
                                         ""
                                     },
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = MaterialTheme.typography
+                                    .bodyMedium,
                                 fontWeight = FontWeight.Medium,
                             )
                             if (entry.notes.isNotBlank()) {
                                 Text(
                                     cleanReleaseNotes(entry.notes)
                                         .take(300),
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = MaterialTheme.typography
+                                        .bodySmall,
                                     color = MaterialTheme.colorScheme
                                         .onSurfaceVariant,
                                 )
                             }
                         }
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    val releasesUrl = app.sourceRepo
-                        ?.let { "https://github.com/$it/releases" }
-                        ?: app.sourceUrl
-                    val repoUrl = app.sourceRepo
-                        ?.let { "https://github.com/$it" }
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
+                        val releasesUrl = app.sourceRepo
+                            ?.let { "https://github.com/$it/releases" }
+                            ?: app.sourceUrl
                         if (releasesUrl != null) {
+                            Spacer(Modifier.height(12.dp))
                             Button(
                                 onClick = {
-                                    // safeOpenUrl (v2.8.0 audit):
-                                    // sourceUrl is catalog data,
-                                    // never bare Uri.parse it.
                                     historyContext
                                         .safeOpenUrl(releasesUrl)
                                 },
@@ -949,15 +892,6 @@ exit = androidx.compose.animation.fadeOut(),
                                     },
                                 )
                             }
-                        }
-                        if (repoUrl != null) {
-                            OutlinedButton(
-                                onClick = {
-                                    historyContext
-                                        .safeOpenUrl(repoUrl)
-                                },
-                                shapes = ButtonDefaults.shapes(),
-                            ) { Text("官方仓库") }
                         }
                     }
                 }
