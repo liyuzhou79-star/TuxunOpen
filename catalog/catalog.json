@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T22:44:02Z",
+  "generatedAt": "2026-12-19T23:04:08Z",
   "appCount": 2919,
   "featuredCount": 12,
   "staleCount": 1,
@@ -1599,11 +1599,6 @@
       "totalStars": 6138
     },
     {
-      "name": "nextcloud",
-      "count": 1,
-      "totalStars": 5798
-    },
-    {
       "name": "deckerst",
       "count": 1,
       "totalStars": 5685
@@ -1924,11 +1919,6 @@
       "totalStars": 1787
     },
     {
-      "name": "CatimaLoyalty",
-      "count": 1,
-      "totalStars": 1780
-    },
-    {
       "name": "mateusz-bak",
       "count": 1,
       "totalStars": 1727
@@ -1994,7 +1984,17 @@
       "totalStars": 1565
     },
     {
+      "name": "CatimaLoyalty",
+      "count": 1,
+      "totalStars": 1554
+    },
+    {
       "name": "gotify",
+      "count": 1,
+      "totalStars": 1554
+    },
+    {
+      "name": "nextcloud",
       "count": 1,
       "totalStars": 1554
     },
@@ -10595,30 +10595,24 @@
     }
   ],
   "changelog": {
-    "previousGeneratedAt": "2026-12-19T22:23:50Z",
+    "previousGeneratedAt": "2026-12-19T22:44:02Z",
     "added": [],
     "removed": [],
-    "updated": [
-      "tuxunopen",
-      "tuxunworld",
-      "auto-android",
-      "auto-android",
-      "auto-appteka-android"
-    ],
+    "updated": [],
     "addedCount": 0,
     "removedCount": 0,
-    "updatedCount": 5
+    "updatedCount": 0
   },
   "changelogSummary": {
-    "previousGeneratedAt": "2026-12-19T22:23:50Z",
+    "previousGeneratedAt": "2026-12-19T22:44:02Z",
     "previousAppCount": 2917,
     "appCount": 2919,
     "netChange": 2,
     "addedCount": 0,
     "removedCount": 0,
-    "updatedCount": 5,
-    "unchangedCount": 2914,
-    "text": "新增 0 个，更新 5 个，移除 0 个"
+    "updatedCount": 0,
+    "unchangedCount": 2919,
+    "text": "目录无变化"
   },
   "gapBackfill": {
     "cap": 20,
@@ -14549,9 +14543,9 @@
   "activity": {
     "windowDays": 90,
     "levels": {
-      "very-active": 197,
+      "very-active": 195,
       "active": 86,
-      "quiet": 84,
+      "quiet": 86,
       "dormant": 25,
       "stale": 1,
       "unknown": 2526
@@ -14617,9 +14611,9 @@
             "downloadPolicy": "in-store",
             "sourceType": "github",
             "source": "nextcloud/android",
-            "version": "35.1.1",
-            "stars": 5798,
-            "activityLevel": "very-active"
+            "version": "2.10.1",
+            "stars": 1554,
+            "activityLevel": "quiet"
           },
           {
             "id": "auto-android",
@@ -14629,9 +14623,9 @@
             "downloadPolicy": "in-store",
             "sourceType": "github",
             "source": "CatimaLoyalty/Android",
-            "version": "2.46.1",
-            "stars": 1780,
-            "activityLevel": "very-active"
+            "version": "2.10.1",
+            "stars": 1554,
+            "activityLevel": "quiet"
           },
           {
             "id": "auto-android",
@@ -15846,9 +15840,9 @@
             "downloadPolicy": "in-store",
             "sourceType": "github",
             "source": "nextcloud/android",
-            "version": "35.1.1",
-            "stars": 5798,
-            "activityLevel": "very-active"
+            "version": "2.10.1",
+            "stars": 1554,
+            "activityLevel": "quiet"
           },
           {
             "id": "auto-android",
@@ -15858,9 +15852,9 @@
             "downloadPolicy": "in-store",
             "sourceType": "github",
             "source": "CatimaLoyalty/Android",
-            "version": "2.46.1",
-            "stars": 1780,
-            "activityLevel": "very-active"
+            "version": "2.10.1",
+            "stars": 1554,
+            "activityLevel": "quiet"
           },
           {
             "id": "auto-android",
@@ -17590,45 +17584,45 @@
   "linkHealth": {
     "totalApps": 2919,
     "totalLinks": 15456,
-    "uniqueLinks": 15452,
+    "uniqueLinks": 15448,
     "statusCounts": {
-      "ok": 15450,
+      "ok": 15359,
       "dead": 6,
-      "unknown": 0
+      "unknown": 91
     },
     "deadCount": 6,
-    "unknownCount": 0,
+    "unknownCount": 91,
     "missingCount": 1708,
-    "knownCount": 15456,
+    "knownCount": 15365,
     "okPercentOfKnown": 100.0,
     "deadPercentOfKnown": 0.0,
     "byKind": {
       "icon": {
         "total": 2588,
-        "ok": 2588,
+        "ok": 2575,
         "dead": 0,
-        "unknown": 0,
+        "unknown": 13,
         "missing": 331
       },
       "screenshot": {
         "total": 7072,
-        "ok": 7066,
+        "ok": 7063,
         "dead": 6,
-        "unknown": 0,
+        "unknown": 3,
         "missing": 1374
       },
       "download": {
         "total": 2880,
-        "ok": 2880,
+        "ok": 2848,
         "dead": 0,
-        "unknown": 0,
+        "unknown": 32,
         "missing": 3
       },
       "source": {
         "total": 2916,
-        "ok": 2916,
+        "ok": 2873,
         "dead": 0,
-        "unknown": 0,
+        "unknown": 43,
         "missing": 0
       }
     },
@@ -17769,8 +17763,146 @@
     "appsWithDeadLinks": [
       "obtainium"
     ],
-    "unknownLinks": [],
-    "unknownTruncated": false,
+    "unknownLinks": [
+      {
+        "id": "cromite",
+        "name": "Cromite",
+        "kind": "icon",
+        "url": "https://www.cromite.org/app_icon.png"
+      },
+      {
+        "id": "auto-fd-com-leanbitlab-leantype",
+        "name": "LeanType 键盘",
+        "kind": "download",
+        "url": "https://f-droid.org/repo/com.leanbitlab.leantype_4430.apk",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-fd-com-libbin-wavewall",
+        "name": "WaveWall",
+        "kind": "download",
+        "url": "https://f-droid.org/repo/com.libbin.wavewall_2.apk",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-fd-com-m57-hermescontrol",
+        "name": "Hermes Mobile",
+        "kind": "source",
+        "url": "https://f-droid.org/packages/com.m57.hermescontrol/",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-fd-com-m57-hermescontrol",
+        "name": "Hermes Mobile",
+        "kind": "download",
+        "url": "https://f-droid.org/repo/com.m57.hermescontrol_50000.apk",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-fd-com-miroir",
+        "name": "Miroir",
+        "kind": "source",
+        "url": "https://f-droid.org/packages/com.miroir/",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-fd-com-neddy-nnotes",
+        "name": "Sponka",
+        "kind": "source",
+        "url": "https://f-droid.org/packages/com.neddy.nnotes/",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-fd-com-nextcloud-android-beta",
+        "name": "Nextcloud Dev",
+        "kind": "source",
+        "url": "https://f-droid.org/packages/com.nextcloud.android.beta/",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-fd-com-nextcloud-android-beta",
+        "name": "Nextcloud Dev",
+        "kind": "download",
+        "url": "https://f-droid.org/repo/com.nextcloud.android.beta_20261212.apk",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-fd-com-nextcloud-talk2",
+        "name": "Nextcloud Talk",
+        "kind": "source",
+        "url": "https://f-droid.org/packages/com.nextcloud.talk2/",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-fd-com-nicolasbrailo-vlcfreemote",
+        "name": "VlcFreemote",
+        "kind": "source",
+        "url": "https://f-droid.org/packages/com.nicolasbrailo.vlcfreemote/",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-fd-com-nicolasbrailo-vlcfreemote",
+        "name": "VlcFreemote",
+        "kind": "download",
+        "url": "https://f-droid.org/repo/com.nicolasbrailo.vlcfreemote_16.apk",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-fd-com-om1cael-hidroly",
+        "name": "Hidroly: Water Reminder",
+        "kind": "screenshot",
+        "url": "https://f-droid.org/repo/com.om1cael.hidroly/en-US/phoneScreenshots/5.png"
+      },
+      {
+        "id": "auto-fd-com-om1cael-hidroly",
+        "name": "Hidroly: Water Reminder",
+        "kind": "download",
+        "url": "https://f-droid.org/repo/com.om1cael.hidroly_253.apk",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-fd-com-passpony-android",
+        "name": "PassPony：Git 密码管理器",
+        "kind": "download",
+        "url": "https://f-droid.org/repo/com.passpony.android_302.apk",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-fd-com-pebblentn-app",
+        "name": "PebbleNTN",
+        "kind": "source",
+        "url": "https://f-droid.org/packages/com.pebblentn.app/",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-fd-com-pebblentn-app",
+        "name": "PebbleNTN",
+        "kind": "download",
+        "url": "https://f-droid.org/repo/com.pebblentn.app_94.apk",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-fd-com-rabbitcompany-passky",
+        "name": "Passky",
+        "kind": "screenshot",
+        "url": "https://f-droid.org/repo/com.rabbitcompany.passky/en-US/phoneScreenshots/1.jpg"
+      },
+      {
+        "id": "auto-fd-com-rogeriodocarmo-morse",
+        "name": "OmniMorse",
+        "kind": "source",
+        "url": "https://f-droid.org/packages/com.rogeriodocarmo.morse/",
+        "reason": "network-error"
+      },
+      {
+        "id": "auto-fd-com-roundsalmon4-appverifier",
+        "name": "AppVerifier BG",
+        "kind": "download",
+        "url": "https://f-droid.org/repo/com.roundsalmon4.appverifier_37.apk",
+        "reason": "network-error"
+      }
+    ],
+    "unknownTruncated": true,
     "missingLinks": [
       {
         "id": "aurora-store",
@@ -99992,7 +100124,7 @@
     },
     "repairClosure": {
       "hasPrevious": true,
-      "previousGeneratedAt": "2026-12-19T22:23:50Z",
+      "previousGeneratedAt": "2026-12-19T22:44:02Z",
       "previousCount": 1714,
       "currentCount": 1714,
       "newCount": 0,
@@ -124145,12 +124277,12 @@
         }
       },
       "freshness": {
-        "score": 83.5,
+        "score": 83.3,
         "weight": 20,
         "levelCounts": {
-          "very-active": 197,
+          "very-active": 195,
           "active": 86,
-          "quiet": 84,
+          "quiet": 86,
           "dormant": 25,
           "stale": 1,
           "unknown": 2526
@@ -124162,10 +124294,10 @@
       "links": {
         "score": 90.0,
         "weight": 25,
-        "okCount": 15450,
+        "okCount": 15359,
         "deadCount": 6,
         "missingCount": 1708,
-        "unknownCount": 0
+        "unknownCount": 91
       },
       "integrity": {
         "score": 98.7,
@@ -124192,19 +124324,19 @@
     },
     "trend": {
       "current": {
-        "generatedAt": "2026-12-19T22:44:02Z",
+        "generatedAt": "2026-12-19T23:04:08Z",
         "score": 81.3,
         "grade": "good",
         "totalApps": 2919,
         "components": {
           "completeness": 64.0,
-          "freshness": 83.5,
+          "freshness": 83.3,
           "links": 90.0,
           "integrity": 98.7
         },
         "deadCount": 6,
         "missingCount": 1708,
-        "unknownCount": 0,
+        "unknownCount": 91,
         "repairSuggestionCount": 1714,
         "averageHealthScore": 100.0,
         "flaggedCount": 5
@@ -124617,13 +124749,31 @@
           "repairSuggestionCount": 1714,
           "averageHealthScore": 100.0,
           "flaggedCount": 5
+        },
+        {
+          "generatedAt": "2026-12-19T23:04:08Z",
+          "score": 81.3,
+          "grade": "good",
+          "totalApps": 2919,
+          "components": {
+            "completeness": 64.0,
+            "freshness": 83.3,
+            "links": 90.0,
+            "integrity": 98.7
+          },
+          "deadCount": 6,
+          "missingCount": 1708,
+          "unknownCount": 91,
+          "repairSuggestionCount": 1714,
+          "averageHealthScore": 100.0,
+          "flaggedCount": 5
         }
       ],
-      "pointCount": 23,
-      "scoredPointCount": 23,
+      "pointCount": 24,
+      "scoredPointCount": 24,
       "limit": 48,
       "previousScore": 81.3,
-      "previousGeneratedAt": "2026-12-19T22:23:50Z",
+      "previousGeneratedAt": "2026-12-19T22:44:02Z",
       "deltaFromPrevious": 0.0,
       "deltaFromOldest": -4.9,
       "direction": "stable",
@@ -124631,7 +124781,7 @@
       "windowDirection": "declining",
       "componentDeltas": {
         "completeness": 0.0,
-        "freshness": 0.1,
+        "freshness": -0.2,
         "links": 0.0,
         "integrity": 0.0
       },
@@ -124640,8 +124790,8 @@
       "bestAt": "2026-12-19T02:55:18Z",
       "worstScore": 80.0,
       "worstAt": "2026-12-19T21:28:22Z",
-      "sparkline": "████▅▄▄▆█▇▆▅▄▃▂▂▂▁▂▁▁▂▂",
-      "text": "目录健康趋势：本轮 81.3 分，较上一轮 0.0 分（基本持平），共记录 23 轮"
+      "sparkline": "████▅▄▄▆█▇▆▅▄▃▂▂▂▁▂▁▁▂▂▂",
+      "text": "目录健康趋势：本轮 81.3 分，较上一轮 0.0 分（基本持平），共记录 24 轮"
     },
     "weakestComponent": "completeness",
     "text": "目录健康总分 81.3（良好）"
@@ -124777,9 +124927,9 @@
     "apkSize": {
       "knownCount": 2880,
       "unknownInStoreCount": 3,
-      "totalBytes": 63401432775,
-      "averageBytes": 22014386,
-      "medianBytes": 8936716,
+      "totalBytes": 63300866812,
+      "averageBytes": 21979468,
+      "medianBytes": 8927497,
       "largest": {
         "id": "auto-cyime",
         "name": "CyIME",
@@ -124797,7 +124947,7 @@
   },
   "repairClosure": {
     "hasPrevious": true,
-    "previousGeneratedAt": "2026-12-19T22:23:50Z",
+    "previousGeneratedAt": "2026-12-19T22:44:02Z",
     "previousCount": 1714,
     "currentCount": 1714,
     "newCount": 0,
@@ -148877,19 +149027,19 @@
   },
   "healthTrend": {
     "current": {
-      "generatedAt": "2026-12-19T22:44:02Z",
+      "generatedAt": "2026-12-19T23:04:08Z",
       "score": 81.3,
       "grade": "good",
       "totalApps": 2919,
       "components": {
         "completeness": 64.0,
-        "freshness": 83.5,
+        "freshness": 83.3,
         "links": 90.0,
         "integrity": 98.7
       },
       "deadCount": 6,
       "missingCount": 1708,
-      "unknownCount": 0,
+      "unknownCount": 91,
       "repairSuggestionCount": 1714,
       "averageHealthScore": 100.0,
       "flaggedCount": 5
@@ -149302,13 +149452,31 @@
         "repairSuggestionCount": 1714,
         "averageHealthScore": 100.0,
         "flaggedCount": 5
+      },
+      {
+        "generatedAt": "2026-12-19T23:04:08Z",
+        "score": 81.3,
+        "grade": "good",
+        "totalApps": 2919,
+        "components": {
+          "completeness": 64.0,
+          "freshness": 83.3,
+          "links": 90.0,
+          "integrity": 98.7
+        },
+        "deadCount": 6,
+        "missingCount": 1708,
+        "unknownCount": 91,
+        "repairSuggestionCount": 1714,
+        "averageHealthScore": 100.0,
+        "flaggedCount": 5
       }
     ],
-    "pointCount": 23,
-    "scoredPointCount": 23,
+    "pointCount": 24,
+    "scoredPointCount": 24,
     "limit": 48,
     "previousScore": 81.3,
-    "previousGeneratedAt": "2026-12-19T22:23:50Z",
+    "previousGeneratedAt": "2026-12-19T22:44:02Z",
     "deltaFromPrevious": 0.0,
     "deltaFromOldest": -4.9,
     "direction": "stable",
@@ -149316,7 +149484,7 @@
     "windowDirection": "declining",
     "componentDeltas": {
       "completeness": 0.0,
-      "freshness": 0.1,
+      "freshness": -0.2,
       "links": 0.0,
       "integrity": 0.0
     },
@@ -149325,8 +149493,8 @@
     "bestAt": "2026-12-19T02:55:18Z",
     "worstScore": 80.0,
     "worstAt": "2026-12-19T21:28:22Z",
-    "sparkline": "████▅▄▄▆█▇▆▅▄▃▂▂▂▁▂▁▁▂▂",
-    "text": "目录健康趋势：本轮 81.3 分，较上一轮 0.0 分（基本持平），共记录 23 轮"
+    "sparkline": "████▅▄▄▆█▇▆▅▄▃▂▂▂▁▂▁▁▂▂▂",
+    "text": "目录健康趋势：本轮 81.3 分，较上一轮 0.0 分（基本持平），共记录 24 轮"
   },
   "apps": [
     {
@@ -157924,8 +158092,8 @@
         "https://raw.githubusercontent.com/gotify/android/master/metadata/en-US/images/phoneScreenshots/3.png",
         "https://raw.githubusercontent.com/gotify/android/master/metadata/en-US/images/phoneScreenshots/4.png"
       ],
-      "stars": 5798,
-      "forks": 2107,
+      "stars": 1554,
+      "forks": 225,
       "permissions": [
         "android.permission.INTERNET",
         "android.permission.SYSTEM_ALERT_WINDOW",
@@ -157941,71 +158109,69 @@
         "type": "github",
         "repo": "nextcloud/android"
       },
-      "version": "35.1.1",
-      "versionName": "35.1.1",
-      "releaseNotes": "## 35.1.1 (December 16, 2026)\n\n- Bugfixes and performance improvements\n\nMinimum: NC 23 Server, Android 9 Nougat\n\nFor a full list, please see https://github.com/nextcloud/android/milestone/136",
-      "publishedAt": "2026-12-16T13:51:33Z",
+      "version": "2.10.1",
+      "versionName": "v2.10.1",
+      "releaseNotes": "* This is a compatibility release for the new Gotify version with backwards compatibility\n* Allow sending messages to Gotify 3.0 (#449)",
+      "publishedAt": "2026-07-06T15:43:42Z",
       "apk": {
-        "name": "nextcloud-files-generic-350010190.apk",
-        "size": 108763479,
-        "downloadUrl": "https://github.com/nextcloud/android/releases/download/35.1.1/nextcloud-files-generic-350010190.apk",
-        "digest": "sha256:a0cce016bb5dde8e0973cc30a1a3d5702c121e09d88eeaa654e5bf79347cca5c"
+        "name": "Gotify.apk",
+        "size": 6764847,
+        "downloadUrl": "https://github.com/gotify/android/releases/download/v2.10.1/Gotify.apk",
+        "digest": "sha256:65be77a1f037b2066984c6a59e9c418d619f19060f57c224cc20846ec699a7a5"
       },
-      "sourceUrl": "https://github.com/nextcloud/android/releases/tag/35.1.1",
+      "sourceUrl": "https://github.com/gotify/android/releases/tag/v2.10.1",
       "history": [
         {
-          "version": "35.1.1",
-          "publishedAt": "2026-12-16T13:51:33Z",
-          "notes": "## 35.1.1 (December 16, 2026)\n\n- Bugfixes and performance improvements\n\nMinimum: NC 23 Server, Android 9 Nougat\n\nFor a full list, please see https://github.com/nextcloud/android/milestone/136",
+          "version": "2.10.1",
+          "publishedAt": "2026-07-06T15:43:42Z",
+          "notes": "* This is a compatibility release for the new Gotify version with backwards compatibility\n* Allow sending messages to Gotify 3.0 (#449)",
           "apk": {
-            "name": "nextcloud-files-generic-350010190.apk",
-            "size": 108763479,
-            "downloadUrl": "https://github.com/nextcloud/android/releases/download/35.1.1/nextcloud-files-generic-350010190.apk",
-            "digest": "sha256:a0cce016bb5dde8e0973cc30a1a3d5702c121e09d88eeaa654e5bf79347cca5c"
+            "name": "Gotify.apk",
+            "size": 6764847,
+            "downloadUrl": "https://github.com/gotify/android/releases/download/v2.10.1/Gotify.apk",
+            "digest": "sha256:65be77a1f037b2066984c6a59e9c418d619f19060f57c224cc20846ec699a7a5"
           }
         },
         {
-          "version": "35.1.0",
-          "publishedAt": "2026-11-18T15:37:56Z",
-          "notes": "## 35.1.0 (November 18, 2026)\n\n- Improved unsynced file opening\n- Faster file listing\n- Memory usage optimizations\n- Bugfixes and performance improvements\n\nMinimum: NC 23 Server, Android 9 Nougat\n\nFor a full list, please see https://github.com/nextcloud/android/milestone/133",
+          "version": "2.10.0",
+          "publishedAt": "2026-04-26T17:21:42Z",
+          "notes": "* OIDC support (coming in gotify/server 3.0.0) (#444)\n* Fix duplicate notification (#242)\n* Add configurable reconnect settings (#434)",
           "apk": {
-            "name": "nextcloud-files-generic-350010090.apk",
-            "size": 108451756,
-            "downloadUrl": "https://github.com/nextcloud/android/releases/download/35.1.0/nextcloud-files-generic-350010090.apk",
-            "digest": "sha256:17a458c0ed45240fcee8633f9268af1496b4ffe5e896b9c6a1f9803c3206affe"
+            "name": "Gotify.apk",
+            "size": 6762495,
+            "downloadUrl": "https://github.com/gotify/android/releases/download/v2.10.0/Gotify.apk",
+            "digest": "sha256:27f05933185f0944817a148dc1dbab1e0748ddf8a10155a25bf0f862884dd53f"
           }
         },
         {
-          "version": "stable-35.0.2",
-          "publishedAt": "2026-10-28T11:21:12Z",
-          "notes": "## 35.0.2 (October 28, 2026)\n\n- arm-v7 and x86 support added\n- Faster startup\n- Bugfixes and performance improvements\n\nMinimum: NC 22 Server, Android 9 Nougat\n\nFor a full list, please see https://github.com/nextcloud/android/milestone/132",
+          "version": "2.9.0",
+          "publishedAt": "2025-09-29T18:13:25Z",
+          "notes": "- Improve automatic reconnect when network gets available (#418) by @RobertMe\n- Add setting to start onReceive intents directly without user interaction (#415 via #416) from @Xyndra\n- Update to Android 16 (#414) by @cyb3rko\n- Update dependencies (#414) by @cyb3rko",
           "apk": {
-            "name": "gplay-release-350000290.apk",
-            "size": 113264633,
-            "downloadUrl": "https://github.com/nextcloud/android/releases/download/stable-35.0.2/gplay-release-350000290.apk",
-            "digest": "sha256:64bff12432e88ce2b23d63b25af329c04ac3293fe866969f219e8796d75286ee"
+            "name": "Gotify.apk",
+            "size": 7075051,
+            "downloadUrl": "https://github.com/gotify/android/releases/download/v2.9.0/Gotify.apk",
+            "digest": "sha256:abde99405a4c2c88ba2f9432ca477fbdb4eddd571c0e9fca1f2485f7f03c0f74"
           }
         },
         {
-          "version": "stable-35.0.1",
-          "publishedAt": "2026-10-05T10:46:59Z",
-          "notes": "## 35.0.1 (October 5, 2026)\n\n- Bugfixes and performance improvements\n\nMinimum: NC 22 Server, Android 9 Nougat\n\nFor a full list, please see https://github.com/nextcloud/android/milestone/134",
+          "version": "2.8.2",
+          "publishedAt": "2025-02-15T11:43:02Z",
+          "notes": "* Fix reconnect with outdated credentials after logout (#400 via #401)\n* Add Android 15 support (#372 via #384, #387) by @cyb3rko\n\n---\n\n_internal_:\n* Update CI dependencies (#389) by @cyb3rko\n* Use Kotlin DSL for build.gradle (#388) by @cyb3rko",
           "apk": {
-            "name": "gplay-release-350000190.apk",
-            "size": 80085383,
-            "downloadUrl": "https://github.com/nextcloud/android/releases/download/stable-35.0.1/gplay-release-350000190.apk",
-            "digest": "sha256:8e0b3dd87dce05299ca1143acceb044e94c36698d139d1f8e88f4e96187f4950"
+            "name": "Gotify.apk",
+            "size": 7006588,
+            "downloadUrl": "https://github.com/gotify/android/releases/download/v2.8.2/Gotify.apk"
           }
         },
         {
-          "version": "stable-35.0.0",
-          "publishedAt": "2026-09-16T07:59:02Z",
-          "notes": "## 35.0.0 (September 16, 2026)\n\n- NC Governance\n- Albums\n- New M3 Expressive media player\n- New sharing UI for Nextcloud 35\n- Faster file listing\n- Manual Sync now button for auto-upload when device is in power saver mode\n- Auto upload: clean up uploaded files\n- Manage tags on files/folders\n-…",
+          "version": "2.8.1",
+          "publishedAt": "2024-08-02T13:22:19Z",
+          "notes": "* Refresh relative date-times when re-opening the app (#365 via #366)\n  * This stopped working with the 2.8.0 release.\n* Auto reconnect when the server returns 4xx error (#364 via #368)\n* Fix inline / base64 images (#362 via #367)",
           "apk": {
-            "name": "gplay-release-350000090.apk",
-            "size": 80101767,
-            "downloadUrl": "https://github.com/nextcloud/android/releases/download/stable-35.0.0/gplay-release-350000090.apk",
-            "digest": "sha256:58d2596e20f61fc17c92a6a88b017f44a3a81e636ca1bd5447dd13ca5b0df0bd"
+            "name": "Gotify.apk",
+            "size": 6964355,
+            "downloadUrl": "https://github.com/gotify/android/releases/download/v2.8.1/Gotify.apk"
           }
         }
       ],
@@ -158013,11 +158179,11 @@
       "gaps": [],
       "stale": false,
       "activity": {
-        "releases90d": 4,
+        "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 3,
-        "level": "very-active",
-        "levelLabel": "非常活跃",
+        "daysSinceRelease": 166,
+        "level": "quiet",
+        "levelLabel": "较少更新",
         "windowDays": 90,
         "datedReleases": 5
       },
@@ -158033,11 +158199,11 @@
       "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
-      "activityBonus": 10,
-      "baseSortScore": 125.82,
+      "activityBonus": 3,
+      "baseSortScore": 115.96,
       "healthSortPenalty": 0.0,
-      "sortScore": 125.82,
-      "featuredScore": 125.82
+      "sortScore": 115.96,
+      "featuredScore": 115.96
     },
     {
       "id": "auto-streetcomplete",
@@ -179202,8 +179368,8 @@
         "https://raw.githubusercontent.com/CatimaLoyalty/Android/main/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot-05.png",
         "https://raw.githubusercontent.com/CatimaLoyalty/Android/main/fastlane/metadata/android/en-US/images/phoneScreenshots/screenshot-06.png"
       ],
-      "stars": 1780,
-      "forks": 278,
+      "stars": 1554,
+      "forks": 225,
       "permissions": [
         "android.permission.INTERNET",
         "android.permission.SYSTEM_ALERT_WINDOW",
@@ -179219,71 +179385,69 @@
         "type": "github",
         "repo": "CatimaLoyalty/Android"
       },
-      "version": "2.46.1",
-      "versionName": "2.46.1",
-      "releaseNotes": "- Fix crash in list widget for some Android 17 users",
-      "publishedAt": "2026-11-25T19:55:46Z",
+      "version": "2.10.1",
+      "versionName": "v2.10.1",
+      "releaseNotes": "* This is a compatibility release for the new Gotify version with backwards compatibility\n* Allow sending messages to Gotify 3.0 (#449)",
+      "publishedAt": "2026-07-06T15:43:42Z",
       "apk": {
-        "name": "app-foss-release.apk",
-        "size": 5332178,
-        "downloadUrl": "https://github.com/CatimaLoyalty/Android/releases/download/v2.46.1/app-foss-release.apk",
-        "digest": "sha256:51fc905c91fcd9ffa17ded84925355e9f2e79cf077f95890cb5055d5539ab3f5"
+        "name": "Gotify.apk",
+        "size": 6764847,
+        "downloadUrl": "https://github.com/gotify/android/releases/download/v2.10.1/Gotify.apk",
+        "digest": "sha256:65be77a1f037b2066984c6a59e9c418d619f19060f57c224cc20846ec699a7a5"
       },
-      "sourceUrl": "https://github.com/CatimaLoyalty/Android/releases/tag/v2.46.1",
+      "sourceUrl": "https://github.com/gotify/android/releases/tag/v2.10.1",
       "history": [
         {
-          "version": "2.46.1",
-          "publishedAt": "2026-11-25T19:55:46Z",
-          "notes": "- Fix crash in list widget for some Android 17 users",
+          "version": "2.10.1",
+          "publishedAt": "2026-07-06T15:43:42Z",
+          "notes": "* This is a compatibility release for the new Gotify version with backwards compatibility\n* Allow sending messages to Gotify 3.0 (#449)",
           "apk": {
-            "name": "app-foss-release.apk",
-            "size": 5332178,
-            "downloadUrl": "https://github.com/CatimaLoyalty/Android/releases/download/v2.46.1/app-foss-release.apk",
-            "digest": "sha256:51fc905c91fcd9ffa17ded84925355e9f2e79cf077f95890cb5055d5539ab3f5"
+            "name": "Gotify.apk",
+            "size": 6764847,
+            "downloadUrl": "https://github.com/gotify/android/releases/download/v2.10.1/Gotify.apk",
+            "digest": "sha256:65be77a1f037b2066984c6a59e9c418d619f19060f57c224cc20846ec699a7a5"
           }
         },
         {
-          "version": "1.1.0-wearos",
-          "publishedAt": "2026-11-01T13:03:32Z",
-          "notes": "- Target Android 17\n- Add ability to swipe up on card screen to show card details",
+          "version": "2.10.0",
+          "publishedAt": "2026-04-26T17:21:42Z",
+          "notes": "* OIDC support (coming in gotify/server 3.0.0) (#444)\n* Fix duplicate notification (#242)\n* Add configurable reconnect settings (#434)",
           "apk": {
-            "name": "wear-release.apk",
-            "size": 1569311,
-            "downloadUrl": "https://github.com/CatimaLoyalty/Android/releases/download/v1.1.0-wearos/wear-release.apk",
-            "digest": "sha256:6cc63488da3544badbb22c8a9cf969ce6f6e8fb2d651a2b72cc6fdd31b79e700"
+            "name": "Gotify.apk",
+            "size": 6762495,
+            "downloadUrl": "https://github.com/gotify/android/releases/download/v2.10.0/Gotify.apk",
+            "digest": "sha256:27f05933185f0944817a148dc1dbab1e0748ddf8a10155a25bf0f862884dd53f"
           }
         },
         {
-          "version": "2.45.2",
-          "publishedAt": "2026-10-19T19:19:36Z",
-          "notes": "- Start Wear OS sync if enabled when turning on Bluetooth\n- Limit extra screen on time while viewing a card to 5 minutes to prevent overheating\n- Avoid camera inset in full screen view",
+          "version": "2.9.0",
+          "publishedAt": "2025-09-29T18:13:25Z",
+          "notes": "- Improve automatic reconnect when network gets available (#418) by @RobertMe\n- Add setting to start onReceive intents directly without user interaction (#415 via #416) from @Xyndra\n- Update to Android 16 (#414) by @cyb3rko\n- Update dependencies (#414) by @cyb3rko",
           "apk": {
-            "name": "app-foss-release.apk",
-            "size": 5315990,
-            "downloadUrl": "https://github.com/CatimaLoyalty/Android/releases/download/v2.45.2/app-foss-release.apk",
-            "digest": "sha256:46b034d3052dc10ff6e1b4024ab5b9b2795dcb1bb3acf4ecad33cbce3f22219c"
+            "name": "Gotify.apk",
+            "size": 7075051,
+            "downloadUrl": "https://github.com/gotify/android/releases/download/v2.9.0/Gotify.apk",
+            "digest": "sha256:abde99405a4c2c88ba2f9432ca477fbdb4eddd571c0e9fca1f2485f7f03c0f74"
           }
         },
         {
-          "version": "2.45.1",
-          "publishedAt": "2026-09-27T16:56:18Z",
-          "notes": "- Fix list widget not updating when opening a card from it\n- Fix opening pkpass/pdf files from network locations sometimes failing\n- Fix crash in Wear OS sync when Bluetooth is disabled",
+          "version": "2.8.2",
+          "publishedAt": "2025-02-15T11:43:02Z",
+          "notes": "* Fix reconnect with outdated credentials after logout (#400 via #401)\n* Add Android 15 support (#372 via #384, #387) by @cyb3rko\n\n---\n\n_internal_:\n* Update CI dependencies (#389) by @cyb3rko\n* Use Kotlin DSL for build.gradle (#388) by @cyb3rko",
           "apk": {
-            "name": "app-foss-release.apk",
-            "size": 5311894,
-            "downloadUrl": "https://github.com/CatimaLoyalty/Android/releases/download/v2.45.1/app-foss-release.apk",
-            "digest": "sha256:271980b62f73137db2d843fb4fc35f103c4126d769f816d365206c5c1adff3a9"
+            "name": "Gotify.apk",
+            "size": 7006588,
+            "downloadUrl": "https://github.com/gotify/android/releases/download/v2.8.2/Gotify.apk"
           }
         },
         {
-          "version": "1.0.1-wearos",
-          "publishedAt": "2026-08-28T15:15:37Z",
-          "notes": "- Add scroll bar to card list\n- Add splash screen\n- Fix some padding issues\n- Remove barcode value from card view",
+          "version": "2.8.1",
+          "publishedAt": "2024-08-02T13:22:19Z",
+          "notes": "* Refresh relative date-times when re-opening the app (#365 via #366)\n  * This stopped working with the 2.8.0 release.\n* Auto reconnect when the server returns 4xx error (#364 via #368)\n* Fix inline / base64 images (#362 via #367)",
           "apk": {
-            "name": "wear-release.apk",
-            "size": 1439631,
-            "downloadUrl": "https://github.com/CatimaLoyalty/Android/releases/download/v1.0.1-wearos/wear-release.apk",
-            "digest": "sha256:26735c8dbaeb9a623fb8a477ec4590e41ccb7e056a09681330ad41886234503b"
+            "name": "Gotify.apk",
+            "size": 6964355,
+            "downloadUrl": "https://github.com/gotify/android/releases/download/v2.8.1/Gotify.apk"
           }
         }
       ],
@@ -179291,11 +179455,11 @@
       "gaps": [],
       "stale": false,
       "activity": {
-        "releases90d": 4,
+        "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 24,
-        "level": "very-active",
-        "levelLabel": "非常活跃",
+        "daysSinceRelease": 166,
+        "level": "quiet",
+        "levelLabel": "较少更新",
         "windowDays": 90,
         "datedReleases": 5
       },
@@ -179311,11 +179475,11 @@
       "linkRepairResolvedCount": 0,
       "linkRepairStillOpenCount": 0,
       "featured": false,
-      "activityBonus": 10,
-      "baseSortScore": 126.25,
+      "activityBonus": 3,
+      "baseSortScore": 118.96,
       "healthSortPenalty": 0.0,
-      "sortScore": 126.25,
-      "featuredScore": 126.25
+      "sortScore": 118.96,
+      "featuredScore": 118.96
     },
     {
       "id": "auto-openreads",
@@ -374174,7 +374338,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 141,
+        "daysSinceRelease": 142,
         "level": "quiet",
         "levelLabel": "较少更新",
         "windowDays": 90,
@@ -421734,7 +421898,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 37,
+        "daysSinceRelease": 38,
         "level": "quiet",
         "levelLabel": "较少更新",
         "windowDays": 90,
