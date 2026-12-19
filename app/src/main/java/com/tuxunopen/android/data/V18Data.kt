@@ -158,17 +158,17 @@ sb.appendLine("权限差在哪（目录里登记的原始权限名）：")
 sb.appendLine(
 "· 两边都要：" +
 comparison.commonPermissions
-.joinToString("、").ifBlank { "无"},
+.joinDirect("、").ifBlank { "无"},
 )
 sb.appendLine(
 "· 只有 ${left.name} 要：" +
 comparison.onlyLeftPermissions
-.joinToString("、").ifBlank { "无"},
+.joinDirect("、").ifBlank { "无"},
 )
 sb.appendLine(
 "· 只有 ${right.name} 要：" +
 comparison.onlyRightPermissions
-.joinToString("、").ifBlank { "无"},
+.joinDirect("、").ifBlank { "无"},
 )
 } else if (left.permissions.isEmpty() ||
 right.permissions.isEmpty()
@@ -242,17 +242,17 @@ sb.appendLine("## 权限差在哪")
 sb.appendLine()
 sb.appendLine(
 "- 两边都要：" + comparison.commonPermissions
-.joinToString("、").ifBlank { "无"},
+.joinDirect("、").ifBlank { "无"},
 )
 sb.appendLine(
 "- 只有 ${left.name} 要：" +
 comparison.onlyLeftPermissions
-.joinToString("、").ifBlank { "无"},
+.joinDirect("、").ifBlank { "无"},
 )
 sb.appendLine(
 "- 只有 ${right.name} 要：" +
 comparison.onlyRightPermissions
-.joinToString("、").ifBlank { "无"},
+.joinDirect("、").ifBlank { "无"},
 )
 }
 sb.appendLine()
@@ -1504,16 +1504,16 @@ object WidgetSnapshotStore {
                 if (appId.isBlank()) continue
                 updates.add(
                     WidgetUpdateItem(
-                        appId = appId.take(128),
-                        name = obj.optString("name").take(200),
+                        appId = appId.takeDirect(128),
+                        name = obj.optString("name").takeDirect(200),
                         packageName = obj.optString("packageName")
-                            .take(200),
+                            .takeDirect(200),
                         installedVersion =
                             obj.optString("installedVersion")
-                                .take(64),
+                                .takeDirect(64),
                         catalogVersion =
                             obj.optString("catalogVersion")
-                                .take(64),
+                                .takeDirect(64),
                         apkSize = obj.optLong("apkSize")
                             .coerceAtLeast(0L),
                         iconUrl = obj.optString("iconUrl")
@@ -1532,18 +1532,18 @@ object WidgetSnapshotStore {
                 if (appId.isBlank()) continue
                 recommendations.add(
                     WidgetRecommendedItem(
-                        appId = appId.take(128),
-                        name = obj.optString("name").take(200),
-                        intro = obj.optString("intro").take(300),
+                        appId = appId.takeDirect(128),
+                        name = obj.optString("name").takeDirect(200),
+                        intro = obj.optString("intro").takeDirect(300),
                         category = obj.optString("category")
-                            .take(100),
+                            .takeDirect(100),
                         versionName = obj.optString("versionName")
-                            .take(64),
+                            .takeDirect(64),
                         apkSize = obj.optLong("apkSize")
                             .coerceAtLeast(0L),
                         iconUrl = obj.optString("iconUrl")
                             .takeIf { it.isNotBlank() },
-                        reason = obj.optString("reason").take(300),
+                        reason = obj.optString("reason").takeDirect(300),
                         score = obj.optInt("score"),
                     ),
                 )
@@ -1557,7 +1557,7 @@ object WidgetSnapshotStore {
                 root.optLong("catalogFetchedAtMillis")
                     .coerceAtLeast(0L),
             catalogOriginLabel =
-                root.optString("catalogOriginLabel").take(100),
+                root.optString("catalogOriginLabel").takeDirect(100),
             installedCount = root.optInt("installedCount")
                 .coerceAtLeast(0),
             updateCount = root.optInt("updateCount")

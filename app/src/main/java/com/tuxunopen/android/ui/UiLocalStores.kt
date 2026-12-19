@@ -5,6 +5,11 @@ import com.tuxunopen.android.data.CatalogApp
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import com.tuxunopen.android.data.takeDirect
+import com.tuxunopen.android.data.takeLastDirect
+import com.tuxunopen.android.data.dropLastDirect
+import com.tuxunopen.android.data.joinDirect
+import com.tuxunopen.android.data.lastDirectOrNull
 
 /**
  * UI-local persistence for v0.7.0 features that the data layer does not
@@ -123,7 +128,7 @@ object CatalogSnapshotStore {
                         if (rows.size >= 80) break
                     }
                 }
-                editor.putString(KEY_LOG, rows.joinToString(ROW))
+                editor.putString(KEY_LOG, rows.joinDirect(ROW))
             }
         }
         // Perf (v6.66.0): joinToString lambda pass;
@@ -160,18 +165,18 @@ object CatalogSnapshotStore {
             external = externalCount,
         )
         val existing = points(context)
-        val last = existing.lastOrNull()
+        val last = existing.lastDirectOrNull()
         val sameDay = last != null &&
             last.timeMillis / 86_400_000L == now / 86_400_000L
         val updated = when {
             last == null -> listOf(point)
             sameDay && last.total == point.total -> existing
-            sameDay -> existing.dropLast(1) + point
+            sameDay -> existing.dropLastDirect(1) + point
             else -> existing + point
-        }.takeLast(60)
+        }.takeLastDirect(60)
         editor.putString(
             KEY_POINTS,
-            updated.joinToString(ROW) {
+            updated.joinDirect(ROW) {
                 "${it.timeMillis},${it.total},${it.curated}," +
                     "${it.auto},${it.external}"
             },
@@ -711,7 +716,7 @@ object FavoriteTagsStore {
         val out = ArrayList<String>(MAX_TAGS_PER_APP)
         val seen = HashSet<String>()
         for (raw in tags) {
-            val tag = raw.trim().take(MAX_TAG_LENGTH)
+            val tag = raw.trim().takeDirect(MAX_TAG_LENGTH)
             if (tag.isEmpty() || !seen.add(tag)) continue
             out.add(tag)
             if (out.size >= MAX_TAGS_PER_APP) break
@@ -798,7 +803,7 @@ object V12Prefs {
             if (out.size >= 2) break
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString(KEY_COMPARE_IDS, out.joinToString("\n"))
+            .putString(KEY_COMPARE_IDS, out.joinDirect("\n"))
             .apply()
     }
 }

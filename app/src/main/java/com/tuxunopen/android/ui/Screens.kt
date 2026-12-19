@@ -128,6 +128,8 @@ import com.tuxunopen.android.data.isScreenshotRich
 import com.tuxunopen.android.data.isProfileComplete
 import com.tuxunopen.android.data.isDescriptionRich
 import kotlinx.coroutines.launch
+import com.tuxunopen.android.data.takeDirect
+import com.tuxunopen.android.data.joinDirect
 
 /** Curated （精选） apps pinned first; input order kept inside each
  *  group, so the chosen sort mode still applies within both groups. */
@@ -1244,12 +1246,17 @@ fun HomeScreen(
                                 verticalArrangement =
                                     Arrangement.spacedBy(10.dp),
                             ) {
-                                for (pair in gridCategories.chunked(2)) {
+                                for (pairStart in gridCategories.indices step 2) {
                                     Row(
                                         horizontalArrangement =
                                             Arrangement.spacedBy(10.dp),
                                     ) {
-                                        for (cat in pair) {
+                                        for (pairOffset in 0 until 2) {
+                                            val cat = gridCategories
+                                                .getOrNull(
+                                                    pairStart +
+                                                        pairOffset,
+                                                ) ?: break
                                             val count =
                                                 if (cat == "全部") {
                                                     apps.size
@@ -1401,7 +1408,7 @@ fun HomeScreen(
                                                             formatStars(it)
                                                     },
                                                     formatSize(app.apkSize),
-                                                ).joinToString(" · "),
+                                                ).joinDirect(" · "),
                                                 style = MaterialTheme
                                                     .typography.labelMedium,
                                                 color = MaterialTheme
@@ -2010,7 +2017,7 @@ fun HomeScreen(
                             if (category in expandedHomeCats) {
                                 group
                             } else {
-                                group.take(5)
+                                group.takeDirect(5)
                             }
                         items(shownCatGroup, key = { it.id }, contentType = { "app" }) { app ->
                             AppRow(
@@ -2202,7 +2209,7 @@ fun CategoryScreen(
             // Perf (v6.37.0): take(20) copied on every
             // recomposition (download ticks included).
             val shownGroup = remember(group, showAllCat) {
-                if (showAllCat) group else group.take(20)
+                if (showAllCat) group else group.takeDirect(20)
             }
             // Slim (v5.8.0): featured sort cached on the
             // group instead of re-sorting on every

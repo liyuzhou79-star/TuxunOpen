@@ -59,6 +59,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
+import com.tuxunopen.android.data.joinDirect
+import com.tuxunopen.android.data.firstDirectOrNull
 
 /** Single UI state holder for the whole store. */
 class StoreState(private val context: Context, private val scope: CoroutineScope) {
@@ -339,7 +341,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         if (!settings.notifyCatalogChanges) return
         val subs = CatalogSubscriptionStore.list(context)
         if (subs.isEmpty()) return
-        val entry = changeHistory.firstOrNull() ?: return
+        val entry = changeHistory.firstDirectOrNull() ?: return
         // Perf (v6.62.0): filter copied the eligible
         // subscriptions; collect directly. Same list.
         val eligible = ArrayList<CatalogSubscription>()
@@ -1569,7 +1571,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                             if (added > 0) parts += "新增 $added 个"
                             if (updated > 0) parts += "更新 $updated 个"
                             if (removed > 0) parts += "下架 $removed 个"
-                            append(parts.joinToString(" · "))
+                            append(parts.joinDirect(" · "))
                             append(sourceNote)
                         }
                     }

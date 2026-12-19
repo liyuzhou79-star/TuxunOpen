@@ -10,6 +10,8 @@ import android.widget.RemoteViews
 import com.tuxunopen.android.data.WidgetDataProvider
 import com.tuxunopen.android.data.WidgetSnapshot
 import com.tuxunopen.android.data.formatDateTime
+import com.tuxunopen.android.data.takeDirect
+import com.tuxunopen.android.data.joinDirect
 
 /**
  * Home-screen widget (v1.8.0): update count + recommendations.
@@ -81,11 +83,11 @@ class StoreWidgetProvider : AppWidgetProvider() {
             R.id.widget_subheadline, snapshot.subHeadline,
         )
         val lines = mutableListOf<String>()
-        snapshot.updates.take(3).forEach { item ->
+        snapshot.updates.takeDirect(3).forEach { item ->
             lines += "↑ " + item.name + "  " + item.subLabel
         }
         if (lines.isEmpty()) {
-            snapshot.recommendations.take(3).forEach { item ->
+            snapshot.recommendations.takeDirect(3).forEach { item ->
                 lines += "★ " + item.name + "  " + item.subLabel
             }
         }
@@ -94,7 +96,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
             if (lines.isEmpty()) {
                 "打开 TuxunOpen 看看开源应用"
             } else {
-                lines.joinToString("\n")
+                lines.joinDirect("\n")
             },
         )
         val stamp = if (snapshot.generatedAtMillis > 0) {

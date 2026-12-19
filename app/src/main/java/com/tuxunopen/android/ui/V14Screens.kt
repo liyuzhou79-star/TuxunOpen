@@ -85,6 +85,10 @@ import com.tuxunopen.android.data.formatDate
 import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatFixed
 import com.tuxunopen.android.data.formatSize
+import com.tuxunopen.android.data.takeDirect
+import com.tuxunopen.android.data.takeLastDirect
+import com.tuxunopen.android.data.joinDirect
+import com.tuxunopen.android.data.maxOfDirect
 
 /**
  * v1.4.0 screens: personal rating notes (detail card + list),
@@ -199,7 +203,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
             OutlinedTextField(
                 value = draft,
                 onValueChange = {
-                    draft = it.take(MAX_NOTE_LENGTH)
+                    draft = it.takeDirect(MAX_NOTE_LENGTH)
                     justSaved = false
                 },
                 label = { Text("笔记") },
@@ -332,7 +336,7 @@ fun RatingsScreen(
         map
     }
     val sorted = remember(state.ratingNotes) {
-        val list = state.ratingNotes.toMutableList()
+        val list = ArrayList(state.ratingNotes)
         list.sortWith(
             compareByDescending<PersonalAppNote> { it.rating }
                 .thenByDescending { it.updatedAtMillis },
@@ -946,7 +950,7 @@ fun CatalogChangesScreen(
                     val shownAdded = if (showAllAdded) {
                         changelog.addedIds
                     } else {
-                        changelog.addedIds.take(15)
+                        changelog.addedIds.takeDirect(15)
                     }
                     // v6.28.0: restored/imported id lists can
                     // repeat an id; index joins the key.
@@ -997,7 +1001,7 @@ fun CatalogChangesScreen(
                     val shownUpdated = if (showAllUpdated) {
                         changelog.updatedIds
                     } else {
-                        changelog.updatedIds.take(15)
+                        changelog.updatedIds.takeDirect(15)
                     }
                     itemsIndexed(
                         shownUpdated,
@@ -1065,7 +1069,7 @@ fun CatalogChangesScreen(
                                     if (showAllRemoved) {
                                         changelog.removedIds
                                     } else {
-                                        changelog.removedIds.take(10)
+                                        changelog.removedIds.takeDirect(10)
                                     }
                                 for (id in shownRemoved) {
                                     Text(
@@ -1132,7 +1136,7 @@ fun CatalogChangesScreen(
             val shownHistory = if (showAllHistory) {
                 state.changeHistory
             } else {
-                state.changeHistory.take(15)
+                state.changeHistory.takeDirect(15)
             }
             // v6.27.0: two records can share timeMillis +
             // totalCount (restore/import); duplicate LazyColumn
@@ -1145,9 +1149,9 @@ fun CatalogChangesScreen(
                 },
             ) { _, record ->
                 val recordKey = record.timeMillis.toString() +
-                    "-" + record.addedIds.joinToString(",") +
-                    "-" + record.updatedIds.joinToString(",") +
-                    "-" + record.removedIds.joinToString(",")
+                    "-" + record.addedIds.joinDirect(",") +
+                    "-" + record.updatedIds.joinDirect(",") +
+                    "-" + record.removedIds.joinDirect(",")
                 val expanded = expandedHistory == recordKey
                 Card(
                     modifier = Modifier.fillMaxWidth().animateItem(),
@@ -1288,7 +1292,7 @@ fun CatalogChangesScreen(
                     SectionTitle("这台手机见证的新收录")
                 }
                 itemsIndexed(
-                    state.dataNewlyAddedIds.take(10),
+                    state.dataNewlyAddedIds.takeDirect(10),
                     key = { index, id -> "newlog-$id-$index" },
                 ) { _, id ->
                     val app = appOf(id)
@@ -1314,10 +1318,10 @@ fun CatalogChangesScreen(
                     val points = remember(
                         state.catalogCountSnapshots,
                     ) {
-                        state.catalogCountSnapshots.takeLast(14)
+                        state.catalogCountSnapshots.takeLastDirect(14)
                     }
                     val maxTotal = remember(points) {
-                        points.maxOf { it.count }
+                        points.maxOfDirect { it.count }
                             .coerceAtLeast(1)
                     }
                     GroupCard {

@@ -124,6 +124,7 @@ import com.tuxunopen.android.data.foldOtherSlices
 import com.tuxunopen.android.data.formatDate
 import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatSize
+import com.tuxunopen.android.data.takeDirect
 
 /**
 * v2.0.0 milestone pages: expanded help centre, catalog scale /
@@ -1868,6 +1869,16 @@ private val HELP_FAQS: List<FaqItem> = listOf(
     "样子不变。",
     "打开我的", V20Action.TAB_MY,
 ),
+    FaqItem(
+    "顺滑",
+    "上限名单和极值怎么更顺了？",
+    "v6.68.0 继续删重复活：上限" +
+    "名单、剩余拼串、排序、极值" +
+    "和首尾查找，以前都要绕几趟，" +
+    "现在直收直扫。内容、顺序和" +
+    "样子不变。",
+    "打开我的", V20Action.TAB_MY,
+),
 )
 
 @Composable
@@ -2102,7 +2113,7 @@ fun HelpCenterScreen(
                 val inGroupAll = groupedShown[groupName].orEmpty()
                 if (inGroupAll.isEmpty()) continue
                 val inGroup = if (browsingAll && !showAllFaq) {
-                    inGroupAll.take(3)
+                    inGroupAll.takeDirect(3)
                 } else {
                     inGroupAll
                 }
@@ -2804,7 +2815,7 @@ fun CatalogCoverageScreen(
                     val visibleGaps = if (showAllGaps) {
                         gapMetric.missingApps
                     } else {
-                        gapMetric.missingApps.take(20)
+                        gapMetric.missingApps.takeDirect(20)
                     }
                     items(
                         visibleGaps,
@@ -3223,7 +3234,7 @@ fun FeatureListScreen(
                 val inGroupAll = groupedShown[featureGroup].orEmpty()
                 if (inGroupAll.isEmpty()) continue
                 val inGroup = if (browsingAll && !showAllFeatures) {
-                    inGroupAll.take(4)
+                    inGroupAll.takeDirect(4)
                 } else {
                     inGroupAll
                 }

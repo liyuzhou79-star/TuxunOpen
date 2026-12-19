@@ -105,7 +105,7 @@ data class AppHealthEntry(
 ) {
     val isHealthy: Boolean get() = issues.isEmpty()
     val worstSeverity: AppHealthSeverity?
-        get() = issues.minByOrNull { it.severity.ordinal }?.severity
+        get() = issues.minByDirectOrNull { it.severity.ordinal }?.severity
     val gradeLabel: String
         get() = when {
             score >= 90 -> "很健康"
@@ -779,7 +779,7 @@ data class AppRecommendation(
     val reasons: List<RecommendationReason>,
 ) {
     val primaryReason: String
-        get() = reasons.firstOrNull()?.text ?: "目录里口碑不错的应用"
+        get() = reasons.firstDirectOrNull()?.text ?: "目录里口碑不错的应用"
 }
 
 /** What the engine learned about the user's taste, for display. */
@@ -1377,7 +1377,7 @@ fun downloadTrafficStats(
         largest = largest,
         byNetwork = byNetwork,
         byApp = byApp,
-        byDay = byDayMap.values.toList(),
+        byDay = ArrayList(byDayMap.values),
     )
 }
 
@@ -1520,9 +1520,9 @@ object DownloadTrafficStore {
             if (appId.isBlank() || bytes <= 0 || time <= 0) continue
             result.add(
                 DownloadTrafficEntry(
-                    appId = appId.take(128),
-                    appName = obj.optString("appName").take(200),
-                    version = obj.optString("version").take(64),
+                    appId = appId.takeDirect(128),
+                    appName = obj.optString("appName").takeDirect(200),
+                    version = obj.optString("version").takeDirect(64),
                     timeMillis = time,
                     bytes = bytes.coerceAtMost(64L * 1024 * 1024 * 1024),
                     networkKind = TrafficNetworkKind
@@ -1638,7 +1638,7 @@ object DownloadHistoryExport {
                     cell(formatTrafficSize(e.bytes)),
                     cell(e.networkKind.label),
                     if (e.ok) "1" else "0",
-                ).joinToString(","),
+                ).joinDirect(","),
             )
         }
         return sb.toString().trimEnd()
@@ -1956,7 +1956,7 @@ fun categoryBoard(
             // Perf (v6.61.0): boards copy once, sort
             // in place, trim; group itself untouched.
             run {
-                val board = group.toMutableList()
+                val board = ArrayList(group)
                 board.sortWith(
                     compareByDescending<CatalogApp> {
                         catalogActivityScore(it, nowMillis)
@@ -1977,7 +1977,7 @@ fun categoryBoard(
         ),
         qualityBoard = rankingEntries(
             run {
-                val board = scored.toMutableList()
+                val board = ArrayList(scored)
                 board.sortWith(catalogQualityComparator)
                 if (board.size > limit) {
                     board.subList(limit, board.size).clear()

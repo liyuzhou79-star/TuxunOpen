@@ -301,7 +301,7 @@ object CatalogSubscriptionStore {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     private fun cleanValue(value: String): String =
-        value.trim().take(MAX_VALUE)
+        value.trim().takeDirect(MAX_VALUE)
 
     private fun subscriptionToJson(
         sub: CatalogSubscription,
@@ -335,7 +335,7 @@ object CatalogSubscriptionStore {
         subs: List<CatalogSubscription>,
     ): MutableList<CatalogSubscription> {
         // Perf (v6.61.0): one copy, sorted in place.
-        val list = subs.toMutableList()
+        val list = ArrayList(subs)
         list.sortWith(
             compareBy<CatalogSubscription> { it.kind.ordinal }
                 .thenBy(String.CASE_INSENSITIVE_ORDER) {
@@ -382,7 +382,7 @@ object CatalogSubscriptionStore {
             }
         }
         // Perf (v6.61.0): sort in place, trim in place.
-        val list = sorted(byKey.values.toList())
+        val list = sorted(ArrayList(byKey.values))
         if (list.size > MAX_SUBSCRIPTIONS) {
             list.subList(MAX_SUBSCRIPTIONS, list.size).clear()
         }
@@ -588,11 +588,11 @@ object CatalogSubscriptionStore {
                 title = alert.summary(),
                 body = alert.appNamesLine() +
                     "。点开可以看详情，再决定装不装。",
-                appId = alert.newApps.firstOrNull()?.id
-                    ?: alert.updatedApps.firstOrNull()?.id,
+                appId = alert.newApps.firstDirectOrNull()?.id
+                    ?: alert.updatedApps.firstDirectOrNull()?.id,
                 dedupeKey = "subscription:" +
                     alert.subscription.key + ":" +
-                    ids.joinToString(","),
+                    ids.joinDirect(","),
                 nowMillis = nowMillis,
             )
             if (entry != null) written++
@@ -925,7 +925,7 @@ return PerfSample(
 kind = kind,
 durationMillis = duration,
 timeMillis = time,
-detail = obj.optString("detail").trim().take(MAX_DETAIL),
+detail = obj.optString("detail").trim().takeDirect(MAX_DETAIL),
 appCount = obj.optInt("appCount", -1)
 .coerceIn(-1, 1_000_000),
 ok = obj.optBoolean("ok", true),
@@ -958,7 +958,7 @@ emptyList()
 private fun persist(context: Context, samples: List<PerfSample>) {
 // Perf (v6.61.0): one copy, sorted in place,
 // trimmed; caller's list untouched.
-val capped = samples.toMutableList()
+val capped = ArrayList(samples)
 capped.sortByDescending { it.timeMillis}
 if (capped.size > MAX_SAMPLES) {
 capped.subList(MAX_SAMPLES, capped.size).clear()
@@ -990,7 +990,7 @@ val sample = PerfSample(
 kind = kind,
 durationMillis = durationMillis,
 timeMillis = nowMillis,
-detail = detail.trim().take(MAX_DETAIL),
+detail = detail.trim().takeDirect(MAX_DETAIL),
 appCount = appCount.coerceIn(-1, 1_000_000),
 ok = ok,
 )
@@ -1025,7 +1025,7 @@ list(context, kind).size
 fun latest(
 context: Context,
 kind: PerfEventKind,
-): PerfSample? = list(context, kind, limit = 1).firstOrNull()
+): PerfSample? = list(context, kind, limit = 1).firstDirectOrNull()
 
 fun clear(context: Context) {
 prefs(context).edit().remove(KEY).apply()
@@ -1124,8 +1124,8 @@ return PerfKindSummary(
 kind = kind,
 sampleCount = okSamples.size,
 failureCount = mine.size - okSamples.size,
-lastMillis = okSamples.firstOrNull()?.durationMillis,
-lastAtMillis = mine.firstOrNull()?.timeMillis?: 0L,
+lastMillis = okSamples.firstDirectOrNull()?.durationMillis,
+lastAtMillis = mine.firstDirectOrNull()?.timeMillis?: 0L,
 averageMillis = if (durations.isEmpty()) {
 null
 } else {
@@ -1138,8 +1138,8 @@ medianMillis = durations.takeIf { it.isNotEmpty()}
 ?.let { percentile(it, 0.5)},
 p95Millis = durations.takeIf { it.isNotEmpty()}
 ?.let { percentile(it, 0.95)},
-minMillis = durations.firstOrNull(),
-maxMillis = durations.lastOrNull(),
+minMillis = durations.firstDirectOrNull(),
+maxMillis = durations.lastDirectOrNull(),
 trendPercent = trend,
 )
 }
@@ -1447,7 +1447,7 @@ parts.add(
 )
 }
 if (note.hasNote) {
-parts.add("我的笔记：${note.note.trim().take(120)}")
+parts.add("我的笔记：${note.note.trim().takeDirect(120)}")
 }
 return parts.joinDirect(" · ").ifBlank { null}
 }
@@ -1467,7 +1467,7 @@ includePersonal: Boolean = false,
 appId = app.id,
 title = app.name,
 intro = app.intro.ifBlank { app.description}
-.trim().take(200),
+.trim().takeDirect(200),
 author = app.author,
 category = app.category,
 iconUrl = app.iconUrl?.takeIf { it.isNotBlank()},

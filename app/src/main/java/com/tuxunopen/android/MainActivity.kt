@@ -65,6 +65,7 @@ import com.tuxunopen.android.ui.SmartRecommendScreen
 import com.tuxunopen.android.ui.StoreState
 import com.tuxunopen.android.ui.TuxunOpenTheme
 import com.tuxunopen.android.ui.UpdatesScreen
+import com.tuxunopen.android.data.takeDirect
 
 class TuxunOpenApp : Application() {
     override fun onCreate() {
@@ -170,7 +171,7 @@ class MainActivity : ComponentActivity() {
                     "fav-share", "收藏夹分享",
                     android.R.drawable.ic_menu_share,
                 ),
-            ).take(manager.maxShortcutCountPerActivity)
+            ).takeDirect(manager.maxShortcutCountPerActivity)
         } catch (e: Exception) {
             com.tuxunopen.android.data.AppLog.log(
                 this, "快捷方式设置失败：${e.message}",

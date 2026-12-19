@@ -89,6 +89,9 @@ import com.tuxunopen.android.data.foldOtherSlices
 import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.publishedAgeDays
+import com.tuxunopen.android.data.takeDirect
+import com.tuxunopen.android.data.joinDirect
+import com.tuxunopen.android.data.maxOfDirectOrNull
 
 /**
  * v1.7.0 UI: favorites share page with import preview,
@@ -257,7 +260,7 @@ fun FavoritesShareScreen(
     val shownFavApps = if (showAllFavShare) {
         favoriteApps
     } else {
-        favoriteApps.take(20)
+        favoriteApps.takeDirect(20)
     }
 
     fun buildPreview() {
@@ -727,7 +730,7 @@ fun FavoritesShareScreen(
                     val shownNewItems = if (showAllImportNew) {
                         newItems
                     } else {
-                        newItems.take(15)
+                        newItems.takeDirect(15)
                     }
                     items(shownNewItems, key = { "import-new-" + it.appId }, contentType = { "app" }) {
                         item ->
@@ -756,7 +759,7 @@ fun FavoritesShareScreen(
                                             trailing = listOfNotNull(
                                                 item.groupName,
                                                 formatSize(app.apkSize),
-                                            ).joinToString(" · "),
+                                            ).joinDirect(" · "),
                                             onApp = onApp,
                                         )
                                     } else {
@@ -813,7 +816,7 @@ fun FavoritesShareScreen(
                                 if (showAllImportOther) {
                                     otherItems
                                 } else {
-                                    otherItems.take(10)
+                                    otherItems.takeDirect(10)
                                 }
                             shownOtherItems.forEach { item ->
                                 Row(
@@ -1284,7 +1287,7 @@ fun UpdatePolicyScreen(
                 val shownPending = if (showAllPending) {
                     pending
                 } else {
-                    pending.take(15)
+                    pending.takeDirect(15)
                 }
                 items(shownPending, key = { "pending-" + it.id }, contentType = { "app" }) { app ->
                     AppRow(
@@ -1578,7 +1581,7 @@ private fun VizSliceCard(
                 val shownApps = if (showAllApps) {
                     apps
                 } else {
-                    apps.take(12)
+                    apps.takeDirect(12)
                 }
                 shownApps.forEach { app ->
                     CompactAppRow(
@@ -1664,7 +1667,7 @@ fun CatalogVizScreen(
     // expanded slice's apps were re-filtered from the
     // whole catalog on every recomposition.
     val maxCount = remember(slices) {
-        slices.maxOfOrNull { it.count } ?: 0
+        slices.maxOfDirectOrNull { it.count } ?: 0
     }
     val expandedApps = remember(
         apps, dimension, expandedKey, slices,

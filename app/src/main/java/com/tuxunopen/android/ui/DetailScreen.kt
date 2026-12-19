@@ -545,9 +545,10 @@ fun DetailScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     items(
-                        app.screenshots.withIndex().toList(),
-                        key = { "shot-" + it.index },
-                    ) { (index, shot) ->
+                        app.screenshots.size,
+                        key = { "shot-" + it },
+                    ) { index ->
+                        val shot = app.screenshots[index]
                         Card(
                             onClick = {
                                 viewerIndex = index
@@ -780,7 +781,7 @@ exit = androidx.compose.animation.fadeOut(),
                             ) {
                                 notes
                             } else {
-                                notes.take(600).trimEnd() + "…"
+                                notes.takeDirect(600).trimEnd() + "…"
                             },
                             style = MaterialTheme.typography.bodyMedium,
                         )
@@ -841,7 +842,7 @@ exit = androidx.compose.animation.fadeOut(),
                     notes.add(
                         if (entry.notes.isBlank() ||
                             app.releaseNotes.contains(
-                                entry.notes.take(80),
+                                entry.notes.takeDirect(80),
                             )
                         ) {
                             ""
@@ -849,7 +850,7 @@ exit = androidx.compose.animation.fadeOut(),
                             val full =
                                 cleanReleaseNotes(entry.notes)
                             if (full.length > 300) {
-                                full.take(300).trimEnd() + "…"
+                                full.takeDirect(300).trimEnd() + "…"
                             } else {
                                 full
                             }
@@ -1031,7 +1032,7 @@ exit = androidx.compose.animation.fadeOut(),
                     }.thenByDescending { it.first.quality }
                         .thenByDescending { it.first.stars ?: 0L },
                 )
-                sameAuthor to scored.take(4)
+                sameAuthor to scored.takeDirect(4)
             }
             val sameAuthor = detailRelated.first
             if (sameAuthor.isNotEmpty()) {
@@ -1452,7 +1453,7 @@ fun shareText(app: CatalogApp): String {
         if (app.description.isNotBlank() &&
             app.description.trim() != app.intro.trim()
         ) {
-            appendLine(app.description.trim().take(300))
+            appendLine(app.description.trim().takeDirect(300))
         }
         appendLine()
         appendLine("作者：" + app.author)

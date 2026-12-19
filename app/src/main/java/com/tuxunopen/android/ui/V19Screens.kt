@@ -121,6 +121,9 @@ import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.tuxunopen.android.data.takeDirect
+import com.tuxunopen.android.data.minOfDirectOrNull
+import com.tuxunopen.android.data.firstDirectOrNull
 
 /**
  * v1.9.0 screens: catalog subscription management (category /
@@ -344,7 +347,7 @@ fun SubscriptionManageScreen(
         val hits = ArrayList<Pair<CatalogApp, Long>>()
         // Slim (v6.21.0): entries at or before the earliest
         // subscription can never hit; skip without filtering.
-        val earliestSub = subs.minOfOrNull { it.createdAtMillis }
+        val earliestSub = subs.minOfDirectOrNull { it.createdAtMillis }
             ?: return@remember hits
         for (entry in state.changeHistory) {
             if (entry.timeMillis <= earliestSub) continue
@@ -459,7 +462,7 @@ fun SubscriptionManageScreen(
                 val shownSubs = if (showAllSubs) {
                     subs
                 } else {
-                    subs.take(15)
+                    subs.takeDirect(15)
                 }
                 items(shownSubs, key = { "mine-" + it.key }, contentType = { "app" }) { sub ->
                     SubscriptionRow(
@@ -521,7 +524,7 @@ fun SubscriptionManageScreen(
                 val shownHits = if (showAllHits) {
                     recentHits
                 } else {
-                    recentHits.take(10)
+                    recentHits.takeDirect(10)
                 }
                 items(shownHits, key = { "hit-" + it.first.id }, contentType = { "app" }) { hit ->
                     val app = hit.first
@@ -2174,7 +2177,7 @@ private fun renderShareCardBitmap(
             color = colors.primary
         }
         canvas.drawRoundRect(iconRect, 44f, 44f, tilePaint)
-        val letter = card.title.trim().firstOrNull()
+        val letter = card.title.trim().firstDirectOrNull()
             ?.toString() ?: "?"
         val letterPaint = textPaint(96f, colors.surface, bold = true)
         letterPaint.textAlign = Paint.Align.CENTER

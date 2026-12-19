@@ -90,6 +90,8 @@ import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.imagePreloadCountPresets
+import com.tuxunopen.android.data.takeDirect
+import com.tuxunopen.android.data.firstDirectOrNull
 
 /**
  * v1.5.0 screens: batch management for installed apps,
@@ -263,7 +265,7 @@ fun BatchManageScreen(
     uninstallLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult(),
     ) {
-        val finished = uninstallQueue.firstOrNull()
+        val finished = uninstallQueue.firstDirectOrNull()
         val rest = uninstallQueue.dropDirect(1)
         uninstallQueue = rest
         state.refreshInstalled()
@@ -278,7 +280,7 @@ fun BatchManageScreen(
                 },
             )
         }
-        val next = rest.firstOrNull()
+        val next = rest.firstDirectOrNull()
         if (next != null) {
             state.markBatchStatus(
                 next.id, BatchItemStatus.RUNNING,
@@ -690,7 +692,7 @@ exit = androidx.compose.animation.fadeOut(),
             val shownBatch = if (showAllBatch) {
                 visible
             } else {
-                visible.take(15)
+                visible.takeDirect(15)
             }
             items(shownBatch, key = { it.id }, contentType = { "app" }) { app ->
                 val info = installedById[app]
@@ -959,7 +961,7 @@ exit = androidx.compose.animation.fadeOut(),
                             },
                         )
                         uninstallQueue = selected
-                        val first = selected.firstOrNull()
+                        val first = selected.firstDirectOrNull()
                         if (first != null) {
                             state.markBatchStatus(
                                 first.id,
@@ -1340,7 +1342,7 @@ exit = androidx.compose.animation.fadeOut(),
             val shownInbox = if (showAllInbox) {
                 visible
             } else {
-                visible.take(15)
+                visible.takeDirect(15)
             }
             items(shownInbox, key = { it.id }, contentType = { "app" }) { entry ->
                 val app = entry.appId?.let { id ->

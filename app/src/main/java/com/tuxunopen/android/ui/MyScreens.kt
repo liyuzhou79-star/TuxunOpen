@@ -144,6 +144,8 @@ import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatMonthDay
 import com.tuxunopen.android.data.hasUpdate
+import com.tuxunopen.android.data.maxOfDirect
+import com.tuxunopen.android.data.firstDirectOrNull
 
 // Perf (v6.34.0): compiled once, not per recomposition.
 private val TAG_SPLIT_REGEX = Regex("[,，、\\s]+")
@@ -806,7 +808,7 @@ private fun OfflineScreen(
     val shownPackages = if (offlineExpanded) {
         packages
     } else {
-        packages.take(15)
+        packages.takeDirect(15)
     }
     val activeIds: Set<String> = activeIdSet
     Column(modifier = Modifier.fillMaxSize()) {
@@ -926,7 +928,7 @@ private fun OfflineScreen(
                                                 .formatDateTime(
                                                     pkg.modifiedMillis,
                                                 ),
-                                        ).joinToString(" · ") +
+                                        ).joinDirect(" · ") +
                                             if (pkg.partial) {
                                                 " · 没下完"
                                             } else {
@@ -1147,7 +1149,7 @@ private fun NewlyScreen(
     val shownNewly = if (newlyExpanded) {
         state.newlyAddedLog
     } else {
-        state.newlyAddedLog.take(15)
+        state.newlyAddedLog.takeDirect(15)
     }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("新收录日志", onBack)
@@ -1531,7 +1533,7 @@ private fun DownloadQueueScreen(
                 val shownEntries = if (showAllQueue) {
                     entries
                 } else {
-                    entries.take(15)
+                    entries.takeDirect(15)
                 }
                 items(shownEntries, key = { it.first.id }, contentType = { "app" }) { (app, download) ->
                     Card(
@@ -1805,7 +1807,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 itemsIndexed(
-                    if (recordsExpanded) records else records.take(15),
+                    if (recordsExpanded) records else records.takeDirect(15),
                     key = { index, record -> record.appId + record.timeMillis + index },
                 ) { _, record ->
                     val recordApp = appById[record.appId]
@@ -1928,7 +1930,7 @@ private fun InstalledScreen(
         val rest = uninstallQueue.dropDirect(1)
         uninstallQueue = rest
         state.refreshInstalled()
-        val next = rest.firstOrNull()
+        val next = rest.firstDirectOrNull()
         if (next != null) {
             val intent = uninstallIntentOrNull(next.packageName)
             if (intent == null) {
@@ -2127,7 +2129,7 @@ private fun InstalledScreen(
                 val shownInstalled = if (showAllInstalled) {
                     installed
                 } else {
-                    installed.take(15)
+                    installed.takeDirect(15)
                 }
                 itemsIndexed(
                     shownInstalled,
@@ -2354,7 +2356,7 @@ private fun InstalledScreen(
                         selecting = false
                         selectedIds = emptySet()
                         uninstallQueue = targets
-                        val first = targets.firstOrNull()
+                        val first = targets.firstDirectOrNull()
                         if (first != null) {
                             val intent = uninstallIntentOrNull(
                                 first.packageName,
@@ -2702,7 +2704,7 @@ private fun SettingsScreen(
                                 "已订阅 ${state.subscriptions.size} 个" +
                                     if (subscribed.first > 0) {
                                         "：" + subscribed.second
-                                            .joinToString("、") +
+                                            .joinDirect("、") +
                                             if (subscribed.first > 5) {
                                                 "等"
                                             } else {
@@ -3228,6 +3230,9 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.68.0" to "更顺：" +
+                            "上限名单一" +
+                            "趟。",
                         "v6.67.0" to "更顺：" +
                             "剩余查找一" +
                             "趟。",
@@ -3844,7 +3849,7 @@ private fun AboutScreen(
                     val shownHistory = if (historyExpanded) {
                         history
                     } else {
-                        history.take(5)
+                        history.takeDirect(5)
                     }
                     for ((version, notes) in shownHistory) {
                         // Stacked (v2.5.0): fixed 64dp version
@@ -3998,7 +4003,7 @@ private fun AboutScreen(
                                     .verticalScrollWithScrollbar(),
                             ) {
                                 Text(
-                                    crashText.take(4000),
+                                    crashText.takeDirect(4000),
                                     style = MaterialTheme
                                         .typography.bodySmall,
                                 )
@@ -4153,7 +4158,7 @@ private fun FavoritesScreen(
     val shownTags = if (tagsExpanded || allTags.size <= 12) {
         allTags
     } else {
-        val head = allTags.take(12)
+        val head = allTags.takeDirect(12)
         val selected = tagFilter
         if (selected != null && selected.isNotEmpty() &&
             selected !in head
@@ -5023,7 +5028,7 @@ exit = androidx.compose.animation.fadeOut(),
                             }
                             TextButton(onClick = {
                                 tagEditText =
-                                    state.tagsOf(app).joinToString("，")
+                                    state.tagsOf(app).joinDirect("，")
                                 tagEditApp = app
                             }, shapes = ButtonDefaults.shapes()) {
                                 Text(
@@ -5559,7 +5564,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         }
                         // Slim (v6.12.0): remembered.
                         val maxPerDay = remember(perDay) {
-                            perDay.maxOf { it.second }
+                            perDay.maxOfDirect { it.second }
                                 .coerceAtLeast(1)
                         }
                         Row(
@@ -5761,7 +5766,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         Spacer(Modifier.height(12.dp))
                         // Slim (v6.12.0): remembered.
                         val maxTotal = remember(points) {
-                            points.maxOf { it.total }
+                            points.maxOfDirect { it.total }
                                 .coerceAtLeast(1)
                         }
                         Row(
@@ -5927,7 +5932,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         licenseGroups, licensesExpanded,
                     ) {
                         if (licensesExpanded) licenseGroups
-                        else licenseGroups.take(5)
+                        else licenseGroups.takeDirect(5)
                     }
                     for (summary in shownLicenses) {
                         StatRow(
@@ -6062,7 +6067,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         authorGroups, authorsExpanded,
                     ) {
                         if (authorsExpanded) authorGroups
-                        else authorGroups.take(5)
+                        else authorGroups.takeDirect(5)
                     }
                     // Perf (v6.41.0): stars and representative
                     // names ride along in the summary; no
@@ -6587,7 +6592,7 @@ private fun HealthGapSection(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = 4.dp),
     )
-    val shown = if (expanded) gap else gap.take(8)
+    val shown = if (expanded) gap else gap.takeDirect(8)
     GroupCard {
         Column {
             for (app in shown) {

@@ -94,7 +94,7 @@ object FavoriteGroups {
         }
         return FavoriteGroup(
             id = id,
-            name = name.take(MAX_NAME),
+            name = name.takeDirect(MAX_NAME),
             appIds = appIds,
             createdAtMillis = obj.optLong("createdAt"),
             updatedAtMillis = obj.optLong("updatedAt"),
@@ -133,7 +133,7 @@ object FavoriteGroups {
         groups: List<FavoriteGroup>,
     ): List<FavoriteGroup> {
         // Perf (v6.61.0): one copy, sorted in place.
-        val list = groups.toMutableList()
+        val list = ArrayList(groups)
         list.sortWith(
             compareBy<FavoriteGroup> { it.sortOrder }
                 .thenBy { it.createdAtMillis }
@@ -216,7 +216,7 @@ object FavoriteGroups {
             name = clean,
             createdAtMillis = nowMillis,
             updatedAtMillis = nowMillis,
-            sortOrder = (groups.maxOfOrNull { it.sortOrder } ?: -1) + 1,
+            sortOrder = (groups.maxOfDirectOrNull { it.sortOrder } ?: -1) + 1,
         )
         persist(context, groups + group)
         return group
@@ -570,11 +570,11 @@ object FavoriteGroups {
         if (incoming.isEmpty()) {
             return FavoriteGroupImportResult(0, 0, 0)
         }
-        val groups = loadRaw(context).toMutableList()
+        val groups = ArrayList(loadRaw(context))
         var added = 0
         var merged = 0
         var membersAdded = 0
-        val favorites = FavoritesStore.load(context).toMutableSet()
+        val favorites = LinkedHashSet(FavoritesStore.load(context))
         for (group in incoming) {
             val byName = groups.indexOfFirst {
                 it.name.equals(group.name, ignoreCase = true)
@@ -656,7 +656,7 @@ object FavoriteGroups {
                 }
                 groups.add(
                     fresh.copy(
-                        sortOrder = (groups.maxOfOrNull {
+                        sortOrder = (groups.maxOfDirectOrNull {
                             it.sortOrder
                         } ?: -1) + 1,
                         updatedAtMillis = nowMillis,
@@ -680,7 +680,7 @@ object FavoriteGroups {
         val claimed = HashSet<String>()
         val result = ArrayList<FavoriteGroup>()
         for (group in groups) {
-            val name = group.name.trim().take(MAX_NAME)
+            val name = group.name.trim().takeDirect(MAX_NAME)
             if (name.isEmpty()) continue
             if (!seenNames.add(name.lowercase())) continue
             // First group to claim an app keeps it (one-group rule).
@@ -813,7 +813,7 @@ data class SavedSearch(
         val parts = ArrayList<String>()
         if (query.isNotBlank()) parts.add(query.trim())
         category?.trim()?.takeIf { it.isNotEmpty() }?.let { parts.add(it) }
-        for (source in filter.sources.sorted()) {
+        for (source in filter.sources.sortedDirect()) {
             parts.add(
                 when (CatalogSearchFilter.normalizeSource(source)) {
                     "github" -> "GitHub"
@@ -823,7 +823,7 @@ data class SavedSearch(
                 },
             )
         }
-        for (license in filter.licenses.sorted()) parts.add(license)
+        for (license in filter.licenses.sortedDirect()) parts.add(license)
         val lo = filter.minSizeBytes
         val hi = filter.maxSizeBytes
         if (lo != null && hi != null) {
@@ -896,8 +896,8 @@ object SavedSearches {
 
     private fun searchToJson(search: SavedSearch): JSONObject {
         val filter = JSONObject()
-            .put("sources", JSONArray(search.filter.sources.sorted()))
-            .put("licenses", JSONArray(search.filter.licenses.sorted()))
+            .put("sources", JSONArray(search.filter.sources.sortedDirect()))
+            .put("licenses", JSONArray(search.filter.licenses.sortedDirect()))
         search.filter.minSizeBytes?.let { filter.put("minSizeBytes", it) }
         search.filter.maxSizeBytes?.let { filter.put("maxSizeBytes", it) }
         return JSONObject()
@@ -955,8 +955,8 @@ object SavedSearches {
         )
         val search = SavedSearch(
             id = id,
-            name = obj.optString("name").trim().take(MAX_NAME),
-            query = obj.optString("query").trim().take(MAX_QUERY),
+            name = obj.optString("name").trim().takeDirect(MAX_NAME),
+            query = obj.optString("query").trim().takeDirect(MAX_QUERY),
             filter = filter,
             favoritesOnly = obj.optBoolean("favoritesOnly"),
             category = obj.optString("category").trim()
@@ -972,7 +972,7 @@ object SavedSearches {
         return if (search.isMeaningful) {
             search.copy(
                 name = search.name.ifBlank { search.summary() }
-                    .take(MAX_NAME),
+                    .takeDirect(MAX_NAME),
             )
         } else {
             null
@@ -1009,7 +1009,7 @@ object SavedSearches {
      */
     fun list(context: Context): List<SavedSearch> {
         // Perf (v6.61.0): one copy, sorted in place.
-        val list = loadRaw(context).toMutableList()
+        val list = ArrayList(loadRaw(context))
         list.sortWith(
             compareByDescending<SavedSearch> { it.pinned }
                 .thenByDescending { it.lastUsedAtMillis }
@@ -1053,8 +1053,8 @@ object SavedSearches {
     ): SavedSearch {
         val draft = SavedSearch(
             id = "",
-            name = name.trim().take(MAX_NAME),
-            query = query.trim().take(MAX_QUERY),
+            name = name.trim().takeDirect(MAX_NAME),
+            query = query.trim().takeDirect(MAX_QUERY),
             filter = normalizeFilter(filter),
             favoritesOnly = favoritesOnly,
             category = category?.trim()?.takeIf { it.isNotEmpty() },
@@ -1093,7 +1093,7 @@ object SavedSearches {
         }
         val created = draft.copy(
             id = "s" + UUID.randomUUID().toString().replace("-", ""),
-            name = draft.name.ifBlank { draft.summary() }.take(MAX_NAME),
+            name = draft.name.ifBlank { draft.summary() }.takeDirect(MAX_NAME),
             createdAtMillis = nowMillis,
             updatedAtMillis = nowMillis,
         )
@@ -1119,9 +1119,9 @@ object SavedSearches {
         val searches = loadRaw(context)
         val current = searches.firstDirect { it.id == id } ?: return null
         val updated = current.copy(
-            name = name?.trim()?.take(MAX_NAME)
+            name = name?.trim()?.takeDirect(MAX_NAME)
                 ?.takeIf { it.isNotEmpty() } ?: current.name,
-            query = query?.trim()?.take(MAX_QUERY) ?: current.query,
+            query = query?.trim()?.takeDirect(MAX_QUERY) ?: current.query,
             filter = filter?.let { normalizeFilter(it) } ?: current.filter,
             favoritesOnly = favoritesOnly ?: current.favoritesOnly,
             category = when {
@@ -1236,7 +1236,7 @@ object SavedSearches {
     ): Int {
         val incoming = normalizeImported(imported)
         if (incoming.isEmpty()) return 0
-        val searches = loadRaw(context).toMutableList()
+        val searches = ArrayList(loadRaw(context))
         var added = 0
         for (search in incoming) {
             val index = searches.indexOfFirst {
@@ -1288,8 +1288,8 @@ object SavedSearches {
                 id = search.id.trim().ifBlank {
                     "s" + UUID.randomUUID().toString().replace("-", "")
                 },
-                name = search.name.trim().take(MAX_NAME),
-                query = search.query.trim().take(MAX_QUERY),
+                name = search.name.trim().takeDirect(MAX_NAME),
+                query = search.query.trim().takeDirect(MAX_QUERY),
                 filter = normalizeFilter(search.filter),
                 category = search.category?.trim()
                     ?.takeIf { it.isNotEmpty() },
@@ -1310,7 +1310,7 @@ object SavedSearches {
             result.add(
                 clean.copy(
                     name = clean.name.ifBlank { clean.summary() }
-                        .take(MAX_NAME),
+                        .takeDirect(MAX_NAME),
                 ),
             )
             if (result.size >= MAX_SAVED) break
@@ -1414,7 +1414,7 @@ object PersonalNotesStore {
         return rating
     }
 
-    private fun cleanNote(note: String): String = note.trim().take(MAX_NOTE)
+    private fun cleanNote(note: String): String = note.trim().takeDirect(MAX_NOTE)
 
     private fun noteToJson(entry: PersonalAppNote): JSONObject =
         JSONObject()
@@ -1465,7 +1465,7 @@ object PersonalNotesStore {
 
     private fun persist(context: Context, entries: List<PersonalAppNote>) {
         val arr = JSONArray()
-        for (entry in entries.take(MAX_ENTRIES)) {
+        for (entry in entries.takeDirect(MAX_ENTRIES)) {
             if (!entry.isEmpty) arr.put(noteToJson(entry))
         }
         prefs(context).edit().putString(KEY, arr.toString()).apply()
@@ -1475,7 +1475,7 @@ object PersonalNotesStore {
         entries: List<PersonalAppNote>,
     ): List<PersonalAppNote> {
         // Perf (v6.61.0): one copy, sorted in place.
-        val list = entries.toMutableList()
+        val list = ArrayList(entries)
         list.sortWith(
             compareByDescending<PersonalAppNote> {
                 it.updatedAtMillis
@@ -1516,7 +1516,7 @@ object PersonalNotesStore {
         nowMillis: Long = System.currentTimeMillis(),
     ): PersonalAppNote? {
         val cleanId = checkAppId(appId)
-        val entries = loadRaw(context).toMutableList()
+        val entries = ArrayList(loadRaw(context))
         val index = entries.indexOfFirst { it.appId == cleanId }
         val current = entries.getOrNull(index)
         val next = PersonalAppNote(
@@ -1613,7 +1613,7 @@ object PersonalNotesStore {
         imported: List<PersonalAppNote>,
         validIds: Set<String>? = null,
     ): PersonalNoteImportResult {
-        val entries = loadRaw(context).toMutableList()
+        val entries = ArrayList(loadRaw(context))
         var added = 0
         var updated = 0
         val seen = HashSet<String>()
@@ -2006,7 +2006,7 @@ object HomeSectionsStore {
         section: HomeSection,
         delta: Int,
     ): List<HomeSectionSetting> {
-        val current = load(context).toMutableList()
+        val current = ArrayList(load(context))
         val from = current.indexOfFirst { it.section == section }
         if (from < 0 || delta == 0) return current
         val to = (from + delta).coerceIn(0, current.lastIndex)
@@ -2192,12 +2192,12 @@ object NotificationInboxStore {
             id = obj.optString("id").trim()
                 .ifBlank { UUID.randomUUID().toString() },
             kind = kind,
-            title = title.take(MAX_TITLE),
-            body = obj.optString("body").trim().take(MAX_BODY),
+            title = title.takeDirect(MAX_TITLE),
+            body = obj.optString("body").trim().takeDirect(MAX_BODY),
             appId = appId,
             timeMillis = obj.optLong("timeMillis").coerceAtLeast(0L),
             read = obj.optBoolean("read"),
-            dedupeKey = obj.optString("dedupeKey").trim().take(200),
+            dedupeKey = obj.optString("dedupeKey").trim().takeDirect(200),
         )
     }
 
@@ -2229,7 +2229,7 @@ object NotificationInboxStore {
     private fun persist(context: Context, entries: List<InboxEntry>) {
         // Perf (v6.61.0): one copy, sorted in place,
         // trimmed; the caller's list is untouched.
-        val capped = entries.toMutableList()
+        val capped = ArrayList(entries)
         capped.sortByDescending { it.timeMillis }
         if (capped.size > MAX_ENTRIES) {
             capped.subList(MAX_ENTRIES, capped.size).clear()
@@ -2285,7 +2285,7 @@ object NotificationInboxStore {
             total = entries.size,
             unread = unread,
             unreadByKind = byKind,
-            latest = entries.firstOrNull(),
+            latest = entries.firstDirectOrNull(),
         )
     }
 
@@ -2306,13 +2306,13 @@ object NotificationInboxStore {
         dedupeKey: String = "",
         nowMillis: Long = System.currentTimeMillis(),
     ): InboxEntry? {
-        val cleanTitle = title.trim().take(MAX_TITLE)
+        val cleanTitle = title.trim().takeDirect(MAX_TITLE)
         if (cleanTitle.isBlank()) return null
-        val cleanBody = body.trim().take(MAX_BODY)
+        val cleanBody = body.trim().takeDirect(MAX_BODY)
         val cleanAppId = appId?.trim()
             ?.takeIf { it.length in 1..128 && ID_PATTERN.matches(it) }
-        val key = dedupeKey.trim().take(200)
-        val entries = loadRaw(context).toMutableList()
+        val key = dedupeKey.trim().takeDirect(200)
+        val entries = ArrayList(loadRaw(context))
         val existing = if (key.isBlank()) {
             null
         } else {
@@ -2573,7 +2573,7 @@ object NotificationInboxStore {
         imported: List<InboxEntry>,
     ): Int {
         if (imported.isEmpty()) return 0
-        val entries = loadRaw(context).toMutableList()
+        val entries = ArrayList(loadRaw(context))
         var added = 0
         for (incoming in imported) {
             val index = entries.indexOfFirst { local ->
@@ -2968,7 +2968,7 @@ object BatchSelectionStore {
 
     /** Toggle one id; returns the new selection. */
     fun toggle(context: Context, appId: String): Set<String> {
-        val current = load(context).toMutableSet()
+        val current = LinkedHashSet(load(context))
         val id = appId.trim()
         if (id in current) current.remove(id) else current.add(id)
         val next = clean(current)
@@ -2991,7 +2991,7 @@ object BatchSelectionStore {
         context: Context,
         ids: Collection<String>,
     ): Set<String> {
-        val current = load(context).toMutableSet()
+        val current = LinkedHashSet(load(context))
         for (id in clean(ids)) {
             if (id in current) current.remove(id) else current.add(id)
         }
@@ -3077,7 +3077,7 @@ object BatchOperationStore {
                 .coerceAtLeast(0L),
             updatedAtMillis = obj.optLong("updatedAt")
                 .coerceAtLeast(0L),
-            note = obj.optString("note").trim().take(200),
+            note = obj.optString("note").trim().takeDirect(200),
         )
     }
 
@@ -3121,7 +3121,7 @@ object BatchOperationStore {
             appIds = ids,
             startedAtMillis = nowMillis,
             updatedAtMillis = nowMillis,
-            note = note.trim().take(200),
+            note = note.trim().takeDirect(200),
         )
         save(context, state)
         return state

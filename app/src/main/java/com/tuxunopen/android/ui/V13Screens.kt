@@ -68,6 +68,7 @@ import com.tuxunopen.android.data.formatRetentionDays
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.offlineRetentionDayPresets
+import com.tuxunopen.android.data.takeDirect
 
 /**
  * v1.3.0 screens: catalog mirror source picker, storage usage
@@ -784,7 +785,7 @@ fun ChangelogScreen(
                 val shownUpdates = if (showAllChangelog) {
                     updates
                 } else {
-                    updates.take(15)
+                    updates.takeDirect(15)
                 }
                 items(shownUpdates, key = { it.id }, contentType = { "app" }) { app ->
                     val info = state.installed(app)

@@ -131,7 +131,7 @@ data class AutoUpdateDecision(
 ) {
     /** First blocking reason, for a one-line status; null = allowed. */
     val primaryReason: AutoUpdateBlockReason?
-        get() = blockReasons.firstOrNull()
+        get() = blockReasons.firstDirectOrNull()
 
     /** One plain-language line describing the verdict. */
     val summary: String
@@ -700,8 +700,8 @@ groupToJson(group.copy(appIds = members)),
 )
 }
 val collection = JSONObject()
-.put("title", title.trim().take(60))
-.put("note", note.trim().take(300))
+.put("title", title.trim().takeDirect(60))
+.put("note", note.trim().takeDirect(300))
 .put("count", cleanIds.size)
 return JSONObject()
 .put("app", "TuxunOpen")
@@ -722,7 +722,7 @@ title: String = "我的收藏",
 note: String = "",
 exportedAtMillis: Long = System.currentTimeMillis(),
 ): String = exportCollectionJson(
-ids = FavoritesStore.load(context).sorted(),
+ids = FavoritesStore.load(context).sortedDirect(),
 groups = FavoriteGroups.list(context),
 catalog = catalog,
 title = title,
@@ -828,7 +828,7 @@ catalog: List<CatalogApp> = emptyList(),
 title: String = "我的收藏",
 note: String = "",
 ): String = shareText(
-ids = FavoritesStore.load(context).sorted(),
+ids = FavoritesStore.load(context).sortedDirect(),
 groups = FavoriteGroups.list(context),
 catalog = catalog,
 title = title,
@@ -845,7 +845,7 @@ note: String = "",
 ): String {
 if (groupId == null) {
 return shareText(
-ids = FavoriteGroups.ungroupedIds(context).sorted(),
+ids = FavoriteGroups.ungroupedIds(context).sortedDirect(),
 catalog = catalog,
 title = title.ifBlank { "未分组收藏"},
 note = note,
@@ -1006,8 +1006,8 @@ val note = collection?.optString("note")?.trim()
 val exportedAt = root.optLong("exportedAt")
 .takeIf { it > 0}
 return ParsedShare(
-title = title.take(60),
-note = note.take(300),
+title = title.takeDirect(60),
+note = note.takeDirect(300),
 exportedAtMillis = exportedAt,
 sourceType = type.ifBlank { "favorites"},
 entries = parseEntries(array),
@@ -1453,11 +1453,11 @@ data class CatalogDistributionStats(
 
     /** Most common license slice, for a headline stat. */
     val topLicense: DistributionSlice?
-        get() = byLicense.firstOrNull()
+        get() = byLicense.firstDirectOrNull()
 
     /** Most common source slice, for a headline stat. */
     val topSource: DistributionSlice?
-        get() = bySource.firstOrNull()
+        get() = bySource.firstDirectOrNull()
 
     /** One plain summary paragraph for the stats header. */
     val summary: String

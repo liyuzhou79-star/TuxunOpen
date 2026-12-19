@@ -109,6 +109,107 @@ internal fun <T> Collection<T>.toSetDirect(): Set<T> {
     return out
 }
 
+// Perf (v6.68.0): remaining take/takeLast/dropLast,
+// joinToString, sorted, maxOf/minOf/minBy, firstOrNull/
+// lastOrNull and toMutableList/toMutableSet call sites
+// went through stdlib lambda passes and intermediate
+// copies. These direct helpers scan/build once, stop
+// at the cap, and return the same values in the same
+// order.
+internal fun String.takeDirect(n: Int): String {
+    if (n <= 0) return ""
+    if (n >= length) return this
+    return substring(0, n)
+}
+
+internal fun <T> List<T>.takeLastDirect(n: Int): List<T> {
+    if (n <= 0) return emptyList()
+    if (n >= size) return ArrayList(this)
+    val out = ArrayList<T>(n)
+    for (index in size - n until size) out.add(this[index])
+    return out
+}
+
+internal fun String.takeLastDirect(n: Int): String {
+    if (n <= 0) return ""
+    if (n >= length) return this
+    return substring(length - n)
+}
+
+internal fun <T> List<T>.dropLastDirect(n: Int): List<T> {
+    if (n <= 0) return ArrayList(this)
+    if (n >= size) return emptyList()
+    val out = ArrayList<T>(size - n)
+    for (index in 0 until size - n) out.add(this[index])
+    return out
+}
+
+internal fun <T : Comparable<T>> Iterable<T>.sortedDirect(): List<T> {
+    val copy = ArrayList<T>()
+    for (item in this) copy.add(item)
+    copy.sort()
+    return copy
+}
+
+internal inline fun <T, R : Comparable<R>> Iterable<T>.maxOfDirect(
+    selector: (T) -> R,
+): R {
+    val iterator = iterator()
+    if (!iterator.hasNext()) throw NoSuchElementException()
+    var best = selector(iterator.next())
+    while (iterator.hasNext()) {
+        val value = selector(iterator.next())
+        if (value > best) best = value
+    }
+    return best
+}
+
+internal inline fun <T, R : Comparable<R>> Iterable<T>.maxOfDirectOrNull(
+    selector: (T) -> R,
+): R? {
+    var best: R? = null
+    for (item in this) {
+        val value = selector(item)
+        if (best == null || value > best) best = value
+    }
+    return best
+}
+
+internal inline fun <T, R : Comparable<R>> Iterable<T>.minOfDirectOrNull(
+    selector: (T) -> R,
+): R? {
+    var best: R? = null
+    for (item in this) {
+        val value = selector(item)
+        if (best == null || value < best) best = value
+    }
+    return best
+}
+
+internal inline fun <T, R : Comparable<R>> Iterable<T>.minByDirectOrNull(
+    selector: (T) -> R,
+): T? {
+    var bestItem: T? = null
+    var bestValue: R? = null
+    for (item in this) {
+        val value = selector(item)
+        if (bestValue == null || value < bestValue) {
+            bestValue = value
+            bestItem = item
+        }
+    }
+    return bestItem
+}
+
+internal fun <T> List<T>.firstDirectOrNull(): T? =
+    if (isEmpty()) null else this[0]
+
+internal fun <T> List<T>.lastDirectOrNull(): T? =
+    if (isEmpty()) null else this[size - 1]
+
+internal fun String.firstDirectOrNull(): Char? =
+    if (isEmpty()) null else this[0]
+
 data class HistoryEntry(
     val version: String,
     val publishedAt: String?,
@@ -1377,7 +1478,7 @@ object AppLog {
             // Keep the log bounded.
             val f = file(context)
             if (f.length() > 512 * 1024) {
-                val tail = f.readText().takeLast(256 * 1024)
+                val tail = f.readText().takeLastDirect(256 * 1024)
                 f.writeText(tail)
             }
         } catch (_: Exception) {
@@ -1596,7 +1697,7 @@ object InstalledApps {
             val name = raw.removePrefix("android.permission.")
             if (name.isNotBlank()) names.add(name)
         }
-        return names.toMutableList().apply { sort() }
+        return ArrayList(names).apply { sort() }
     }
 }
 
@@ -1929,7 +2030,7 @@ object FavoritesStore {
             }
             ids.add(id)
         }
-        return ids.toList()
+        return ArrayList(ids)
     }
 
     /**
@@ -2038,7 +2139,7 @@ object SearchHistoryStore {
             }
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString("queries", next.joinToString("\n")).apply()
+            .putString("queries", next.joinDirect("\n")).apply()
         return next
     }
     fun clear(context: Context) {
@@ -2060,7 +2161,7 @@ object SearchHistoryStore {
             }
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString("queries", next.joinToString("\n")).apply()
+            .putString("queries", next.joinDirect("\n")).apply()
         return next
     }
     fun remove(context: Context, query: String): List<String> {
@@ -2071,7 +2172,7 @@ object SearchHistoryStore {
             if (item != query) next.add(item)
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString("queries", next.joinToString("\n")).apply()
+            .putString("queries", next.joinDirect("\n")).apply()
         return next
     }
 }
@@ -2101,7 +2202,7 @@ object RecentlyViewedStore {
             }
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().putString("ids", next.joinToString(",")).apply()
+            .edit().putString("ids", next.joinDirect(",")).apply()
         return next
     }
     fun clear(context: Context) {
@@ -2122,7 +2223,7 @@ object RecentlyViewedStore {
             }
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().putString("ids", next.joinToString(",")).apply()
+            .edit().putString("ids", next.joinDirect(",")).apply()
         return next
     }
 }
@@ -2145,13 +2246,13 @@ object IgnoredUpdatesStore {
 
     fun save(context: Context, ids: Set<String>) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().putString("ids", ids.joinToString(",")).apply()
+            .edit().putString("ids", ids.joinDirect(",")).apply()
     }
     fun toggle(context: Context, id: String): Set<String> {
-        val cur = list(context).toMutableSet()
+        val cur = LinkedHashSet(list(context))
         if (!cur.add(id)) cur.remove(id)
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().putString("ids", cur.joinToString(",")).apply()
+            .edit().putString("ids", cur.joinDirect(",")).apply()
         return cur
     }
 }
@@ -2784,7 +2885,7 @@ object CatalogSnapshotStore {
 
     /** Most recent stored change, or null when none was observed. */
     fun latestChange(context: Context): CatalogChangeEntry? =
-        history(context, limit = 1).firstOrNull()
+        history(context, limit = 1).firstDirectOrNull()
 
     /**
      * Forget the history but keep the baseline snapshot, so the
@@ -2963,8 +3064,8 @@ object CatalogSnapshotStore {
             removed.sort()
         }
         val today = formatCatalogDay(nowMillis)
-        val snapshots = countSnapshots(context).toMutableList()
-        val last = snapshots.lastOrNull()
+        val snapshots = ArrayList(countSnapshots(context))
+        val last = snapshots.lastDirectOrNull()
         if (last != null &&
             formatCatalogDay(last.dateMillis) == today
         ) {
@@ -3007,7 +3108,7 @@ object CatalogSnapshotStore {
             if (duplicate) null else candidate
         }
         val editor = prefs(context).edit()
-            .putString("lastSeenIds", currentIds.joinToString("\n"))
+            .putString("lastSeenIds", currentIds.joinDirect("\n"))
             .putString("lastSeenReleases", releasesJson.toString())
             .putString(
                 "lastSeenGeneratedAt",
@@ -3039,7 +3140,7 @@ object CatalogSnapshotStore {
             )
         if (newlyAdded.isNotEmpty()) {
             editor.putString(
-                "lastNewlyAddedIds", newlyAdded.joinToString("\n"),
+                "lastNewlyAddedIds", newlyAdded.joinDirect("\n"),
             ).putLong("lastNewlyAddedAt", nowMillis)
         }
         if (historyEntry != null) {
@@ -3723,7 +3824,7 @@ fun List<CatalogApp>.featuredOrTop(limit: Int = 8): List<CatalogApp> {
     // take built three lists; collect, sort in
     // place, trim. Same row.
     val pool = if (picks.isNotEmpty()) {
-        picks.toMutableList()
+        ArrayList(picks)
     } else {
         val list = ArrayList<CatalogApp>()
         for (app in this) {
@@ -3909,7 +4010,7 @@ object CatalogChangelogParser {
                 }
                 if (id != null) ids += id
             }
-            return ids.toList()
+            return ArrayList(ids)
         }
         return emptyList()
     }

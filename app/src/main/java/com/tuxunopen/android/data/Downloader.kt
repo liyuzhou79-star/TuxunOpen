@@ -119,7 +119,7 @@ object DownloadRecords {
      * the other copy). Returns false when it was already gone.
      */
     fun delete(context: Context, record: DownloadRecord): Boolean {
-        val rows = list(context).toMutableList()
+        val rows = ArrayList(list(context))
         if (!rows.remove(record)) return false
         persist(context, rows)
         return true
@@ -865,7 +865,7 @@ object Downloader {
         // downloads dir or break FileProvider.
         fun clean(s: String) = s.replace(
             FILE_NAME_UNSAFE, "_",
-        ).take(80).ifBlank { "app" }
+        ).takeDirect(80).ifBlank { "app" }
         return File(
             downloadDir(context),
             "${clean(app.id)}-${clean(app.version)}.apk",
@@ -1516,7 +1516,7 @@ object OfflinePackages {
         val cut = baseName.lastIndexOf('-')
         if (cut > 0) {
             val tail = baseName.substring(cut + 1)
-            val looksLikeVersion = tail.firstOrNull()?.isDigit() == true ||
+            val looksLikeVersion = tail.firstDirectOrNull()?.isDigit() == true ||
                 (tail.length > 1 &&
                     (tail[0] == 'v' || tail[0] == 'V') &&
                     tail[1].isDigit())

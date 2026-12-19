@@ -75,6 +75,10 @@ import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatMonthDayTime
 import com.tuxunopen.android.data.storageSlices
 import kotlinx.coroutines.launch
+import com.tuxunopen.android.data.takeDirect
+import com.tuxunopen.android.data.joinDirect
+import com.tuxunopen.android.data.maxOfDirectOrNull
+import com.tuxunopen.android.data.firstDirectOrNull
 
 /**
  * Storage & traffic monthly report (v1.8.0).
@@ -175,7 +179,7 @@ fun MonthlyReportScreen(
         MonthlyUsageReports.reports(context, months = 12)
     }
     var selectedKey by remember {
-        mutableStateOf(reports.firstOrNull()?.monthKey ?: "")
+        mutableStateOf(reports.firstDirectOrNull()?.monthKey ?: "")
     }
     val report = reports.firstDirect { it.monthKey == selectedKey }
         ?: reports.first()
@@ -225,7 +229,7 @@ fun MonthlyReportScreen(
         // Perf (v6.60.0): filter + sortedByDescending +
         // take built three lists; copy once, drop empty
         // days and sort in place, trim to five. Same days.
-        val days = report.byDay.toMutableList()
+        val days = ArrayList(report.byDay)
         days.removeAll { it.bytes <= 0L }
         days.sortByDescending { it.bytes }
         if (days.size > 5) days.subList(5, days.size).clear()
@@ -355,11 +359,11 @@ fun MonthlyReportScreen(
                     )
                     Spacer(Modifier.height(10.dp))
                     val maxBytes = reports
-                        .maxOfOrNull { it.trafficBytes } ?: 0L
+                        .maxOfDirectOrNull { it.trafficBytes } ?: 0L
                     // Perf (v6.66.0): reversed()
                     // copied the reports; walk the
                     // list backwards directly.
-                    for (index in reports.indices.reversed()) {
+                    for (index in reports.size - 1 downTo 0) {
                         val item = reports[index]
                         Column(
                             modifier = Modifier.fillMaxWidth()
@@ -407,7 +411,7 @@ fun MonthlyReportScreen(
                         )
                         Spacer(Modifier.height(10.dp))
                         val maxBytes = report.byNetwork
-                            .maxOfOrNull { it.bytes } ?: 0L
+                            .maxOfDirectOrNull { it.bytes } ?: 0L
                         for (bucket in report.byNetwork) {
                             ReportBar(
                                 bucket.label +
@@ -449,8 +453,8 @@ fun MonthlyReportScreen(
                             )
                             Spacer(Modifier.height(10.dp))
                             val maxBytes = report.byApp
-                                .maxOfOrNull { it.bytes } ?: 0L
-                            for (bucket in report.byApp.take(5)) {
+                                .maxOfDirectOrNull { it.bytes } ?: 0L
+                            for (bucket in report.byApp.takeDirect(5)) {
                                 ReportBar(
                                     bucket.label +
                                         "（${bucket.count} 次）",
@@ -473,7 +477,7 @@ fun MonthlyReportScreen(
                             )
                             Spacer(Modifier.height(10.dp))
                             val maxBytes = activeDays
-                                .maxOfOrNull { it.bytes } ?: 0L
+                                .maxOfDirectOrNull { it.bytes } ?: 0L
                             for (bucket in activeDays) {
                                 ReportBar(
                                     bucket.label +
@@ -648,7 +652,7 @@ fun MonthlyReportScreen(
                 // folders; absolutePath is the unique key (same
                 // as the offline-packages page).
                 items(
-                    packages.take(5),
+                    packages.takeDirect(5),
                     key = { "pkg-" + it.file.absolutePath },
                 ) { pkg ->
                     val app = pkg.appId?.let { appById[it] }
@@ -707,7 +711,7 @@ fun MonthlyReportScreen(
                 val shownEntries = if (showAllEntries) {
                     entries
                 } else {
-                    entries.take(15)
+                    entries.takeDirect(15)
                 }
                 // v6.27.0: identical time+app+bytes rows (same
                 // package re-downloaded / restored log) would
@@ -1084,7 +1088,7 @@ fun WidgetScreen(
                                 if (lines.isEmpty()) {
                                     "打开 TuxunOpen 看看开源应用"
                                 } else {
-                                    lines.joinToString("\n")
+                                    lines.joinDirect("\n")
                                 },
                                 style = MaterialTheme.typography
                                     .bodyMedium,

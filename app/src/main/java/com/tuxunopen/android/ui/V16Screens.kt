@@ -91,6 +91,9 @@ import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.formatTrafficSize
 import kotlin.math.max
+import com.tuxunopen.android.data.takeDirect
+import com.tuxunopen.android.data.maxOfDirectOrNull
+import com.tuxunopen.android.data.firstDirectOrNull
 
 /**
  * v1.6.0 UI: installed-app health check, local smart
@@ -377,7 +380,7 @@ fun AppHealthScreen(
             val shownHealth = if (showAllHealth) {
                 shown
             } else {
-                shown.take(15)
+                shown.takeDirect(15)
             }
             items(shownHealth, key = { "health-" + it.app.id }, contentType = { "app" }) { entry ->
                 HealthEntryCard(state, entry, onApp)
@@ -625,7 +628,7 @@ private fun RecommendCard(
                 )
             }
             Spacer(Modifier.height(8.dp))
-            for (reason in rec.reasons.take(2)) {
+            for (reason in rec.reasons.takeDirect(2)) {
                 Row {
                     Icon(
                         Icons.Filled.AutoAwesome,
@@ -750,7 +753,7 @@ fun SmartRecommendScreen(
             val shownRec = if (showAllRec) {
                 shown
             } else {
-                shown.take(15)
+                shown.takeDirect(15)
             }
             items(shownRec, key = { "recpage-" + it.app.id }, contentType = { "app" }) { rec ->
                 RecommendCard(
@@ -816,7 +819,7 @@ fun TrafficStatsScreen(
     val shownByApp = if (showAllTraffic) {
         stats.byApp
     } else {
-        stats.byApp.take(15)
+        stats.byApp.takeDirect(15)
     }
     val currentKind = remember(tick) {
         DownloadTrafficStore.currentNetworkKind(context)
@@ -974,7 +977,7 @@ fun TrafficStatsScreen(
                             )
                         } else {
                             val peak = max(
-                                stats.byNetwork.maxOfOrNull { it.bytes }
+                                stats.byNetwork.maxOfDirectOrNull { it.bytes }
                                     ?: 0L,
                                 1L,
                             )
@@ -1034,7 +1037,7 @@ fun TrafficStatsScreen(
                             )
                         } else {
                             val peak = max(
-                                stats.byDay.maxOfOrNull { it.bytes }
+                                stats.byDay.maxOfDirectOrNull { it.bytes }
                                     ?: 0L,
                                 1L,
                             )
@@ -1293,7 +1296,7 @@ fun CategoryDepthScreen(
     var selected by remember {
         mutableStateOf(
             initialCategory?.takeIf { it in present }
-                ?: present.firstOrNull() ?: CATEGORIES.first(),
+                ?: present.firstDirectOrNull() ?: CATEGORIES.first(),
         )
     }
     Column(modifier = Modifier.fillMaxSize()) {
@@ -1493,7 +1496,7 @@ fun CategoryDepthScreen(
                             )
                             val peak = max(
                                 board.trend.releasesPerMonth
-                                    .maxOfOrNull { it.count } ?: 0,
+                                    .maxOfDirectOrNull { it.count } ?: 0,
                                 1,
                             )
                             for (bucket in board.trend.releasesPerMonth) {
