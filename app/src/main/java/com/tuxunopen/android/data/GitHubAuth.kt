@@ -264,8 +264,8 @@ object GitHubAuth {
             val array = JSONArray(body)
             for (i in 0 until array.length()) {
                 val name = array.optJSONObject(i)
-                    ?.optString("full_name")?.lowercase()
-                if (!name.isNullOrBlank()) out.add(name)
+                    ?.optString("full_name")?.lowercaseDirect()
+                if (!name.isNullOrBlankDirect()) out.add(name)
             }
             if (array.length() < 100) break
             page++
@@ -287,7 +287,8 @@ object GitHubAuth {
     /** "owner/repo" for GitHub-sourced apps, else null. */
     fun repoOf(app: CatalogApp): String? {
         if (app.sourceType != "github") return null
-        val repo = app.sourceRepo?.trim().orEmpty()
+        val repo =
+            app.sourceRepo?.trimDirect().orEmptyDirect()
         val slash = repo.indexOf('/')
         if (slash <= 0 || slash >= repo.length - 1) return null
         if (repo.indexOf('/', slash + 1) >= 0) return null

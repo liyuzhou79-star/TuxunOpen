@@ -1841,7 +1841,11 @@ data class CatalogApp(
     // id+packageName is; lazy lists must key on this,
     // never on bare id, or Compose throws duplicate
     // key when same-id apps share one list.
-    val listKey: String get() = id + "|" + packageName
+    // Perf (v8.6.0): stored, not a getter; the key
+    // lambdas of 30+ lazy lists read this per row
+    // per recomposition and used to re-concatenate
+    // (and rehash) a fresh String every time.
+    val listKey: String = id + "|" + packageName
     val isExternal: Boolean get() = downloadPolicy == "external"
     val isFeatured: Boolean get() = featured
     val isStale: Boolean get() = stale
@@ -5724,7 +5728,9 @@ fun List<CatalogApp>.sortedByQuality(): List<CatalogApp> {
 fun List<CatalogApp>.featuredApps(): List<CatalogApp> {
     // Perf (v6.61.0): filter + sortedByQuality built
     // two lists; collect once, sort in place.
-    val list = ArrayList<CatalogApp>()
+    // Perf (v8.6.0): featured picks are a dozen or
+    // so; presize past the default growth steps.
+    val list = ArrayList<CatalogApp>(16)
     for (app in this) {
         if (app.featured) list.add(app)
     }
@@ -6730,8 +6736,9 @@ object SearchMatch {
             if (qc.length >= 2 && isSubsequence(qc, nameInitials)) {
                 return 56
             }
-            val authorInitials = initials(app.author)
-            if (authorInitials.startsWithDirect(qc) && qc.length >= 2) {
+            if (qc.length >= 2 &&
+                initials(app.author).startsWithDirect(qc)
+            ) {
                 return 45
             }
             val categoryInitials = initials(app.category)

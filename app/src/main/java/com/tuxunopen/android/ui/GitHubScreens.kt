@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.GitHubAuth
+import com.tuxunopen.android.data.lowercaseDirect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -103,9 +104,15 @@ fun GitHubScreen(
                 val repos = withContext(Dispatchers.IO) {
                     GitHubAuth.starredRepos(token)
                 }
-                val byRepo = HashMap<String, CatalogApp>()
+                // Perf (v8.6.0): one entry per
+                // GitHub-sourced app; presized
+                // instead of rehash-growing.
+                val byRepo = HashMap<String, CatalogApp>(
+                    state.apps.size,
+                )
                 for (app in state.apps) {
-                    val repo = GitHubAuth.repoOf(app)?.lowercase()
+                    val repo =
+                        GitHubAuth.repoOf(app)?.lowercaseDirect()
                     if (repo != null && repo !in byRepo) {
                         byRepo[repo] = app
                     }

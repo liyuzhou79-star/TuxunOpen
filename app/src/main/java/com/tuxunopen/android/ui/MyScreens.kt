@@ -3443,6 +3443,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v8.6.0 · 2919" to "列表钥匙只算一次，查表预先开好。",
                         "v8.5.0 · 2919" to "版本比较认测试后缀，不再误报更新。",
                         "v8.4.0 · 2919" to "解析空格清理+外链空主机拦截+状态恢复。",
                         "v8.3.0 · 2919" to "界面数字排序不装箱+预分配。",

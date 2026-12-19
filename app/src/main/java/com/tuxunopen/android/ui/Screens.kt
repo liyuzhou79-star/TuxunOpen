@@ -3549,7 +3549,12 @@ fun BatchProgressCard(state: StoreState) {
     // remembered id->size table (first app wins, as the
     // old firstOrNull did).
     val apkSizeById = remember(state.apps) {
-        val sizes = HashMap<String, Long>()
+        // Perf (v8.6.0): one entry per catalog
+        // app; presized instead of rehashing
+        // from the default table on first show.
+        val sizes = HashMap<String, Long>(
+            state.apps.size * 2,
+        )
         for (app in state.apps) {
             if (app.id !in sizes) sizes[app.id] = app.apkSize
         }
