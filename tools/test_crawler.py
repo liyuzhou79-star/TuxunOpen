@@ -260,6 +260,8 @@ class MirrorConsistencyTest(unittest.TestCase):
         "_same_name_checklist_items", "_previous_repair_rows",
         "link_repair_suggestion", "_repair_closure_report",
         "mark_entry_health", "_featured_health_summary",
+        "probe_cache_load", "probe_cache_get", "probe_cache_put",
+        "probe_cache_dump",
     }
 
     def test_extracted_helpers_come_from_common(self):
@@ -862,8 +864,9 @@ class ScreenshotGapStrengtheningTest(unittest.TestCase):
         # Hard gaps (zero/capped, despite fewer stars) before thin;
         # cap 3 leaves the second thin entry capped out, and the
         # full entry is never queued.
-        self.assertEqual([c[0] for c in calls],
-                         ["zero", "capped", "thin"])
+        # Probes run in parallel; the call set is pinned, not order.
+        self.assertEqual(sorted(c[0] for c in calls),
+                         ["capped", "thin", "zero"])
         # Thin top-up is expanded-only; zero without retry is too.
         self.assertEqual([c[1] for c in calls],
                          [False, False, False])
@@ -1040,6 +1043,79 @@ class CategoryBackfillReviewTest(unittest.TestCase):
         self.assertIsNone(summary["filedPercentOfEligible"])
         self.assertIsNone(summary["uncategorizedPercentBefore"])
         self.assertIn("分类回填复盘", summary["text"])
+
+
+
+class ManualSpeedTest(unittest.TestCase):
+    """手动实时采集提速: probe cache, manual cap, deferred images."""
+
+    def test_probe_cache_ttl_and_dump(self):
+        import time as _time
+        common.PROBE_CACHE.clear()
+        common.probe_cache_put("img:https://x.invalid/a.png",
+                               "ok", "ok")
+        self.assertEqual(
+            common.probe_cache_get("img:https://x.invalid/a.png"),
+            "ok")
+        # Expired unknown (15min TTL) is dropped, fresh ok kept.
+        common.probe_cache_load({
+            "img:https://x.invalid/old.png":
+                ["unknown", _time.time() - 3600, "unknown"],
+            "img:https://x.invalid/fresh.png":
+                ["dead", _time.time() - 60, "dead"],
+            "garbage": "nope",
+            "img:https://x.invalid/bad.png": ["ok", "soon", "ok"],
+        })
+        self.assertIsNone(
+            common.probe_cache_get("img:https://x.invalid/old.png"))
+        self.assertEqual(
+            common.probe_cache_get("img:https://x.invalid/fresh.png"),
+            "dead")
+        dumped = common.probe_cache_dump()
+        self.assertIn("img:https://x.invalid/a.png", dumped)
+        self.assertNotIn("img:https://x.invalid/old.png", dumped)
+        common.PROBE_CACHE.clear()
+
+    def test_manual_max_add_env(self):
+        # Scheduled runs never set the env: cap stays 40.
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("DISCOVERY_MAX_ADD", None)
+            self.assertEqual(discover.max_add_per_run(), 40)
+        for raw, expected in (("120", 120), ("", 40), ("junk", 40),
+                              ("9999", discover.MAX_ADD_MANUAL_CEILING),
+                              ("0", 1), ("-5", 1)):
+            with mock.patch.dict(os.environ,
+                                 {"DISCOVERY_MAX_ADD": raw}):
+                self.assertEqual(discover.max_add_per_run(), expected,
+                                 raw)
+
+    def test_enrich_fdroid_images_pops_private_fields(self):
+        entry = {"id": "auto-fd-x", "iconUrl": None, "screenshots": [],
+                 "_fdroidIconCandidates": ["https://x.invalid/i.png"],
+                 "_fdroidScreenshotGroups":
+                     [["https://x.invalid/1.png"]]}
+        with mock.patch.object(discover, "verify_image",
+                               return_value=True), \
+                mock.patch.object(discover, "verify_screenshot",
+                                  return_value=True):
+            discover.enrich_fdroid_images(entry)
+        self.assertEqual(entry["iconUrl"], "https://x.invalid/i.png")
+        self.assertEqual(entry["screenshots"],
+                         ["https://x.invalid/1.png"])
+        self.assertNotIn("_fdroidIconCandidates", entry)
+        self.assertNotIn("_fdroidScreenshotGroups", entry)
+
+    def test_probe_screenshots_reuses_identical_previous(self):
+        shots = ["https://x.invalid/1.png", "https://x.invalid/2.png"]
+        app = {"screenshots": list(shots),
+               "source": {"type": "fdroid", "package": "com.x"},
+               "packageName": "com.x"}
+        previous = {"screenshots": list(shots)}
+        with mock.patch.object(
+                crawl, "filter_screenshots",
+                side_effect=AssertionError("must not re-probe")):
+            self.assertEqual(
+                crawl.probe_screenshots(app, previous), shots)
 
 
 if __name__ == "__main__":

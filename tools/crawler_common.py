@@ -18,6 +18,8 @@ import html
 import math
 import re
 import statistics
+import threading
+import time
 from datetime import datetime, timezone
 
 _EMOJI_RE = re.compile(
@@ -142,6 +144,81 @@ _HEALTH_TREND_DIRECTION_LABELS = {
     "improving": "在变好", "declining": "在变差",
     "stable": "基本持平", "unknown": "还看不出趋势",
 }
+
+# Cross-run probe cache (manual-collection speed): image / screenshot
+# dimension / link statuses are reused across runs instead of
+# re-probing every unchanged URL every hour. discover.py persists it
+# in candidates.json, crawl.py in etags.json under __probeCache__, and
+# each loads the other's copy, so the discover->crawl pair in one job
+# probes each URL at most once. Freshness is bounded: ok 6h, provably
+# dead/bad 2h (heals sooner), unknown 15min (retried soon). New apps'
+# URLs are never in the cache, so manual collection stays realtime
+# for what is actually new. Values are JSON-shaped:
+# {key: [value, epoch_seconds, status]}.
+PROBE_CACHE = {}
+_PROBE_CACHE_LOCK = threading.Lock()
+PROBE_CACHE_TTL = {"ok": 6 * 3600, "dead": 2 * 3600,
+                   "bad": 2 * 3600, "unknown": 15 * 60}
+PROBE_CACHE_MAX = 8000
+
+
+def probe_cache_load(data):
+    """Merge a persisted probe cache (garbage ignored, never raises).
+    Newer entries win; expired ones are dropped on load."""
+    if not isinstance(data, dict):
+        return 0
+    now = time.time()
+    loaded = 0
+    with _PROBE_CACHE_LOCK:
+        for key, row in data.items():
+            if not isinstance(key, str) or not isinstance(row, list) \
+                    or len(row) != 3:
+                continue
+            value, epoch, status = row
+            if not isinstance(epoch, (int, float)) \
+                    or isinstance(epoch, bool) \
+                    or status not in PROBE_CACHE_TTL:
+                continue
+            if now - epoch > PROBE_CACHE_TTL[status]:
+                continue
+            old = PROBE_CACHE.get(key)
+            if old is None or epoch >= old[1]:
+                PROBE_CACHE[key] = [value, epoch, status]
+                loaded += 1
+    return loaded
+
+
+def probe_cache_get(key):
+    """Cached value for key when still fresh, else None."""
+    with _PROBE_CACHE_LOCK:
+        row = PROBE_CACHE.get(key)
+        if row is None:
+            return None
+        value, epoch, status = row
+        if time.time() - epoch > PROBE_CACHE_TTL.get(status, 0):
+            del PROBE_CACHE[key]
+            return None
+        return value
+
+
+def probe_cache_put(key, value, status):
+    if status not in PROBE_CACHE_TTL or not isinstance(key, str):
+        return
+    with _PROBE_CACHE_LOCK:
+        PROBE_CACHE[key] = [value, time.time(), status]
+
+
+def probe_cache_dump():
+    """Persistable copy: expired dropped, newest PROBE_CACHE_MAX kept."""
+    now = time.time()
+    with _PROBE_CACHE_LOCK:
+        rows = {k: list(v) for k, v in PROBE_CACHE.items()
+                if now - v[1] <= PROBE_CACHE_TTL.get(v[2], 0)}
+    if len(rows) > PROBE_CACHE_MAX:
+        rows = dict(sorted(rows.items(), key=lambda kv: -kv[1][1])
+                    [:PROBE_CACHE_MAX])
+    return rows
+
 
 def truncate_text(text, limit):
     """Cap at `limit` chars (ellipsis included), preferring a break at

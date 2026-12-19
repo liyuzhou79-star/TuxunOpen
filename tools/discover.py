@@ -272,12 +272,17 @@ from crawler_common import (  # noqa: E402
     _repair_closure_report,
     mark_entry_health,
     _featured_health_summary,
+    probe_cache_load,
+    probe_cache_get,
+    probe_cache_put,
+    probe_cache_dump,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
 APPS_FILE = ROOT / "catalog" / "apps.json"
 DISCOVERED_FILE = ROOT / "catalog" / "discovered.json"
 CANDIDATES_FILE = ROOT / "catalog" / "candidates.json"
+ETAG_FILE = ROOT / "catalog" / "etags.json"
 
 USER_AGENT = "TuxunOpen-Discovery/0.1 (+https://github.com/liyuzhou79-star/TuxunOpen)"
 TOKEN = os.environ.get("GITHUB_TOKEN") or None
@@ -297,6 +302,24 @@ MIN_STARS = 200
 MAX_PUSH_AGE_DAYS = 180
 MAX_RELEASE_AGE_DAYS = 365
 MAX_ADD_PER_RUN = 40
+# Manual dispatch may raise the per-run add cap via the
+# workflow_dispatch max_add input (env DISCOVERY_MAX_ADD);
+# scheduled runs never set it and stay at MAX_ADD_PER_RUN.
+# Clamped so one manual run cannot blow the GitHub core
+# budget (4500/hr limiter; ~120 adds + 300 checks measured
+# well under it) or the catalog refresh that follows.
+MAX_ADD_MANUAL_CEILING = 200
+
+
+def max_add_per_run():
+    raw = os.environ.get("DISCOVERY_MAX_ADD", "").strip()
+    if not raw:
+        return MAX_ADD_PER_RUN
+    try:
+        value = int(raw)
+    except ValueError:
+        return MAX_ADD_PER_RUN
+    return max(1, min(MAX_ADD_MANUAL_CEILING, value))
 MAX_EXTERNAL_PER_RUN = 20
 # Continuous mode deadline (user order 2026-12-19): keep crawling hourly
 # until 2026-12-20 09:00 Asia/Taipei (= 01:00 UTC), then scheduled runs
@@ -1060,7 +1083,7 @@ def api(url):
     req.add_header("Accept", "application/vnd.github+json")
     if TOKEN:
         req.add_header("Authorization", f"Bearer {TOKEN}")
-    with urllib.request.urlopen(req, timeout=30) as resp:
+    with urllib.request.urlopen(req, timeout=15) as resp:
         return json.loads(resp.read().decode("utf-8", "replace"))
 
 
@@ -1529,6 +1552,19 @@ IMAGE_MAGIC = (b"\x89PNG", b"\xff\xd8\xff", b"GIF8")
 
 
 def image_url_status(url):
+    """Cached image_url_status (cross-run probe cache, see
+    crawler_common): unchanged URLs are not re-probed every run."""
+    if not isinstance(url, str) or not url.strip():
+        return "dead"
+    cached = probe_cache_get("img:" + url)
+    if cached in ("ok", "dead", "unknown"):
+        return cached
+    status = _image_url_status_probe(url)
+    probe_cache_put("img:" + url, status, status)
+    return status
+
+
+def _image_url_status_probe(url):
     """"ok" / "dead" / "unknown" for an image URL.
 
     "dead" only on proof: HTTP 404/410, or a 200 whose content type
@@ -1540,7 +1576,7 @@ def image_url_status(url):
     try:
         req = urllib.request.Request(url, method="HEAD")
         req.add_header("User-Agent", USER_AGENT)
-        with urllib.request.urlopen(req, timeout=10) as resp:
+        with urllib.request.urlopen(req, timeout=6) as resp:
             if resp.status != 200:
                 return "unknown"
             ctype = (resp.headers.get("Content-Type") or "").lower()
@@ -1559,7 +1595,7 @@ def image_url_status(url):
         req = urllib.request.Request(url)
         req.add_header("User-Agent", USER_AGENT)
         req.add_header("Range", "bytes=0-15")
-        with urllib.request.urlopen(req, timeout=15) as resp:
+        with urllib.request.urlopen(req, timeout=8) as resp:
             if resp.status not in (200, 206):
                 return "unknown"
             head = resp.read(16)
@@ -1597,7 +1633,7 @@ def screenshot_dimensions(url):
         req = urllib.request.Request(url)
         req.add_header("User-Agent", USER_AGENT)
         req.add_header("Range", "bytes=0-65535")
-        with urllib.request.urlopen(req, timeout=15) as resp:
+        with urllib.request.urlopen(req, timeout=8) as resp:
             if resp.status not in (200, 206):
                 return None
             data = resp.read(65536)
@@ -1613,16 +1649,27 @@ _DIMENSION_CACHE = {}
 
 
 def screenshot_dimension_probe(url):
-    """(status, (width, height) | None), cached per run. "bad" only
-    on proof (parsed dimensions outside the gate); a blank URL is
-    bad with no dimensions; anything unprovable is "unknown"."""
+    """(status, (width, height) | None), cached per run and across
+    runs (probe cache). "bad" only on proof (parsed dimensions
+    outside the gate); a blank URL is bad with no dimensions;
+    anything unprovable is "unknown"."""
     if not isinstance(url, str) or not url.strip():
         return ("bad", None)
-    if url not in _DIMENSION_CACHE:
-        dims = screenshot_dimensions(url)
-        status = "unknown" if dims is None else (
-            "ok" if screenshot_dimensions_ok(*dims) else "bad")
-        _DIMENSION_CACHE[url] = (status, dims)
+    if url in _DIMENSION_CACHE:
+        return _DIMENSION_CACHE[url]
+    cached = probe_cache_get("dim:" + url)
+    if isinstance(cached, list) and len(cached) == 2 \
+            and cached[0] in ("ok", "bad", "unknown"):
+        dims = tuple(cached[1]) if isinstance(cached[1], list) \
+            and len(cached[1]) == 2 else None
+        _DIMENSION_CACHE[url] = (cached[0], dims)
+        return _DIMENSION_CACHE[url]
+    dims = screenshot_dimensions(url)
+    status = "unknown" if dims is None else (
+        "ok" if screenshot_dimensions_ok(*dims) else "bad")
+    _DIMENSION_CACHE[url] = (status, dims)
+    probe_cache_put("dim:" + url,
+                    [status, list(dims) if dims else None], status)
     return _DIMENSION_CACHE[url]
 
 
@@ -1669,7 +1716,7 @@ def screenshot_quality_report(entries, checker=None):
         urls.extend(shots)
     unique = list(dict.fromkeys(urls))
     if checker is None:
-        with ThreadPoolExecutor(max_workers=8) as pool:
+        with ThreadPoolExecutor(max_workers=16) as pool:
             probed = dict(zip(
                 unique, pool.map(screenshot_dimension_probe, unique)))
     else:
@@ -1842,6 +1889,20 @@ def _entry_links(entry):
 
 
 def link_url_status(url, kind):
+    """Cached link_url_status for non-image kinds (image kinds
+    already go through the cached image_url_status)."""
+    if kind in ("icon", "screenshot") or not isinstance(url, str):
+        return _link_url_status_probe(url, kind)
+    cached = probe_cache_get(f"link:{kind}:{url}")
+    if isinstance(cached, list) and len(cached) == 2 \
+            and cached[0] in ("ok", "dead", "unknown"):
+        return (cached[0], cached[1])
+    status, reason = _link_url_status_probe(url, kind)
+    probe_cache_put(f"link:{kind}:{url}", [status, reason], status)
+    return (status, reason)
+
+
+def _link_url_status_probe(url, kind):
     """(status, reason) for one patrolled link: "ok" / "dead" /
     "unknown". "dead" only on proof -- a malformed URL, HTTP 404/410,
     or (images) a 200 that is definitively not an image, via
@@ -1857,7 +1918,7 @@ def link_url_status(url, kind):
     try:
         req = urllib.request.Request(url, method="HEAD")
         req.add_header("User-Agent", USER_AGENT)
-        with urllib.request.urlopen(req, timeout=15) as resp:
+        with urllib.request.urlopen(req, timeout=8) as resp:
             if 200 <= resp.status < 400:
                 return ("ok", None)
             return ("unknown", f"http-{resp.status}")
@@ -1928,7 +1989,7 @@ def link_health_report(entries, checker=None,
         pairs.extend(links)
     unique = list(dict.fromkeys(pairs))
     if checker is None:
-        with ThreadPoolExecutor(max_workers=8) as pool:
+        with ThreadPoolExecutor(max_workers=16) as pool:
             probed = dict(zip(unique, pool.map(
                 lambda pair: link_url_status(pair[1], pair[0]),
                 unique)))
@@ -2946,9 +3007,13 @@ def discover_fdroid(known_packages, now, existing=None, seed=None,
             held.append(record)
         else:
             slug = re.sub(r"[^a-z0-9]+", "-", pkg.lower()).strip("-")
-            # Official F-Droid images only, Chinese locale first, and
-            # only once verified to really serve an image.
-            icon = None
+            # Official F-Droid image candidates only, Chinese locale
+            # first. Verification is DEFERRED to the caller
+            # (enrich_fdroid_images): most passed entries are held
+            # by the per-run cap, and probing icon/screenshots for
+            # all ~300 of them serially was the single slowest
+            # discovery phase. Only entries actually added get
+            # their images verified, in parallel.
             icon_candidates = []
             icons = meta.get("icon") or {}
             for locale in FDROID_LOCALES:
@@ -2961,25 +3026,8 @@ def discover_fdroid(known_packages, now, existing=None, seed=None,
             for locale in ("zh-Hans", "en-US"):
                 icon_candidates.append(
                     f"https://f-droid.org/repo/{pkg}/{locale}/icon.png")
-            for candidate in _dedupe(icon_candidates):
-                if verify_image(candidate):
-                    icon = candidate
-                    break
-            # First group with verified screenshots wins whole
-            # (fdroid_screenshot_groups: preferred phone locales,
-            # then any other locale, then tablet kinds); locales /
-            # kinds are never mixed in one list. verify_screenshot,
-            # not verify_image (v2.2): F-Droid intake faces the same
-            # dimension gate as every other source, unknown
-            # dimensions still pass.
-            shots = []
-            for _locale, _kind, urls in fdroid_screenshot_groups(
-                    pkg, meta):
-                group_shots = [u for u in urls[:12]
-                               if verify_screenshot(u)][:6]
-                if group_shots:
-                    shots = group_shots
-                    break
+            shot_groups = [urls for _locale, _kind, urls
+                           in fdroid_screenshot_groups(pkg, meta)]
             _fd_cat = fdroid_store_category(meta.get("categories"))
             if _fd_cat == "自动发现":
                 _fd_cat, _fd_src = filed_category_or_fallback(
@@ -2987,7 +3035,9 @@ def discover_fdroid(known_packages, now, existing=None, seed=None,
             else:
                 _fd_src = "fdroid"
             out.append({
-                "screenshots": shots,
+                "screenshots": [],
+                "_fdroidIconCandidates": _dedupe(icon_candidates),
+                "_fdroidScreenshotGroups": shot_groups,
                 "id": f"auto-fd-{slug}", "name": name,
                 "author": record["author"],
                 "category": _fd_cat,
@@ -2997,7 +3047,7 @@ def discover_fdroid(known_packages, now, existing=None, seed=None,
                 "description": record["description"],
                 "intro": clean_intro(None, summary),
                 "packageName": pkg,
-                "license": license_id, "iconUrl": icon,
+                "license": license_id, "iconUrl": None,
                 "antiFeatures": anti,
                 "permissions": fdroid_entry_permissions(info),
                 "origin": "auto",
@@ -3006,6 +3056,34 @@ def discover_fdroid(known_packages, now, existing=None, seed=None,
     print(f"discovery fdroid: checked {checked}, passed {len(out)}, "
           f"held {len(held)}")
     return out, held
+
+
+
+def enrich_fdroid_images(entry):
+    """Verify official F-Droid icon/screenshots for ONE entry being
+    added (deferred from discover_fdroid, see there). First icon
+    candidate that really serves an image wins; first screenshot
+    group with verified shots wins whole, locales/kinds never
+    mixed; verify_screenshot, not verify_image (v2.2 dimension
+    gate, unknown dimensions still pass). The private candidate
+    fields are always popped so they never reach discovered.json."""
+    icon_candidates = entry.pop("_fdroidIconCandidates", []) or []
+    shot_groups = entry.pop("_fdroidScreenshotGroups", []) or []
+    icon = None
+    for candidate in icon_candidates:
+        if verify_image(candidate):
+            icon = candidate
+            break
+    entry["iconUrl"] = icon
+    shots = []
+    for urls in shot_groups:
+        group_shots = [u for u in urls[:12]
+                       if verify_screenshot(u)][:6]
+        if group_shots:
+            shots = group_shots
+            break
+    entry["screenshots"] = shots
+    return entry
 
 
 EXTERNAL_RECHECK_CAP = 20
@@ -3073,11 +3151,14 @@ def backfill_discovered_image_gaps(discovered, cap=IMAGE_GAP_BACKFILL_CAP,
     # non-screenshot images are purged (entry then joins the gap
     # queue below); unknown dimensions stay. Checker injectable
     # via screenshot_status for tests.
-    for entry in discovered:
+    def _filter_entry(entry):
         shots = entry.get("screenshots")
         if isinstance(shots, list) and shots:
             entry["screenshots"] = filter_screenshots(
                 shots, checker=screenshot_status)
+        return entry
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        list(pool.map(_filter_entry, discovered))
     coverage_before = screenshot_coverage_snapshot(discovered)
     queue = [(e, missing(e), thin(e)) for e in discovered]
     queue = [(e, need, is_thin) for e, need, is_thin in queue
@@ -3090,19 +3171,28 @@ def backfill_discovered_image_gaps(discovered, cap=IMAGE_GAP_BACKFILL_CAP,
         str(item[0].get("id") or "")))
     filled_icon, filled_shots, topped_shots = [], [], []
     attempted = attempted_shots = 0
-    for entry, need, is_thin in queue[:max(0, cap)]:
+    # Probes run in parallel (network-bound); results are applied
+    # in queue order so filled/topped lists stay deterministic.
+    def _probe(item):
+        entry, need, is_thin = item
+        icon = icon_prober(entry) if "icon" in need else None
+        shots = None
+        if "screenshots" in need or is_thin:
+            if "screenshots" in need or injected_shots:
+                shots = screenshot_prober(entry)
+            else:
+                shots = expanded_screenshot_prober(entry)
+        return icon, shots
+    todo = queue[:max(0, cap)]
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        probed = list(pool.map(_probe, todo))
+    for (entry, need, is_thin), (icon, found) in zip(todo, probed):
         attempted += 1
-        if "icon" in need:
-            found = icon_prober(entry)
-            if found:
-                entry["iconUrl"] = found
-                filled_icon.append(entry.get("id"))
+        if "icon" in need and icon:
+            entry["iconUrl"] = icon
+            filled_icon.append(entry.get("id"))
         if "screenshots" in need or is_thin:
             attempted_shots += 1
-            if "screenshots" in need or injected_shots:
-                found = screenshot_prober(entry)
-            else:
-                found = expanded_screenshot_prober(entry)
             if found:
                 existing = _valid_screenshots(entry)
                 merged = _dedupe(
@@ -3214,9 +3304,10 @@ def recheck_external_entries(discovered, now, fetch_repo=None,
     checked_ids = {id(e) for e in order[:max(0, cap)]}
     dropped, promoted, blocked = [], [], []
     dropped_ids, unknown = set(), 0
-    for entry in order:
-        if id(entry) not in checked_ids:
-            continue
+    # Per-entry checks are network-bound and independent (each
+    # mutates only its own entry): run them in parallel, assemble
+    # outcomes in the original order.
+    def _check_one(entry):
         repo = entry["source"]["repo"]
         repo_info = {}
         if not injected_latest_only:
@@ -3224,15 +3315,11 @@ def recheck_external_entries(discovered, now, fetch_repo=None,
                 repo_info = fetch_repo(repo) or {}
             except urllib.error.HTTPError as e:
                 if e.code == 404:
-                    dropped.append(_external_drop_record(
+                    return ("dropped", _external_drop_record(
                         entry, repo, now, "repository no longer exists"))
-                    dropped_ids.add(id(entry))
-                else:
-                    unknown += 1
-                continue
+                return ("unknown", None)
             except Exception:
-                unknown += 1
-                continue
+                return ("unknown", None)
             reason = None
             if repo_info.get("archived") or repo_info.get("disabled"):
                 reason = "repository archived/disabled"
@@ -3246,10 +3333,8 @@ def recheck_external_entries(discovered, now, fetch_repo=None,
                     f"{repo_info.get('description') or ''}"):
                 reason = "mod/crack-style wording"
             if reason:
-                dropped.append(_external_drop_record(
+                return ("dropped", _external_drop_record(
                     entry, repo, now, reason))
-                dropped_ids.add(id(entry))
-                continue
             full_name = repo_info.get("full_name")
             if full_name and full_name.lower() != repo.lower():
                 # Renamed/transferred: follow the official repo so
@@ -3270,28 +3355,20 @@ def recheck_external_entries(discovered, now, fetch_repo=None,
             release = fetch_latest(repo)
         except urllib.error.HTTPError as e:
             if e.code == 404:
-                dropped.append(_external_drop_record(
+                return ("dropped", _external_drop_record(
                     entry, repo, now, "no GitHub release"))
-                dropped_ids.add(id(entry))
-            else:
-                unknown += 1
-            continue
+            return ("unknown", None)
         except Exception:
-            unknown += 1
-            continue
+            return ("unknown", None)
         if not release or release.get("prerelease") \
                 or release.get("draft"):
-            dropped.append(_external_drop_record(
+            return ("dropped", _external_drop_record(
                 entry, repo, now,
                 "latest release is prerelease/draft or missing"))
-            dropped_ids.add(id(entry))
-            continue
         if is_stale_release(release.get("published_at"), now):
-            dropped.append(_external_drop_record(
+            return ("dropped", _external_drop_record(
                 entry, repo, now,
                 f"latest release older than {MAX_RELEASE_AGE_DAYS} days"))
-            dropped_ids.add(id(entry))
-            continue
         entry["version"] = release.get(
             "tag_name", "").lstrip("v") or entry.get("version", "")
         entry["publishedAt"] = release.get("published_at")
@@ -3309,14 +3386,27 @@ def recheck_external_entries(discovered, now, fetch_repo=None,
                             entry.get("description"))
                     entry["category"] = category
                     entry["categorySource"] = source
-                promoted.append({
+                return ("promoted", {
                     "repo": repo, "id": entry.get("id"),
                     "license": entry.get("license"),
                     "version": entry.get("version"),
                     "packageName": entry.get("packageName"),
                 })
-            else:
-                blocked.append(entry.get("id"))
+            return ("blocked", entry.get("id"))
+        return ("kept", None)
+    todo = [e for e in order if id(e) in checked_ids]
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        outcomes = list(pool.map(_check_one, todo))
+    for entry, (kind, payload) in zip(todo, outcomes):
+        if kind == "dropped":
+            dropped.append(payload)
+            dropped_ids.add(id(entry))
+        elif kind == "promoted":
+            promoted.append(payload)
+        elif kind == "blocked":
+            blocked.append(payload)
+        elif kind == "unknown":
+            unknown += 1
     kept = [e for e in discovered if id(e) not in dropped_ids]
     summary = {
         "externalCount": len(external),
@@ -3379,7 +3469,8 @@ def discovery_quality_report(candidates, added, added_external,
                              discovered, *, checked=0, passed_count=0,
                              external_count=0, fdroid_passed_count=0,
                              category_counts_before=None, queries=None,
-                             gap_order=None, category_backfill=None):
+                             gap_order=None, category_backfill=None,
+                             max_add=None):
     """发现质量复盘 (v2.1): one top-level `discoveryQuality` object
     reviewing this run's funnel — how many were checked, passed,
     held and why (reason taxonomy with the top blocker named), how
@@ -3499,7 +3590,9 @@ def discovery_quality_report(candidates, added, added_external,
             "minStars": MIN_STARS,
             "maxPushAgeDays": MAX_PUSH_AGE_DAYS,
             "maxReleaseAgeDays": MAX_RELEASE_AGE_DAYS,
-            "maxAddPerRun": MAX_ADD_PER_RUN,
+            "maxAddPerRun": max_add if isinstance(max_add, int)
+            and not isinstance(max_add, bool) and max_add > 0
+            else MAX_ADD_PER_RUN,
             "maxExternalPerRun": MAX_EXTERNAL_PER_RUN,
             "deadlineUtc": DEADLINE_UTC,
         },
@@ -3548,6 +3641,28 @@ def main():
         except Exception:
             previous_candidates = {}
     now = datetime.now(timezone.utc)
+    max_add = max_add_per_run()
+    # Cross-run probe cache: previous discovery's copy plus the
+    # catalog crawl's copy (etags.json), whichever is fresher per
+    # URL. Unchanged links/images are not re-probed; new apps are.
+    probe_cache_load(previous_candidates.get("probeCache"))
+    if ETAG_FILE.exists():
+        try:
+            probe_cache_load(json.loads(
+                ETAG_FILE.read_text(encoding="utf-8"))
+                .get("__probeCache__"))
+        except Exception:
+            pass
+    _t0 = time.monotonic()
+    _lap_at = [_t0]
+
+    def lap(name):
+        now_s = time.monotonic()
+        print(f"timing: {name} {now_s - _lap_at[0]:.1f}s "
+              f"(total {now_s - _t0:.1f}s)", flush=True)
+        _lap_at[0] = now_s
+    print(f"discovery: max_add={max_add} "
+          f"(scheduled default {MAX_ADD_PER_RUN})", flush=True)
     # External-only listings face the same 365-day freshness gate on
     # every run, not just discovery day; stale ones drop to
     # candidates and are excluded from re-adding this run.
@@ -3576,7 +3691,9 @@ def main():
     category_backfill = backfill_discovered_categories(discovered)
     print(f"discovery categories: {category_backfill['text']} "
           f"{category_backfill['filedByCategory']}")
+    lap("external recheck + dedupe + categories")
     image_gap_backfill = backfill_discovered_image_gaps(discovered)
+    lap("image gap backfill")
     print(f"discovery image gaps: attempted "
           f"{image_gap_backfill['attemptedCount']}/"
           f"{image_gap_backfill['gapEntryCount']} gap entries, filled "
@@ -3636,16 +3753,23 @@ def main():
                 found[item["full_name"].lower()] = item
 
     print(f"discovery: {len(found)} repos from search")
+    lap("github search")
     candidates = list(dropped_external) + duplicate_records
     passed, external = [], []
-    checked = 0
-    for repo in sorted(found.values(), key=lambda r: -r.get("stargazers_count", 0)):
+    # Candidate checks (release + package extraction per repo) are
+    # network-bound and independent: parallel over the same
+    # star-ordered, cap-bounded selection the serial loop checked,
+    # all drawing from the shared CORE_LIMITER budget in api().
+    # Outcomes assemble in selection order, so passed/external/
+    # candidate ordering is unchanged.
+    to_check = [repo for repo in sorted(
+        found.values(), key=lambda r: -r.get("stargazers_count", 0))
+        if repo["full_name"].lower() not in known_repos
+    ][:MAX_CHECK_PER_RUN]
+    checked = len(to_check)
+
+    def _check_repo(repo):
         full = repo["full_name"]
-        if full.lower() in known_repos:
-            continue
-        if checked >= MAX_CHECK_PER_RUN:
-            break
-        checked += 1
         reasons = []
         license_id = (repo.get("license") or {}).get("spdx_id")
         if not license_id or license_id == "NOASSERTION":
@@ -3677,7 +3801,6 @@ def main():
                     f"https://api.github.com/repos/{full}/releases/latest")
             except Exception:
                 reasons.append("no GitHub release")
-            time.sleep(0.3)
         if release is not None:
             if release.get("prerelease") or release.get("draft"):
                 reasons.append("latest release is prerelease/draft")
@@ -3717,17 +3840,26 @@ def main():
             record["topics"], repo["name"], desc)[0]
         bucket = discovery_bucket(reasons, package)
         if bucket == "passed":
-            passed.append((repo, record, asset))
+            return ("passed", repo, record, asset)
         elif bucket == "external":
             # Legit official project, only the license blocks in-store
             # download: list as external-only, button jumps to GitHub.
             record["version"] = (release.get("tag_name", "").lstrip("v")
                                  if release else "")
             record["publishedAt"] = release.get("published_at") if release else None
+            return ("external", repo, record, None)
+        record["reasons"] = reasons
+        return ("candidate", repo, record, None)
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        outcomes = list(pool.map(_check_repo, to_check))
+    for bucket, repo, record, asset in outcomes:
+        if bucket == "passed":
+            passed.append((repo, record, asset))
+        elif bucket == "external":
             external.append((repo, record))
         else:
-            record["reasons"] = reasons
             candidates.append(record)
+    lap("github candidate checks")
 
     # Two repos can pass in one run with the same packageName (the
     # per-repo gate only checks the pre-run catalog). First claim
@@ -3762,10 +3894,10 @@ def main():
 
     added = []
     for repo, record, asset in passed:
-        if len(added) >= MAX_ADD_PER_RUN:
+        if len(added) >= max_add:
             if claim_or_report(record):
                 record["reasons"] = [
-                    f"passed gates; held by per-run cap {MAX_ADD_PER_RUN}"]
+                    f"passed gates; held by per-run cap {max_add}"]
                 candidates.append(record)
             continue
         if not claim_or_report(record):
@@ -3786,11 +3918,8 @@ def main():
             "intro": clean_intro(None, record["description"]),
             "packageName": record["packageName"],
             "license": record["license"],
-            "iconUrl": probe_icon(repo["full_name"],
-                                  record["packageName"]),
-            "screenshots": probe_screenshots(repo["full_name"],
-                                             record["packageName"]),
-            "permissions": fetch_permissions(repo["full_name"]),
+            # Enriched in parallel after selection (see below).
+            "iconUrl": None, "screenshots": [], "permissions": [],
             "origin": "auto",
             "stars": repo.get("stargazers_count"),
             "forks": repo.get("forks_count"),
@@ -3821,11 +3950,8 @@ def main():
             "intro": clean_intro(None, record["description"]),
             "packageName": record["packageName"],
             "license": record["license"],
-            "iconUrl": probe_icon(repo["full_name"],
-                                  record["packageName"]),
-            "screenshots": probe_screenshots(repo["full_name"],
-                                             record["packageName"]),
-            "permissions": fetch_permissions(repo["full_name"]),
+            # Enriched in parallel after selection (see below).
+            "iconUrl": None, "screenshots": [], "permissions": [],
             "topics": record.get("topics") or [],
             "suggestedCategory": record.get("suggestedCategory"),
             "origin": "auto", "downloadPolicy": "external",
@@ -3861,12 +3987,31 @@ def main():
     # stay neutral). Cap and gates unchanged.
     fd_passed.sort(key=lambda e: -sort_score(e, now))
     fdroid_passed_count = len(fd_passed)
-    room = max(0, MAX_ADD_PER_RUN - len(added))
+    room = max(0, max_add - len(added))
     for entry in fd_passed[:room]:
         discovered.append(entry)
         added.append(entry)
         known_packages.add(entry["packageName"])
+    lap("fdroid discovery (images deferred)")
+    # Parallel enrichment of ONLY the entries actually added:
+    # GitHub icon/screenshots/permissions and deferred F-Droid
+    # image verification. Held candidates cost no probes at all.
+    def _enrich(entry):
+        source = entry.get("source") or {}
+        if source.get("type") == "fdroid":
+            return enrich_fdroid_images(entry)
+        repo = source.get("repo")
+        entry["iconUrl"] = probe_icon(repo, entry.get("packageName"))
+        entry["screenshots"] = probe_screenshots(
+            repo, entry.get("packageName"))
+        entry["permissions"] = fetch_permissions(repo)
+        return entry
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        list(pool.map(_enrich, added + added_external))
+    lap(f"enrich {len(added) + len(added_external)} added apps")
     for entry in fd_passed[room:]:
+        entry.pop("_fdroidIconCandidates", None)
+        entry.pop("_fdroidScreenshotGroups", None)
         candidates.append({
             "repo": f"fdroid:{entry['packageName']}", "name": entry["name"],
             "author": entry["author"], "description": entry["description"],
@@ -3875,7 +4020,7 @@ def main():
             "checkedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "suggestedCategory": entry.get("category")
             if entry.get("category") in STORE_CATEGORIES else None,
-            "reasons": [f"passed gates; held by per-run cap {MAX_ADD_PER_RUN}"],
+            "reasons": [f"passed gates; held by per-run cap {max_add}"],
         })
 
     activity_counts = mark_activity(discovered, now)
@@ -3888,6 +4033,7 @@ def main():
                   for e in group["entries"])
               + " — kept all, needs a human look")
     screenshot_quality = screenshot_quality_report(discovered)
+    lap("screenshot quality patrol")
     duplicate_checklist = duplicate_confirmation_checklist(
         candidates, same_name)
     # Dead-link patrol + health total over the discovered list as it
@@ -3938,7 +4084,9 @@ def main():
         external_count=len(external),
         fdroid_passed_count=fdroid_passed_count,
         category_counts_before=counts, queries=queries,
-        gap_order=gap_order, category_backfill=category_backfill)
+        gap_order=gap_order, category_backfill=category_backfill,
+        max_add=max_add)
+    lap("link health patrol + reports")
     DISCOVERED_FILE.write_text(json.dumps(
         {"apps": discovered}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8")
@@ -3975,6 +4123,7 @@ def main():
             "confirmationPendingCount": len(duplicate_checklist),
         },
         "candidates": candidates,
+        "probeCache": probe_cache_dump(),
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     print(f"discovery: checked {checked}, passed {len(passed)}, "

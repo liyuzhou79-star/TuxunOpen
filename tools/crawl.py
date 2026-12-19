@@ -246,6 +246,10 @@ from crawler_common import (  # noqa: E402
     _repair_closure_report,
     mark_entry_health,
     _featured_health_summary,
+    probe_cache_load,
+    probe_cache_get,
+    probe_cache_put,
+    probe_cache_dump,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -253,6 +257,7 @@ APPS_FILE = ROOT / "catalog" / "apps.json"
 DISCOVERED_FILE = ROOT / "catalog" / "discovered.json"
 CATALOG_FILE = ROOT / "catalog" / "catalog.json"
 ETAG_FILE = ROOT / "catalog" / "etags.json"
+CANDIDATES_FILE = ROOT / "catalog" / "candidates.json"
 
 USER_AGENT = "TuxunOpen-Catalog/0.1 (+https://github.com/liyuzhou79-star/TuxunOpen)"
 
@@ -299,7 +304,7 @@ def http_get_json(url, etag=None, token=None):
     if token:
         req.add_header("Authorization", f"Bearer {token}")
     try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
+        with urllib.request.urlopen(req, timeout=15) as resp:
             body = resp.read().decode("utf-8", "replace")
             return resp.status, json.loads(body), resp.headers.get("ETag")
     except urllib.error.HTTPError as e:
@@ -384,28 +389,37 @@ def backfill_permissions(results, apps_by_id, previous, etags, token):
     list keeps retrying on later runs instead of sticking forever after
     one failed fetch. Failures keep the existing list (possibly empty)
     — permissions are never fabricated."""
-    fdroid_perms = ...  # sentinel: index not fetched yet this run
     for entry in results:
         entry["permissions"] = normalize_permissions(
             entry.get("permissions"))
+    todo = []
+    for entry in results:
         app = apps_by_id.get(entry["id"]) or {}
         prev = previous.get(entry["id"])
         need = prev is None or "permissions" not in prev \
             or not entry["permissions"] \
             or (entry.get("version") or "") != (prev.get("version") or "")
-        if not need:
-            continue
+        if need:
+            todo.append((entry, app))
+    # One F-Droid index fetch for the whole pass, before workers.
+    fdroid_perms = None
+    if any((app.get("source") or entry.get("source") or {})
+           .get("type") == "fdroid" for entry, app in todo):
+        fdroid_perms = fetch_fdroid_permissions(etags)
+
+    def _fetch(item):
+        entry, app = item
         source = app.get("source") or entry.get("source") or {}
-        fetched = None
         if source.get("type") == "github":
-            fetched = fetch_github_permissions(source.get("repo"), token)
-        elif source.get("type") == "fdroid":
-            if fdroid_perms is ...:
-                fdroid_perms = fetch_fdroid_permissions(etags)
-            if fdroid_perms is not None:
-                fetched = fdroid_perms.get(
-                    source.get("package") or entry.get("packageName"))
+            return fetch_github_permissions(source.get("repo"), token)
+        if source.get("type") == "fdroid" and fdroid_perms is not None:
+            return fdroid_perms.get(
+                source.get("package") or entry.get("packageName"))
         # tor / unknown sources have no official manifest feed: stay [].
+        return None
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        fetched_list = list(pool.map(_fetch, todo))
+    for (entry, _app), fetched in zip(todo, fetched_list):
         if fetched is not None:
             entry["permissions"] = normalize_permissions(fetched)
 
@@ -1238,6 +1252,19 @@ IMAGE_MAGIC = (b"\x89PNG", b"\xff\xd8\xff", b"GIF8")
 
 
 def image_url_status(url):
+    """Cached image_url_status (cross-run probe cache, see
+    crawler_common): unchanged URLs are not re-probed every run."""
+    if not isinstance(url, str) or not url.strip():
+        return "dead"
+    cached = probe_cache_get("img:" + url)
+    if cached in ("ok", "dead", "unknown"):
+        return cached
+    status = _image_url_status_probe(url)
+    probe_cache_put("img:" + url, status, status)
+    return status
+
+
+def _image_url_status_probe(url):
     """"ok" / "dead" / "unknown" for an image URL.
 
     "dead" only on proof: HTTP 404/410, or a 200 whose content type
@@ -1249,7 +1276,7 @@ def image_url_status(url):
     try:
         req = urllib.request.Request(url, method="HEAD")
         req.add_header("User-Agent", USER_AGENT)
-        with urllib.request.urlopen(req, timeout=10) as resp:
+        with urllib.request.urlopen(req, timeout=6) as resp:
             if resp.status != 200:
                 return "unknown"
             ctype = (resp.headers.get("Content-Type") or "").lower()
@@ -1268,7 +1295,7 @@ def image_url_status(url):
         req = urllib.request.Request(url)
         req.add_header("User-Agent", USER_AGENT)
         req.add_header("Range", "bytes=0-15")
-        with urllib.request.urlopen(req, timeout=15) as resp:
+        with urllib.request.urlopen(req, timeout=8) as resp:
             if resp.status not in (200, 206):
                 return "unknown"
             head = resp.read(16)
@@ -1306,7 +1333,7 @@ def screenshot_dimensions(url):
         req = urllib.request.Request(url)
         req.add_header("User-Agent", USER_AGENT)
         req.add_header("Range", "bytes=0-65535")
-        with urllib.request.urlopen(req, timeout=15) as resp:
+        with urllib.request.urlopen(req, timeout=8) as resp:
             if resp.status not in (200, 206):
                 return None
             data = resp.read(65536)
@@ -1322,16 +1349,27 @@ _DIMENSION_CACHE = {}
 
 
 def screenshot_dimension_probe(url):
-    """(status, (width, height) | None), cached per run. "bad" only
-    on proof (parsed dimensions outside the gate); a blank URL is
-    bad with no dimensions; anything unprovable is "unknown"."""
+    """(status, (width, height) | None), cached per run and across
+    runs (probe cache). "bad" only on proof (parsed dimensions
+    outside the gate); a blank URL is bad with no dimensions;
+    anything unprovable is "unknown"."""
     if not isinstance(url, str) or not url.strip():
         return ("bad", None)
-    if url not in _DIMENSION_CACHE:
-        dims = screenshot_dimensions(url)
-        status = "unknown" if dims is None else (
-            "ok" if screenshot_dimensions_ok(*dims) else "bad")
-        _DIMENSION_CACHE[url] = (status, dims)
+    if url in _DIMENSION_CACHE:
+        return _DIMENSION_CACHE[url]
+    cached = probe_cache_get("dim:" + url)
+    if isinstance(cached, list) and len(cached) == 2 \
+            and cached[0] in ("ok", "bad", "unknown"):
+        dims = tuple(cached[1]) if isinstance(cached[1], list) \
+            and len(cached[1]) == 2 else None
+        _DIMENSION_CACHE[url] = (cached[0], dims)
+        return _DIMENSION_CACHE[url]
+    dims = screenshot_dimensions(url)
+    status = "unknown" if dims is None else (
+        "ok" if screenshot_dimensions_ok(*dims) else "bad")
+    _DIMENSION_CACHE[url] = (status, dims)
+    probe_cache_put("dim:" + url,
+                    [status, list(dims) if dims else None], status)
     return _DIMENSION_CACHE[url]
 
 
@@ -1378,7 +1416,7 @@ def screenshot_quality_report(entries, checker=None):
         urls.extend(shots)
     unique = list(dict.fromkeys(urls))
     if checker is None:
-        with ThreadPoolExecutor(max_workers=8) as pool:
+        with ThreadPoolExecutor(max_workers=16) as pool:
             probed = dict(zip(
                 unique, pool.map(screenshot_dimension_probe, unique)))
     else:
@@ -1533,6 +1571,20 @@ def _entry_links(entry):
 
 
 def link_url_status(url, kind):
+    """Cached link_url_status for non-image kinds (image kinds
+    already go through the cached image_url_status)."""
+    if kind in ("icon", "screenshot") or not isinstance(url, str):
+        return _link_url_status_probe(url, kind)
+    cached = probe_cache_get(f"link:{kind}:{url}")
+    if isinstance(cached, list) and len(cached) == 2 \
+            and cached[0] in ("ok", "dead", "unknown"):
+        return (cached[0], cached[1])
+    status, reason = _link_url_status_probe(url, kind)
+    probe_cache_put(f"link:{kind}:{url}", [status, reason], status)
+    return (status, reason)
+
+
+def _link_url_status_probe(url, kind):
     """(status, reason) for one patrolled link: "ok" / "dead" /
     "unknown". "dead" only on proof -- a malformed URL, HTTP 404/410,
     or (images) a 200 that is definitively not an image, via
@@ -1548,7 +1600,7 @@ def link_url_status(url, kind):
     try:
         req = urllib.request.Request(url, method="HEAD")
         req.add_header("User-Agent", USER_AGENT)
-        with urllib.request.urlopen(req, timeout=15) as resp:
+        with urllib.request.urlopen(req, timeout=8) as resp:
             if 200 <= resp.status < 400:
                 return ("ok", None)
             return ("unknown", f"http-{resp.status}")
@@ -1619,7 +1671,7 @@ def link_health_report(entries, checker=None,
         pairs.extend(links)
     unique = list(dict.fromkeys(pairs))
     if checker is None:
-        with ThreadPoolExecutor(max_workers=8) as pool:
+        with ThreadPoolExecutor(max_workers=16) as pool:
             probed = dict(zip(unique, pool.map(
                 lambda pair: link_url_status(pair[1], pair[0]),
                 unique)))
@@ -2093,9 +2145,15 @@ def probe_screenshots(app, previous_entry, token=None):
     contents listing definitively found nothing in the repo, numeric
     probing skips the repo trees instead of re-asking the same paths."""
     if app.get("screenshots"):
+        # Incremental: a list identical to the previous catalog's
+        # was already dimension-gated when it entered; reuse it
+        # without re-probing every screenshot every run.
+        if previous_entry and _valid_screenshots(previous_entry) \
+                == _valid_screenshots(app):
+            return _valid_screenshots(app)[:6]
         # List-supplied (curated/discovered) screenshots face the
-        # dimension gate every run; if every one is provably bad,
-        # fall through and probe the official trees afresh.
+        # dimension gate; if every one is provably bad, fall
+        # through and probe the official trees afresh.
         kept = filter_screenshots(app["screenshots"])[:6]
         if kept:
             return kept
@@ -2222,33 +2280,48 @@ def backfill_image_gaps(results, apps_by_id, previous, token=None,
     screenshot_prober = screenshot_prober or default_shots
     dead_icon, dead_shots, bad_shots = [], [], []
     retry_standard = {}
-    for entry in results:
+
+    def _reverify(entry):
+        """(dead_icon, dead_shots, bad_shots, retry kinds) for one
+        version-moved entry; mutates only its own entry."""
         prev = previous.get(entry.get("id")) or {}
         if not prev or (entry.get("version") or "") == \
                 (prev.get("version") or ""):
-            continue  # just probed this run, or nothing carried over
+            return (False, False, False, set())
+        retry = set()
+        icon_dead = shots_dead = shots_bad = False
         if _has_icon(entry) and entry["iconUrl"] == prev.get("iconUrl") \
                 and image_status(entry["iconUrl"]) == "dead":
             entry["iconUrl"] = None
-            dead_icon.append(entry.get("id"))
-            retry_standard.setdefault(id(entry), set()).add("icon")
+            icon_dead = True
+            retry.add("icon")
         shots = _valid_screenshots(entry)
         if shots and shots == _valid_screenshots(prev):
             alive = [u for u in shots if image_status(u) != "dead"]
-            if len(alive) < len(shots):
-                dead_shots.append(entry.get("id"))
+            shots_dead = len(alive) < len(shots)
             # Dimension gate on the same re-verify: provably
             # non-screenshot images (icon/banner/tiny) are purged
             # like dead URLs; unknown dimensions stay.
             sized = [u for u in alive
                      if screenshot_status(u) != "bad"]
-            if len(sized) < len(alive):
-                bad_shots.append(entry.get("id"))
+            shots_bad = len(sized) < len(alive)
             if len(sized) < len(shots):
                 entry["screenshots"] = sized
                 if not sized:
-                    retry_standard.setdefault(
-                        id(entry), set()).add("screenshots")
+                    retry.add("screenshots")
+        return (icon_dead, shots_dead, shots_bad, retry)
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        reverified = list(pool.map(_reverify, results))
+    for entry, (icon_dead, shots_dead, shots_bad, retry) in \
+            zip(results, reverified):
+        if icon_dead:
+            dead_icon.append(entry.get("id"))
+        if shots_dead:
+            dead_shots.append(entry.get("id"))
+        if shots_bad:
+            bad_shots.append(entry.get("id"))
+        if retry:
+            retry_standard[id(entry)] = retry
     coverage_before = screenshot_coverage_snapshot(results)
     queue = []
     for entry in results:
@@ -2271,24 +2344,37 @@ def backfill_image_gaps(results, apps_by_id, previous, token=None,
     queue.sort(key=queue_key)
     filled_icon, filled_shots, topped_shots = [], [], []
     attempted = attempted_shots = skipped_no_source = 0
-    for entry, need, thin in queue[:max(0, cap)]:
+    # Probes in parallel, applied in queue order (deterministic
+    # filled/topped lists; test probers see the same arguments).
+    def _probe(item):
+        entry, need, thin = item
         app = apps_by_id.get(entry.get("id"))
         if not app or not app.get("source"):
+            return (None, None, True)
+        retry = retry_standard.get(id(entry), set())
+        icon = icon_prober(app, "icon" in retry) \
+            if "icon" in need else None
+        shots = None
+        if "screenshots" in need or thin:
+            # Thin top-up: expanded trees only (include_standard
+            # False), the standard folder already gave what it has.
+            shots = screenshot_prober(
+                app, "screenshots" in retry if need else False)
+        return (icon, shots, False)
+    todo = queue[:max(0, cap)]
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        probed = list(pool.map(_probe, todo))
+    for (entry, need, thin), (icon, found, skipped) in \
+            zip(todo, probed):
+        if skipped:
             skipped_no_source += 1
             continue
         attempted += 1
-        retry = retry_standard.get(id(entry), set())
-        if "icon" in need:
-            found = icon_prober(app, "icon" in retry)
-            if found:
-                entry["iconUrl"] = found
-                filled_icon.append(entry.get("id"))
+        if "icon" in need and icon:
+            entry["iconUrl"] = icon
+            filled_icon.append(entry.get("id"))
         if "screenshots" in need or thin:
             attempted_shots += 1
-            # Thin top-up: expanded trees only (include_standard
-            # False), the standard folder already gave what it has.
-            found = screenshot_prober(
-                app, "screenshots" in retry if need else False)
             if found:
                 existing = _valid_screenshots(entry)
                 merged = _dedupe(
@@ -2355,7 +2441,7 @@ def head_size(url):
     try:
         req = urllib.request.Request(url, method="HEAD")
         req.add_header("User-Agent", USER_AGENT)
-        with urllib.request.urlopen(req, timeout=20) as resp:
+        with urllib.request.urlopen(req, timeout=8) as resp:
             length = resp.headers.get("Content-Length")
             return int(length) if length else None
     except Exception:
@@ -2583,28 +2669,39 @@ def crawl_fdroid(app, etags, token, previous_entry=None):
         history_packages = [p for p in packages
                             if str(p.get("versionCode", ""))
                             .endswith(abi_suffix)] or packages
-    history, seen_codes = [], set()
+    picked, seen_codes = [], set()
     for p in sorted(history_packages,
                     key=lambda p: p.get("versionCode") or 0, reverse=True):
         code = p.get("versionCode")
         if code in seen_codes:
             continue
         seen_codes.add(code)
+        picked.append(p)
+        if len(picked) >= HISTORY_LIMIT:
+            break
+    # APK sizes via parallel HEADs (unknown ones only; sizes the
+    # previous entry already measured are reused as before).
+    def _size(p):
+        name = f"{pkg}_{p.get('versionCode')}.apk"
+        return known_sizes.get(name) or head_size(
+            f"https://f-droid.org/repo/{name}")
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        sizes = list(pool.map(_size, picked))
+    history = []
+    for p, size in zip(picked, sizes):
+        code = p.get("versionCode")
         name = f"{pkg}_{code}.apk"
-        url = f"https://f-droid.org/repo/{name}"
         history.append({
             "version": p.get("versionName", ""),
             "publishedAt": None,
             "notes": "",
             "apk": {
                 "name": name,
-                "size": known_sizes.get(name) or head_size(url),
-                "downloadUrl": url,
+                "size": size,
+                "downloadUrl": f"https://f-droid.org/repo/{name}",
                 "digest": None,
             },
         })
-        if len(history) >= HISTORY_LIMIT:
-            break
     return {
         "version": chosen.get("versionName", ""),
         "versionName": chosen.get("versionName", ""),
@@ -2615,7 +2712,12 @@ def crawl_fdroid(app, etags, token, previous_entry=None):
             # F-Droid API v1 only reports versionName/versionCode; the repo
             # file name is deterministic and size comes from a HEAD request.
             "name": f"{pkg}_{chosen.get('versionCode')}.apk",
-            "size": head_size(
+            "size": known_sizes.get(
+                f"{pkg}_{chosen.get('versionCode')}.apk")
+            or next((h["apk"]["size"] for h in history
+                     if h["apk"]["name"] == f"{pkg}_{chosen.get('versionCode')}.apk"),
+                    None)
+            or head_size(
                 f"https://f-droid.org/repo/{pkg}_{chosen.get('versionCode')}.apk"
             ),
             "downloadUrl": f"https://f-droid.org/repo/{pkg}_{chosen.get('versionCode')}.apk",
@@ -2698,20 +2800,45 @@ def main():
             etags = json.loads(ETAG_FILE.read_text(encoding="utf-8"))
         except Exception:
             etags = {}
+    if not isinstance(etags, dict):
+        etags = {}
+    # Cross-run probe cache: this crawl's persisted copy plus the
+    # discovery step's fresh copy from the same job (candidates.json
+    # was just rewritten by discover.py), so unchanged URLs the
+    # discovery patrol already probed are not probed again here.
+    probe_cache_load(etags.get("__probeCache__"))
+    if CANDIDATES_FILE.exists():
+        try:
+            probe_cache_load(json.loads(
+                CANDIDATES_FILE.read_text(encoding="utf-8"))
+                .get("probeCache"))
+        except Exception:
+            pass
+    _t0 = time.monotonic()
+    _lap_at = [_t0]
+
+    def lap(name):
+        now_s = time.monotonic()
+        print(f"timing: {name} {now_s - _lap_at[0]:.1f}s "
+              f"(total {now_s - _t0:.1f}s)", flush=True)
+        _lap_at[0] = now_s
 
     results, failures = [], []
 
     def process_app(app):
+        """Incremental per-app refresh: the ETag check on the
+        official release/package feed runs first, and an unchanged
+        app (304) reuses its previous catalog entry wholesale —
+        no star-count request, no icon/screenshot probing. Only
+        new or changed apps pay the full enrichment. List fields
+        (name/category/description/license) always overlay, so a
+        re-filed category or fixed description still lands."""
         failures_local = []
+        prev_entry = previous.get(app["id"]) or {}
         entry = {k: app[k] for k in (
             "id", "name", "author", "category", "description",
-            "packageName", "license", "iconUrl", "origin",
+            "packageName", "license", "origin",
         ) if k in app}
-        # Cleaned plain text for cards/detail: markdown, links and
-        # emoji spam out, capped; intro falls back to the
-        # description's first sentence when it says nothing itself.
-        # How the category was filed (fdroid/github-topic/keyword),
-        # when discovery stamped it; curated rows simply lack it.
         if app.get("categorySource"):
             entry["categorySource"] = app["categorySource"]
         entry["intro"] = clean_intro(
@@ -2722,37 +2849,19 @@ def main():
             app.get("license"),
             "许可证未标注" if app.get("license") in (None, "", "NOASSERTION")
             else app.get("license"))
-        # Backfill a verified official icon for apps that lack one
-        # (auto-discovered apps arrive with iconUrl=None).
-        entry["iconUrl"] = probe_icon(app, previous.get(app["id"]))
-        entry["stars"] = app.get("stars")
-        entry["forks"] = app.get("forks")
-        if app["id"] in previous:
-            if entry["stars"] is None:
-                entry["stars"] = previous[app["id"]].get("stars")
-            if entry["forks"] is None:
-                entry["forks"] = previous[app["id"]].get("forks")
-        if token and app["source"]["type"] == "github" \
-                and app["source"].get("repo"):
-            # Star/fork counts, ETag-cached; failure keeps previous values.
-            # Skipped without a token so a local unauthenticated run spends
-            # its small rate budget on releases, not on star counts.
-            url = f"https://api.github.com/repos/{app['source']['repo']}"
-            try:
-                status, data, etag = http_get_json(url, etags.get(url), token)
-                if status != 304 and data:
-                    entry["stars"] = data.get("stargazers_count")
-                    entry["forks"] = data.get("forks_count")
-                    if etag:
-                        etags[url] = etag
-                elif app["id"] in previous:
-                    entry["stars"] = previous[app["id"]].get("stars")
-                    entry["forks"] = previous[app["id"]].get("forks")
-            except Exception:
-                if app["id"] in previous:
-                    entry["stars"] = previous[app["id"]].get("stars")
-                    entry["forks"] = previous[app["id"]].get("forks")
-        prev_entry = previous.get(app["id"]) or {}
+        # Cached fields first (list wins, previous catalog fills);
+        # enrich() below re-probes only for new/changed apps.
+        entry["iconUrl"] = app.get("iconUrl") or prev_entry.get("iconUrl")
+        entry["screenshots"] = app.get("screenshots") \
+            or prev_entry.get("screenshots") or []
+        # Previous catalog stars are fresher than the discovery
+        # stamp on the list entry; list stamp fills new apps.
+        entry["stars"] = prev_entry.get("stars")
+        if entry["stars"] is None:
+            entry["stars"] = app.get("stars")
+        entry["forks"] = prev_entry.get("forks")
+        if entry["forks"] is None:
+            entry["forks"] = app.get("forks")
         # Previous catalog wins over the list entry (it may be newer);
         # backfill_permissions() refreshes from the official source when
         # the field is new or the version moved.
@@ -2760,18 +2869,40 @@ def main():
             prev_entry["permissions"] if "permissions" in prev_entry
             else app.get("permissions"))
         entry["downloadPolicy"] = app.get("downloadPolicy", "in-store")
-        entry["screenshots"] = probe_screenshots(
-            app, previous.get(app["id"]), token)
         entry["source"] = {
             "type": app["source"]["type"],
             **({"repo": app["source"]["repo"]} if app["source"]["type"] == "github"
                else {"package": app["source"].get("package", app["packageName"])}),
         }
+
+        def enrich():
+            # Backfill a verified official icon / screenshots for
+            # apps that lack them, and refresh star/fork counts
+            # (ETag-cached; failure keeps previous values; skipped
+            # without a token so a local unauthenticated run spends
+            # its small rate budget on releases, not star counts).
+            entry["iconUrl"] = probe_icon(app, prev_entry or None)
+            entry["screenshots"] = probe_screenshots(
+                app, prev_entry or None, token)
+            if token and app["source"]["type"] == "github" \
+                    and app["source"].get("repo"):
+                url = f"https://api.github.com/repos/{app['source']['repo']}"
+                try:
+                    status, data, etag = http_get_json(
+                        url, etags.get(url), token)
+                    if status != 304 and data:
+                        entry["stars"] = data.get("stargazers_count")
+                        entry["forks"] = data.get("forks_count")
+                        if etag:
+                            etags[url] = etag
+                except Exception:
+                    pass  # cached stars/forks already in entry
+
         if entry["downloadPolicy"] == "external":
             # License does not allow in-store download: list metadata only,
             # button jumps to the official page. No APK URL is ever used,
             # including in the version history (apk=None there).
-            prev = previous.get(app["id"], {})
+            prev = prev_entry
             entry.update({
                 "version": prev.get("version") or app.get("version", ""),
                 "versionName": prev.get("versionName")
@@ -2788,25 +2919,30 @@ def main():
                 "history": [{**h, "apk": None}
                             for h in prev.get("history", [])],
             })
+            releases = None
             if app["source"].get("repo"):
                 try:
                     releases = fetch_releases(
                         app["source"]["repo"], etags, token, per_page=10,
                         force=not prev.get("history"))
-                    if releases:
-                        entry["history"] = history_from_releases(
-                            releases, app, include_apk=False)
-                        latest = next(
-                            iter(stable_releases(releases)), None)
-                        if latest:
-                            entry["version"] = release_version(latest)
-                            entry["versionName"] = \
-                                latest.get("name") or latest.get(
-                                    "tag_name", "")
-                            entry["publishedAt"] = latest.get(
-                                "published_at")
                 except Exception as e:
                     failures_local.append(f"{app['id']}: history: {e}")
+            if releases:
+                entry["history"] = history_from_releases(
+                    releases, app, include_apk=False)
+                latest = next(
+                    iter(stable_releases(releases)), None)
+                if latest:
+                    entry["version"] = release_version(latest)
+                    entry["versionName"] = \
+                        latest.get("name") or latest.get(
+                            "tag_name", "")
+                    entry["publishedAt"] = latest.get(
+                        "published_at")
+            # Unchanged external listing with a previous entry:
+            # reuse cached icon/screenshots/stars, no re-probing.
+            if releases is not None or not prev:
+                enrich()
             return entry, failures_local
         try:
             if app["source"]["type"] == "github":
@@ -2823,25 +2959,28 @@ def main():
             fresh = None
             if app["id"] in previous:
                 kept = dict(previous[app["id"]])
-                kept.update(entry)  # curated fields (icon etc.) always win
+                kept.update(entry)  # list fields always win
                 return kept, failures_local
-        if fresh is None:  # 304 unchanged
+            enrich()
+            return entry, failures_local
+        if fresh is None:  # 304 unchanged: reuse previous wholesale
             if app["id"] in previous:
                 kept = dict(previous[app["id"]])
-                kept.update(entry)  # curated fields (icon etc.) always win
+                kept.update(entry)  # list fields always win
                 return kept, failures_local
             failures_local.append(f"{app['id']}: unchanged but no previous entry")
             return None, failures_local
+        enrich()
         entry.update(fresh)
         if not entry.get("history") and app["id"] in previous:
             entry["history"] = previous[app["id"]].get("history", [])
         return entry, failures_local
 
-    # Parallel per-app crawl (8 workers): icon/screenshot probes and
+    # Parallel per-app crawl (16 workers): icon/screenshot probes and
     # release fetches are network-bound; sequential took 20+ min.
     # Order preserved; etags keys are per-URL distinct.
     done_count = 0
-    with ThreadPoolExecutor(max_workers=8) as pool:
+    with ThreadPoolExecutor(max_workers=16) as pool:
         for entry, app_failures in pool.map(process_app, apps):
             done_count += 1
             failures.extend(app_failures)
@@ -2850,6 +2989,7 @@ def main():
             if done_count % 10 == 0 or done_count == len(apps):
                 print(f"catalog refresh: {done_count}/{len(apps)} apps", flush=True)
 
+    lap(f"per-app refresh {len(apps)} apps")
     # Final pass over every entry, kept-previous ones included, so
     # legacy catalog rows get the same treatment as fresh crawls:
     # release notes cleaned/capped, duplicate packageNames deduped
@@ -2874,11 +3014,13 @@ def main():
     # backfill here, once every entry's final version is known.
     backfill_permissions(
         results, {a["id"]: a for a in apps}, previous, etags, token)
+    lap("permissions backfill")
     # Gap-targeted second pass: expanded official image paths only
     # for entries still missing icon/screenshots (dead carried-over
     # URLs dropped and re-probed), before quality/gaps are stamped.
     gap_backfill = backfill_image_gaps(
         results, {a["id"]: a for a in apps}, previous, token)
+    lap("image gap backfill")
     for entry in results:
         entry["quality"] = quality_score(entry)
     gap_counts = mark_gaps(results)
@@ -2897,6 +3039,7 @@ def main():
                 for e in group["entries"])
             + " — kept all, needs a human look")
     screenshot_quality = screenshot_quality_report(results)
+    lap("screenshot quality patrol")
     # Changelog versus the previous catalog and download health over
     # the final (deduped) list, so both describe what actually ships.
     changelog = catalog_changelog(
@@ -2917,6 +3060,7 @@ def main():
         results,
         previous_link_health=previous_catalog.get("linkHealth"),
         previous_generated_at=previous_generated_at)
+    lap("link health patrol")
     mark_entry_health(results, link_health, screenshot_quality)
     featured_count = mark_featured(results)
     health_sort = health_sort_report(results)
@@ -2981,9 +3125,11 @@ def main():
         json.dumps(strip_nulls(catalog), ensure_ascii=False, indent=2)
         + "\n", encoding="utf-8"
     )
+    etags["__probeCache__"] = probe_cache_dump()
     ETAG_FILE.write_text(
         json.dumps(etags, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
+    lap("reports + write")
     print(f"catalog: {len(results)}/{len(apps)} apps")
     print("gaps: " + ", ".join(
         f"{name}={gap_counts[name]}" for name in GAP_NAMES))
