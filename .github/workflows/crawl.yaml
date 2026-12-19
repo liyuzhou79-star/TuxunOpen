@@ -22,6 +22,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Always start from the CURRENT main, not the dispatch
+          # sha: a run queued behind another catalog writer (the
+          # catalog-commit concurrency group) otherwise discovers
+          # from a stale catalog and its commit step dies rebasing
+          # discovered/candidates onto the newer catalog commits
+          # (run 50488795194, 2026-12-19).
+          ref: main
 
       - name: Set up Python
         uses: actions/setup-python@v5
