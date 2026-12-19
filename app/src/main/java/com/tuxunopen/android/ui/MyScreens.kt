@@ -3279,8 +3279,10 @@ private fun AboutScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.extraLarge,
                 colors = CardDefaults.cardColors(
+                    // Wave5 (v6.95.0): same primaryContainer
+                    // hero family as home/my pages.
                     containerColor = MaterialTheme.colorScheme
-                        .surfaceContainerLow,
+                        .primaryContainer,
                 ),
             ) {
               Box(
@@ -3294,7 +3296,7 @@ private fun AboutScreen(
                     Image(
                         painter = painterResource(R.drawable.app_icon),
                         contentDescription = "TuxunOpen 图标",
-                        modifier = Modifier.size(72.dp)
+                        modifier = Modifier.size(80.dp)
                             .clip(MaterialTheme.shapes.extraLarge),
                     )
                     Spacer(Modifier.width(16.dp))
@@ -3427,6 +3429,9 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v6.95.0" to "搜索/关于：" +
+                            "大换新第五波、" +
+                            "超长词防卡。",
                         "v6.94.0 · 2290" to "滚动恢复+" +
                             "随机App+全部时间序。",
                         "v6.93.0 · 2168" to "目录：" +

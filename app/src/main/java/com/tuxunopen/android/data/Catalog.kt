@@ -3717,13 +3717,20 @@ object SearchHistoryStore {
     fun load(context: Context): List<String> {
         // Perf (v6.55.0): split + filter was two passes;
         // collect once. Same queries in the same order.
-        val out = ArrayList<String>()
+        // Hardening (v6.95.0): corrupted/imported
+        // prefs could yield duplicate or unbounded
+        // history chips; load dedups and caps at
+        // the same 12 add()/replace() enforce.
+        val out = ArrayList<String>(12)
         val raw = context
             .cachedPrefs(PREFS)
             .getString("queries", "") ?: ""
         if (raw.isEmptyDirect()) return out
         for (q in raw.splitDirect("\n")) {
-            if (q.isNotBlankDirect()) out.add(q)
+            if (q.isNotBlankDirect() && q !in out) {
+                out.add(q)
+                if (out.size >= 12) break
+            }
         }
         return out
     }

@@ -104,7 +104,7 @@ fun CompareScreen(
     val picked = remember(state.apps, state.compareIds) {
         // Perf (v6.62.0): mapNotNull copied the picks;
         // collect directly. Same picks, same order.
-        val out = ArrayList<CatalogApp>()
+        val out = ArrayList<CatalogApp>(2)
         for (id in state.compareIds) {
             // Perf (v6.66.0): firstOrNull lambda
             // pass; scan directly to the hit.
@@ -154,7 +154,8 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
     val candidates = remember(state.apps, q) {
         // Perf (v6.62.0): filter copied the candidate
         // list; collect directly. Same candidates.
-        val out = ArrayList<CatalogApp>()
+        // Perf (v6.95.0): presized, 2000+ catalog.
+        val out = ArrayList<CatalogApp>(256)
         for (app in state.apps) {
             if (q.isEmptyDirect() ||
                 app.name.containsDirect(q, ignoreCase = true) ||
@@ -177,7 +178,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
         } else {
             // Perf (v6.62.0): take(20) copied; collect
             // up to the cap and stop. Same first 20.
-            val out = ArrayList<CatalogApp>()
+            val out = ArrayList<CatalogApp>(20)
             for (app in candidates) {
                 if (out.size >= 20) break
                 out.add(app)
@@ -920,7 +921,7 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
     val picked = remember(state.apps, state.compareIds) {
         // Perf (v6.62.0): mapNotNull copied the picks;
         // collect directly. Same picks, same order.
-        val out = ArrayList<CatalogApp>()
+        val out = ArrayList<CatalogApp>(2)
         for (id in state.compareIds) {
             // Perf (v6.66.0): firstOrNull lambda
             // pass; scan directly to the hit.

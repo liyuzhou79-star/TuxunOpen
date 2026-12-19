@@ -673,7 +673,7 @@ fun ChangelogScreen(
         // Perf (v6.61.0): filter + sortedWith copied
         // the update list; collect once, sort in place
         // (stable). Same updates, same order.
-        val list = ArrayList<CatalogApp>()
+        val list = ArrayList<CatalogApp>(64)
         for (app in state.apps) {
             val info = state.installed(app)
             if (info != null && hasUpdate(app, info)) {
@@ -690,7 +690,7 @@ fun ChangelogScreen(
     // Perf (v6.61.0): the active list and its byte
     // total were two passes; one pass builds both.
     val activePair = remember(updates, state.ignoredUpdates) {
-        val list = ArrayList<CatalogApp>()
+        val list = ArrayList<CatalogApp>(updates.size)
         var bytes = 0L
         for (app in updates) {
             if (app.id !in state.ignoredUpdates) {

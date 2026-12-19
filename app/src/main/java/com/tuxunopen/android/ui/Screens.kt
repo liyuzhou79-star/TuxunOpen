@@ -2714,7 +2714,17 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         )
         OutlinedTextField(
             value = query,
-            onValueChange = { query = it },
+            // Hardening (v6.95.0): a pasted mega-text
+            // query re-scored the whole 2000+ catalog
+            // per keystroke; cap at 100 chars, far
+            // beyond any real app/author/package name.
+            onValueChange = {
+                query = if (it.length > 100) {
+                    it.substring(0, 100)
+                } else {
+                    it
+                }
+            },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             placeholder = { Text("名称、作者或包名") },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
@@ -2737,7 +2747,11 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text("最近搜过", style = MaterialTheme.typography.labelLarge)
+                Text(
+                    "最近搜过",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
                 for (h in history) {
                     InputChip(
                         selected = false,
@@ -2777,7 +2791,11 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text("热门", style = MaterialTheme.typography.labelLarge)
+                Text(
+                    "热门",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
                 for (kw in listOfDirect(
                     "浏览器", "播放器", "下载", "密码", "聊天", "文件", "键盘",
                 )) {
@@ -2835,7 +2853,11 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("保存的搜索", style = MaterialTheme.typography.labelLarge)
+            Text(
+                    "保存的搜索",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
             for (saved in state.savedSearches) {
                 FilterChip(
                     selected = false,
@@ -3155,7 +3177,9 @@ exit = androidx.compose.animation.fadeOut(),
                 state.apps
             } else {
                 // Perf (v6.63.0): filter copied the list.
-                val out = ArrayList<CatalogApp>()
+                // Perf (v6.95.0): presized for a
+                // 2000+ catalog category slice.
+                val out = ArrayList<CatalogApp>(256)
                 for (app in state.apps) {
                     if (app.category == categoryFilter) {
                         out.add(app)
@@ -3185,7 +3209,7 @@ exit = androidx.compose.animation.fadeOut(),
                 results
             } else {
                 // Perf (v6.63.0): take copied; cap-stop.
-                val out = ArrayList<CatalogApp>()
+                val out = ArrayList<CatalogApp>(30)
                 for (app in results) {
                     if (out.size >= 30) break
                     out.add(app)
@@ -3217,7 +3241,8 @@ exit = androidx.compose.animation.fadeOut(),
             ) {
                 Text(
                     "你是不是想搜",
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
                 )
                 for (suggestion in suggestions) {
                     FilterChip(
