@@ -150,7 +150,9 @@ object CatalogParser {
     }
 
     private fun optLongOrNull(a: JSONObject, key: String): Long? =
-        if (a.has(key) && !a.isNull(key)) a.optLong(key) else null
+        // Only real numbers count; "abc"/true/objects in auto
+        // entries must read as unknown, not 0 (v2.7.0).
+        (a.opt(key) as? Number)?.toLong()
 
     /**
      * Parse one catalog document. This is the startup hot path
@@ -165,7 +167,8 @@ object CatalogParser {
      */
     fun parse(text: String): Catalog {
         val root = JSONObject(text)
-        val arr = root.getJSONArray("apps")
+        val arr = root.optJSONArray("apps")
+            ?: throw org.json.JSONException("catalog has no apps array")
         val apps = ArrayList<CatalogApp>(arr.length())
         val interned = HashMap<String, String>()
         fun intern(value: String): String =
@@ -174,8 +177,15 @@ object CatalogParser {
             } else {
                 interned.getOrPut(value) { value }
             }
+        val seenIds = HashSet<String>()
         for (i in 0 until arr.length()) {
-            val a = arr.getJSONObject(i)
+            // One bad/duplicate entry must never poison the
+            // whole catalog or crash Lazy lists with duplicate
+            // keys (v2.7.0 crash fix): skip non-objects, blank
+            // ids and duplicate ids.
+            val a = arr.optJSONObject(i) ?: continue
+            val entryId = a.optString("id").trim()
+            if (entryId.isEmpty() || !seenIds.add(entryId)) continue
             val source = a.optJSONObject("source")
             val apk = a.optJSONObject("apk")
             val description = a.optString("description")
@@ -183,7 +193,7 @@ object CatalogParser {
             val version = a.optString("version")
             apps.add(
                 CatalogApp(
-                    id = a.optString("id"),
+                    id = entryId,
                     name = a.optString("name"),
                     author = intern(a.optString("author")),
                     category = intern(a.optString("category")),
@@ -203,7 +213,8 @@ object CatalogParser {
                         .ifBlank { null },
                     releaseNotes = a.optString("releaseNotes"),
                     apkName = apk?.optString("name") ?: "",
-                    apkSize = apk?.optLong("size") ?: 0L,
+                    apkSize = (apk?.optLong("size") ?: 0L)
+                        .coerceAtLeast(0L),
                     downloadUrl = apk?.optString("downloadUrl") ?: "",
                     digest = apk?.optString("digest")?.ifBlank { null },
                     origin = intern(
@@ -229,7 +240,7 @@ object CatalogParser {
                         a.optJSONArray("permissions"),
                     ),
                     quality = if (a.has("quality") && !a.isNull("quality")) {
-                        a.optInt("quality", -1).coerceAtLeast(-1)
+                        a.optInt("quality", -1).coerceIn(-1, 100)
                     } else {
                         -1
                     },
@@ -436,12 +447,31 @@ object CatalogRepository {
         return freed
     }
 
+    /** Bounded read (v2.7.0): catalog text over 8MB is not a
+     *  catalog we can trust; refuse instead of OOM. */
+    private fun readBounded(input: java.io.InputStream): String {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(64 * 1024)
+        input.use { stream ->
+            while (true) {
+                val n = stream.read(buf)
+                if (n < 0) break
+                out.write(buf, 0, n)
+                if (out.size() > 8 * 1024 * 1024) {
+                    throw java.io.IOException("catalog too large")
+                }
+            }
+        }
+        return out.toString(Charsets.UTF_8.name())
+    }
+
     private fun readCacheText(file: File): String =
         if (file.name.endsWith(".gz")) {
-            GZIPInputStream(file.inputStream().buffered())
-                .bufferedReader(Charsets.UTF_8).use { it.readText() }
+            readBounded(
+                GZIPInputStream(file.inputStream().buffered()),
+            )
         } else {
-            file.readText()
+            readBounded(file.inputStream().buffered())
         }
 
     /**
@@ -510,9 +540,17 @@ object CatalogRepository {
 
     fun loadBundled(context: Context): Catalog {
         synchronized(memoLock) { bundledMemo?.let { return it } }
-        val text = context.assets.open("catalog-fallback.json")
-            .bufferedReader().use { it.readText() }
-        val catalog = CatalogParser.parse(text)
+        // Never crash-loop on a damaged bundled asset: empty
+        // catalog renders the existing empty state (v2.7.0).
+        val catalog = try {
+            val text = readBounded(
+                context.assets.open("catalog-fallback.json"),
+            )
+            CatalogParser.parse(text)
+        } catch (e: Exception) {
+            AppLog.log(context, "包内目录读取失败：${e.message}")
+            Catalog(generatedAt = "", apps = emptyList())
+        }
         synchronized(memoLock) { bundledMemo = catalog }
         return catalog
     }
@@ -554,6 +592,24 @@ object CatalogRepository {
             )
         } catch (e: Exception) {
             AppLog.log(context, "缓存目录读取失败：${e.message}")
+            // Corrupt .gz must not shadow a good legacy plain
+            // cache forever (v2.7.0): try the plain file once.
+            if (f.name.endsWith(".gz")) {
+                val plain = cacheFile(context)
+                if (plain.exists()) {
+                    try {
+                        val parsed = CatalogParser.parse(
+                            readCacheText(plain),
+                        )
+                        return CatalogState(
+                            parsed, CatalogOrigin.CACHE, 0L,
+                            source = lastSuccessfulSource(context),
+                            sourceFellBack = lastFetchFellBack(context),
+                        )
+                    } catch (_: Exception) {
+                    }
+                }
+            }
             null
         }
     }
@@ -628,7 +684,7 @@ object CatalogRepository {
             if (code !in 200..299) {
                 throw IllegalStateException("${source.label}返回 $code")
             }
-            val text = conn.inputStream.bufferedReader().use { it.readText() }
+            val text = readBounded(conn.inputStream)
             // A mirror answering 200 with an error page fails here,
             // exactly like a network failure: caller falls back.
             val catalog = CatalogParser.parse(text)
@@ -1130,6 +1186,54 @@ object AppLog {
     fun clear(context: Context) {
         try {
             file(context).delete()
+        } catch (_: Exception) {
+        }
+    }
+
+    // ---- Crash capture (v2.7.0) ----
+    // The user's crashes left no stack in the log. Record the
+    // uncaught exception synchronously (ignoring the save-log
+    // switch: a crash record is the one log that must exist),
+    // then hand over to the previous handler so the process
+    // still dies honestly. Next launch shows a plain notice.
+    private fun crashFile(context: Context) =
+        File(context.filesDir, "last-crash.txt")
+
+    fun installCrashCapture(context: Context) {
+        val appContext = context.applicationContext
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            try {
+                val stamp = SimpleDateFormat(
+                    "yyyy-MM-dd HH:mm:ss", Locale.US,
+                ).format(Date())
+                val trace = java.io.StringWriter().also { sw ->
+                    error.printStackTrace(java.io.PrintWriter(sw))
+                }.toString()
+                crashFile(appContext).writeText(
+                    "[$stamp] thread=${thread.name}\n$trace",
+                )
+                file(appContext).appendText(
+                    "[$stamp] 崩溃：${error.javaClass.name}" +
+                        " ${error.message}\n$trace\n",
+                )
+            } catch (_: Throwable) {
+            }
+            previous?.uncaughtException(thread, error)
+        }
+    }
+
+    /** Last crash text, or null. Reading does not clear it. */
+    fun lastCrash(context: Context): String? = try {
+        crashFile(context).takeIf { it.exists() && it.length() > 0 }
+            ?.readText()
+    } catch (_: Exception) {
+        null
+    }
+
+    fun clearLastCrash(context: Context) {
+        try {
+            crashFile(context).delete()
         } catch (_: Exception) {
         }
     }

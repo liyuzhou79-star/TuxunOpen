@@ -113,19 +113,35 @@ private fun decodeSampled(
         BitmapFactory.decodeFile(file.absolutePath, bounds)
     }
     if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+    // Crash fix (v2.7.0): sample by LONG edge. The old AND
+    // condition never sampled phone screenshots (1080x2400,
+    // max=1024: width/2 < max immediately), so detail pages
+    // decoded up to 6 full-resolution bitmaps at once and
+    // died with OutOfMemoryError (an Error, uncatchable by
+    // catch(Exception)) when a card was tapped.
     var sample = 1
-    while (bounds.outWidth / (sample * 2) >= maxDimensionPx &&
-        bounds.outHeight / (sample * 2) >= maxDimensionPx
+    val longEdge = maxOf(bounds.outWidth, bounds.outHeight)
+    while (longEdge / (sample * 2) >= maxDimensionPx) {
+        sample *= 2
+    }
+    // Total-pixel cap as a second belt: ~1MP per image.
+    while ((bounds.outWidth / sample).toLong() *
+        (bounds.outHeight / sample).toLong() > 1_048_576L
     ) {
         sample *= 2
     }
     val options = BitmapFactory.Options().apply { inSampleSize = sample }
-    val bitmap = if (bytes != null) {
-        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
-    } else {
-        BitmapFactory.decodeFile(file!!.absolutePath, options)
+    return try {
+        val bitmap = if (bytes != null) {
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+        } else {
+            BitmapFactory.decodeFile(file!!.absolutePath, options)
+        }
+        bitmap?.asImageBitmap()
+    } catch (_: OutOfMemoryError) {
+        imageMemoryCache.evictAll()
+        null
     }
-    return bitmap?.asImageBitmap()
 }
 
 /**
@@ -182,7 +198,21 @@ private suspend fun loadImageFromDiskOrNetwork(
         }
         try {
             if (conn.responseCode in 200..299) {
-                val bytes = conn.inputStream.readBytes()
+                // Bounded read: a huge/hostile image response
+                // must not OOM the store (v2.7.0 crash fix).
+                val bytes = conn.inputStream.use { input ->
+                    val out = java.io.ByteArrayOutputStream()
+                    val buf = ByteArray(64 * 1024)
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        out.write(buf, 0, n)
+                        if (out.size() > 16 * 1024 * 1024) {
+                            return@use null
+                        }
+                    }
+                    out.toByteArray()
+                } ?: return@withContext null
                 file.writeBytes(bytes)
                 decodeSampled(bytes, null, maxDimensionPx)
             } else {
@@ -407,7 +437,13 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
             android.content.Intent(
                 android.content.Intent.ACTION_VIEW,
                 android.net.Uri.parse(normalized),
-            ),
+            ).apply {
+                if (this@safeOpenUrl !is android.app.Activity) {
+                    addFlags(
+                        android.content.Intent.FLAG_ACTIVITY_NEW_TASK,
+                    )
+                }
+            },
         )
     } catch (_: Exception) {
         try {
@@ -430,6 +466,11 @@ fun android.content.Context.safeStartActivity(
     failMessage: String = "打不开这个操作，可能没有可用的应用",
 ) {
     try {
+        if (this !is android.app.Activity) {
+            intent.addFlags(
+                android.content.Intent.FLAG_ACTIVITY_NEW_TASK,
+            )
+        }
         startActivity(intent)
     } catch (_: Exception) {
         try {
@@ -919,7 +960,9 @@ fun RemoteImage(
     var bitmap by remember(url) { mutableStateOf<ImageBitmap?>(null) }
     val imgContext = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(url) {
-        bitmap = loadImageCached(imgContext, url)
+        // Thumbnails never need 1024px; 512 halves peak
+        // bitmap memory on screenshot-heavy detail pages.
+        bitmap = loadImageCached(imgContext, url, maxDimensionPx = 512)
     }
     val bmp = bitmap
     if (bmp != null) {

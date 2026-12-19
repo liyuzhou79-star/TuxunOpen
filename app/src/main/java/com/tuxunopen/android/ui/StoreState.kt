@@ -1157,6 +1157,19 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     fun start() {
         scope.launch(Dispatchers.IO) {
+            // Top-level guard (v2.7.0): a startup IO failure
+            // must log, never kill the store.
+            try {
+                startInner()
+            } catch (e: Exception) {
+                com.tuxunopen.android.data.AppLog.log(
+                    context, "启动加载失败：${e.message}",
+                )
+            }
+        }
+    }
+
+    private suspend fun startInner() {
             com.tuxunopen.android.data.StorageCleaner.cleanOldDownloads(context)
             var localOrigin = ""
             var localCount = -1
@@ -1190,7 +1203,6 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 )
             }
             if (settings.autoRefresh && !offlineMode) refresh()
-        }
     }
 
     private var lastRefreshMillis = 0L

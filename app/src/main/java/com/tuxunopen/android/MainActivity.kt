@@ -73,6 +73,9 @@ class TuxunOpenApp : Application() {
         // the first-frame sample is recorded in StoreRoot.
         com.tuxunopen.android.data.PerfStartupTracker
             .markProcessStart()
+        // Record uncaught crashes to the in-app log so a
+        // flash-exit leaves a stack trace (v2.7.0).
+        com.tuxunopen.android.data.AppLog.installCrashCapture(this)
         Haptics.init(this)
     }
 }
@@ -297,6 +300,38 @@ private fun StoreRoot(shortcut: String? = null) {
         },
         amoled = state.amoledDark,
     ) {
+        var crashNotice by remember {
+            mutableStateOf(
+                com.tuxunopen.android.data.AppLog
+                    .lastCrash(context),
+            )
+        }
+        if (crashNotice != null) {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = {
+                    com.tuxunopen.android.data.AppLog
+                        .clearLastCrash(context)
+                    crashNotice = null
+                },
+                title = { Text("上次闪退已记录") },
+                text = {
+                    Text(
+                        "商店上次异常退出了，原因已写进日志。" +
+                            "到「我的 → 关于 → 导出日志」" +
+                            "把日志发出来，就能定位是哪一步崩的。",
+                    )
+                },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(
+                        onClick = {
+                            com.tuxunopen.android.data.AppLog
+                                .clearLastCrash(context)
+                            crashNotice = null
+                        },
+                    ) { Text("知道了") }
+                },
+            )
+        }
         if (!state.onboardingDone) {
             OnboardingScreen { state.finishOnboarding() }
         } else {
@@ -383,13 +418,18 @@ private fun StoreRoot(shortcut: String? = null) {
                 modifier = Modifier.fillMaxSize().padding(padding),
             ) {
                 AnimatedContent(
+                    // Target carries the detail app itself
+                    // (v2.7.0 crash fix): reading the live
+                    // detailApp inside made old+new slots both
+                    // compose the new detail page during the
+                    // transition, doubling screenshot decode.
                     targetState = Triple(
                         tab,
                         when {
                             depthOpen -> "category-depth"
                             recommendOpen -> "smart-recommend"
                             comparing -> "compare"
-                            else -> detailApp?.id
+                            else -> detailApp?.id ?: "none"
                         },
                         searching,
                     ),
@@ -503,6 +543,13 @@ private fun StoreRoot(shortcut: String? = null) {
                                 depthOpen = true
                             },
                             onOpenTab = { name ->
+                                // "my" means the My root page: reset
+                                // the sub-page too, otherwise a jump
+                                // from a My sub-page (e.g. the feature
+                                // checklist) would visibly do nothing.
+                                if (name == "my") {
+                                    myPage = MyPage.ROOT
+                                }
                                 tab = when (name) {
                                     "category" -> Tab.CATEGORY
                                     "updates" -> Tab.UPDATES
