@@ -403,7 +403,42 @@ fun HomeScreen(
                 // bucket order is catalog order and every sort
                 // below is the same stable sort as before, so
                 // each section shows exactly the same apps.
-                val homeLists = remember(apps) {
+                // Slim (v6.22.0): default home shows four
+                // sections, but every section's list used to
+                // be bucketed/sorted anyway. Only visible
+                // sections compute now; unhiding one
+                // recomputes. Visible content is unchanged.
+                val visibleSections = state.visibleHomeSections
+                val homeLists = remember(apps, visibleSections) {
+                    val visible = visibleSections.toSet()
+                    fun shown(
+                        section: com.tuxunopen.android.data
+                            .HomeSection,
+                    ) = section in visible
+                    val needById = shown(
+                        com.tuxunopen.android.data.HomeSection
+                            .RECENTLY_VIEWED,
+                    ) || shown(
+                        com.tuxunopen.android.data.HomeSection
+                            .NEWLY_ADDED,
+                    )
+                    val needPicks = shown(
+                        com.tuxunopen.android.data.HomeSection
+                            .FEATURED_CARDS,
+                    ) || shown(
+                        com.tuxunopen.android.data.HomeSection
+                            .TODAY_PICK,
+                    ) || shown(
+                        com.tuxunopen.android.data.HomeSection
+                            .CURATED,
+                    )
+                    val needCategories = shown(
+                        com.tuxunopen.android.data.HomeSection
+                            .CATEGORY_GRID,
+                    ) || shown(
+                        com.tuxunopen.android.data.HomeSection
+                            .CATEGORY_LISTS,
+                    )
                     // Slim (v6.17.0): sections below only ever
                     // show the top few by stars; a bounded
                     // single pass picks them instead of seven
@@ -475,47 +510,109 @@ fun HomeScreen(
                     val byCategory =
                         HashMap<String, ArrayList<CatalogApp>>()
                     for (app in apps) {
-                        byId[app.id] = app
+                        if (needById) byId[app.id] = app
                         if (app.isExternal) {
                             if (external.size < 5) external.add(app)
                         } else {
                             nonExternal.add(app)
-                            if (app.origin == "curated") {
+                            if (app.origin == "curated" &&
+                                shown(
+                                    com.tuxunopen.android.data
+                                        .HomeSection.CURATED,
+                                )
+                            ) {
                                 curated.add(app)
                             }
                             if (app.origin == "auto" &&
-                                newAuto.size < 5
+                                newAuto.size < 5 &&
+                                shown(
+                                    com.tuxunopen.android.data
+                                        .HomeSection.AUTO_NEW,
+                                )
                             ) {
                                 newAuto.add(app)
                             }
                         }
-                        if (isPopularApp(app)) popular.add(app)
-                        if (isScreenshotRich(app)) shotRich.add(app)
-                        if (isDescriptionRich(app)) descRich.add(app)
-                        if (isProfileComplete(app)) {
+                        if (shown(
+                                com.tuxunopen.android.data
+                                    .HomeSection.POPULAR,
+                            ) && isPopularApp(app)
+                        ) popular.add(app)
+                        if (shown(
+                                com.tuxunopen.android.data
+                                    .HomeSection.SCREENSHOT_RICH,
+                            ) && isScreenshotRich(app)
+                        ) shotRich.add(app)
+                        if (shown(
+                                com.tuxunopen.android.data
+                                    .HomeSection.DESCRIPTION_RICH,
+                            ) && isDescriptionRich(app)
+                        ) descRich.add(app)
+                        if (shown(
+                                com.tuxunopen.android.data
+                                    .HomeSection.PROFILE_COMPLETE,
+                            ) && isProfileComplete(app)
+                        ) {
                             profileComplete.add(app)
                         }
-                        val score = catalogActivityScore(app)
-                        if (score >= 70) active.add(app to score)
-                        if (isFreshThisWeek(app.publishedAt)) {
+                        if (shown(
+                                com.tuxunopen.android.data
+                                    .HomeSection.ACTIVE_PICKS,
+                            )
+                        ) {
+                            val score =
+                                catalogActivityScore(app)
+                            if (score >= 70) {
+                                active.add(app to score)
+                            }
+                        }
+                        if (shown(
+                                com.tuxunopen.android.data
+                                    .HomeSection.FRESH_WEEK,
+                            ) && isFreshThisWeek(app.publishedAt)
+                        ) {
                             fresh.add(app)
                         }
-                        if (isPermissionLight(app)) light.add(app)
-                        if (isPermissiveLicense(app)) {
+                        if (shown(
+                                com.tuxunopen.android.data
+                                    .HomeSection.PERMISSION_LIGHT,
+                            ) && isPermissionLight(app)
+                        ) {
+                            light.add(app)
+                        }
+                        if (shown(
+                                com.tuxunopen.android.data
+                                    .HomeSection.PERMISSIVE_PICKS,
+                            ) && isPermissiveLicense(app)
+                        ) {
                             permissive.add(app)
                         }
-                        if (isSmallApp(app)) smallApps.add(app)
-                        byCategory.getOrPut(app.category) {
-                            ArrayList()
-                        }.add(app)
+                        if (shown(
+                                com.tuxunopen.android.data
+                                    .HomeSection.SMALL_APPS,
+                            ) && isSmallApp(app)
+                        ) {
+                            smallApps.add(app)
+                        }
+                        if (needCategories) {
+                            byCategory.getOrPut(app.category) {
+                                ArrayList()
+                            }.add(app)
+                        }
                     }
                     // Slim (v6.18.0): featured picks were a
                     // full quality sort of every featured app
                     // for a top-8 row (top-5 reused below).
-                    val picks = topBounded(
-                        nonExternal.filter { it.featured }, 8,
-                    ) { a, b ->
-                        catalogQualityComparator.compare(a, b) < 0
+                    val picks = if (needPicks) {
+                        topBounded(
+                            nonExternal.filter { it.featured },
+                            8,
+                        ) { a, b ->
+                            catalogQualityComparator
+                                .compare(a, b) < 0
+                        }
+                    } else {
+                        emptyList()
                     }
                     val categoryGroups = CATEGORIES.mapNotNull {
                         category ->
@@ -530,7 +627,9 @@ fun HomeScreen(
                     HomeLists(
                         preloadUrls = topByStars(nonExternal, 12)
                             .mapNotNull { it.iconUrl },
-                        featuredPool = if (picks.isNotEmpty()) {
+                        featuredPool = if (!needPicks) {
+                            emptyList()
+                        } else if (picks.isNotEmpty()) {
                             picks
                         } else {
                             topBounded(
@@ -541,9 +640,18 @@ fun HomeScreen(
                                     .compare(a, b) < 0
                             }
                         },
-                        recent = topBounded(apps, 5) { a, b ->
-                            (a.publishedAt ?: "") >
-                                (b.publishedAt ?: "")
+                        recent = if (shown(
+                                com.tuxunopen.android.data
+                                    .HomeSection
+                                    .RECENTLY_UPDATED,
+                            )
+                        ) {
+                            topBounded(apps, 5) { a, b ->
+                                (a.publishedAt ?: "") >
+                                    (b.publishedAt ?: "")
+                            }
+                        } else {
+                            emptyList()
                         },
                         popular = topBounded(popular, 5) { a, b ->
                             (a.stars ?: -1L) > (b.stars ?: -1L)
@@ -616,7 +724,16 @@ fun HomeScreen(
                 val homeShotRich = homeLists.shotRich
                 val homeDescRich = homeLists.descRich
                 val homeProfileComplete = homeLists.profileComplete
-                val homeHealthy = remember(apps, state.installedTick) {
+                val homeHealthy = remember(
+                    apps, state.installedTick, visibleSections,
+                ) {
+                    // Slim (v6.22.0): hidden by default; do
+                    // not scan installed state for it.
+                    if (com.tuxunopen.android.data.HomeSection
+                            .HEALTHY_PICKS !in visibleSections
+                    ) {
+                        return@remember emptyList()
+                    }
                     // Slim (v6.17.0): bounded top-5 by quality
                     // in one pass, stable tie order as the
                     // full sort had; same five apps.
@@ -1789,8 +1906,6 @@ fun CategoryScreen(
             selected = initialCategory
         }
     }
-    var sort by remember { mutableStateOf(SortMode.DEFAULT) }
-    var catFilter by remember { mutableStateOf("all") }
     val catListState = rememberLazyListState()
     val catTopVisible = rememberTopBarVisible(catListState)
     Column(modifier = Modifier.fillMaxSize()) {
@@ -1841,47 +1956,18 @@ fun CategoryScreen(
         AnimatedContent(targetState = selected, label = "category", transitionSpec = { fadeIn() togetherWith fadeOut() }) { category ->
             // Slim (v5.3.0): filter+sort+pin used to re-run over
             // the whole catalog on every recomposition; cache it.
-            var showAllCat by remember(category, sort, catFilter) {
+            // Slim (v6.22.0): dead sort/sub-filter state
+            // from before v6.19.0 deleted; fixed curated
+            // first + catalog order, same list as before.
+            var showAllCat by remember(category) {
                 mutableStateOf(false)
             }
-            val group = remember(
-                category, sort, catFilter, state.apps,
-                state.favorites, state.installedTick,
-            ) {
+            val group = remember(category, state.apps) {
                 pinCuratedFirst(
-                sortApps(
                     state.apps.filter { app ->
-                        (category == "全部" ||
-                            app.category == category) &&
-                            when (catFilter) {
-                            "instore" -> !app.isExternal
-                            "external" -> app.isExternal
-                            "shots" -> app.screenshots.isNotEmpty()
-                            "notinstalled" ->
-                                state.installed(app) == null
-                            "favorites" ->
-                                app.id in state.favorites
-                            "freshweek" ->
-                                isFreshThisWeek(app.publishedAt)
-                            "permlight" ->
-                                isPermissionLight(app)
-                            "permissive" ->
-                                isPermissiveLicense(app)
-                            "small" ->
-                                isSmallApp(app)
-                            "popular" ->
-                                isPopularApp(app)
-                            "shotrich" ->
-                                isScreenshotRich(app)
-                            "profile" ->
-                                isProfileComplete(app)
-                            "desrich" ->
-                                isDescriptionRich(app)
-                            else -> true
-                        }
+                        category == "全部" ||
+                            app.category == category
                     },
-                    sort,
-                ),
                 )
             }
             val shownGroup = if (showAllCat) {
@@ -1898,28 +1984,11 @@ fun CategoryScreen(
             if (group.isEmpty()) {
                 EmptyState(
                     icon = Icons.Filled.SearchOff,
-                    title = if (catFilter == "all") {
-                        "这个分类暂时是空的"
-                    } else {
-                        "这个筛选下没有 App"
-                    },
-                    subtitle = if (catFilter == "all") {
-                        "目录刷新后如果有新 App，会出现在这里。"
-                    } else {
-                        "换个筛选，或者点下面看这个分类的全部 App。"
-                    },
-                    actionLabel = if (catFilter == "all") {
-                        "刷新目录"
-                    } else {
-                        "看全部"
-                    },
-                    onAction = {
-                        if (catFilter == "all") {
-                            state.refresh()
-                        } else {
-                            catFilter = "all"
-                        }
-                    },
+                    title = "这个分类暂时是空的",
+                    subtitle = "目录刷新后如果有新 App，" +
+                        "会出现在这里。",
+                    actionLabel = "刷新目录",
+                    onAction = { state.refresh() },
                 )
             } else {
                 ScrollbarLazyColumn(
@@ -2160,7 +2229,6 @@ private fun CategoryFeaturedRow(
 @Composable
 fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
     var query by remember { mutableStateOf("") }
-    var sort by remember { mutableStateOf(SortMode.DEFAULT) }
     val context = androidx.compose.ui.platform.LocalContext.current
     var history by remember {
         mutableStateOf(
@@ -2251,79 +2319,33 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         val searchListState = rememberLazyListState()
         val searchTopVisible =
             rememberTopBarVisible(searchListState)
-        var favoritesOnly by remember { mutableStateOf(false) }
-        var onlyInStore by remember { mutableStateOf(false) }
-        var onlyExternal by remember { mutableStateOf(false) }
-        var onlyNotInstalled by remember { mutableStateOf(false) }
-        var onlyHasShots by remember { mutableStateOf(false) }
-        var onlyFreshWeek by remember { mutableStateOf(false) }
-        var onlyPermLight by remember { mutableStateOf(false) }
-        var onlyPopular by remember { mutableStateOf(false) }
-        var onlyShotRich by remember { mutableStateOf(false) }
-        var onlyProfile by remember { mutableStateOf(false) }
-        var onlyDescRich by remember { mutableStateOf(false) }
-        // Exact license / custom size bounds from an applied saved
-        // search that the family/bucket chips cannot express.
-        var exactLicenses by remember {
-            mutableStateOf<Set<String>>(emptySet())
+        // Slim (v6.22.0): the toggle/bucket/license/
+        // source/author filters deleted in v6.19.0 left
+        // dead state and dead logic behind; keyword +
+        // category is the whole search now.
+        var categoryFilter by remember {
+            mutableStateOf<String?>(null)
         }
-        var customSizeMin by remember { mutableStateOf<Long?>(null) }
-        var customSizeMax by remember { mutableStateOf<Long?>(null) }
         var showSaveSearch by remember { mutableStateOf(false) }
         var saveSearchName by remember { mutableStateOf("") }
         var saveSearchPinned by remember { mutableStateOf(false) }
-        var saveSearchError by remember { mutableStateOf<String?>(null) }
+        var saveSearchError by remember {
+            mutableStateOf<String?>(null)
+        }
         var showSavedManager by remember { mutableStateOf(false) }
-        var savedFeedback by remember { mutableStateOf<String?>(null) }
-        // Combo filters (v1.1.0): source + license family + size
-        // bucket combine with category/author/favorites (AND).
-        var sizeFilter by remember { mutableStateOf<String?>(null) }
-        var licenseFilter by remember { mutableStateOf<String?>(null) }
-        var sourceFilter by remember { mutableStateOf<String?>(null) }
-        var categoryFilter by remember { mutableStateOf<String?>(null) }
-        var authorFilter by remember { mutableStateOf<String?>(null) }
-        val anyFilter = favoritesOnly || onlyInStore ||
-            onlyExternal || onlyNotInstalled || onlyHasShots ||
-            onlyFreshWeek || onlyPermLight || onlyPopular ||
-            onlyShotRich || onlyProfile || onlyDescRich ||
-            sizeFilter != null || licenseFilter != null ||
-            sourceFilter != null || categoryFilter != null ||
-            authorFilter != null || exactLicenses.isNotEmpty() ||
-            customSizeMin != null || customSizeMax != null
-        // Saved search conditions (v1.3.0): pinned first, tap to
-        // apply the whole condition, manage pin/delete in dialog.
+        var savedFeedback by remember {
+            mutableStateOf<String?>(null)
+        }
+        val anyFilter = categoryFilter != null
         fun applySavedSearch(saved: SavedSearch) {
             query = saved.query
-            favoritesOnly = false
             categoryFilter = saved.category
-            sort = SortMode.DEFAULT
-            sourceFilter = null
-            licenseFilter = null
-            exactLicenses = emptySet()
-            sizeFilter = null
-            customSizeMin = null
-            customSizeMax = null
-            onlyInStore = false
-            onlyExternal = false
-            authorFilter = null
             state.markSavedSearchUsed(saved.id)
             savedFeedback = "已套用保存的搜索「${saved.name}」：" +
                 saved.summary() + "。"
             Haptics.tick()
         }
         val conditionMeaningful = query.isNotBlank() || anyFilter
-        // Slim (v3.4.0): folded filters behind 更多筛选.
-        var moreSearchFilters by remember {
-            mutableStateOf(false)
-        }
-        val foldedFilterActive = onlyNotInstalled ||
-            onlyHasShots || onlyFreshWeek || onlyPermLight ||
-            onlyPopular || onlyShotRich || onlyProfile ||
-            onlyDescRich || sizeFilter != null ||
-            licenseFilter != null || sourceFilter != null ||
-            categoryFilter != null || authorFilter != null ||
-            exactLicenses.isNotEmpty() ||
-            customSizeMin != null || customSizeMax != null
         AnimatedVisibility(
             visible = searchTopVisible &&
                 (state.savedSearches.isNotEmpty() ||
@@ -2407,16 +2429,8 @@ exit = androidx.compose.animation.fadeOut(),
                         modifier = Modifier.verticalScrollWithScrollbar(),
                     ) {
                         Text(
-                            "会保存关键词、分类、来源、许可证、" +
-                                "体积、仅收藏和排序，下次点一下就套用。" +
-                                if (onlyInStore ||
-                                    authorFilter != null
-                                ) {
-                                    "注意：「仅店内下载」和作者筛选" +
-                                        "不在保存范围内，这次不会存。"
-                                } else {
-                                    ""
-                                },
+                            "会保存关键词和分类，下次点一下" +
+                                "就套用。",
                             style = MaterialTheme.typography.bodyMedium,
                         )
                         Spacer(Modifier.height(10.dp))
@@ -2468,29 +2482,13 @@ exit = androidx.compose.animation.fadeOut(),
                     Button(
                         onClick = {
                             try {
-                                val bounds = when (sizeFilter) {
-                                    "<10MB" -> null to 10_485_759L
-                                    "10–50MB" ->
-                                        10_485_760L to 52_428_800L
-                                    ">50MB" -> 52_428_801L to null
-                                    else -> customSizeMin to customSizeMax
-                                }
                                 val saved = state.saveSearchCondition(
                                     name = saveSearchName,
                                     query = query,
-                                    filter = CatalogSearchFilter(
-                                        sources = sourceFilter
-                                            ?.let { setOf(it) }
-                                            ?: emptySet(),
-                                        licenses = licenseFilter
-                                            ?.let { setOf(it) }
-                                            ?: exactLicenses,
-                                        minSizeBytes = bounds.first,
-                                        maxSizeBytes = bounds.second,
-                                    ),
-                                    favoritesOnly = favoritesOnly,
+                                    filter = CatalogSearchFilter(),
+                                    favoritesOnly = false,
                                     category = categoryFilter,
-                                    sort = sort.name,
+                                    sort = "DEFAULT",
                                     pinned = saveSearchPinned,
                                 )
                                 savedFeedback =
@@ -2613,62 +2611,6 @@ exit = androidx.compose.animation.fadeOut(),
                 },
             )
         }
-        val searchCounts = remember(
-            state.apps, state.installedTick,
-        ) {
-            // Slim (v6.1.0): one pass for all fourteen
-            // filter counts instead of fourteen scans.
-            var external = 0
-            var notInstalled = 0
-            var shots = 0
-            var fresh = 0
-            var permLight = 0
-            var permissive = 0
-            var small = 0
-            var shotRich = 0
-            var profile = 0
-            var descRich = 0
-            var popular = 0
-            var github = 0
-            var fdroid = 0
-            var tor = 0
-            for (app in state.apps) {
-                if (app.isExternal) external++
-                if (state.installed(app) == null) {
-                    notInstalled++
-                }
-                if (app.screenshots.isNotEmpty()) shots++
-                if (isFreshThisWeek(app.publishedAt)) fresh++
-                if (isPermissionLight(app)) permLight++
-                if (isPermissiveLicense(app)) permissive++
-                if (isSmallApp(app)) small++
-                if (isScreenshotRich(app)) shotRich++
-                if (isProfileComplete(app)) profile++
-                if (isDescriptionRich(app)) descRich++
-                if (isPopularApp(app)) popular++
-                when (app.sourceLabel) {
-                    "GitHub" -> github++
-                    "F-Droid" -> fdroid++
-                    "Tor 官方" -> tor++
-                }
-            }
-            mapOf(
-                "external" to external,
-                "notInstalled" to notInstalled,
-                "shots" to shots,
-                "fresh" to fresh,
-                "permLight" to permLight,
-                "permissive" to permissive,
-                "small" to small,
-                "shotRich" to shotRich,
-                "profile" to profile,
-                "descRich" to descRich,
-                "popular" to popular,
-                "GitHub" to github,
-                "F-Droid" to fdroid,
-                "Tor 官方" to tor,
-            )
-        }
         // v6.19.0: every toggle/bucket/license/source filter
         // deleted (user feedback); category chips are the only
         // filter left, auto-hiding on scroll down.
@@ -2716,93 +2658,25 @@ exit = androidx.compose.animation.fadeOut(),
         // unrelated recompositions (download ticks in result
         // cards) must not re-run the whole search pipeline, and
         // the two CatalogSearchFilters are built once, not per app.
-        val exactLicenseFilter = remember(exactLicenses) {
-            CatalogSearchFilter(licenses = exactLicenses)
-        }
-        val customSizeFilter = remember(customSizeMin, customSizeMax) {
-            CatalogSearchFilter(
-                minSizeBytes = customSizeMin,
-                maxSizeBytes = customSizeMax,
-            )
-        }
         val baseResults = remember(
-            state.apps, query, favoritesOnly, state.favorites,
-            onlyInStore, onlyExternal, onlyNotInstalled,
-            onlyHasShots, onlyFreshWeek, onlyPermLight,
-            onlyPopular, onlyShotRich, onlyProfile, onlyDescRich,
-            state.installedTick, sizeFilter, licenseFilter,
-            exactLicenseFilter,
-            customSizeFilter, sourceFilter, categoryFilter,
+            state.apps, query, categoryFilter,
         ) {
             state.apps.filter { app ->
-            (q.isEmpty() || SearchMatch.matches(query, app)) &&
-                (!favoritesOnly || app.id in state.favorites) &&
-                (!onlyInStore || !app.isExternal) &&
-                (!onlyExternal || app.isExternal) &&
-                (!onlyNotInstalled ||
-                    state.installed(app) == null) &&
-                (!onlyHasShots ||
-                    app.screenshots.isNotEmpty()) &&
-                (!onlyFreshWeek ||
-                    isFreshThisWeek(app.publishedAt)) &&
-                (!onlyPermLight ||
-                    isPermissionLight(app)) &&
-                (!onlyPopular || isPopularApp(app)) &&
-                (!onlyShotRich || isScreenshotRich(app)) &&
-                (!onlyProfile || isProfileComplete(app)) &&
-                (!onlyDescRich || isDescriptionRich(app)) &&
-                (sizeFilter == null || when (sizeFilter) {
-                    "<10MB" -> app.apkSize in 1 until 10_485_760L
-                    "10–50MB" ->
-                        app.apkSize in 10_485_760L..52_428_800L
-                    else -> app.apkSize > 52_428_800L
-                }) &&
-                (licenseFilter == null ||
-                    licenseFamily(app.license) == licenseFilter) &&
-                (exactLicenses.isEmpty() ||
-                    exactLicenseFilter.matches(app)) &&
-                (customSizeMin == null && customSizeMax == null ||
-                    customSizeFilter.matches(app)) &&
-                (sourceFilter == null || app.sourceLabel == sourceFilter) &&
-                (categoryFilter == null ||
-                    categoryFilter == "全部" ||
-                    app.category == categoryFilter)
+                (q.isEmpty() ||
+                    SearchMatch.matches(query, app)) &&
+                    (categoryFilter == null ||
+                        categoryFilter == "全部" ||
+                        app.category == categoryFilter)
             }
         }
-        // Author aggregation chips (v0.8.0): who made the matches,
-        // biggest first; tap to see only that author's apps.
-        // Slim (v6.6.0): filter+groupBy built a whole list
-        // per author just to show its size; one counting
-        // pass (first-seen order kept, stable sort) gives
-        // the same chips.
-        val authorGroups = remember(baseResults) {
-            val counts = LinkedHashMap<String, Int>()
-            for (app in baseResults) {
-                if (app.author.isBlank()) continue
-                counts[app.author] =
-                    (counts[app.author] ?: 0) + 1
-            }
-            counts.entries
-                .map { it.key to it.value }
-                .sortedByDescending { it.second }
-                .take(12)
-        }
-        val authorFiltered = remember(baseResults, authorFilter) {
-            baseResults.filter { app ->
-                authorFilter == null || app.author == authorFilter
-            }
-        }
-        val results = remember(authorFiltered, sort, query) {
-            when {
-            // Default + a query = relevance order (exact and
-            // initials hits first, fuzzy typo hits last).
-            sort == SortMode.DEFAULT && q.isNotEmpty() ->
-                SearchMatch.search(authorFiltered, query)
-            sort == SortMode.COMBINED ->
-                authorFiltered.sortedCatalog(
-                    CatalogSortMode.COMBINED, query,
-                )
-            else -> sortApps(authorFiltered, sort)
+        val results = remember(baseResults, query) {
+            // Keyword = relevance order (exact and
+            // initials hits first, fuzzy typo hits last);
+            // no keyword = catalog order, as before.
+            if (q.isNotEmpty()) {
+                SearchMatch.search(baseResults, query)
+            } else {
+                baseResults
             }
         }
         // Slim (v5.3.0): results default to the first 30 with
@@ -2825,66 +2699,12 @@ exit = androidx.compose.animation.fadeOut(),
             }
         }
         Text(
-            "找到 ${results.size} 个" + if (anyFilter) {
-                "（筛选：" + listOfNotNull(
-                    if (favoritesOnly) "仅收藏" else null,
-                    if (onlyInStore) "仅店内下载" else null,
-                    if (onlyExternal) "仅官方外链" else null,
-                    if (onlyNotInstalled) "只看没装过" else null,
-                    if (onlyHasShots) "只看有截图" else null,
-                    if (onlyFreshWeek) "只看本周更新" else null,
-                    if (onlyPermLight) "只看权限克制" else null,
-                    if (onlyPopular) "只看人气高" else null,
-                    if (onlyShotRich) "只看截图齐全" else null,
-                    if (onlyProfile) "只看资料齐全" else null,
-                    if (onlyDescRich) "只看介绍清楚" else null,
-                    sizeFilter?.let { "体积 $it" },
-                    licenseFilter?.let { "许可证 $it" },
-                    exactLicenses.takeIf { it.isNotEmpty() }
-                        ?.joinToString("/")?.let { "许可证 $it" },
-                    if (customSizeMin != null ||
-                        customSizeMax != null
-                    ) {
-                        "体积范围"
-                    } else {
-                        null
-                    },
-                    sourceFilter,
-                    categoryFilter,
-                    authorFilter,
-                ).joinToString(" + ") + "）"
-            } else {
-                ""
-            },
+            "找到 ${results.size} 个" +
+                (categoryFilter?.let { "（分类：$it）" } ?: ""),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
         )
-        if (sort == SortMode.ACTIVITY ||
-            sort == SortMode.COMBINED
-        ) {
-            Text(
-                if (sort == SortMode.ACTIVITY) {
-                    "活跃优先：最近还在更新、星标高、质量分" +
-                        "高的排前面，久未更新的往后沉。"
-                } else {
-                    "质量+活跃：质量分和活跃度一起算，" +
-                        "搜了关键词时越相关的越靠前。"
-                } + if (results.isNotEmpty()) {
-                    "排第一的「" + results.first().name +
-                        "」活跃度 " +
-                        catalogActivityScore(results.first()) +
-                        " 分（满分约 100）。"
-                } else {
-                    ""
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(
-                    horizontal = 16.dp, vertical = 2.dp,
-                ),
-            )
-        }
         if (suggestions.isNotEmpty()) {
             FlowRow(
                 modifier = Modifier.fillMaxWidth()
@@ -2925,46 +2745,22 @@ exit = androidx.compose.animation.fadeOut(),
             ) {
                 EmptyState(
                     icon = Icons.Filled.SearchOff,
-                    title = if (favoritesOnly &&
-                        state.favorites.isEmpty()
-                    ) {
-                        "你还没收藏任何 App"
-                    } else {
-                        "没找到「$query」"
-                    },
+                    title = "没找到「$query」",
                     subtitle = if (anyFilter) {
-                        "现在开着筛选，符合的没有了。点下面" +
-                            "「清除筛选看全部」，或者换个关键词。"
+                        "现在选着分类，符合的没有了。点下面" +
+                            "「清除分类看全部」，或者换个关键词。"
                     } else {
                         "换个关键词试试，拼音首字母和打错" +
                             "一两个字也能找。也可以先逛逛下面这些。"
                     },
                     actionLabel = if (anyFilter) {
-                        "清除筛选看全部"
+                        "清除分类看全部"
                     } else {
                         null
                     },
                     onAction = if (anyFilter) {
                         {
-                            favoritesOnly = false
-                            onlyInStore = false
-                            onlyExternal = false
-                            onlyNotInstalled = false
-                            onlyHasShots = false
-                            onlyFreshWeek = false
-                            onlyPermLight = false
-                            onlyPopular = false
-                            onlyShotRich = false
-                            onlyProfile = false
-                            onlyDescRich = false
-                            sizeFilter = null
-                            licenseFilter = null
-                            sourceFilter = null
                             categoryFilter = null
-                            authorFilter = null
-                            exactLicenses = emptySet()
-                            customSizeMin = null
-                            customSizeMax = null
                             Haptics.tick()
                         }
                     } else {

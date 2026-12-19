@@ -78,9 +78,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         com.tuxunopen.android.data.RecentlyViewedStore.list(context),
     )
         private set
-    var ignoredUpdates by mutableStateOf(
-        com.tuxunopen.android.data.IgnoredUpdatesStore.list(context),
-    )
+    // Slim (v6.22.0): read in the background backfill
+    // below, not synchronously before the first frame.
+    var ignoredUpdates by mutableStateOf<Set<String>>(emptySet())
         private set
 
     /** First-launch onboarding gate (v1.0.0), UI-local pref. */
@@ -1086,6 +1086,8 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             val loadedBatchOp = BatchOperationStore.load(context)
             val loadedLog = CatalogSnapshotStore.log(context)
             val loadedPoints = CatalogSnapshotStore.points(context)
+            val loadedIgnored = com.tuxunopen.android.data
+                .IgnoredUpdatesStore.list(context)
             withContext(Dispatchers.Main) {
                 if (compareIds.isEmpty()) compareIds = loadedCompare
                 if (subscriptions.isEmpty()) {
@@ -1123,6 +1125,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 }
                 if (snapshotPoints.isEmpty()) {
                     snapshotPoints = loadedPoints
+                }
+                if (ignoredUpdates.isEmpty()) {
+                    ignoredUpdates = loadedIgnored
                 }
             }
         }

@@ -91,16 +91,25 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        installDynamicShortcuts()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(
-                this, Manifest.permission.POST_NOTIFICATIONS,
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
-        }
         setContent {
             StoreRoot(intent?.getStringExtra(EXTRA_SHORTCUT))
+        }
+        // Slim (v6.22.0): shortcut install (IPC) and the
+        // notification permission ask used to run before
+        // the first frame; both now wait until after it.
+        window.decorView.post {
+            installDynamicShortcuts()
+            if (Build.VERSION.SDK_INT >=
+                Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(
+                    this, Manifest.permission.POST_NOTIFICATIONS,
+                ) != PackageManager.PERMISSION_GRANTED
+            ) {
+                requestPermissions(
+                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                    1,
+                )
+            }
         }
     }
 
