@@ -1301,9 +1301,9 @@ if (id in before) already++ else added++
 return FavoriteImportApplyResult(
 addedCount = added,
 alreadyCount = already,
-skippedUnknownCount = selected.size - importable.size,
+skippedUnknownCount = selectedCount - importableIds.size,
 skippedUnselectedCount =
-preview.totalCount - selected.size,
+preview.totalCount - selectedCount,
 groupsAdded = groupsAdded,
 groupsMerged = groupsMerged,
 groupMembersAdded = groupMembersAdded,

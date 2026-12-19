@@ -683,7 +683,7 @@ object FavoriteGroups {
         // the groups; collect directly. Same groups.
         val out = ArrayList<FavoriteGroup>()
         for (i in 0 until arr.length()) {
-            arr.optJSONObject(i)?.let { out.add(groupFromJson(it)) }
+            arr.optJSONObject(i)?.let { groupFromJson(it) }?.let { out.add(it) }
         }
         return out
     }
@@ -1263,7 +1263,7 @@ object SavedSearches {
         // the searches; collect directly.
         val out = ArrayList<SavedSearch>()
         for (i in 0 until arr.length()) {
-            arr.optJSONObject(i)?.let { out.add(searchFromJson(it)) }
+            arr.optJSONObject(i)?.let { searchFromJson(it) }?.let { out.add(it) }
         }
         return out
     }
@@ -2488,7 +2488,7 @@ object NotificationInboxStore {
         // the entries; collect directly.
         val out = ArrayList<InboxEntry>()
         for (i in 0 until arr.length()) {
-            arr.optJSONObject(i)?.let { out.add(entryFromJson(it)) }
+            arr.optJSONObject(i)?.let { entryFromJson(it) }?.let { out.add(it) }
         }
         return out
     }
