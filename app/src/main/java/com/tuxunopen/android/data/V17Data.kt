@@ -1506,10 +1506,24 @@ fun catalogDistributionStats(
     // and the total in one pass, sort in place.
     val knownSizes = ArrayList<Long>()
     var totalKnownBytes = 0L
+    // Smallest/largest ride along in the same pass
+    // (first one wins ties, as minBy/maxBy did).
+    var smallestApp: CatalogApp? = null
+    var largestApp: CatalogApp? = null
     for (app in apps) {
         if (app.apkSize > 0) {
             knownSizes.add(app.apkSize)
             totalKnownBytes += app.apkSize
+            if (smallestApp == null ||
+                app.apkSize < smallestApp.apkSize
+            ) {
+                smallestApp = app
+            }
+            if (largestApp == null ||
+                app.apkSize > largestApp.apkSize
+            ) {
+                largestApp = app
+            }
         }
     }
     knownSizes.sort()
@@ -1606,19 +1620,19 @@ fun catalogDistributionStats(
     return CatalogDistributionStats(
         totalCount = apps.size,
         totalKnownBytes = totalKnownBytes,
-        knownSizeCount = known.size,
-        unknownSizeCount = apps.size - known.size,
-        averageSizeBytes = if (known.isEmpty()) {
+        knownSizeCount = knownSizes.size,
+        unknownSizeCount = apps.size - knownSizes.size,
+        averageSizeBytes = if (knownSizes.isEmpty()) {
             0L
         } else {
-            totalKnownBytes / known.size
+            totalKnownBytes / knownSizes.size
         },
         medianSizeBytes = percentileOf(knownSizes, 50),
         p25SizeBytes = percentileOf(knownSizes, 25),
         p75SizeBytes = percentileOf(knownSizes, 75),
         p90SizeBytes = percentileOf(knownSizes, 90),
-        smallestApp = known.minByOrNull { it.apkSize },
-        largestApp = known.maxByOrNull { it.apkSize },
+        smallestApp = smallestApp,
+        largestApp = largestApp,
         byLicense = byLicense,
         byLicenseFamily = byLicenseFamily,
         bySource = bySource,
