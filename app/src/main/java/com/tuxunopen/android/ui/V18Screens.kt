@@ -206,10 +206,14 @@ fun MonthlyReportScreen(
         MonthlyUsageReports.exportText(report)
     }
     val activeDays = remember(report) {
-        report.byDay
-            .filter { it.bytes > 0L }
-            .sortedByDescending { it.bytes }
-            .take(5)
+        // Perf (v6.60.0): filter + sortedByDescending +
+        // take built three lists; copy once, drop empty
+        // days and sort in place, trim to five. Same days.
+        val days = report.byDay.toMutableList()
+        days.removeAll { it.bytes <= 0L }
+        days.sortByDescending { it.bytes }
+        if (days.size > 5) days.subList(5, days.size).clear()
+        days
     }
 
     Column(modifier = Modifier.fillMaxSize()) {

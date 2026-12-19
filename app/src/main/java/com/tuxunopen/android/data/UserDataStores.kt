@@ -2660,10 +2660,19 @@ object BatchOperationStore {
             obj.optString("operation"),
         ) ?: return null
         val rawIds = obj.optJSONArray("appIds") ?: return null
-        val appIds = (0 until rawIds.length())
-            .map { rawIds.optString(it).trim() }
-            .filter { it.length in 1..128 && ID_PATTERN.matches(it) }
-            .distinct()
+        // Perf (v6.60.0): map + filter + distinct built
+        // three lists; collect in one pass, deduping as
+        // we go. Same ids and order.
+        val appIds = ArrayList<String>()
+        val seenIds = HashSet<String>()
+        for (i in 0 until rawIds.length()) {
+            val id = rawIds.optString(i).trim()
+            if (id.length in 1..128 &&
+                ID_PATTERN.matches(id) && seenIds.add(id)
+            ) {
+                appIds.add(id)
+            }
+        }
         if (appIds.isEmpty()) return null
         val rawStatuses = obj.optJSONObject("statuses")
         val statuses = LinkedHashMap<String, BatchItemStatus>()
@@ -2709,9 +2718,17 @@ object BatchOperationStore {
         note: String = "",
         nowMillis: Long = System.currentTimeMillis(),
     ): BatchOperationState {
-        val ids = appIds.map { it.trim() }
-            .filter { it.length in 1..128 && ID_PATTERN.matches(it) }
-            .distinct()
+        // Perf (v6.60.0): one pass, same ids and order.
+        val ids = ArrayList<String>()
+        val seenStartIds = HashSet<String>()
+        for (raw in appIds) {
+            val id = raw.trim()
+            if (id.length in 1..128 &&
+                ID_PATTERN.matches(id) && seenStartIds.add(id)
+            ) {
+                ids.add(id)
+            }
+        }
         val state = BatchOperationState(
             operation = operation,
             appIds = ids,

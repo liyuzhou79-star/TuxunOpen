@@ -544,10 +544,19 @@ object AppHealthCheck {
         }
 
         // 权限风险: real declared permissions of the installed app.
-        val highRisk = info.permissions
-            .filter { it in healthHighRiskPermissions }
-            .distinct()
-            .sorted()
+        // Perf (v6.60.0): filter + distinct + sorted
+        // built three lists; collect deduped in one pass
+        // and sort in place. Same permissions and score.
+        val highRisk = ArrayList<String>()
+        val seenRisk = HashSet<String>()
+        for (permission in info.permissions) {
+            if (permission in healthHighRiskPermissions &&
+                seenRisk.add(permission)
+            ) {
+                highRisk.add(permission)
+            }
+        }
+        highRisk.sort()
         if (highRisk.isNotEmpty()) {
             score -= minOf(24, 6 + highRisk.size * 4)
             issues.add(
@@ -1442,9 +1451,17 @@ object DownloadTrafficStore {
         val seen = current.map { key(it) }.toMutableSet()
         val fresh = imported.filter { seen.add(key(it)) }
         if (fresh.isEmpty()) return 0
-        val merged = (fresh + current)
-            .sortedByDescending { it.timeMillis }
-            .take(MAX_ENTRIES)
+        // Perf (v6.60.0): one collect + in-place stable
+        // sort + trim, same merged traffic log.
+        val merged = ArrayList<DownloadTrafficEntry>(
+            fresh.size + current.size,
+        )
+        merged.addAll(fresh)
+        merged.addAll(current)
+        merged.sortByDescending { it.timeMillis }
+        if (merged.size > MAX_ENTRIES) {
+            merged.subList(MAX_ENTRIES, merged.size).clear()
+        }
         persist(context, merged)
         return fresh.size
     }

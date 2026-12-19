@@ -2666,9 +2666,19 @@ object CatalogSnapshotStore {
         val known = current.map { key(it) }.toMutableSet()
         val fresh = imported.filter { !it.isEmpty && known.add(key(it)) }
         if (fresh.isEmpty()) return 0
-        val merged = (fresh + current)
-            .sortedByDescending { it.timeMillis }
-            .take(MAX_HISTORY)
+        // Perf (v6.60.0): concat + sortedByDescending +
+        // take built three lists; collect once and sort
+        // in place (stable, fresh still first on ties),
+        // trim to the cap. Same merged history.
+        val merged = ArrayList<CatalogChangeEntry>(
+            fresh.size + current.size,
+        )
+        merged.addAll(fresh)
+        merged.addAll(current)
+        merged.sortByDescending { it.timeMillis }
+        if (merged.size > MAX_HISTORY) {
+            merged.subList(MAX_HISTORY, merged.size).clear()
+        }
         val arr = JSONArray()
         for (entry in merged) arr.put(entryToJson(entry))
         prefs(context).edit()

@@ -609,10 +609,25 @@ const val SHARE_DATA_MARKER: String =
 const val COMPACT_PREFIX: String = "TUXUNOPEN-FAV1:"
 
 /** One-line compact code for [ids] (no groups/names). */
-fun compactCode(ids: Collection<String>): String =
-COMPACT_PREFIX + ids.map { it.trim() }
-.filter { it.length in 1..128 && ID_PATTERN.matches(it) }
-.distinct().joinToString(",")
+fun compactCode(ids: Collection<String>): String {
+    // Perf (v6.60.0): map + filter + distinct +
+    // joinToString built several lists; append deduped
+    // ids straight into the builder. Same code text.
+    val out = StringBuilder(COMPACT_PREFIX)
+    val seen = HashSet<String>()
+    for (raw in ids) {
+        val id = raw.trim()
+        if (id.length in 1..128 &&
+            ID_PATTERN.matches(id) && seen.add(id)
+        ) {
+            if (out.length > COMPACT_PREFIX.length) {
+                out.append(',')
+            }
+            out.append(id)
+        }
+    }
+    return out.toString()
+}
 
 private fun groupToJson(group: FavoriteGroup): JSONObject =
 JSONObject()

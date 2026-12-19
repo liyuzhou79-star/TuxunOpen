@@ -169,6 +169,32 @@ enum class MyPage {
     HELP, COVERAGE, FEATURES,
 }
 
+// Perf (v6.60.0): the four stat spreads (top apps,
+// failure notes, source/category) each ran groupingBy
+// + eachCount + entries + sortedByDescending, building
+// several lists. Count in one pass into a linked map
+// (first-seen order kept), sort entries in place
+// (stable, ties keep first-seen order) and trim to the
+// limit. A null key skips the item, as the old filter
+// did. Same labels, counts and order.
+private fun <T> countDesc(
+    items: List<T>,
+    limit: Int,
+    key: (T) -> String?,
+): List<Map.Entry<String, Int>> {
+    val counts = LinkedHashMap<String, Int>()
+    for (item in items) {
+        val label = key(item) ?: continue
+        counts[label] = (counts[label] ?: 0) + 1
+    }
+    val out = ArrayList(counts.entries)
+    out.sortByDescending { it.value }
+    if (limit in 1 until out.size) {
+        out.subList(limit, out.size).clear()
+    }
+    return out
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MyScreen(
@@ -3129,6 +3155,9 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.60.0" to "更顺：" +
+                            "统计导入一" +
+                            "趟。",
                         "v6.59.0" to "更顺：" +
                             "订阅帮助一" +
                             "趟。",
@@ -5276,10 +5305,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         // records; download ticks no longer
                         // re-group everything each recompose.
                         val topApps = remember(records) {
-                            records.groupingBy { it.appName }
-                                .eachCount().entries
-                                .sortedByDescending { it.value }
-                                .take(5)
+                            countDesc(records, 5) { it.appName }
                         }
                         if (topApps.isNotEmpty()) {
                             Spacer(Modifier.height(10.dp))
@@ -5294,14 +5320,13 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             }
                         }
                         val failNotes = remember(records) {
-                            records
-                                .filter {
-                                    !it.ok && it.note.isNotBlank()
+                            countDesc(records, 3) {
+                                if (!it.ok && it.note.isNotBlank()) {
+                                    it.note
+                                } else {
+                                    null
                                 }
-                                .groupingBy { it.note }
-                                .eachCount().entries
-                                .sortedByDescending { it.value }
-                                .take(3)
+                            }
                         }
                         if (failNotes.isNotEmpty()) {
                             Spacer(Modifier.height(10.dp))
@@ -5621,9 +5646,9 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val sourceSpread = remember(apps) {
-                        apps.groupingBy { it.sourceLabel }
-                            .eachCount().entries
-                            .sortedByDescending { it.value }
+                        countDesc(apps, Int.MAX_VALUE) {
+                            it.sourceLabel
+                        }
                     }
                     for ((label, count) in sourceSpread) {
                         StatRow(label, count, apps.size)
@@ -5634,9 +5659,9 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val categorySpread = remember(apps) {
-                        apps.groupingBy { it.category }
-                            .eachCount().entries
-                            .sortedByDescending { it.value }
+                        countDesc(apps, Int.MAX_VALUE) {
+                            it.category
+                        }
                     }
                     for ((label, count) in categorySpread) {
                         StatRow(label, count, apps.size)
