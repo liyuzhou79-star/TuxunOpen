@@ -273,8 +273,8 @@ object GitHubAuth {
         if (owner.isEmptyDirect() || owner.length > 39) {
             return false
         }
-        if (owner.firstDirectOrNull() == '-' ||
-            owner.lastDirectOrNull() == '-'
+        if (owner[0] == '-' ||
+            owner[owner.length - 1] == '-'
         ) {
             return false
         }
