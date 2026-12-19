@@ -1069,8 +1069,6 @@ fun downloadTrafficStats(
     topApps: Int = 10,
     dayBuckets: Int = 14,
 ): DownloadTrafficStats {
-    fun bytesOf(kind: TrafficNetworkKind): Long =
-        entries.filter { it.networkKind == kind }.sumOf { it.bytes }
     val today = formatCatalogDay(nowMillis)
     val byDayMap = LinkedHashMap<String, TrafficBucket>()
     // Oldest first so a bar chart reads left-to-right in time.
@@ -1081,8 +1079,49 @@ fun downloadTrafficStats(
         val label = formatCatalogDay(cal.timeInMillis)
         byDayMap[label] = TrafficBucket(label, 0L, 0)
     }
+    // Slim (v6.3.0): totals, success/failure, per-network,
+    // today/7d/30d windows and the largest entry used to be
+    // a dozen filter+sumOf passes; one accumulating pass
+    // now computes them all (values unchanged).
+    var totalBytes = 0L
+    var successCount = 0
+    var successBytes = 0L
+    var failedBytes = 0L
+    var todayBytes = 0L
+    var last7DaysBytes = 0L
+    var last30DaysBytes = 0L
+    var largest: DownloadTrafficEntry? = null
+    val networkBytes =
+        LongArray(TrafficNetworkKind.entries.size)
+    val networkCounts =
+        IntArray(TrafficNetworkKind.entries.size)
     for (entry in entries) {
+        totalBytes += entry.bytes
+        if (entry.ok) {
+            successCount++
+            successBytes += entry.bytes
+        } else {
+            failedBytes += entry.bytes
+        }
+        networkBytes[entry.networkKind.ordinal] += entry.bytes
+        networkCounts[entry.networkKind.ordinal]++
         val label = formatCatalogDay(entry.timeMillis)
+        if (label == today) todayBytes += entry.bytes
+        if (entry.timeMillis >=
+            nowMillis - 7L * 86_400_000L
+        ) {
+            last7DaysBytes += entry.bytes
+        }
+        if (entry.timeMillis >=
+            nowMillis - 30L * 86_400_000L
+        ) {
+            last30DaysBytes += entry.bytes
+        }
+        if (largest == null ||
+            entry.bytes > largest.bytes
+        ) {
+            largest = entry
+        }
         val bucket = byDayMap[label] ?: continue
         byDayMap[label] = bucket.copy(
             bytes = bucket.bytes + entry.bytes,
@@ -1101,37 +1140,41 @@ fun downloadTrafficStats(
     val byNetwork = TrafficNetworkKind.entries.map { kind ->
         TrafficBucket(
             label = kind.label,
-            bytes = bytesOf(kind),
-            count = entries.count { it.networkKind == kind },
+            bytes = networkBytes[kind.ordinal],
+            count = networkCounts[kind.ordinal],
         )
     }.filter { it.count > 0 }
         .sortedByDescending { it.bytes }
     return DownloadTrafficStats(
-        totalBytes = entries.sumOf { it.bytes },
+        totalBytes = totalBytes,
         totalCount = entries.size,
-        successCount = entries.count { it.ok },
-        successBytes = entries.filter { it.ok }.sumOf { it.bytes },
-        failedBytes = entries.filter { !it.ok }.sumOf { it.bytes },
-        wifiBytes = bytesOf(TrafficNetworkKind.WIFI),
-        mobileBytes = bytesOf(TrafficNetworkKind.MOBILE),
-        ethernetBytes = bytesOf(TrafficNetworkKind.ETHERNET),
-        vpnBytes = bytesOf(TrafficNetworkKind.VPN),
-        unknownBytes = bytesOf(TrafficNetworkKind.UNKNOWN),
-        todayBytes = entries
-            .filter { formatCatalogDay(it.timeMillis) == today }
-            .sumOf { it.bytes },
-        last7DaysBytes = entries
-            .filter { it.timeMillis >= nowMillis - 7L * 86_400_000L }
-            .sumOf { it.bytes },
-        last30DaysBytes = entries
-            .filter { it.timeMillis >= nowMillis - 30L * 86_400_000L }
-            .sumOf { it.bytes },
+        successCount = successCount,
+        successBytes = successBytes,
+        failedBytes = failedBytes,
+        wifiBytes = networkBytes[
+            TrafficNetworkKind.WIFI.ordinal
+        ],
+        mobileBytes = networkBytes[
+            TrafficNetworkKind.MOBILE.ordinal
+        ],
+        ethernetBytes = networkBytes[
+            TrafficNetworkKind.ETHERNET.ordinal
+        ],
+        vpnBytes = networkBytes[
+            TrafficNetworkKind.VPN.ordinal
+        ],
+        unknownBytes = networkBytes[
+            TrafficNetworkKind.UNKNOWN.ordinal
+        ],
+        todayBytes = todayBytes,
+        last7DaysBytes = last7DaysBytes,
+        last30DaysBytes = last30DaysBytes,
         averageBytes = if (entries.isEmpty()) {
             0L
         } else {
-            entries.sumOf { it.bytes } / entries.size
+            totalBytes / entries.size
         },
-        largest = entries.maxByOrNull { it.bytes },
+        largest = largest,
         byNetwork = byNetwork,
         byApp = byApp,
         byDay = byDayMap.values.toList(),

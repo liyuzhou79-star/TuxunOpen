@@ -3032,6 +3032,13 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.3.0" to "继续精简：下" +
+                            "载记录分析、收" +
+                            "录构成与流量统" +
+                            "计计数合并成单" +
+                            "趟计算，刷新和" +
+                            "滚动更顺，样子" +
+                            "内容不变。",
                         "v6.2.0" to "继续精简：更" +
                             "新筛选、通知中" +
                             "心与目录健康度" +
@@ -4779,30 +4786,40 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 .onSurfaceVariant,
                         )
                     } else {
-                        // Slim (v6.0.0): header counts cached
-                        // on the records instead of recounting
-                        // on every recomposition.
+                        // Slim (v6.3.0): header counts were
+                        // four remembers each rescanning the
+                        // records; one remembered pass now
+                        // computes them all.
                         val now = System.currentTimeMillis()
-                        val okCount = remember(records) {
-                            records.count { it.ok }
+                        val recordCounts = remember(records) {
+                            var ok = 0
+                            var recent7 = 0
+                            var recent30 = 0
+                            val seenApps = HashSet<String>()
+                            for (record in records) {
+                                if (record.ok) ok++
+                                seenApps.add(record.appId)
+                                val age = now - record.timeMillis
+                                if (age < 7L * 86_400_000L) {
+                                    recent7++
+                                }
+                                if (age < 30L * 86_400_000L) {
+                                    recent30++
+                                }
+                            }
+                            DownloadRecordCounts(
+                                ok = ok,
+                                distinctApps = seenApps.size,
+                                last7 = recent7,
+                                last30 = recent30,
+                            )
                         }
+                        val okCount = recordCounts.ok
                         val failCount = records.size - okCount
-                        val distinctApps = remember(records) {
-                            records.map { it.appId }
-                                .distinct().size
-                        }
-                        val last7 = remember(records) {
-                            records.count {
-                                now - it.timeMillis <
-                                    7L * 86_400_000L
-                            }
-                        }
-                        val last30 = remember(records) {
-                            records.count {
-                                now - it.timeMillis <
-                                    30L * 86_400_000L
-                            }
-                        }
+                        val distinctApps =
+                            recordCounts.distinctApps
+                        val last7 = recordCounts.last7
+                        val last30 = recordCounts.last30
                         Text(
                             "最近 ${records.size} 条下载记录里，" +
                                 "成功 $okCount 次、失败 $failCount 次，" +
@@ -4903,17 +4920,31 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             fontWeight = FontWeight.Bold,
                         )
                         Spacer(Modifier.height(8.dp))
+                        // Slim (v6.3.0): fourteen count
+                        // passes over the records became one
+                        // bucketing pass (same day windows).
                         val perDay = remember(records) {
                             val dayMs = 86_400_000L
                             val todayStart =
                                 now - now % dayMs
+                            val windowStart =
+                                todayStart - 13 * dayMs
+                            val counts = IntArray(14)
+                            for (record in records) {
+                                val offset = record.timeMillis -
+                                    windowStart
+                                if (offset in 0 until
+                                    14 * dayMs
+                                ) {
+                                    counts[
+                                        (offset / dayMs).toInt()
+                                    ]++
+                                }
+                            }
                             (13 downTo 0).map { back ->
                                 val start =
                                     todayStart - back * dayMs
-                                start to records.count {
-                                    it.timeMillis in start until
-                                        start + dayMs
-                                }
+                                start to counts[13 - back]
                             }
                         }
                         val maxPerDay = perDay.maxOf { it.second }
@@ -4989,26 +5020,76 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             SectionTitle("收录构成")
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
+                    // Slim (v6.3.0): makeup counts and
+                    // biggest/smallest/newest were six
+                    // uncached full scans per recomposition;
+                    // one remembered pass computes them all
+                    // (ties keep the first app, as before).
+                    val makeup = remember(apps) {
+                        var curated = 0
+                        var auto = 0
+                        var external = 0
+                        var biggestApp: CatalogApp? = null
+                        var smallestApp: CatalogApp? = null
+                        var newestApp: CatalogApp? = null
+                        for (app in apps) {
+                            if (app.origin == "curated") {
+                                curated++
+                            }
+                            if (app.origin == "auto" &&
+                                !app.isExternal
+                            ) {
+                                auto++
+                            }
+                            if (app.isExternal) external++
+                            if (app.apkSize > 0) {
+                                if (biggestApp == null ||
+                                    app.apkSize >
+                                    biggestApp.apkSize
+                                ) {
+                                    biggestApp = app
+                                }
+                                if (smallestApp == null ||
+                                    app.apkSize <
+                                    smallestApp.apkSize
+                                ) {
+                                    smallestApp = app
+                                }
+                            }
+                            if (newestApp == null ||
+                                (app.publishedAt ?: "") >
+                                (newestApp.publishedAt ?: "")
+                            ) {
+                                newestApp = app
+                            }
+                        }
+                        CatalogMakeupCounts(
+                            curated = curated,
+                            auto = auto,
+                            external = external,
+                            biggest = biggestApp,
+                            smallest = smallestApp,
+                            newest = newestApp,
+                        )
+                    }
                     StatRow(
                         "人工精选",
-                        apps.count { it.origin == "curated" },
+                        makeup.curated,
                         apps.size,
                     )
                     StatRow(
                         "自动发现",
-                        apps.count { it.origin == "auto" && !it.isExternal },
+                        makeup.auto,
                         apps.size,
                     )
                     StatRow(
                         "官方外链",
-                        apps.count { it.isExternal },
+                        makeup.external,
                         apps.size,
                     )
-                    val biggest = apps.filter { it.apkSize > 0 }
-                        .maxByOrNull { it.apkSize }
-                    val smallest = apps.filter { it.apkSize > 0 }
-                        .minByOrNull { it.apkSize }
-                    val newest = apps.maxByOrNull { it.publishedAt ?: "" }
+                    val biggest = makeup.biggest
+                    val smallest = makeup.smallest
+                    val newest = makeup.newest
                     if (biggest != null) {
                         Text(
                             "最大的 App：" + biggest.name + "（" +
@@ -5542,6 +5623,22 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
         }
     }
 }
+
+private data class DownloadRecordCounts(
+    val ok: Int,
+    val distinctApps: Int,
+    val last7: Int,
+    val last30: Int,
+)
+
+private data class CatalogMakeupCounts(
+    val curated: Int,
+    val auto: Int,
+    val external: Int,
+    val biggest: CatalogApp?,
+    val smallest: CatalogApp?,
+    val newest: CatalogApp?,
+)
 
 private data class CatalogHealthCounts(
     val withIcon: Int,
