@@ -1389,8 +1389,6 @@ private val HELP_FAQS: List<FaqItem> = listOf(
     "筛选条下滑自动隐藏、上滑回来，列表占满屏。",
     "打开我的", V20Action.TAB_MY,
 ),
-    "打开我的", V20Action.TAB_MY,
-),
 )
 
 @Composable
