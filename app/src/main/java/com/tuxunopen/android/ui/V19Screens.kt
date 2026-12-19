@@ -275,7 +275,12 @@ fun SubscriptionManageScreen(
     val recentHits = remember(subs, state.changeHistory, state.apps) {
         val seen = HashSet<String>()
         val hits = ArrayList<Pair<CatalogApp, Long>>()
+        // Slim (v6.21.0): entries at or before the earliest
+        // subscription can never hit; skip without filtering.
+        val earliestSub = subs.minOfOrNull { it.createdAtMillis }
+            ?: return@remember hits
         for (entry in state.changeHistory) {
+            if (entry.timeMillis <= earliestSub) continue
             val eligible = subs.filter {
                 entry.timeMillis > it.createdAtMillis
             }
@@ -324,15 +329,6 @@ fun SubscriptionManageScreen(
                             modifier = Modifier.weight(1f),
                         )
                     }
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        "目录刷新时发现订阅的分类或作者有新收录的 " +
-                            "App，就会发通知并记进通知中心。" +
-                            "提醒只在本机比对目录，不额外联网。",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme
-                            .onPrimaryContainer,
-                    )
                     if (recentHits.isNotEmpty()) {
                         Spacer(Modifier.height(6.dp))
                         Text(
@@ -1225,12 +1221,19 @@ fun PerformanceScreen(
     LaunchedEffect(state.apps, tick) {
         val apps = state.apps
         iconCoverage = withContext(Dispatchers.IO) {
-            val urls = apps.mapNotNull { it.iconUrl }
-                .filter { it.isNotBlank() }
-            val cached = urls.count {
-                IconPreloader.isCached(context, it)
+            // Slim (v6.21.0): one pass instead of map+filter+count.
+            var total = 0
+            var cached = 0
+            for (app in apps) {
+                val url = app.iconUrl
+                if (!url.isNullOrBlank()) {
+                    total++
+                    if (IconPreloader.isCached(context, url)) {
+                        cached++
+                    }
+                }
             }
-            cached to urls.size
+            cached to total
         }
     }
     val settings = state.settings
@@ -1284,16 +1287,6 @@ fun PerformanceScreen(
                             )
                         }
                     }
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        "启动和目录加载的耗时只记在这台手机上，" +
-                            "不进设置备份。参考线只是同机前后对比" +
-                            "的尺子，网络慢时联网刷新超过参考线" +
-                            "很正常，不代表商店坏了。",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme
-                            .onPrimaryContainer,
-                    )
                     if (memory.lowMemory) {
                         Spacer(Modifier.height(6.dp))
                         Text(

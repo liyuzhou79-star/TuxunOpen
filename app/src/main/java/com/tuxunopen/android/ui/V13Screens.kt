@@ -901,16 +901,6 @@ exit = androidx.compose.animation.fadeOut(),
                         }
                     }
                 }
-                item(key = "changelog-footer") {
-                    Text(
-                        "更新说明来自每个 App 的官方发布渠道，" +
-                            "商店不改写。点任意卡片进详情能看完整信息。",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme
-                            .onSurfaceVariant,
-                        modifier = Modifier.padding(vertical = 8.dp),
-                    )
-                }
             }
         }
     }

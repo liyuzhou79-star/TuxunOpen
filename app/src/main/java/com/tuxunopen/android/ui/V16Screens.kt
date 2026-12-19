@@ -388,16 +388,6 @@ fun AppHealthScreen(
                     }
                 }
             }
-            item(key = "health-foot") {
-                Text(
-                    "体检只读本机已装信息和目录数据，不联网、不上传。" +
-                        "每个 App 的分数只因上面列出的问题扣，" +
-                        "权限真正给没给，以系统设置为准。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 16.dp),
-                )
-            }
         }
     }
 }
@@ -706,10 +696,9 @@ fun SmartRecommendScreen(
 ) {
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
-    var sort by remember { mutableStateOf(0) } // 0 综合 1 质量 2 星标 3 最新
-    // Slim (v5.6.0): up to 30 big cards listed in full;
-    // default to first 15, reset on sort change.
-    var showAllRec by remember(sort) { mutableStateOf(false) }
+    // Slim (v6.21.0): sort chips deleted, fixed overall
+    // order; default to first 15 of up to 30 cards.
+    var showAllRec by remember { mutableStateOf(false) }
     val result = remember(
         state.apps, state.favorites, state.ratingNotes,
         state.installedTick, state.recentlyViewed,
@@ -718,18 +707,7 @@ fun SmartRecommendScreen(
             state.apps, recommendationSignals(state), limit = 30,
         )
     }
-    val shown = remember(result, sort) {
-        when (sort) {
-            1 -> result.items.sortedByDescending { it.app.quality }
-            2 -> result.items.sortedByDescending {
-                it.app.stars ?: -1L
-            }
-            3 -> result.items.sortedByDescending {
-                it.app.publishedAt ?: ""
-            }
-            else -> result.items
-        }
-    }
+    val shown = result.items
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("为你推荐", onBack)
         if (result.items.isEmpty()) {
@@ -748,39 +726,6 @@ fun SmartRecommendScreen(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            item(key = "rec-head") {
-                val profile = result.profile
-                InfoCard(
-                    title = "推荐是怎么算的",
-                    body = profile.summary + "\n" +
-                        "信号都在这台手机上：收藏 ${profile.favoriteCount} 个、" +
-                        "评分 ${profile.ratedCount} 个" +
-                        "（高分 ${profile.highRatedCount} 个）、" +
-                        "已装 ${profile.installedCount} 个，" +
-                        "再叠加质量分、星标和更新活跃度。" +
-                        "已装、已收藏和你打低分的不会推，" +
-                        "停更的往后排但不藏起来。全程不联网。",
-                )
-            }
-            item(key = "rec-sort") {
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    listOf("综合推荐", "质量优先", "星标优先", "最新更新")
-                        .forEachIndexed { index, label ->
-                            FilterChip(
-                                selected = sort == index,
-                                onClick = {
-                                    sort = index
-                                    Haptics.tick()
-                                },
-                                label = { Text(label) },
-                            )
-                        }
-                }
-            }
             val shownRec = if (showAllRec) {
                 shown
             } else {
@@ -813,16 +758,6 @@ fun SmartRecommendScreen(
                         )
                     }
                 }
-            }
-            item(key = "rec-foot") {
-                Text(
-                    "推荐理由每条都写在卡片上，点卡片看详情，" +
-                        "按钮直接下载安装。觉得推得不对，" +
-                        "多收藏、多评分就会慢慢校准。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 16.dp),
-                )
             }
         }
     }
@@ -1259,17 +1194,6 @@ fun TrafficStatsScreen(
                     }
                 }
             }
-            item(key = "traffic-foot") {
-                Text(
-                    "流量只统计这个商店里的下载字节，" +
-                        "不含别的 App、系统更新和协议开销。" +
-                        "想省流量：设置里开「仅 Wi-Fi 下载」，" +
-                        "大包等连上 Wi-Fi 再下。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 16.dp),
-                )
-            }
         }
     }
 }
@@ -1586,18 +1510,6 @@ fun CategoryDepthScreen(
                             board.smallestBoard, onApp,
                         )
                     }
-                }
-                item(key = "depth-foot-$cat") {
-                    Text(
-                        "榜单都按目录现在的真实字段排：" +
-                            "活跃看发版新旧与频率，质量看爬虫质量分，" +
-                            "人气看 GitHub 星标（F-Droid 的 App 没星标，" +
-                            "不在人气榜里，不代表不好）。" +
-                            "商店没有服务器下载量，不编这个数。",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(vertical = 16.dp),
-                    )
                 }
             }
         }

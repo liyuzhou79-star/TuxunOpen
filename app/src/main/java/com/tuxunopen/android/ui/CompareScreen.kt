@@ -87,11 +87,12 @@ fun CompareScreen(
 ) {
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
-    // Slim (v6.14.0): index lookup; the remembered picks
-    // still scanned the catalog once per picked id.
+    // Slim (v6.21.0): at most two picks; a linear find per
+    // pick beats building a whole-catalog index.
     val picked = remember(state.apps, state.compareIds) {
-        val byId = state.apps.associateBy { it.id }
-        state.compareIds.mapNotNull { id -> byId[id] }
+        state.compareIds.mapNotNull { id ->
+            state.apps.firstOrNull { it.id == id }
+        }
     }
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
@@ -154,13 +155,6 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                     },
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    "在任何列表或详情页点对比图标也能选。" +
-                        "选满两个就自动出对比表。",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (picked.isNotEmpty()) {
                     Spacer(Modifier.height(8.dp))
@@ -411,10 +405,7 @@ private fun CompareTable(
                                     "${a.name} 占优 $leftWins 项。"
                             else ->
                                 "能比的项目里两边各占优 $leftWins 项，打平。"
-                        } +
-                            "比的是目录资料（体积、星标、更新新旧这些），" +
-                            "质量分看的是资料齐不齐，不代表哪个更好用。" +
-                            "点上面任意一个能看详情再决定。",
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
@@ -858,10 +849,11 @@ private fun CompareCell(
  */
 @Composable
 fun CompareTray(state: StoreState, onOpen: () -> Unit) {
-    // Slim (v6.14.0): index lookup inside the remember.
+    // Slim (v6.21.0): linear find per pick, no index build.
     val picked = remember(state.apps, state.compareIds) {
-        val byId = state.apps.associateBy { it.id }
-        state.compareIds.mapNotNull { id -> byId[id] }
+        state.compareIds.mapNotNull { id ->
+            state.apps.firstOrNull { it.id == id }
+        }
     }
     if (picked.isEmpty()) return
     Card(

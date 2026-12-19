@@ -1195,17 +1195,6 @@ fun BatchManageScreen(
                                 .titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
-                        Text(
-                            "勾选会记住，离开这一页也不会丢。" +
-                                "批量更新走商店下载队列逐个下、" +
-                                "校验好等你点安装；批量卸载" +
-                                "系统会逐个弹确认；导出清单" +
-                                "可以分享或复制成文本/JSON。",
-                            style = MaterialTheme.typography
-                                .bodyMedium,
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
-                        )
                         Spacer(Modifier.height(10.dp))
                         FlowRow(
                             horizontalArrangement =
@@ -1664,20 +1653,6 @@ exit = androidx.compose.animation.fadeOut(),
                     }
                 }
             }
-            item(key = "batch-foot") {
-                Text(
-                    "批量更新只下安装包并校验，装不装还是你" +
-                        "逐个点确认，系统也不会静默安装。" +
-                        "官方外链的 App 不在店内下载，" +
-                        "不会被批量更新带上。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme
-                        .onSurfaceVariant,
-                    modifier = Modifier.padding(
-                        horizontal = 4.dp, vertical = 8.dp,
-                    ),
-                )
-            }
         }
     }
 
@@ -1946,7 +1921,6 @@ fun NotificationCenterScreen(
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
 ) {
-    var filter by remember { mutableStateOf<InboxKind?>(null) }
     var unreadOnly by remember { mutableStateOf(false) }
     var feedback by remember { mutableStateOf<String?>(null) }
     var showClearConfirm by remember { mutableStateOf(false) }
@@ -1962,34 +1936,15 @@ fun NotificationCenterScreen(
     // Slim (v5.5.0): inbox keeps up to 100 entries and all
     // were listed; default to first 15, mark-all-read and
     // clear still cover everything.
-    var showAllInbox by remember(filter, unreadOnly) {
+    var showAllInbox by remember(unreadOnly) {
         mutableStateOf(false)
     }
-    val visible = remember(all, filter, unreadOnly) {
-        all.filter { entry ->
-            (filter == null || entry.kind == filter) &&
-                (!unreadOnly || !entry.read)
-        }
+    // Slim (v6.21.0): per-kind filter chips deleted; only
+    // the unread toggle remains.
+    val visible = remember(all, unreadOnly) {
+        if (unreadOnly) all.filter { !it.read } else all
     }
-    // Slim (v6.2.0): unread total plus per-kind total/unread
-    // used to rescan the inbox seven times per recomposition;
-    // one remembered pass computes them all.
-    val (unread, kindCounts) = remember(all) {
-        var unreadTotal = 0
-        val totals = mutableMapOf<InboxKind, Int>()
-        val unreads = mutableMapOf<InboxKind, Int>()
-        for (entry in all) {
-            totals[entry.kind] = (totals[entry.kind] ?: 0) + 1
-            if (!entry.read) {
-                unreadTotal++
-                unreads[entry.kind] =
-                    (unreads[entry.kind] ?: 0) + 1
-            }
-        }
-        unreadTotal to InboxKind.entries.associateWith { kind ->
-            (totals[kind] ?: 0) to (unreads[kind] ?: 0)
-        }
-    }
+    val unread = remember(all) { all.count { !it.read } }
 
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("通知中心", onBack)
@@ -2013,16 +1968,6 @@ fun NotificationCenterScreen(
                                 .titleMedium,
                             fontWeight = FontWeight.Bold,
                         )
-                        Text(
-                            "应用更新、下载完成、目录变更都记" +
-                                "在这里，不用翻三个地方。点一条" +
-                                "能打开对应的 App；关掉设置里" +
-                                "的提醒开关，对应通知就不再进来。",
-                            style = MaterialTheme.typography
-                                .bodyMedium,
-                            color = MaterialTheme.colorScheme
-                                .onSurfaceVariant,
-                        )
                         Spacer(Modifier.height(10.dp))
                         FlowRow(
                             horizontalArrangement =
@@ -2030,43 +1975,6 @@ fun NotificationCenterScreen(
                             modifier = Modifier.fillMaxWidth(),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            FilterChip(
-                                selected = filter == null,
-                                onClick = {
-                                    filter = null
-                                    Haptics.tick()
-                                },
-                                label = {
-                                    Text("全部 ${all.size}")
-                                },
-                            )
-                            for (kind in InboxKind.entries) {
-                                val (count, kindUnread) =
-                                    kindCounts[kind] ?: (0 to 0)
-                                FilterChip(
-                                    selected = filter == kind,
-                                    onClick = {
-                                        filter = if (filter == kind) {
-                                            null
-                                        } else {
-                                            kind
-                                        }
-                                        Haptics.tick()
-                                    },
-                                    label = {
-                                        Text(
-                                            kind.label + " " + count +
-                                                if (kindUnread > 0) {
-                                                    "（未读 " +
-                                                        kindUnread +
-                                                        "）"
-                                                } else {
-                                                    ""
-                                                },
-                                        )
-                                    },
-                                )
-                            }
                             FilterChip(
                                 selected = unreadOnly,
                                 onClick = {
@@ -2088,9 +1996,7 @@ fun NotificationCenterScreen(
                                     OutlinedButton(
                                         onClick = {
                                             val flipped = state
-                                                .markAllInboxRead(
-                                                    filter,
-                                                )
+                                                .markAllInboxRead(null)
                                             feedback =
                                                 "已标已读 $flipped 条。"
                                         },
@@ -2104,11 +2010,7 @@ fun NotificationCenterScreen(
                                         )
                                         Spacer(Modifier.width(6.dp))
                                         Text(
-                                            if (filter == null) {
-                                                "全部标已读"
-                                            } else {
-                                                "这类标已读"
-                                            },
+                                            "全部标已读",
                                         )
                                     }
                                 }
@@ -2326,19 +2228,6 @@ exit = androidx.compose.animation.fadeOut(),
                         )
                     }
                 }
-            }
-            item(key = "inbox-foot") {
-                Text(
-                    "通知只存在这台手机上，最多留 100 条，" +
-                        "旧的会自动掉出去。系统通知栏的提醒" +
-                        "和这里是同一件事的两个入口。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme
-                        .onSurfaceVariant,
-                    modifier = Modifier.padding(
-                        horizontal = 4.dp, vertical = 8.dp,
-                    ),
-                )
             }
         }
     }

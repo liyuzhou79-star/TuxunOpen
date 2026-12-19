@@ -303,60 +303,29 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
     }
 }
 
-private enum class RatingSort(val label: String) {
-    STARS_DESC("评分最高"),
-    STARS_ASC("评分最低"),
-    RECENT("最近编辑"),
-    NAME("按名称"),
-}
-
-/** All personal ratings/notes, sortable, tap through to detail. */
+/** All personal ratings/notes, best first, tap through to detail. */
 @Composable
 fun RatingsScreen(
     state: StoreState,
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
 ) {
-    var sort by remember { mutableStateOf(RatingSort.STARS_DESC) }
-    var notesOnly by remember { mutableStateOf(false) }
     var deleteTarget by remember { mutableStateOf<PersonalAppNote?>(null) }
-    // Slim (v5.0.0): default to the first fifteen entries
-    // with an expand toggle; switching sort/filter folds
-    // back. Sorting and per-row app lookup are cached
-    // (id index instead of a linear catalog scan per row).
-    var ratingsExpanded by remember(sort, notesOnly) {
+    // Slim (v6.21.0): sort chips and the notes-only filter
+    // deleted; fixed best-first order (the old default).
+    // Default to the first fifteen entries with an expand
+    // toggle; per-row app lookup uses an id index.
+    var ratingsExpanded by remember {
         mutableStateOf(false)
     }
     val appById = remember(state.apps) {
         state.apps.associateBy { it.id }
     }
-    val entries = remember(state.ratingNotes, notesOnly) {
-        state.ratingNotes
-            .filter { !notesOnly || it.note.isNotBlank() }
-    }
-    val sorted = remember(entries, sort, appById) {
-        when (sort) {
-            RatingSort.STARS_DESC -> entries.sortedWith(
+    val sorted = remember(state.ratingNotes) {
+        state.ratingNotes.sortedWith(
             compareByDescending<PersonalAppNote> { it.rating }
                 .thenByDescending { it.updatedAtMillis },
         )
-            RatingSort.STARS_ASC -> entries.sortedWith(
-            compareBy<PersonalAppNote> { it.rating }
-                .thenByDescending { it.updatedAtMillis },
-        )
-            RatingSort.RECENT ->
-            entries.sortedByDescending { it.updatedAtMillis }
-            // Slim (v6.16.0): name looked up per
-            // comparison; precompute once. Stable sort
-            // keeps the same order.
-            RatingSort.NAME -> entries
-                .map { entry ->
-                    (appById[entry.appId]?.name
-                        ?: entry.appId) to entry
-                }
-                .sortedBy { it.first }
-                .map { it.second }
-        }
     }
     val shownRatings = if (ratingsExpanded) {
         sorted
@@ -435,49 +404,13 @@ fun RatingsScreen(
                     }
                 }
             }
-            if (state.ratingNotes.isNotEmpty()) {
-                item(key = "sort-row") {
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        for (mode in RatingSort.entries) {
-                            FilterChip(
-                                selected = sort == mode,
-                                onClick = {
-                                    sort = mode
-                                    Haptics.tick()
-                                },
-                                label = { Text(mode.label) },
-                            )
-                        }
-                        FilterChip(
-                            selected = notesOnly,
-                            onClick = {
-                                notesOnly = !notesOnly
-                                Haptics.tick()
-                            },
-                            label = { Text("只看有笔记的") },
-                        )
-                    }
-                }
-            }
             if (sorted.isEmpty()) {
                 item(key = "empty") {
                     EmptyState(
                         icon = Icons.Filled.StarBorder,
-                        title = if (notesOnly) {
-                            "还没有写过笔记"
-                        } else {
-                            "这里还空着"
-                        },
-                        subtitle = if (notesOnly) {
-                            "关掉「只看有笔记的」，或去详情页补一篇笔记。"
-                        } else {
-                            "去任意 App 详情页打个分、写句笔记，" +
-                                "回来就能按评分排序看。"
-                        },
+                        title = "这里还空着",
+                        subtitle = "去任意 App 详情页打个分、写句笔记，" +
+                            "就会出现在这里，星高的排前面。",
                     )
                 }
             }

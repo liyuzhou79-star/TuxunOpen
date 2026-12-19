@@ -312,10 +312,7 @@ fun FavoritesShareScreen(
                             } else {
                                 "，加上 ${state.favoriteGroups.size} 个分组），" +
                                     "不含安装包。"
-                            } +
-                            "对方把整段文字粘贴到自己的 TuxunOpen " +
-                            "收藏夹分享页，就能预览并导入。" +
-                            "商店不托管安装包，下载仍然直连作者官方渠道。",
+                            },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -957,13 +954,7 @@ fun UpdatePolicyScreen(
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        AutoUpdatePolicy.summary(settings) +
-                            " 策略只管没人点时的自动下载：" +
-                            "刷新目录发现新版、且时段/充电/Wi-Fi " +
-                            "条件都满足，才自己排进下载队列。" +
-                            "你手动点更新永远立刻下，不受策略限制；" +
-                            "下完安装仍由你点。大包规则在" +
-                            "「设置 → 下载计划」，全局仅 Wi-Fi 也在设置里。",
+                        AutoUpdatePolicy.summary(settings),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -1400,17 +1391,26 @@ private fun localSlices(
     labelOf: (CatalogApp) -> String,
 ): List<DistributionSlice> {
     if (apps.isEmpty()) return emptyList()
-    val grouped = apps.groupBy(labelOf)
+    // Slim (v6.21.0): one pass accumulates count + bytes per
+    // label instead of groupBy plus a sumOf per group.
+    val counts = HashMap<String, Int>()
+    val byteSums = HashMap<String, Long>()
+    for (app in apps) {
+        val label = labelOf(app)
+        counts[label] = (counts[label] ?: 0) + 1
+        byteSums[label] = (byteSums[label] ?: 0L) +
+            app.apkSize.coerceAtLeast(0L)
+    }
     return labelsInOrder.mapNotNull { label ->
-        val group = grouped[label] ?: return@mapNotNull null
-        val bytes = group.sumOf { it.apkSize.coerceAtLeast(0L) }
+        val count = counts[label] ?: return@mapNotNull null
+        val bytes = byteSums[label] ?: 0L
         DistributionSlice(
             key = label,
             label = label,
-            count = group.size,
-            percent = group.size * 100.0 / apps.size,
+            count = count,
+            percent = count * 100.0 / apps.size,
             totalBytes = bytes,
-            averageBytes = bytes / group.size,
+            averageBytes = bytes / count,
         )
     }
 }
@@ -1658,8 +1658,7 @@ fun CatalogVizScreen(
                             } ?: "") +
                             (stats.smallestApp?.let {
                                 "最小的是 ${it.name}（${formatSize(it.apkSize)}）。"
-                            } ?: "") +
-                            "下面按维度看分布，点开任意一条能看到具体 App。",
+                            } ?: ""),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -1715,42 +1714,6 @@ fun CatalogVizScreen(
                     }
                 }
             }
-            item(key = "viz-dimension-note") {
-                AnimatedContent(
-                    targetState = dimension,
-                    label = "viz-dimension-note",
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
-                ) { current ->
-                    Text(
-                        when (current) {
-                            0 -> "按开源许可证分组，尾巴太长的" +
-                                "合并成「其他」。许可证决定能不能" +
-                                "在商店内直连官方源下载。"
-                            1 -> "把许可证按传染性归成家族：" +
-                                "GPL 一家、宽松的一家，一眼看清。"
-                            2 -> "按安装包官方来源分组：" +
-                                "GitHub 发布、F-Droid 仓库或作者官网。" +
-                                "商店只存目录，不存安装包。"
-                            3 -> "精选是人工核过来源的，" +
-                                "自动发现是爬虫按开源门槛收的。"
-                            4 -> "商店内下载的直接在 TuxunOpen 里装；" +
-                                "官方外链的跳到官方页自己下。"
-                            5 -> "按用途分类分组，尾巴太长的" +
-                                "合并成「其他」，看看哪类还缺货。"
-                            6 -> "按安装包体积区间分组，" +
-                                "大小未知的单独一档，不冒充小包。"
-                            7 -> "爬虫给的质量分分布，" +
-                                "没打分的不算差，只是还没评上。"
-                            else -> "按最近一次发布距今多久分组，" +
-                                "太久没更新的可能已经停更，" +
-                                "装之前多看一眼。"
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 4.dp),
-                    )
-                }
-            }
             items(
                 slices,
                 key = { "viz-" + dimension + "-" + it.key },
@@ -1776,14 +1739,6 @@ fun CatalogVizScreen(
                 )
             }
             item(key = "viz-tail") {
-                Text(
-                    "分布按当前目录实时计算，目录刷新后自动变化。" +
-                        "大小未知、时间未知、还没打分都单独成组，" +
-                        "不冒充任何一档。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 4.dp),
-                )
                 Spacer(Modifier.height(24.dp))
             }
         }

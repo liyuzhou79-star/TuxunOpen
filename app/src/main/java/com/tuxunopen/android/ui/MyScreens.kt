@@ -378,8 +378,7 @@ private fun MyRoot(
                     if (state.ratingNotes.isEmpty()) {
                         "给 App 打星、写笔记，只存在这台手机上"
                     } else {
-                        "已记录 ${state.ratingNotes.size} 个，" +
-                            "可按评分排序看"
+                        "已记录 ${state.ratingNotes.size} 个，星高的排前面"
                     },
                 ) {
                     onPage(MyPage.RATINGS)
@@ -789,15 +788,6 @@ private fun OfflineScreen(
                                 style = MaterialTheme.typography
                                     .titleMedium,
                                 fontWeight = FontWeight.Bold,
-                            )
-                            Text(
-                                "这些是已经下到手机里的安装包，" +
-                                    "没网也能装。删掉只是清缓存，" +
-                                    "不影响已经装好的 App。",
-                                style = MaterialTheme.typography
-                                    .bodyMedium,
-                                color = MaterialTheme.colorScheme
-                                    .onSurfaceVariant,
                             )
                             if (note != null) {
                                 Spacer(Modifier.height(6.dp))
@@ -1906,10 +1896,7 @@ private fun InstalledScreen(
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
-                                "按安装包大小从大到小排。" +
-                                    "这里只算安装包本身，" +
-                                    "不含 App 的数据和缓存。" +
-                                    if (updateCount > 0) {
+                                if (updateCount > 0) {
                                         "其中 $updateCount 个有新版。"
                                     } else {
                                         "暂时都没有新版。"
@@ -3092,6 +3079,11 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.21.0" to "剩余页面" +
+                            "精简：评分、" +
+                            "推荐、通知删" +
+                            "无用筛选排序" +
+                            "与旁白。",
                         "v6.20.0" to "打开更" +
                             "快：15 份存" +
                             "档后台读，不" +
@@ -3726,7 +3718,6 @@ private fun FavoritesScreen(
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
 ) {
-    var favSort by remember { mutableStateOf(0) }
     // Tag filter (v0.8.0): null = all, "" = untagged, else tag name.
     var tagFilter by remember { mutableStateOf<String?>(null) }
     // Group filter (v1.3.0): null = all, "" = ungrouped, else group id.
@@ -3755,19 +3746,7 @@ private fun FavoritesScreen(
     val favoritesRaw = remember(state.apps, state.favorites) {
         state.apps.filter { it.id in state.favorites }
     }
-    val favoritesSorted = remember(favoritesRaw, favSort) {
-        when (favSort) {
-            1 -> favoritesRaw.sortedByDescending { it.stars ?: 0L }
-            // Slim (v6.12.0): lowercase name precomputed
-            // once per app instead of per comparison;
-            // stable sort keeps the same order.
-            2 -> favoritesRaw
-                .map { it.name.lowercase() to it }
-                .sortedBy { it.first }
-                .map { it.second }
-            else -> favoritesRaw
-        }
-    }
+    val favoritesSorted = favoritesRaw
     // Slim (v5.9.0): tag counts cached once (each chip used
     // to recount every favorite on every recomposition) and
     // the chip wall defaults to the first 12 tags; the
@@ -3863,7 +3842,7 @@ private fun FavoritesScreen(
     // card plus its tag/group button row; show the first 20
     // until expanded. Batch actions still cover all of them.
     var favoritesExpanded by remember(
-        favSort, tagFilter, groupFilter,
+        tagFilter, groupFilter,
     ) { mutableStateOf(false) }
     val shownFavorites = if (favoritesExpanded) {
         favorites
@@ -4776,13 +4755,14 @@ private fun parseFavoritesImport(
             .map { it.trim().trim('-', '·', '•', '"', '\'') }
             .filter { it.isNotEmpty() }
     }
+    val distinctEntries = entries.distinct()
     val found = LinkedHashSet<String>()
     var unknown = 0
-    for (entry in entries.distinct()) {
+    for (entry in distinctEntries) {
         val app = byId[entry] ?: byPackage[entry]
         if (app != null) found.add(app.id) else unknown++
     }
-    return FavoritesImportResult(found, unknown, entries.distinct().size)
+    return FavoritesImportResult(found, unknown, distinctEntries.size)
 }
 
 // Slim (v6.1.0): every stats header/distribution number in

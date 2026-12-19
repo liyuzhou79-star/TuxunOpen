@@ -878,16 +878,6 @@ fun MonthlyReportScreen(
                     }
                 }
             }
-            item(key = "month-foot") {
-                Text(
-                    "流量只统计这个商店里的下载字节，" +
-                        "其他 App 用的不算。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 8.dp),
-                )
-                Spacer(Modifier.height(24.dp))
-            }
         }
     }
 }
@@ -1313,27 +1303,6 @@ fun WidgetScreen(
                 }
             }
             item(key = "widget-foot") {
-                Text(
-                    "小部件只读本机目录和已装清单，不联网、" +
-                        "不费流量。忽略掉的更新不算进更新数" +
-                        if (snapshot.ignoredUpdateCount > 0) {
-                            "（你忽略了 " +
-                                "${snapshot.ignoredUpdateCount} 个）"
-                        } else {
-                            ""
-                        } +
-                        "；官方外链的更新在别处更新，" +
-                        "也不算" +
-                        if (snapshot.externalUpdateCount > 0) {
-                            "（有 " +
-                                "${snapshot.externalUpdateCount} 个）"
-                        } else {
-                            ""
-                        } + "。",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 8.dp),
-                )
                 Spacer(Modifier.height(24.dp))
             }
         }
