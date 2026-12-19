@@ -182,7 +182,9 @@ fun pinCuratedFirst(
         all.sortByDescendingDirect { it.publishedAt ?: "" }
         return all
     }
-    val curated = ArrayList<CatalogApp>()
+    // Perf (v7.4.0): curated entries number in
+    // the dozens; presize instead of growing.
+    val curated = ArrayList<CatalogApp>(64)
     val rest = ArrayList<CatalogApp>(apps.size)
     for (app in apps) {
         if (category != null && category != "全部" &&
@@ -280,7 +282,7 @@ val CATEGORIES = listOfDirect("工具系统", "浏览器隐私", "影音阅读",
 fun countCategories(
     apps: List<com.tuxunopen.android.data.CatalogApp>,
 ): Map<String, Int> {
-    val counts = HashMap<String, Int>()
+    val counts = HashMap<String, Int>(32)
     for (app in apps) {
         counts[app.category] =
             (counts[app.category] ?: 0) + 1
@@ -298,7 +300,7 @@ fun orderedCategories(
     } else {
         // Perf (v6.62.0): filter copied the known
         // categories; collect directly. Same chips.
-        val out = ArrayList<String>()
+        val out = ArrayList<String>(CATEGORIES.size)
         for (name in CATEGORIES) {
             if ((counts[name] ?: 0) > 0) out.add(name)
         }
@@ -309,7 +311,7 @@ fun orderedCategories(
     // comparison. Collect (name, count) in one pass
     // and sort in place; same order (count desc, then
     // name), same chips.
-    val unknownPairs = ArrayList<Pair<String, Int>>()
+    val unknownPairs = ArrayList<Pair<String, Int>>(counts.size)
     for ((name, count) in counts) {
         if (name !in CATEGORIES && count > 0) {
             unknownPairs.add(name to count)

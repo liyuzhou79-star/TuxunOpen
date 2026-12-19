@@ -83,7 +83,18 @@ internal inline fun <T> Iterable<T>.firstDirect(
 internal fun Iterable<String>.joinDirect(
     separator: String,
 ): String {
-    val sb = StringBuilder()
+    // Perf (v7.4.0): long joins (exports, share
+    // lists) grew the builder by doubling; a
+    // collection knows its lengths up front.
+    val sb = if (this is Collection<String>) {
+        var total = 0
+        for (part in this) total += part.length
+        StringBuilder(
+            total + separator.length * (size - 1).coerceAtLeastDirect(0),
+        )
+    } else {
+        StringBuilder()
+    }
     var first = true
     for (part in this) {
         if (!first) sb.append(separator)
@@ -110,7 +121,11 @@ internal inline fun <T> Iterable<T>.joinDirect(
 internal fun Iterable<String>.sortedJoinDirect(
     separator: String,
 ): String {
-    val copy = ArrayList<String>()
+    val copy = if (this is Collection<String>) {
+        ArrayList<String>(size)
+    } else {
+        ArrayList<String>()
+    }
     for (part in this) copy.add(part)
     copy.sortDirect()
     return copy.joinDirect(separator)
@@ -133,7 +148,9 @@ internal fun <T> List<T>.dropDirect(n: Int): List<T> {
 }
 
 internal fun <T> Collection<T>.toSetDirect(): Set<T> {
-    val out = LinkedHashSet<T>(size)
+    // Perf (v7.4.0): size alone rehashed near the
+    // end (0.75 load factor); presize past it.
+    val out = LinkedHashSet<T>(size * 2)
     for (item in this) out.add(item)
     return out
 }
@@ -174,7 +191,11 @@ internal fun <T> List<T>.dropLastDirect(n: Int): List<T> {
 }
 
 internal fun <T : Comparable<T>> Iterable<T>.sortedDirect(): List<T> {
-    val copy = ArrayList<T>()
+    val copy = if (this is Collection<T>) {
+        ArrayList<T>(size)
+    } else {
+        ArrayList<T>()
+    }
     for (item in this) copy.add(item)
     copy.sortDirect()
     return copy
@@ -245,30 +266,74 @@ internal fun String.firstDirectOrNull(): Char? =
 // the regex engine; remaining first()/last()/indexOf
 // took stdlib lambda passes. These direct helpers scan
 // once and return the same values in the same order.
+// Perf (v7.4.0): the index order was an
+// ArrayList<Int>, boxing every index (2690 boxed
+// Integers for the 全部 time sort alone, 42 call
+// sites in all). Bottom-up stable merge sort over
+// an IntArray instead: keys still computed once,
+// ties still keep the original order, result
+// identical in both directions.
+internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByKeyDirect(
+    descending: Boolean,
+    selector: (T) -> R,
+) {
+    val n = size
+    if (n < 2) return
+    val keys = ArrayList<R>(n)
+    for (item in this) keys.add(selector(item))
+    var src = IntArray(n) { it }
+    var dst = IntArray(n)
+    var width = 1
+    while (width < n) {
+        var start = 0
+        while (start < n) {
+            val mid = minDirect(start + width, n)
+            val end = minDirect(start + width * 2, n)
+            var i = start
+            var j = mid
+            var k = start
+            while (i < mid && j < end) {
+                val cmp = keys[src[i]].compareTo(keys[src[j]])
+                if (if (descending) cmp >= 0 else cmp <= 0) {
+                    dst[k] = src[i]
+                    i += 1
+                } else {
+                    dst[k] = src[j]
+                    j += 1
+                }
+                k += 1
+            }
+            while (i < mid) {
+                dst[k] = src[i]
+                i += 1
+                k += 1
+            }
+            while (j < end) {
+                dst[k] = src[j]
+                j += 1
+                k += 1
+            }
+            start += width * 2
+        }
+        val tmp = src
+        src = dst
+        dst = tmp
+        width *= 2
+    }
+    val copy = ArrayList(this)
+    for (index in indices) this[index] = copy[src[index]]
+}
+
 internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByDirect(
     selector: (T) -> R,
 ) {
-    if (size < 2) return
-    val keys = ArrayList<R>(size)
-    for (item in this) keys.add(selector(item))
-    val order = ArrayList<Int>(size)
-    for (index in indices) order.add(index)
-    order.sortWithDirect { a, b -> keys[a].compareTo(keys[b]) }
-    val copy = ArrayList(this)
-    for (index in indices) this[index] = copy[order[index]]
+    sortByKeyDirect(false, selector)
 }
 
 internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByDescendingDirect(
     selector: (T) -> R,
 ) {
-    if (size < 2) return
-    val keys = ArrayList<R>(size)
-    for (item in this) keys.add(selector(item))
-    val order = ArrayList<Int>(size)
-    for (index in indices) order.add(index)
-    order.sortWithDirect { a, b -> keys[b].compareTo(keys[a]) }
-    val copy = ArrayList(this)
-    for (index in indices) this[index] = copy[order[index]]
+    sortByKeyDirect(true, selector)
 }
 
 internal fun <T> List<T>.firstDirect(): T {
@@ -1139,7 +1204,9 @@ fun <T> Result<T>.getOrDefaultDirect(
 internal inline fun <K, V, R> Map<K, V>.mapValuesDirect(
     transform: (Map.Entry<K, V>) -> R,
 ): Map<K, R> {
-    val out = LinkedHashMap<K, R>()
+    // Perf (v7.4.0): presized like the other
+    // direct map builders; no end-of-build rehash.
+    val out = LinkedHashMap<K, R>(size * 2)
     for (entry in entries) {
         out[entry.key] = transform(entry)
     }
