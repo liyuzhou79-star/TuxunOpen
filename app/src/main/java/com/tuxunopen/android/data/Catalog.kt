@@ -1967,13 +1967,22 @@ object CatalogParser {
         return fallback
     }
 
-    private fun optLongOrNull(a: JSONObject, key: String): Long? =
+    private fun optLongOrNull(
+        a: JSONObject,
+        key: String,
+        max: Long,
+    ): Long? =
         // Only real numbers count; "abc"/true/objects in auto
         // entries must read as unknown, not 0 (v2.7.0).
         // Negatives too (v8.8.0): versionCode/stars/forks
         // are never negative, so -1 is a glitch, not data.
+        // Clamp (v9.6.0): absurd magnitudes (near
+        // Long.MAX) from a hostile mirror must not
+        // poison sorting/display; real maxima are
+        // versionCode 2.03B, stars 104918, forks 11035.
         (a.opt(key) as? Number)?.toLong()
             ?.takeIfDirect { it >= 0L }
+            ?.coerceAtMostDirect(max)
 
     /**
      * Parse one catalog document. This is the startup hot path
@@ -2009,7 +2018,15 @@ object CatalogParser {
         val root = JSONObject(text)
         val arr = root.optJSONArray("apps")
             ?: throw org.json.JSONException("catalog has no apps array")
-        val apps = ArrayList<CatalogApp>(arr.length())
+        // Cap (v9.6.0): a hostile mirror with a
+        // million-entry apps array overflowed
+        // arr.length() * 2 below into a negative
+        // HashSet capacity (startup crash) and
+        // pre-sized a giant list. Scan and presize
+        // clamp at 60000; the real catalog is 2919
+        // and grows by at most 260 per crawl.
+        val scanCount = minDirect(arr.length(), 60000)
+        val apps = ArrayList<CatalogApp>(scanCount)
         // Perf (v6.84.0/v6.99.0): presized for the
         // grown catalog; distinct interned keys
         // (authors, licenses, permission names...)
@@ -2023,8 +2040,8 @@ object CatalogParser {
             } else {
                 interned.getOrPutDirect(value) { value }
             }
-        val seenIds = HashSet<String>(arr.length() * 2)
-        for (i in 0 until arr.length()) {
+        val seenIds = HashSet<String>(scanCount * 2)
+        for (i in 0 until scanCount) {
             // One bad/duplicate entry must never poison the
             // whole catalog or crash Lazy lists with duplicate
             // keys (v2.7.0 crash fix): skip non-objects, blank
@@ -2050,8 +2067,10 @@ object CatalogParser {
             var entryId = rawId
             if (!seenIds.add(entryId)) {
                 val repoSlug = buildStringDirect {
-                    for (ch in (source?.optString("repo") ?: "")
-                        .lowercaseDirect()) {
+                    for (ch in capText(
+                        source?.optString("repo") ?: "",
+                        200,
+                    ).lowercaseDirect()) {
                         if (ch in 'a'..'z' || ch in '0'..'9') {
                             append(ch)
                         } else if (isNotEmpty() &&
@@ -2103,7 +2122,13 @@ object CatalogParser {
             // values so historyList can share the same
             // String objects instead of keeping a second
             // copy of each per app from startup on.
-            val publishedAtRaw = a.optString("publishedAt").trimDirect()
+            // Cap (v9.6.0): dates are 20 chars real;
+            // an uncapped megabyte date parked in
+            // memory and the detail layout.
+            val publishedAtRaw = capText(
+                a.optString("publishedAt").trimDirect(),
+                64,
+            )
             val releaseNotes =
                 capText(a.optString("releaseNotes"), 20000)
             apps.add(
@@ -2147,9 +2172,16 @@ object CatalogParser {
                         a.optString("iconUrl").trimDirect(),
                         2048,
                     ).ifBlankOrNullDirect(),
+                    // Cap (v9.6.0): interned fields must
+                    // be short, or a hostile mirror parks
+                    // unbounded distinct strings in the
+                    // intern table. Real values <= 6.
                     sourceType = intern(
-                        (source?.optString("type") ?: "")
-                            .trimDirect(),
+                        capText(
+                            (source?.optString("type")
+                                ?: "").trimDirect(),
+                            64,
+                        ),
                     ),
                     sourceRepo = source?.optString("repo")
                         ?.trimDirect()
@@ -2167,7 +2199,10 @@ object CatalogParser {
                     } else {
                         versionNameRaw
                     },
-                    versionCode = optLongOrNull(a, "versionCode"),
+                    versionCode = optLongOrNull(
+                        a, "versionCode",
+                        Int.MAX_VALUE.toLong(),
+                    ),
                     publishedAt = publishedAtRaw
                         .ifBlankOrNullDirect(),
                     releaseNotes = releaseNotes,
@@ -2196,8 +2231,11 @@ object CatalogParser {
                         ?.letDirect { capText(it, 200) }
                         ?.ifBlankOrNullDirect(),
                     origin = intern(
-                        a.optString("origin").trimDirect()
-                            .ifBlankDirect { "curated" },
+                        capText(
+                            a.optString("origin")
+                                .trimDirect(),
+                            64,
+                        ).ifBlankDirect { "curated" },
                     ),
                     // Perf (v6.41.0): licenseName repeats
                     // across apps like license/category;
@@ -2235,8 +2273,12 @@ object CatalogParser {
                                 }
                             },
                     ),
-                    stars = optLongOrNull(a, "stars"),
-                    forks = optLongOrNull(a, "forks"),
+                    stars = optLongOrNull(
+                        a, "stars", 100_000_000L,
+                    ),
+                    forks = optLongOrNull(
+                        a, "forks", 100_000_000L,
+                    ),
                     // Cap + dedupe + http(s)-only (v2.8.1):
                     // the detail strip composes every shot
                     // at once, so an unbounded/hostile list
@@ -2278,8 +2320,11 @@ object CatalogParser {
             )
         }
         return Catalog(
-            generatedAt = root.optString("generatedAt")
-                .trimDirect(),
+            generatedAt = capText(
+                root.optString("generatedAt")
+                    .trimDirect(),
+                64,
+            ),
             apps = apps,
             changelog = CatalogChangelogParser.parse(root),
         )
@@ -2347,9 +2392,17 @@ object CatalogParser {
         val out = ArrayList<HistoryEntry>(minDirect(arr.length(), 50))
         for (i in 0 until minDirect(arr.length(), 50)) {
             val h = arr.optJSONObject(i) ?: continue
-            val versionRaw = h.optString("version").trimDirect()
+            // Caps (v9.6.0): history version/date
+            // were the last uncapped text fields
+            // (real maxima 55/20).
+            val versionRaw = capText(
+                h.optString("version").trimDirect(), 200,
+            )
             if (versionRaw.isBlankDirect()) continue
-            val publishedRaw = h.optString("publishedAt").trimDirect()
+            val publishedRaw = capText(
+                h.optString("publishedAt").trimDirect(),
+                64,
+            )
             val notesRaw = h.optString("notes")
             out.add(
                 HistoryEntry(
@@ -2401,7 +2454,16 @@ object CatalogParser {
                 is JSONObject -> entry.optString("name")
                 else -> ""
             }
-            val name = raw.trimDirect().removePrefixDirect("android.permission.")
+            // Cap (v9.6.0): permissionList missed
+            // the v9.3.0 stringList item cap; real
+            // names are <= 93 chars.
+            val name = capText(
+                raw.trimDirect()
+                    .removePrefixDirect(
+                        "android.permission.",
+                    ),
+                200,
+            )
             // Perf (v6.45.0): 3808 permission entries hold
             // only ~484 distinct names; intern like
             // category/author/license so apps share one
@@ -4075,6 +4137,14 @@ object FavoritesStore {
      * on malformed JSON, like [parseImportIds].
      */
     fun parseImportGroups(text: String): List<FavoriteGroup> {
+        // Cap (v9.6.0): favorites cap at 1000 ids, so a real
+        // export is far under 2M chars; refuse a giant paste
+        // before JSON parsing can pin memory.
+        if (text.length > 2_000_000) {
+            throw IllegalArgumentException(
+                "导入内容太大了，请粘贴导出的完整文本。",
+            )
+        }
         var raw = text.trimDirect()
         if (raw.startsWithDirect("```")) {
             raw = raw.removePrefixDirect("```json").removePrefixDirect("```")
@@ -4099,6 +4169,12 @@ object FavoritesStore {
      * with a plain-language reason on anything malformed.
      */
     fun parseImportIds(text: String): List<String> {
+        // Cap (v9.6.0): same 2M-char paste ceiling as groups.
+        if (text.length > 2_000_000) {
+            throw IllegalArgumentException(
+                "导入内容太大了，请粘贴导出的完整文本。",
+            )
+        }
         var raw = text.trimDirect()
         if (raw.startsWithDirect("```")) {
             raw = raw.removePrefixDirect("```json").removePrefixDirect("```")
@@ -4158,7 +4234,10 @@ object FavoritesStore {
             if (id.isBlankDirect()) continue
             if (id.length > 128 || !isValidIdDirect(id)) {
                 throw IllegalArgumentException(
-                    "第 ${i + 1} 条收藏的 id 不合法：$id",
+                    // Cap (v9.6.0): never echo a giant bad id
+                    // whole into the message.
+                    "第 ${i + 1} 条收藏的 id 不合法：" +
+                        id.takeDirect(40),
                 )
             }
             ids.add(id)
@@ -5525,6 +5604,10 @@ object SettingsBackup {
         val out = ArrayList<String>()
         val seen = HashSet<String>()
         for (i in 0 until arr.length()) {
+            // Cap (v9.6.0): stop scanning once 10000 ids are
+            // kept; a hostile backup cannot make import walk
+            // a hundred-thousand-entry array to the end.
+            if (out.size >= 10_000) break
             val id = arr.optString(i).trimDirect()
             if (id.length in 1..128 &&
                 isValidIdDirect(id) &&
@@ -5541,9 +5624,14 @@ object SettingsBackup {
         arr?.letDirect {
             // Perf (v6.65.0): range + map copied; collect
             // directly. Same strings, same order.
-            val out = ArrayList<String>(it.length())
+            // Cap (v9.6.0): search history keeps 12, so 100
+            // entries of 200 chars is already generous.
+            val out = ArrayList<String>(
+                it.length().coerceAtMostDirect(100),
+            )
             for (i in 0 until it.length()) {
-                out.add(it.optString(i))
+                if (out.size >= 100) break
+                out.add(it.optString(i).takeDirect(200))
             }
             out
         }
@@ -5559,6 +5647,14 @@ object SettingsBackup {
         text: String,
         validIds: Set<String>? = null,
     ): BackupImportResult {
+        // Cap (v9.6.0): refuse a giant paste before JSON
+        // parsing; a real whole-store backup is far under
+        // 8M chars. Nothing is changed on refusal.
+        if (text.length > 8_000_000) {
+            throw IllegalArgumentException(
+                "备份内容太大了，请粘贴导出的完整文本。",
+            )
+        }
         val start = text.indexOfDirect('{')
         val end = text.lastIndexOfDirect('}')
         if (start < 0 || end <= start) {
@@ -5626,17 +5722,25 @@ object SettingsBackup {
             // collect directly. Same records, same order.
             val out = ArrayList<DownloadRecord>()
             for (i in 0 until arr.length()) {
+                // Cap (v9.6.0): download records keep 50;
+                // field caps match the record writer.
+                if (out.size >= 50) break
                 val o = arr.optJSONObject(i) ?: continue
                 val appId = o.optString("appId").trimDirect()
+                    .takeDirect(128)
                 if (appId.isBlankDirect()) continue
                 out.add(
                     DownloadRecord(
                         appId = appId,
-                        appName = o.optString("appName"),
-                        version = o.optString("version"),
-                        timeMillis = o.optLong("timeMillis"),
+                        appName = o.optString("appName")
+                            .takeDirect(200),
+                        version = o.optString("version")
+                            .takeDirect(100),
+                        timeMillis = o.optLong("timeMillis")
+                            .coerceAtLeastDirect(0L),
                         ok = o.optBoolean("ok"),
-                        note = o.optString("note"),
+                        note = o.optString("note")
+                            .takeDirect(500),
                     ),
                 )
             }
@@ -5705,7 +5809,7 @@ object SettingsBackup {
                             settingsObj.optInt(
                                 "downloadSpeedLimitKbps",
                                 cur.downloadSpeedLimitKbps,
-                            ).coerceAtLeastDirect(0)
+                            ).coerceInDirect(0, 1_000_000)
                         } else {
                             cur.downloadSpeedLimitKbps
                         },
@@ -5749,7 +5853,7 @@ object SettingsBackup {
                             settingsObj.optInt(
                                 "offlineRetentionDays",
                                 cur.offlineRetentionDays,
-                            ).coerceAtLeastDirect(0)
+                            ).coerceInDirect(0, 3650)
                         } else {
                             cur.offlineRetentionDays
                         },

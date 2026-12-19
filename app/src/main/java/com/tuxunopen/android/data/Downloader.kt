@@ -1375,6 +1375,78 @@ object Downloader {
                         "手动下载。",
                 )
             }
+            // Host guard (v9.6.0): a single-label
+            // host, localhost, or a private/reserved
+            // IPv4 is never an official package
+            // source (real hosts are f-droid.org /
+            // github.com style domains); a hostile
+            // catalog or redirect must not make the
+            // store fetch from the LAN. Checked on
+            // every hop like the https test above.
+            val dlHost = authority
+                .substringBeforeDirect(':')
+                .lowercaseDirect()
+            var dlBadHost = dlHost.isEmptyDirect() ||
+                '.' !in dlHost
+            if (!dlBadHost) {
+                var labels = 0
+                var allNumeric = true
+                var octet1 = -1
+                var octet2 = -1
+                var labelStart = 0
+                var i = 0
+                while (i <= dlHost.length) {
+                    if (i == dlHost.length ||
+                        dlHost[i] == '.'
+                    ) {
+                        var value = 0
+                        var numeric = i > labelStart
+                        for (j in labelStart until i) {
+                            val ch = dlHost[j]
+                            if (ch in '0'..'9') {
+                                if (value < 10000) {
+                                    value = value * 10 +
+                                        (ch - '0')
+                                }
+                            } else {
+                                numeric = false
+                            }
+                        }
+                        if (!numeric) {
+                            allNumeric = false
+                        } else if (labels == 0) {
+                            octet1 = value
+                        } else if (labels == 1) {
+                            octet2 = value
+                        }
+                        labels++
+                        labelStart = i + 1
+                    }
+                    i++
+                }
+                if (allNumeric && labels == 4 &&
+                    (octet1 == 0 || octet1 == 10 ||
+                        octet1 == 127 ||
+                        (octet1 == 172 &&
+                            octet2 in 16..31) ||
+                        (octet1 == 192 &&
+                            octet2 == 168) ||
+                        (octet1 == 169 &&
+                            octet2 == 254) ||
+                        (octet1 == 100 &&
+                            octet2 in 64..127) ||
+                        octet1 >= 224)
+                ) {
+                    dlBadHost = true
+                }
+            }
+            if (dlBadHost) {
+                throw IllegalStateException(
+                    "下载地址的主机不是官方来源，" +
+                        "已拦下不下。去详情页的官方页面" +
+                        "手动下载。",
+                )
+            }
             val conn = (URL(current).openConnection() as HttpURLConnection).applyDirect {
                 connectTimeout = 20_000
                 readTimeout = 60_000
@@ -1492,6 +1564,24 @@ object Downloader {
                             // disk fills (unknown total
                             // used to stream unbounded).
                             // Non-transient: no retries.
+                            // Absolute cap (v9.6.0): with
+                            // no catalog size (39 real
+                            // entries) the stream was
+                            // unbounded and could fill
+                            // the disk. 8GB is far above
+                            // the real 530MB maximum.
+                            if (done >
+                                8L * 1024 * 1024 * 1024
+                            ) {
+                                tmp.delete()
+                                throw IllegalStateException(
+                                    "服务器发来的数据大得" +
+                                        "不像安装包，已拦下" +
+                                        "不下。稍后再试，或去" +
+                                        "详情页的官方页面手动" +
+                                        "下载。",
+                                )
+                            }
                             if (expectedTotal > 0 &&
                                 done > expectedTotal
                             ) {

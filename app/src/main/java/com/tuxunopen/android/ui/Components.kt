@@ -279,6 +279,24 @@ private suspend fun loadImageFromDiskOrNetwork(
     if (!url.startsWithDirect("https://", true)) {
         return@withContext null
     }
+    // Guard (v9.6.0): absurd lengths and a
+    // userinfo @ disguising the real image
+    // host never reach the loader; catalog
+    // icon/shot URLs are <= 2048 and plain.
+    if (url.length > 8192) {
+        return@withContext null
+    }
+    val imgAuthorityEnd = url.indexOf('/', 8)
+    val imgAuthority = if (imgAuthorityEnd < 0) {
+        url.substring(8)
+    } else {
+        url.substring(8, imgAuthorityEnd)
+    }
+    if ('@' in imgAuthority ||
+        imgAuthority.isEmptyDirect()
+    ) {
+        return@withContext null
+    }
     try {
         val conn = (URL(url).openConnection() as HttpURLConnection).applyDirect {
             connectTimeout = 10_000
@@ -928,6 +946,9 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
                     var labels = 0
                     var allNumeric = true
                     var octetOver = false
+                    var octet1 = -1
+                    var octet2 = -1
+                    var lastNumeric = false
                     var i = 0
                     while (!dirty && i <= hostEnd) {
                         if (i == hostEnd ||
@@ -954,6 +975,14 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
                                     } else {
                                         numeric = false
                                     }
+                                }
+                                lastNumeric = numeric
+                                if (numeric && labels == 0) {
+                                    octet1 = value
+                                } else if (numeric &&
+                                    labels == 1
+                                ) {
+                                    octet2 = value
                                 }
                                 if (!numeric) {
                                     allNumeric = false
@@ -983,6 +1012,33 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
                     // name) is never an official link;
                     // catalog links are real domains.
                     if (!dirty && labels < 2) {
+                        dirty = true
+                    }
+                    // Hardening (v9.6.0): a private or
+                    // reserved IPv4 (LAN / loopback /
+                    // link-local / CGNAT / multicast)
+                    // and a numeric top-level label
+                    // (example.123 lookalike) are never
+                    // official links either.
+                    if (!dirty && allNumeric &&
+                        labels == 4 &&
+                        (octet1 == 0 || octet1 == 10 ||
+                            octet1 == 127 ||
+                            (octet1 == 172 &&
+                                octet2 in 16..31) ||
+                            (octet1 == 192 &&
+                                octet2 == 168) ||
+                            (octet1 == 169 &&
+                                octet2 == 254) ||
+                            (octet1 == 100 &&
+                                octet2 in 64..127) ||
+                            octet1 >= 224)
+                    ) {
+                        dirty = true
+                    }
+                    if (!dirty && !allNumeric &&
+                        lastNumeric
+                    ) {
                         dirty = true
                     }
                 }
