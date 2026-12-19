@@ -675,6 +675,9 @@ fun SmartRecommendScreen(
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
     var sort by remember { mutableStateOf(0) } // 0 综合 1 质量 2 星标 3 最新
+    // Slim (v5.6.0): up to 30 big cards listed in full;
+    // default to first 15, reset on sort change.
+    var showAllRec by remember(sort) { mutableStateOf(false) }
     val result = remember(
         state.apps, state.favorites, state.ratingNotes,
         state.installedTick, state.recentlyViewed,
@@ -683,11 +686,17 @@ fun SmartRecommendScreen(
             state.apps, recommendationSignals(state), limit = 30,
         )
     }
-    val shown = when (sort) {
-        1 -> result.items.sortedByDescending { it.app.quality }
-        2 -> result.items.sortedByDescending { it.app.stars ?: -1L }
-        3 -> result.items.sortedByDescending { it.app.publishedAt ?: "" }
-        else -> result.items
+    val shown = remember(result, sort) {
+        when (sort) {
+            1 -> result.items.sortedByDescending { it.app.quality }
+            2 -> result.items.sortedByDescending {
+                it.app.stars ?: -1L
+            }
+            3 -> result.items.sortedByDescending {
+                it.app.publishedAt ?: ""
+            }
+            else -> result.items
+        }
     }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("为你推荐", onBack)
@@ -740,13 +749,38 @@ fun SmartRecommendScreen(
                         }
                 }
             }
-            items(shown, key = { "recpage-" + it.app.id }, contentType = { "app" }) { rec ->
+            val shownRec = if (showAllRec) {
+                shown
+            } else {
+                shown.take(15)
+            }
+            items(shownRec, key = { "recpage-" + it.app.id }, contentType = { "app" }) { rec ->
                 RecommendCard(
                     state = state,
                     rec = rec,
                     onApp = onApp,
                     modifier = Modifier.fillMaxWidth(),
                 )
+            }
+            if (shown.size > 15) {
+                item(key = "rec-expand") {
+                    TextButton(
+                        onClick = {
+                            showAllRec = !showAllRec
+                            Haptics.tick()
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Text(
+                            if (showAllRec) {
+                                "收起，只看前十五个"
+                            } else {
+                                "展开全部 " +
+                                    shown.size + " 个"
+                            },
+                        )
+                    }
+                }
             }
             item(key = "rec-foot") {
                 Text(

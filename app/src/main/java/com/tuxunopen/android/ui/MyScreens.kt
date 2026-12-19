@@ -2994,6 +2994,15 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v5.6.0" to "继续精简：首" +
+                            "页分类列表每类" +
+                            "默认前五个，目" +
+                            "录变更新增/更新" +
+                            "前十五个、下架" +
+                            "前十个、历史前" +
+                            "十五次，为你推" +
+                            "荐前十五个，都" +
+                            "能展开看全。",
                         "v5.5.0" to "继续精简：批" +
                             "量更新已装列表、" +
                             "通知中心默认前十" +

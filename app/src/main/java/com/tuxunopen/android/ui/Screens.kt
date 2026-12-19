@@ -323,6 +323,12 @@ fun HomeScreen(
     onSearch: () -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    // Slim (v5.6.0): home category lists expanded every
+    // category in full; each now defaults to first 5 like
+    // the other home sections, expandable per category.
+    var expandedHomeCats by remember {
+        mutableStateOf<Set<String>>(emptySet())
+    }
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
             title = {
@@ -1516,7 +1522,13 @@ fun HomeScreen(
                             HomeSection.CATEGORY_LISTS to {
                     for ((category, group) in homeCategoryGroups) {
                         item(key = "title-$category") { SectionTitle(category) }
-                        items(group, key = { it.id }, contentType = { "app" }) { app ->
+                        val shownCatGroup =
+                            if (category in expandedHomeCats) {
+                                group
+                            } else {
+                                group.take(5)
+                            }
+                        items(shownCatGroup, key = { it.id }, contentType = { "app" }) { app ->
                             AppRow(
                                 modifier = Modifier.animateItem(),
                                 app = app,
@@ -1531,6 +1543,37 @@ fun HomeScreen(
                                 onOpen = { state.open(app) },
                                 onCancel = { state.cancelDownload(app) },
                             )
+                        }
+                        if (group.size > 5) {
+                            item(key = "cat-expand-$category") {
+                                TextButton(
+                                    onClick = {
+                                        expandedHomeCats =
+                                            if (category in
+                                                expandedHomeCats
+                                            ) {
+                                                expandedHomeCats -
+                                                    category
+                                            } else {
+                                                expandedHomeCats +
+                                                    category
+                                            }
+                                        Haptics.tick()
+                                    },
+                                    shapes = ButtonDefaults.shapes(),
+                                ) {
+                                    Text(
+                                        if (category in
+                                            expandedHomeCats
+                                        ) {
+                                            "收起，只看前五个"
+                                        } else {
+                                            "展开全部 " +
+                                                group.size + " 个"
+                                        },
+                                    )
+                                }
+                            }
                         }
                     }
                             },

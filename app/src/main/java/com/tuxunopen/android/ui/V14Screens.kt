@@ -873,6 +873,13 @@ fun CatalogChangesScreen(
     val changelog = catalog?.changelog
     var expandedHistory by remember { mutableStateOf<String?>(null) }
     var confirmClearHistory by remember { mutableStateOf(false) }
+    // Slim (v5.6.0): added/updated/removed and the up-to-50
+    // history all listed in full; defaults 15/15/10/15.
+    // Clear-history still clears everything.
+    var showAllAdded by remember { mutableStateOf(false) }
+    var showAllUpdated by remember { mutableStateOf(false) }
+    var showAllRemoved by remember { mutableStateOf(false) }
+    var showAllHistory by remember { mutableStateOf(false) }
     fun appOf(id: String): CatalogApp? =
         state.apps.firstOrNull { it.id == id }
 
@@ -956,8 +963,13 @@ fun CatalogChangesScreen(
                     item(key = "title-added") {
                         SectionTitle("这次新增（${changelog.addedIds.size}）")
                     }
+                    val shownAdded = if (showAllAdded) {
+                        changelog.addedIds
+                    } else {
+                        changelog.addedIds.take(15)
+                    }
                     items(
-                        changelog.addedIds,
+                        shownAdded,
                         key = { "chg-add-$it" },
                     ) { id ->
                         val app = appOf(id)
@@ -976,12 +988,37 @@ fun CatalogChangesScreen(
                         }
                     }
                 }
+                if (changelog.addedIds.size > 15) {
+                    item(key = "chg-added-expand") {
+                        TextButton(
+                            onClick = {
+                                showAllAdded = !showAllAdded
+                                Haptics.tick()
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(
+                                if (showAllAdded) {
+                                    "收起，只看前十五个"
+                                } else {
+                                    "展开全部 " +
+                                        changelog.addedIds.size + " 个"
+                                },
+                            )
+                        }
+                    }
+                }
                 if (changelog.updatedIds.isNotEmpty()) {
                     item(key = "title-updated") {
                         SectionTitle("这次更新（${changelog.updatedIds.size}）")
                     }
+                    val shownUpdated = if (showAllUpdated) {
+                        changelog.updatedIds
+                    } else {
+                        changelog.updatedIds.take(15)
+                    }
                     items(
-                        changelog.updatedIds,
+                        shownUpdated,
                         key = { "chg-upd-$it" },
                     ) { id ->
                         val app = appOf(id)
@@ -996,6 +1033,26 @@ fun CatalogChangesScreen(
                                 modifier = Modifier.padding(
                                     horizontal = 4.dp, vertical = 6.dp,
                                 ),
+                            )
+                        }
+                    }
+                }
+                if (changelog.updatedIds.size > 15) {
+                    item(key = "chg-updated-expand") {
+                        TextButton(
+                            onClick = {
+                                showAllUpdated = !showAllUpdated
+                                Haptics.tick()
+                            },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(
+                                if (showAllUpdated) {
+                                    "收起，只看前十五个"
+                                } else {
+                                    "展开全部 " +
+                                        changelog.updatedIds.size + " 个"
+                                },
                             )
                         }
                     }
@@ -1022,12 +1079,40 @@ fun CatalogChangesScreen(
                                     color = MaterialTheme.colorScheme
                                         .onSurfaceVariant,
                                 )
-                                for (id in changelog.removedIds) {
+                                val shownRemoved =
+                                    if (showAllRemoved) {
+                                        changelog.removedIds
+                                    } else {
+                                        changelog.removedIds.take(10)
+                                    }
+                                for (id in shownRemoved) {
                                     Text(
                                         "· $id",
                                         style = MaterialTheme.typography
                                             .bodyMedium,
                                     )
+                                }
+                                if (changelog.removedIds.size > 10) {
+                                    TextButton(
+                                        onClick = {
+                                            showAllRemoved =
+                                                !showAllRemoved
+                                            Haptics.tick()
+                                        },
+                                        shapes =
+                                            ButtonDefaults.shapes(),
+                                    ) {
+                                        Text(
+                                            if (showAllRemoved) {
+                                                "收起，只看前十个"
+                                            } else {
+                                                "展开全部 " +
+                                                    changelog
+                                                        .removedIds
+                                                        .size + " 个"
+                                            },
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -1062,8 +1147,13 @@ fun CatalogChangesScreen(
                     )
                 }
             }
+            val shownHistory = if (showAllHistory) {
+                state.changeHistory
+            } else {
+                state.changeHistory.take(15)
+            }
             items(
-                state.changeHistory,
+                shownHistory,
                 key = { "hist-" + it.timeMillis + "-" + it.totalCount },
             ) { record ->
                 val recordKey = record.timeMillis.toString() +
@@ -1171,6 +1261,26 @@ fun CatalogChangesScreen(
                                 )
                             }
                         }
+                    }
+                }
+            }
+            if (state.changeHistory.size > 15) {
+                item(key = "chg-history-expand") {
+                    TextButton(
+                        onClick = {
+                            showAllHistory = !showAllHistory
+                            Haptics.tick()
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Text(
+                            if (showAllHistory) {
+                                "收起，只看前十五次"
+                            } else {
+                                "展开全部 " +
+                                    state.changeHistory.size + " 次"
+                            },
+                        )
                     }
                 }
             }
