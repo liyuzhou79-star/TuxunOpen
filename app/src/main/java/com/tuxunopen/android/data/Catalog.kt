@@ -15,6 +15,28 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+private const val HEX_LOWER = "0123456789abcdef"
+private const val HEX_UPPER = "0123456789ABCDEF"
+
+/**
+ * Hex without a `String.format` per byte (the icon-cache key
+ * path runs this for every list row / preload candidate).
+ * [separator] goes between bytes, e.g. ":" for fingerprints.
+ */
+internal fun ByteArray.hexString(
+    upper: Boolean = false,
+    separator: String = "",
+): String {
+    val digits = if (upper) HEX_UPPER else HEX_LOWER
+    val sb = StringBuilder(size * (2 + separator.length))
+    for ((index, byte) in withIndex()) {
+        if (index > 0) sb.append(separator)
+        val v = byte.toInt() and 0xFF
+        sb.append(digits[v ushr 4]).append(digits[v and 0x0F])
+    }
+    return sb.toString()
+}
+
 data class HistoryEntry(
     val version: String,
     val publishedAt: String?,
@@ -97,128 +119,131 @@ object CatalogParser {
     /**
      * Tolerant boolean: true/false, "true"/"yes"/"1", or 1/0 under
      * [key] (or its is-prefixed alias); absent/null/odd = [fallback].
+     * [alias] is passed in prebuilt: this runs per app on the
+     * startup path, so no list/string building per call.
      */
-    private fun optFlag(a: JSONObject, key: String, fallback: Boolean): Boolean {
-        for (k in listOf(key, "is" + key.replaceFirstChar { it.uppercase() })) {
-            if (!a.has(k) || a.isNull(k)) continue
-            return when (val v = a.opt(k)) {
-                is Boolean -> v
-                is Number -> v.toInt() != 0
-                is String -> when (v.trim().lowercase()) {
-                    "true", "yes", "1" -> true
-                    "false", "no", "0", "" -> false
+    private fun optFlag(
+        a: JSONObject,
+        key: String,
+        alias: String,
+        fallback: Boolean,
+    ): Boolean {
+        var k = key
+        repeat(2) {
+            if (a.has(k) && !a.isNull(k)) {
+                return when (val v = a.opt(k)) {
+                    is Boolean -> v
+                    is Number -> v.toInt() != 0
+                    is String -> when (v.trim().lowercase(Locale.ROOT)) {
+                        "true", "yes", "1" -> true
+                        "false", "no", "0", "" -> false
+                        else -> fallback
+                    }
                     else -> fallback
                 }
-                else -> fallback
             }
+            k = alias
         }
         return fallback
     }
 
+    private fun optLongOrNull(a: JSONObject, key: String): Long? =
+        if (a.has(key) && !a.isNull(key)) a.optLong(key) else null
+
+    /**
+     * Parse one catalog document. This is the startup hot path
+     * (bundled fallback / disk cache, before first frame shows
+     * apps), so it stays single-pass with no intermediate
+     * map/filter lists, reads each key once, and interns the
+     * small-vocabulary fields (category/author/license/source/
+     * origin/policy repeat across apps) so a growing catalog
+     * does not keep one String object per app per field.
+     * Semantics are unchanged from the tolerant original:
+     * missing/blank fields fall back exactly as before.
+     */
     fun parse(text: String): Catalog {
         val root = JSONObject(text)
         val arr = root.getJSONArray("apps")
         val apps = ArrayList<CatalogApp>(arr.length())
+        val interned = HashMap<String, String>()
+        fun intern(value: String): String =
+            if (value.isEmpty()) {
+                value
+            } else {
+                interned.getOrPut(value) { value }
+            }
         for (i in 0 until arr.length()) {
             val a = arr.getJSONObject(i)
-            val source = a.optJSONObject("source") ?: JSONObject()
-            val apk = a.optJSONObject("apk") ?: JSONObject()
+            val source = a.optJSONObject("source")
+            val apk = a.optJSONObject("apk")
+            val description = a.optString("description")
+            val license = intern(a.optString("license"))
+            val version = a.optString("version")
             apps.add(
                 CatalogApp(
                     id = a.optString("id"),
                     name = a.optString("name"),
-                    author = a.optString("author"),
-                    category = a.optString("category"),
-                    description = a.optString("description"),
+                    author = intern(a.optString("author")),
+                    category = intern(a.optString("category")),
+                    description = description,
                     packageName = a.optString("packageName"),
-                    license = a.optString("license"),
+                    license = license,
                     iconUrl = a.optString("iconUrl").ifBlank { null },
-                    sourceType = source.optString("type"),
-                    sourceRepo = source.optString("repo").ifBlank { null },
+                    sourceType = intern(source?.optString("type") ?: ""),
+                    sourceRepo = source?.optString("repo")
+                        ?.ifBlank { null },
                     sourceUrl = a.optString("sourceUrl").ifBlank { null },
-                    version = a.optString("version"),
-                    versionName = a.optString("versionName").ifBlank { a.optString("version") },
-                    versionCode = if (a.has("versionCode") && !a.isNull("versionCode")) {
-                        a.optLong("versionCode")
-                    } else {
-                        null
-                    },
-                    publishedAt = a.optString("publishedAt").ifBlank { null },
+                    version = version,
+                    versionName = a.optString("versionName")
+                        .ifBlank { version },
+                    versionCode = optLongOrNull(a, "versionCode"),
+                    publishedAt = a.optString("publishedAt")
+                        .ifBlank { null },
                     releaseNotes = a.optString("releaseNotes"),
-                    apkName = apk.optString("name"),
-                    apkSize = apk.optLong("size"),
-                    downloadUrl = apk.optString("downloadUrl"),
-                    digest = apk.optString("digest").ifBlank { null },
-                    origin = a.optString("origin").ifBlank { "curated" },
+                    apkName = apk?.optString("name") ?: "",
+                    apkSize = apk?.optLong("size") ?: 0L,
+                    downloadUrl = apk?.optString("downloadUrl") ?: "",
+                    digest = apk?.optString("digest")?.ifBlank { null },
+                    origin = intern(
+                        a.optString("origin").ifBlank { "curated" },
+                    ),
                     licenseName = a.optString("licenseName")
-                        .ifBlank { a.optString("license") },
-                    intro = a.optString("intro")
-                        .ifBlank { a.optString("description") },
-                    downloadPolicy = a.optString("downloadPolicy")
-                        .ifBlank { "in-store" },
-                    stars = if (a.has("stars") && !a.isNull("stars")) {
-                        a.optLong("stars")
-                    } else {
-                        null
-                    },
-                    forks = if (a.has("forks") && !a.isNull("forks")) {
-                        a.optLong("forks")
-                    } else {
-                        null
-                    },
-                    screenshots = a.optJSONArray("screenshots")?.let { arr ->
-                        (0 until arr.length()).map { arr.optString(it) }
-                            .filter { it.isNotBlank() }
-                    } ?: emptyList(),
-                    history = a.optJSONArray("history")?.let { arr ->
-                        (0 until arr.length()).mapNotNull { i ->
-                            val h = arr.optJSONObject(i) ?: return@mapNotNull null
-                            HistoryEntry(
-                                version = h.optString("version"),
-                                publishedAt = h.optString("publishedAt")
-                                    .ifBlank { null },
-                                notes = h.optString("notes"),
-                                apkSize = h.optJSONObject("apk")
-                                    ?.optLong("size") ?: 0L,
-                            )
-                        }.filter { it.version.isNotBlank() }
-                    } ?: emptyList(),
+                        .ifBlank { license },
+                    intro = a.optString("intro").ifBlank { description },
+                    downloadPolicy = intern(
+                        a.optString("downloadPolicy")
+                            .ifBlank { "in-store" },
+                    ),
+                    stars = optLongOrNull(a, "stars"),
+                    forks = optLongOrNull(a, "forks"),
+                    screenshots = stringList(
+                        a.optJSONArray("screenshots"),
+                        trim = false,
+                    ),
+                    history = historyList(a.optJSONArray("history")),
                     // Tolerate both plain strings and {"name": "..."}
                     // objects, whichever shape the crawler emits.
-                    permissions = a.optJSONArray("permissions")?.let { arr ->
-                        (0 until arr.length()).mapNotNull { i ->
-                            val raw = when (val entry = arr.opt(i)) {
-                                is String -> entry
-                                is JSONObject -> entry.optString("name")
-                                else -> ""
-                            }
-                            raw.trim()
-                                .removePrefix("android.permission.")
-                                .ifBlank { null }
-                        }.distinct()
-                    } ?: emptyList(),
+                    permissions = permissionList(
+                        a.optJSONArray("permissions"),
+                    ),
                     quality = if (a.has("quality") && !a.isNull("quality")) {
                         a.optInt("quality", -1).coerceAtLeast(-1)
                     } else {
                         -1
                     },
-                    featured = optFlag(a, "featured", false),
-                    stale = optFlag(a, "stale", false),
+                    featured = optFlag(a, "featured", "isFeatured", false),
+                    stale = optFlag(a, "stale", "isStale", false),
                     healthScore = if (a.has("healthScore") &&
                         !a.isNull("healthScore")
                     ) {
-                        a.optInt("healthScore", -1)
-                            .coerceIn(-1, 100)
+                        a.optInt("healthScore", -1).coerceIn(-1, 100)
                     } else {
                         -1
                     },
-                    healthFlags = a.optJSONArray("healthFlags")
-                        ?.let { arr ->
-                            (0 until arr.length()).mapNotNull { i ->
-                                arr.optString(i).trim()
-                                    .ifBlank { null }
-                            }
-                        } ?: emptyList(),
+                    healthFlags = stringList(
+                        a.optJSONArray("healthFlags"),
+                        trim = true,
+                    ),
                 ),
             )
         }
@@ -227,6 +252,55 @@ object CatalogParser {
             apps = apps,
             changelog = CatalogChangelogParser.parse(root),
         )
+    }
+
+    /** Non-blank strings of [arr], one pass, no intermediates. */
+    private fun stringList(arr: JSONArray?, trim: Boolean): List<String> {
+        if (arr == null || arr.length() == 0) return emptyList()
+        val out = ArrayList<String>(arr.length())
+        for (i in 0 until arr.length()) {
+            val raw = arr.optString(i)
+            val value = if (trim) raw.trim() else raw
+            if (value.isNotBlank()) out.add(value)
+        }
+        return out
+    }
+
+    private fun historyList(arr: JSONArray?): List<HistoryEntry> {
+        if (arr == null || arr.length() == 0) return emptyList()
+        val out = ArrayList<HistoryEntry>(arr.length())
+        for (i in 0 until arr.length()) {
+            val h = arr.optJSONObject(i) ?: continue
+            val version = h.optString("version")
+            if (version.isBlank()) continue
+            out.add(
+                HistoryEntry(
+                    version = version,
+                    publishedAt = h.optString("publishedAt")
+                        .ifBlank { null },
+                    notes = h.optString("notes"),
+                    apkSize = h.optJSONObject("apk")
+                        ?.optLong("size") ?: 0L,
+                ),
+            )
+        }
+        return out
+    }
+
+    private fun permissionList(arr: JSONArray?): List<String> {
+        if (arr == null || arr.length() == 0) return emptyList()
+        val out = ArrayList<String>(arr.length())
+        val seen = HashSet<String>()
+        for (i in 0 until arr.length()) {
+            val raw = when (val entry = arr.opt(i)) {
+                is String -> entry
+                is JSONObject -> entry.optString("name")
+                else -> ""
+            }
+            val name = raw.trim().removePrefix("android.permission.")
+            if (name.isNotBlank() && seen.add(name)) out.add(name)
+        }
+        return out
     }
 }
 
@@ -341,20 +415,60 @@ object CatalogRepository {
         catalogPrefs(context).getBoolean("lastFellBack", false)
 
     /** Bundled fallback shipped inside the APK: offline never white-screens. */
+    // Parsed-catalog memo (v2.1.0 startup): loadLocal is hit by
+    // app start, the widget rebuild and the 304 shortcut, and
+    // re-reading + re-parsing ~400 KB of JSON each time is the
+    // single biggest repeatable startup cost in the data layer.
+    // The bundled asset never changes within a process; the
+    // disk cache is keyed by (length, mtime) so any rewrite —
+    // ours or a restore — is picked up. Catalog is immutable,
+    // so sharing the instance is safe.
+    private val memoLock = Any()
+    private var bundledMemo: Catalog? = null
+    private var cacheMemo: Catalog? = null
+    private var cacheMemoStamp: Pair<Long, Long>? = null
+
+    private fun cacheStamp(f: File): Pair<Long, Long> =
+        f.length() to f.lastModified()
+
+    /** Remember [catalog] as the parse of the cache file as-is. */
+    private fun primeCacheMemo(context: Context, catalog: Catalog) {
+        synchronized(memoLock) {
+            cacheMemo = catalog
+            cacheMemoStamp = cacheStamp(cacheFile(context))
+        }
+    }
+
     fun loadBundled(context: Context): Catalog {
+        synchronized(memoLock) { bundledMemo?.let { return it } }
         val text = context.assets.open("catalog-fallback.json")
             .bufferedReader().use { it.readText() }
-        return CatalogParser.parse(text)
+        val catalog = CatalogParser.parse(text)
+        synchronized(memoLock) { bundledMemo = catalog }
+        return catalog
     }
 
     fun loadCached(context: Context): CatalogState? {
         val f = cacheFile(context)
         if (!f.exists()) return null
         return try {
+            val stamp = cacheStamp(f)
+            val catalog = synchronized(memoLock) {
+                cacheMemo?.takeIf { cacheMemoStamp == stamp }
+            } ?: CatalogParser.parse(f.readText()).also { parsed ->
+                synchronized(memoLock) {
+                    // Only memoize if the file did not change
+                    // under us while parsing.
+                    if (cacheStamp(f) == stamp) {
+                        cacheMemo = parsed
+                        cacheMemoStamp = stamp
+                    }
+                }
+            }
             val fetchedAt = cacheMetaFile(context)
                 .takeIf { it.exists() }?.readText()?.trim()?.toLongOrNull() ?: 0L
             CatalogState(
-                CatalogParser.parse(f.readText()), CatalogOrigin.CACHE,
+                catalog, CatalogOrigin.CACHE,
                 fetchedAt,
                 source = lastSuccessfulSource(context),
                 sourceFellBack = lastFetchFellBack(context),
@@ -443,6 +557,10 @@ object CatalogRepository {
                 throw IllegalStateException("${source.label}给的目录是空的")
             }
             cacheFile(context).writeText(text)
+            // The parse we just did IS the new cache file's
+            // parse; memoize it so the next loadLocal / widget
+            // rebuild does not re-read and re-parse it.
+            primeCacheMemo(context, catalog)
             val now = System.currentTimeMillis()
             cacheMetaFile(context).writeText(now.toString())
             prefs.edit().apply {
@@ -985,7 +1103,7 @@ object InstalledApps {
         }
         if (bytes == null) return null
         val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
-        return digest.joinToString(":") { "%02X".format(it) }
+        return digest.hexString(upper = true, separator = ":")
     }
 
     fun launchIntent(context: Context, packageName: String) =
@@ -1050,11 +1168,31 @@ fun hasUpdate(app: CatalogApp, installed: InstalledInfo): Boolean {
 }
 
 fun compareVersions(a: String, b: String): Int {
-    fun parts(v: String): List<Int> =
-        v.trim().removePrefix("v").removePrefix("V")
-            .split(Regex("[^0-9]+"))
-            .filter { it.isNotEmpty() }
-            .mapNotNull { it.toIntOrNull() }
+    // Manual digit-run scan: this runs per installed app on
+    // the updates page, and compiling a Regex per call (the
+    // old implementation) dwarfed the actual comparison.
+    // Semantics identical: numeric runs in order, anything
+    // else is a separator, overflowing runs are dropped.
+    fun parts(v: String): List<Int> {
+        val s = v.trim().removePrefix("v").removePrefix("V")
+        val out = ArrayList<Int>(4)
+        var i = 0
+        while (i < s.length) {
+            if (s[i] !in '0'..'9') {
+                i++
+                continue
+            }
+            var value = 0L
+            var overflow = false
+            while (i < s.length && s[i] in '0'..'9') {
+                value = value * 10 + (s[i] - '0')
+                if (value > Int.MAX_VALUE) overflow = true
+                i++
+            }
+            if (!overflow) out.add(value.toInt())
+        }
+        return out
+    }
     val pa = parts(a)
     val pb = parts(b)
     val n = maxOf(pa.size, pb.size)
@@ -1102,14 +1240,7 @@ fun formatDate(iso: String?): String {
 /** Plain age: 今天 / 3 天前 / 2 个月前 / 1 年前. */
 fun formatAge(iso: String?): String {
     if (iso.isNullOrBlank()) return "时间未知"
-    val date = try {
-        SimpleDateFormat("yyyy-MM-dd", Locale.US)
-            .parse(iso.substringBefore('T'))
-    } catch (_: Exception) {
-        null
-    } ?: return formatDate(iso)
-    val days = ((System.currentTimeMillis() - date.time) / 86_400_000L)
-        .coerceAtLeast(0L)
+    val days = publishedAgeDays(iso) ?: return formatDate(iso)
     return when {
         days == 0L -> "今天更新"
         days == 1L -> "昨天更新"
@@ -3493,17 +3624,8 @@ fun catalogActivityScore(
     nowMillis: Long = System.currentTimeMillis(),
 ): Int {
     var score = 0
-    val published = app.publishedAt?.substringBefore('T')
-        ?.let { date ->
-            try {
-                SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(date)
-            } catch (_: Exception) {
-                null
-            }
-        }
-    if (published != null) {
-        val ageDays = ((nowMillis - published.time) / 86_400_000L)
-            .coerceAtLeast(0L)
+    val ageDays = publishedAgeDays(app.publishedAt, nowMillis)
+    if (ageDays != null) {
         score += when {
             ageDays <= 30 -> 40
             ageDays <= 90 -> 32

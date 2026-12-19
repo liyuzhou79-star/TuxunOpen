@@ -1226,7 +1226,7 @@ object Downloader {
                 digest.update(buffer, 0, read)
             }
         }
-        return digest.digest().joinToString("") { "%02x".format(it) }
+        return digest.digest().hexString()
     }
 
     fun installIntent(context: Context, file: File): Intent {
@@ -1403,15 +1403,36 @@ object IconPreloader {
     private val preloadMutex = Mutex()
 
     fun cacheDir(context: Context): File =
-        File(context.cacheDir, "icons").apply { mkdirs() }
+        File(context.cacheDir, "icons").apply {
+            // mkdirs() stats every path segment; this is called
+            // per icon lookup, so only pay it when missing.
+            if (!exists()) mkdirs()
+        }
+
+    // url -> cache file name memo (v2.1.0): isCached/cacheFile
+    // run per list row and per preload candidate, and SHA-256
+    // + hex formatting per call added up on scroll/startup.
+    // Bounded; a catalog's icon+screenshot URLs fit easily.
+    private val nameMemo = object : LinkedHashMap<String, String>(
+        128, 0.75f, true,
+    ) {
+        override fun removeEldestEntry(
+            eldest: MutableMap.MutableEntry<String, String>?,
+        ): Boolean = size > 1024
+    }
+
+    private fun cacheName(url: String): String =
+        synchronized(nameMemo) {
+            nameMemo.getOrPut(url) {
+                MessageDigest.getInstance("SHA-256")
+                    .digest(url.toByteArray(Charsets.UTF_8))
+                    .hexString()
+            }
+        }
 
     /** Cache file for [url]; the one shared naming rule, see above. */
-    fun cacheFile(context: Context, url: String): File {
-        val key = MessageDigest.getInstance("SHA-256")
-            .digest(url.toByteArray(Charsets.UTF_8))
-            .joinToString("") { "%02x".format(it) }
-        return File(cacheDir(context), key)
-    }
+    fun cacheFile(context: Context, url: String): File =
+        File(cacheDir(context), cacheName(url))
 
     fun isCached(context: Context, url: String): Boolean {
         val file = cacheFile(context, url)
@@ -1463,20 +1484,31 @@ object IconPreloader {
     ): List<String> {
         if (limit <= 0) return emptyList()
         val ordered = apps.sortedByQuality()
-        val urls = ArrayList<String>()
+        val urls = ArrayList<String>(limit)
         val seen = HashSet<String>()
-        fun offer(url: String?) {
+        // Stop as soon as the pass is full: every offer() is a
+        // cache-file stat, and the old code stat'ed the whole
+        // catalog (icons + every screenshot) only to take the
+        // first [limit]. Order is unchanged (icons in quality
+        // order, then screenshots), so the result is identical.
+        fun offer(url: String?): Boolean {
+            if (urls.size >= limit) return false
             val clean = url?.trim().orEmpty()
-            if (clean.isEmpty() || !seen.add(clean)) return
+            if (clean.isEmpty() || !seen.add(clean)) return true
             if (!isCached(context, clean)) urls.add(clean)
+            return urls.size < limit
         }
-        for (app in ordered) offer(app.iconUrl)
-        if (includeScreenshots) {
-            for (app in ordered) {
-                for (shot in app.screenshots) offer(shot)
+        for (app in ordered) {
+            if (!offer(app.iconUrl)) break
+        }
+        if (includeScreenshots && urls.size < limit) {
+            outer@ for (app in ordered) {
+                for (shot in app.screenshots) {
+                    if (!offer(shot)) break@outer
+                }
             }
         }
-        return urls.take(limit)
+        return urls
     }
 
     /** True for PNG/JPEG/GIF/WebP magic bytes; error pages are not icons. */

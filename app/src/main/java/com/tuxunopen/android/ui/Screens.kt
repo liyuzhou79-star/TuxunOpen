@@ -467,9 +467,11 @@ fun HomeScreen(
                         // the first scroll does not pop icons in.
                         val preloadContext =
                             androidx.compose.ui.platform.LocalContext.current
-                        val preloadUrls = apps.filter { !it.isExternal }
-                            .sortedByDescending { it.stars ?: 0 }
-                            .mapNotNull { it.iconUrl }.take(12)
+                        val preloadUrls = remember(apps) {
+                            apps.filter { !it.isExternal }
+                                .sortedByDescending { it.stars ?: 0 }
+                                .mapNotNull { it.iconUrl }.take(12)
+                        }
                         androidx.compose.runtime.LaunchedEffect(
                             preloadUrls,
                         ) {
@@ -494,10 +496,15 @@ fun HomeScreen(
                         val quickContext =
                             androidx.compose.ui.platform
                                 .LocalContext.current
-                        val updateCount = apps.count { app ->
-                            val info = state.installed(app)
-                            info != null && hasUpdate(app, info) &&
-                                app.id !in state.ignoredUpdates
+                        val updateCount = remember(
+                            apps, state.installedTick,
+                            state.ignoredUpdates,
+                        ) {
+                            apps.count { app ->
+                                val info = state.installed(app)
+                                info != null && hasUpdate(app, info) &&
+                                    app.id !in state.ignoredUpdates
+                            }
                         }
                         val queueActive = state.downloads.values
                             .count {
@@ -2066,13 +2073,15 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         }
         // License-family row: plain families, counts included,
         // only families actually present in the catalog.
-        val licenseFamilies = listOf(
-            "宽松", "弱传染性", "传染性", "其他",
-        ).map { family ->
-            family to state.apps.count {
-                licenseFamily(it.license) == family
-            }
-        }.filter { it.second > 0 }
+        val licenseFamilies = remember(state.apps) {
+            listOf(
+                "宽松", "弱传染性", "传染性", "其他",
+            ).map { family ->
+                family to state.apps.count {
+                    licenseFamily(it.license) == family
+                }
+            }.filter { it.second > 0 }
+        }
         if (licenseFamilies.size > 1) {
             Row(
                 modifier = Modifier.fillMaxWidth()
@@ -2108,7 +2117,25 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         // initials and full pinyin for latin queries
         // (tx -> TuxunOpen, llq -> 浏览器), multi-word AND,
         // and fuzzy typo tolerance as the weakest hit.
-        val baseResults = state.apps.filter { app ->
+        // v2.1.0: filtering/sorting is remembered on its inputs;
+        // unrelated recompositions (download ticks in result
+        // cards) must not re-run the whole search pipeline, and
+        // the two CatalogSearchFilters are built once, not per app.
+        val exactLicenseFilter = remember(exactLicenses) {
+            CatalogSearchFilter(licenses = exactLicenses)
+        }
+        val customSizeFilter = remember(customSizeMin, customSizeMax) {
+            CatalogSearchFilter(
+                minSizeBytes = customSizeMin,
+                maxSizeBytes = customSizeMax,
+            )
+        }
+        val baseResults = remember(
+            state.apps, query, favoritesOnly, state.favorites,
+            onlyInStore, sizeFilter, licenseFilter, exactLicenseFilter,
+            customSizeFilter, sourceFilter, categoryFilter,
+        ) {
+            state.apps.filter { app ->
             (q.isEmpty() || SearchMatch.matches(query, app)) &&
                 (!favoritesOnly || app.id in state.favorites) &&
                 (!onlyInStore || !app.isExternal) &&
@@ -2121,24 +2148,23 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 (licenseFilter == null ||
                     licenseFamily(app.license) == licenseFilter) &&
                 (exactLicenses.isEmpty() ||
-                    CatalogSearchFilter(licenses = exactLicenses)
-                        .matches(app)) &&
+                    exactLicenseFilter.matches(app)) &&
                 (customSizeMin == null && customSizeMax == null ||
-                    CatalogSearchFilter(
-                        minSizeBytes = customSizeMin,
-                        maxSizeBytes = customSizeMax,
-                    ).matches(app)) &&
+                    customSizeFilter.matches(app)) &&
                 (sourceFilter == null || app.sourceLabel == sourceFilter) &&
                 (categoryFilter == null || app.category == categoryFilter)
+            }
         }
         // Author aggregation chips (v0.8.0): who made the matches,
         // biggest first; tap to see only that author's apps.
-        val authorGroups = baseResults
-            .filter { it.author.isNotBlank() }
-            .groupBy { it.author }
-            .entries
-            .sortedByDescending { it.value.size }
-            .take(12)
+        val authorGroups = remember(baseResults) {
+            baseResults
+                .filter { it.author.isNotBlank() }
+                .groupBy { it.author }
+                .entries
+                .sortedByDescending { it.value.size }
+                .take(12)
+        }
         if (authorGroups.size > 1 || authorFilter != null) {
             Row(
                 modifier = Modifier.fillMaxWidth()
@@ -2170,10 +2196,13 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 }
             }
         }
-        val authorFiltered = baseResults.filter { app ->
-            authorFilter == null || app.author == authorFilter
+        val authorFiltered = remember(baseResults, authorFilter) {
+            baseResults.filter { app ->
+                authorFilter == null || app.author == authorFilter
+            }
         }
-        val results = when {
+        val results = remember(authorFiltered, sort, query) {
+            when {
             // Default + a query = relevance order (exact and
             // initials hits first, fuzzy typo hits last).
             sort == SortMode.DEFAULT && q.isNotEmpty() ->
@@ -2183,14 +2212,15 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     CatalogSortMode.COMBINED, query,
                 )
             else -> sortApps(authorFiltered, sort)
+            }
         }
         // "Did you mean" for typo'd queries with no/weak hits.
-        val suggestions = if (results.isEmpty() &&
-            query.isNotBlank()
-        ) {
-            SearchMatch.suggestions(state.apps, query)
-        } else {
-            emptyList()
+        val suggestions = remember(results, query, state.apps) {
+            if (results.isEmpty() && query.isNotBlank()) {
+                SearchMatch.suggestions(state.apps, query)
+            } else {
+                emptyList()
+            }
         }
         Text(
             "找到 ${results.size} 个" + if (anyFilter) {

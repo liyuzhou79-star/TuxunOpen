@@ -71,21 +71,99 @@ import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.formatStars
 import com.tuxunopen.android.data.hasUpdate
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URL
 
-/** Load an image with a small on-disk cache so lists stay fast offline. */
+/**
+ * In-memory image cache (v2.1.0 performance pass). Before this,
+ * every list item scrolling back into view re-decoded its icon
+ * from disk on IO, screenshots decoded at full resolution, and
+ * the home icon preload raced the cards for the same URLs.
+ * Keyed by URL + decode size; capped by decoded bytes so a
+ * screenshot-heavy session cannot grow without bound.
+ */
+private val imageMemoryCache =
+    object : android.util.LruCache<String, ImageBitmap>(24 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: ImageBitmap): Int =
+            (value.width.toLong() * value.height.toLong() * 4L)
+                .coerceIn(1L, Int.MAX_VALUE.toLong()).toInt()
+    }
+
+/** One in-flight load per cache key; concurrent callers queue. */
+private val imageLoadMutexes =
+    java.util.concurrent.ConcurrentHashMap<String, Mutex>()
+
+private fun decodeSampled(
+    bytes: ByteArray?,
+    file: java.io.File?,
+    maxDimensionPx: Int,
+): ImageBitmap? {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    if (bytes != null) {
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+    } else if (file != null) {
+        BitmapFactory.decodeFile(file.absolutePath, bounds)
+    }
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+    var sample = 1
+    while (bounds.outWidth / (sample * 2) >= maxDimensionPx &&
+        bounds.outHeight / (sample * 2) >= maxDimensionPx
+    ) {
+        sample *= 2
+    }
+    val options = BitmapFactory.Options().apply { inSampleSize = sample }
+    val bitmap = if (bytes != null) {
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+    } else {
+        BitmapFactory.decodeFile(file!!.absolutePath, options)
+    }
+    return bitmap?.asImageBitmap()
+}
+
+/**
+ * Load an image with memory + disk cache, decoded down to about
+ * [maxDimensionPx] on the long side (icons never need the
+ * original 1024px, screenshots never need 4K in a card).
+ */
 suspend fun loadImageCached(
     context: android.content.Context,
     url: String,
+    maxDimensionPx: Int = 1024,
+): ImageBitmap? {
+    val cacheKey = url + "@" + maxDimensionPx
+    imageMemoryCache.get(cacheKey)?.let { return it }
+    val mutex = imageLoadMutexes.getOrPut(cacheKey) {
+        Mutex()
+    }
+    try {
+        return mutex.withLock {
+            // Whoever held the lock before us may have filled it.
+            imageMemoryCache.get(cacheKey)?.let { return@withLock it }
+            val loaded = loadImageFromDiskOrNetwork(
+                context, url, maxDimensionPx,
+            )
+            if (loaded != null) imageMemoryCache.put(cacheKey, loaded)
+            loaded
+        }
+    } finally {
+        imageLoadMutexes.remove(cacheKey, mutex)
+    }
+}
+
+private suspend fun loadImageFromDiskOrNetwork(
+    context: android.content.Context,
+    url: String,
+    maxDimensionPx: Int,
 ): ImageBitmap? = withContext(Dispatchers.IO) {
     val dir = java.io.File(context.cacheDir, "icons").apply { mkdirs() }
     val key = java.security.MessageDigest.getInstance("SHA-256")
         .digest(url.toByteArray()).joinToString("") { "%02x".format(it) }
     val file = java.io.File(dir, key)
     if (file.exists() && file.length() > 0) {
-        BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap()
+        decodeSampled(null, file, maxDimensionPx)
             ?.let { return@withContext it }
     }
     // Offline mode (v1.2.0): cache hits above still show, but
@@ -101,8 +179,7 @@ suspend fun loadImageCached(
             if (conn.responseCode in 200..299) {
                 val bytes = conn.inputStream.readBytes()
                 file.writeBytes(bytes)
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                    ?.asImageBitmap()
+                decodeSampled(bytes, null, maxDimensionPx)
             } else {
                 null
             }
@@ -121,7 +198,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
     val iconContext = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(app.iconUrl) {
         val url = app.iconUrl ?: return@LaunchedEffect
-        bitmap = loadImageCached(iconContext, url)
+        bitmap = loadImageCached(iconContext, url, maxDimensionPx = (size * 4).coerceIn(96, 512))
     }
     val shape = MaterialTheme.shapes.large
     val bmp = bitmap
@@ -170,14 +247,27 @@ fun qualityTier(quality: Int): String? = when {
 /** Days since the catalog release date; null when unknown.
  *  No stale field in the catalog yet, so this is computed
  *  UI-side from publishedAt. */
+private val publishedDateCache =
+    java.util.concurrent.ConcurrentHashMap<String, Long>()
+
 fun staleDays(app: CatalogApp): Long? {
-    val date = try {
-        java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
-            .parse((app.publishedAt ?: "").substringBefore('T'))
-    } catch (_: Exception) {
-        null
-    } ?: return null
-    return ((System.currentTimeMillis() - date.time) / 86_400_000L)
+    // Cards call this on every recomposition; parsing the same
+    // date string with a fresh SimpleDateFormat each time was
+    // pure waste. Cache the parsed epoch (Long.MIN_VALUE = the
+    // string does not parse), compute the age fresh.
+    val raw = (app.publishedAt ?: "").substringBefore('T')
+    if (raw.isEmpty()) return null
+    if (publishedDateCache.size > 512) publishedDateCache.clear()
+    val epoch = publishedDateCache.getOrPut(raw) {
+        try {
+            java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+                .parse(raw)?.time ?: Long.MIN_VALUE
+        } catch (_: Exception) {
+            Long.MIN_VALUE
+        }
+    }
+    if (epoch == Long.MIN_VALUE) return null
+    return ((System.currentTimeMillis() - epoch) / 86_400_000L)
         .coerceAtLeast(0L)
 }
 

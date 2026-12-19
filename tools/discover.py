@@ -148,11 +148,19 @@ catalogHealth score seeds the history. Suggestions only ever
 point back at the official source: no guessed replacement URL, no
 mirror. License gates, the no-mirror rule and the continuous-mode
 deadline are unchanged by all of this. candidates.json also
-carries `coverage` (v2.0, catalog_coverage_report, mirrored in
-crawl.py): the scale/coverage report over the discovered list as
-it ships — totals by origin/policy/category/source/license,
-per-field coverage percents, quality distribution, APK-size
-stats. Report only; gates, caps and the deadline do not move.
+carries `coverage` (v2.0, catalog_coverage_report, now in
+tools/crawler_common.py): the scale/coverage report over the
+discovered list as it ships — totals by
+origin/policy/category/source/license, per-field coverage
+percents, quality distribution, APK-size stats. Report only;
+gates, caps and the deadline do not move. v2.1 adds 分类补齐
+(GitHub discoveries filed by their own topics / distinctive
+description phrases, existing 自动发现 entries backfilled the
+same way, F-Droid category names matched in every locale;
+ambiguous apps stay unfiled, external stays 官方外链) and the
+`discoveryQuality` 发现质量复盘 (funnel, held-reason taxonomy
+with top blocker, addition completeness, category-gap movement,
+unchanged-gates stamp) in candidates.json.
 """
 
 import base64
@@ -170,6 +178,77 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+# Shared pure helpers live in crawler_common.py (v2.1 extraction);
+# imported back under their old names so call sites are unchanged.
+# The tools dir is put on sys.path first so this works as a script
+# (python3 tools/<this file>), as a module, and in tests.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from crawler_common import (  # noqa: E402
+    _EMOJI_RE,
+    INTRO_LIMIT,
+    PERMISSION_RE,
+    PERMISSIONS_LIMIT,
+    SCREENSHOT_MIN_SHORT_SIDE,
+    SCREENSHOT_MIN_LONG_SIDE,
+    SCREENSHOT_MIN_RATIO,
+    SCREENSHOT_MAX_RATIO,
+    IMAGE_LOCALES,
+    METADATA_IMAGE_ROOTS,
+    GITHUB_SCREENSHOT_DIRS,
+    IMAGE_EXTS,
+    _SCREENSHOT_NAME_RE,
+    _NON_SCREENSHOT_RE,
+    DUPLICATE_CONFIRM_CHECKS,
+    LINK_KINDS,
+    _LINK_TARGET_FIELDS,
+    REPAIR_CLOSURE_OUTCOMES,
+    _REPAIR_CLOSURE_DETAIL,
+    HEALTH_PENALTIES,
+    HEALTH_DEAD_SCREENSHOT_CAP,
+    FEATURED_HEALTH_BLOCKERS,
+    _HEALTH_TREND_COMPONENTS,
+    HEALTH_TREND_LIMIT,
+    HEALTH_TREND_DIRECTION_THRESHOLD,
+    _HEALTH_TREND_SPARK,
+    _HEALTH_TREND_DIRECTION_LABELS,
+    truncate_text,
+    clean_text,
+    first_sentence,
+    clean_intro,
+    normalize_permissions,
+    parse_manifest_permissions,
+    image_dimensions_from_bytes,
+    screenshot_dimensions_ok,
+    screenshot_dimension_reasons,
+    _dimension_summary,
+    _valid_screenshots,
+    _dedupe,
+    natural_key,
+    _normalized_name,
+    _duplicate_ref,
+    _official_source_label,
+    icon_candidates,
+    screenshot_listing_paths,
+    _screenshot_files,
+    screenshot_numeric_bases,
+    catalog_coverage_report,
+    _health_grade,
+    _health_number,
+    _health_count,
+    _parse_health_time,
+    _health_trend_direction,
+    _health_trend_point,
+    _clean_health_trend_point,
+    _previous_health_trend_points,
+    health_trend_report,
+    _same_name_checklist_items,
+    _previous_repair_rows,
+    link_repair_suggestion,
+    _repair_closure_report,
+    mark_entry_health,
+    _featured_health_summary,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 APPS_FILE = ROOT / "catalog" / "apps.json"
@@ -314,6 +393,23 @@ QUERIES = [
     "android topic:recipe",
     "android topic:public-transport",
     "android topic:navigation",
+    # v2.1 category-completion expansion: thin categories (games,
+    # browser/privacy) get more distinct corners to sweep, and the
+    # fuller categories a couple of new ones. Same gates in main().
+    "android topic:board-game",
+    "android topic:card-game",
+    "android topic:arcade-game",
+    "android topic:roguelike",
+    "android topic:web-browser",
+    "android topic:totp",
+    "android topic:encryption",
+    "android topic:adblock",
+    "android topic:comic-reader",
+    "android topic:audiobook",
+    "android topic:habit-tracker",
+    "android topic:expense-tracker",
+    "android topic:clipboard",
+    "android topic:automation",
 ]
 QUERIES_PER_RUN = 6
 # Of each run's QUERIES_PER_RUN slots, this many are seeded by
@@ -339,6 +435,10 @@ CATEGORY_QUERIES = {
         "android topic:chess",
         "android topic:puzzle-game",
         "topic:godot android",
+        "android topic:board-game",
+        "android topic:card-game",
+        "android topic:arcade-game",
+        "android topic:roguelike",
     ],
     "影音阅读": [
         "android topic:music-player",
@@ -353,6 +453,8 @@ CATEGORY_QUERIES = {
         "android topic:photo-gallery",
         "android topic:pdf",
         "android topic:pdf-reader",
+        "android topic:comic-reader",
+        "android topic:audiobook",
     ],
     "浏览器隐私": [
         "android topic:privacy",
@@ -362,6 +464,10 @@ CATEGORY_QUERIES = {
         "android topic:vpn",
         "android topic:ad-blocker",
         "android topic:firewall",
+        "android topic:web-browser",
+        "android topic:totp",
+        "android topic:encryption",
+        "android topic:adblock",
     ],
     "生活安全": [
         "android topic:weather",
@@ -383,6 +489,8 @@ CATEGORY_QUERIES = {
         "android topic:home-automation",
         "android topic:matrix",
         "android topic:fediverse",
+        "android topic:habit-tracker",
+        "android topic:expense-tracker",
     ],
     "工具系统": [
         "android topic:file-manager",
@@ -405,8 +513,170 @@ CATEGORY_QUERIES = {
         "android topic:markdown",
         "android topic:terminal",
         "android topic:ssh",
+        "android topic:clipboard",
+        "android topic:automation",
     ],
 }
+
+
+# GitHub topic -> store category (v2.1 分类补齐): F-Droid discoveries
+# were already filed by their official categories, but GitHub ones
+# all landed in the 自动发现 origin bucket, so the content categories
+# never filled from the bigger source. A repo's own topics are the
+# strongest signal it publishes about itself; the description phrases
+# below are the fallback for entries discovered before topics were
+# stored. Filing is conservative on purpose (see infer_store_category):
+# an ambiguous app stays in 自动发现 rather than being mis-filed, and
+# origin/categorySource keep where it came from visible either way.
+# Gates, caps and the external 官方外链 bucket are untouched.
+TOPIC_CATEGORY_MAP = {
+    "android-game": "游戏", "game": "游戏", "games": "游戏",
+    "board-game": "游戏", "card-game": "游戏", "arcade-game": "游戏",
+    "puzzle-game": "游戏", "roguelike": "游戏", "emulator": "游戏",
+    "chess": "游戏", "godot": "游戏", "game-engine": "游戏",
+    "music-player": "影音阅读", "video-player": "影音阅读",
+    "podcast": "影音阅读", "podcast-player": "影音阅读",
+    "rss-reader": "影音阅读", "rss": "影音阅读", "ebook": "影音阅读",
+    "ebook-reader": "影音阅读", "gallery": "影音阅读",
+    "photo-gallery": "影音阅读", "pdf-reader": "影音阅读",
+    "comic-reader": "影音阅读", "audiobook": "影音阅读",
+    "music": "影音阅读", "video": "影音阅读", "media-player": "影音阅读",
+    "browser": "浏览器隐私", "web-browser": "浏览器隐私",
+    "privacy": "浏览器隐私", "password-manager": "浏览器隐私",
+    "authenticator": "浏览器隐私", "totp": "浏览器隐私",
+    "vpn": "浏览器隐私", "ad-blocker": "浏览器隐私",
+    "adblock": "浏览器隐私", "firewall": "浏览器隐私",
+    "encryption": "浏览器隐私", "security": "浏览器隐私",
+    "weather": "生活安全", "weather-app": "生活安全",
+    "calendar": "生活安全", "calendar-app": "生活安全",
+    "maps": "生活安全", "offline-maps": "生活安全",
+    "navigation": "生活安全", "public-transport": "生活安全",
+    "fitness": "生活安全", "finance": "生活安全",
+    "expense-tracker": "生活安全", "habit-tracker": "生活安全",
+    "shopping-list": "生活安全", "recipe": "生活安全",
+    "clock": "生活安全", "timer": "生活安全",
+    "translation": "生活安全", "dictionary": "生活安全",
+    "home-automation": "生活安全", "matrix": "生活安全",
+    "fediverse": "生活安全", "health": "生活安全",
+    "file-manager": "工具系统", "file-explorer": "工具系统",
+    "launcher": "工具系统", "keyboard": "工具系统",
+    "camera": "工具系统", "backup": "工具系统",
+    "self-hosted": "工具系统", "downloader": "工具系统",
+    "sync": "工具系统", "note-taking": "工具系统",
+    "notes": "工具系统", "todo": "工具系统", "todo-app": "工具系统",
+    "email-client": "工具系统", "qr-code": "工具系统",
+    "barcode-scanner": "工具系统", "text-editor": "工具系统",
+    "markdown": "工具系统", "terminal": "工具系统", "ssh": "工具系统",
+    "clipboard": "工具系统", "automation": "工具系统",
+}
+# Distinctive description phrases per category (English phrases match
+# on word boundaries, Chinese as substrings). Deliberately phrases,
+# not single generic words: "player" or "tool" alone proves nothing.
+CATEGORY_KEYWORDS = {
+    "游戏": ("board game", "card game", "puzzle game", "chess game",
+             "arcade game", "roguelike", "game emulator", "gamestream",
+             "console emulator", "棋盘游戏",
+             "卡牌游戏", "益智游戏", "模拟器"),
+    "影音阅读": ("music player", "video player", "media player",
+                 "podcast player", "rss reader", "ebook reader",
+                 "comic reader", "audiobook", "photo gallery",
+                 "pdf reader", "music client", "music app", "manga",
+                 "音乐播放器", "视频播放器", "播客", "漫画", "看番", "番剧",
+                 "电子书", "漫画阅读", "相册"),
+    "浏览器隐私": ("web browser", "password manager", "authenticator",
+                   "ad blocker", "vpn client", "firewall",
+                   "two-factor", "浏览器", "密码管理器", "双重验证",
+                   "广告拦截", "防火墙"),
+    "生活安全": ("weather forecast", "calendar app", "offline maps",
+                 "habit tracker", "expense tracker", "shopping list",
+                 "recipe app", "fitness tracker", "天气预报", "日历",
+                 "离线地图", "习惯打卡", "记账", "购物清单", "菜谱",
+                 "translation app", "openstreetmap", "map editor",
+                 "sms gateway", "翻译", "短信"),
+    "工具系统": ("file manager", "file explorer", "note taking",
+                 "text editor", "email client", "qr code scanner",
+                 "barcode scanner", "terminal emulator", "clipboard manager",
+                 "文件管理器", "笔记", "文本编辑器", "邮件客户端",
+                 "app patcher", "f-droid client",
+                 "二维码扫描", "终端"),
+}
+CATEGORY_INFERENCE_MARGIN = 3
+
+
+def _topic_key(topic):
+    return re.sub(r"[\s_]+", "-", topic.strip().casefold()) \
+        if isinstance(topic, str) else ""
+
+
+def infer_store_category(topics=None, name="", description=""):
+    """(category, source, scores) for a GitHub discovery, or
+    (None, None, scores) when the signal is absent or ambiguous.
+    One mapped topic or one distinctive phrase scores 3; the winner
+    must lead the runner-up by CATEGORY_INFERENCE_MARGIN, so a
+    music-player-with-a-browser stays unfiled instead of guessed.
+    Report/filing only: never a gate."""
+    scores = {category: 0 for category in STORE_CATEGORIES}
+    topic_hits = 0
+    for topic in topics or []:
+        category = TOPIC_CATEGORY_MAP.get(_topic_key(topic))
+        if category:
+            scores[category] += 3
+            topic_hits += 1
+    text = f"{name or ''} {description or ''}".casefold()
+    phrase_hits = 0
+    for category, phrases in CATEGORY_KEYWORDS.items():
+        for phrase in phrases:
+            if phrase.isascii():
+                pattern = r"\b" + re.escape(phrase).replace(
+                    r"\ ", r"[\s-]+") + r"\b"
+                hit = re.search(pattern, text)
+            else:
+                hit = phrase in text
+            if hit:
+                scores[category] += 3
+                phrase_hits += 1
+    ranked = sorted(scores.items(), key=lambda kv: -kv[1])
+    best, best_score = ranked[0]
+    runner_up = ranked[1][1] if len(ranked) > 1 else 0
+    if best_score >= 3 and best_score - runner_up \
+            >= CATEGORY_INFERENCE_MARGIN:
+        source = "github-topic" if topic_hits else "keyword"
+        return best, source, scores
+    return None, None, scores
+
+
+def backfill_discovered_categories(discovered):
+    """File already-discovered GitHub apps still sitting in 自动发现
+    under the store category their stored topics / name / description
+    prove (v2.1 分类补齐). Curated, external-only （官方外链 is a policy
+    bucket) and already-filed entries are never touched; ambiguous
+    ones stay put and are counted, not guessed. Returns a summary
+    for candidates.json."""
+    filed, by_category, by_source, still = [], {}, {}, []
+    for entry in discovered or []:
+        if not isinstance(entry, dict) \
+                or entry.get("origin") != "auto" \
+                or entry.get("downloadPolicy") == "external" \
+                or entry.get("category") not in (None, "", "自动发现"):
+            continue
+        category, source, _scores = infer_store_category(
+            entry.get("topics"), entry.get("name"),
+            entry.get("description"))
+        if category:
+            entry["category"] = category
+            entry["categorySource"] = source
+            filed.append(entry.get("id"))
+            by_category[category] = by_category.get(category, 0) + 1
+            by_source[source] = by_source.get(source, 0) + 1
+        else:
+            still.append(entry.get("id"))
+    return {
+        "filed": filed, "filedCount": len(filed),
+        "filedByCategory": dict(sorted(by_category.items())),
+        "filedBySource": dict(sorted(by_source.items())),
+        "stillUncategorized": still,
+        "stillUncategorizedCount": len(still),
+    }
 
 
 def run_seed(now=None):
@@ -605,7 +875,6 @@ def activity_signal(entry, now=None):
     }
 
 
-
 # Activity as a ranking signal (v1.5): a bounded bonus on top of the
 # existing quality/star score, so a recently-maintained app outranks
 # an equally complete dormant one. Unknown (dateless F-Droid/Tor) is
@@ -688,60 +957,6 @@ def mark_activity(entries, now=None):
         entry["sortScore"] = sort_score(entry, now)
         counts[entry["activity"]["level"]] += 1
     return counts
-
-
-def _normalized_name(entry):
-    """Name key for duplicate detection: case/punctuation/space
-    differences do not make two listings different apps."""
-    name = entry.get("name")
-    if not isinstance(name, str):
-        return ""
-    return re.sub(r"[^0-9a-z\u4e00-\u9fff]+", "", name.casefold())
-
-
-def _duplicate_ref(entry):
-    """One duplicate-group member, with the version/stars/activity a
-    human needs to judge the group without opening the catalog."""
-    source = entry.get("source") or {}
-    activity = entry.get("activity")
-    return {
-        "id": entry.get("id"), "name": entry.get("name"),
-        "packageName": entry.get("packageName"),
-        "origin": entry.get("origin"),
-        "downloadPolicy": entry.get("downloadPolicy"),
-        "sourceType": source.get("type"),
-        "source": source.get("repo") or source.get("package"),
-        "version": entry.get("version"),
-        "stars": entry.get("stars"),
-        "activityLevel": activity.get("level")
-        if isinstance(activity, dict) else None,
-    }
-
-
-DUPLICATE_CONFIRM_CHECKS = (
-    "核对包名是否同一应用", "核对签名证书指纹",
-    "核对官方仓库/来源", "核对许可证")
-
-
-def _same_name_checklist_items(same_name):
-    items = []
-    for group in same_name:
-        items.append({
-            "kind": "same-name-different-source",
-            "key": group["normalizedName"],
-            "name": group.get("name"),
-            "packageNames": sorted({
-                e.get("packageName") for e in group["entries"]
-                if e.get("packageName")}),
-            "status": "pending",
-            "action": "同名但包名/来源不同，全部保留上架；确认是 "
-                      "fork/改名还是不同应用，再决定是否下架或改名区分",
-            "entries": group["entries"],
-            "entryCount": len(group["entries"]),
-            "differingFields": group.get("differingFields", []),
-            "checks": list(DUPLICATE_CONFIRM_CHECKS),
-        })
-    return items
 
 
 def same_name_report(entries):
@@ -926,78 +1141,9 @@ def dedupe_discovered(curated, discovered, now):
     return kept, records
 
 
-INTRO_LIMIT = 80
 DESCRIPTION_LIMIT = 200
 # Pictographs, dingbats, variation selectors, ZWJ and keycap marks.
 # Deliberately not arrows/math/CJK punctuation, which carry meaning.
-_EMOJI_RE = re.compile(
-    "[\U0001f000-\U0001faff\u2600-\u27bf\ufe0f\u200d\u20e3]")
-
-
-def truncate_text(text, limit):
-    """Cap at `limit` chars (ellipsis included), preferring a break at
-    a space/comma when one falls late enough not to waste the card."""
-    if len(text) <= limit:
-        return text
-    cut = text[:limit - 1].rstrip()
-    brk = max(cut.rfind(sep) for sep in (" ", "，", ",", "、", "；", ";"))
-    if brk >= limit * 0.6:
-        cut = cut[:brk].rstrip(" ,，、；;")
-    return cut + "…"
-
-
-def clean_text(raw, limit=None):
-    """Plain-text version of a description/intro from an official
-    source: markdown images/links/emphasis, HTML tags, bare URLs,
-    :shortcode: and unicode emoji stripped, whitespace collapsed.
-    Link text is kept (it usually carries the meaning); image alt
-    text and URLs are not."""
-    if not isinstance(raw, str):
-        return ""
-    text = html.unescape(raw)
-    text = re.sub(r"!\[[^\]]*\]\([^)]*\)", " ", text)       # md images
-    text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)    # md links
-    text = re.sub(r"\[([^\]]+)\]\[[^\]]*\]", r"\1", text)   # ref links
-    text = re.sub(r"<https?://[^>\s]+>", " ", text)         # autolinks
-    text = re.sub(r"(?:https?://|www\.)\S+?(?=[.,;:!?)]*(?:\s|$))",
-                  " ", text)  # bare URLs, sentence punctuation kept
-    text = re.sub(r"<[^>]+>", " ", text)                    # HTML tags
-    text = re.sub(r":[a-zA-Z0-9_+-]+:", " ", text)          # :emoji:
-    text = _EMOJI_RE.sub(" ", text)
-    text = re.sub(r"(?m)^\s{0,3}(?:#{1,6}|>|[-*+])\s+", "", text)
-    text = text.replace("**", "").replace("__", "") \
-        .replace("~~", "").replace("`", "").replace("|", " ") \
-        .replace("[", " ").replace("]", " ")
-    # Single * / _ emphasis markers at word edges; snake_case survives.
-    text = re.sub(r"(?<!\w)[*_]+(?=\w)|(?<=\w)[*_]+(?!\w)", "", text)
-    text = re.sub(r"\s+", " ", text).strip()
-    text = re.sub(r"\s+([.,;:!?。，；：！？])", r"\1", text)
-    text = text.strip(" -–—·•/\\:：;；,，[]{}<>*_#~")
-    return truncate_text(text, limit) if limit else text
-
-
-def first_sentence(text):
-    """First sentence of already-cleaned text; a very short opener is
-    joined with the next sentence instead of standing alone."""
-    parts = [p.strip() for p in re.split(
-        r"(?<=[。！？；])\s*|(?<=[!?;])\s+|(?<=\.)\s+(?=[A-Z0-9\"'“])", text)
-        if p.strip()]
-    if not parts:
-        return ""
-    first = parts[0]
-    if len(first) < 12 and len(parts) > 1:
-        joiner = "" if first[-1] in "。！？；" else " "
-        first = first + joiner + parts[1]
-    return first
-
-
-def clean_intro(intro, description=None, limit=INTRO_LIMIT):
-    """One-line card intro: the cleaned intro when it says anything,
-    else the description's first sentence, capped at `limit` chars."""
-    cleaned = clean_text(intro)
-    if len(cleaned) < 4:
-        cleaned = first_sentence(clean_text(description))
-    return truncate_text(cleaned, limit)
 
 
 def pick_apk(assets):
@@ -1049,53 +1195,11 @@ def extract_package(repo):
     return None
 
 
-PERMISSIONS_LIMIT = 50
-PERMISSION_RE = re.compile(r"^[A-Za-z][\w]*(?:\.[\w]+)+$")
 MANIFEST_PATHS = [
     "app/src/main/AndroidManifest.xml",
     "android/app/src/main/AndroidManifest.xml",
     "src/main/AndroidManifest.xml",
 ]
-
-
-def normalize_permissions(raw):
-    """Deduped, capped list of plain permission names.
-
-    Accepts strings or F-Droid index dicts ({"name": ...}). Anything that
-    is not a plausible dotted permission name is dropped, never repaired
-    into a guess. Order is the source's order."""
-    out, seen = [], set()
-    if not isinstance(raw, (list, tuple)):
-        return out
-    for item in raw:
-        name = item.get("name") if isinstance(item, dict) else item
-        if not isinstance(name, str):
-            continue
-        name = name.strip()
-        if len(name) > 128 or not PERMISSION_RE.match(name):
-            continue
-        if name in seen:
-            continue
-        seen.add(name)
-        out.append(name)
-        if len(out) >= PERMISSIONS_LIMIT:
-            break
-    return out
-
-
-def parse_manifest_permissions(text):
-    """uses-permission names from a real AndroidManifest.xml, or None
-    when the text is not a manifest at all (so callers can tell 'manifest
-    found, declares none' apart from 'no manifest found')."""
-    if not text or "<manifest" not in text:
-        return None
-    names = []
-    for tag in re.findall(
-            r"<uses-permission(?:-sdk-23)?\b[^>]*>", text):
-        m = re.search(r'android:name\s*=\s*"([^"]+)"', tag)
-        if m:
-            names.append(m.group(1))
-    return normalize_permissions(names)
 
 
 def fetch_permissions(repo):
@@ -1196,75 +1300,6 @@ def verify_image(url):
 # out) and 3.0 (banners/panoramas out; tall 21:9 phones are ~2.4).
 # Only provable dimensions drop a screenshot: an unparseable header
 # or a failed probe is "unknown" and the verified URL stays.
-SCREENSHOT_MIN_SHORT_SIDE = 240
-SCREENSHOT_MIN_LONG_SIDE = 480
-SCREENSHOT_MIN_RATIO = 1.15
-SCREENSHOT_MAX_RATIO = 3.0
-
-
-def image_dimensions_from_bytes(data):
-    """(width, height) from PNG/JPEG/GIF/WebP header bytes, or None
-    when the header is truncated/foreign. Pure; never raises."""
-    try:
-        if not isinstance(data, (bytes, bytearray)) or len(data) < 10:
-            return None
-        data = bytes(data)
-        if data.startswith(b"\x89PNG") and len(data) >= 24 \
-                and data[12:16] == b"IHDR":
-            return (int.from_bytes(data[16:20], "big"),
-                    int.from_bytes(data[20:24], "big"))
-        if data.startswith(b"GIF8"):
-            return (int.from_bytes(data[6:8], "little"),
-                    int.from_bytes(data[8:10], "little"))
-        if data[:4] == b"RIFF" and data[8:12] == b"WEBP" \
-                and len(data) >= 25:
-            kind = data[12:16]
-            if kind == b"VP8X" and len(data) >= 30:
-                return (1 + int.from_bytes(data[24:27], "little"),
-                        1 + int.from_bytes(data[27:30], "little"))
-            if kind == b"VP8L" and data[20] == 0x2F:
-                bits = int.from_bytes(data[21:25], "little")
-                return ((bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1)
-            if kind == b"VP8 " and len(data) >= 30 \
-                    and data[23:26] == b"\x9d\x01\x2a":
-                return (int.from_bytes(data[26:28], "little") & 0x3FFF,
-                        int.from_bytes(data[28:30], "little") & 0x3FFF)
-            return None
-        if data.startswith(b"\xff\xd8"):
-            i = 2
-            while i + 9 < len(data):
-                if data[i] != 0xFF:
-                    return None
-                marker = data[i + 1]
-                if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7:
-                    i += 2
-                    continue
-                length = int.from_bytes(data[i + 2:i + 4], "big")
-                if length < 2:
-                    return None
-                # SOF0-SOF15 except DHT/JPG/DAC carry the frame size.
-                if 0xC0 <= marker <= 0xCF \
-                        and marker not in (0xC4, 0xC8, 0xCC):
-                    return (int.from_bytes(data[i + 7:i + 9], "big"),
-                            int.from_bytes(data[i + 5:i + 7], "big"))
-                i += 2 + length
-            return None
-    except Exception:
-        return None
-    return None
-
-
-def screenshot_dimensions_ok(width, height):
-    """True when (width, height) is plausibly a phone/tablet
-    screenshot; garbage/non-positive sizes are not ok."""
-    if not isinstance(width, (int, float)) \
-            or not isinstance(height, (int, float)) \
-            or isinstance(width, bool) or isinstance(height, bool):
-        return False
-    short, long = min(width, height), max(width, height)
-    return short >= SCREENSHOT_MIN_SHORT_SIDE \
-        and long >= SCREENSHOT_MIN_LONG_SIDE \
-        and SCREENSHOT_MIN_RATIO <= long / short <= SCREENSHOT_MAX_RATIO
 
 
 def screenshot_dimensions(url):
@@ -1328,45 +1363,7 @@ def filter_screenshots(urls, checker=None):
         if checker(u) != "bad"]
 
 
-def _valid_screenshots(entry):
-    raw = entry.get("screenshots") if isinstance(entry, dict) else None
-    return [s for s in raw if isinstance(s, str) and s.strip()] \
-        if isinstance(raw, (list, tuple)) else []
-
-
-def screenshot_dimension_reasons(width, height):
-    """Why (width, height) fails the screenshot gate, as machine
-    reasons: invalid-dimensions / too-small / ratio-too-low /
-    ratio-too-high. Empty list means it passes."""
-    if not isinstance(width, (int, float)) \
-            or not isinstance(height, (int, float)) \
-            or isinstance(width, bool) or isinstance(height, bool) \
-            or width <= 0 or height <= 0:
-        return ["invalid-dimensions"]
-    short, long = min(width, height), max(width, height)
-    reasons = []
-    if short < SCREENSHOT_MIN_SHORT_SIDE \
-            or long < SCREENSHOT_MIN_LONG_SIDE:
-        reasons.append("too-small")
-    ratio = long / short
-    if ratio < SCREENSHOT_MIN_RATIO:
-        reasons.append("ratio-too-low")
-    if ratio > SCREENSHOT_MAX_RATIO:
-        reasons.append("ratio-too-high")
-    return reasons
-
-
 SCREENSHOT_REPORT_UNKNOWN_LIMIT = 20
-
-
-def _dimension_summary(values, digits=1):
-    """{min, median, max} over known dimensions, or None when no
-    dimension was provable (absent, never a guessed zero)."""
-    if not values:
-        return None
-    return {"min": round(min(values), digits),
-            "median": round(statistics.median(values), digits),
-            "max": round(max(values), digits)}
 
 
 def screenshot_quality_report(entries, checker=None):
@@ -1521,7 +1518,6 @@ def _health_completeness(entry):
 # inconclusive answer is "unknown", never counted dead. External-only
 # listings carry no APK by design, so their (empty) download URL is
 # never probed and never counted missing -- nothing is mirrored.
-LINK_KINDS = ("icon", "screenshot", "download", "source")
 LINK_UNKNOWN_LIMIT = 20
 
 
@@ -1595,108 +1591,6 @@ def link_url_status(url, kind):
 # URL or a mirror. Unknown answers get no suggestion -- inconclusive
 # is not broken, the same rule as the patrol itself.
 LINK_REPAIR_PRIORITY_ORDER = {"high": 0, "medium": 1, "low": 2}
-_LINK_TARGET_FIELDS = {"icon": "iconUrl", "screenshot": "screenshots",
-                       "download": "apk.downloadUrl",
-                       "source": "sourceUrl"}
-
-
-def _official_source_label(entry):
-    """Plain label for an entry's official source, for repair text."""
-    source = entry.get("source") if isinstance(entry, dict) else None
-    source = source if isinstance(source, dict) else {}
-    if source.get("type") == "github" and source.get("repo"):
-        return f"官方 GitHub 仓库 {source['repo']}"
-    if source.get("type") == "fdroid" and source.get("package"):
-        return f"F-Droid 官方索引（{source['package']}）"
-    if source.get("type") == "tor":
-        return "Tor 官方源"
-    return "官方源"
-
-
-def link_repair_suggestion(entry, kind, status, reason=None):
-    """Repair suggestion for one dead/missing link, or None.
-
-    Only "dead" (provably gone / not an image / malformed) and
-    "missing" links get one; "ok" and "unknown" return None.
-    Returns {action, priority, text, autoFixable, targetField,
-    autoExecution}: autoFixable means the next crawl can attempt it
-    alone by re-probing / re-resolving the official source (icon,
-    screenshot, download); a dead source link or a malformed
-    registered URL needs a human to confirm the project moved rather
-    than vanished or was replaced by an impostor, so those are
-    manual. `autoExecution` is the v1.8 execution report for the
-    suggestion: eligible rows are queued for the next run's
-    gap-backfill / official-release re-check (status
-    queued-next-run -- this patrol itself executes nothing and
-    rewrites nothing), manual rows say manual-required. Execution
-    only ever re-resolves the official source: no replacement URL
-    is ever guessed and nothing is mirrored (mirrorAllowed is
-    always false)."""
-    if status not in ("dead", "missing") or kind not in LINK_KINDS:
-        return None
-    entry = entry if isinstance(entry, dict) else {}
-    official = _official_source_label(entry)
-    external = entry.get("downloadPolicy") == "external"
-    if kind == "download":
-        action = ("re-resolve-official-release" if status == "dead"
-                  else "resolve-official-download")
-        priority = "high"
-        text = (f"从{official}重新解析最新版安装包，核对包名与签名后"
-                "更新下载地址；不要用镜像或第三方下载站顶替")
-    elif kind == "source":
-        action = ("verify-source-moved-or-removed"
-                  if status == "dead" else "restore-official-source-url")
-        priority = "high" if external else "medium"
-        if status == "missing":
-            text = (f"补回{official}的官方地址；补不回就下架这个"
-                    "外链条目" if external else
-                    f"补回{official}的官方地址，方便用户核对来源")
-        elif external:
-            text = (f"人工核对{official}是否改名、转移或已删除，确认"
-                    "新地址仍是官方源后再更新登记；确认不了就下架"
-                    "这个外链条目")
-        else:
-            text = (f"人工核对{official}是否改名或转移，确认后更新"
-                    "来源登记；站内下载不受影响")
-    elif kind == "icon":
-        action = ("reprobe-official-icon" if status == "dead"
-                  else "backfill-official-icon")
-        priority = "medium"
-        text = (f"丢弃失效的图标地址，从{official}的官方图片目录"
-                "重新探图标" if status == "dead" else
-                f"从{official}的官方图片目录补抓图标")
-    else:  # screenshot
-        action = ("drop-dead-screenshot-and-reprobe"
-                  if status == "dead"
-                  else "backfill-official-screenshots")
-        priority = "low" if status == "dead" else "medium"
-        text = (f"删掉这张失效截图，从{official}的官方图片目录"
-                "重新补抓" if status == "dead" else
-                f"从{official}的官方图片目录补抓截图")
-    if reason == "invalid-url":
-        text = f"登记的地址本身不合法，先修正来源登记；{text}"
-    elif reason == "dead-image":
-        text = f"地址还在但返回的不是图片；{text}"
-    auto_fixable = reason != "invalid-url" and kind != "source"
-    executor = ("human" if not auto_fixable else
-                "official-release-recheck" if kind == "download"
-                else "image-gap-backfill")
-    return {
-        "action": action,
-        "priority": priority,
-        "text": text,
-        "autoFixable": auto_fixable,
-        "targetField": _LINK_TARGET_FIELDS[kind],
-        "autoExecution": {
-            "eligible": auto_fixable,
-            "status": ("queued-next-run" if auto_fixable
-                       else "manual-required"),
-            "executor": executor,
-            "officialSourceOnly": True,
-            "mirrorAllowed": False,
-            "requiresHumanConfirmation": not auto_fixable,
-        },
-    }
 
 
 # Repair execution closure (v1.9): last run's repair suggestions,
@@ -1713,283 +1607,6 @@ def link_repair_suggestion(entry, kind, status, reason=None):
 # became external-only). Resolution rates only divide by provable
 # outcomes (resolved + still-open). Report only: nothing here
 # rewrites a link, guesses a replacement URL, or mirrors anything.
-REPAIR_CLOSURE_OUTCOMES = ("resolved", "still-open", "inconclusive",
-                           "entry-removed", "no-longer-applicable")
-_REPAIR_CLOSURE_DETAIL = {
-    "resolved": "已修复：链接已恢复或已从官方源补回",
-    "still-open": "仍未修复：同一位置还是失效或缺失",
-    "inconclusive": "查不清：链接这次没有明确答复，不算已修复",
-    "entry-removed": "条目已不在目录里，这条修复不再需要",
-    "no-longer-applicable": "这个位置已不存在（如改为外链），不再需要修复",
-}
-
-
-def _previous_repair_rows(previous_link_health):
-    """Previous run's repair suggestion rows, or None when there is
-    no usable previous patrol report (first run, or a catalog from
-    before repair suggestions existed). Falls back to the v1.8
-    repairAutoExecution queue/manual lists when the flattened
-    repairSuggestions list is absent. Rows are validated and
-    deduplicated by (id, kind, url, status); garbage is dropped,
-    never judged."""
-    if not isinstance(previous_link_health, dict):
-        return None
-    rows = previous_link_health.get("repairSuggestions")
-    if not isinstance(rows, list):
-        execution = previous_link_health.get("repairAutoExecution")
-        if not isinstance(execution, dict):
-            return None
-        rows = []
-        for status, key in (("queued-next-run", "queued"),
-                            ("manual-required", "manualRequired")):
-            for row in execution.get(key) or []:
-                if isinstance(row, dict):
-                    rows.append({
-                        **row,
-                        "autoExecution": {
-                            "status": status,
-                            "executor": row.get("executor")
-                            or ("human" if status
-                                == "manual-required" else None),
-                        },
-                    })
-    cleaned, seen = [], set()
-    for row in rows:
-        if not isinstance(row, dict) \
-                or row.get("kind") not in LINK_KINDS:
-            continue
-        key = (row.get("id"), row.get("kind"),
-               row.get("url") if isinstance(row.get("url"), str)
-               else None,
-               row.get("status") if row.get("status")
-               in ("dead", "missing") else None)
-        if key in seen:
-            continue
-        seen.add(key)
-        cleaned.append(row)
-    return cleaned
-
-
-def _repair_closure_report(previous_link_health,
-                           previous_generated_at, per_entry, probed,
-                           repairs):
-    """Closure report over the previous run's repair suggestions.
-
-    `per_entry` / `probed` / `repairs` are this run's patrol
-    internals (entries with their links, (kind, url) -> (status,
-    reason), and the flattened current repair suggestions), so an
-    unknown answer is known exactly and never misread as repaired
-    the way the truncated unknownLinks list could be."""
-    previous = _previous_repair_rows(previous_link_health)
-    entries_by_id = {}
-    links_by_id = {}
-    for entry, links, _missing in per_entry:
-        if entry.get("id") is not None:
-            entries_by_id[entry["id"]] = entry
-            links_by_id[entry["id"]] = links
-    current_by_slot = {}
-    for row in repairs:
-        current_by_slot.setdefault(
-            (row.get("id"), row.get("kind")), []).append(row)
-
-    def continuing(current):
-        """True when a current repair is the same slot as some
-        previous one (transformed dead<->missing counts; a new dead
-        screenshot URL next to a resolved old one is new)."""
-        for prev in previous or []:
-            if prev.get("id") != current.get("id") \
-                    or prev.get("kind") != current.get("kind"):
-                continue
-            if current.get("kind") != "screenshot" \
-                    or current.get("status") == "missing" \
-                    or prev.get("status") == "missing" \
-                    or prev.get("url") == current.get("url"):
-                return True
-        return False
-
-    new_rows = [{
-        "id": row.get("id"), "name": row.get("name"),
-        "kind": row.get("kind"), "status": row.get("status"),
-        "action": row.get("action"),
-        "priority": row.get("priority"),
-    } for row in repairs if not continuing(row)]
-
-    if previous is None:
-        return {
-            "hasPrevious": False,
-            "previousGeneratedAt": previous_generated_at,
-            "previousCount": 0,
-            "currentCount": len(repairs),
-            "newCount": len(new_rows),
-            "newRepairs": new_rows,
-            "resolvedCount": 0, "stillOpenCount": 0,
-            "inconclusiveCount": 0, "entryRemovedCount": 0,
-            "noLongerApplicableCount": 0,
-            "resolutionRatePercent": None,
-            "autoResolutionRatePercent": None,
-            "manualResolutionRatePercent": None,
-            "byKind": {}, "byExecutor": {},
-            "byPreviousExecutionStatus": {},
-            "resolved": [], "stillOpen": [], "inconclusive": [],
-            "entryRemoved": [], "noLongerApplicable": [],
-            "officialSourceOnly": True, "mirrorAllowed": False,
-            "text": "修复闭环：没有上一轮巡检记录，本轮起记录，"
-                    "下一轮就能看出排队的修复到底修好没有",
-        }
-
-    buckets = {outcome: [] for outcome in REPAIR_CLOSURE_OUTCOMES}
-    by_kind, by_executor, by_status = {}, {}, {}
-
-    def tally(table, key, outcome):
-        slot = table.setdefault(key, {
-            "total": 0, "resolved": 0, "stillOpen": 0,
-            "inconclusive": 0, "entryRemoved": 0,
-            "noLongerApplicable": 0})
-        slot["total"] += 1
-        slot[{"resolved": "resolved", "still-open": "stillOpen",
-              "inconclusive": "inconclusive",
-              "entry-removed": "entryRemoved",
-              "no-longer-applicable": "noLongerApplicable"}[outcome]
-             ] += 1
-
-    for prev in previous:
-        entry_id, kind = prev.get("id"), prev.get("kind")
-        prev_url = prev.get("url") \
-            if isinstance(prev.get("url"), str) else None
-        execution = prev.get("autoExecution")
-        execution = execution if isinstance(execution, dict) else {}
-        executor = execution.get("executor")
-        prev_exec_status = execution.get("status")
-        entry = entries_by_id.get(entry_id) \
-            if entry_id is not None else None
-        current_match = None
-        if entry_id is None:
-            outcome = "inconclusive"
-        elif entry is None:
-            outcome = "entry-removed"
-        elif kind == "screenshot" and prev_url:
-            shot_urls = [url for link_kind, url
-                         in links_by_id.get(entry_id, [])
-                         if link_kind == "screenshot"]
-            if prev_url in shot_urls:
-                status = probed.get(("screenshot", prev_url),
-                                    ("unknown", None))[0]
-                outcome = {"ok": "resolved", "dead": "still-open"}.get(
-                    status, "inconclusive")
-                if outcome == "still-open":
-                    current_match = next(
-                        (r for r in current_by_slot.get(
-                            (entry_id, kind), [])
-                         if r.get("url") == prev_url), None)
-            elif shot_urls:
-                # The dead screenshot is gone and others remain:
-                # dropped/replaced from the official trees, even
-                # if a different screenshot is now dead (that one
-                # is a new repair, counted in newRepairs).
-                outcome = "resolved"
-            else:
-                outcome = "still-open"
-                current_match = next(iter(current_by_slot.get(
-                    (entry_id, kind), [])), None)
-        else:
-            matches = current_by_slot.get((entry_id, kind), [])
-            if matches:
-                outcome = "still-open"
-                current_match = next(
-                    (r for r in matches
-                     if prev_url and r.get("url") == prev_url),
-                    matches[0])
-            else:
-                kind_statuses = [
-                    probed.get((link_kind, url),
-                               ("unknown", None))[0]
-                    for link_kind, url
-                    in links_by_id.get(entry_id, [])
-                    if link_kind == kind]
-                if "ok" in kind_statuses:
-                    outcome = "resolved"
-                elif kind_statuses:
-                    outcome = "inconclusive"
-                else:
-                    outcome = "no-longer-applicable"
-        row = {
-            "id": entry_id,
-            "name": (entry or {}).get("name") or prev.get("name"),
-            "kind": kind,
-            "previousStatus": prev.get("status"),
-            "previousAction": prev.get("action"),
-            "previousPriority": prev.get("priority"),
-            "previousExecutionStatus": prev_exec_status,
-            "executor": executor,
-            "outcome": outcome,
-            "currentStatus": current_match.get("status")
-            if current_match else None,
-            "currentAction": current_match.get("action")
-            if current_match else None,
-            "url": prev_url,
-            "detail": _REPAIR_CLOSURE_DETAIL[outcome],
-        }
-        buckets[outcome].append(row)
-        tally(by_kind, kind, outcome)
-        tally(by_executor, executor or "unknown", outcome)
-        tally(by_status, prev_exec_status or "unknown", outcome)
-
-    def rate(rows):
-        resolved = sum(1 for r in rows if r["outcome"] == "resolved")
-        still = sum(1 for r in rows if r["outcome"] == "still-open")
-        return round(100.0 * resolved / (resolved + still), 1) \
-            if resolved + still else None
-
-    all_rows = [row for outcome in REPAIR_CLOSURE_OUTCOMES
-                for row in buckets[outcome]]
-    queued_rows = [r for r in all_rows
-                   if r["previousExecutionStatus"]
-                   == "queued-next-run"]
-    manual_rows = [r for r in all_rows
-                   if r["previousExecutionStatus"]
-                   == "manual-required"]
-    resolved = len(buckets["resolved"])
-    still_open = len(buckets["still-open"])
-    inconclusive = len(buckets["inconclusive"])
-    removed = len(buckets["entry-removed"])
-    text = (f"修复闭环：上一轮 {len(previous)} 条建议，"
-            f"已修复 {resolved} 条，仍未修复 {still_open} 条"
-            + (f"，查不清 {inconclusive} 条" if inconclusive else "")
-            + (f"，条目已下架 {removed} 条" if removed else "")
-            + (f"；本轮新出现 {len(new_rows)} 条"
-               if new_rows else "；本轮没有新出现的失效链接")
-            if previous else
-            "修复闭环：上一轮没有待修复的链接"
-            + (f"，本轮新出现 {len(new_rows)} 条"
-               if new_rows else "，本轮也没有"))
-    return {
-        "hasPrevious": True,
-        "previousGeneratedAt": previous_generated_at,
-        "previousCount": len(previous),
-        "currentCount": len(repairs),
-        "newCount": len(new_rows),
-        "newRepairs": new_rows,
-        "resolvedCount": resolved,
-        "stillOpenCount": still_open,
-        "inconclusiveCount": inconclusive,
-        "entryRemovedCount": removed,
-        "noLongerApplicableCount":
-            len(buckets["no-longer-applicable"]),
-        "resolutionRatePercent": rate(all_rows),
-        "autoResolutionRatePercent": rate(queued_rows),
-        "manualResolutionRatePercent": rate(manual_rows),
-        "byKind": dict(sorted(by_kind.items())),
-        "byExecutor": dict(sorted(by_executor.items())),
-        "byPreviousExecutionStatus": dict(sorted(by_status.items())),
-        "resolved": buckets["resolved"],
-        "stillOpen": buckets["still-open"],
-        "inconclusive": buckets["inconclusive"],
-        "entryRemoved": buckets["entry-removed"],
-        "noLongerApplicable": buckets["no-longer-applicable"],
-        "officialSourceOnly": True,
-        "mirrorAllowed": False,
-        "text": text,
-    }
 
 
 def link_health_report(entries, checker=None,
@@ -2199,150 +1816,6 @@ def link_health_report(entries, checker=None,
 # link also blocks featured outright: the featured row must not
 # showcase an app whose install would fail. Everything else is a
 # ranking penalty only -- listing, gates and caps are untouched.
-HEALTH_PENALTIES = {
-    "dead-download-link": 40, "missing-download-link": 40,
-    "dead-icon-link": 15, "dead-screenshot-link": 5,
-    "dead-source-link": 10, "dead-source-link-external": 25,
-    "missing-source-link": 25,
-    "apk-size-zero": 25, "apk-size-huge": 15, "bad-screenshot": 5,
-}
-HEALTH_DEAD_SCREENSHOT_CAP = 15
-FEATURED_HEALTH_BLOCKERS = ("dead-download-link",
-                            "missing-download-link")
-
-
-def mark_entry_health(entries, link_health=None,
-                      screenshot_quality=None):
-    """Stamp healthScore / healthPenalty / healthFlags /
-    linkRepairSuggestions on every entry; return a summary.
-
-    Link faults are attributed from link_health's dead/missing rows
-    by entry id (rows without an id cannot be attributed and are
-    skipped, never smeared over every entry). downloadFlags are read
-    from the entry when present (crawl.py stamps them first);
-    missing-download-url is the same fault as a missing download
-    link and is counted once. linkRepairSuggestions carries this
-    entry's slice of link_health.repairSuggestions, highest priority
-    first (autoExecution included), plus linkRepairAutoQueuedCount /
-    linkRepairManualCount so a reader need not recount the slice.
-    Report/ranking only: nothing is dropped or rewritten."""
-    link_health = link_health if isinstance(link_health, dict) else {}
-    dead_by_id, missing_by_id, repairs_by_id = {}, {}, {}
-    for row in link_health.get("deadLinks") or []:
-        if isinstance(row, dict) and row.get("id") is not None:
-            dead_by_id.setdefault(row["id"], []).append(row.get("kind"))
-    for row in link_health.get("missingLinks") or []:
-        if isinstance(row, dict) and row.get("id") is not None:
-            missing_by_id.setdefault(row["id"], []).append(
-                row.get("kind"))
-    for row in link_health.get("repairSuggestions") or []:
-        if isinstance(row, dict) and row.get("id") is not None:
-            repairs_by_id.setdefault(row["id"], []).append(
-                {k: v for k, v in row.items()
-                 if k not in ("id", "name")})
-    closure_by_id = {}
-    closure_report = link_health.get("repairClosure")
-    if isinstance(closure_report, dict):
-        for outcome_key in ("resolved", "stillOpen",
-                            "inconclusive", "entryRemoved",
-                            "noLongerApplicable"):
-            for row in closure_report.get(outcome_key) or []:
-                if isinstance(row, dict) \
-                        and row.get("id") is not None:
-                    closure_by_id.setdefault(
-                        row["id"], []).append(row)
-    bad_shot_ids = {i for i in (screenshot_quality or {}).get(
-        "appsNeedingReview") or [] if i is not None}
-    rows = [e for e in entries or [] if isinstance(e, dict)]
-    flag_counts, blocked, scores = {}, [], []
-    for entry in rows:
-        entry_id = entry.get("id")
-        dead = dead_by_id.get(entry_id, []) if entry_id is not None \
-            else []
-        missing = missing_by_id.get(entry_id, []) \
-            if entry_id is not None else []
-        external = entry.get("downloadPolicy") == "external"
-        flags, penalty = [], 0
-
-        def fault(flag, points):
-            nonlocal penalty
-            flags.append(flag)
-            penalty += points
-            flag_counts[flag] = flag_counts.get(flag, 0) + 1
-
-        if "download" in dead:
-            fault("dead-download-link",
-                  HEALTH_PENALTIES["dead-download-link"])
-        if "download" in missing:
-            fault("missing-download-link",
-                  HEALTH_PENALTIES["missing-download-link"])
-        if "icon" in dead:
-            fault("dead-icon-link", HEALTH_PENALTIES["dead-icon-link"])
-        dead_shots = dead.count("screenshot")
-        if dead_shots:
-            fault("dead-screenshot-link", min(
-                HEALTH_DEAD_SCREENSHOT_CAP,
-                HEALTH_PENALTIES["dead-screenshot-link"] * dead_shots))
-        if "source" in dead:
-            fault("dead-source-link", HEALTH_PENALTIES[
-                "dead-source-link-external" if external
-                else "dead-source-link"])
-        if "source" in missing:
-            fault("missing-source-link",
-                  HEALTH_PENALTIES["missing-source-link"])
-        download_flags = entry.get("downloadFlags")
-        download_flags = download_flags if isinstance(
-            download_flags, (list, tuple)) else []
-        if "missing-download-url" in download_flags \
-                and "missing-download-link" not in flags \
-                and "dead-download-link" not in flags:
-            fault("missing-download-link",
-                  HEALTH_PENALTIES["missing-download-link"])
-        for flag in ("apk-size-zero", "apk-size-huge"):
-            if flag in download_flags:
-                fault(flag, HEALTH_PENALTIES[flag])
-        if entry_id is not None and entry_id in bad_shot_ids:
-            fault("bad-screenshot", HEALTH_PENALTIES["bad-screenshot"])
-        penalty = min(100, penalty)
-        entry["healthPenalty"] = penalty
-        entry["healthScore"] = 100 - penalty
-        entry["healthFlags"] = flags
-        entry["linkRepairSuggestions"] = (
-            repairs_by_id.get(entry_id, [])
-            if entry_id is not None else [])
-        entry["linkRepairAutoQueuedCount"] = sum(
-            1 for r in entry["linkRepairSuggestions"]
-            if (r.get("autoExecution") or {}).get("status")
-            == "queued-next-run")
-        entry["linkRepairManualCount"] = sum(
-            1 for r in entry["linkRepairSuggestions"]
-            if (r.get("autoExecution") or {}).get("status")
-            == "manual-required")
-        # Last run's repair outcomes for this entry (v1.9
-        # closure); empty on the first recorded run.
-        entry["linkRepairClosure"] = (
-            closure_by_id.get(entry_id, [])
-            if entry_id is not None else [])
-        entry["linkRepairResolvedCount"] = sum(
-            1 for r in entry["linkRepairClosure"]
-            if r.get("outcome") == "resolved")
-        entry["linkRepairStillOpenCount"] = sum(
-            1 for r in entry["linkRepairClosure"]
-            if r.get("outcome") == "still-open")
-        scores.append(entry["healthScore"])
-        if set(flags) & set(FEATURED_HEALTH_BLOCKERS):
-            blocked.append(entry_id)
-    return {
-        "totalApps": len(rows),
-        "healthyCount": sum(1 for s in scores if s == 100),
-        "flaggedCount": sum(1 for s in scores if s < 100),
-        "averageHealthScore": round(float(statistics.mean(scores)), 1)
-        if scores else None,
-        "minHealthScore": min(scores) if scores else None,
-        "flagCounts": dict(sorted(flag_counts.items())),
-        "featuredBlockedIds": blocked,
-        "featuredBlockedCount": len(blocked),
-    }
 
 
 def health_sort_report(entries):
@@ -2387,43 +1860,6 @@ def health_sort_report(entries):
     }
 
 
-def _featured_health_summary(rows):
-    """Featured-row health for catalogHealth: how healthy the apps
-    actually showcased are, plus who health kept out of the row.
-    Descriptive only -- the catalogHealth total and its weights are
-    unchanged, and a list with no featured stamps (discovery) reports
-    featuredCount 0 with null averages, never a guessed score."""
-    featured = [e for e in rows if e.get("featured") is True]
-    scores = [e["healthScore"] for e in featured
-              if isinstance(e.get("healthScore"), (int, float))
-              and not isinstance(e.get("healthScore"), bool)]
-    blocked = []
-    for entry in rows:
-        flags = entry.get("healthFlags")
-        flags = set(flags) if isinstance(flags, (list, tuple)) else set()
-        download_flags = entry.get("downloadFlags")
-        download_flags = set(download_flags) if isinstance(
-            download_flags, (list, tuple)) else set()
-        if flags & set(FEATURED_HEALTH_BLOCKERS) \
-                or "missing-download-url" in download_flags:
-            blocked.append(entry.get("id"))
-    return {
-        "featuredCount": len(featured),
-        "averageHealthScore": round(float(statistics.mean(scores)), 1)
-        if scores else None,
-        "minHealthScore": min(scores) if scores else None,
-        "featuredWithHealthFlags": [
-            e.get("id") for e in featured if e.get("healthFlags")],
-        "featuredWithDeadLinks": [
-            e.get("id") for e in featured
-            if any(isinstance(f, str) and f.startswith("dead-")
-                   and f.endswith("-link")
-                   for f in (e.get("healthFlags") or []))],
-        "healthBlockedIds": blocked,
-        "healthBlockedCount": len(blocked),
-    }
-
-
 # Catalog health trend (v1.9): the health total remembered across
 # runs. Each run appends one point (score, component scores, link
 # fault counts, mean per-entry health) to the history carried in
@@ -2436,277 +1872,6 @@ def _featured_health_summary(rows):
 # (empty catalog) is recorded with score null and never treated
 # as 0. Direction needs a full point of movement -- smaller wiggles
 # are "stable", not a trend. Report only: the trend gates nothing.
-HEALTH_TREND_LIMIT = 48
-HEALTH_TREND_DIRECTION_THRESHOLD = 1.0
-_HEALTH_TREND_COMPONENTS = ("completeness", "freshness", "links",
-                            "integrity")
-_HEALTH_TREND_SPARK = "▁▂▃▄▅▆▇█"
-
-
-def _parse_health_time(value):
-    """Aware datetime from an ISO timestamp, or None (unknown is
-    never guessed)."""
-    if not isinstance(value, str) or not value.strip():
-        return None
-    try:
-        parsed = datetime.fromisoformat(
-            value.strip().replace("Z", "+00:00"))
-    except ValueError:
-        return None
-    if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=timezone.utc)
-    return parsed
-
-
-def _health_number(value):
-    """Finite float from a JSON number, else None (bool excluded)."""
-    if isinstance(value, bool) \
-            or not isinstance(value, (int, float)):
-        return None
-    number = float(value)
-    return number if math.isfinite(number) else None
-
-
-def _health_count(value):
-    """Non-negative int count, else None."""
-    if isinstance(value, bool) or not isinstance(value, int) \
-            or value < 0:
-        return None
-    return value
-
-
-def _health_trend_point(generated_at, score, grade, total_apps,
-                        components, link_health, entries):
-    """One trend point from this run's reports. Component scores
-    and link counts stay null when unprovable, never 0."""
-    link_health = link_health if isinstance(link_health, dict) \
-        else {}
-    status_counts = link_health.get("statusCounts")
-    status_counts = status_counts if isinstance(
-        status_counts, dict) else {}
-    entry_scores = [
-        _health_number(e.get("healthScore"))
-        for e in entries or [] if isinstance(e, dict)]
-    entry_scores = [s for s in entry_scores if s is not None]
-    return {
-        "generatedAt": generated_at,
-        "score": round(score, 1) if score is not None else None,
-        "grade": grade,
-        "totalApps": _health_count(total_apps),
-        "components": {
-            name: (round(components[name], 1)
-                   if components.get(name) is not None else None)
-            for name in _HEALTH_TREND_COMPONENTS},
-        "deadCount": _health_count(link_health.get("deadCount")),
-        "missingCount": _health_count(
-            link_health.get("missingCount")),
-        "unknownCount": _health_count(status_counts.get("unknown")),
-        "repairSuggestionCount": _health_count(
-            link_health.get("repairSuggestionCount")),
-        "averageHealthScore": round(
-            float(statistics.mean(entry_scores)), 1)
-        if entry_scores else None,
-        "flaggedCount": sum(1 for s in entry_scores if s < 100)
-        if entry_scores else None,
-    }
-
-
-def _clean_health_trend_point(point):
-    """Validated history point from a previous output, or None for
-    garbage. A point needs a parseable timestamp; its score may be
-    null (an unscored run) but never a non-number."""
-    if not isinstance(point, dict) \
-            or _parse_health_time(point.get("generatedAt")) is None:
-        return None
-    score = _health_number(point.get("score"))
-    if point.get("score") is not None and score is None:
-        return None
-    components = point.get("components")
-    components = components if isinstance(components, dict) else {}
-    return {
-        "generatedAt": point["generatedAt"],
-        "score": round(max(0.0, min(100.0, score)), 1)
-        if score is not None else None,
-        "grade": point.get("grade")
-        if isinstance(point.get("grade"), str) else None,
-        "totalApps": _health_count(point.get("totalApps")),
-        "components": {
-            name: (round(max(0.0, min(100.0, value)), 1)
-                   if (value := _health_number(
-                       components.get(name))) is not None else None)
-            for name in _HEALTH_TREND_COMPONENTS},
-        "deadCount": _health_count(point.get("deadCount")),
-        "missingCount": _health_count(point.get("missingCount")),
-        "unknownCount": _health_count(point.get("unknownCount")),
-        "repairSuggestionCount": _health_count(
-            point.get("repairSuggestionCount")),
-        "averageHealthScore": (
-            round(max(0.0, min(100.0, value)), 1)
-            if (value := _health_number(
-                point.get("averageHealthScore"))) is not None
-            else None),
-        "flaggedCount": _health_count(point.get("flaggedCount")),
-    }
-
-
-def _previous_health_trend_points(previous_trend,
-                                  previous_catalog_health,
-                                  previous_generated_at):
-    """History points carried over from the previous output:
-    healthTrend.history when present, else one seed point from a
-    pre-trend catalogHealth score. Sorted oldest first, capped."""
-    history = previous_trend.get("history") \
-        if isinstance(previous_trend, dict) else None
-    points = []
-    if isinstance(history, list):
-        points = [p for p in (_clean_health_trend_point(raw)
-                              for raw in history) if p is not None]
-    if not points and isinstance(previous_catalog_health, dict) \
-            and previous_generated_at:
-        components = previous_catalog_health.get("components")
-        components = components if isinstance(components, dict) \
-            else {}
-        seed = _clean_health_trend_point({
-            "generatedAt": previous_generated_at,
-            "score": previous_catalog_health.get("score"),
-            "grade": previous_catalog_health.get("grade"),
-            "totalApps": previous_catalog_health.get("totalApps"),
-            "components": {
-                name: (components.get(name) or {}).get("score")
-                if isinstance(components.get(name), dict) else None
-                for name in _HEALTH_TREND_COMPONENTS},
-        })
-        if seed is not None and seed["score"] is not None:
-            points = [seed]
-    points.sort(key=lambda p: _parse_health_time(p["generatedAt"]))
-    return points[-HEALTH_TREND_LIMIT:]
-
-
-def _health_trend_direction(delta):
-    """Direction word for a score delta; None stays unknown and a
-    sub-threshold wiggle is stable, not a trend."""
-    if delta is None:
-        return "unknown"
-    if delta >= HEALTH_TREND_DIRECTION_THRESHOLD:
-        return "improving"
-    if delta <= -HEALTH_TREND_DIRECTION_THRESHOLD:
-        return "declining"
-    return "stable"
-
-
-_HEALTH_TREND_DIRECTION_LABELS = {
-    "improving": "在变好", "declining": "在变差",
-    "stable": "基本持平", "unknown": "还看不出趋势",
-}
-
-
-def health_trend_report(catalog_health, link_health=None,
-                        entries=None, previous_trend=None,
-                        previous_catalog_health=None,
-                        previous_generated_at=None,
-                        generated_at=None):
-    """Top-level `healthTrend` (also catalogHealth.trend): this
-    run's health point appended to the carried-over history, with
-    deltas versus the previous scored point and the oldest point
-    in the window, per-component deltas, best/worst, a sparkline
-    string for display, and one plain-text line. Re-running with
-    the same generatedAt replaces that point instead of doubling
-    it. Unknown scores stay null throughout."""
-    catalog_health = catalog_health if isinstance(
-        catalog_health, dict) else {}
-    components = catalog_health.get("components")
-    components = components if isinstance(components, dict) else {}
-    component_scores = {
-        name: _health_number(
-            (components.get(name) or {}).get("score"))
-        if isinstance(components.get(name), dict) else None
-        for name in _HEALTH_TREND_COMPONENTS}
-    score = _health_number(catalog_health.get("score"))
-    current = _health_trend_point(
-        generated_at, score, catalog_health.get("grade"),
-        catalog_health.get("totalApps"), component_scores,
-        link_health, entries)
-    history = _previous_health_trend_points(
-        previous_trend, previous_catalog_health,
-        previous_generated_at)
-    if generated_at and _parse_health_time(generated_at) is not None:
-        history = [p for p in history
-                   if p["generatedAt"] != generated_at]
-        history.append(current)
-        history.sort(
-            key=lambda p: _parse_health_time(p["generatedAt"]))
-        history = history[-HEALTH_TREND_LIMIT:]
-    scored = [p for p in history if p["score"] is not None]
-    current_score = current["score"]
-    previous_scored = next(
-        (p for p in reversed(scored)
-         if p["generatedAt"] != generated_at), None)
-    delta_previous = round(current_score
-                           - previous_scored["score"], 1) \
-        if current_score is not None and previous_scored else None
-    oldest_scored = scored[0] if scored else None
-    delta_window = round(current_score - oldest_scored["score"], 1) \
-        if current_score is not None and oldest_scored \
-        and oldest_scored["generatedAt"] != generated_at else None
-    direction = _health_trend_direction(delta_previous)
-    window_direction = _health_trend_direction(delta_window)
-    component_deltas = {}
-    for name in _HEALTH_TREND_COMPONENTS:
-        now_value = current["components"][name]
-        before = previous_scored["components"][name] \
-            if previous_scored else None
-        component_deltas[name] = round(now_value - before, 1) \
-            if now_value is not None and before is not None else None
-    best = max(scored, key=lambda p: p["score"]) if scored else None
-    worst = min(scored, key=lambda p: p["score"]) if scored else None
-    if scored:
-        low = min(p["score"] for p in scored)
-        high = max(p["score"] for p in scored)
-        sparkline = "".join(
-            _HEALTH_TREND_SPARK[
-                3 if high == low else min(
-                    len(_HEALTH_TREND_SPARK) - 1,
-                    int((p["score"] - low) / (high - low)
-                        * len(_HEALTH_TREND_SPARK)))]
-            for p in scored)
-    else:
-        sparkline = ""
-    if current_score is None:
-        text = "目录健康趋势：本轮健康总分未知，趋势暂不可比"
-    elif delta_previous is None:
-        text = (f"目录健康趋势：首次记录 {current_score} 分，"
-                "下一轮起就能看出涨跌")
-    else:
-        sign = "+" if delta_previous > 0 else ""
-        text = (f"目录健康趋势：本轮 {current_score} 分，"
-                f"较上一轮 {sign}{delta_previous} 分"
-                f"（{_HEALTH_TREND_DIRECTION_LABELS[direction]}），"
-                f"共记录 {len(history)} 轮")
-    return {
-        "current": current,
-        "history": history,
-        "pointCount": len(history),
-        "scoredPointCount": len(scored),
-        "limit": HEALTH_TREND_LIMIT,
-        "previousScore": previous_scored["score"]
-        if previous_scored else None,
-        "previousGeneratedAt": previous_scored["generatedAt"]
-        if previous_scored else None,
-        "deltaFromPrevious": delta_previous,
-        "deltaFromOldest": delta_window,
-        "direction": direction,
-        "directionLabel": _HEALTH_TREND_DIRECTION_LABELS[direction],
-        "windowDirection": window_direction,
-        "componentDeltas": component_deltas,
-        "averageScore": round(float(statistics.mean(
-            [p["score"] for p in scored])), 1) if scored else None,
-        "bestScore": best["score"] if best else None,
-        "bestAt": best["generatedAt"] if best else None,
-        "worstScore": worst["score"] if worst else None,
-        "worstAt": worst["generatedAt"] if worst else None,
-        "sparkline": sparkline,
-        "text": text,
-    }
 
 
 # Catalog health total: one 0-100 score the app can show as-is, built
@@ -2726,21 +1891,6 @@ _HEALTH_EXTERNAL_BAD = {"external-stale",
                         "external-missing-version",
                         "external-missing-published-at",
                         "external-missing-history"}
-
-
-def _health_grade(score):
-    """(grade, plain label) for a health total; None is unknown."""
-    if score is None:
-        return ("unknown", "未知")
-    if score >= 90:
-        return ("excellent", "优秀")
-    if score >= 75:
-        return ("good", "良好")
-    if score >= 60:
-        return ("fair", "一般")
-    if score >= 40:
-        return ("poor", "较差")
-    return ("critical", "很差")
 
 
 def catalog_health_report(entries, link_health=None,
@@ -2879,245 +2029,8 @@ def catalog_health_report(entries, link_health=None,
 # fastlane tree, the metadata/android tree some projects use instead,
 # and the bare metadata tree (e.g. KOReader's metadata/en-US/images).
 # Mirrors crawl.py, which keeps backfilling whatever is still missing.
-IMAGE_LOCALES = ("en-US", "zh-CN", "zh-Hans")
-METADATA_IMAGE_ROOTS = (
-    "fastlane/metadata/android", "metadata/android", "metadata")
 # Repo screenshot folders outside store metadata; only ever used after
 # the real phoneScreenshots trees, and only verified image URLs.
-GITHUB_SCREENSHOT_DIRS = (".github/screenshots", ".github")
-_SCREENSHOT_NAME_RE = re.compile(r"screenshot|screen[-_ ]?shot", re.I)
-_NON_SCREENSHOT_RE = re.compile(
-    r"icon|logo|banner|badge|feature[-_ ]?graphic", re.I)
-IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp")
-
-
-def catalog_coverage_report(results):
-    """目录规模与覆盖报告 (v2.0): how big the catalog is and how
-    complete its records are, as one top-level `coverage` object the
-    app's coverage page can render without recomputing anything.
-    crawl.py stamps it over the final catalog, discover.py over the
-    discovered list as it ships. Report only: it reads the finished
-    entries, gates nothing, promotes nothing and mirrors nothing
-    (officialSourceOnly / mirrorAllowed say so in the output).
-    Garbage or missing fields count as not covered, never raise;
-    a percent is None when nothing is eligible to cover (an empty
-    catalog, or no in-store app for the digest row), matching the
-    downloadHealth digest convention."""
-    entries = [e for e in results if isinstance(e, dict)] \
-        if isinstance(results, (list, tuple)) else []
-    total = len(entries)
-
-    def text_of(entry, key):
-        value = entry.get(key)
-        return value.strip() if isinstance(value, str) else ""
-
-    def count_by(key, default):
-        tally = {}
-        for entry in entries:
-            value = text_of(entry, key) or default
-            tally[value] = tally.get(value, 0) + 1
-        return dict(sorted(tally.items()))
-
-    def row(count, eligible):
-        return {
-            "count": count,
-            "eligibleCount": eligible,
-            "percent": round(100.0 * count / eligible, 1)
-            if eligible else None,
-        }
-
-    def has_list(entry, key):
-        value = entry.get(key)
-        return isinstance(value, (list, tuple)) and any(
-            isinstance(item, (str, dict)) and item
-            for item in value)
-
-    def apk_of(entry):
-        apk = entry.get("apk")
-        return apk if isinstance(apk, dict) else {}
-
-    in_store = [e for e in entries
-                if e.get("downloadPolicy") != "external"]
-    field_coverage = {
-        "icon": row(sum(1 for e in entries if text_of(e, "iconUrl")),
-                    total),
-        "screenshots": row(
-            sum(1 for e in entries if has_list(e, "screenshots")),
-            total),
-        "permissions": row(
-            sum(1 for e in entries if has_list(e, "permissions")),
-            total),
-        "history": row(
-            sum(1 for e in entries if has_list(e, "history")), total),
-        # Digest only exists for in-store downloads; external-only
-        # listings are not eligible and never counted missing.
-        "digest": row(
-            sum(1 for e in in_store
-                if isinstance(apk_of(e).get("digest"), str)
-                and apk_of(e)["digest"].strip()),
-            len(in_store)),
-        "releaseNotes": row(
-            sum(1 for e in entries if text_of(e, "releaseNotes")),
-            total),
-        "publishedAt": row(
-            sum(1 for e in entries if text_of(e, "publishedAt")),
-            total),
-        "stars": row(
-            sum(1 for e in entries
-                if isinstance(e.get("stars"), int)
-                and not isinstance(e.get("stars"), bool)),
-            total),
-        "intro": row(
-            sum(1 for e in entries
-                if text_of(e, "intro") or text_of(e, "description")),
-            total),
-        "version": row(
-            sum(1 for e in entries if text_of(e, "version")), total),
-    }
-    qualities = [e["quality"] for e in entries
-                 if isinstance(e.get("quality"), (int, float))
-                 and not isinstance(e.get("quality"), bool)]
-    buckets = {"0-39": 0, "40-59": 0, "60-79": 0, "80-99": 0,
-               "100": 0}
-    for quality in qualities:
-        if quality >= 100:
-            buckets["100"] += 1
-        elif quality >= 80:
-            buckets["80-99"] += 1
-        elif quality >= 60:
-            buckets["60-79"] += 1
-        elif quality >= 40:
-            buckets["40-59"] += 1
-        else:
-            buckets["0-39"] += 1
-    sizes = []
-    largest = None
-    for entry in in_store:
-        size = apk_of(entry).get("size")
-        if isinstance(size, (int, float)) \
-                and not isinstance(size, bool) and size > 0:
-            sizes.append(size)
-            if largest is None or size > largest["size"]:
-                largest = {"id": entry.get("id"),
-                           "name": entry.get("name"), "size": size}
-    screenshot_total = sum(
-        len([s for s in e["screenshots"]
-             if isinstance(s, str) and s.strip()])
-        for e in entries if isinstance(e.get("screenshots"),
-                                        (list, tuple)))
-    apps_with_shots = field_coverage["screenshots"]["count"]
-    by_origin = count_by("origin", "curated")
-    by_policy = count_by("downloadPolicy", "in-store")
-    by_category = count_by("category", "未分类")
-    by_license = count_by("license", "未标注")
-    source_tally = {}
-    for entry in entries:
-        source = entry.get("source")
-        kind = source.get("type") if isinstance(source, dict) else None
-        kind = kind.strip() if isinstance(kind, str) and kind.strip() \
-            else "unknown"
-        source_tally[kind] = source_tally.get(kind, 0) + 1
-    authors = {text_of(e, "author").casefold() for e in entries
-               if text_of(e, "author")}
-
-    def pct(key):
-        percent = field_coverage[key]["percent"]
-        return "—" if percent is None else f"{percent}%"
-
-    return {
-        "totalApps": total,
-        "curatedCount": by_origin.get("curated", 0),
-        "discoveredCount": total - by_origin.get("curated", 0),
-        "inStoreCount": len(in_store),
-        "externalCount": total - len(in_store),
-        "featuredCount": sum(1 for e in entries if e.get("featured")),
-        "staleCount": sum(1 for e in entries if e.get("stale")),
-        "categoryCount": len(by_category),
-        "licenseCount": len(by_license),
-        "authorCount": len(authors),
-        "countsByOrigin": by_origin,
-        "countsByPolicy": by_policy,
-        "countsByCategory": by_category,
-        "countsBySourceType": dict(sorted(source_tally.items())),
-        "countsByLicense": by_license,
-        "fieldCoverage": field_coverage,
-        "quality": {
-            "ratedCount": len(qualities),
-            "average": round(sum(qualities) / len(qualities), 1)
-            if qualities else None,
-            "min": min(qualities) if qualities else None,
-            "max": max(qualities) if qualities else None,
-            "buckets": buckets,
-        },
-        "apkSize": {
-            "knownCount": len(sizes),
-            "unknownInStoreCount": len(in_store) - len(sizes),
-            "totalBytes": int(sum(sizes)),
-            "averageBytes": int(round(sum(sizes) / len(sizes)))
-            if sizes else None,
-            "medianBytes": int(statistics.median(sizes))
-            if sizes else None,
-            "largest": largest,
-        },
-        "screenshots": {
-            "total": screenshot_total,
-            "appsWith": apps_with_shots,
-            "averagePerAppWith": round(
-                screenshot_total / apps_with_shots, 1)
-            if apps_with_shots else None,
-        },
-        "officialSourceOnly": True,
-        "mirrorAllowed": False,
-        "text": (
-            f"目录覆盖：共 {total} 个（精选 "
-            f"{by_origin.get('curated', 0)}/自动发现 "
-            f"{total - by_origin.get('curated', 0)}，店内 "
-            f"{len(in_store)}/外部 {total - len(in_store)}），"
-            f"图标 {pct('icon')}、截图 {pct('screenshots')}、"
-            f"权限 {pct('permissions')}、历史 {pct('history')}、"
-            f"摘要校验 {pct('digest')}（店内）"),
-    }
-
-
-def _dedupe(urls):
-    seen, out = set(), []
-    for url in urls:
-        if url not in seen:
-            seen.add(url)
-            out.append(url)
-    return out
-
-
-def icon_candidates(repo, package):
-    """Every official icon URL worth probing, best first: store
-    metadata trees, the F-Droid repo icon, .github/repo-root icons,
-    then launcher icons in mipmap folders."""
-    candidates = []
-    if repo:
-        for root in METADATA_IMAGE_ROOTS:
-            for locale in IMAGE_LOCALES:
-                candidates.append(
-                    f"https://raw.githubusercontent.com/{repo}/HEAD/"
-                    f"{root}/{locale}/images/icon.png")
-    if package:
-        for locale in IMAGE_LOCALES:
-            candidates.append(
-                f"https://f-droid.org/repo/{package}/{locale}/icon.png")
-    if repo:
-        for path in (".github/icon.png", ".github/images/icon.png",
-                     "icon.png"):
-            candidates.append(
-                f"https://raw.githubusercontent.com/{repo}/HEAD/{path}")
-        for density in ("xxxhdpi", "xxhdpi", "xhdpi"):
-            for prefix in ("app/src/main/res", "android/app/src/main/res",
-                           "src/main/res", "manager/src/main/res",
-                           "androidApp/src/main/res"):
-                for name in ("ic_launcher.png", "ic_launcher.webp",
-                             "ic_launcher_round.png"):
-                    candidates.append(
-                        f"https://raw.githubusercontent.com/{repo}/HEAD/"
-                        f"{prefix}/mipmap-{density}/{name}")
-    return _dedupe(candidates)
 
 
 def probe_icon(repo, package):
@@ -3128,39 +2041,6 @@ def probe_icon(repo, package):
         if verify_image(url):
             return url
     return None
-
-
-def natural_key(name):
-    return [int(p) if p.isdigit() else p.lower()
-            for p in re.split(r"(\d+)", name)]
-
-
-def screenshot_listing_paths():
-    """Repo folders to list via the contents API, best first: every
-    metadata root in en-US, then zh-CN, then zh-Hans, then the
-    .github screenshot folders as a last resort."""
-    paths = [f"{root}/{locale}/images/phoneScreenshots"
-             for locale in IMAGE_LOCALES
-             for root in METADATA_IMAGE_ROOTS]
-    return paths + list(GITHUB_SCREENSHOT_DIRS)
-
-
-def _screenshot_files(path, listing):
-    """Image files in a contents listing that plausibly are phone
-    screenshots. Store-metadata folders are taken as-is; .github
-    folders drop icons/logos/banners/badges, and the .github root
-    itself only counts files actually named like screenshots."""
-    files = [f for f in listing
-             if isinstance(f, dict) and f.get("type") == "file"
-             and f.get("name", "").lower().endswith(IMAGE_EXTS)]
-    if path.startswith(".github"):
-        files = [f for f in files
-                 if not _NON_SCREENSHOT_RE.search(f["name"])]
-        if path == ".github":
-            files = [f for f in files
-                     if _SCREENSHOT_NAME_RE.search(f["name"])]
-    files.sort(key=lambda f: natural_key(f["name"]))
-    return files
 
 
 def list_repo_screenshots(repo):
@@ -3197,24 +2077,6 @@ def list_repo_screenshots(repo):
         if urls:
             return urls
     return None if unknown else []
-
-
-def screenshot_numeric_bases(repo, package, include_repo=True):
-    """Numeric-probing bases mirroring screenshot_listing_paths, plus
-    the F-Droid repo image tree for the same package."""
-    bases = []
-    if repo and include_repo:
-        for path in screenshot_listing_paths():
-            if path == ".github":
-                continue  # root files are named, never 1.png-style
-            bases.append(
-                f"https://raw.githubusercontent.com/{repo}/HEAD/{path}")
-    if package:
-        for locale in IMAGE_LOCALES:
-            bases.append(
-                f"https://f-droid.org/repo/{package}/{locale}"
-                "/phoneScreenshots")
-    return _dedupe(bases)
 
 
 def probe_screenshots(repo, package):
@@ -3282,6 +2144,45 @@ FDROID_CATEGORY_MAP = {
     "productivity": "工具系统", "tools": "工具系统",
     "accessibility": "工具系统", "automation": "工具系统",
     "backup": "工具系统",
+    # v2.1 分类补齐: spelling variants and neighbouring official
+    # names the index also emits, same filing judgement as above.
+    "sports and health": "生活安全", "health & fitness": "生活安全",
+    "phone and sms": "生活安全", "finance": "生活安全",
+    "medical": "生活安全", "reference": "生活安全",
+    "dictionary": "生活安全", "translation": "生活安全",
+    "maps": "生活安全", "transportation": "生活安全",
+    "food": "生活安全", "messaging": "生活安全",
+    "comics": "影音阅读", "books": "影音阅读", "audio": "影音阅读",
+    "entertainment": "影音阅读", "board games": "游戏",
+    "card games": "游戏", "emulator": "游戏",
+    "browser": "浏览器隐私", "vpn": "浏览器隐私",
+    "encryption": "浏览器隐私", "password": "浏览器隐私",
+    "personalization": "工具系统", "customization": "工具系统",
+    "file manager": "工具系统", "keyboard": "工具系统",
+    "launcher": "工具系统", "terminal": "工具系统",
+    "email": "工具系统", "notes": "工具系统",
+    "calendar": "生活安全", "clock": "生活安全",
+    # Localized (zh) category names: index-v2 metadata may carry
+    # only a Chinese name, which previously never matched the
+    # English keys and left the app in 自动发现.
+    "游戏": "游戏", "棋盘游戏": "游戏",
+    "多媒体": "影音阅读", "阅读": "影音阅读", "图形": "影音阅读",
+    "音乐": "影音阅读", "视频": "影音阅读", "漫画": "影音阅读",
+    "书籍": "影音阅读", "娱乐": "影音阅读",
+    "互联网": "浏览器隐私", "连接": "浏览器隐私",
+    "安全": "浏览器隐私", "隐私": "浏览器隐私",
+    "浏览器": "浏览器隐私",
+    "金融": "生活安全", "导航": "生活安全",
+    "运动与健康": "生活安全", "健康": "生活安全",
+    "时间": "生活安全", "科学与教育": "生活安全",
+    "教育": "生活安全", "电话与短信": "生活安全",
+    "社交": "生活安全", "购物": "生活安全", "旅行": "生活安全",
+    "天气": "生活安全", "餐饮": "生活安全", "生活": "生活安全",
+    "家居": "生活安全", "育儿": "生活安全", "日历": "生活安全",
+    "开发": "工具系统", "系统": "工具系统", "主题": "工具系统",
+    "写作": "工具系统", "效率": "工具系统", "工具": "工具系统",
+    "无障碍": "工具系统", "自动化": "工具系统",
+    "备份": "工具系统", "个性化": "工具系统",
 }
 FDROID_CATEGORY_PRIORITY = ("游戏", "影音阅读", "浏览器隐私",
                             "生活安全", "工具系统")
@@ -3303,12 +2204,33 @@ def fdroid_category_names(categories):
     return names
 
 
+def _fdroid_category_key(name):
+    """Normalized lookup key: case/underscore/hyphen variants of the
+    same official category name map identically."""
+    return re.sub(r"[\s_-]+", " ", name.strip().casefold())
+
+
+def _fdroid_all_category_names(categories):
+    """Every locale's name for each category, not just the display
+    pick: a zh-only display name must not hide the English name the
+    map knows (and vice versa)."""
+    names = []
+    for cat in categories or []:
+        if isinstance(cat, dict):
+            names.extend(v.strip() for v in cat.values()
+                         if isinstance(v, str) and v.strip())
+        elif isinstance(cat, str) and cat.strip():
+            names.append(cat.strip())
+    return names
+
+
 def fdroid_store_category(categories):
     """Store category for an F-Droid app's official categories, or
     自动发现 when none of them map."""
-    mapped = {FDROID_CATEGORY_MAP[name.casefold()]
-              for name in fdroid_category_names(categories)
-              if name.casefold() in FDROID_CATEGORY_MAP}
+    mapped = {FDROID_CATEGORY_MAP[key]
+              for name in _fdroid_all_category_names(categories)
+              for key in [_fdroid_category_key(name)]
+              if key in FDROID_CATEGORY_MAP}
     for category in FDROID_CATEGORY_PRIORITY:
         if category in mapped:
             return category
@@ -3531,6 +2453,7 @@ def discover_fdroid(known_packages, now, existing=None, seed=None):
         category = fdroid_store_category(meta.get("categories"))
         if category != "自动发现":
             entry["category"] = category
+            entry["categorySource"] = "fdroid"
             entry["fdroidCategories"] = fdroid_category_names(
                 meta.get("categories"))
             refiled += 1
@@ -3621,6 +2544,7 @@ def discover_fdroid(known_packages, now, existing=None, seed=None):
                 "author": record["author"],
                 "category": fdroid_store_category(
                     meta.get("categories")),
+                "categorySource": "fdroid",
                 "fdroidCategories": fdroid_category_names(
                     meta.get("categories")),
                 "description": record["description"],
@@ -3865,7 +2789,13 @@ def recheck_external_entries(discovered, now, fetch_repo=None,
             if usable:
                 entry["downloadPolicy"] = "in-store"
                 if entry.get("category") == "官方外链":
-                    entry["category"] = "自动发现"
+                    category, source, _scores = \
+                        infer_store_category(
+                            entry.get("topics"), entry.get("name"),
+                            entry.get("description"))
+                    entry["category"] = category or "自动发现"
+                    if source:
+                        entry["categorySource"] = source
                 promoted.append({
                     "repo": repo, "id": entry.get("id"),
                     "license": entry.get("license"),
@@ -3894,6 +2824,181 @@ def refresh_external_entries(discovered, now, fetch_latest=None):
     kept, dropped, _promoted, _summary = recheck_external_entries(
         discovered, now, fetch_latest=fetch_latest)
     return kept, dropped
+
+
+# Candidate-reason taxonomy for the v2.1 discovery quality review
+# (发现质量复盘): every held-back record's free-text reasons bucket
+# into one kind each, checked in this order so e.g. a cap-held
+# license case counts as cap demand, not a license failure, and a
+# duplicate package counts as duplicate, not package trouble.
+_CANDIDATE_REASON_KINDS = (
+    ("cap-held", ("held by per-run cap", "held by external per-run cap")),
+    ("duplicate", ("duplicate package",)),
+    ("anti-features", ("anti-features",)),
+    ("license", ("license", "no license")),
+    ("stale-release", ("older than", "not updated within",
+                       "not pushed within")),
+    ("no-apk", ("no arm64/universal apk", "no github release",
+                "no versions in f-droid")),
+    ("apk-size", ("apk size outside",)),
+    ("package", ("package name not extractable",
+                 "package already in catalog")),
+    ("wording", ("mod/crack-style wording",)),
+    ("stars", ("stars <",)),
+    ("repo-state", ("is a fork", "archived/disabled",
+                    "store owner's own app",
+                    "repository no longer exists",
+                    "repository is a fork", "prerelease/draft")),
+    ("no-description", ("no description",)),
+    ("dropped-listed", ("dropped:", "listing dropped")),
+)
+
+
+def _candidate_reason_kind(reason):
+    text = reason.casefold() if isinstance(reason, str) else ""
+    for kind, needles in _CANDIDATE_REASON_KINDS:
+        if any(needle in text for needle in needles):
+            return kind
+    return "other"
+
+
+def discovery_quality_report(candidates, added, added_external,
+                             discovered, *, checked=0, passed_count=0,
+                             external_count=0, fdroid_passed_count=0,
+                             category_counts_before=None, queries=None,
+                             gap_order=None):
+    """发现质量复盘 (v2.1): one top-level `discoveryQuality` object
+    reviewing this run's funnel — how many were checked, passed,
+    held and why (reason taxonomy with the top blocker named), how
+    complete the additions are (icon/screenshots/permissions, stars,
+    category filing), and whether the category gaps actually
+    narrowed. Report only: it reads finished records, gates nothing,
+    and stamps the unchanged gates/caps/deadline plus the no-mirror
+    rule so a reader can verify nothing moved. Garbage counts as
+    absent, never raises; percents are None over an empty base."""
+    def rows(value):
+        return [r for r in value if isinstance(r, dict)] \
+            if isinstance(value, (list, tuple)) else []
+
+    def pct(count, base):
+        return round(100.0 * count / base, 1) if base else None
+
+    def tally(values):
+        out = {}
+        for value in values:
+            if isinstance(value, str) and value:
+                out[value] = out.get(value, 0) + 1
+        return dict(sorted(out.items()))
+
+    candidates, added = rows(candidates), rows(added)
+    added_external, discovered = rows(added_external), rows(discovered)
+    reason_counts = {}
+    for record in candidates:
+        for reason in record.get("reasons") or []:
+            kind = _candidate_reason_kind(reason)
+            reason_counts[kind] = reason_counts.get(kind, 0) + 1
+    reason_total = sum(reason_counts.values())
+    reason_counts = dict(sorted(reason_counts.items(),
+                                key=lambda kv: (-kv[1], kv[0])))
+    top_blocker = None
+    if reason_counts:
+        kind, count = next(iter(reason_counts.items()))
+        top_blocker = {"kind": kind, "count": count,
+                       "sharePercent": pct(count, reason_total)}
+    additions = added + added_external
+    stars = sorted(e["stars"] for e in additions
+                   if isinstance(e.get("stars"), int)
+                   and not isinstance(e.get("stars"), bool))
+    def has(entry, key):
+        value = entry.get(key)
+        if isinstance(value, (list, tuple)):
+            return any(isinstance(v, str) and v.strip() for v in value)
+        return isinstance(value, str) and bool(value.strip())
+    before = {c: (category_counts_before or {}).get(c, 0)
+              for c in STORE_CATEGORIES}
+    after = category_counts(discovered)
+    thinnest = min(STORE_CATEGORIES,
+                   key=lambda c: (after[c], STORE_CATEGORIES.index(c)))
+    checked = checked if isinstance(checked, int) \
+        and not isinstance(checked, bool) and checked > 0 else 0
+    return {
+        "funnel": {
+            "checkedGithub": checked,
+            "passedGithub": passed_count,
+            "externalGithub": external_count,
+            "fdroidPassed": fdroid_passed_count,
+            "added": len(added),
+            "addedExternal": len(added_external),
+            "candidateRecords": len(candidates),
+            "githubPassRatePercent": pct(passed_count, checked),
+            "addedPerCheckedPercent": pct(len(additions), checked),
+        },
+        "heldReasons": {
+            "countsByKind": reason_counts,
+            "totalReasons": reason_total,
+            "sharePercentByKind": {
+                kind: pct(count, reason_total)
+                for kind, count in reason_counts.items()},
+            "topBlocker": top_blocker,
+            "capHeldCount": reason_counts.get("cap-held", 0),
+            "duplicateCount": reason_counts.get("duplicate", 0),
+            "suggestedCategories": tally(
+                r.get("suggestedCategory") for r in candidates),
+        },
+        "addedQuality": {
+            "count": len(additions),
+            "withIconPercent": pct(
+                sum(1 for e in additions if has(e, "iconUrl")),
+                len(additions)),
+            "withScreenshotsPercent": pct(
+                sum(1 for e in additions if has(e, "screenshots")),
+                len(additions)),
+            "withPermissionsPercent": pct(
+                sum(1 for e in additions if has(e, "permissions")),
+                len(additions)),
+            "medianStars": stars[len(stars) // 2] if stars else None,
+            "filedByCategory": tally(
+                e.get("category") for e in additions
+                if e.get("category") in STORE_CATEGORIES),
+            "filedBySource": tally(
+                e.get("categorySource") for e in additions),
+            "uncategorizedCount": sum(
+                1 for e in additions
+                if e.get("category") in (None, "", "自动发现")),
+        },
+        "categoryGap": {
+            "countsBefore": before,
+            "countsAfterDiscovered": after,
+            "gapOrderBefore": list(gap_order or []),
+            "thinnestCategory": {"category": thinnest,
+                                 "discoveredCount": after[thinnest]},
+            "stillUncategorizedDiscovered": sum(
+                1 for e in discovered
+                if e.get("category") in (None, "", "自动发现")),
+            "queriesUsed": list(queries or []),
+        },
+        "gatesUnchanged": {
+            "minStars": MIN_STARS,
+            "maxPushAgeDays": MAX_PUSH_AGE_DAYS,
+            "maxReleaseAgeDays": MAX_RELEASE_AGE_DAYS,
+            "maxAddPerRun": MAX_ADD_PER_RUN,
+            "maxExternalPerRun": MAX_EXTERNAL_PER_RUN,
+            "deadlineUtc": DEADLINE_UTC,
+        },
+        "officialSourceOnly": True,
+        "mirrorAllowed": False,
+        "text": (
+            f"发现复盘：查 {checked}、过 {passed_count}、"
+            f"新增 {len(added)}+外链 {len(added_external)}、"
+            f"候选 {len(candidates)}"
+            + (f"，最大拦路 {top_blocker['kind']} "
+               f"{top_blocker['count']} 条"
+               f"（{top_blocker['sharePercent']}%）"
+               if top_blocker else "")
+            + f"；分类最薄 {thinnest}（发现里 {after[thinnest]} 个），"
+              f"未分类发现剩 "
+              f"{sum(1 for e in discovered if e.get('category') in (None, '', '自动发现'))} 个"),
+    }
 
 
 def main():
@@ -3943,6 +3048,15 @@ def main():
               f"{record['reasons'][0]}")
     # Gap-targeted image backfill on the pre-existing discovered
     # list (new additions below are probed at add time).
+    # Category completion on the pre-existing list, before the gap
+    # counts below seed this run's queries.
+    category_backfill = backfill_discovered_categories(discovered)
+    if category_backfill["filedCount"]:
+        print(f"discovery categories: filed "
+              f"{category_backfill['filedCount']} known apps "
+              f"{category_backfill['filedByCategory']}, still "
+              f"uncategorized "
+              f"{category_backfill['stillUncategorizedCount']}")
     image_gap_backfill = backfill_discovered_image_gaps(discovered)
     print(f"discovery image gaps: attempted "
           f"{image_gap_backfill['attemptedCount']}/"
@@ -3967,10 +3081,11 @@ def main():
     sort = search_sort(seed)
     page = search_page(seed)
     counts = category_counts(curated + discovered)
+    gap_order = gap_category_order(counts, seed)
     queries = select_queries(seed, counts)
     print(f"discovery: seed {seed}, sort={sort}, page={page}, "
           f"category counts={counts}, "
-          f"gap order={gap_category_order(counts, seed)}, "
+          f"gap order={gap_order}, "
           f"queries={queries}")
     found = {}
     for q in queries:
@@ -4062,7 +3177,11 @@ def main():
             "publishedAt": release.get("published_at")
             if release else None,
             "checkedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "topics": [t for t in repo.get("topics") or []
+                       if isinstance(t, str)][:20],
         }
+        record["suggestedCategory"] = infer_store_category(
+            record["topics"], repo["name"], desc)[0]
         bucket = discovery_bucket(reasons, package)
         if bucket == "passed":
             passed.append((repo, record, asset))
@@ -4119,11 +3238,15 @@ def main():
         if not claim_or_report(record):
             continue
         slug = re.sub(r"[^a-z0-9]+", "-", repo["name"].lower()).strip("-")
+        filed_category, filed_source, _scores = infer_store_category(
+            record.get("topics"), repo["name"], record["description"])
         entry = {
             "id": f"auto-{slug}",
             "name": repo["name"],
             "author": repo["owner"]["login"],
-            "category": "自动发现",
+            "category": filed_category or "自动发现",
+            "categorySource": filed_source,
+            "topics": record.get("topics") or [],
             "description": record["description"],
             "intro": clean_intro(None, record["description"]),
             "packageName": record["packageName"],
@@ -4168,6 +3291,8 @@ def main():
             "screenshots": probe_screenshots(repo["full_name"],
                                              record["packageName"]),
             "permissions": fetch_permissions(repo["full_name"]),
+            "topics": record.get("topics") or [],
+            "suggestedCategory": record.get("suggestedCategory"),
             "origin": "auto", "downloadPolicy": "external",
             "stars": repo.get("stargazers_count"),
             "forks": repo.get("forks_count"),
@@ -4191,6 +3316,7 @@ def main():
     # check order (fresh F-Droid entries carry no health stamp and
     # stay neutral). Cap and gates unchanged.
     fd_passed.sort(key=lambda e: -sort_score(e, now))
+    fdroid_passed_count = len(fd_passed)
     room = max(0, MAX_ADD_PER_RUN - len(added))
     for entry in fd_passed[:room]:
         discovered.append(entry)
@@ -4203,6 +3329,8 @@ def main():
             "license": entry["license"], "stars": 0,
             "packageName": entry["packageName"],
             "checkedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "suggestedCategory": entry.get("category")
+            if entry.get("category") in STORE_CATEGORIES else None,
             "reasons": [f"passed gates; held by per-run cap {MAX_ADD_PER_RUN}"],
         })
 
@@ -4260,6 +3388,13 @@ def main():
     # Scale/coverage report over the discovered list as it ships
     # (health/activity already stamped above). Report only.
     coverage = catalog_coverage_report(discovered)
+    discovery_quality = discovery_quality_report(
+        candidates, added, added_external, discovered,
+        checked=checked, passed_count=len(passed),
+        external_count=len(external),
+        fdroid_passed_count=fdroid_passed_count,
+        category_counts_before=counts, queries=queries,
+        gap_order=gap_order)
     DISCOVERED_FILE.write_text(json.dumps(
         {"apps": discovered}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8")
@@ -4274,6 +3409,8 @@ def main():
         "promotedExternalThisRun": promoted_external,
         "externalHealth": external_health,
         "imageGapBackfill": image_gap_backfill,
+        "categoryBackfill": category_backfill,
+        "discoveryQuality": discovery_quality,
         "activityCounts": activity_counts,
         "activitySort": {"bonusByLevel": dict(ACTIVITY_BONUS),
                          "maxBonus": ACTIVITY_BONUS_MAX},
@@ -4300,6 +3437,7 @@ def main():
           f"added {len(added)}, external {len(added_external)}, "
           f"candidates {len(candidates)}")
     print(coverage["text"])
+    print(discovery_quality["text"])
     sq = screenshot_quality
     print(f"screenshot quality: {sq['totalScreenshots']} screenshots "
           f"on {sq['appsWithScreenshots']}/{sq['totalApps']} apps, "

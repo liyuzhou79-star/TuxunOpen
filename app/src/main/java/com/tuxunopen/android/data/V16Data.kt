@@ -24,19 +24,76 @@ import java.util.Locale
  * they need no storage and no backup section of their own.
  */
 
-/** Whole days since an ISO date ("2026-12-18T..."), null if unknown. */
+/**
+ * Whole days between the `yyyy-MM-dd` head of [iso] (local
+ * midnight, matching the old SimpleDateFormat parse) and
+ * [nowMillis], floored at 0; null when the date head is not a
+ * real calendar date. Hand-parsed: freshness/activity code
+ * calls this per app per recomposition, and constructing a
+ * SimpleDateFormat each time was the expensive part.
+ */
 fun publishedAgeDays(
     iso: String?,
     nowMillis: Long = System.currentTimeMillis(),
 ): Long? {
     if (iso.isNullOrBlank()) return null
-    val date = try {
-        SimpleDateFormat("yyyy-MM-dd", Locale.US)
-            .parse(iso.substringBefore('T'))
-    } catch (_: Exception) {
-        null
-    } ?: return null
-    return ((nowMillis - date.time) / 86_400_000L).coerceAtLeast(0L)
+    val head = iso.substringBefore('T').trim()
+    // yyyy-M-d with 1-2 digit month/day (the old formatter
+    // accepted those too); anything else is unknown, and
+    // impossible dates (Feb 29 on a non-leap year) are
+    // rejected instead of silently rolling into March.
+    val firstDash = head.indexOf('-')
+    val secondDash = if (firstDash < 0) {
+        -1
+    } else {
+        head.indexOf('-', firstDash + 1)
+    }
+    if (firstDash != 4 || secondDash < 0) return null
+    fun num(from: Int, until: Int): Int? {
+        if (until - from !in 1..2) return null
+        var value = 0
+        for (i in from until until) {
+            val c = head[i]
+            if (c !in '0'..'9') return null
+            value = value * 10 + (c - '0')
+        }
+        return value
+    }
+    fun yearNum(): Int? {
+        var value = 0
+        for (i in 0 until 4) {
+            val c = head[i]
+            if (c !in '0'..'9') return null
+            value = value * 10 + (c - '0')
+        }
+        return value
+    }
+    val year = yearNum() ?: return null
+    val month = num(firstDash + 1, secondDash) ?: return null
+    val day = num(secondDash + 1, head.length) ?: return null
+    if (month !in 1..12) return null
+    val leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+    val monthDays = when (month) {
+        2 -> if (leap) 29 else 28
+        4, 6, 9, 11 -> 30
+        else -> 31
+    }
+    if (day !in 1..monthDays) return null
+    // Days from civil (Howard Hinnant's algorithm), then the
+    // local-midnight epoch the old parse produced.
+    val y = if (month <= 2) year - 1 else year
+    val era = Math.floorDiv(y, 400)
+    val yoe = y - era * 400
+    val mp = (month + 9) % 12
+    val doy = (153 * mp + 2) / 5 + day - 1
+    val doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
+    val epochDay = era * 146_097L + doe - 719_468L
+    val utcMidnight = epochDay * 86_400_000L
+    val offset = java.util.TimeZone.getDefault()
+        .getOffset(utcMidnight).toLong()
+    val localMidnight = utcMidnight - offset
+    return ((nowMillis - localMidnight) / 86_400_000L)
+        .coerceAtLeast(0L)
 }
 
 /** Median of positive values, 0 when there is nothing to measure. */

@@ -6,10 +6,17 @@ import java.util.Locale
 
 /**
  * v2.0.0 data layer: the milestone audit data.
+ * v2.1.0: this file is now the single source the UI reads for
+ * both pages (the UI's private copies are gone): checklist
+ * items carry an [FeatureAction] destination and an icon id so
+ * rows stay tappable/iconed without the data layer importing
+ * Compose, and the coverage report carries every figure the
+ * page shows (size totals, score averages, freshness buckets)
+ * so the UI does no counting of its own.
  *
  * Two derived, storage-free reports:
  * - [FeatureChecklist]: every user-facing feature shipped up to
- * and including v2.0.0, grouped, with the entry path a user
+ * and including v2.1.0, grouped, with the entry path a user
  * actually taps to reach it and the version that introduced it.
  * This is the data behind the "全功能清单" page and doubles as
  * the help-center index (search matches title, description and
@@ -62,12 +69,56 @@ enum class FeatureGroup(
 }
 
 /**
+ * Where a checklist row can actually take the user. The data
+ * layer names the destination; the UI maps each value to its
+ * real navigation (bottom tab / 我的 sub-page / host callback).
+ * Names deliberately match the UI's action enum one-to-one so
+ * the mapping is a mechanical `when`, never a guess. A null
+ * action on an item means "no page to jump to" (the feature
+ * lives inside another page, e.g. search) and the row must
+ * show its [FeatureChecklistItem.entry] text instead of an
+ * arrow — never a dead tap target.
+ */
+enum class FeatureAction(val id: String) {
+    TAB_HOME("tab-home"), TAB_CATEGORY("tab-category"),
+    TAB_UPDATES("tab-updates"), TAB_MY("tab-my"),
+    QUEUE("queue"), RECORDS("records"), INSTALLED("installed"),
+    FAVORITES("favorites"), FAV_SHARE("fav-share"),
+    OFFLINE("offline"), NEWLY("newly"), STATS("stats"),
+    HEALTH("health"), LICENSES("licenses"), SETTINGS("settings"),
+    ABOUT("about"), STORAGE("storage"), CHANGELOG("changelog"),
+    RATINGS("ratings"), CHANGES("changes"),
+    HOME_LAYOUT("home-layout"), BATCH("batch"), INBOX("inbox"),
+    APP_HEALTH("app-health"), TRAFFIC("traffic"),
+    RECOMMEND("recommend"), UPDATE_POLICY("update-policy"),
+    CATALOG_VIZ("catalog-viz"), MONTHLY("monthly"),
+    WIDGET("widget"), SUBSCRIPTIONS("subscriptions"),
+    PERFORMANCE("performance"), HELP("help"),
+    COVERAGE("coverage"), FEATURES("features"),
+    COMPARE("compare"), CATEGORY_DEPTH("category-depth"),
+    REOPEN_ONBOARDING("reopen-onboarding"),
+    REFRESH_CATALOG("refresh-catalog"),
+    ;
+
+    companion object {
+        fun fromId(id: String?): FeatureAction? =
+            entries.firstOrNull { it.id == id?.trim()?.lowercase(Locale.ROOT) }
+    }
+}
+
+/**
  * One shipped feature. [entry] is the tap path from the bottom
  * bar, e.g. "我的 → 下载队列", so the checklist can be used as a
  * "where is that thing" index, not just a trophy list.
  * [sinceVersion] is the version that introduced the feature
  * (checked against the release notes / design cards, not
  * guessed); [note] carries later expansions worth knowing.
+ * [iconId] is a stable kebab-case icon key the UI maps to a
+ * Material icon (unknown keys fall back to a generic icon);
+ * keeping it a string keeps Compose icon classes — and the
+ * extended-icons payload — out of the data layer.
+ * [action] is where tapping the row goes, or null when the
+ * feature has no page of its own.
  */
 data class FeatureChecklistItem(
     val id: String,
@@ -77,26 +128,44 @@ data class FeatureChecklistItem(
     val entry: String,
     val sinceVersion: String,
     val note: String = "",
+    val iconId: String = "checklist",
+    val action: FeatureAction? = null,
 ) {
     /** "v0.6.0 起" for the row's version chip. */
     val sinceLabel: String get() = "v$sinceVersion 起"
+
+    /** True when tapping the row navigates somewhere real. */
+    val isNavigable: Boolean get() = action != null
+
+    // Lowercased once per item (first search), not once per
+    // keystroke per field: the page re-filters on every input.
+    private val searchHaystack: String by lazy {
+        (title + '\n' + description + '\n' + entry + '\n' +
+            note + '\n' + group.label + '\n' + id)
+            .lowercase(Locale.ROOT)
+    }
 
     /** True when [query] hits title/description/entry/note. */
     fun matches(query: String): Boolean {
         val q = query.trim().lowercase(Locale.ROOT)
         if (q.isEmpty()) return true
-        return title.lowercase(Locale.ROOT).contains(q) ||
-        description.lowercase(Locale.ROOT).contains(q) ||
-        entry.lowercase(Locale.ROOT).contains(q) ||
-        note.lowercase(Locale.ROOT).contains(q) ||
-        group.label.contains(q)
+        return searchHaystack.contains(q)
     }
+}
+
+/** One checklist group with its item count, for filter chips. */
+data class FeatureGroupSummary(
+    val group: FeatureGroup,
+    val count: Int,
+) {
+    /** "找应用（13）" chip / section label. */
+    val labelWithCount: String get() = "${group.label}（$count）"
 }
 
 object FeatureChecklist {
 
     /**
-     * Every user-facing feature as of v2.0.0. Order inside a
+     * Every user-facing feature as of v2.1.0. Order inside a
      * group is roughly "most used first", not chronological.
      */
     val items: List<FeatureChecklistItem> = listOf(
@@ -106,6 +175,7 @@ object FeatureChecklist {
             title = "首页推荐与分区",
             description = "精选、最近更新、大家都在用等分区，一页逛完目录",
             entry = "底部「首页」", sinceVersion = "0.1.0",
+            iconId = "home", action = FeatureAction.TAB_HOME,
             note = "分区可在「首页区块」里自定义显隐和顺序",
         ),
         FeatureChecklistItem(
@@ -113,18 +183,21 @@ object FeatureChecklist {
             title = "分类浏览",
             description = "按工具系统、浏览器隐私等分类看 App，精选排前面",
             entry = "底部「分类」", sinceVersion = "0.1.0",
+            iconId = "category", action = FeatureAction.TAB_CATEGORY,
         ),
         FeatureChecklistItem(
             id = "search", group = FeatureGroup.DISCOVER,
             title = "搜索",
             description = "按名称、作者、包名搜，热门词和结果数都看得见",
             entry = "首页顶部搜索入口", sinceVersion = "0.1.0",
+            iconId = "search", action = null,
         ),
         FeatureChecklistItem(
             id = "search-filters", group = FeatureGroup.DISCOVER,
             title = "搜索筛选与排序",
             description = "按来源、许可证、大小、质量等组合筛选和排序",
             entry = "搜索页筛选行", sinceVersion = "0.1.6",
+            iconId = "tune", action = null,
             note = "v1.1.0 起可多条件组合",
         ),
         FeatureChecklistItem(
@@ -132,6 +205,7 @@ object FeatureChecklist {
             title = "拼音与模糊搜索",
             description = "打拼音首字母也能搜到，拼错一点也能纠回来",
             entry = "首页顶部搜索入口", sinceVersion = "1.5.0",
+            iconId = "search", action = null,
             note = "首字母搜索 v0.8.0 已有",
         ),
         FeatureChecklistItem(
@@ -139,36 +213,42 @@ object FeatureChecklist {
             title = "搜索历史",
             description = "搜过的词记下来，可单删、可清空",
             entry = "搜索页", sinceVersion = "0.1.2",
+            iconId = "history", action = null,
         ),
         FeatureChecklistItem(
             id = "saved-search", group = FeatureGroup.DISCOVER,
             title = "保存的搜索条件",
             description = "常用筛选存下来置顶，下次一键套用",
             entry = "搜索页", sinceVersion = "1.3.0",
+            iconId = "bookmark", action = null,
         ),
         FeatureChecklistItem(
             id = "recently-viewed", group = FeatureGroup.DISCOVER,
             title = "最近看过",
             description = "刚看过的 App 在首页留个入口，可清空",
             entry = "底部「首页」", sinceVersion = "0.1.7",
+            iconId = "history", action = FeatureAction.TAB_HOME,
         ),
         FeatureChecklistItem(
             id = "random-pick", group = FeatureGroup.DISCOVER,
             title = "随便逛逛",
             description = "随机挑一个 App 打开，适合没目标时翻翻",
             entry = "底部「首页」", sinceVersion = "0.1.7",
+            iconId = "explore", action = FeatureAction.TAB_HOME,
         ),
         FeatureChecklistItem(
             id = "newly-added", group = FeatureGroup.DISCOVER,
             title = "新收录日志",
             description = "目录最近新进了哪些 App，一页看清",
             entry = "我的 → 新收录日志", sinceVersion = "0.7.0",
+            iconId = "new-releases", action = FeatureAction.NEWLY,
         ),
         FeatureChecklistItem(
             id = "smart-recommend", group = FeatureGroup.DISCOVER,
             title = "为你推荐",
             description = "按你的收藏、评分和已装分类在本地算推荐，并写明理由",
             entry = "我的 → 为你推荐", sinceVersion = "1.6.0",
+            iconId = "auto-awesome", action = FeatureAction.RECOMMEND,
             note = "只在本机算，不上传任何数据",
         ),
         FeatureChecklistItem(
@@ -176,12 +256,14 @@ object FeatureChecklist {
             title = "分类深度",
             description = "每个分类的趋势、活跃榜和质量榜",
             entry = "分类页 / 我的 → 分类深度", sinceVersion = "1.6.0",
+            iconId = "insights", action = FeatureAction.CATEGORY_DEPTH,
         ),
         FeatureChecklistItem(
             id = "compare", group = FeatureGroup.DISCOVER,
             title = "应用对比",
             description = "选两个 App 并排比版本、大小、许可证等十几项",
             entry = "我的 → 应用对比", sinceVersion = "1.2.0",
+            iconId = "compare", action = FeatureAction.COMPARE,
             note = "v1.8.0 起可导出文本 / Markdown / JSON",
         ),
         // ---- 详情与信任 ----
@@ -190,12 +272,14 @@ object FeatureChecklist {
             title = "详情大白话",
             description = "作者、来源、许可证、版本大小和「来源靠谱吗」一次讲清",
             entry = "点任意 App 卡片", sinceVersion = "0.1.1",
+            iconId = "apps", action = null,
         ),
         FeatureChecklistItem(
             id = "screenshots", group = FeatureGroup.DETAIL,
             title = "官方截图画廊",
             description = "作者官方截图横滑看，可全屏放大",
             entry = "App 详情页", sinceVersion = "0.8.0",
+            iconId = "photo-library", action = null,
             note = "截图数据 v0.1.3 起收录，没有就不显示、不造假图",
         ),
         FeatureChecklistItem(
@@ -203,6 +287,7 @@ object FeatureChecklist {
             title = "权限大白话",
             description = "权限按用途分组解释，风险项单独标出来",
             entry = "App 详情页", sinceVersion = "0.2.2",
+            iconId = "shield", action = null,
             note = "已装的读真实权限；未装的用目录数据，没有就明说",
         ),
         FeatureChecklistItem(
@@ -210,18 +295,21 @@ object FeatureChecklist {
             title = "许可证说明库",
             description = "GPL、Apache、MIT 等许可证到底啥意思，大白话版",
             entry = "我的 → 许可证说明", sinceVersion = "0.1.8",
+            iconId = "gavel", action = FeatureAction.LICENSES,
         ),
         FeatureChecklistItem(
             id = "version-history", group = FeatureGroup.DETAIL,
             title = "版本历史",
             description = "这个 App 以前的版本和每次更新了什么",
             entry = "App 详情页", sinceVersion = "0.6.0",
+            iconId = "history", action = null,
         ),
         FeatureChecklistItem(
             id = "similar", group = FeatureGroup.DETAIL,
             title = "同类与同作者推荐",
             description = "详情页底部推同分类、同作者的 App，并说明理由",
             entry = "App 详情页底部", sinceVersion = "0.1.6",
+            iconId = "recommend", action = null,
         ),
         FeatureChecklistItem(
             id = "personal-rating", group = FeatureGroup.DETAIL,
@@ -229,12 +317,14 @@ object FeatureChecklist {
             description = "给 App 打自己的分、记一句话，只存在本机",
             entry = "App 详情页 / 我的 → 我的评分",
             sinceVersion = "1.4.0",
+            iconId = "star", action = FeatureAction.RATINGS,
         ),
         FeatureChecklistItem(
             id = "share-card", group = FeatureGroup.DETAIL,
             title = "分享与分享卡图片",
             description = "把 App 分享给朋友，可生成一张带图标的卡片图",
             entry = "App 详情页分享按钮", sinceVersion = "1.9.0",
+            iconId = "share", action = null,
             note = "文字分享 v0.1.3 已有；个人笔记默认不进分享卡",
         ),
         // ---- 下载与安装 ----
@@ -243,6 +333,7 @@ object FeatureChecklist {
             title = "商店内下载与校验安装",
             description = "在商店里直接下载，装之前核包名、校验值和签名",
             entry = "App 详情页安装按钮", sinceVersion = "0.1.0",
+            iconId = "download", action = null,
             note = "包只从作者官方源下，本站不存包、不做镜像",
         ),
         FeatureChecklistItem(
@@ -250,24 +341,28 @@ object FeatureChecklist {
             title = "官方外链",
             description = "许可证不允许代下发的项目，跳官方页自己下载",
             entry = "App 详情页", sinceVersion = "0.1.1",
+            iconId = "open-in-new", action = null,
         ),
         FeatureChecklistItem(
             id = "download-queue", group = FeatureGroup.DOWNLOAD,
             title = "下载队列",
             description = "排队、进行、完成统一管理，并发数可调",
             entry = "我的 → 下载队列", sinceVersion = "0.1.4",
+            iconId = "queue", action = FeatureAction.QUEUE,
         ),
         FeatureChecklistItem(
             id = "resume-retry", group = FeatureGroup.DOWNLOAD,
             title = "断点续传与自动重试",
             description = "断网或失败后从已下的地方接着下，自动重试几次",
             entry = "下载时自动", sinceVersion = "0.6.0",
+            iconId = "refresh", action = null,
         ),
         FeatureChecklistItem(
             id = "pause-cancel", group = FeatureGroup.DOWNLOAD,
             title = "暂停 / 继续 / 取消下载",
             description = "单个和全部下载都能暂停、继续或取消",
             entry = "下载队列 / App 详情页", sinceVersion = "1.1.0",
+            iconId = "pause", action = FeatureAction.QUEUE,
             note = "取消下载 v0.5.0 已有，真暂停 v1.1.0 接线",
         ),
         FeatureChecklistItem(
@@ -275,36 +370,56 @@ object FeatureChecklist {
             title = "下载限速",
             description = "给下载设个速度上限，不抢别的 App 的网",
             entry = "我的 → 设置", sinceVersion = "1.2.0",
+            iconId = "speed", action = FeatureAction.SETTINGS,
         ),
         FeatureChecklistItem(
             id = "offline-packages", group = FeatureGroup.DOWNLOAD,
             title = "离线安装包",
             description = "下好的安装包留着，没网也能装，可清理",
             entry = "我的 → 离线安装包", sinceVersion = "0.7.0",
+            iconId = "inventory", action = FeatureAction.OFFLINE,
+        ),
+        FeatureChecklistItem(
+            id = "auto-install", group = FeatureGroup.DOWNLOAD,
+            title = "下载完成自动安装",
+            description = "可选开关：校验通过后自动调起系统安装器，最后一步仍由你确认",
+            entry = "我的 → 设置", sinceVersion = "0.8.0",
+            iconId = "check-circle", action = FeatureAction.SETTINGS,
+        ),
+        FeatureChecklistItem(
+            id = "offline-mode", group = FeatureGroup.DOWNLOAD,
+            title = "离线模式",
+            description = "开着时不拉目录、不下新包、不拉新图，缓存和离线包照常可用",
+            entry = "我的 → 设置", sinceVersion = "1.2.0",
+            iconId = "cloud-off", action = FeatureAction.SETTINGS,
         ),
         FeatureChecklistItem(
             id = "download-records", group = FeatureGroup.DOWNLOAD,
             title = "下载记录",
             description = "下过哪些 App、成没成、下了多大，都能查",
             entry = "我的 → 下载记录", sinceVersion = "0.1.0",
+            iconId = "history", action = FeatureAction.RECORDS,
         ),
         FeatureChecklistItem(
             id = "traffic-stats", group = FeatureGroup.DOWNLOAD,
             title = "流量统计",
             description = "下载用了多少流量，按网络类型估算并明说估算",
             entry = "我的 → 流量统计", sinceVersion = "1.6.0",
+            iconId = "bar-chart", action = FeatureAction.TRAFFIC,
         ),
         FeatureChecklistItem(
             id = "monthly-report", group = FeatureGroup.DOWNLOAD,
             title = "存储与流量月报",
             description = "按月的流量和存储占用，可导出",
             entry = "我的 → 存储与流量月报", sinceVersion = "1.8.0",
+            iconId = "assessment", action = FeatureAction.MONTHLY,
         ),
         FeatureChecklistItem(
             id = "storage-manager", group = FeatureGroup.DOWNLOAD,
             title = "存储占用管理",
             description = "缓存、离线包、记录各占多少，一键清理",
             entry = "我的 → 存储占用管理", sinceVersion = "1.3.0",
+            iconId = "storage", action = FeatureAction.STORAGE,
         ),
         // ---- 更新与提醒 ----
         FeatureChecklistItem(
@@ -312,6 +427,7 @@ object FeatureChecklist {
             title = "更新检测",
             description = "本机已装 App 和目录版本对比，有新版列出来",
             entry = "底部「更新」", sinceVersion = "0.1.0",
+            iconId = "system-update", action = FeatureAction.TAB_UPDATES,
             note = "签名和目录不一致的单独标注，不强行覆盖",
         ),
         FeatureChecklistItem(
@@ -319,48 +435,70 @@ object FeatureChecklist {
             title = "批量更新",
             description = "全部更新一次排队下完，总进度、速度、剩余都看得见",
             entry = "底部「更新」", sinceVersion = "0.7.0",
+            iconId = "system-update", action = FeatureAction.TAB_UPDATES,
         ),
         FeatureChecklistItem(
             id = "ignore-updates", group = FeatureGroup.UPDATES,
             title = "忽略更新",
             description = "某个 App 的新版先不看，可批量忽略和恢复",
             entry = "底部「更新」", sinceVersion = "0.1.7",
+            iconId = "notifications-off", action = FeatureAction.TAB_UPDATES,
+        ),
+        FeatureChecklistItem(
+            id = "signature-mismatch", group = FeatureGroup.UPDATES,
+            title = "签名不一致标注",
+            description = "已装版本与目录包不是同一作者签名时单独标注，不强行覆盖",
+            entry = "底部「更新」", sinceVersion = "0.1.0",
+            iconId = "verified", action = FeatureAction.TAB_UPDATES,
+        ),
+        FeatureChecklistItem(
+            id = "update-notify", group = FeatureGroup.UPDATES,
+            title = "更新提醒通知",
+            description = "目录刷新发现已装 App 有新版时发系统通知，可开关，忽略的不打扰",
+            entry = "我的 → 设置", sinceVersion = "0.9.0",
+            iconId = "notifications-active", action = FeatureAction.SETTINGS,
         ),
         FeatureChecklistItem(
             id = "changelog-aggregate", group = FeatureGroup.UPDATES,
             title = "更新日志聚合",
             description = "所有可更新 App 的更新说明一页看完",
             entry = "我的 → 更新日志聚合", sinceVersion = "1.3.0",
+            iconId = "menu-book", action = FeatureAction.CHANGELOG,
         ),
         FeatureChecklistItem(
             id = "app-subscription", group = FeatureGroup.UPDATES,
             title = "单应用更新订阅",
             description = "盯住某个 App，它一更新就提醒你",
             entry = "App 详情页", sinceVersion = "1.2.0",
+            iconId = "notifications-active", action = FeatureAction.SUBSCRIPTIONS,
         ),
         FeatureChecklistItem(
             id = "catalog-subscription", group = FeatureGroup.UPDATES,
             title = "分类 / 作者订阅",
             description = "订阅一个分类或作者，有新 App 收录就提醒",
             entry = "我的 → 订阅管理", sinceVersion = "1.9.0",
+            iconId = "notifications-active", action = FeatureAction.SUBSCRIPTIONS,
         ),
         FeatureChecklistItem(
             id = "update-policy", group = FeatureGroup.UPDATES,
             title = "更新策略",
             description = "自动更新的时段、仅充电、仅 Wi-Fi 组合条件",
             entry = "我的 → 更新策略", sinceVersion = "1.7.0",
+            iconId = "tune", action = FeatureAction.UPDATE_POLICY,
         ),
         FeatureChecklistItem(
             id = "inbox", group = FeatureGroup.UPDATES,
             title = "通知中心",
             description = "更新、下载完成、目录变更统一收件箱",
             entry = "我的 → 通知中心", sinceVersion = "1.5.0",
+            iconId = "inbox", action = FeatureAction.INBOX,
         ),
         FeatureChecklistItem(
             id = "self-update", group = FeatureGroup.UPDATES,
             title = "商店自查更新",
             description = "TuxunOpen 自己有新版时在商店里就能更新",
             entry = "我的 → 设置 / 关于", sinceVersion = "0.1.9",
+            iconId = "system-update", action = FeatureAction.SETTINGS,
         ),
         // ---- 我的与收藏 ----
         FeatureChecklistItem(
@@ -368,6 +506,7 @@ object FeatureChecklist {
             title = "收藏与分组",
             description = "收藏 App、自建分组、按组批量下载",
             entry = "我的 → 我的收藏", sinceVersion = "0.1.2",
+            iconId = "favorite", action = FeatureAction.FAVORITES,
             note = "分组 v1.3.0 加入",
         ),
         FeatureChecklistItem(
@@ -375,6 +514,7 @@ object FeatureChecklist {
             title = "收藏夹分享与导入",
             description = "收藏夹生成分享文本或短码，别人粘贴就能导入",
             entry = "我的 → 收藏夹分享", sinceVersion = "1.7.0",
+            iconId = "share", action = FeatureAction.FAV_SHARE,
             note = "导入前有预览，确认了才落盘",
         ),
         FeatureChecklistItem(
@@ -382,24 +522,28 @@ object FeatureChecklist {
             title = "已装清单",
             description = "目录里你装了哪些、占多大，可导出清单",
             entry = "我的 → 已装清单", sinceVersion = "0.1.0",
+            iconId = "apps", action = FeatureAction.INSTALLED,
         ),
         FeatureChecklistItem(
             id = "batch-manage", group = FeatureGroup.PERSONAL,
             title = "批量管理",
             description = "已装 App 批量更新、卸载、导出",
             entry = "我的 → 批量管理", sinceVersion = "1.5.0",
+            iconId = "checklist", action = FeatureAction.BATCH,
         ),
         FeatureChecklistItem(
             id = "app-health", group = FeatureGroup.PERSONAL,
             title = "应用健康体检",
             description = "已装 App 的过期、停更、权限风险一页报告",
             entry = "我的 → 应用健康体检", sinceVersion = "1.6.0",
+            iconId = "health", action = FeatureAction.APP_HEALTH,
         ),
         FeatureChecklistItem(
             id = "share-my-list", group = FeatureGroup.PERSONAL,
             title = "分享我的清单",
             description = "收藏和已装的 App 一键分享成文本",
             entry = "我的 → 分享我的清单", sinceVersion = "0.1.9",
+            iconId = "share", action = FeatureAction.TAB_MY,
         ),
         // ---- 目录与统计 ----
         FeatureChecklistItem(
@@ -407,30 +551,35 @@ object FeatureChecklist {
             title = "商店统计",
             description = "收录了多少、都从哪来、体积分布",
             entry = "我的 → 商店统计", sinceVersion = "0.1.3",
+            iconId = "bar-chart", action = FeatureAction.STATS,
         ),
         FeatureChecklistItem(
             id = "catalog-health", group = FeatureGroup.CATALOG,
             title = "目录健康度",
             description = "图标、截图、权限清单的覆盖率和缺口名单",
             entry = "我的 → 目录健康度", sinceVersion = "0.8.0",
+            iconId = "verified", action = FeatureAction.HEALTH,
         ),
         FeatureChecklistItem(
             id = "catalog-distribution", group = FeatureGroup.CATALOG,
             title = "目录分布",
             description = "许可证、来源、体积等多个维度的分布图",
             entry = "我的 → 目录分布", sinceVersion = "1.7.0",
+            iconId = "pie-chart", action = FeatureAction.CATALOG_VIZ,
         ),
         FeatureChecklistItem(
             id = "catalog-changes", group = FeatureGroup.CATALOG,
             title = "目录变更中心",
             description = "目录每次刷新新增、移除、更新了什么",
             entry = "我的 → 目录变更中心", sinceVersion = "1.4.0",
+            iconId = "history", action = FeatureAction.CHANGES,
         ),
         FeatureChecklistItem(
             id = "catalog-coverage", group = FeatureGroup.CATALOG,
             title = "目录覆盖报告",
             description = "目录规模和每项资料的覆盖率，缺口点名到 App",
             entry = "我的 → 目录覆盖报告", sinceVersion = "2.0.0",
+            iconId = "dataset", action = FeatureAction.COVERAGE,
             note = "本版新增",
         ),
         FeatureChecklistItem(
@@ -438,6 +587,7 @@ object FeatureChecklist {
             title = "全功能清单",
             description = "商店全部功能一页核对，写明入口在哪",
             entry = "我的 → 全功能清单", sinceVersion = "2.0.0",
+            iconId = "checklist", action = FeatureAction.FEATURES,
             note = "本版新增，也就是你正在看的这页",
         ),
         FeatureChecklistItem(
@@ -445,6 +595,7 @@ object FeatureChecklist {
             title = "目录镜像源",
             description = "官方源拉不到时自动换公共镜像，界面明说当前源",
             entry = "我的 → 设置", sinceVersion = "1.3.0",
+            iconId = "cloud", action = FeatureAction.SETTINGS,
             note = "镜像只供目录数据，安装包仍从官方源下",
         ),
         FeatureChecklistItem(
@@ -452,6 +603,7 @@ object FeatureChecklist {
             title = "离线目录兜底",
             description = "没网也能逛缓存或包内目录，顶部如实标注离线",
             entry = "打开商店自动", sinceVersion = "0.1.0",
+            iconId = "cloud-off", action = FeatureAction.REFRESH_CATALOG,
         ),
         // ---- 设置与系统 ----
         FeatureChecklistItem(
@@ -459,81 +611,171 @@ object FeatureChecklist {
             title = "设置",
             description = "目录刷新、仅 Wi-Fi 下载、提醒等开关",
             entry = "我的 → 设置", sinceVersion = "0.1.0",
+            iconId = "settings", action = FeatureAction.SETTINGS,
         ),
         FeatureChecklistItem(
             id = "appearance", group = FeatureGroup.SETTINGS,
             title = "外观与字号",
             description = "深色、AMOLED 纯黑、动态颜色和多档字号",
             entry = "我的 → 设置", sinceVersion = "0.1.8",
-            note = "AMOLED 档 v0.8.0 加入",
+            iconId = "palette", action = FeatureAction.SETTINGS,
+            note = "AMOLED 档 v0.8.0 加入，五档字号 v1.4.0",
+        ),
+        FeatureChecklistItem(
+            id = "haptics", group = FeatureGroup.SETTINGS,
+            title = "震动反馈",
+            description = "点按、切换、成功、失败有不同震动，可总开关关闭",
+            entry = "我的 → 设置", sinceVersion = "0.1.0",
+            iconId = "vibration", action = FeatureAction.SETTINGS,
+        ),
+        FeatureChecklistItem(
+            id = "landscape", group = FeatureGroup.SETTINGS,
+            title = "横屏与大屏适配",
+            description = "详情页横屏双栏，列表和长文字在各种屏幕上都能滚到底",
+            entry = "旋转屏幕自动生效", sinceVersion = "1.1.0",
+            iconId = "screen-rotation", action = null,
         ),
         FeatureChecklistItem(
             id = "home-layout", group = FeatureGroup.SETTINGS,
             title = "首页区块自定义",
             description = "首页各分区显隐和顺序自己排",
             entry = "我的 → 首页区块", sinceVersion = "1.4.0",
+            iconId = "tune", action = FeatureAction.HOME_LAYOUT,
         ),
         FeatureChecklistItem(
             id = "backup", group = FeatureGroup.SETTINGS,
             title = "备份导出与导入",
             description = "收藏、设置、订阅等打包成文本，换机粘贴恢复",
             entry = "我的 → 设置", sinceVersion = "0.8.0",
+            iconId = "backup", action = FeatureAction.SETTINGS,
         ),
         FeatureChecklistItem(
             id = "widget", group = FeatureGroup.SETTINGS,
             title = "桌面小部件",
             description = "桌面上直接看待更新数和推荐，点进去就是对应页",
             entry = "我的 → 桌面小部件", sinceVersion = "1.8.0",
+            iconId = "widgets", action = FeatureAction.WIDGET,
         ),
         FeatureChecklistItem(
             id = "shortcuts", group = FeatureGroup.SETTINGS,
             title = "长按快捷方式",
             description = "长按商店图标直达更新、收藏、推荐等页",
             entry = "桌面长按 TuxunOpen 图标", sinceVersion = "1.7.0",
+            iconId = "rocket", action = FeatureAction.TAB_MY,
         ),
         FeatureChecklistItem(
             id = "onboarding", group = FeatureGroup.SETTINGS,
             title = "新手引导",
             description = "第一次打开三页讲清商店怎么用",
             entry = "首次启动自动", sinceVersion = "1.0.0",
+            iconId = "tips", action = FeatureAction.REOPEN_ONBOARDING,
         ),
         FeatureChecklistItem(
             id = "performance", group = FeatureGroup.SETTINGS,
             title = "性能与内存",
             description = "启动和目录加载耗时记录在本机，可自查",
             entry = "我的 → 性能与内存", sinceVersion = "1.9.0",
+            iconId = "speed", action = FeatureAction.PERFORMANCE,
+        ),
+        FeatureChecklistItem(
+            id = "help-center", group = FeatureGroup.SETTINGS,
+            title = "帮助中心",
+            description = "常见问题分组可搜索，答案下直达对应页面",
+            entry = "我的 → 帮助中心", sinceVersion = "2.0.0",
+            iconId = "help", action = FeatureAction.HELP,
         ),
         FeatureChecklistItem(
             id = "about", group = FeatureGroup.SETTINGS,
             title = "关于与日志导出",
             description = "版本历程、源码、许可证和侦错日志导出",
             entry = "我的 → 关于", sinceVersion = "0.1.0",
+            iconId = "info", action = FeatureAction.ABOUT,
         ),
     )
 
     val totalCount: Int get() = items.size
 
+    /** Rows that navigate somewhere when tapped. */
+    val navigableCount: Int by lazy { items.count { it.isNavigable } }
+
+    // Built once: the page asks per recomposition / keystroke,
+    // and re-filtering the whole list per group each time is
+    // pure waste for a static inventory.
+    private val groupedCache: Map<FeatureGroup, List<FeatureChecklistItem>>
+        by lazy { items.groupBy { it.group } }
+
+    private val byIdCache: Map<String, FeatureChecklistItem>
+        by lazy { items.associateBy { it.id } }
+
     /** Items of one group, in checklist order. */
     fun byGroup(group: FeatureGroup): List<FeatureChecklistItem> =
-        items.filter { it.group == group }
+        groupedCache[group] ?: emptyList()
 
     /** Group -> items, every group present even if empty. */
     fun grouped(): Map<FeatureGroup, List<FeatureChecklistItem>> =
-        FeatureGroup.entries.associateWith { byGroup(it)}
+        FeatureGroup.entries.associateWith { byGroup(it) }
+
+    /** Groups in page order with counts, for filter chips. */
+    fun groupSummaries(): List<FeatureGroupSummary> =
+        FeatureGroup.entries.map {
+            FeatureGroupSummary(it, byGroup(it).size)
+        }
+
+    /** One item by its stable id, or null. */
+    fun item(id: String): FeatureChecklistItem? = byIdCache[id]
 
     /** Search across title/description/entry; blank = all. */
     fun search(query: String): List<FeatureChecklistItem> =
-        items.filter { it.matches(query)}
+        search(query, group = null)
 
-    /** "共 64 项功能，分 7 组" headline. */
+    /**
+     * Search within one group (null = every group): the exact
+     * filter the checklist page applies, so the UI keeps no
+     * filtering logic of its own.
+     */
+    fun search(
+        query: String,
+        group: FeatureGroup?,
+    ): List<FeatureChecklistItem> {
+        val pool = if (group == null) items else byGroup(group)
+        if (query.isBlank()) return pool
+        return pool.filter { it.matches(query) }
+    }
+
+    /**
+     * Search result already split by group (page order, empty
+     * groups dropped) for sectioned rendering.
+     */
+    fun searchGrouped(
+        query: String,
+        group: FeatureGroup? = null,
+    ): List<Pair<FeatureGroup, List<FeatureChecklistItem>>> =
+        FeatureGroup.entries
+            .filter { group == null || it == group }
+            .map { it to search(query, it) }
+            .filter { it.second.isNotEmpty() }
+
+    /** "共 71 项功能，分 7 组" headline. */
     fun summaryLine(): String =
         "共 $totalCount 项功能，分 ${FeatureGroup.entries.size} 组，" +
     "每项都写了入口在哪、哪个版本起有。"
 
-    /** Plain-text export, grouped, safe to share. */
-    fun toShareText(): String {
+    /**
+     * Plain-text export, grouped, safe to share.
+     * [versionLabel] is the running store version as the UI
+     * spells it (e.g. "2.1.0"); blank omits it instead of
+     * printing a stale hardcoded one.
+     */
+    fun toShareText(versionLabel: String = ""): String {
         val sb = StringBuilder()
-        sb.appendLine("TuxunOpen 全功能清单（v2.0.0）")
+        sb.appendLine(
+            "TuxunOpen 全功能清单" +
+                if (versionLabel.isBlank()) {
+                    ""
+                } else {
+                    "（v$versionLabel）"
+                },
+        )
         sb.appendLine(summaryLine())
         for (group in FeatureGroup.entries) {
             val groupItems = byGroup(group)
@@ -554,9 +796,16 @@ object FeatureChecklist {
     }
 
     /** Markdown export with the same content as [toShareText]. */
-    fun toMarkdown(): String {
+    fun toMarkdown(versionLabel: String = ""): String {
         val sb = StringBuilder()
-        sb.appendLine("# TuxunOpen 全功能清单（v2.0.0）")
+        sb.appendLine(
+            "# TuxunOpen 全功能清单" +
+                if (versionLabel.isBlank()) {
+                    ""
+                } else {
+                    "（v$versionLabel）"
+                },
+        )
         sb.appendLine()
         sb.appendLine(summaryLine())
         for (group in FeatureGroup.entries) {
@@ -583,7 +832,7 @@ object FeatureChecklist {
     }
 
     /** JSON export: groups with their items, ids included. */
-    fun toJson(): JSONObject {
+    fun toJson(versionLabel: String = ""): JSONObject {
         val groupsArr = JSONArray()
         for (group in FeatureGroup.entries) {
             val itemsArr = JSONArray()
@@ -595,7 +844,12 @@ object FeatureChecklist {
                         .put("description", item.description)
                         .put("entry", item.entry)
                         .put("sinceVersion", item.sinceVersion)
-                        .put("note", item.note),
+                        .put("note", item.note)
+                        .put("iconId", item.iconId)
+                        .put(
+                            "action",
+                            item.action?.id ?: JSONObject.NULL,
+                        ),
                 )
             }
             groupsArr.put(
@@ -608,7 +862,7 @@ object FeatureChecklist {
         }
         return JSONObject()
             .put("kind", "tuxunopen-feature-checklist")
-            .put("version", "2.0.0")
+            .put("version", versionLabel)
             .put("totalCount", totalCount)
             .put("groups", groupsArr)
     }
@@ -663,6 +917,47 @@ data class CoverageMetric(
 
     val isComplete: Boolean
         get() = applicableCount > 0 && missingApps.isEmpty()
+
+    /** Applicable apps missing this field (= gap list size). */
+    val missingCount: Int get() = missingApps.size
+
+    /** 0f..1f for a progress bar; 0 when not applicable. */
+    val fraction: Float
+        get() = if (applicableCount <= 0) {
+            0f
+        } else {
+            (coveredCount.toFloat() / applicableCount.toFloat())
+                .coerceIn(0f, 1f)
+        }
+}
+
+/**
+ * Release-freshness buckets over the whole catalog, by
+ * [CatalogApp.publishedAt] age at report time. [unknownDate]
+ * counts apps with no parseable date — they are in no other
+ * bucket, so the five counts always sum to the catalog size.
+ * Freshness describes the catalog, not app quality: an old
+ * release can still be the right tool.
+ */
+data class CatalogFreshnessBuckets(
+    val fresh30: Int,
+    val days31To90: Int,
+    val days91To365: Int,
+    val olderThan365: Int,
+    val unknownDate: Int,
+) {
+    val total: Int
+        get() = fresh30 + days31To90 + days91To365 +
+            olderThan365 + unknownDate
+
+    /** (label, count) rows in page order, for bar rendering. */
+    fun rows(): List<Pair<String, Int>> = listOf(
+        "近 30 天有新版" to fresh30,
+        "31–90 天前更新" to days31To90,
+        "91–365 天前更新" to days91To365,
+        "超过一年没更新" to olderThan365,
+        "发布时间未知" to unknownDate,
+    )
 }
 
 /** Apps sharing one id or package name: a catalog data fault. */
@@ -707,8 +1002,49 @@ data class CatalogCoverageReport(
     val screenshotTotal: Int,
     val historyEntryTotal: Int,
     val duplicateGroups: List<CatalogDuplicateGroup>,
+    /** Apps the crawler has quality-scored (quality >= 0). */
+    val qualityScoredCount: Int = 0,
+    /** Mean quality over scored apps, -1 when none scored. */
+    val qualityAverage: Int = -1,
+    /** Apps the crawler has health-scored (healthScore >= 0). */
+    val healthScoredCount: Int = 0,
+    /** Mean health over scored apps, -1 when none scored. */
+    val healthAverage: Int = -1,
+    /** Release-age buckets; see [CatalogFreshnessBuckets]. */
+    val freshness: CatalogFreshnessBuckets =
+        CatalogFreshnessBuckets(0, 0, 0, 0, 0),
 ) {
     val isEmpty: Boolean get() = totalCount == 0
+
+    /** Sum of known APK sizes (delegates to [distribution]). */
+    val apkTotalBytes: Long get() = distribution.totalKnownBytes
+
+    /** Apps with a known APK size. */
+    val apkSizedCount: Int get() = distribution.knownSizeCount
+
+    /** Median known APK size, 0 when none known. */
+    val apkMedianBytes: Long get() = distribution.medianSizeBytes
+
+    /**
+     * Mean coverage across ALL metrics (each over its own
+     * applicable set), 0..100, -1 when nothing applies. This
+     * is the page's "资料平均覆盖约 X%" headline figure.
+     */
+    val averageCoveragePercent: Int
+        get() {
+            val applicable = metrics.filter { it.applicableCount > 0 }
+            if (applicable.isEmpty()) return -1
+            return applicable.map { it.percent }.average()
+                .toInt().coerceIn(0, 100)
+        }
+
+    /** Metrics that have a gap list worth picking, page order. */
+    val gapMetrics: List<CoverageMetric>
+        get() = metrics.filter { it.applicableCount > 0 }
+
+    /** Core display-field metrics, page order. */
+    val coreMetrics: List<CoverageMetric>
+        get() = metrics.filter { it.isCore }
 
     /**
      * Mean coverage of the core display fields, 0..100, or -1
@@ -763,12 +1099,44 @@ data class CatalogCoverageReport(
         return sb.toString()
     }
 
-    /** Plain-text export: scale, every metric, named gaps capped. */
-    fun toShareText(gapLimit: Int = 10): String {
+    /**
+     * Plain-text export: scale, every metric, named gaps capped.
+     * The meta parameters are the facts only the UI/state knows
+     * (running store version, which source served this catalog,
+     * when it was fetched); blank/false values are omitted, so
+     * the export never invents provenance.
+     */
+    fun toShareText(
+        gapLimit: Int = 10,
+        storeVersion: String = "",
+        sourceLabel: String = "",
+        fetchedAtLabel: String = "",
+        sourceFellBack: Boolean = false,
+        refreshError: String = "",
+    ): String {
         val sb = StringBuilder()
         sb.appendLine("TuxunOpen 目录覆盖报告")
+        if (storeVersion.isNotBlank()) {
+            sb.appendLine("商店版本 v$storeVersion，目录共 $totalCount 个 App")
+        }
         if (generatedAt.isNotBlank()) {
-            sb.appendLine("目录生成于 $generatedAt")
+            sb.appendLine("目录生成于 ${formatDate(generatedAt)}")
+        }
+        if (sourceLabel.isNotBlank()) {
+            sb.appendLine(
+                "目录来源 $sourceLabel" +
+                    if (fetchedAtLabel.isNotBlank()) {
+                        "，本机拉取于 $fetchedAtLabel"
+                    } else {
+                        ""
+                    },
+            )
+        }
+        if (sourceFellBack) {
+            sb.appendLine("镜像回退：所选镜像拉取失败，这份目录来自官方源")
+        }
+        if (refreshError.isNotBlank()) {
+            sb.appendLine("最近刷新：$refreshError")
         }
         sb.appendLine(summaryLine())
         sb.appendLine()
@@ -780,6 +1148,33 @@ data class CatalogCoverageReport(
         sb.appendLine(
             "官方截图共 $screenshotTotal 张，" +
             "版本历史共 $historyEntryTotal 条。",
+        )
+        if (apkSizedCount > 0) {
+            sb.appendLine(
+                "安装包总体积 ${formatSize(apkTotalBytes)}" +
+                    "（$apkSizedCount 个有体积数据），" +
+                    "单个包中位体积 ${formatSize(apkMedianBytes)}。",
+            )
+        }
+        if (qualityAverage >= 0 || healthAverage >= 0) {
+            sb.appendLine(
+                "平均质量分 " +
+                    if (qualityAverage >= 0) {
+                        "$qualityAverage 分（$qualityScoredCount 个已打分）"
+                    } else {
+                        "还没打分"
+                    } +
+                    "，平均健康分 " +
+                    if (healthAverage >= 0) {
+                        "$healthAverage 分（$healthScoredCount 个已打分）"
+                    } else {
+                        "还没打分"
+                    } + "。",
+            )
+        }
+        sb.appendLine(
+            "更新新鲜度：" + freshness.rows()
+                .joinToString("，") { "${it.first} ${it.second} 个" } + "。",
         )
         for (slice in distribution.byCategory) {
             sb.appendLine("- 分类「${slice.label}」${slice.countLabel}")
@@ -818,12 +1213,32 @@ data class CatalogCoverageReport(
     }
 
     /** Markdown export with the same content as [toShareText]. */
-    fun toMarkdown(gapLimit: Int = 10): String {
+    fun toMarkdown(
+        gapLimit: Int = 10,
+        storeVersion: String = "",
+        sourceLabel: String = "",
+        fetchedAtLabel: String = "",
+    ): String {
         val sb = StringBuilder()
         sb.appendLine("# TuxunOpen 目录覆盖报告")
         sb.appendLine()
+        if (storeVersion.isNotBlank()) {
+            sb.appendLine("商店版本 v$storeVersion，目录共 $totalCount 个 App")
+            sb.appendLine()
+        }
         if (generatedAt.isNotBlank()) {
-            sb.appendLine("目录生成于 $generatedAt")
+            sb.appendLine("目录生成于 ${formatDate(generatedAt)}")
+            sb.appendLine()
+        }
+        if (sourceLabel.isNotBlank()) {
+            sb.appendLine(
+                "目录来源 $sourceLabel" +
+                    if (fetchedAtLabel.isNotBlank()) {
+                        "，本机拉取于 $fetchedAtLabel"
+                    } else {
+                        ""
+                    },
+            )
             sb.appendLine()
         }
         sb.appendLine(summaryLine())
@@ -842,6 +1257,17 @@ data class CatalogCoverageReport(
         sb.appendLine(
             "- 官方截图 $screenshotTotal 张，" +
             "版本历史 $historyEntryTotal 条",
+        )
+        if (apkSizedCount > 0) {
+            sb.appendLine(
+                "- 安装包总体积 ${formatSize(apkTotalBytes)}" +
+                    "（$apkSizedCount 个有体积数据），" +
+                    "中位体积 ${formatSize(apkMedianBytes)}",
+            )
+        }
+        sb.appendLine(
+            "- 更新新鲜度：" + freshness.rows()
+                .joinToString("，") { "${it.first} ${it.second} 个" },
         )
         for (slice in distribution.byCategory) {
             sb.appendLine("- 分类「${slice.label}」${slice.countLabel}")
@@ -936,6 +1362,23 @@ data class CatalogCoverageReport(
             .put("screenshotTotal", screenshotTotal)
             .put("historyEntryTotal", historyEntryTotal)
             .put("completenessScore", completenessScore)
+            .put("averageCoveragePercent", averageCoveragePercent)
+            .put("apkTotalBytes", apkTotalBytes)
+            .put("apkSizedCount", apkSizedCount)
+            .put("apkMedianBytes", apkMedianBytes)
+            .put("qualityScoredCount", qualityScoredCount)
+            .put("qualityAverage", qualityAverage)
+            .put("healthScoredCount", healthScoredCount)
+            .put("healthAverage", healthAverage)
+            .put(
+                "freshness",
+                JSONObject()
+                    .put("fresh30", freshness.fresh30)
+                    .put("days31To90", freshness.days31To90)
+                    .put("days91To365", freshness.days91To365)
+                    .put("olderThan365", freshness.olderThan365)
+                    .put("unknownDate", freshness.unknownDate),
+            )
             .put("metrics", metricsArr)
             .put("duplicates", dupArr)
     }
@@ -944,13 +1387,15 @@ data class CatalogCoverageReport(
 object CatalogCoverageReports {
 
     /**
-     * Build the report from the apps on screen. Pure; 51 apps
-     * is nothing, no caching needed. [generatedAt] is shown
-     * as-is, so pass the catalog's own timestamp.
+     * Build the report from the apps on screen. Pure given
+     * [nowMillis] (freshness buckets); 51 apps is nothing, no
+     * caching needed. [generatedAt] is shown as-is, so pass
+     * the catalog's own timestamp.
      */
     fun build(
         apps: List<CatalogApp>,
         generatedAt: String = "",
+        nowMillis: Long = System.currentTimeMillis(),
     ): CatalogCoverageReport {
         val inStore = apps.filter {!it.isExternal }
         val github = apps.filter {
@@ -992,6 +1437,16 @@ object CatalogCoverageReports {
                 applicable = apps, isCore = true,
                 note = "卡片上那句介绍，缺了只能看名字猜",
             ) { it.intro.isNotBlank()},
+            metric(
+                id = "description", label = "完整介绍",
+                applicable = apps, isCore = true,
+                note = "详情页的完整介绍，缺了只能看一句话",
+            ) { it.description.isNotBlank()},
+            metric(
+                id = "package-name", label = "包名",
+                applicable = apps, isCore = true,
+                note = "装前核对和更新对比都靠它，缺了没法核",
+            ) { it.packageName.isNotBlank()},
             metric(
                 id = "release-notes", label = "更新说明",
                 applicable = apps, isCore = true,
@@ -1077,6 +1532,36 @@ object CatalogCoverageReports {
             CatalogDuplicateGroup(kind, key, group)
         }
             .sortedBy { it.key }
+        // Score averages + freshness in one pass. Unscored
+        // (-1) apps are excluded from averages, never averaged
+        // in as zero; unknown dates land in their own bucket.
+        var qualityScored = 0
+        var qualitySum = 0
+        var healthScored = 0
+        var healthSum = 0
+        var fresh30 = 0
+        var fresh90 = 0
+        var fresh365 = 0
+        var older = 0
+        var unknownDate = 0
+        for (app in apps) {
+            if (app.quality >= 0) {
+                qualityScored++
+                qualitySum += app.quality
+            }
+            if (app.healthScore >= 0) {
+                healthScored++
+                healthSum += app.healthScore
+            }
+            val age = publishedAgeDays(app.publishedAt, nowMillis)
+            when {
+                age == null -> unknownDate++
+                age <= 30L -> fresh30++
+                age <= 90L -> fresh90++
+                age <= 365L -> fresh365++
+                else -> older++
+            }
+        }
         return CatalogCoverageReport(
             generatedAt = generatedAt,
             totalCount = apps.size,
@@ -1113,10 +1598,32 @@ object CatalogCoverageReports {
             duplicateGroups =
             duplicates("packageName") { it.packageName} +
             duplicates("id") { it.id},
+            qualityScoredCount = qualityScored,
+            qualityAverage = if (qualityScored == 0) {
+                -1
+            } else {
+                qualitySum / qualityScored
+            },
+            healthScoredCount = healthScored,
+            healthAverage = if (healthScored == 0) {
+                -1
+            } else {
+                healthSum / healthScored
+            },
+            freshness = CatalogFreshnessBuckets(
+                fresh30 = fresh30,
+                days31To90 = fresh90,
+                days91To365 = fresh365,
+                olderThan365 = older,
+                unknownDate = unknownDate,
+            ),
         )
     }
 
     /** Build straight from a parsed [Catalog]. */
-    fun build(catalog: Catalog): CatalogCoverageReport =
-        build(catalog.apps, catalog.generatedAt)
+    fun build(
+        catalog: Catalog,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): CatalogCoverageReport =
+        build(catalog.apps, catalog.generatedAt, nowMillis)
 }

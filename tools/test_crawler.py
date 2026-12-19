@@ -11,8 +11,11 @@ What is pinned, on purpose:
 - the admission gates and the continuous-mode deadline guard
   (门槛/截止守卫不变: a change there must fail a test first);
 - the no-mirror rule stamps (officialSourceOnly / mirrorAllowed);
-- the mirrored helper copies shared by crawl.py and discover.py
-  staying byte-identical, except the named intentional forks;
+- the shared helpers extracted to crawler_common.py (v2.1) being
+  imported, never redefined, and the remaining mirrored copies
+  staying byte-identical except the named intentional forks;
+- the v2.1 discovery quality review fields and category
+  completion (topic/keyword filing, F-Droid locale mapping);
 - the v2.0 catalog coverage report shape and arithmetic;
 - the pure record-shaping functions (quality/gaps/dedupe/stale/
   featured/changelog/text cleaning) on synthetic entries.
@@ -42,6 +45,10 @@ def load(name):
 
 crawl = load("crawl")
 discover = load("discover")
+# Same module object crawl/discover imported via sys.path, so
+# identity (not just equality) can be pinned below.
+import importlib
+common = importlib.import_module("crawler_common")
 
 
 def full_entry(**overrides):
@@ -187,11 +194,48 @@ class MirrorConsistencyTest(unittest.TestCase):
                 for node in tree.body
                 if isinstance(node, ast.FunctionDef)}
 
+    # Extracted to crawler_common.py in v2.1: pure helpers whose
+    # behaviour cannot differ per crawler. Both files must import
+    # them (same object), never redefine a local copy.
+    EXTRACTED = {
+        "truncate_text", "clean_text", "first_sentence",
+        "clean_intro", "normalize_permissions",
+        "parse_manifest_permissions", "image_dimensions_from_bytes",
+        "screenshot_dimensions_ok", "screenshot_dimension_reasons",
+        "_dimension_summary", "_valid_screenshots", "_dedupe",
+        "natural_key", "_normalized_name", "_duplicate_ref",
+        "_official_source_label", "icon_candidates",
+        "screenshot_listing_paths", "_screenshot_files",
+        "screenshot_numeric_bases", "catalog_coverage_report",
+        "_health_grade", "_health_number", "_health_count",
+        "_parse_health_time", "_health_trend_direction",
+        "_health_trend_point", "_clean_health_trend_point",
+        "_previous_health_trend_points", "health_trend_report",
+        "_same_name_checklist_items", "_previous_repair_rows",
+        "link_repair_suggestion", "_repair_closure_report",
+        "mark_entry_health", "_featured_health_summary",
+    }
+
+    def test_extracted_helpers_come_from_common(self):
+        in_crawl = self.function_sources("crawl.py")
+        in_discover = self.function_sources("discover.py")
+        in_common = self.function_sources("crawler_common.py")
+        self.assertTrue(self.EXTRACTED <= set(in_common))
+        self.assertFalse(self.EXTRACTED & set(in_crawl))
+        self.assertFalse(self.EXTRACTED & set(in_discover))
+        for name in self.EXTRACTED:
+            self.assertIs(getattr(crawl, name),
+                          getattr(common, name), name)
+            self.assertIs(getattr(discover, name),
+                          getattr(common, name), name)
+
     def test_mirrored_helpers_identical(self):
         in_crawl = self.function_sources("crawl.py")
         in_discover = self.function_sources("discover.py")
         shared = set(in_crawl) & set(in_discover)
-        self.assertIn("catalog_coverage_report", shared)
+        # Network/cache/forked-signal helpers stay mirrored by copy.
+        self.assertIn("link_health_report", shared)
+        self.assertIn("screenshot_quality_report", shared)
         drifted = {name for name in shared
                    if in_crawl[name] != in_discover[name]}
         self.assertEqual(drifted, self.INTENTIONAL_FORKS)
@@ -416,6 +460,168 @@ class RecordShapingTest(unittest.TestCase):
             {"publishedAt": "2026-12-18T00:00:00Z"}, NOW)
         self.assertEqual(signal["level"], "active")
         self.assertEqual(signal["daysSinceRelease"], 1)
+
+
+class CategoryCompletionTest(unittest.TestCase):
+    """v2.1 分类补齐: conservative filing, never a gate."""
+
+    def test_infer_from_topic_and_phrase(self):
+        category, source, _ = discover.infer_store_category(
+            ["music-player"], "X", "")
+        self.assertEqual((category, source),
+                         ("影音阅读", "github-topic"))
+        category, source, _ = discover.infer_store_category(
+            [], "Foo", "A chess game for Android")
+        self.assertEqual((category, source), ("游戏", "keyword"))
+        category, source, _ = discover.infer_store_category(
+            ["totp"], "Foo", "password manager")
+        self.assertEqual(category, "浏览器隐私")
+
+    def test_infer_ambiguous_or_generic_stays_unfiled(self):
+        for topics, name, desc in (
+                ([], "Foo", "A music player and web browser"),
+                ([], "Foo", "A nice open source app"),
+                (["android", "kotlin"], "Foo", "material design")):
+            category, source, _ = discover.infer_store_category(
+                topics, name, desc)
+            self.assertIsNone(category, (topics, desc))
+            self.assertIsNone(source)
+
+        # "terminal emulator" is a tool, not a game emulator.
+        category, _, _ = discover.infer_store_category(
+            [], "Terminal", "terminal emulator")
+        self.assertEqual(category, "工具系统")
+
+    def test_backfill_only_auto_uncategorized_in_store(self):
+        entries = [
+            {"id": "a", "origin": "auto", "category": "自动发现",
+             "name": "Chess", "description": "a chess game"},
+            {"id": "b", "origin": "curated", "category": "自动发现",
+             "name": "Chess", "description": "a chess game"},
+            {"id": "c", "origin": "auto", "category": "官方外链",
+             "downloadPolicy": "external", "name": "Chess",
+             "description": "a chess game"},
+            {"id": "d", "origin": "auto", "category": "工具系统",
+             "name": "Chess", "description": "a chess game"},
+            {"id": "e", "origin": "auto", "category": "自动发现",
+             "name": "Mystery", "description": "does things"},
+        ]
+        summary = discover.backfill_discovered_categories(entries)
+        self.assertEqual(entries[0]["category"], "游戏")
+        self.assertEqual(entries[0]["categorySource"], "keyword")
+        self.assertEqual([e["category"] for e in entries[1:]],
+                         ["自动发现", "官方外链", "工具系统", "自动发现"])
+        self.assertEqual(summary["filedCount"], 1)
+        self.assertEqual(summary["filedByCategory"], {"游戏": 1})
+        self.assertEqual(summary["stillUncategorized"], ["e"])
+
+    def test_fdroid_category_locales_and_aliases(self):
+        self.assertEqual(discover.fdroid_store_category(
+            [{"zh-Hans": "游戏", "en-US": "Games"}]), "游戏")
+        self.assertEqual(discover.fdroid_store_category(
+            [{"zh-Hans": "多媒体"}]), "影音阅读")
+        self.assertEqual(discover.fdroid_store_category(
+            ["Sports_and_Health"]), "生活安全")
+        self.assertEqual(discover.fdroid_store_category(
+            ["phone and sms"]), "生活安全")
+        self.assertEqual(discover.fdroid_store_category(
+            ["NoSuchCategory"]), "自动发现")
+        self.assertEqual(discover.fdroid_store_category(None),
+                         "自动发现")
+
+    def test_category_queries_in_pool_and_disjoint(self):
+        seen = {}
+        for category, queries in discover.CATEGORY_QUERIES.items():
+            self.assertIn(category, discover.STORE_CATEGORIES)
+            self.assertGreaterEqual(len(queries), 5, category)
+            for query in queries:
+                self.assertIn(query, discover.QUERIES)
+                self.assertNotIn(query, seen, query)
+                seen[query] = category
+        self.assertEqual(set(discover.CATEGORY_QUERIES),
+                         set(discover.STORE_CATEGORIES))
+
+
+class DiscoveryQualityTest(unittest.TestCase):
+    """v2.1 发现质量复盘字段."""
+
+    def test_reason_taxonomy(self):
+        kind = discover._candidate_reason_kind
+        self.assertEqual(kind("license not OSI-allowed: BUSL"),
+                         "license")
+        self.assertEqual(
+            kind("license blocks in-store download; held by "
+                 "external per-run cap"), "cap-held")
+        self.assertEqual(kind("duplicate package com.x: kept y"),
+                         "duplicate")
+        self.assertEqual(kind("release older than 365 days"),
+                         "stale-release")
+        self.assertEqual(kind("anti-features exclude in-store "
+                              "listing: Tracking"), "anti-features")
+        self.assertEqual(kind("something entirely new"), "other")
+        self.assertEqual(kind(None), "other")
+
+    def test_report_arithmetic(self):
+        candidates = [
+            {"reasons": ["license not OSI-allowed: BUSL"],
+             "suggestedCategory": "游戏"},
+            {"reasons": ["no license detected",
+                         "release older than 365 days"]},
+            {"reasons": ["passed gates; held by per-run cap 5"],
+             "suggestedCategory": "游戏"},
+        ]
+        added = [full_entry(category="游戏", origin="auto",
+                            categorySource="github-topic", stars=900),
+                 bare_entry(category="自动发现")]
+        external = [external_entry(category="官方外链", stars=300)]
+        discovered = added + external
+        report = discover.discovery_quality_report(
+            candidates, added, external, discovered, checked=10,
+            passed_count=4, external_count=1, fdroid_passed_count=2,
+            category_counts_before={"游戏": 3},
+            queries=["q1"], gap_order=["游戏", "影音阅读"])
+        self.assertEqual(report["funnel"]["checkedGithub"], 10)
+        self.assertEqual(report["funnel"]["githubPassRatePercent"],
+                         40.0)
+        self.assertEqual(report["funnel"]["addedPerCheckedPercent"],
+                         30.0)
+        held = report["heldReasons"]
+        self.assertEqual(held["countsByKind"]["license"], 2)
+        self.assertEqual(held["topBlocker"]["kind"], "license")
+        self.assertEqual(held["topBlocker"]["sharePercent"], 50.0)
+        self.assertEqual(held["capHeldCount"], 1)
+        self.assertEqual(held["suggestedCategories"], {"游戏": 2})
+        quality = report["addedQuality"]
+        self.assertEqual(quality["count"], 3)
+        self.assertEqual(quality["filedByCategory"], {"游戏": 1})
+        self.assertEqual(quality["filedBySource"],
+                         {"github-topic": 1})
+        self.assertEqual(quality["uncategorizedCount"], 1)
+        self.assertEqual(quality["medianStars"], 900)
+        gap = report["categoryGap"]
+        self.assertEqual(gap["countsBefore"]["游戏"], 3)
+        self.assertEqual(gap["countsAfterDiscovered"]["游戏"], 1)
+        self.assertEqual(gap["stillUncategorizedDiscovered"], 1)
+        self.assertEqual(gap["queriesUsed"], ["q1"])
+        gates = report["gatesUnchanged"]
+        self.assertEqual(gates["minStars"], discover.MIN_STARS)
+        self.assertEqual(gates["maxAddPerRun"],
+                         discover.MAX_ADD_PER_RUN)
+        self.assertEqual(gates["deadlineUtc"], discover.DEADLINE_UTC)
+        self.assertTrue(report["officialSourceOnly"])
+        self.assertFalse(report["mirrorAllowed"])
+        self.assertIn("发现复盘", report["text"])
+
+    def test_report_empty_and_garbage(self):
+        for junk in ([], None, "nope", [None, 42]):
+            report = discover.discovery_quality_report(
+                junk, junk, junk, junk)
+            self.assertEqual(report["funnel"]["checkedGithub"], 0)
+            self.assertIsNone(
+                report["funnel"]["githubPassRatePercent"])
+            self.assertIsNone(report["heldReasons"]["topBlocker"])
+            self.assertIsNone(report["addedQuality"]["medianStars"])
+            self.assertIn("发现复盘", report["text"])
 
 
 if __name__ == "__main__":

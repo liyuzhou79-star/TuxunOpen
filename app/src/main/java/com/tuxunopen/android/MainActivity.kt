@@ -267,11 +267,17 @@ private fun StoreRoot(shortcut: String? = null) {
         }
     }
 
-    @Suppress("UNUSED_EXPRESSION")
-    state.installedTick
-    val updateCount = state.apps.count { app ->
-        val info = state.installed(app)
-        info != null && hasUpdate(app, info) && app.id !in state.ignoredUpdates
+    // Badge count only changes with the catalog, the installed
+    // set or the ignore list; do not recount on every recompose
+    // (download ticks, tab switches) of the root.
+    val updateCount = remember(
+        state.apps, state.installedTick, state.ignoredUpdates,
+    ) {
+        state.apps.count { app ->
+            val info = state.installed(app)
+            info != null && hasUpdate(app, info) &&
+                app.id !in state.ignoredUpdates
+        }
     }
 
     TuxunOpenTheme(
