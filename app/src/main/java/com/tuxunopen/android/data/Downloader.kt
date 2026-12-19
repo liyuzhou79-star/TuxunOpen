@@ -665,16 +665,31 @@ object StorageManager {
  * same files, now counted through the shared implementation.
  */
 object StorageCleaner {
-    fun cacheBytes(context: Context): Long =
-        listOf(File(context.cacheDir, "downloads"), File(context.cacheDir, "icons"))
-            .sumOf { dir -> dir.walkTopDown().filter { it.isFile }.sumOf { it.length() } }
+    fun cacheBytes(context: Context): Long {
+        // Perf (v6.48.0): no listOf + filter + sumOf
+        // chains; each dir is walked once, directly.
+        var total = 0L
+        for (name in arrayOf("downloads", "icons")) {
+            val dir = File(context.cacheDir, name)
+            for (file in dir.walkTopDown()) {
+                if (file.isFile) total += file.length()
+            }
+        }
+        return total
+    }
 
     fun clean(context: Context): Long {
         var freed = 0L
-        for (name in listOf("downloads", "icons")) {
+        for (name in arrayOf("downloads", "icons")) {
             val dir = File(context.cacheDir, name)
-            dir.walkTopDown().filter { it.isFile }.forEach {
-                freed += it.length(); it.delete()
+            for (file in dir.walkTopDown()) {
+                if (!file.isFile) continue
+                // Hardening (v6.48.0): only files that
+                // actually deleted count as freed; a
+                // failed delete used to inflate the
+                // "cleaned" number the user was shown.
+                val size = file.length()
+                if (file.delete()) freed += size
             }
         }
         return freed

@@ -208,29 +208,54 @@ object OfflinePackages {
 
     fun list(context: Context, apps: List<CatalogApp>): List<OfflinePackage> {
         val files = dir(context).listFiles()
-            ?.filter {
-                it.isFile && (it.name.endsWith(".apk") ||
-                    it.name.endsWith(".apk.part"))
-            }
             ?: return emptyList()
-        return files.map { file ->
-            val partial = file.name.endsWith(".part")
-            val base = file.name.removeSuffix(".part").removeSuffix(".apk")
-            val app = apps.firstOrNull { base.startsWith(it.id + "-") }
-            val version = if (app != null) {
-                base.removePrefix(app.id + "-")
-            } else {
-                base.substringAfterLast("-", "")
+        // Perf (v6.48.0): every cached file used to
+        // rebuild "<id>-" for all 342 apps while
+        // scanning for its owner, and the list went
+        // through filter + map + a sorting copy.
+        // Prefixes are built once for the whole
+        // listing, files are collected in one pass
+        // and sorted in place (stable). The owner is
+        // still the first catalog match, exactly as
+        // before; same list, same order.
+        val prefixes = apps.map { it.id + "-" }
+        val out = ArrayList<OfflinePackage>(files.size)
+        for (file in files) {
+            val name = file.name
+            if (!file.isFile ||
+                (!name.endsWith(".apk") &&
+                    !name.endsWith(".apk.part"))
+            ) {
+                continue
             }
-            OfflinePackage(
-                file = file,
-                app = app,
-                versionLabel = version,
-                sizeBytes = file.length(),
-                modifiedMillis = file.lastModified(),
-                partial = partial,
+            val partial = name.endsWith(".part")
+            val base = name.removeSuffix(".part")
+                .removeSuffix(".apk")
+            var app: CatalogApp? = null
+            var version = ""
+            for (i in apps.indices) {
+                if (base.startsWith(prefixes[i])) {
+                    app = apps[i]
+                    version = base.removePrefix(prefixes[i])
+                    break
+                }
+            }
+            if (app == null) {
+                version = base.substringAfterLast("-", "")
+            }
+            out.add(
+                OfflinePackage(
+                    file = file,
+                    app = app,
+                    versionLabel = version,
+                    sizeBytes = file.length(),
+                    modifiedMillis = file.lastModified(),
+                    partial = partial,
+                ),
             )
-        }.sortedByDescending { it.modifiedMillis }
+        }
+        out.sortByDescending { it.modifiedMillis }
+        return out
     }
 }
 

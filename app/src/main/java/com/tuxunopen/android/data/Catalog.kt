@@ -199,6 +199,15 @@ object CatalogParser {
             // also skips the duplicate scan by identity.
             val versionNameRaw = a.optString("versionName")
             val introRaw = a.optString("intro")
+            // Perf (v6.48.0): the first history entry
+            // repeats the top-level version (338/340),
+            // publishedAt (340/340) and release notes
+            // (206/340, long text). Hoist the top-level
+            // values so historyList can share the same
+            // String objects instead of keeping a second
+            // copy of each per app from startup on.
+            val publishedAtRaw = a.optString("publishedAt")
+            val releaseNotes = a.optString("releaseNotes")
             apps.add(
                 CatalogApp(
                     id = entryId,
@@ -222,9 +231,9 @@ object CatalogParser {
                         versionNameRaw
                     },
                     versionCode = optLongOrNull(a, "versionCode"),
-                    publishedAt = a.optString("publishedAt")
+                    publishedAt = publishedAtRaw
                         .ifBlank { null },
-                    releaseNotes = a.optString("releaseNotes"),
+                    releaseNotes = releaseNotes,
                     apkName = apk?.optString("name") ?: "",
                     apkSize = (apk?.optLong("size") ?: 0L)
                         .coerceAtLeast(0L),
@@ -261,7 +270,12 @@ object CatalogParser {
                     screenshots = screenshotList(
                         a.optJSONArray("screenshots"),
                     ),
-                    history = historyList(a.optJSONArray("history")),
+                    history = historyList(
+                        a.optJSONArray("history"),
+                        version,
+                        publishedAtRaw,
+                        releaseNotes,
+                    ),
                     // Tolerate both plain strings and {"name": "..."}
                     // objects, whichever shape the crawler emits.
                     permissions = permissionList(
@@ -337,7 +351,12 @@ object CatalogParser {
         return out
     }
 
-    private fun historyList(arr: JSONArray?): List<HistoryEntry> {
+    private fun historyList(
+        arr: JSONArray?,
+        topVersion: String,
+        topPublishedAt: String,
+        topNotes: String,
+    ): List<HistoryEntry> {
         if (arr == null || arr.length() == 0) return emptyList()
         // Capacity capped like the scan below (v6.39.0):
         // a hostile history array must not pre-size a huge
@@ -345,14 +364,31 @@ object CatalogParser {
         val out = ArrayList<HistoryEntry>(minOf(arr.length(), 50))
         for (i in 0 until minOf(arr.length(), 50)) {
             val h = arr.optJSONObject(i) ?: continue
-            val version = h.optString("version")
-            if (version.isBlank()) continue
+            val versionRaw = h.optString("version")
+            if (versionRaw.isBlank()) continue
+            val publishedRaw = h.optString("publishedAt")
+            val notesRaw = h.optString("notes")
             out.add(
                 HistoryEntry(
-                    version = version,
-                    publishedAt = h.optString("publishedAt")
-                        .ifBlank { null },
-                    notes = h.optString("notes"),
+                    // Perf (v6.48.0): share the top-level
+                    // String when equal (see parse()).
+                    version = if (versionRaw == topVersion) {
+                        topVersion
+                    } else {
+                        versionRaw
+                    },
+                    publishedAt = if (publishedRaw ==
+                        topPublishedAt
+                    ) {
+                        topPublishedAt.ifBlank { null }
+                    } else {
+                        publishedRaw.ifBlank { null }
+                    },
+                    notes = if (notesRaw == topNotes) {
+                        topNotes
+                    } else {
+                        notesRaw
+                    },
                     apkSize = h.optJSONObject("apk")
                         ?.optLong("size") ?: 0L,
                 ),
@@ -4192,7 +4228,15 @@ object SearchMatch {
                 }
                 .thenBy { it.first.id },
         )
-        return scored.take(limit).map { it.first }
+        // Perf (v6.48.0): take() copied the hits just
+        // to map them; take the capped apps directly.
+        val out = ArrayList<CatalogApp>(
+            minOf(limit, scored.size).coerceAtLeast(0),
+        )
+        for (i in 0 until minOf(limit, scored.size)) {
+            out.add(scored[i].first)
+        }
+        return out
     }
 
     /**
@@ -4228,7 +4272,14 @@ object SearchMatch {
                     it.first.name
                 },
         )
-        return near.take(limit).map { it.first }
+        // Perf (v6.48.0): as in search(), no take copy.
+        val out = ArrayList<CatalogApp>(
+            minOf(limit, near.size),
+        )
+        for (i in 0 until minOf(limit, near.size)) {
+            out.add(near[i].first)
+        }
+        return out
     }
 }
 

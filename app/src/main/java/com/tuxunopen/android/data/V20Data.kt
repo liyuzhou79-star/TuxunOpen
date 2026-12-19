@@ -1728,9 +1728,20 @@ object CatalogCoverageReports {
         generatedAt: String = "",
         nowMillis: Long = System.currentTimeMillis(),
     ): CatalogCoverageReport {
-        val inStore = apps.filter {!it.isExternal }
-        val github = apps.filter {
-            it.sourceType.trim().lowercase(Locale.ROOT) == "github"
+        // Perf (v6.48.0): in-store and GitHub lists
+        // each filtered the whole catalog, and the
+        // GitHub check copied every sourceType through
+        // trim + lowercase. One pass splits both; the
+        // source check compares in place. Same lists.
+        val inStore = ArrayList<CatalogApp>(apps.size)
+        val github = ArrayList<CatalogApp>()
+        for (app in apps) {
+            if (!app.isExternal) inStore.add(app)
+            if (app.sourceType.trim()
+                    .equals("github", ignoreCase = true)
+            ) {
+                github.add(app)
+            }
         }
         fun metric(
             id: String,
@@ -1742,10 +1753,21 @@ object CatalogCoverageReports {
         ): CoverageMetric {
             // Perf (v6.43.0): the lowercase sort key used
             // to be recomputed on every comparison.
-            val missing = applicable.filter {!covered(it)}
-                .map { it.name.lowercase(Locale.ROOT) to it }
-                .sortedBy { it.first }
-                .map { it.second }
+            // Perf (v6.48.0): filter + map + sorted copy
+            // + map was four passes per metric; collect
+            // the missing pairs in one pass and sort in
+            // place (stable). Same missing list/order.
+            val missingPairs =
+                ArrayList<Pair<String, CatalogApp>>()
+            for (app in applicable) {
+                if (!covered(app)) {
+                    missingPairs.add(
+                        app.name.lowercase(Locale.ROOT) to app,
+                    )
+                }
+            }
+            missingPairs.sortBy { it.first }
+            val missing = missingPairs.map { it.second }
             return CoverageMetric(
                 id = id,
                 label = label,
