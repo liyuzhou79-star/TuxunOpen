@@ -204,10 +204,20 @@ fun SubscriptionManageScreen(
     // sets are built once, rows just look up. Matching
     // stays case-insensitive, exactly as before.
     val checkedCategories = remember(categorySubs) {
-        categorySubs.mapTo(HashSet()) { it.value.lowercase() }
+        // Perf (v6.66.0): mapTo lambda pass; fill
+        // the checked set directly. Same values.
+        val out = HashSet<String>()
+        for (sub in categorySubs) {
+            out.add(sub.value.lowercase())
+        }
+        out
     }
     val checkedAuthors = remember(authorSubs) {
-        authorSubs.mapTo(HashSet()) { it.value.lowercase() }
+        val out = HashSet<String>()
+        for (sub in authorSubs) {
+            out.add(sub.value.lowercase())
+        }
+        out
     }
     val singleApps = remember(state.apps, state.subscriptions) {
         // Perf (v6.63.0): filter copied; collect directly.
@@ -701,7 +711,18 @@ fun SubscriptionManageScreen(
                         Icons.Filled.Person,
                         author,
                         "收录了 ${apps.size} 个：" +
-                            apps.take(3).joinToString("、") { it.name } +
+                            // Perf (v6.66.0): take +
+                            // joinToString copied; build
+                            // the first three directly.
+                            buildString {
+                                var shown = 0
+                                for (app in apps) {
+                                    if (shown >= 3) break
+                                    if (shown > 0) append("、")
+                                    append(app.name)
+                                    shown++
+                                }
+                            } +
                             if (apps.size > 3) {
                                 " 等"
                             } else {

@@ -761,7 +761,17 @@ fun ChangelogScreen(
                                 Arrangement.spacedBy(8.dp),
                         ) {
                             TextButton(onClick = {
-                                expanded = updates.map { it.id }.toSet()
+                                // Perf (v6.66.0): map +
+                                // toSet copied twice;
+                                // fill the set directly.
+                                expanded = run {
+                                    val out =
+                                        LinkedHashSet<String>()
+                                    for (app in updates) {
+                                        out.add(app.id)
+                                    }
+                                    out
+                                }
                                 Haptics.tick()
                             }, shapes = ButtonDefaults.shapes()) { Text("全部展开") }
                             TextButton(onClick = {

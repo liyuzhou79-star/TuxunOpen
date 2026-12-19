@@ -310,8 +310,17 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun isCatalogSubscribed(
         kind: CatalogSubscriptionKind,
         value: String,
-    ): Boolean = catalogSubscriptions.any {
-        it.kind == kind && it.value.equals(value, ignoreCase = true)
+    ): Boolean {
+        // Perf (v6.66.0): any{} lambda pass; scan
+        // directly to the hit. Same answer.
+        for (sub in catalogSubscriptions) {
+            if (sub.kind == kind &&
+                sub.value.equals(value, ignoreCase = true)
+            ) {
+                return true
+            }
+        }
+        return false
     }
 
     /**
@@ -409,7 +418,18 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         if (app.id !in favorites) {
             null
         } else {
-            favoriteGroups.firstOrNull { app.id in it.appIds }
+            // Perf (v6.66.0): firstOrNull lambda
+            // pass; scan directly to the hit.
+            run {
+                var found: FavoriteGroup? = null
+                for (group in favoriteGroups) {
+                    if (app.id in group.appIds) {
+                        found = group
+                        break
+                    }
+                }
+                found
+            }
         }
 
     /** Create a group; returns it, throws plain words on error. */
@@ -542,7 +562,20 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun ratingNoteOf(
         app: CatalogApp,
     ): com.tuxunopen.android.data.PersonalAppNote? =
-        ratingNotes.firstOrNull { it.appId == app.id }
+        // Perf (v6.66.0): firstOrNull lambda pass;
+        // scan directly to the hit.
+        run {
+            var found:
+                com.tuxunopen.android.data.PersonalAppNote? =
+                null
+            for (note in ratingNotes) {
+                if (note.appId == app.id) {
+                    found = note
+                    break
+                }
+            }
+            found
+        }
 
     fun refreshRatingNotes() {
         ratingNotes =
@@ -747,8 +780,15 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun toggleHomeSection(
         section: com.tuxunopen.android.data.HomeSection,
     ) {
-        val visible = homeLayout
-            .firstOrNull { it.section == section }?.visible ?: true
+        // Perf (v6.66.0): firstOrNull lambda pass;
+        // scan directly to the hit.
+        var visible = true
+        for (entry in homeLayout) {
+            if (entry.section == section) {
+                visible = entry.visible
+                break
+            }
+        }
         homeLayout = com.tuxunopen.android.data.HomeSectionsStore
             .setVisible(context, section, !visible)
         Haptics.tick()
@@ -1217,10 +1257,17 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         if (pausedAll) {
             // Perf (v6.49.0): scan the downloads table
             // (see pausableCount), not the whole catalog.
-            val othersActive = downloads.any { (id, d) ->
-                id != app.id &&
+            // Perf (v6.66.0): any{} lambda pass;
+            // scan directly to the hit.
+            var othersActive = false
+            for ((id, d) in downloads) {
+                if (id != app.id &&
                     (d is DownloadState.Downloading ||
                         d == DownloadState.Queued)
+                ) {
+                    othersActive = true
+                    break
+                }
             }
             if (!othersActive) {
                 Downloader.resumeAll()

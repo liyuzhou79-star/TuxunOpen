@@ -480,9 +480,12 @@ enum class CatalogSource(
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
             val wanted = id?.trim()?.lowercase()
-            return entries.firstOrNull {
-                it.id == wanted
-            } ?: OFFICIAL
+            // Perf (v6.66.0): firstOrNull lambda
+            // pass; scan directly to the hit.
+            for (entry in entries) {
+                if (entry.id == wanted) return entry
+            }
+            return OFFICIAL
         }
     }
 }
@@ -626,7 +629,12 @@ object CatalogRepository {
     fun lastSuccessfulSource(context: Context): CatalogSource? {
         val id = catalogPrefs(context).getString("lastSource", null)
             ?: return null
-        return CatalogSource.entries.firstOrNull { it.id == id }
+        // Perf (v6.66.0): firstOrNull lambda pass;
+        // scan directly to the hit.
+        for (entry in CatalogSource.entries) {
+            if (entry.id == id) return entry
+        }
+        return null
     }
 
     /** True when the last successful fetch fell back from a mirror. */
@@ -897,9 +905,12 @@ enum class ImagePreloadPolicy(
             // Perf (v6.43.0): normalize once,
             // not once per enum entry.
             val wanted = id?.trim()?.lowercase()
-            return entries.firstOrNull {
-                it.id == wanted
-            } ?: ALWAYS
+            // Perf (v6.66.0): firstOrNull lambda
+            // pass; scan directly to the hit.
+            for (entry in entries) {
+                if (entry.id == wanted) return entry
+            }
+            return ALWAYS
         }
     }
 }
@@ -1717,9 +1728,15 @@ object FavoritesStore {
         catalog: List<CatalogApp> = emptyList(),
         exportedAtMillis: Long = System.currentTimeMillis(),
     ): String {
-        val names = catalog.associate { it.id to it.name }
+        // Perf (v6.66.0): associate lambda pass and
+        // sorted() copy; fill the name index and
+        // sort the id copy in place. Same export.
+        val names = LinkedHashMap<String, String>()
+        for (app in catalog) names[app.id] = app.name
         val favorites = JSONArray()
-        for (id in ids.sorted()) {
+        val sortedIds = ArrayList(ids)
+        sortedIds.sort()
+        for (id in sortedIds) {
             val entry = JSONObject().put("id", id)
             names[id]?.takeIf { it.isNotBlank() }?.let { entry.put("name", it) }
             favorites.put(entry)
@@ -2111,8 +2128,17 @@ object UpdateSubscriptionStore {
         sorted.sortBy { it.key }
         prefs(context).edit().putString(
             "entries",
-            sorted.joinToString("\n") {
-                "${it.key}\t${it.value}"
+            // Perf (v6.66.0): joinToString lambda
+            // pass; build directly. Same text.
+            buildString {
+                var first = true
+                for (entry in sorted) {
+                    if (!first) append("\n")
+                    first = false
+                    append(entry.key)
+                    append("\t")
+                    append(entry.value)
+                }
             },
         ).apply()
     }
@@ -2927,8 +2953,17 @@ object CatalogSnapshotStore {
                             0, snapshots.size - MAX_SNAPSHOTS,
                         ).clear()
                     }
-                    snapshots.joinToString("\n") {
-                        "${it.dateMillis}:${it.count}"
+                    // Perf (v6.66.0): joinToString
+                    // lambda pass; build directly.
+                    buildString {
+                        var first = true
+                        for (snapshot in snapshots) {
+                            if (!first) append("\n")
+                            first = false
+                            append(snapshot.dateMillis)
+                            append(":")
+                            append(snapshot.count)
+                        }
                     }
                 },
             )
@@ -3085,11 +3120,30 @@ object SettingsBackup {
             .put("version", BACKUP_VERSION)
             .put("exportedAt", exportedAtMillis)
             .put("settings", settings)
-            .put("favorites", JSONArray(FavoritesStore.load(context).sorted()))
-            .put("ignoredUpdates", JSONArray(IgnoredUpdatesStore.list(context).sorted()))
+            // Perf (v6.66.0): sorted() copied each
+            // list; sort copies in place. Same
+            // exported order.
+            .put(
+                "favorites",
+                JSONArray(
+                    ArrayList(FavoritesStore.load(context))
+                        .apply { sort() },
+                ),
+            )
+            .put(
+                "ignoredUpdates",
+                JSONArray(
+                    ArrayList(IgnoredUpdatesStore.list(context))
+                        .apply { sort() },
+                ),
+            )
             .put(
                 "updateSubscriptions",
-                JSONArray(UpdateSubscriptionStore.list(context).sorted()),
+                JSONArray(
+                    ArrayList(
+                        UpdateSubscriptionStore.list(context),
+                    ).apply { sort() },
+                ),
             )
             .put(
                 "favoriteGroups",
@@ -3111,7 +3165,10 @@ object SettingsBackup {
             )
             .put(
                 "batchSelection",
-                JSONArray(BatchSelectionStore.load(context).sorted()),
+                JSONArray(
+                    ArrayList(BatchSelectionStore.load(context))
+                        .apply { sort() },
+                ),
             )
             .put(
                 "batchOperation",
@@ -3330,8 +3387,22 @@ object SettingsBackup {
                     catalogSource = if (settingsObj.has("catalogSource")) {
                         val wanted = settingsObj
                             .optString("catalogSource")
-                        if (CatalogSource.entries.any {
-                                it.id == wanted.trim().lowercase()
+                        // Perf (v6.66.0): any{} +
+                        // trim/lowercase per entry;
+                        // normalize once, scan
+                        // directly. Same verdict.
+                        if (run {
+                                val normalized =
+                                    wanted.trim().lowercase()
+                                var found = false
+                                for (entry in
+                                    CatalogSource.entries) {
+                                    if (entry.id == normalized) {
+                                        found = true
+                                        break
+                                    }
+                                }
+                                found
                             }
                         ) {
                             CatalogSource.fromId(wanted).id
@@ -3381,9 +3452,21 @@ object SettingsBackup {
                         if (settingsObj.has("imagePreloadPolicy")) {
                             val wanted = settingsObj
                                 .optString("imagePreloadPolicy")
-                            if (ImagePreloadPolicy.entries.any {
-                                    it.id ==
-                                        wanted.trim().lowercase()
+                            if (run {
+                                    val normalized = wanted
+                                        .trim().lowercase()
+                                    var found = false
+                                    for (entry in
+                                        ImagePreloadPolicy
+                                            .entries) {
+                                        if (entry.id ==
+                                            normalized
+                                        ) {
+                                            found = true
+                                            break
+                                        }
+                                    }
+                                    found
                                 }
                             ) {
                                 ImagePreloadPolicy.fromId(wanted).id
@@ -3798,9 +3881,16 @@ fun catalogChangelogBetween(
         // Perf (v6.44.0): plain(new.version) was
         // normalized twice; each side once now.
         val plainNew = plain(new.version)
-        if (plainNew != plain(old.version) &&
-            plainNew.none { it.isDigit() }
-        ) {
+        // Perf (v6.66.0): none{} lambda pass;
+        // scan directly to a digit.
+        var hasDigit = false
+        for (ch in plainNew) {
+            if (ch.isDigit()) {
+                hasDigit = true
+                break
+            }
+        }
+        if (plainNew != plain(old.version) && !hasDigit) {
             return true
         }
         val oldDigest = old.digest
@@ -3861,9 +3951,18 @@ data class CatalogSearchFilter(
 ) {
     /** True when any facet actually restricts the results. */
     val isActive: Boolean
-        get() = sources.any { it.isNotBlank() } ||
-            licenses.any { it.isNotBlank() } ||
-            minSizeBytes != null || maxSizeBytes != null
+        get() {
+            // Perf (v6.66.0): any{} lambda passes;
+            // scan directly to the hit.
+            for (source in sources) {
+                if (source.isNotBlank()) return true
+            }
+            for (license in licenses) {
+                if (license.isNotBlank()) return true
+            }
+            return minSizeBytes != null ||
+                maxSizeBytes != null
+        }
 
     // Perf (v6.40.0): the wanted sets and size bounds used
     // to be rebuilt for every app checked (a saved search
@@ -3912,10 +4011,17 @@ data class CatalogSearchFilter(
         ) {
             return false
         }
-        if (wantedLicenses.isNotEmpty() &&
-            wantedLicenses.none { licenseMatches(it, app) }
-        ) {
-            return false
+        // Perf (v6.66.0): none{} lambda pass;
+        // scan directly to the match.
+        if (wantedLicenses.isNotEmpty()) {
+            var matched = false
+            for (license in wantedLicenses) {
+                if (licenseMatches(license, app)) {
+                    matched = true
+                    break
+                }
+            }
+            if (!matched) return false
         }
         val lo = sizeLo
         val hi = sizeHi
@@ -4180,7 +4286,12 @@ object SearchMatch {
         fallbackInitials[ch]?.let { return it }
         val latin = transliterate(ch.toString())
             ?.trim()?.lowercase() ?: return null
-        return latin.firstOrNull { it in 'a'..'z' }
+        // Perf (v6.66.0): firstOrNull lambda pass;
+        // scan directly to the hit.
+        for (ch in latin) {
+            if (ch in 'a'..'z') return ch
+        }
+        return null
     }
 
     /**

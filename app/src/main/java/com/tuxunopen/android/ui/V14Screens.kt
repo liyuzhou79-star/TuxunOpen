@@ -1223,10 +1223,21 @@ fun CatalogChangesScreen(
                         }
                         if (expanded) {
                             Spacer(Modifier.height(10.dp))
-                            fun nameLine(prefix: String, ids: List<String>) =
-                                prefix + ids.joinToString("、") { id ->
-                                    appOf(id)?.name ?: id
+                            // Perf (v6.66.0):
+                            // joinToString lambda pass;
+                            // build directly.
+                            fun nameLine(
+                                prefix: String,
+                                ids: List<String>,
+                            ): String = buildString {
+                                append(prefix)
+                                var first = true
+                                for (id in ids) {
+                                    if (!first) append("、")
+                                    first = false
+                                    append(appOf(id)?.name ?: id)
                                 }
+                            }
                             if (record.addedIds.isNotEmpty()) {
                                 Text(
                                     nameLine("新增：", record.addedIds),
@@ -1416,7 +1427,13 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
     val layout = state.homeLayout
     // Slim (v6.11.0): counted on every recomposition.
     val visibleCount = remember(layout) {
-        layout.count { it.visible }
+        // Perf (v6.66.0): count{} lambda pass;
+        // count directly. Same number.
+        var count = 0
+        for (entry in layout) {
+            if (entry.visible) count++
+        }
+        count
     }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("首页区块", onBack)

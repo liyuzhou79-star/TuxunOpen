@@ -160,8 +160,16 @@ object FavoriteGroups {
         name: String,
         exceptId: String?,
     ) {
-        val taken = groups.any {
-            it.id != exceptId && it.name.equals(name, ignoreCase = true)
+        // Perf (v6.66.0): any{} lambda pass; scan
+        // directly to the hit. Same answer.
+        var taken = false
+        for (group in groups) {
+            if (group.id != exceptId &&
+                group.name.equals(name, ignoreCase = true)
+            ) {
+                taken = true
+                break
+            }
         }
         if (taken) {
             throw IllegalArgumentException("已经有叫「$name」的分组了。")
@@ -180,8 +188,14 @@ object FavoriteGroups {
     fun list(context: Context): List<FavoriteGroup> =
         sorted(loadRaw(context))
 
-    fun get(context: Context, groupId: String): FavoriteGroup? =
-        loadRaw(context).firstOrNull { it.id == groupId }
+    fun get(context: Context, groupId: String): FavoriteGroup? {
+        // Perf (v6.66.0): firstOrNull lambda pass;
+        // scan directly to the hit.
+        for (group in loadRaw(context)) {
+            if (group.id == groupId) return group
+        }
+        return null
+    }
 
     /** Create a group; throws on a blank/taken name or too many. */
     fun create(
@@ -217,8 +231,16 @@ object FavoriteGroups {
     ): FavoriteGroup? {
         val clean = cleanName(name)
         val groups = loadRaw(context)
-        val current = groups.firstOrNull { it.id == groupId }
-            ?: return null
+        // Perf (v6.66.0): firstOrNull lambda pass;
+        // scan directly to the hit.
+        var current: FavoriteGroup? = null
+        for (group in groups) {
+            if (group.id == groupId) {
+                current = group
+                break
+            }
+        }
+        if (current == null) return null
         checkNameFree(groups, clean, exceptId = groupId)
         val renamed = current.copy(name = clean, updatedAtMillis = nowMillis)
         // Perf (v6.62.0): map copied the group list;
@@ -268,8 +290,17 @@ object FavoriteGroups {
     ): FavoriteGroup? {
         val cleanId = checkAppId(appId)
         val groups = loadRaw(context)
-        if (groupId != null && groups.none { it.id == groupId }) {
-            return null
+        // Perf (v6.66.0): none{} lambda pass; scan
+        // directly to the hit. Same answer.
+        if (groupId != null) {
+            var exists = false
+            for (group in groups) {
+                if (group.id == groupId) {
+                    exists = true
+                    break
+                }
+            }
+            if (!exists) return null
         }
         var landed: FavoriteGroup? = null
         // Perf (v6.62.0): map + filter + take built
@@ -325,7 +356,12 @@ object FavoriteGroups {
     /** The group holding [appId], or null when ungrouped/unfavorited. */
     fun groupOf(context: Context, appId: String): FavoriteGroup? {
         if (appId !in FavoritesStore.load(context)) return null
-        return list(context).firstOrNull { appId in it.appIds }
+        // Perf (v6.66.0): firstOrNull lambda pass;
+        // scan directly to the hit.
+        for (group in list(context)) {
+            if (appId in group.appIds) return group
+        }
+        return null
     }
 
     /**
@@ -350,8 +386,16 @@ object FavoriteGroups {
             }
             return out
         }
-        val group = groups.firstOrNull { it.id == groupId }
-            ?: return emptySet()
+        // Perf (v6.66.0): firstOrNull lambda pass;
+        // scan directly to the hit.
+        var group: FavoriteGroup? = null
+        for (candidate in groups) {
+            if (candidate.id == groupId) {
+                group = candidate
+                break
+            }
+        }
+        if (group == null) return emptySet()
         val out = LinkedHashSet<String>()
         for (id in group.appIds) {
             if (id in favorites) out.add(id)
@@ -584,7 +628,15 @@ object FavoriteGroups {
                 )
                 merged++
             } else if (groups.size < MAX_GROUPS) {
-                val idTaken = groups.any { it.id == group.id }
+                // Perf (v6.66.0): any{} lambda pass;
+                // scan directly to the hit.
+                var idTaken = false
+                for (existing in groups) {
+                    if (existing.id == group.id) {
+                        idTaken = true
+                        break
+                    }
+                }
                 val fresh = if (idTaken) {
                     group.copy(
                         id = "g" + UUID.randomUUID().toString()
@@ -1201,7 +1253,15 @@ object SavedSearches {
                     ),
                 )
             } else if (searches.size < MAX_SAVED) {
-                val idTaken = searches.any { it.id == search.id }
+                // Perf (v6.66.0): any{} lambda pass;
+                // scan directly to the hit.
+                var idTaken = false
+                for (existing in searches) {
+                    if (existing.id == search.id) {
+                        idTaken = true
+                        break
+                    }
+                }
                 searches.add(
                     if (idTaken) {
                         search.copy(
@@ -1237,7 +1297,16 @@ object SavedSearches {
                 useCount = search.useCount.coerceAtLeast(0),
             )
             if (!clean.isMeaningful) continue
-            if (result.any { sameCondition(it, clean) }) continue
+            // Perf (v6.66.0): any{} lambda pass;
+            // scan directly to the hit.
+            var duplicate = false
+            for (existing in result) {
+                if (sameCondition(existing, clean)) {
+                    duplicate = true
+                    break
+                }
+            }
+            if (duplicate) continue
             result.add(
                 clean.copy(
                     name = clean.name.ifBlank { clean.summary() }
@@ -2706,14 +2775,17 @@ object InstalledListExport {
         val type = root.optString("type")
         if (type.isNotBlank() && type != EXPORT_TYPE) return emptyList()
         val arr = root.optJSONArray("apps") ?: return emptyList()
-        return (0 until arr.length()).mapNotNull { i ->
-            val obj = arr.optJSONObject(i) ?: return@mapNotNull null
+        // Perf (v6.66.0): range + mapNotNull
+        // copied; collect directly. Same entries.
+        val out = ArrayList<InstalledListEntry>()
+        for (i in 0 until arr.length()) {
+            val obj = arr.optJSONObject(i) ?: continue
             val appId = obj.optString("appId").trim()
             val name = obj.optString("name").trim()
             if (appId.isBlank() && name.isBlank()) {
-                return@mapNotNull null
+                continue
             }
-            InstalledListEntry(
+            out.add(InstalledListEntry(
                 appId = appId,
                 name = name,
                 packageName = obj.optString("packageName").trim(),
@@ -2726,8 +2798,9 @@ object InstalledListExport {
                 sourceType = obj.optString("sourceType").trim(),
                 license = obj.optString("license").trim(),
                 category = obj.optString("category").trim(),
-            )
+            ))
         }
+        return out
     }
 
 }
@@ -2821,7 +2894,15 @@ data class BatchOperationState(
             finishedCount * 100 / total
         }
     val remainingIds: List<String>
-        get() = appIds.filter { !statusOf(it).isTerminal }
+        get() {
+            // Perf (v6.66.0): filter lambda pass;
+            // collect directly. Same ids.
+            val out = ArrayList<String>()
+            for (id in appIds) {
+                if (!statusOf(id).isTerminal) out.add(id)
+            }
+            return out
+        }
 
     /** "批量更新：3/5 已完成，1 个失败" style one-liner. */
     fun summaryText(): String {

@@ -2063,9 +2063,21 @@ private fun InstalledScreen(
                                                 ) {
                                                     emptySet()
                                                 } else {
-                                                    installed
-                                                        .map { it.id }
-                                                        .toSet()
+                                                    // Perf
+                                                    // (v6.66.0):
+                                                    // map + toSet
+                                                    // copied twice;
+                                                    // fill directly.
+                                                    run {
+                                                        val out =
+                                                            LinkedHashSet<String>()
+                                                        for (app in installed) {
+                                                            out.add(
+                                                                app.id,
+                                                            )
+                                                        }
+                                                        out
+                                                    }
                                                 }
                                             Haptics.tick()
                                         },
@@ -2311,7 +2323,19 @@ private fun InstalledScreen(
                     modifier = Modifier.verticalScrollWithScrollbar(),
                 ) {
                     Text(
-                        targets.joinToString("、") { it.name } +
+                                            // Perf (v6.66.0):
+                                            // joinToString lambda
+                                            // pass; build directly.
+                                            buildString {
+                                                var first = true
+                                                for (app in targets) {
+                                                    if (!first) {
+                                                        append("、")
+                                                    }
+                                                    first = false
+                                                    append(app.name)
+                                                }
+                                            } +
                         "。\n系统会逐个弹卸载确认，" +
                         "每个都要你点一次；中途取消某个，" +
                         "后面的还会继续问。数据会一起删掉，" +
@@ -3200,6 +3224,9 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v6.66.0" to "更顺：" +
+                            "查找批量一" +
+                            "趟。",
                         "v6.65.0" to "更顺：" +
                             "搜索月报一" +
                             "趟。",
@@ -4316,9 +4343,19 @@ exit = androidx.compose.animation.fadeOut(),
                                             .importJson(
                                                 favContext,
                                                 importText,
-                                                state.apps
-                                                    .map { it.id }
-                                                    .toSet(),
+                                                // Perf
+                                                // (v6.66.0): map +
+                                                // toSet copied
+                                                // twice; fill
+                                                // directly.
+                                                run {
+                                                    val out =
+                                                        HashSet<String>()
+                                                    for (app in state.apps) {
+                                                        out.add(app.id)
+                                                    }
+                                                    out
+                                                },
                                             )
                                         state.refreshFavoriteGroups()
                                         n
@@ -4839,17 +4876,48 @@ exit = androidx.compose.animation.fadeOut(),
                                 FilterChip(
                                     selected = preset in tagParts,
                                     onClick = {
-                                        val current = tagParts
-                                            .filter { it.isNotBlank() }
-                                        tagEditText = if (
-                                            preset in current
-                                        ) {
-                                            (current - preset)
-                                                .joinToString("，")
-                                        } else {
-                                            (current + preset)
-                                                .joinToString("，")
+                                        // Perf (v6.66.0):
+                                        // filter + minus/plus
+                                        // + join copied
+                                        // several lists;
+                                        // build the tag text
+                                        // in one pass. Same
+                                        // text.
+                                        var hasPreset = false
+                                        for (part in tagParts) {
+                                            if (part == preset) {
+                                                hasPreset = true
+                                                break
+                                            }
                                         }
+                                        tagEditText =
+                                            buildString {
+                                                var first = true
+                                                for (part in
+                                                    tagParts) {
+                                                    if (part
+                                                            .isBlank()
+                                                    ) {
+                                                        continue
+                                                    }
+                                                    if (hasPreset &&
+                                                        part == preset
+                                                    ) {
+                                                        continue
+                                                    }
+                                                    if (!first) {
+                                                        append("，")
+                                                    }
+                                                    first = false
+                                                    append(part)
+                                                }
+                                                if (!hasPreset) {
+                                                    if (!first) {
+                                                        append("，")
+                                                    }
+                                                    append(preset)
+                                                }
+                                            }
                                         Haptics.tick()
                                     },
                                     label = { Text(preset) },
@@ -5357,8 +5425,14 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         )
                         val estimatedBytes =
                             remember(records, apps) {
-                                val sizeById = apps.associate {
-                                    it.id to it.apkSize
+                                // Perf (v6.66.0):
+                                // associate lambda pass;
+                                // fill directly.
+                                val sizeById =
+                                    LinkedHashMap<String, Long>()
+                                for (app in apps) {
+                                    sizeById[app.id] =
+                                        app.apkSize
                                 }
                                 // Slim (v6.10.0): filter then
                                 // sum was two passes; one loop.
@@ -5460,10 +5534,20 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                     ]++
                                 }
                             }
-                            (13 downTo 0).map { back ->
-                                val start =
-                                    todayStart - back * dayMs
-                                start to counts[13 - back]
+                            // Perf (v6.66.0): range +
+                            // map copied; collect the
+                            // 14 day rows directly.
+                            run {
+                                val out =
+                                    ArrayList<Pair<Long, Int>>(14)
+                                for (back in 13 downTo 0) {
+                                    val start =
+                                        todayStart - back * dayMs
+                                    out.add(
+                                        start to counts[13 - back],
+                                    )
+                                }
+                                out
                             }
                         }
                         // Slim (v6.12.0): remembered.
@@ -6991,7 +7075,11 @@ private fun applySettingsBackup(
     // serves all three, built only if a section needs
     // it. Hits and import counts unchanged.
     val knownIds by lazy {
-        state.apps.mapTo(HashSet()) { it.id }
+        // Perf (v6.66.0): mapTo lambda pass; fill
+        // the known-id set directly. Same ids.
+        val out = HashSet<String>()
+        for (app in state.apps) out.add(app.id)
+        out
     }
     var addedFavorites = 0
     val favorites = root.optJSONArray("favorites")

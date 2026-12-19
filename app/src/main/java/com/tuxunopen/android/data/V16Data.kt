@@ -266,10 +266,21 @@ val healthHighRiskPermissions: Set<String> = setOf(
  * recorded permissions, there are at most 12, and none is
  * high-risk. An empty list means "unknown", never light.
  */
-fun isPermissionLight(app: CatalogApp): Boolean =
-    app.permissions.isNotEmpty() &&
-        app.permissions.size <= 12 &&
-        app.permissions.none { it in healthHighRiskPermissions }
+fun isPermissionLight(app: CatalogApp): Boolean {
+    // Perf (v6.66.0): none{} lambda pass; scan
+    // directly to a high-risk permission.
+    if (app.permissions.isEmpty() ||
+        app.permissions.size > 12
+    ) {
+        return false
+    }
+    for (permission in app.permissions) {
+        if (permission in healthHighRiskPermissions) {
+            return false
+        }
+    }
+    return true
+}
 
 /**
  * Permissive license (v2.9.0 许可证宽松): MIT / Apache / BSD /
@@ -387,18 +398,44 @@ fun licenseUnknown(app: CatalogApp): Boolean {
  * catalog data must never reach an uninstall/settings intent
  * raw. Real package names are dot-separated identifiers.
  */
-fun isValidPackageName(name: String): Boolean =
-    name.length in 3..255 &&
-        name.split('.').size >= 2 &&
-        name.split('.').all { part ->
-            part.isNotEmpty() &&
-                (part[0].isLetter() || part[0] == '_') &&
-                part.all { it.isLetterOrDigit() || it == '_' }
+fun isValidPackageName(name: String): Boolean {
+    // Perf (v6.66.0): split('.') ran twice and
+    // all{} lambda passes copied; scan the name
+    // once, part by part. Same verdict.
+    if (name.length !in 3..255) return false
+    var parts = 0
+    var partStart = 0
+    while (true) {
+        val dot = name.indexOf('.', partStart)
+        val partEnd = if (dot < 0) name.length else dot
+        if (partEnd == partStart) return false
+        val first = name[partStart]
+        if (!first.isLetter() && first != '_') return false
+        for (i in partStart until partEnd) {
+            val ch = name[i]
+            if (!ch.isLetterOrDigit() && ch != '_') {
+                return false
+            }
         }
+        parts++
+        if (dot < 0) break
+        partStart = dot + 1
+    }
+    return parts >= 2
+}
 
 /** High-risk permissions the catalog recorded for [app]. */
-fun highRiskPermissionCount(app: CatalogApp): Int =
-    app.permissions.count { it in healthHighRiskPermissions }
+fun highRiskPermissionCount(app: CatalogApp): Int {
+    // Perf (v6.66.0): count{} lambda pass; count
+    // directly. Same number.
+    var count = 0
+    for (permission in app.permissions) {
+        if (permission in healthHighRiskPermissions) {
+            count++
+        }
+    }
+    return count
+}
 
 /** Days after which a pending update counts as long overdue. */
 const val HEALTH_UPDATE_OVERDUE_DAYS: Long = 90L
@@ -699,9 +736,19 @@ data class RecommendationSignals(
     val recentlyViewedIds: List<String> = emptyList(),
 ) {
     val isColdStart: Boolean
-        get() = favoriteIds.isEmpty() &&
-            ratings.values.none { it in 1..5 } &&
-            installedIds.isEmpty()
+        get() {
+            // Perf (v6.66.0): none{} lambda pass;
+            // scan directly to a rating.
+            if (favoriteIds.isNotEmpty() ||
+                installedIds.isNotEmpty()
+            ) {
+                return false
+            }
+            for (rating in ratings.values) {
+                if (rating in 1..5) return false
+            }
+            return true
+        }
 }
 
 /** Why an app was recommended; [text] is ready to show as-is. */

@@ -404,7 +404,19 @@ fun FavoritesShareScreen(
                             clipboard.setText(
                                 AnnotatedString(
                                     FavoritesShare.compactCode(
-                                        favoriteApps.map { it.id },
+                                        // Perf (v6.66.0):
+                                        // map copied; collect
+                                        // ids directly.
+                                        run {
+                                            val out =
+                                                ArrayList<String>(
+                                                    favoriteApps.size,
+                                                )
+                                            for (app in favoriteApps) {
+                                                out.add(app.id)
+                                            }
+                                            out
+                                        },
                                     ),
                                 ),
                             )
@@ -685,7 +697,17 @@ fun FavoritesShareScreen(
                                     ) {
                                         emptySet()
                                     } else {
-                                        newItems.map { it.appId }.toSet()
+                                        // Perf (v6.66.0):
+                                        // map + toSet copied
+                                        // twice; fill directly.
+                                        run {
+                                            val out =
+                                                LinkedHashSet<String>()
+                                            for (item in newItems) {
+                                                out.add(item.appId)
+                                            }
+                                            out
+                                        }
                                     }
                                     Haptics.tick()
                                 },
@@ -944,7 +966,13 @@ fun UpdatePolicyScreen(
     // Perf (v6.51.0): re-summed on every recomposition;
     // pending is already remembered, cache on it.
     val pendingBytes = remember(pending) {
-        pending.sumOf { it.apkSize.coerceAtLeast(0L) }
+        // Perf (v6.66.0): sumOf lambda pass; add
+        // directly. Same total.
+        var total = 0L
+        for (app in pending) {
+            total += app.apkSize.coerceAtLeast(0L)
+        }
+        total
     }
     // Slim (v5.4.0): pending list defaults to first 15;
     // count and total size still cover every pending app.

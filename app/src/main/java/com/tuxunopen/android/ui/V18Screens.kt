@@ -355,7 +355,11 @@ fun MonthlyReportScreen(
                     Spacer(Modifier.height(10.dp))
                     val maxBytes = reports
                         .maxOfOrNull { it.trafficBytes } ?: 0L
-                    for (item in reports.reversed()) {
+                    // Perf (v6.66.0): reversed()
+                    // copied the reports; walk the
+                    // list backwards directly.
+                    for (index in reports.indices.reversed()) {
+                        val item = reports[index]
                         Column(
                             modifier = Modifier.fillMaxWidth()
                                 .clickable(role = Role.Button) {

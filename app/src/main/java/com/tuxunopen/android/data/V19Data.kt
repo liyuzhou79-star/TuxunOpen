@@ -357,10 +357,21 @@ object CatalogSubscriptionStore {
                 // Keep the earliest creation, the latest alert,
                 // and update-alerts if either side asked for them.
                 existing.copy(
-                    createdAtMillis = listOf(
-                        existing.createdAtMillis,
-                        sub.createdAtMillis,
-                    ).filter { it > 0 }.minOrNull() ?: 0L,
+                    // Perf (v6.66.0): listOf +
+                    // filter + minOrNull built
+                    // lists for two numbers; pick
+                    // the earliest positive
+                    // directly. Same time.
+                    createdAtMillis = run {
+                        val a = existing.createdAtMillis
+                        val b = sub.createdAtMillis
+                        when {
+                            a > 0 && b > 0 -> minOf(a, b)
+                            a > 0 -> a
+                            b > 0 -> b
+                            else -> 0L
+                        }
+                    },
                     notifyUpdates = existing.notifyUpdates ||
                         sub.notifyUpdates,
                     lastAlertAtMillis = maxOf(
@@ -1141,7 +1152,13 @@ kind: PerfEventKind,
 /** Every kind's summary (empty kinds included, honestly). */
 fun summaries(context: Context): List<PerfKindSummary> {
 val samples = loadRaw(context)
-return PerfEventKind.entries.map { summarize(it, samples)}
+// Perf (v6.66.0): map lambda pass; collect
+// the summaries directly. Same list.
+val out = ArrayList<PerfKindSummary>()
+for (kind in PerfEventKind.entries) {
+out.add(summarize(kind, samples))
+}
+return out
 }
 
 fun report(
@@ -1152,8 +1169,14 @@ nowMillis: Long = System.currentTimeMillis(),
 val samples = loadRaw(context)
 return PerfAuditReport(
 generatedAtMillis = nowMillis,
-summaries = PerfEventKind.entries.map {
-summarize(it, samples)
+// Perf (v6.66.0): map lambda pass; collect
+// the summaries directly. Same list.
+summaries = run {
+val out = ArrayList<PerfKindSummary>()
+for (kind in PerfEventKind.entries) {
+out.add(summarize(kind, samples))
+}
+out
 },
 recentSamples = samples.take(recentLimit.coerceAtLeast(0)),
 )

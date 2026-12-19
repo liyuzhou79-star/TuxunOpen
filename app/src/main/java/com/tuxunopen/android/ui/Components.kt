@@ -507,8 +507,11 @@ private fun Modifier.lazyScrollbar(
         }
         val track = if (vertical) size.height else size.width
         if (track <= 0f) return@drawWithContent
-        val avgItem = visible.sumOf { it.size }.toFloat() /
-            visible.size
+        // Perf (v6.66.0): sumOf lambda pass on
+        // every scroll draw; add directly.
+        var visibleBytes = 0
+        for (item in visible) visibleBytes += item.size
+        val avgItem = visibleBytes.toFloat() / visible.size
         if (avgItem <= 0f) return@drawWithContent
         val estimatedContent = avgItem * total
         if (estimatedContent <= track) return@drawWithContent
@@ -753,8 +756,16 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
     // control characters inside, and absurdly long URLs —
     // catalog data must never reach startActivity raw.
     val schemeLike = SCHEME_LIKE_REGEX.containsMatchIn(lower)
-    val dirty = url.length > 8192 || url.any {
-        it.isWhitespace() || it.isISOControl()
+    // Perf (v6.66.0): any{} lambda pass; scan
+    // directly to the hit. Same verdict.
+    var dirty = url.length > 8192
+    if (!dirty) {
+        for (ch in url) {
+            if (ch.isWhitespace() || ch.isISOControl()) {
+                dirty = true
+                break
+            }
+        }
     }
     if (dirty || (schemeLike &&
         !lower.startsWith("https://") &&

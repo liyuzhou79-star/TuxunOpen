@@ -126,7 +126,16 @@ object CatalogSnapshotStore {
                 editor.putString(KEY_LOG, rows.joinToString(ROW))
             }
         }
-        editor.putString(KEY_IDS, apps.joinToString("\n") { it.id })
+        // Perf (v6.66.0): joinToString lambda pass;
+        // build the id text directly. Same text.
+        editor.putString(KEY_IDS, buildString {
+            var first = true
+            for (app in apps) {
+                if (!first) append("\n")
+                first = false
+                append(app.id)
+            }
+        })
         // Trend point: one per day, or sooner when the total changes.
         // Slim (v6.7.0): curated / auto / external were three
         // count passes over the whole catalog on every
@@ -497,8 +506,21 @@ object UiPrefsStore {
     }
 
     fun saveNotifiedUpdates(context: Context, keys: Set<String>) {
+        // Perf (v6.66.0): sorted() + joinToString
+        // copied twice; sort the copy in place and
+        // build the text directly. Same text.
+        val sorted = ArrayList(keys)
+        sorted.sort()
+        val text = buildString {
+            var first = true
+            for (key in sorted) {
+                if (!first) append("\n")
+                first = false
+                append(key)
+            }
+        }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString(KEY_NOTIFIED_UPDATES, keys.sorted().joinToString("\n"))
+            .putString(KEY_NOTIFIED_UPDATES, text)
             .apply()
     }
 }
@@ -546,8 +568,17 @@ object UpdateNotifier {
                         android.app.PendingIntent.FLAG_IMMUTABLE,
                 )
             }
-            val names = apps.joinToString("、") {
-                it.name + " " + it.versionName
+            // Perf (v6.66.0): joinToString lambda
+            // pass; build directly. Same text.
+            val names = buildString {
+                var first = true
+                for (app in apps) {
+                    if (!first) append("、")
+                    first = false
+                    append(app.name)
+                    append(" ")
+                    append(app.versionName)
+                }
             }
             val builder = androidx.core.app.NotificationCompat
                 .Builder(context, CHANNEL_ID)
@@ -626,8 +657,17 @@ object SubscriptionNotifier {
             }
             val headline = com.tuxunopen.android.data
                 .CatalogSubscriptionAlerts.batchSummary(real)
-            val lines = real.joinToString("\n") { alert ->
-                alert.summary() + "：" + alert.appNamesLine()
+            // Perf (v6.66.0): joinToString lambda
+            // pass; build directly. Same text.
+            val lines = buildString {
+                var first = true
+                for (alert in real) {
+                    if (!first) append("\n")
+                    first = false
+                    append(alert.summary())
+                    append("：")
+                    append(alert.appNamesLine())
+                }
             }
             val builder = androidx.core.app.NotificationCompat
                 .Builder(context, CHANNEL_ID)
@@ -689,9 +729,13 @@ object FavoriteTagsStore {
             while (keys.hasNext()) {
                 val id = keys.next()
                 val arr = root.optJSONArray(id) ?: continue
-                val tags = clean(
-                    (0 until arr.length()).map { arr.optString(it) },
-                )
+                // Perf (v6.66.0): range + map copied;
+                // collect directly. Same tags.
+                val rawTags = ArrayList<String>(arr.length())
+                for (i in 0 until arr.length()) {
+                    rawTags.add(arr.optString(i))
+                }
+                val tags = clean(rawTags)
                 if (tags.isNotEmpty()) out[id] = tags
             }
             out

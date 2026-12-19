@@ -2004,6 +2004,13 @@ fun downloadQueueSnapshot(
     pausedAll: Boolean = Downloader.isPausedAll,
 ): DownloadQueueSnapshot = downloadQueueSnapshot(
     states,
-    apps.associate { it.id to it.apkSize },
+    // Perf (v6.66.0): associate lambda pass; fill
+    // the size index directly (later duplicate
+    // id still wins).
+    run {
+        val sizes = LinkedHashMap<String, Long>()
+        for (app in apps) sizes[app.id] = app.apkSize
+        sizes
+    },
     pausedAll,
 )

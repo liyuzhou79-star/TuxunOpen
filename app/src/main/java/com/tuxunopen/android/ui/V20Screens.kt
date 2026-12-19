@@ -1847,6 +1847,16 @@ private val HELP_FAQS: List<FaqItem> = listOf(
     "一趟做好。内容、顺序和样子不变。",
     "打开我的", V20Action.TAB_MY,
 ),
+    FaqItem(
+    "顺滑",
+    "查找和批量名单怎么更顺了？",
+    "v6.66.0 继续删重复活：查找索引、" +
+    "通知和确认名单、批量勾选、" +
+    "校验计数和备份导出，以前都要" +
+    "绕几趟，现在一趟做好。内容、" +
+    "顺序和样子不变。",
+    "打开我的", V20Action.TAB_MY,
+),
 )
 
 @Composable
@@ -2587,7 +2597,19 @@ fun CatalogCoverageScreen(
                                         color = MaterialTheme.colorScheme.error,
                                     )
                                     Text(
-                                        group.apps.joinToString("、") { it.name },
+                                        // Perf (v6.66.0):
+                                        // joinToString lambda
+                                        // pass; build directly.
+                                        buildString {
+                                            var first = true
+                                            for (app in group.apps) {
+                                                if (!first) {
+                                                    append("、")
+                                                }
+                                                first = false
+                                                append(app.name)
+                                            }
+                                        },
                                         style = MaterialTheme.typography
                                             .bodyMedium,
                                         color = MaterialTheme.colorScheme

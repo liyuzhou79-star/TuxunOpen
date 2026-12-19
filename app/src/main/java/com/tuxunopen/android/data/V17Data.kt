@@ -672,7 +672,10 @@ idSet.add(id)) {
 cleanIds.add(id)
 }
 }
-val byId = catalog.associateBy { it.id}
+// Perf (v6.66.0): associateBy lambda pass; fill
+// the id index directly (later duplicate wins).
+val byId = LinkedHashMap<String, CatalogApp>()
+for (app in catalog) byId[app.id] = app
 val favorites = JSONArray()
 for (id in cleanIds) {
 val entry = JSONObject().put("id", id)
@@ -741,7 +744,10 @@ title: String = "我的收藏",
 note: String = "",
 exportedAtMillis: Long = System.currentTimeMillis(),
 ): String {
-val byId = catalog.associateBy { it.id}
+// Perf (v6.66.0): associateBy lambda pass; fill
+// the id index directly (later duplicate wins).
+val byId = LinkedHashMap<String, CatalogApp>()
+for (app in catalog) byId[app.id] = app
 // Perf (v6.61.0): map + filter + distinct + toSet
 // built several lists; one pass trims, checks and
 // dedupes into the list and its set together.

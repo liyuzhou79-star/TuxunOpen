@@ -96,7 +96,15 @@ fun CompareScreen(
         // collect directly. Same picks, same order.
         val out = ArrayList<CatalogApp>()
         for (id in state.compareIds) {
-            val app = state.apps.firstOrNull { it.id == id }
+            // Perf (v6.66.0): firstOrNull lambda
+            // pass; scan directly to the hit.
+            var app: CatalogApp? = null
+            for (candidate in state.apps) {
+                if (candidate.id == id) {
+                    app = candidate
+                    break
+                }
+            }
             if (app != null) out.add(app)
         }
         out
@@ -901,7 +909,15 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
         // collect directly. Same picks, same order.
         val out = ArrayList<CatalogApp>()
         for (id in state.compareIds) {
-            val app = state.apps.firstOrNull { it.id == id }
+            // Perf (v6.66.0): firstOrNull lambda
+            // pass; scan directly to the hit.
+            var app: CatalogApp? = null
+            for (candidate in state.apps) {
+                if (candidate.id == id) {
+                    app = candidate
+                    break
+                }
+            }
             if (app != null) out.add(app)
         }
         out
@@ -928,7 +944,16 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
             Spacer(Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    "对比：" + picked.joinToString(" vs ") { it.name },
+                    // Perf (v6.66.0): joinToString
+                    // lambda pass; build directly.
+                    "对比：" + buildString {
+                        var first = true
+                        for (app in picked) {
+                            if (!first) append(" vs ")
+                            first = false
+                            append(app.name)
+                        }
+                    },
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     maxLines = 2,

@@ -288,11 +288,18 @@ private fun StoreRoot(shortcut: String? = null) {
     val updateCount = remember(
         state.apps, state.installedTick, state.ignoredUpdates,
     ) {
-        state.apps.count { app ->
+        // Perf (v6.66.0): count{} lambda pass;
+        // count directly. Same badge number.
+        var count = 0
+        for (app in state.apps) {
             val info = state.installed(app)
-            info != null && hasUpdate(app, info) &&
+            if (info != null && hasUpdate(app, info) &&
                 app.id !in state.ignoredUpdates
+            ) {
+                count++
+            }
         }
+        count
     }
 
     TuxunOpenTheme(

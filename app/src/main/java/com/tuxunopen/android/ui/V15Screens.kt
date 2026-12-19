@@ -355,7 +355,19 @@ fun BatchManageScreen(
                                 selected = false,
                                 onClick = {
                                     state.selectBatchAll(
-                                        visible.map { it.id },
+                                        // Perf (v6.66.0):
+                                        // map copied; collect
+                                        // ids directly.
+                                        run {
+                                            val out =
+                                                ArrayList<String>(
+                                                    visible.size,
+                                                )
+                                            for (app in visible) {
+                                                out.add(app.id)
+                                            }
+                                            out
+                                        },
                                     )
                                     feedback = "已全选当前" +
                                         "列表的 ${visible.size} 个。"
@@ -366,7 +378,16 @@ fun BatchManageScreen(
                                 selected = false,
                                 onClick = {
                                     state.invertBatchSelection(
-                                        visible.map { it.id },
+                                        run {
+                                            val out =
+                                                ArrayList<String>(
+                                                    visible.size,
+                                                )
+                                            for (app in visible) {
+                                                out.add(app.id)
+                                            }
+                                            out
+                                        },
                                     )
                                     feedback = "已反选当前列表。"
                                 },
@@ -826,8 +847,17 @@ exit = androidx.compose.animation.fadeOut(),
                     modifier = Modifier.verticalScrollWithScrollbar(),
                 ) {
                     Text(
-                        selectedUpdatable.joinToString("、") {
-                            it.name + " " + it.versionName
+                        // Perf (v6.66.0): joinToString
+                        // lambda pass; build directly.
+                        buildString {
+                            var first = true
+                            for (app in selectedUpdatable) {
+                                if (!first) append("、")
+                                first = false
+                                append(app.name)
+                                append(" ")
+                                append(app.versionName)
+                            }
                         } +
                             "。\n安装包合计约 " +
                             formatSize(totalBytes) +
@@ -850,7 +880,17 @@ exit = androidx.compose.animation.fadeOut(),
                         showUpdateConfirm = false
                         state.startBatch(
                             BatchOperation.UPDATE,
-                            selectedUpdatable.map { it.id },
+                            // Perf (v6.66.0): map copied;
+                            // collect ids directly.
+                            run {
+                                val out = ArrayList<String>(
+                                    selectedUpdatable.size,
+                                )
+                                for (app in selectedUpdatable) {
+                                    out.add(app.id)
+                                }
+                                out
+                            },
                         )
                         for (app in selectedUpdatable) {
                             state.download(app)
@@ -882,7 +922,16 @@ exit = androidx.compose.animation.fadeOut(),
                     modifier = Modifier.verticalScrollWithScrollbar(),
                 ) {
                     Text(
-                        selected.joinToString("、") { it.name } +
+                        // Perf (v6.66.0): joinToString
+                        // lambda pass; build directly.
+                        buildString {
+                            var first = true
+                            for (app in selected) {
+                                if (!first) append("、")
+                                first = false
+                                append(app.name)
+                            }
+                        } +
                             "。\n系统会逐个弹卸载确认，每个" +
                             "都要你点一次；中途取消某个，" +
                             "后面的还会继续问，取消的会记成" +
@@ -898,7 +947,15 @@ exit = androidx.compose.animation.fadeOut(),
                         showUninstallConfirm = false
                         state.startBatch(
                             BatchOperation.UNINSTALL,
-                            selected.map { it.id },
+                            run {
+                                val out = ArrayList<String>(
+                                    selected.size,
+                                )
+                                for (app in selected) {
+                                    out.add(app.id)
+                                }
+                                out
+                            },
                         )
                         uninstallQueue = selected
                         val first = selected.firstOrNull()
@@ -984,7 +1041,18 @@ exit = androidx.compose.animation.fadeOut(),
                                 .exportText(entries)
                             state.startBatch(
                                 BatchOperation.EXPORT,
-                                entries.map { it.appId },
+                                // Perf (v6.66.0): map
+                                // copied; collect directly.
+                                run {
+                                    val out =
+                                        ArrayList<String>(
+                                            entries.size,
+                                        )
+                                    for (entry in entries) {
+                                        out.add(entry.appId)
+                                    }
+                                    out
+                                },
                             )
                             for (entry in entries) {
                                 state.markBatchStatus(
@@ -1188,7 +1256,17 @@ fun NotificationCenterScreen(
                                         )
                                     }
                                 }
-                                if (all.any { it.read }) {
+                                // Perf (v6.66.0): any{}
+                                // lambda pass; scan
+                                // directly to the hit.
+                                var anyRead = false
+                                for (item in all) {
+                                    if (item.read) {
+                                        anyRead = true
+                                        break
+                                    }
+                                }
+                                if (anyRead) {
                                     OutlinedButton(
                                         onClick = {
                                             val removed = state
