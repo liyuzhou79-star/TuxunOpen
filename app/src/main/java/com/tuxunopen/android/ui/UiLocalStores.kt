@@ -273,7 +273,8 @@ data class OfflinePackage(
  */
 object OfflinePackages {
     fun dir(context: Context): File =
-        File(context.cacheDir, "downloads").applyDirect { mkdirs() }
+        File(context.cacheDir, "downloads")
+            .applyDirect { if (!exists()) mkdirs() }
 
     fun list(context: Context, apps: List<CatalogApp>): List<OfflinePackage> {
         val files = dir(context).listFiles()

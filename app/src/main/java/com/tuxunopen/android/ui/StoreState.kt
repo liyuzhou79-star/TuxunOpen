@@ -2057,7 +2057,8 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     fun exportLogFile(): File {
-        val dir = File(context.cacheDir, "downloads").applyDirect { mkdirs() }
+        val dir = File(context.cacheDir, "downloads")
+            .applyDirect { if (!exists()) mkdirs() }
         val file = File(dir, "tuxunopen-log.txt")
         file.writeText(AppLog.read(context))
         return file

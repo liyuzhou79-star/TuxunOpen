@@ -2841,9 +2841,11 @@ object AppLog {
         try {
             if (!SettingsStore.saveLogEnabled(context)) return
             val stamp = LOG_STAMP_FORMAT.get().format(Date())
-            file(context).appendText("[$stamp] $message\n")
-            // Keep the log bounded.
+            // Perf (v6.78.0): one File for append + bound
+            // check instead of building it twice per line.
             val f = file(context)
+            f.appendText("[$stamp] $message\n")
+            // Keep the log bounded.
             if (f.length() > 512 * 1024) {
                 // Perf (v6.76.0): seek straight to the tail
                 // instead of reading the whole log into
@@ -2958,6 +2960,10 @@ data class InstalledInfo(
 )
 
 object InstalledApps {
+    private val SHA256 = ThreadLocal.withInitial {
+        MessageDigest.getInstance("SHA-256")
+    }
+
     fun info(context: Context, packageName: String): InstalledInfo? {
         val pm = context.packageManager
         val flags = PackageManager.GET_PERMISSIONS or
@@ -3025,7 +3031,9 @@ object InstalledApps {
             pkg.signatures?.firstOrNullDirect()?.toByteArray()
         }
         if (bytes == null) return null
-        val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
+        // Perf (v6.78.0): reuse one digest per thread
+        // (digest() resets it); fingerprint unchanged.
+        val digest = SHA256.get().digest(bytes)
         return digest.hexString(upper = true, separator = ":")
     }
 

@@ -906,7 +906,8 @@ object Downloader {
     fun isCancelled(appId: String): Boolean = appId in cancelledIds
 
     private fun downloadDir(context: Context): File =
-        File(context.cacheDir, "downloads").applyDirect { mkdirs() }
+        File(context.cacheDir, "downloads")
+            .applyDirect { if (!exists()) mkdirs() }
 
     fun targetFile(context: Context, app: CatalogApp): File {
         // Sanitize id/version (v2.7.1): a tag like
@@ -1446,8 +1447,15 @@ object Downloader {
         return null
     }
 
+    // Perf (v6.78.0): one SHA-256 per thread, reused by
+    // file hashing and icon cache naming (digest()
+    // resets it); hashes unchanged.
+    private val SHA256 = ThreadLocal.withInitial {
+        MessageDigest.getInstance("SHA-256")
+    }
+
     fun sha256(file: File): String {
-        val digest = MessageDigest.getInstance("SHA-256")
+        val digest = SHA256.get()
         file.inputStream().use { input ->
             val buffer = ByteArray(64 * 1024)
             while (true) {
@@ -1673,6 +1681,12 @@ object OfflinePackages {
 object IconPreloader {
     private const val MAX_ICON_BYTES = 512L * 1024
 
+    // Perf (v6.78.0): per-thread digest reuse for cache
+    // naming; hashes unchanged.
+    private val SHA256 = ThreadLocal.withInitial {
+        MessageDigest.getInstance("SHA-256")
+    }
+
     // One preload pass at a time; a second caller waits, then finds
     // everything already cached and returns quickly.
     private val preloadMutex = Mutex()
@@ -1704,7 +1718,7 @@ object IconPreloader {
     private fun cacheName(url: String): String =
         synchronized(nameMemo) {
             nameMemo.getOrPutDirect(url) {
-                MessageDigest.getInstance("SHA-256")
+                SHA256.get()
                     .digest(url.toByteArray(Charsets.UTF_8))
                     .hexString()
             }

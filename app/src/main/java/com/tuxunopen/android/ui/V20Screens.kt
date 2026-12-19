@@ -1982,6 +1982,15 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "和样子不变。",
     "打开我的", V20Action.TAB_MY,
 ),
+    FaqItem(
+    "顺滑",
+    "目录涨到 545 个还顺吗？",
+    "v6.78.0 目录涨到 545 个，离" +
+    "线目录已同步；摘要器复用、" +
+    "建目录一查，继续删重复活。" +
+    "内容和样子不变。",
+    "打开我的", V20Action.TAB_MY,
+),
 )
 
 @Composable

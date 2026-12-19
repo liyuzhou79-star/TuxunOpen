@@ -2540,7 +2540,9 @@ fun ShareCardDialog(
                                 val file = withContext(Dispatchers.IO) {
                                     val dir = File(
                                         context.filesDir, "share-cards",
-                                    ).applyDirect { mkdirs() }
+                                    ).applyDirect {
+                                        if (!exists()) mkdirs()
+                                    }
                                     File(dir, card.imageFileName).applyDirect {
                                         outputStream().use { out ->
                                             ready.compress(

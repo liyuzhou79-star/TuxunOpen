@@ -152,11 +152,16 @@ private val imageLoadMutexes =
 private val imageDiskKeyCache =
     java.util.concurrent.ConcurrentHashMap<String, String>()
 
+private val SHA256 = ThreadLocal.withInitial {
+    java.security.MessageDigest.getInstance("SHA-256")
+}
+
 private fun imageDiskKey(url: String): String {
     imageDiskKeyCache[url]?.letDirect { return it }
-    val key = java.security.MessageDigest
-        .getInstance("SHA-256")
-        .digest(url.toByteArray()).hexString()
+    // Perf (v6.78.0): per-thread digest reuse; explicit
+    // UTF-8 (Android's default) keeps cache keys identical.
+    val key = SHA256.get()
+        .digest(url.toByteArray(Charsets.UTF_8)).hexString()
     if (imageDiskKeyCache.size > 1024) {
         imageDiskKeyCache.clear()
     }
@@ -301,7 +306,7 @@ private suspend fun loadImageFromDiskOrNetwork(
                     }
                     out.toByteArray()
                 } ?: return@withContext null
-                dir.mkdirs()
+                if (!dir.exists()) dir.mkdirs()
                 file.writeBytes(bytes)
                 decodeSampled(bytes, null, maxDimensionPx)
             } else {
