@@ -412,9 +412,14 @@ enum class CatalogSource(
 
     companion object {
         /** Unknown/blank ids (old backups, future sources) = official. */
-        fun fromId(id: String?): CatalogSource =
-            entries.firstOrNull { it.id == id?.trim()?.lowercase() }
-                ?: OFFICIAL
+        fun fromId(id: String?): CatalogSource {
+            // Perf (v6.43.0): normalize once,
+            // not once per enum entry.
+            val wanted = id?.trim()?.lowercase()
+            return entries.firstOrNull {
+                it.id == wanted
+            } ?: OFFICIAL
+        }
     }
 }
 
@@ -815,10 +820,14 @@ enum class ImagePreloadPolicy(
 
     companion object {
         /** Unknown/blank ids (old backups, future policies) = always. */
-        fun fromId(id: String?): ImagePreloadPolicy =
-            entries.firstOrNull {
-                it.id == id?.trim()?.lowercase()
+        fun fromId(id: String?): ImagePreloadPolicy {
+            // Perf (v6.43.0): normalize once,
+            // not once per enum entry.
+            val wanted = id?.trim()?.lowercase()
+            return entries.firstOrNull {
+                it.id == wanted
             } ?: ALWAYS
+        }
     }
 }
 

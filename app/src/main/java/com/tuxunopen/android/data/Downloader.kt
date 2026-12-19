@@ -261,20 +261,6 @@ object StorageManager {
         "tuxunopen-widget",
     )
 
-    private fun dirBytes(dir: File): Long =
-        if (!dir.exists()) {
-            0L
-        } else {
-            dir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
-        }
-
-    private fun dirFileCount(dir: File): Int =
-        if (!dir.exists()) {
-            0
-        } else {
-            dir.walkTopDown().count { it.isFile }
-        }
-
     private fun fileBytes(file: File): Long =
         if (file.exists()) file.length() else 0L
 
@@ -289,24 +275,62 @@ object StorageManager {
     fun usage(context: Context): StorageUsage {
         val iconsDir = File(context.cacheDir, "icons")
         val downloadsDir = File(context.cacheDir, "downloads")
-        val packages = OfflinePackages.list(context)
-        val complete = packages.filter { !it.isPartial }
-        val partials = packages.filter { it.isPartial }
-        // Anything in the download dir that is not a known package
-        // file still counts, under other cache, never twice.
-        val packageBytes = packages.sumOf { it.sizeBytes }
-        val downloadDirBytes = dirBytes(downloadsDir)
-        val iconBytes = dirBytes(iconsDir)
-        val otherCache = (dirBytes(context.cacheDir) -
+        // Perf (v6.43.0): usage() used to walk the whole
+        // cache dir once, icons/ twice (bytes, then count)
+        // and downloads/ again, and scan the package list
+        // five times (two filters, three sumOf). One cache
+        // walk now classifies by path and counts icons in
+        // the same pass; packages accumulate in one pass.
+        // Anything in the download dir that is not a known
+        // package file still counts, under other cache,
+        // never twice; every number is unchanged.
+        var packageBytes = 0L
+        var completeBytes = 0L
+        var completeCount = 0
+        var partialBytes = 0L
+        var partialCount = 0
+        for (pkg in OfflinePackages.list(context)) {
+            packageBytes += pkg.sizeBytes
+            if (pkg.isPartial) {
+                partialBytes += pkg.sizeBytes
+                partialCount++
+            } else {
+                completeBytes += pkg.sizeBytes
+                completeCount++
+            }
+        }
+        val iconsPrefix = iconsDir.path + File.separator
+        val downloadsPrefix =
+            downloadsDir.path + File.separator
+        var cacheBytes = 0L
+        var iconBytes = 0L
+        var iconCount = 0
+        var downloadDirBytes = 0L
+        if (context.cacheDir.exists()) {
+            for (file in context.cacheDir.walkTopDown()) {
+                if (!file.isFile) continue
+                val size = file.length()
+                cacheBytes += size
+                when {
+                    file.path.startsWith(iconsPrefix) -> {
+                        iconBytes += size
+                        iconCount++
+                    }
+                    file.path.startsWith(downloadsPrefix) ->
+                        downloadDirBytes += size
+                }
+            }
+        }
+        val otherCache = (cacheBytes -
             iconBytes - downloadDirBytes).coerceAtLeast(0L) +
             (downloadDirBytes - packageBytes).coerceAtLeast(0L)
         return StorageUsage(
             iconCacheBytes = iconBytes,
-            iconCacheCount = dirFileCount(iconsDir),
-            offlinePackageBytes = complete.sumOf { it.sizeBytes },
-            offlinePackageCount = complete.size,
-            partialBytes = partials.sumOf { it.sizeBytes },
-            partialCount = partials.size,
+            iconCacheCount = iconCount,
+            offlinePackageBytes = completeBytes,
+            offlinePackageCount = completeCount,
+            partialBytes = partialBytes,
+            partialCount = partialCount,
             catalogCacheBytes = CatalogRepository.catalogCacheBytes(context),
             logBytes = fileBytes(File(context.filesDir, "tuxunopen.log")),
             recordsBytes = recordsBytes(context),

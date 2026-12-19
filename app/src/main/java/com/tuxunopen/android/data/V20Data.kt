@@ -101,8 +101,14 @@ enum class FeatureAction(val id: String) {
     ;
 
     companion object {
-        fun fromId(id: String?): FeatureAction? =
-            entries.firstOrNull { it.id == id?.trim()?.lowercase(Locale.ROOT) }
+        fun fromId(id: String?): FeatureAction? {
+            // Perf (v6.43.0): normalize once,
+            // not once per enum entry.
+            val wanted = id?.trim()?.lowercase(Locale.ROOT)
+            return entries.firstOrNull {
+                it.id == wanted
+            }
+        }
     }
 }
 
@@ -1734,8 +1740,12 @@ object CatalogCoverageReports {
             isCore: Boolean = false,
             covered: (CatalogApp) -> Boolean,
         ): CoverageMetric {
+            // Perf (v6.43.0): the lowercase sort key used
+            // to be recomputed on every comparison.
             val missing = applicable.filter {!covered(it)}
-                .sortedBy { it.name.lowercase(Locale.ROOT)}
+                .map { it.name.lowercase(Locale.ROOT) to it }
+                .sortedBy { it.first }
+                .map { it.second }
             return CoverageMetric(
                 id = id,
                 label = label,
@@ -1848,15 +1858,34 @@ object CatalogCoverageReports {
         fun duplicates(
             kind: String,
             keyOf: (CatalogApp) -> String,
-        ): List<CatalogDuplicateGroup> =
-        apps.groupBy { keyOf(it).trim()}
-            .filter { (key, group) ->
-            key.isNotEmpty() && group.size > 1
+        ): List<CatalogDuplicateGroup> {
+            // Perf (v6.43.0): groupBy built a list for
+            // every one of the 342 keys just to keep the
+            // duplicated few. Remember the first app per
+            // key; only a second sighting starts a list.
+            // Group contents/order and key sort unchanged.
+            val first = HashMap<String, CatalogApp>()
+            val dupes =
+                LinkedHashMap<String, MutableList<CatalogApp>>()
+            for (app in apps) {
+                val key = keyOf(app).trim()
+                if (key.isEmpty()) continue
+                val group = dupes[key]
+                if (group != null) {
+                    group.add(app)
+                } else {
+                    val seen = first[key]
+                    if (seen == null) {
+                        first[key] = app
+                    } else {
+                        dupes[key] = arrayListOf(seen, app)
+                    }
+                }
+            }
+            return dupes.map { (key, group) ->
+                CatalogDuplicateGroup(kind, key, group)
+            }.sortedBy { it.key }
         }
-            .map { (key, group) ->
-            CatalogDuplicateGroup(kind, key, group)
-        }
-            .sortedBy { it.key }
         // Score averages + freshness in one pass. Unscored
         // (-1) apps are excluded from averages, never averaged
         // in as zero; unknown dates land in their own bucket.

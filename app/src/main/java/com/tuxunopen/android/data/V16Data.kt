@@ -1054,9 +1054,14 @@ enum class TrafficNetworkKind(val id: String, val label: String) {
     ;
 
     companion object {
-        fun fromId(id: String?): TrafficNetworkKind =
-            entries.firstOrNull { it.id == id?.trim()?.lowercase() }
-                ?: UNKNOWN
+        fun fromId(id: String?): TrafficNetworkKind {
+            // Perf (v6.43.0): normalize once,
+            // not once per enum entry.
+            val wanted = id?.trim()?.lowercase()
+            return entries.firstOrNull {
+                it.id == wanted
+            } ?: UNKNOWN
+        }
     }
 }
 

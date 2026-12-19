@@ -1480,8 +1480,14 @@ enum class HomeSection(
 
     companion object {
         /** Unknown/blank ids (old backups, future sections) = null. */
-        fun fromId(id: String?): HomeSection? =
-            entries.firstOrNull { it.id == id?.trim()?.lowercase() }
+        fun fromId(id: String?): HomeSection? {
+            // Perf (v6.43.0): normalize once,
+            // not once per enum entry.
+            val wanted = id?.trim()?.lowercase()
+            return entries.firstOrNull {
+                it.id == wanted
+            }
+        }
 
         /**
          * The factory home order (v3.4.0): the four default
@@ -1746,8 +1752,14 @@ enum class InboxKind(val id: String, val label: String) {
 
     companion object {
         /** Unknown/blank ids (old backups, future kinds) = null. */
-        fun fromId(id: String?): InboxKind? =
-            entries.firstOrNull { it.id == id?.trim()?.lowercase() }
+        fun fromId(id: String?): InboxKind? {
+            // Perf (v6.43.0): normalize once,
+            // not once per enum entry.
+            val wanted = id?.trim()?.lowercase()
+            return entries.firstOrNull {
+                it.id == wanted
+            }
+        }
     }
 }
 
@@ -2377,8 +2389,14 @@ enum class BatchOperation(val id: String, val label: String) {
     EXPORT("export", "导出清单");
 
     companion object {
-        fun fromId(id: String?): BatchOperation? =
-            entries.firstOrNull { it.id == id?.trim()?.lowercase() }
+        fun fromId(id: String?): BatchOperation? {
+            // Perf (v6.43.0): normalize once,
+            // not once per enum entry.
+            val wanted = id?.trim()?.lowercase()
+            return entries.firstOrNull {
+                it.id == wanted
+            }
+        }
     }
 }
 
@@ -2394,8 +2412,14 @@ enum class BatchItemStatus(val id: String, val label: String) {
         get() = this == DONE || this == FAILED || this == SKIPPED
 
     companion object {
-        fun fromId(id: String?): BatchItemStatus? =
-            entries.firstOrNull { it.id == id?.trim()?.lowercase() }
+        fun fromId(id: String?): BatchItemStatus? {
+            // Perf (v6.43.0): normalize once,
+            // not once per enum entry.
+            val wanted = id?.trim()?.lowercase()
+            return entries.firstOrNull {
+                it.id == wanted
+            }
+        }
     }
 }
 

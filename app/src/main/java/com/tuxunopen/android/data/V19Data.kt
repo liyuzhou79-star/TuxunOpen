@@ -44,8 +44,14 @@ enum class CatalogSubscriptionKind(val id: String, val label: String) {
 
     companion object {
         /** Unknown/blank ids (old backups, future kinds) = null. */
-        fun fromId(id: String?): CatalogSubscriptionKind? =
-            entries.firstOrNull { it.id == id?.trim()?.lowercase() }
+        fun fromId(id: String?): CatalogSubscriptionKind? {
+            // Perf (v6.43.0): normalize once,
+            // not once per enum entry.
+            val wanted = id?.trim()?.lowercase()
+            return entries.firstOrNull {
+                it.id == wanted
+            }
+        }
     }
 }
 
@@ -576,8 +582,14 @@ CATALOG_PARSE(
 
 companion object {
 /** Unknown/blank ids (future kinds) = null. */
-fun fromId(id: String?): PerfEventKind? =
-entries.firstOrNull { it.id == id?.trim()?.lowercase()}
+fun fromId(id: String?): PerfEventKind? {
+    // Perf (v6.43.0): normalize once,
+    // not once per enum entry.
+    val wanted = id?.trim()?.lowercase()
+    return entries.firstOrNull {
+        it.id == wanted
+    }
+}
 }
 }
 

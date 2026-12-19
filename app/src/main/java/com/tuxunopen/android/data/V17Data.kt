@@ -61,8 +61,14 @@ enum class AutoUpdateBlockReason(
 
     companion object {
         /** Unknown/blank ids (old data, future reasons) = null. */
-        fun fromId(id: String?): AutoUpdateBlockReason? =
-            entries.firstOrNull { it.id == id?.trim()?.lowercase() }
+        fun fromId(id: String?): AutoUpdateBlockReason? {
+            // Perf (v6.43.0): normalize once,
+            // not once per enum entry.
+            val wanted = id?.trim()?.lowercase()
+            return entries.firstOrNull {
+                it.id == wanted
+            }
+        }
     }
 }
 
@@ -422,8 +428,14 @@ UNKNOWN_IN_CATALOG("unknown", "目录里没有"),
 
 companion object {
 /** Unknown/blank ids (old data, future statuses) = null. */
-fun fromId(id: String?): FavoriteImportItemStatus? =
-entries.firstOrNull { it.id == id?.trim()?.lowercase()}
+fun fromId(id: String?): FavoriteImportItemStatus? {
+    // Perf (v6.43.0): normalize once,
+    // not once per enum entry.
+    val wanted = id?.trim()?.lowercase()
+    return entries.firstOrNull {
+        it.id == wanted
+    }
+}
 }
 }
 
