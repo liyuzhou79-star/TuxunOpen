@@ -54,6 +54,10 @@ import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Queue
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.BarChart
@@ -324,6 +328,33 @@ private fun MyRoot(
                 ) {
                     onPage(MyPage.FAVORITES)
                 }
+                MenuRow(Icons.Filled.Settings, "设置", "刷新、下载、提醒") {
+                    onPage(MyPage.SETTINGS)
+                }
+                MenuRow(Icons.Filled.Info, "关于", "版本、源码、日志") {
+                    onPage(MyPage.ABOUT)
+                }
+            }
+            var moreTools by rememberSaveable { mutableStateOf(false) }
+            GroupCard {
+                MenuRow(
+                    if (moreTools) Icons.Filled.ExpandLess
+                    else Icons.Filled.ExpandMore,
+                    "更多工具",
+                    if (moreTools) "收起不常用的入口"
+                    else "对比、统计、报告、分享等都在这里",
+                ) {
+                    moreTools = !moreTools
+                    Haptics.tick()
+                }
+            }
+            AnimatedVisibility(
+                visible = moreTools,
+                enter = fadeIn(),
+                exit = fadeOut(),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            GroupCard {
                 MenuRow(
                     Icons.Filled.Share,
                     "收藏夹分享",
@@ -590,11 +621,7 @@ private fun MyRoot(
                 ) {
                     onPage(MyPage.UPDATE_POLICY)
                 }
-                MenuRow(Icons.Filled.Settings, "设置", "刷新、下载、提醒") {
-                    onPage(MyPage.SETTINGS)
-                }
-                MenuRow(Icons.Filled.Info, "关于", "版本、源码、日志") {
-                    onPage(MyPage.ABOUT)
+            }
                 }
             }
             Spacer(Modifier.height(24.dp))
@@ -629,11 +656,18 @@ fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> U
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             Text(
                 subtitle,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         Icon(
@@ -2772,6 +2806,11 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOf(
+                        "v3.5.0" to "继续精简：「我的」" +
+                            "默认只露常用八个入口，" +
+                            "其余收进更多工具一键展开" +
+                            "；入口行高统一，详情截图" +
+                            "高度自适应不再留大片空白。",
                         "v3.4.0" to "精简重构：首页默认" +
                             "只剩精选大卡、最近更新、" +
                             "大家都在用、分类宫格四组" +

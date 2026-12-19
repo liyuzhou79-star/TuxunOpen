@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -581,7 +582,7 @@ fun DetailScreen(
                                 // portrait strip; show them whole.
                                 modifier = Modifier
                                     .widthIn(min = 180.dp, max = 240.dp)
-                                    .height(300.dp),
+                                    .heightIn(min = 180.dp, max = 300.dp),
                                 contentScale = androidx.compose.ui.layout.ContentScale.Fit,
                                 contentDescription = app.name +
                                     " 截图 ${index + 1}，点按全屏看",
