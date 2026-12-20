@@ -6170,7 +6170,7 @@ internal fun <S> AnimatedContentDirect(
 }
 
 @Composable
-internal fun <T> rememberSaveableDirect(
+internal fun <T : Any> rememberSaveableDirect(
     vararg inputs: Any?,
     saver: Saver<T, out Any> = autoSaver(),
     key: String? = null,
@@ -6243,15 +6243,23 @@ internal fun CardDirect(
 internal fun BadgeDirect(
     modifier: Modifier = Modifier,
     containerColor: Color = BadgeDefaults.containerColor,
-    contentColor: Color = BadgeDefaults.contentColor,
-    content: @Composable BoxScope.() -> Unit = {},
+    contentColor: Color? = null,
+    content: @Composable RowScope.() -> Unit = {},
 ) {
-    Badge(
-        modifier = modifier,
-        containerColor = containerColor,
-        contentColor = contentColor,
-        content = content,
-    )
+    if (contentColor == null) {
+        Badge(
+            modifier = modifier,
+            containerColor = containerColor,
+            content = content,
+        )
+    } else {
+        Badge(
+            modifier = modifier,
+            containerColor = containerColor,
+            contentColor = contentColor,
+            content = content,
+        )
+    }
 }
 
 @Composable
@@ -6259,8 +6267,7 @@ internal fun TextButtonDirect(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    shape: Shape = ButtonDefaults.textShape,
-    shapes: ButtonShapes? = null,
+    shapes: ButtonShapes,
     colors: ButtonColors = ButtonDefaults.textButtonColors(),
     elevation: ButtonElevation? = null,
     border: BorderStroke? = null,
@@ -6272,7 +6279,6 @@ internal fun TextButtonDirect(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
-        shape = shape,
         shapes = shapes,
         colors = colors,
         elevation = elevation,
