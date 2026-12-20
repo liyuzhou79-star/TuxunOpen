@@ -1,5 +1,19 @@
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.SharedIntMaxValue
+import com.tuxunopen.android.data.SharedIntentFlagNewTask
+import com.tuxunopen.android.data.SharedPendingFlagUpdateCurrent
+import com.tuxunopen.android.data.SharedPendingFlagImmutable
+import com.tuxunopen.android.data.SharedNotificationImportanceDefault
+import com.tuxunopen.android.data.SharedNotificationService
+import com.tuxunopen.android.data.listFilesDirect
+import com.tuxunopen.android.data.lastModifiedDirect
+import com.tuxunopen.android.data.getSystemServiceDirect
+import com.tuxunopen.android.data.addFlagsDirect
+import com.tuxunopen.android.data.keysDirect
+import com.tuxunopen.android.data.hasNextDirect
+import com.tuxunopen.android.data.nextDirect
+import com.tuxunopen.android.data.isFileDirect
 import com.tuxunopen.android.data.addDirect
 import com.tuxunopen.android.data.appendDirect
 import com.tuxunopen.android.data.editDirect
@@ -413,7 +427,7 @@ object CatalogSnapshotStore {
                 continue
             }
             fun countAt(i: Int): Int = n[i]
-                .coerceInDirect(0L, Int.MAX_VALUE.toLongDirect())
+                .coerceInDirect(0L, SharedIntMaxValue.toLongDirect())
                 .toIntDirect()
             out.addDirect(
                 SnapshotPoint(
@@ -484,7 +498,7 @@ object OfflinePackages {
             .applyDirect { if (!exists()) mkdirs() }
 
     fun list(context: Context, apps: List<CatalogApp>): List<OfflinePackage> {
-        val files = dir(context).listFiles()
+        val files = dir(context).listFilesDirect()
             ?: return emptyListDirect()
         // Perf (v6.48.0): every cached file used to
         // rebuild "<id>-" for all 342 apps while
@@ -508,7 +522,7 @@ object OfflinePackages {
         val out = ArrayList<OfflinePackage>(files.size)
         for (file in files) {
             val name = file.name
-            if (!file.isFile ||
+            if (!file.isFileDirect() ||
                 (!name.endsWithDirect(".apk") &&
                     !name.endsWithDirect(".apk.part"))
             ) {
@@ -519,7 +533,7 @@ object OfflinePackages {
                 .removeSuffixDirect(".apk")
             var app: CatalogApp? = null
             var version = ""
-            var bestIndex = Int.MAX_VALUE
+            var bestIndex = SharedIntMaxValue
             var bestPrefix: String? = null
             for (i in base.indices) {
                 if (base[i] != '-') continue
@@ -543,7 +557,7 @@ object OfflinePackages {
                     app = app,
                     versionLabel = version,
                     sizeBytes = file.lengthDirect(),
-                    modifiedMillis = file.lastModified(),
+                    modifiedMillis = file.lastModifiedDirect(),
                     partial = partial,
                 ),
             )
@@ -559,13 +573,13 @@ object OfflinePackages {
     // changes the count or the byte total, which use
     // the same file filter as list().
     fun totals(context: Context): Pair<Int, Long> {
-        val files = dir(context).listFiles()
+        val files = dir(context).listFilesDirect()
             ?: return 0 to 0L
         var count = 0
         var bytes = 0L
         for (file in files) {
             val name = file.name
-            if (!file.isFile ||
+            if (!file.isFileDirect() ||
                 (!name.endsWithDirect(".apk") &&
                     !name.endsWithDirect(".apk.part"))
             ) {
@@ -905,7 +919,7 @@ private fun notificationManager(
 ): android.app.NotificationManager {
     cachedNotificationManager?.letDirect { return it }
     val manager = context.applicationContext
-        .getSystemService(Context.NOTIFICATION_SERVICE)
+        .getSystemServiceDirect(SharedNotificationService)
         as android.app.NotificationManager
     cachedNotificationManager = manager
     return manager
@@ -932,7 +946,7 @@ object UpdateNotifier {
                     android.app.NotificationChannel(
                         CHANNEL_ID,
                         "更新提醒",
-                        android.app.NotificationManager.IMPORTANCE_DEFAULT,
+                        android.app.SharedNotificationImportanceDefault,
                     ),
                 )
             }
@@ -944,12 +958,12 @@ object UpdateNotifier {
                 android.app.PendingIntent.getActivity(
                     context,
                     NOTIFICATION_ID,
-                    launch.addFlags(
-                        android.content.Intent.FLAG_ACTIVITY_NEW_TASK or
+                    launch.addFlagsDirect(
+                        android.content.SharedIntentFlagNewTask or
                             android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP,
                     ),
-                    android.app.PendingIntent.FLAG_UPDATE_CURRENT or
-                        android.app.PendingIntent.FLAG_IMMUTABLE,
+                    android.app.SharedPendingFlagUpdateCurrent or
+                        android.app.SharedPendingFlagImmutable,
                 )
             }
             // Perf (v6.66.0): joinToString lambda
@@ -1046,12 +1060,12 @@ object SubscriptionNotifier {
                 android.app.PendingIntent.getActivity(
                     context,
                     NOTIFICATION_ID,
-                    launch.addFlags(
-                        android.content.Intent.FLAG_ACTIVITY_NEW_TASK or
+                    launch.addFlagsDirect(
+                        android.content.SharedIntentFlagNewTask or
                             android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP,
                     ),
-                    android.app.PendingIntent.FLAG_UPDATE_CURRENT or
-                        android.app.PendingIntent.FLAG_IMMUTABLE,
+                    android.app.SharedPendingFlagUpdateCurrent or
+                        android.app.SharedPendingFlagImmutable,
                 )
             }
             val headline = com.tuxunopen.android.data
@@ -1150,16 +1164,16 @@ object FavoriteTagsStore {
         val parsed = try {
             val root = jsonObjectDirect(raw)
             val out = LinkedHashMap<String, List<String>>()
-            val keys = root.keys()
+            val keys = root.keysDirect()
             // Fail-safe (v10.0.0): cap keys scanned,
             // skip over-long ids, and never presize or
             // collect a corrupt giant tag array whole
             // (clean keeps at most 6). Normal tags
             // unchanged.
             var scanned = 0
-            while (keys.hasNext() && scanned < 10_000) {
+            while (keys.hasNextDirect() && scanned < 10_000) {
                 scanned++
-                val id = keys.next()
+                val id = keys.nextDirect()
                 if (id.isBlankDirect() ||
                     id.length > 200
                 ) {

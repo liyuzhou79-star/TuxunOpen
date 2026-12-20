@@ -6,6 +6,31 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.SharedIntMaxValue
+import com.tuxunopen.android.data.SharedUtf8
+import com.tuxunopen.android.data.SharedIntentExtraText
+import com.tuxunopen.android.data.SharedIntentExtraSubject
+import com.tuxunopen.android.data.SharedIntentActionView
+import com.tuxunopen.android.data.SharedIntentActionSend
+import com.tuxunopen.android.data.SharedIntentFlagNewTask
+import com.tuxunopen.android.data.compareToDirect
+import com.tuxunopen.android.data.isWhitespaceDirect
+import com.tuxunopen.android.data.isISOControlDirect
+import com.tuxunopen.android.data.toByteArrayDirect
+import com.tuxunopen.android.data.renameToDirect
+import com.tuxunopen.android.data.existsDirect
+import com.tuxunopen.android.data.mkdirsDirect
+import com.tuxunopen.android.data.copyToDirect
+import com.tuxunopen.android.data.digestDirect
+import com.tuxunopen.android.data.addFlagsDirect
+import com.tuxunopen.android.data.getStringExtraDirect
+import com.tuxunopen.android.data.getHeaderFieldDirect
+import com.tuxunopen.android.data.openConnectionDirect
+import com.tuxunopen.android.data.disconnectDirect
+import com.tuxunopen.android.data.showDirect
+import com.tuxunopen.android.data.absolutePathDirect
+import com.tuxunopen.android.data.responseCodeDirect
+import com.tuxunopen.android.data.inputStreamDirect
 import com.tuxunopen.android.data.clearDirect
 import com.tuxunopen.android.data.removeDirect
 import com.tuxunopen.android.data.deleteDirect
@@ -313,7 +338,7 @@ private val imageMemoryCache =
     object : android.util.LruCache<String, ImageBitmap>(24 * 1024 * 1024) {
         override fun sizeOf(key: String, value: ImageBitmap): Int =
             (value.width.toLongDirect() * value.height.toLongDirect() * 4L)
-                .coerceInDirect(1L, Int.MAX_VALUE.toLongDirect()).toIntDirect()
+                .coerceInDirect(1L, SharedIntMaxValue.toLongDirect()).toIntDirect()
     }
 
 /** One in-flight load per cache key; concurrent callers queue. */
@@ -394,7 +419,7 @@ private fun imageDiskKey(url: String): String {
     // Perf (v6.78.0): per-thread digest reuse; explicit
     // UTF-8 (Android's default) keeps cache keys identical.
     val key = SHA256.get()
-        .digest(url.toByteArray(Charsets.UTF_8)).hexString()
+        .digestDirect(url.toByteArrayDirect(SharedUtf8)).hexString()
     if (imageDiskKeyCache.size > 8192) {
         imageDiskKeyCache.clearDirect()
     }
@@ -414,7 +439,7 @@ private fun decodeSampled(
     // Perf (v10.48.0): the file path was
     // resolved twice (probe + decode) and
     // each stage built its own Options.
-    val path = file?.absolutePath
+    val path = file?.absolutePathDirect()
     val bounds = BitmapFactory.Options().applyDirect { inJustDecodeBounds = true }
     // Guard (v10.38.0): the bounds probe sat
     // outside the decode guard below, so a
@@ -594,19 +619,19 @@ private suspend fun loadImageFromDiskOrNetwork(
         var code = -1
         var conn: HttpURLConnection
         while (true) {
-            conn = (parsed.openConnection()
+            conn = (parsed.openConnectionDirect()
                 as HttpURLConnection).applyDirect {
                 connectTimeout = 10_000
                 readTimeout = 20_000
                 instanceFollowRedirects = false
                 setRequestProperty("User-Agent", USER_AGENT)
             }
-            code = conn.responseCode
+            code = conn.responseCodeDirect()
             if (code !in 300..399) break
             val location = conn
-                .getHeaderField("Location")
+                .getHeaderFieldDirect("Location")
                 ?.trimDirect()
-            conn.disconnect()
+            conn.disconnectDirect()
             if (location.isNullOrEmpty() || ++hops > 3) {
                 markImageFailed(url)
                 return@withIoDirect null
@@ -622,7 +647,7 @@ private suspend fun loadImageFromDiskOrNetwork(
             if (code in 200..299) {
                 // Bounded read: a huge/hostile image response
                 // must not OOM the store (v2.7.0 crash fix).
-                val bytes = conn.inputStream.use { input ->
+                val bytes = conn.inputStreamDirect().use { input ->
                     // Perf (v6.77.0): presize from the
                     // reported length, clamped to the same
                     // 16MB cap enforced while reading.
@@ -644,7 +669,7 @@ private suspend fun loadImageFromDiskOrNetwork(
                         }
                         out.write(buf, 0, n)
                     }
-                    out.toByteArray()
+                    out.toByteArrayDirect()
                 } ?: runDirect {
                     markImageFailed(url)
                     return@withIoDirect null
@@ -665,7 +690,7 @@ private suspend fun loadImageFromDiskOrNetwork(
                     markImageFailed(url)
                     return@withIoDirect null
                 }
-                if (!dir.exists()) dir.mkdirs()
+                if (!dir.existsDirect()) dir.mkdirsDirect()
                 // Atomic-ish write (v9.8.0): beside
                 // then rename, so a killed load never
                 // leaves a truncated image in cache.
@@ -686,8 +711,8 @@ private suspend fun loadImageFromDiskOrNetwork(
                 // tmp in the icon cache forever.
                 try {
                     tmpFile.writeBytes(bytes)
-                    if (!tmpFile.renameTo(file)) {
-                        tmpFile.copyTo(file, overwrite = true)
+                    if (!tmpFile.renameToDirect(file)) {
+                        tmpFile.copyToDirect(file, overwrite = true)
                     }
                 } finally {
                     tmpFile.deleteDirect()
@@ -698,7 +723,7 @@ private suspend fun loadImageFromDiskOrNetwork(
                 null
             }
         } finally {
-            conn.disconnect()
+            conn.disconnectDirect()
         }
     } catch (_: Exception) {
         markImageFailed(url)
@@ -763,7 +788,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
         // the shared token helpers instead of
         // reading the whole scheme per row.
         val (bg, fg) = when (
-            (app.id.hashCode() and Int.MAX_VALUE) % 3
+            (app.id.hashCode() and SharedIntMaxValue) % 3
         ) {
             0 -> appPrimaryContainerColor() to
                 appOnPrimaryContainerColor()
@@ -1514,7 +1539,7 @@ internal fun AppBodyText(
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -1536,7 +1561,7 @@ internal fun AppBodyText(
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -1558,7 +1583,7 @@ internal fun AppSmallText(
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -1580,7 +1605,7 @@ internal fun AppSmallText(
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -1602,7 +1627,7 @@ internal fun AppLargeText(
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -1624,7 +1649,7 @@ internal fun AppLargeText(
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -1646,7 +1671,7 @@ internal fun AppTitleText(
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -1668,7 +1693,7 @@ internal fun AppTitleText(
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -1690,7 +1715,7 @@ internal fun AppTitleBoldText(
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -1712,7 +1737,7 @@ internal fun AppTitleBoldText(
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -1734,7 +1759,7 @@ internal fun AppTitleSemiBoldText(
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -1756,7 +1781,7 @@ internal fun AppTitleSemiBoldText(
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -1778,7 +1803,7 @@ internal fun AppBodySemiBoldText(
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -1800,7 +1825,7 @@ internal fun AppBodySemiBoldText(
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -1822,7 +1847,7 @@ internal fun AppHeadlineBoldText(
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -1844,7 +1869,7 @@ internal fun AppHeadlineBoldText(
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -2548,9 +2573,9 @@ internal fun catalogIndexComparator(
             cached
         } else {
             val fresh = Comparator<CatalogApp> { a, b ->
-                (index[a.id] ?: Int.MAX_VALUE)
-                    .compareTo(
-                        index[b.id] ?: Int.MAX_VALUE,
+                (index[a.id] ?: SharedIntMaxValue)
+                    .compareToDirect(
+                        index[b.id] ?: SharedIntMaxValue,
                     )
             }
             cachedIndexFor = index
@@ -2573,13 +2598,13 @@ internal fun queueEntryComparator(
                     val rankA = queueRank(a.second)
                     val rankB = queueRank(b.second)
                     if (rankA != rankB) {
-                        rankA.compareTo(rankB)
+                        rankA.compareToDirect(rankB)
                     } else {
                         (index[a.first.id]
-                            ?: Int.MAX_VALUE)
-                            .compareTo(
+                            ?: SharedIntMaxValue)
+                            .compareToDirect(
                                 index[b.first.id]
-                                    ?: Int.MAX_VALUE,
+                                    ?: SharedIntMaxValue,
                             )
                     }
                 }
@@ -2614,10 +2639,10 @@ internal fun installedSizeComparator(
                         }
                     } else {
                         (index[a.first.id]
-                            ?: Int.MAX_VALUE)
-                            .compareTo(
+                            ?: SharedIntMaxValue)
+                            .compareToDirect(
                                 index[b.first.id]
-                                    ?: Int.MAX_VALUE,
+                                    ?: SharedIntMaxValue,
                             )
                     }
                 }
@@ -2641,9 +2666,9 @@ internal fun licenseCountComparator(
                 val countA = counts[a] ?: 0
                 val countB = counts[b] ?: 0
                 if (countA != countB) {
-                    countB.compareTo(countA)
+                    countB.compareToDirect(countA)
                 } else {
-                    a.compareTo(b)
+                    a.compareToDirect(b)
                 }
             }
             cachedLicenseCountFor = counts
@@ -2669,7 +2694,7 @@ internal fun updatesComparator(
                     if (ignoredA) 1 else -1
                 } else {
                     (b.publishedAt ?: "")
-                        .compareTo(a.publishedAt ?: "")
+                        .compareToDirect(a.publishedAt ?: "")
                 }
             }
             cachedUpdatesFor = ignored
@@ -3333,7 +3358,7 @@ internal fun AppTitleSmallSemiBoldText(
     color: Color = Color.Unspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -3352,7 +3377,7 @@ internal fun AppTitleSmallSemiBoldText(
     color: Color = Color.Unspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -3371,7 +3396,7 @@ internal fun AppTitleSmallBoldText(
     color: Color = Color.Unspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -3390,7 +3415,7 @@ internal fun AppTitleSmallBoldText(
     color: Color = Color.Unspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -3409,7 +3434,7 @@ internal fun AppHeadlineSmallBoldText(
     color: Color = Color.Unspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -3428,7 +3453,7 @@ internal fun AppHeadlineSmallBoldText(
     color: Color = Color.Unspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -3447,7 +3472,7 @@ internal fun AppHeadlineMediumBoldText(
     color: Color = Color.Unspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -3466,7 +3491,7 @@ internal fun AppHeadlineMediumBoldText(
     color: Color = Color.Unspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -3485,7 +3510,7 @@ internal fun AppTitleSmallText(
     color: Color = Color.Unspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -3504,7 +3529,7 @@ internal fun AppTitleSmallText(
     color: Color = Color.Unspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -3523,7 +3548,7 @@ internal fun AppBoldText(
     color: Color = Color.Unspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -3542,7 +3567,7 @@ internal fun AppBoldText(
     color: Color = Color.Unspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
-    maxLines: Int = Int.MAX_VALUE,
+    maxLines: Int = SharedIntMaxValue,
 ) {
     Text(
         text = text,
@@ -3920,7 +3945,7 @@ internal fun AppOutlinedTextField(
     trailingIcon: @Composable (() -> Unit)? = null,
     supportingText: @Composable (() -> Unit)? = null,
     singleLine: Boolean = false,
-    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
+    maxLines: Int = if (singleLine) 1 else SharedIntMaxValue,
     minLines: Int = 1,
     shape: Shape = appOutlinedTextFieldShape(),
 ) {
@@ -4159,7 +4184,7 @@ fun Modifier.verticalScrollbar(
         val max = state.maxValue
         // maxValue is Int.MAX_VALUE before first layout and
         // 0 when everything fits: no thumb in either case.
-        if (max <= 0 || max == Int.MAX_VALUE) {
+        if (max <= 0 || max == SharedIntMaxValue) {
             return@drawWithContent
         }
         val viewport = size.height
@@ -4210,7 +4235,7 @@ fun Modifier.horizontalScrollbar(
     return this.drawWithContent {
         drawContent()
         val max = state.maxValue
-        if (max <= 0 || max == Int.MAX_VALUE) {
+        if (max <= 0 || max == SharedIntMaxValue) {
             return@drawWithContent
         }
         val viewport = size.width
@@ -4504,7 +4529,7 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
             toastMakeTextDirect(
                 this, "这个链接是空的，已拦下",
                 SharedToastLengthShort,
-            ).show()
+            ).showDirect()
         } catch (_: Exception) {
         }
         return
@@ -4523,7 +4548,7 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
     var dirty = url.length > 8192
     if (!dirty) {
         for (ch in url) {
-            if (ch.isWhitespace() || ch.isISOControl() ||
+            if (ch.isWhitespaceDirect() || ch.isISOControlDirect() ||
                 ch == '\\'
             ) {
                 dirty = true
@@ -4788,7 +4813,7 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
             toastMakeTextDirect(
                 this, "这个链接不是普通网页链接，已拦下",
                 SharedToastLengthShort,
-            ).show()
+            ).showDirect()
         } catch (_: Exception) {
         }
         return
@@ -4801,12 +4826,12 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
     try {
         startActivity(
             android.content.Intent(
-                android.content.Intent.ACTION_VIEW,
+                android.content.SharedIntentActionView,
                 uriParseDirect(normalized),
             ).applyDirect {
                 if (this@safeOpenUrl !is android.app.Activity) {
                     addFlags(
-                        android.content.Intent.FLAG_ACTIVITY_NEW_TASK,
+                        android.content.SharedIntentFlagNewTask,
                     )
                 }
             },
@@ -4816,7 +4841,7 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
             toastMakeTextDirect(
                 this, "打不开这个链接，可能没有浏览器可用",
                 SharedToastLengthShort,
-            ).show()
+            ).showDirect()
         } catch (_: Exception) {
         }
     }
@@ -4843,8 +4868,8 @@ fun android.content.Context.safeStartActivity(
         val target = intent.getParcelableExtra(
             android.content.Intent.EXTRA_INTENT,
         ) as? android.content.Intent ?: intent
-        val shareText = target.getStringExtra(
-            android.content.Intent.EXTRA_TEXT,
+        val shareText = target.getStringExtraDirect(
+            android.content.SharedIntentExtraText,
         )
         // Subject cap (v10.30.0): the subject
         // rides the same cross-process channel
@@ -4852,8 +4877,8 @@ fun android.content.Context.safeStartActivity(
         // failed the whole share with only the
         // generic copy. Same ceiling, same
         // plain words, never truncated.
-        val shareSubject = target.getStringExtra(
-            android.content.Intent.EXTRA_SUBJECT,
+        val shareSubject = target.getStringExtraDirect(
+            android.content.SharedIntentExtraSubject,
         )
         if ((shareText != null &&
                 shareText.length > 400_000) ||
@@ -4864,7 +4889,7 @@ fun android.content.Context.safeStartActivity(
                 this,
                 "内容太长，分享发不出去，改用复制或导出文件",
                 android.widget.Toast.LENGTH_LONG,
-            ).show()
+            ).showDirect()
             return
         }
     } catch (_: Exception) {
@@ -4873,8 +4898,8 @@ fun android.content.Context.safeStartActivity(
     }
     try {
         if (this !is android.app.Activity) {
-            intent.addFlags(
-                android.content.Intent.FLAG_ACTIVITY_NEW_TASK,
+            intent.addFlagsDirect(
+                android.content.SharedIntentFlagNewTask,
             )
         }
         startActivity(intent)
@@ -4883,7 +4908,7 @@ fun android.content.Context.safeStartActivity(
             toastMakeTextDirect(
                 this, failMessage,
                 SharedToastLengthShort,
-            ).show()
+            ).showDirect()
         } catch (_: Exception) {
         }
     }
@@ -4929,7 +4954,7 @@ fun android.content.Context.safeCopyText(
                 this,
                 "内容太长，复制发不出去，改用导出文件",
                 android.widget.Toast.LENGTH_LONG,
-            ).show()
+            ).showDirect()
         } catch (_: Exception) {
         }
         return
@@ -4941,13 +4966,13 @@ fun android.content.Context.safeCopyText(
         toastMakeTextDirect(
             this, doneMessage,
             SharedToastLengthShort,
-        ).show()
+        ).showDirect()
     } catch (_: Exception) {
         try {
             toastMakeTextDirect(
                 this, "复制失败，请长按手动复制",
                 SharedToastLengthShort,
-            ).show()
+            ).showDirect()
         } catch (_: Exception) {
         }
     }
@@ -5582,7 +5607,7 @@ internal fun toastMakeTextDirect(
     android.widget.Toast.makeText(context, text, duration)
 
 internal fun sendIntentDirect(): android.content.Intent =
-    android.content.Intent(android.content.Intent.ACTION_SEND)
+    android.content.Intent(android.content.SharedIntentActionSend)
 
 internal fun uriParseDirect(uriString: String): android.net.Uri =
     android.net.Uri.parse(uriString)

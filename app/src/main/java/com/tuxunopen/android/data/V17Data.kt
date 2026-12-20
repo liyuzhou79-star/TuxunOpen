@@ -311,16 +311,16 @@ object AutoUpdatePolicy {
         val cal = sharedCalendar()
         cal.timeInMillis = nowMillis
         val minuteOfDay =
-            cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
+            cal.get(SharedCalendarHourOfDay) * 60 + cal.get(SharedCalendarMinute)
         val wait = minutesUntilWindowStart(
             settings.autoUpdateWindowStart,
             settings.autoUpdateWindowEnd,
             minuteOfDay,
         )
         if (wait == 0) return null
-        cal.set(Calendar.SECOND, 0)
+        cal.set(SharedCalendarSecond, 0)
         cal.set(Calendar.MILLISECOND, 0)
-        cal.addDirect(Calendar.MINUTE, wait)
+        cal.addDirect(SharedCalendarMinute, wait)
         return cal.timeInMillis
     }
 
@@ -384,23 +384,23 @@ object AutoUpdatePolicy {
         // network calls below.
         val cal = sharedCalendar()
         cal.timeInMillis = nowMillis
-        val minuteOfDay = cal.get(Calendar.HOUR_OF_DAY) * 60 +
-            cal.get(Calendar.MINUTE)
+        val minuteOfDay = cal.get(SharedCalendarHourOfDay) * 60 +
+            cal.get(SharedCalendarMinute)
         val battery = try {
             context.registerReceiver(null, BATTERY_FILTER)
         } catch (_: Exception) {
             null
         }
-        val status = battery?.getIntExtra(
+        val status = battery?.getIntExtraDirect(
             BatteryManager.EXTRA_STATUS, -1,
         ) ?: -1
-        val plugged = battery?.getIntExtra(
+        val plugged = battery?.getIntExtraDirect(
             BatteryManager.EXTRA_PLUGGED, 0,
         ) ?: 0
-        val level = battery?.getIntExtra(
+        val level = battery?.getIntExtraDirect(
             BatteryManager.EXTRA_LEVEL, -1,
         ) ?: -1
-        val scale = battery?.getIntExtra(
+        val scale = battery?.getIntExtraDirect(
             BatteryManager.EXTRA_SCALE, -1,
         ) ?: -1
         val percent = if (level >= 0 && scale > 0) {

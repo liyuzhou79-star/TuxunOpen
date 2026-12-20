@@ -5,6 +5,7 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.cancelDirect
 import com.tuxunopen.android.data.addDirect
 
 import com.tuxunopen.android.data.mutableStateDirect
@@ -100,7 +101,7 @@ fun GitHubScreen(
     var pollJob by rememberNullState<Job>()
 
     fun stopPolling() {
-        pollJob?.cancel()
+        pollJob?.cancelDirect()
         pollJob = null
         device = null
         busy = false
@@ -286,7 +287,7 @@ fun GitHubScreen(
         }
     }
     DisposableEffect(Unit) {
-        onDispose { pollJob?.cancel() }
+        onDispose { pollJob?.cancelDirect() }
     }
 
     AppColumnFillMaxSize {

@@ -1308,7 +1308,7 @@ object FeatureChecklist {
                         .putDirect("iconId", item.iconId)
                         .putDirect(
                             "action",
-                            item.action?.id ?: JSONObject.NULL,
+                            item.action?.id ?: SharedJsonNull,
                         )
             }
             jsonObjectDirect()
@@ -1812,7 +1812,7 @@ data class CatalogCoverageReport(
                     .putDirect(
                     "percent",
                     if (metric.percent < 0) {
-                        JSONObject.NULL
+                        SharedJsonNull
                     } else {
                         metric.percent
                     },

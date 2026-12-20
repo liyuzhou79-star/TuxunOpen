@@ -4,7 +4,6 @@ import androidx.compose.runtime.Immutable
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
-import java.util.Calendar
 
 /**
 * v1.8.0 data layer: app-compare export text, storage/traffic
@@ -278,16 +277,16 @@ jsonObjectDirect()
 .putDirect("licenseName", licenseFullName(app.license))
 .putDirect("sourceType", app.sourceType)
 .putDirect("sourceLabel", app.sourceLabel)
-.putDirect("sourceRepo", app.sourceRepo?: JSONObject.NULL)
-.putDirect("sourceUrl", app.sourceUrl?: JSONObject.NULL)
+.putDirect("sourceRepo", app.sourceRepo?: SharedJsonNull)
+.putDirect("sourceUrl", app.sourceUrl?: SharedJsonNull)
 .putDirect("version", app.version)
 .putDirect("versionName", app.versionName)
-.putDirect("versionCode", app.versionCode?: JSONObject.NULL)
-.putDirect("publishedAt", app.publishedAt?: JSONObject.NULL)
+.putDirect("versionCode", app.versionCode?: SharedJsonNull)
+.putDirect("publishedAt", app.publishedAt?: SharedJsonNull)
 .putDirect("apkSize", app.apkSize)
 .putDirect("downloadPolicy", app.downloadPolicy)
-.putDirect("stars", app.stars?: JSONObject.NULL)
-.putDirect("forks", app.forks?: JSONObject.NULL)
+.putDirect("stars", app.stars?: SharedJsonNull)
+.putDirect("forks", app.forks?: SharedJsonNull)
 .putDirect("quality", app.quality)
 .putDirect("stale", app.stale)
 .putDirect("permissions", jsonArrayDirect(app.permissions))
@@ -885,8 +884,8 @@ object MonthlyUsageReports {
     ): String {
         val cal = sharedCalendar()
         cal.timeInMillis = nowMillis
-        cal.set(Calendar.DAY_OF_MONTH, 1)
-        cal.addDirect(Calendar.MONTH, -monthsAgo.coerceAtLeastDirect(0))
+        cal.set(SharedCalendarDayOfMonth, 1)
+        cal.addDirect(SharedCalendarMonth, -monthsAgo.coerceAtLeastDirect(0))
         return monthKeyOf(cal.timeInMillis)
     }
 
@@ -910,11 +909,11 @@ object MonthlyUsageReports {
             )
         val cal = sharedCalendar()
         cal.timeInMillis = start
-        val daysInMonth = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
-        cal.addDirect(Calendar.MONTH, 1)
+        val daysInMonth = cal.getActualMaximum(SharedCalendarDayOfMonth)
+        cal.addDirect(SharedCalendarMonth, 1)
         val end = cal.timeInMillis
         cal.timeInMillis = start
-        cal.addDirect(Calendar.MONTH, -1)
+        cal.addDirect(SharedCalendarMonth, -1)
         val prevStart = cal.timeInMillis
         val prevKey = monthKeyOf(prevStart)
 
@@ -962,9 +961,9 @@ object MonthlyUsageReports {
             } else {
                 trafficFailedBytes += entry.bytes
             }
-            networkBytes[entry.networkKind.ordinal] +=
+            networkBytes[entry.networkKind.ordinalDirect()] +=
                 entry.bytes
-            networkCounts[entry.networkKind.ordinal]++
+            networkCounts[entry.networkKind.ordinalDirect()]++
             val appName = entry.appName.ifBlankDirect { entry.appId }
             val appBucket = appBuckets[appName]
             appBuckets[appName] = TrafficBucket(
@@ -1017,16 +1016,16 @@ object MonthlyUsageReports {
             trafficSuccessBytes = trafficSuccessBytes,
             trafficFailedBytes = trafficFailedBytes,
             wifiBytes =
-                networkBytes[TrafficNetworkKind.WIFI.ordinal],
+                networkBytes[TrafficNetworkKind.WIFI.ordinalDirect()],
             mobileBytes =
-                networkBytes[TrafficNetworkKind.MOBILE.ordinal],
+                networkBytes[TrafficNetworkKind.MOBILE.ordinalDirect()],
             ethernetBytes = networkBytes[
-                TrafficNetworkKind.ETHERNET.ordinal
+                TrafficNetworkKind.ETHERNET.ordinalDirect()
             ],
             vpnBytes =
-                networkBytes[TrafficNetworkKind.VPN.ordinal],
+                networkBytes[TrafficNetworkKind.VPN.ordinalDirect()],
             unknownNetworkBytes = networkBytes[
-                TrafficNetworkKind.UNKNOWN.ordinal
+                TrafficNetworkKind.UNKNOWN.ordinalDirect()
             ],
             // Perf (v6.49.0): only used kinds are
             // collected, sorted in place (stable);
@@ -1034,13 +1033,13 @@ object MonthlyUsageReports {
             byNetwork = runDirect {
                 val buckets = ArrayList<TrafficBucket>(TrafficNetworkKind.entries.size)
                 for (kind in TrafficNetworkKind.entries) {
-                    val count = networkCounts[kind.ordinal]
+                    val count = networkCounts[kind.ordinalDirect()]
                     if (count > 0) {
                         buckets.addDirect(
                             TrafficBucket(
                                 label = kind.label,
                                 bytes = networkBytes[
-                                    kind.ordinal
+                                    kind.ordinalDirect()
                                 ],
                                 count = count,
                             ),
@@ -1314,7 +1313,7 @@ object MonthlyUsageReports {
                     .putDirect(
                         "previousTrafficBytes",
                         report.previousTrafficBytes
-                            ?: JSONObject.NULL,
+                            ?: SharedJsonNull,
                     )
                     .putDirect("byNetwork", buckets(report.byNetwork))
                     .putDirect("byApp", buckets(report.byApp))
@@ -1531,7 +1530,7 @@ object WidgetSnapshotStore {
                     .putDirect("installedVersion", item.installedVersion)
                     .putDirect("catalogVersion", item.catalogVersion)
                     .putDirect("apkSize", item.apkSize)
-                    .putDirect("iconUrl", item.iconUrl ?: JSONObject.NULL)
+                    .putDirect("iconUrl", item.iconUrl ?: SharedJsonNull)
                     .putDirect("subscribed", item.subscribed)
         }
         val recommendations = jsonArrayOfDirect(snapshot.recommendations) { item ->
@@ -1542,7 +1541,7 @@ object WidgetSnapshotStore {
                     .putDirect("category", item.category)
                     .putDirect("versionName", item.versionName)
                     .putDirect("apkSize", item.apkSize)
-                    .putDirect("iconUrl", item.iconUrl ?: JSONObject.NULL)
+                    .putDirect("iconUrl", item.iconUrl ?: SharedJsonNull)
                     .putDirect("reason", item.reason)
                     .putDirect("score", item.score)
         }
@@ -1714,7 +1713,7 @@ object WidgetDataProvider {
                 it.first.id in subscribedIds
             }.thenByDescending {
                 it.first.publishedAt ?: ""
-            }.thenBy(String.CASE_INSENSITIVE_ORDER) {
+            }.thenBy(SharedCaseInsensitiveOrder) {
                 it.first.name
             }.thenBy { it.first.id },
         )

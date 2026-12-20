@@ -1,5 +1,12 @@
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.SharedIntentFlagNewTask
+import com.tuxunopen.android.data.SharedCalendarHourOfDay
+import com.tuxunopen.android.data.writeTextDirect
+import com.tuxunopen.android.data.addFlagsDirect
+import com.tuxunopen.android.data.showDirect
+import com.tuxunopen.android.data.cancelDirect
+import com.tuxunopen.android.data.startActivityDirect
 import com.tuxunopen.android.data.addDirect
 import com.tuxunopen.android.data.clearDirect
 import com.tuxunopen.android.data.removeDirect
@@ -1376,7 +1383,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         }
         Downloader.cancel(app.id)
         downloadTokens[app.id] = ++nextDownloadToken
-        downloadJobs.removeDirect(app.id)?.cancel()
+        downloadJobs.removeDirect(app.id)?.cancelDirect()
         downloads[app.id] = DownloadState.Idle
         Haptics.tick()
     }
@@ -2587,7 +2594,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             isWifi = NetworkCheck.isWifi(context),
             hourOfDay = sharedCalendar().applyDirect {
                 timeInMillis = nowMillisDirect()
-            }.get(java.util.Calendar.HOUR_OF_DAY),
+            }.get(java.util.SharedCalendarHourOfDay),
         )
         if (planReason != null && !app.isExternal) {
             downloads[app.id] = DownloadState.Failed(planReason)
@@ -2763,11 +2770,11 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             // jump failed).
             var opened = false
             try {
-                context.startActivity(
+                context.startActivityDirect(
                     Intent(
                         Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                         uriParseDirect("package:${context.packageName}"),
-                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    ).addFlagsDirect(SharedIntentFlagNewTask),
                 )
                 opened = true
             } catch (e: Exception) {
@@ -2788,7 +2795,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // shows plain words instead of exiting the store,
         // and the entry is marked failed so it can retry.
         try {
-            context.startActivity(Downloader.installIntent(context, state.file))
+            context.startActivityDirect(Downloader.installIntent(context, state.file))
         } catch (e: Exception) {
             AppLog.log(context, "调起安装失败：${e.message}")
             downloads[app.id] = DownloadState.Failed(
@@ -2803,7 +2810,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         if (intent != null) {
             Haptics.click()
             try {
-                context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                context.startActivityDirect(intent.addFlagsDirect(SharedIntentFlagNewTask))
             } catch (e: Exception) {
                 AppLog.log(context, "打开已装应用失败：${e.message}")
                 try {
@@ -2811,7 +2818,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                         context,
                         "打不开这个 App，可能已被卸载或停用",
                         SharedToastLengthShort,
-                    ).show()
+                    ).showDirect()
                 } catch (_: Exception) {
                 }
             }
@@ -2821,7 +2828,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     context,
                     "打不开这个 App，可能已被卸载或停用",
                     SharedToastLengthShort,
-                ).show()
+                ).showDirect()
             } catch (_: Exception) {
             }
         }
@@ -2840,7 +2847,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val dir = fileDirect(context.cacheDir, "downloads")
             .applyDirect { if (!exists()) mkdirs() }
         val file = fileDirect(dir, "tuxunopen-log.txt")
-        file.writeText(AppLog.read(context))
+        file.writeTextDirect(AppLog.read(context))
         return file
     }
 }

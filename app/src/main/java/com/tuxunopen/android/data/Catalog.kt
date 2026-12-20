@@ -117,7 +117,7 @@ internal fun Context.cachedPrefs(name: String): SharedPreferences {
  * shape, just the true version.
  */
 internal val USER_AGENT: String =
-    "TuxunOpen/" + BuildConfig.VERSION_NAME + " (Android)"
+    "TuxunOpen/" + SharedAppVersionName + " (Android)"
 
 // Perf (v10.44.0): every blocking read loop
 // (catalog, download, hash, icon preload,
@@ -294,7 +294,7 @@ internal fun String.takeDirect(n: Int): String {
     // log lines. Back off one char at that exact
     // boundary, like capText already did; every
     // other cut is byte-identical.
-    return if (this[n - 1].isHighSurrogate()) {
+    return if (this[n - 1].isHighSurrogateDirect()) {
         substring(0, n - 1)
     } else {
         substring(0, n)
@@ -347,10 +347,10 @@ internal inline fun <T, R : Comparable<R>> Iterable<T>.maxOfDirect(
     selector: (T) -> R,
 ): R {
     val iterator = iterator()
-    if (!iterator.hasNext()) throw NoSuchElementException()
-    var best = selector(iterator.next())
-    while (iterator.hasNext()) {
-        val value = selector(iterator.next())
+    if (!iterator.hasNextDirect()) throw NoSuchElementException()
+    var best = selector(iterator.nextDirect())
+    while (iterator.hasNextDirect()) {
+        val value = selector(iterator.nextDirect())
         if (value > best) best = value
     }
     return best
@@ -478,7 +478,7 @@ internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByKeyDirect(
     val keys = ArrayList<R>(size)
     for (item in this) keys.addDirect(selector(item))
     mergeSortByIndexDirect(descending) { a, b ->
-        keys[a].compareTo(keys[b])
+        keys[a].compareToDirect(keys[b])
     }
 }
 
@@ -489,7 +489,7 @@ internal inline fun <T> MutableList<T>.sortByLongDescendingDirect(
     val keys = LongArray(size)
     for (index in indices) keys[index] = selector(this[index])
     mergeSortByIndexDirect(true) { a, b ->
-        keys[a].compareTo(keys[b])
+        keys[a].compareToDirect(keys[b])
     }
 }
 
@@ -500,7 +500,7 @@ internal inline fun <T> MutableList<T>.sortByIntDescendingDirect(
     val keys = IntArray(size)
     for (index in indices) keys[index] = selector(this[index])
     mergeSortByIndexDirect(true) { a, b ->
-        keys[a].compareTo(keys[b])
+        keys[a].compareToDirect(keys[b])
     }
 }
 
@@ -516,7 +516,7 @@ internal inline fun <T> MutableList<T>.sortByDoubleDirect(
     val keys = DoubleArray(size)
     for (index in indices) keys[index] = selector(this[index])
     mergeSortByIndexDirect(false) { a, b ->
-        keys[a].compareTo(keys[b])
+        keys[a].compareToDirect(keys[b])
     }
 }
 
@@ -675,15 +675,15 @@ internal fun String.replaceCompareUnsafeDirect(): String {
 internal fun String.trimDirect(): String {
     var start = 0
     var end = length
-    while (start < end && this[start].isWhitespace()) start++
-    while (end > start && this[end - 1].isWhitespace()) end--
+    while (start < end && this[start].isWhitespaceDirect()) start++
+    while (end > start && this[end - 1].isWhitespaceDirect()) end--
     if (start == 0 && end == length) return this
     return substring(start, end)
 }
 
 internal fun String.trimEndDirect(): String {
     var end = length
-    while (end > 0 && this[end - 1].isWhitespace()) end--
+    while (end > 0 && this[end - 1].isWhitespaceDirect()) end--
     if (end == length) return this
     return substring(0, end)
 }
@@ -775,7 +775,7 @@ internal inline fun <T, R> withDirect(
 // still go through the original stdlib check.
 internal fun CharSequence.isBlankDirect(): Boolean {
     for (index in indices) {
-        if (!this[index].isWhitespace()) return false
+        if (!this[index].isWhitespaceDirect()) return false
     }
     return true
 }
@@ -1154,14 +1154,14 @@ internal fun String.toLongOrNullDirect(): Long? {
         val ch = this[index]
         if (ch !in '0'..'9') return null
         val digit = ch - '0'
-        if (result < (Long.MIN_VALUE + digit) / 10) {
+        if (result < (SharedLongMinValue + digit) / 10) {
             return null
         }
         result = result * 10 - digit
         index++
     }
     if (!negative) {
-        if (result == Long.MIN_VALUE) return null
+        if (result == SharedLongMinValue) return null
         result = -result
     }
     return result
@@ -1170,7 +1170,7 @@ internal fun String.toLongOrNullDirect(): Long? {
 internal fun String.toIntOrNullDirect(): Int? {
     if (hasNonAscii(this)) return toIntOrNull()
     val value = toLongOrNullDirect() ?: return null
-    if (value < Int.MIN_VALUE || value > Int.MAX_VALUE) {
+    if (value < SharedIntMinValue || value > SharedIntMaxValue) {
         return null
     }
     return value.toIntDirect()
@@ -1645,7 +1645,7 @@ internal fun String.splitDirect(sep: Char): List<String> {
 
 internal fun String.splitCharsDirect(
     vararg seps: Char,
-    maxParts: Int = Int.MAX_VALUE,
+    maxParts: Int = SharedIntMaxValue,
 ): List<String> {
     // Perf (v8.3.0): presize from length
     // (capped), like lines/split in v8.0.0.
@@ -1715,7 +1715,7 @@ internal fun String.splitTagDirect(): List<String> {
 // Same parts as split on runs of import separators
 // (Java whitespace, comma/semicolon variants).
 internal fun String.splitImportDirect(
-    maxParts: Int = Int.MAX_VALUE,
+    maxParts: Int = SharedIntMaxValue,
 ): List<String> {
     // Perf (v8.3.0): presize from length
     // (capped), like lines/split in v8.0.0.
@@ -1757,7 +1757,7 @@ internal fun String.splitImportDirect(
 // "id" <ws>* : <ws>* "<capture>" in the text; a failed
 // candidate advances one character, like the regex.
 internal fun String.importIdsDirect(
-    maxParts: Int = Int.MAX_VALUE,
+    maxParts: Int = SharedIntMaxValue,
 ): List<String> {
     // Perf (v8.3.0): presize from length
     // (capped), like lines/split in v8.0.0.
@@ -2187,7 +2187,7 @@ object CatalogParser {
             if (accBits >= 8) {
                 accBits -= 8
                 if (out >= 32) return value
-                bytes[out++] = (acc shr accBits).toByte()
+                bytes[out++] = (acc shr accBits).toByteDirect()
             }
         }
         if (out != 32) return value
@@ -2420,7 +2420,7 @@ object CatalogParser {
             ""
         } else if (value.length <= max) {
             value
-        } else if (value[max - 1].isHighSurrogate()) {
+        } else if (value[max - 1].isHighSurrogateDirect()) {
             value.substringDirect(0, max - 1)
         } else {
             value.substringDirect(0, max)
@@ -2737,7 +2737,7 @@ object CatalogParser {
             )
             val versionCodeRaw = optLongOrNull(
                 a, "versionCode",
-                Int.MAX_VALUE.toLongDirect(),
+                SharedIntMaxValue.toLongDirect(),
             )
             // Slim (v10.79.0): re-derive the F-Droid
             // apk name/url only for an fdroid entry
@@ -3670,9 +3670,9 @@ object CatalogRepository {
                 System.nanoTime() + ".tmp",
         )
         try {
-            tmp.writeText(millis.toStringDirect())
-            if (!tmp.renameTo(target)) {
-                tmp.copyTo(target, overwrite = true)
+            tmp.writeTextDirect(millis.toStringDirect())
+            if (!tmp.renameToDirect(target)) {
+                tmp.copyToDirect(target, overwrite = true)
             }
         } finally {
             tmp.deleteDirect()
@@ -3711,7 +3711,7 @@ object CatalogRepository {
         files.addDirect(cacheGzFile(context))
         files.addDirect(cacheFile(context))
         files.addDirect(cacheMetaFile(context))
-        context.filesDir.listFiles()?.letDirect { listed ->
+        context.filesDir.listFilesDirect()?.letDirect { listed ->
             for (f in listed) {
                 if ((f.name.startsWithDirect(
                         "catalog-cache.json.gz.",
@@ -3772,7 +3772,7 @@ object CatalogRepository {
                 out.write(buf, 0, n)
             }
         }
-        return out.toString(Charsets.UTF_8.name())
+        return out.toString(SharedUtf8.name())
     }
 
     private fun readCacheText(file: File): String =
@@ -3783,7 +3783,7 @@ object CatalogRepository {
                 // through it is tens of thousands
                 // of tiny inflate steps.
                 GZIPInputStream(
-                    file.inputStream().buffered(64 * 1024),
+                    file.inputStream().bufferedDirect(64 * 1024),
                     64 * 1024,
                 ),
                 // Gzipped catalog inflates roughly 4x.
@@ -3794,7 +3794,7 @@ object CatalogRepository {
             )
         } else {
             readBounded(
-                file.inputStream().buffered(64 * 1024),
+                file.inputStream().bufferedDirect(64 * 1024),
                 file.lengthDirect()
                     .coerceAtMostDirect(
                         MAX_CATALOG_BYTES.toLongDirect(),
@@ -3836,13 +3836,13 @@ object CatalogRepository {
         try {
             java.io.OutputStreamWriter(
                 GZIPOutputStream(
-                    tmp.outputStream().buffered(64 * 1024),
+                    tmp.outputStream().bufferedDirect(64 * 1024),
                     64 * 1024,
                 ),
-                Charsets.UTF_8,
+                SharedUtf8,
             ).use { writer -> writer.write(text) }
-            if (!tmp.renameTo(target)) {
-                tmp.copyTo(target, overwrite = true)
+            if (!tmp.renameToDirect(target)) {
+                tmp.copyToDirect(target, overwrite = true)
             }
         } finally {
             tmp.deleteDirect()
@@ -3891,7 +3891,7 @@ object CatalogRepository {
     private var cacheMemoStamp: Pair<Long, Long>? = null
 
     private fun cacheStamp(f: File): Pair<Long, Long> =
-        f.lengthDirect() to f.lastModified()
+        f.lengthDirect() to f.lastModifiedDirect()
 
     /** Remember [catalog] as the parse of the cache file as-is. */
     private fun primeCacheMemo(context: Context, catalog: Catalog) {
@@ -3962,7 +3962,7 @@ object CatalogRepository {
             // reads as unknown, as before.
             val fetchedAt = (cacheMetaFile(context)
                 .takeIfDirect { it.lengthDirect() in 1..64 }
-                ?.readText()?.trimDirect()
+                ?.readTextDirect()?.trimDirect()
                 ?.toLongOrNullDirect() ?: 0L)
                 .coerceInDirect(
                     0L,
@@ -4058,7 +4058,7 @@ object CatalogRepository {
         lateinit var conn: HttpURLConnection
         var code = -1
         while (true) {
-            conn = (parsedUrl.openConnection()
+            conn = (parsedUrl.openConnectionDirect()
                 as HttpURLConnection).applyDirect {
             connectTimeout = 20_000
             readTimeout = 90_000
@@ -4074,17 +4074,17 @@ object CatalogRepository {
                 setRequestProperty("If-None-Match", etag)
             }
             }
-            code = conn.responseCode
+            code = conn.responseCodeDirect()
             if (code !in 300..399) break
             val location = conn
-                .getHeaderField("Location")
+                .getHeaderFieldDirect("Location")
                 ?.trimDirect()
             val next = if (location.isNullOrEmpty()) {
                 null
             } else {
                 URL(parsedUrl, location)
             }
-            conn.disconnect()
+            conn.disconnectDirect()
             // Perf (v10.41.0): source host parsed
             // once on the first hop, not per hop.
             if (sourceHost == null) {
@@ -4132,11 +4132,11 @@ object CatalogRepository {
             val text = readBounded(
                 if (gzipped) {
                     GZIPInputStream(
-                        conn.inputStream.buffered(64 * 1024),
+                        conn.inputStreamDirect().bufferedDirect(64 * 1024),
                         64 * 1024,
                     )
                 } else {
-                    conn.inputStream
+                    conn.inputStreamDirect()
                 },
                 if (gzipped) {
                     // Inflates roughly 10x for this catalog.
@@ -4221,7 +4221,7 @@ object CatalogRepository {
                 // ETag cap (v9.8.0): a hostile mirror
                 // must not park a megabyte header in
                 // prefs and echo it back every refresh.
-                conn.getHeaderField("ETag")
+                conn.getHeaderFieldDirect("ETag")
                     ?.takeIfDirect { it.length <= 512 }
                     ?.letDirect { putString(etagKey, it) }
                 putString("lastSource", source.id)
@@ -4240,7 +4240,7 @@ object CatalogRepository {
                 source = source, sourceFellBack = fellBack,
             )
         } finally {
-            conn.disconnect()
+            conn.disconnectDirect()
         }
     }
 
@@ -4886,7 +4886,7 @@ object AppLog {
             // single append. Surrogate-safe cut.
             val capped = if (message.length <= 4000) {
                 message
-            } else if (message[3999].isHighSurrogate()) {
+            } else if (message[3999].isHighSurrogateDirect()) {
                 message.substringDirect(0, 3999)
             } else {
                 message.substringDirect(0, 4000)
@@ -4900,7 +4900,7 @@ object AppLog {
                 // bytes always covers 256K UTF-8 chars).
                 val tail = readTailText(f, 1024 * 1024)
                     .takeLastDirect(256 * 1024)
-                f.writeText(tail)
+                f.writeTextDirect(tail)
             }
         } catch (_: Exception) {
             // Logging must never crash the store.
@@ -4919,7 +4919,7 @@ object AppLog {
             raf.seek(start)
             raf.readFully(bytes)
         }
-        return String(bytes, Charsets.UTF_8)
+        return String(bytes, SharedUtf8)
     }
 
     fun read(context: Context): String {
@@ -4936,12 +4936,12 @@ object AppLog {
                 // Missing file (length 0, read throws) keeps
                 // the no-log copy; an empty log stays empty.
                 try {
-                    f.readText()
+                    f.readTextDirect()
                 } catch (_: Exception) {
                     "（暂无日志）"
                 }
             } else if (length <= 512 * 1024) {
-                f.readText()
+                f.readTextDirect()
             } else {
                 // Perf (v6.76.0): seek to the tail; the old
                 // InputStream.skip could legally skip fewer
@@ -4988,7 +4988,7 @@ object AppLog {
                 val trace = java.io.StringWriter().alsoDirect { sw ->
                     error.printStackTrace(java.io.PrintWriter(sw))
                 }.toStringDirect().takeDirect(65_536)
-                crashFile(appContext).writeText(
+                crashFile(appContext).writeTextDirect(
                     "[$stamp] thread=" +
                         thread.name.takeDirect(200) +
                         "\n$trace",
@@ -5020,7 +5020,7 @@ object AppLog {
             // happened just because it is big.
             length > 262_144L ->
                 readTailText(f, 262_144)
-            else -> f.readText()
+            else -> f.readTextDirect()
         }
     } catch (_: Exception) {
         null
@@ -5112,15 +5112,15 @@ object InstalledApps {
 
     fun signingCertSha256(pkg: android.content.pm.PackageInfo): String? {
         val bytes: ByteArray? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            pkg.signingInfo?.apkContentsSigners?.firstOrNullDirect()?.toByteArray()
+            pkg.signingInfo?.apkContentsSigners?.firstOrNullDirect()?.toByteArrayDirect()
         } else {
             @Suppress("DEPRECATION")
-            pkg.signatures?.firstOrNullDirect()?.toByteArray()
+            pkg.signatures?.firstOrNullDirect()?.toByteArrayDirect()
         }
         if (bytes == null) return null
         // Perf (v6.78.0): reuse one digest per thread
         // (digest() resets it); fingerprint unchanged.
-        val digest = SHA256.get().digest(bytes)
+        val digest = SHA256.get().digestDirect(bytes)
         return digest.hexString(upper = true, separator = ":")
     }
 
@@ -5247,7 +5247,7 @@ fun compareVersions(a: String, b: String): Int {
                 // overflow verdict is unchanged.
                 if (!overflow) {
                     value = value * 10 + (s[i] - '0')
-                    if (value > Int.MAX_VALUE) {
+                    if (value > SharedIntMaxValue) {
                         overflow = true
                     }
                 }
@@ -5990,7 +5990,7 @@ object SearchHistoryStore {
         } else {
             trimmed.substringDirect(
                 0,
-                if (trimmed[199].isHighSurrogate()) {
+                if (trimmed[199].isHighSurrogateDirect()) {
                     199
                 } else {
                     200
@@ -6031,7 +6031,7 @@ object SearchHistoryStore {
             } else {
                 trimmed.substringDirect(
                     0,
-                    if (trimmed[199].isHighSurrogate()) {
+                    if (trimmed[199].isHighSurrogateDirect()) {
                         199
                     } else {
                         200
@@ -6953,11 +6953,11 @@ object CatalogSnapshotStore {
             // Fail-safe (v10.3.0): scan capped at
             // 60000 keys, oversized ids/signatures
             // skipped, presize cannot overflow.
-            val keys = obj.keys()
+            val keys = obj.keysDirect()
             var scanned = 0
-            while (keys.hasNext() && scanned < 60000) {
+            while (keys.hasNextDirect() && scanned < 60000) {
                 scanned++
-                val id = keys.next()
+                val id = keys.nextDirect()
                 if (id.isNotBlankDirect() &&
                     id.length <= 200
                 ) {
@@ -6989,10 +6989,10 @@ object CatalogSnapshotStore {
             .putDirect("updatedIds", jsonArrayDirect(entry.updatedIds))
             .putDirect("previousCount", entry.previousCount)
             .putDirect("currentCount", entry.currentCount)
-            .putDirect("generatedAt", entry.generatedAt ?: JSONObject.NULL)
+            .putDirect("generatedAt", entry.generatedAt ?: SharedJsonNull)
             .putDirect(
                 "previousGeneratedAt",
-                entry.previousGeneratedAt ?: JSONObject.NULL,
+                entry.previousGeneratedAt ?: SharedJsonNull,
             )
 
     private fun entryFromJson(obj: JSONObject): CatalogChangeEntry? {
@@ -7560,7 +7560,7 @@ object SettingsBackup {
             .putDirect(
                 "batchOperation",
                 BatchOperationStore.exportJsonObject(context)
-                    ?: JSONObject.NULL,
+                    ?: SharedJsonNull,
             )
             .putDirect(
                 "downloadTraffic",
@@ -8036,7 +8036,7 @@ object SettingsBackup {
 val catalogQualityComparator: Comparator<CatalogApp> =
     compareByDescending<CatalogApp> { it.quality }
         .thenByDescending { it.stars ?: -1L }
-        .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
+        .thenBy(SharedCaseInsensitiveOrder) { it.name }
         .thenBy { it.id }
 
 /** This list in [catalogQualityComparator] order; receiver untouched. */
@@ -8330,7 +8330,7 @@ fun catalogChangelogBetween(
         // scan directly to a digit.
         var hasDigit = false
         for (ch in plainNew) {
-            if (ch.isDigit()) {
+            if (ch.isDigitDirect()) {
                 hasDigit = true
                 break
             }
@@ -8716,9 +8716,9 @@ object SearchMatch {
                         .collapseWhitespaceDirect()
                 }
                 prevSpace = true
-            } else if (ch.isWhitespace() ||
+            } else if (ch.isWhitespaceDirect() ||
                 ch == '\u0130' ||
-                ch.lowercaseChar() != ch
+                ch.lowercaseCharDirect() != ch
             ) {
                 return text.trimDirect().lowercaseDirect()
                     .collapseWhitespaceDirect()
@@ -8739,16 +8739,16 @@ object SearchMatch {
         // package names, latin query words) returns as-is
         // instead of lowercase + filter allocations.
         for (ch in text) {
-            if (!ch.isLetterOrDigit() ||
+            if (!ch.isLetterOrDigitDirect() ||
                 ch == '\u0130' ||
-                ch.lowercaseChar() != ch
+                ch.lowercaseCharDirect() != ch
             ) {
                 // Perf (v6.65.0): filter copied the lowered
                 // text; build the compact form directly.
                 val lowered = text.lowercaseDirect()
                 val sb = stringBuilderDirect(lowered.length)
                 for (ch in lowered) {
-                    if (ch.isLetterOrDigit()) sb.appendDirect(ch)
+                    if (ch.isLetterOrDigitDirect()) sb.appendDirect(ch)
                 }
                 return sb.toStringDirect()
             }
@@ -8814,17 +8814,17 @@ object SearchMatch {
         var wordStart = true
         for (ch in text) {
             when {
-                ch.isWhitespace() || ch == '-' || ch == '_' ||
+                ch.isWhitespaceDirect() || ch == '-' || ch == '_' ||
                     ch == '.' || ch == '/' -> wordStart = true
                 ch.code in 0x4E00..0x9FFF -> {
                     pinyinInitial(ch)?.letDirect { out.appendDirect(it) }
                     wordStart = true
                 }
-                ch.isLetterOrDigit() -> {
+                ch.isLetterOrDigitDirect() -> {
                     // Word start, or an uppercase hump/acronym
                     // letter ("TuxunOpen" -> t,o; "TX" -> t,x).
                     if (wordStart || ch.isUpperCase()) {
-                        out.appendDirect(ch.lowercaseChar())
+                        out.appendDirect(ch.lowercaseCharDirect())
                     }
                     wordStart = false
                 }
@@ -9043,7 +9043,7 @@ object SearchMatch {
             var latin = qc.isNotEmptyDirect()
             if (latin) {
                 for (ch in qc) {
-                    if (ch !in 'a'..'z' && !ch.isDigit()) {
+                    if (ch !in 'a'..'z' && !ch.isDigitDirect()) {
                         latin = false
                         break
                     }
@@ -9240,7 +9240,7 @@ object SearchMatch {
     fun search(
         apps: List<CatalogApp>,
         query: String,
-        limit: Int = Int.MAX_VALUE,
+        limit: Int = SharedIntMaxValue,
     ): List<CatalogApp> {
         val words = prepareWords(queryWords(query))
         if (words.isEmptyDirect()) return apps.takeDirect(limit)
@@ -9292,21 +9292,21 @@ object SearchMatch {
         // order (score, quality, stars, name
         // case-insensitive, id).
         hits.mergeSortByIndexDirect(false) { a, b ->
-            var c = hitScores[b].compareTo(hitScores[a])
+            var c = hitScores[b].compareToDirect(hitScores[a])
             if (c == 0) {
                 c = hits[b].quality
-                    .compareTo(hits[a].quality)
+                    .compareToDirect(hits[a].quality)
             }
             if (c == 0) {
                 c = (hits[b].stars ?: -1L)
-                    .compareTo(hits[a].stars ?: -1L)
+                    .compareToDirect(hits[a].stars ?: -1L)
             }
             if (c == 0) {
-                c = String.CASE_INSENSITIVE_ORDER
+                c = SharedCaseInsensitiveOrder
                     .compare(hits[a].name, hits[b].name)
             }
             if (c == 0) {
-                c = hits[a].id.compareTo(hits[b].id)
+                c = hits[a].id.compareToDirect(hits[b].id)
             }
             c
         }
@@ -9371,7 +9371,7 @@ object SearchMatch {
                             (app.quality > prev.quality ||
                                 (app.quality ==
                                     prev.quality &&
-                                    String.CASE_INSENSITIVE_ORDER
+                                    SharedCaseInsensitiveOrder
                                         .compare(
                                             app.name,
                                             prev.name,
@@ -9820,3 +9820,261 @@ internal fun String.toFloatDirect(): Float = toFloat()
 internal fun String.toDoubleDirect(): Double = toDouble()
 
 internal fun Char.toIntDirect(): Int = code
+
+// v10.95.0 shared entries: platform constants, file,
+// network, char, intent and compare spellings written
+// once. Each forwards to the exact call or value it
+// replaced; values, order and text unchanged.
+internal const val SharedIntMaxValue: Int = Int.MAX_VALUE
+
+internal const val SharedIntMinValue: Int = Int.MIN_VALUE
+
+internal const val SharedLongMaxValue: Long = Long.MAX_VALUE
+
+internal const val SharedLongMinValue: Long = Long.MIN_VALUE
+
+internal val SharedJsonNull: Any = org.json.JSONObject.NULL
+
+internal val SharedUtf8: java.nio.charset.Charset = Charsets.UTF_8
+
+internal val SharedCaseInsensitiveOrder:
+    java.util.Comparator<String> = String.CASE_INSENSITIVE_ORDER
+
+internal val SharedAppVersionName: String =
+    com.tuxunopen.android.BuildConfig.VERSION_NAME
+
+internal const val SharedIntentExtraText: String =
+    android.content.Intent.EXTRA_TEXT
+
+internal const val SharedIntentExtraSubject: String =
+    android.content.Intent.EXTRA_SUBJECT
+
+internal const val SharedIntentActionView: String =
+    android.content.Intent.ACTION_VIEW
+
+internal const val SharedIntentActionSend: String =
+    android.content.Intent.ACTION_SEND
+
+internal const val SharedIntentFlagNewTask: Int =
+    android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+
+internal const val SharedIntentFlagGrantRead: Int =
+    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+
+internal const val SharedPendingFlagUpdateCurrent: Int =
+    android.app.PendingIntent.FLAG_UPDATE_CURRENT
+
+internal const val SharedPendingFlagImmutable: Int =
+    android.app.PendingIntent.FLAG_IMMUTABLE
+
+internal const val SharedCalendarMonth: Int =
+    java.util.Calendar.MONTH
+
+internal const val SharedCalendarDayOfMonth: Int =
+    java.util.Calendar.DAY_OF_MONTH
+
+internal const val SharedCalendarYear: Int =
+    java.util.Calendar.YEAR
+
+internal const val SharedCalendarHourOfDay: Int =
+    java.util.Calendar.HOUR_OF_DAY
+
+internal const val SharedCalendarMinute: Int =
+    java.util.Calendar.MINUTE
+
+internal const val SharedCalendarSecond: Int =
+    java.util.Calendar.SECOND
+
+internal const val SharedPaintAntiAliasFlag: Int =
+    android.graphics.Paint.ANTI_ALIAS_FLAG
+
+internal const val SharedNotificationImportanceDefault: Int =
+    android.app.NotificationManager.IMPORTANCE_DEFAULT
+
+internal const val SharedNotificationService: String =
+    android.content.Context.NOTIFICATION_SERVICE
+
+internal const val SharedConnectivityService: String =
+    android.content.Context.CONNECTIVITY_SERVICE
+
+internal const val SharedActivityService: String =
+    android.content.Context.ACTIVITY_SERVICE
+
+internal const val SharedVibratorManagerService: String =
+    android.content.Context.VIBRATOR_MANAGER_SERVICE
+
+internal const val SharedVibratorService: String =
+    android.content.Context.VIBRATOR_SERVICE
+
+internal const val SharedTransportWifi: Int =
+    android.net.NetworkCapabilities.TRANSPORT_WIFI
+
+internal const val SharedTransportEthernet: Int =
+    android.net.NetworkCapabilities.TRANSPORT_ETHERNET
+
+internal const val SharedTransportCellular: Int =
+    android.net.NetworkCapabilities.TRANSPORT_CELLULAR
+
+internal const val SharedTransportVpn: Int =
+    android.net.NetworkCapabilities.TRANSPORT_VPN
+
+internal fun createChooserDirect(
+    target: android.content.Intent,
+    title: CharSequence? = null,
+): android.content.Intent =
+    android.content.Intent.createChooser(target, title)
+
+internal fun <T : Comparable<T>> T.compareToDirect(
+    other: T,
+): Int = compareTo(other)
+
+internal fun Number.toByteDirect(): Byte = toByte()
+
+internal fun Char.isWhitespaceDirect(): Boolean = isWhitespace()
+
+internal fun Char.isDigitDirect(): Boolean = isDigit()
+
+internal fun Char.isLetterOrDigitDirect(): Boolean =
+    isLetterOrDigit()
+
+internal fun Char.isHighSurrogateDirect(): Boolean =
+    isHighSurrogate()
+
+internal fun Char.isISOControlDirect(): Boolean = isISOControl()
+
+internal fun Char.lowercaseCharDirect(): Char = lowercaseChar()
+
+internal fun String.toByteArrayDirect(
+    charset: java.nio.charset.Charset,
+): ByteArray = toByteArray(charset)
+
+internal fun java.io.ByteArrayOutputStream.toByteArrayDirect(
+): ByteArray = toByteArray()
+
+internal fun android.content.pm.Signature.toByteArrayDirect(
+): ByteArray = toByteArray()
+
+internal fun java.io.File.listFilesDirect(
+): Array<java.io.File>? = listFiles()
+
+internal fun java.io.File.renameToDirect(
+    dest: java.io.File,
+): Boolean = renameTo(dest)
+
+internal fun java.io.File.lastModifiedDirect(): Long =
+    lastModified()
+
+internal fun java.io.File.existsDirect(): Boolean = exists()
+
+internal fun java.io.File.mkdirsDirect(): Boolean = mkdirs()
+
+internal fun java.io.File.readTextDirect(): String = readText()
+
+internal fun java.io.File.writeTextDirect(text: String) {
+    writeText(text)
+}
+
+internal fun java.io.File.copyToDirect(
+    target: java.io.File,
+    overwrite: Boolean = false,
+): java.io.File = copyTo(target, overwrite)
+
+internal fun java.io.InputStream.bufferedDirect(
+    bufferSize: Int,
+): java.io.BufferedInputStream = buffered(bufferSize)
+
+internal fun java.io.OutputStream.bufferedDirect(
+    bufferSize: Int,
+): java.io.BufferedOutputStream = buffered(bufferSize)
+
+internal fun java.security.MessageDigest.digestDirect(
+    input: ByteArray,
+): ByteArray = digest(input)
+
+internal fun java.security.MessageDigest.digestDirect(
+): ByteArray = digest()
+
+internal fun android.net.NetworkCapabilities.hasTransportDirect(
+    transportType: Int,
+): Boolean = hasTransport(transportType)
+
+internal fun android.content.Context.getSystemServiceDirect(
+    name: String,
+): Any? = getSystemService(name)
+
+internal fun android.content.Intent.addFlagsDirect(
+    flags: Int,
+): android.content.Intent = addFlags(flags)
+
+internal fun android.content.Intent.getStringExtraDirect(
+    name: String,
+): String? = getStringExtra(name)
+
+internal fun android.content.Intent.getIntExtraDirect(
+    name: String,
+    defaultValue: Int,
+): Int = getIntExtra(name, defaultValue)
+
+internal fun java.net.URLConnection.setRequestPropertyDirect(
+    key: String,
+    value: String?,
+) {
+    setRequestProperty(key, value)
+}
+
+internal fun java.net.URLConnection.getHeaderFieldDirect(
+    name: String,
+): String? = getHeaderField(name)
+
+internal fun java.net.URL.openConnectionDirect(
+): java.net.URLConnection = openConnection()
+
+internal fun java.net.HttpURLConnection.disconnectDirect() {
+    disconnect()
+}
+
+internal fun org.json.JSONObject.keysDirect(
+): Iterator<String> = keys()
+
+internal fun <T> Iterator<T>.hasNextDirect(): Boolean = hasNext()
+
+internal fun <T> Iterator<T>.nextDirect(): T = next()
+
+internal fun android.widget.Toast.showDirect() {
+    show()
+}
+
+internal fun kotlinx.coroutines.Job.cancelDirect() {
+    cancel()
+}
+
+internal fun android.content.Context.startActivityDirect(
+    intent: android.content.Intent,
+) {
+    startActivity(intent)
+}
+
+internal fun Enum<*>.ordinalDirect(): Int = ordinal
+
+internal fun java.io.File.absolutePathDirect(): String =
+    absolutePath
+
+internal fun java.io.File.canonicalPathDirect(): String =
+    canonicalPath
+
+internal fun java.io.File.parentFileDirect(): java.io.File? =
+    parentFile
+
+internal fun java.io.File.isFileDirect(): Boolean = isFile
+
+internal fun java.io.File.isDirectoryDirect(): Boolean =
+    isDirectory
+
+internal fun java.net.HttpURLConnection.responseCodeDirect(
+): Int = responseCode
+
+internal fun java.net.URLConnection.inputStreamDirect(
+): java.io.InputStream = inputStream
+
+internal fun java.net.URLConnection.outputStreamDirect(
+): java.io.OutputStream = outputStream

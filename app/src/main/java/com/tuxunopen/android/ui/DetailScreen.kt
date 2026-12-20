@@ -6,6 +6,10 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.SharedIntentExtraText
+import com.tuxunopen.android.data.SharedIntentExtraSubject
+import com.tuxunopen.android.data.SharedIntentActionSend
+import com.tuxunopen.android.data.createChooserDirect
 import com.tuxunopen.android.data.addDirect
 import com.tuxunopen.android.data.clearDirect
 import com.tuxunopen.android.data.appendDirect
@@ -325,17 +329,17 @@ fun DetailScreen(
                         AppIconButton( onClick = {
                             Haptics.tick()
                             shareContext.safeStartActivity(
-                                android.content.Intent.createChooser(
+                                createChooserDirect(
                                     android.content.Intent(
-                                        android.content.Intent.ACTION_SEND,
+                                        android.content.SharedIntentActionSend,
                                     ).applyDirect {
                                         type = "text/plain"
                                         putExtra(
-                                            android.content.Intent.EXTRA_SUBJECT,
+                                            android.content.SharedIntentExtraSubject,
                                             app.name + " · 开源 App",
                                         )
                                         putExtra(
-                                            android.content.Intent.EXTRA_TEXT,
+                                            android.content.SharedIntentExtraText,
                                             shareText(app),
                                         )
                                     },

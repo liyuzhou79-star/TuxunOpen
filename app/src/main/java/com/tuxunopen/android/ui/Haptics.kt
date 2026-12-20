@@ -1,5 +1,8 @@
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.SharedVibratorManagerService
+import com.tuxunopen.android.data.SharedVibratorService
+import com.tuxunopen.android.data.getSystemServiceDirect
 import android.content.Context
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -20,11 +23,11 @@ object Haptics {
     fun init(context: Context) {
         vibrator = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
             val manager =
-                context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
+                context.getSystemServiceDirect(SharedVibratorManagerService) as? VibratorManager
             manager?.defaultVibrator
         } else {
             @Suppress("DEPRECATION")
-            context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+            context.getSystemServiceDirect(SharedVibratorService) as? Vibrator
         }
         cachedHasVibrator = try {
             vibrator?.hasVibrator() == true

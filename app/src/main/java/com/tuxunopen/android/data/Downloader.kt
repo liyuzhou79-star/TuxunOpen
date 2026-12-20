@@ -185,7 +185,7 @@ object DownloadRecords {
                 .replaceDirect(ROW, " ")
             return if (flat.length <= max) {
                 flat
-            } else if (flat[max - 1].isHighSurrogate()) {
+            } else if (flat[max - 1].isHighSurrogateDirect()) {
                 flat.substringDirect(0, max - 1)
             } else {
                 flat.substringDirect(0, max)
@@ -223,7 +223,7 @@ object NetworkCheck {
     ): ConnectivityManager? {
         cachedManager?.letDirect { return it }
         val cm = context.applicationContext
-            .getSystemService(Context.CONNECTIVITY_SERVICE)
+            .getSystemServiceDirect(SharedConnectivityService)
             as? ConnectivityManager
         cachedManager = cm
         return cm
@@ -244,8 +244,8 @@ object NetworkCheck {
 
     fun isWifi(context: Context): Boolean {
         val caps = capabilities(context) ?: return false
-        return caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+        return caps.hasTransportDirect(SharedTransportWifi) ||
+            caps.hasTransportDirect(SharedTransportEthernet)
     }
 
     /**
@@ -262,10 +262,10 @@ object NetworkCheck {
             ?: return false to false
         return caps.hasCapability(
             NetworkCapabilities.NET_CAPABILITY_INTERNET,
-        ) to (caps.hasTransport(
-            NetworkCapabilities.TRANSPORT_WIFI,
-        ) || caps.hasTransport(
-            NetworkCapabilities.TRANSPORT_ETHERNET,
+        ) to (caps.hasTransportDirect(
+            SharedTransportWifi,
+        ) || caps.hasTransportDirect(
+            SharedTransportEthernet,
         ))
     }
 }
@@ -527,16 +527,16 @@ object StorageManager {
         stack.addDirect(root)
         while (stack.isNotEmptyDirect()) {
             val dir = stack.removeAt(stack.size - 1)
-            val children = dir.listFiles() ?: continue
+            val children = dir.listFilesDirect() ?: continue
             for (child in children) {
-                if (child.isDirectory) {
+                if (child.isDirectoryDirect()) {
                     if (!java.nio.file.Files.isSymbolicLink(
                             child.toPath(),
                         )
                     ) {
                         stack.addDirect(child)
                     }
-                } else if (child.isFile) {
+                } else if (child.isFileDirect()) {
                     action(child)
                 }
             }
@@ -574,7 +574,7 @@ object StorageManager {
         keep: File?,
         listed: List<CachedApk>,
     ): StorageCleanResult {
-        val keepPath = keep?.canonicalPath
+        val keepPath = keep?.canonicalPathDirect()
         var freed = 0L
         var deleted = 0
         // Perf (v6.45.0): two filter passes built two
@@ -584,7 +584,7 @@ object StorageManager {
             // Perf (v6.47.0): no canonicalPath resolve
             // per package when nothing is being kept.
             if (keepPath != null &&
-                target.file.canonicalPath == keepPath
+                target.file.canonicalPathDirect() == keepPath
             ) {
                 continue
             }
@@ -757,7 +757,7 @@ object StorageManager {
         val days = SettingsStore.offlineRetentionDays(context)
         if (days <= 0) return StorageCleanResult()
         val cutoff = nowMillis - days.toLongDirect() * 24 * 3600 * 1000
-        val keepPath = keep?.canonicalPath
+        val keepPath = keep?.canonicalPathDirect()
         var offlineFreed = 0L
         var offlineDeleted = 0
         var partialFreed = 0L
@@ -765,7 +765,7 @@ object StorageManager {
         for (cached in listed ?: OfflinePackages.list(context)) {
             if (cached.modifiedMillis >= cutoff) continue
             if (keepPath != null &&
-                cached.file.canonicalPath == keepPath
+                cached.file.canonicalPathDirect() == keepPath
             ) {
                 continue
             }
@@ -812,7 +812,7 @@ object StorageManager {
         // so retention lists after its own days check.
         var listed: List<CachedApk>? = null
         if (!appId.isNullOrBlankDirect()) {
-            val keepPath = keep?.canonicalPath
+            val keepPath = keep?.canonicalPathDirect()
             var freed = 0L
             var deleted = 0
             val packages = OfflinePackages.list(context)
@@ -821,7 +821,7 @@ object StorageManager {
                 if (cached.isPartial) continue
                 if (cached.appId != appId) continue
                 if (keepPath != null &&
-                    cached.file.canonicalPath == keepPath
+                    cached.file.canonicalPathDirect() == keepPath
                 ) {
                     continue
                 }
@@ -865,16 +865,16 @@ object StorageCleaner {
         stack.addDirect(root)
         while (stack.isNotEmptyDirect()) {
             val dir = stack.removeAt(stack.size - 1)
-            val children = dir.listFiles() ?: continue
+            val children = dir.listFilesDirect() ?: continue
             for (child in children) {
-                if (child.isDirectory) {
+                if (child.isDirectoryDirect()) {
                     if (!java.nio.file.Files.isSymbolicLink(
                             child.toPath(),
                         )
                     ) {
                         stack.addDirect(child)
                     }
-                } else if (child.isFile) {
+                } else if (child.isFileDirect()) {
                     action(child)
                 }
             }
@@ -940,7 +940,7 @@ internal fun isSafeHttpsAuthority(url: String): Boolean {
     if (url.length !in 9..8192) return false
     if (!url.startsWithDirect("https://", true)) return false
     for (ch in url) {
-        if (ch.isWhitespace() || ch.isISOControl() ||
+        if (ch.isWhitespaceDirect() || ch.isISOControlDirect() ||
             ch == '\\'
         ) {
             return false
@@ -1250,7 +1250,7 @@ object Downloader {
             )
         }
         val target = targetFile(context, app)
-        val part = fileDirect(target.parentFile, target.name + ".part")
+        val part = fileDirect(target.parentFileDirect(), target.name + ".part")
         // Disk-space pre-check (v2.3.0): fail plainly up front
         // instead of dying mid-download with a cryptic IO error.
         // Kept .part bytes already occupy space, so only the
@@ -1261,11 +1261,11 @@ object Downloader {
                 .coerceAtLeastDirect(0L) + 8L * 1024 * 1024
             val usable = try {
                 android.os.StatFs(
-                    target.parentFile?.absolutePath
-                        ?: context.cacheDir.absolutePath,
+                    target.parentFileDirect()?.absolutePathDirect()
+                        ?: context.cacheDir.absolutePathDirect(),
                 ).availableBytes
             } catch (_: Exception) {
-                Long.MAX_VALUE
+                SharedLongMaxValue
             }
             if (usable < needed) {
                 return fail(
@@ -1622,7 +1622,7 @@ object Downloader {
         isCancelled: () -> Boolean = { false },
         progress: (Long, Long, Long) -> Unit,
     ) {
-        val tmp = fileDirect(target.parentFile, target.name + ".part")
+        val tmp = fileDirect(target.parentFileDirect(), target.name + ".part")
         var current = url
         // Perf (v10.41.0): parsed URL carried
         // across hops/restarts; the guards still
@@ -1680,7 +1680,7 @@ object Downloader {
             // the plain guard verdict, not a parse
             // error (v10.41.0).
             if (parsed == null) parsed = URL(current)
-            val conn = (parsed!!.openConnection() as HttpURLConnection).applyDirect {
+            val conn = (parsed!!.openConnectionDirect() as HttpURLConnection).applyDirect {
                 connectTimeout = 20_000
                 readTimeout = 60_000
                 instanceFollowRedirects = false
@@ -1690,10 +1690,10 @@ object Downloader {
                 }
             }
             try {
-                val code = conn.responseCode
+                val code = conn.responseCodeDirect()
                 if (code in 300..399) {
                     val location = conn
-                        .getHeaderField("Location")
+                        .getHeaderFieldDirect("Location")
                         ?.trimDirect()
                         ?.takeIfDirect {
                             it.isNotEmptyDirect()
@@ -1733,7 +1733,7 @@ object Downloader {
                             "详情页的官方页面手动下载。",
                     )
                 }
-                val rangeHeader = conn.getHeaderField("Content-Range")
+                val rangeHeader = conn.getHeaderFieldDirect("Content-Range")
                 if (code == 206) {
                     val start = contentRangeStart(rangeHeader)
                     // Fail-safe (v9.3.0): a 206 with no
@@ -1775,7 +1775,7 @@ object Downloader {
                 var done = base
                 var sessionBytes = 0L
                 progress(done, total, sessionBytes)
-                conn.inputStream.use { input ->
+                conn.inputStreamDirect().use { input ->
                     FileOutputStream(tmp, append).use { output ->
                         val buffer = ioBuffer()
                         // Perf (v10.2.0): the live cap was
@@ -1872,13 +1872,13 @@ object Downloader {
                     throw IOException("下载数据对不上，多收了字节")
                 }
                 target.deleteDirect()
-                if (!tmp.renameTo(target)) {
-                    tmp.copyTo(target, overwrite = true)
+                if (!tmp.renameToDirect(target)) {
+                    tmp.copyToDirect(target, overwrite = true)
                     tmp.deleteDirect()
                 }
                 return
             } finally {
-                conn.disconnect()
+                conn.disconnectDirect()
             }
         }
     }
@@ -1893,7 +1893,7 @@ object Downloader {
             @Suppress("DEPRECATION")
             PackageManager.GET_SIGNATURES
         }
-        val archive = pm.getPackageArchiveInfo(file.absolutePath, flags)
+        val archive = pm.getPackageArchiveInfo(file.absolutePathDirect(), flags)
             ?: return "这个文件不是能安装的 APK，已拦下不装。"
         if (archive.packageName != app.packageName) {
             return "包名对不上：目录里是 ${app.packageName}，下载下来的是 " +
@@ -1988,7 +1988,7 @@ object Downloader {
         // Buffered (v10.38.0): hashing a several
         // hundred MB package read the raw stream;
         // same bytes, same hash.
-        file.inputStream().buffered(64 * 1024).use { input ->
+        file.inputStream().bufferedDirect(64 * 1024).use { input ->
             val buffer = ioBuffer()
             while (true) {
                 val read = input.read(buffer)
@@ -1996,17 +1996,17 @@ object Downloader {
                 digest.update(buffer, 0, read)
             }
         }
-        return digest.digest().hexString()
+        return digest.digestDirect().hexString()
     }
 
     fun installIntent(context: Context, file: File): Intent {
         val uri = FileProvider.getUriForFile(
             context, "${context.packageName}.fileprovider", file,
         )
-        return Intent(Intent.ACTION_VIEW).applyDirect {
+        return Intent(SharedIntentActionView).applyDirect {
             setDataAndType(uri, "application/vnd.android.package-archive")
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            addFlags(SharedIntentFlagGrantRead)
+            addFlags(SharedIntentFlagNewTask)
         }
     }
 
@@ -2029,7 +2029,7 @@ object Downloader {
     ): NotificationManager {
         cachedNotificationManager?.letDirect { return it }
         val manager = context.applicationContext
-            .getSystemService(Context.NOTIFICATION_SERVICE)
+            .getSystemServiceDirect(SharedNotificationService)
             as NotificationManager
         cachedNotificationManager = manager
         return manager
@@ -2042,13 +2042,13 @@ object Downloader {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 manager.createNotificationChannel(
                     NotificationChannel(
-                        channelId, "下载完成", NotificationManager.IMPORTANCE_DEFAULT,
+                        channelId, "下载完成", SharedNotificationImportanceDefault,
                     ),
                 )
             }
             val pending = PendingIntent.getActivity(
                 context, app.id.hashCode(), installIntent(context, file),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                SharedPendingFlagUpdateCurrent or SharedPendingFlagImmutable,
             )
             val notification = NotificationCompat.Builder(context, channelId)
                 .setSmallIcon(R.mipmap.ic_launcher)
@@ -2126,10 +2126,10 @@ object OfflinePackages {
         val cut = baseName.lastIndexOfDirect('-')
         if (cut > 0) {
             val tail = baseName.substringDirect(cut + 1)
-            val looksLikeVersion = tail.firstDirectOrNull()?.isDigit() == true ||
+            val looksLikeVersion = tail.firstDirectOrNull()?.isDigitDirect() == true ||
                 (tail.length > 1 &&
                     (tail[0] == 'v' || tail[0] == 'V') &&
-                    tail[1].isDigit())
+                    tail[1].isDigitDirect())
             if (looksLikeVersion) {
                 return baseName.substringDirect(0, cut) to tail
             }
@@ -2146,7 +2146,7 @@ object OfflinePackages {
         context: Context,
         catalog: List<CatalogApp> = emptyListDirect(),
     ): List<CachedApk> {
-        val files = downloadDir(context).listFiles() ?: return emptyListDirect()
+        val files = downloadDir(context).listFilesDirect() ?: return emptyListDirect()
         // Perf (v10.29.0): no cached files means no
         // listing; skip building the whole-catalog
         // id set just to return empty.
@@ -2166,7 +2166,7 @@ object OfflinePackages {
         }
         val out = ArrayList<CachedApk>(files.size)
         for (file in files) {
-            if (!file.isFile) continue
+            if (!file.isFileDirect()) continue
             val name = file.name
             if (!name.endsWithDirect(".apk") &&
                 !name.endsWithDirect(".apk.part")
@@ -2183,7 +2183,7 @@ object OfflinePackages {
                     appId = appId,
                     version = version,
                     sizeBytes = file.lengthDirect(),
-                    modifiedMillis = file.lastModified(),
+                    modifiedMillis = file.lastModifiedDirect(),
                     isPartial = isPartial,
                 ),
             )
@@ -2201,10 +2201,10 @@ object OfflinePackages {
         // every CachedApk just to add up sizes. Sum the
         // same files directly; partials are the ".part"
         // ones, exactly as list() marked them.
-        val files = downloadDir(context).listFiles() ?: return 0L
+        val files = downloadDir(context).listFilesDirect() ?: return 0L
         var total = 0L
         for (file in files) {
-            if (!file.isFile) continue
+            if (!file.isFileDirect()) continue
             val name = file.name
             val isPartial = name.endsWithDirect(".apk.part")
             if (!isPartial && !name.endsWithDirect(".apk")) continue
@@ -2224,11 +2224,11 @@ object OfflinePackages {
      * .apk or .apk.part.
      */
     fun count(context: Context): Int {
-        val files = downloadDir(context).listFiles()
+        val files = downloadDir(context).listFilesDirect()
             ?: return 0
         var total = 0
         for (file in files) {
-            if (!file.isFile) continue
+            if (!file.isFileDirect()) continue
             val name = file.name
             if (name.endsWithDirect(".apk") ||
                 name.endsWithDirect(".apk.part")
@@ -2249,10 +2249,10 @@ object OfflinePackages {
      */
     fun packageTotals(context: Context): LongArray {
         val totals = LongArray(5)
-        val files = downloadDir(context).listFiles()
+        val files = downloadDir(context).listFilesDirect()
             ?: return totals
         for (file in files) {
-            if (!file.isFile) continue
+            if (!file.isFileDirect()) continue
             val name = file.name
             if (!name.endsWithDirect(".apk") &&
                 !name.endsWithDirect(".apk.part")
@@ -2280,7 +2280,7 @@ object OfflinePackages {
         return try {
             val dir = downloadDir(context).canonicalFile
             val target = file.canonicalFile
-            if (target.parentFile != dir) return false
+            if (target.parentFileDirect() != dir) return false
             target.deleteDirect()
         } catch (_: Exception) {
             false
@@ -2366,7 +2366,7 @@ object IconPreloader {
         synchronized(nameMemo) {
             nameMemo.getOrPutDirect(url) {
                 SHA256.get()
-                    .digest(url.toByteArray(Charsets.UTF_8))
+                    .digestDirect(url.toByteArrayDirect(SharedUtf8))
                     .hexString()
             }
         }
@@ -2446,7 +2446,7 @@ object IconPreloader {
         countBlankUrls: Boolean,
     ): Int {
         val files = iconsDir(context)
-            .listFiles() ?: return 0
+            .listFilesDirect() ?: return 0
         // Perf (v10.29.0): an empty icons dir used
         // to still build the whole catalog name
         // table just to count zero hits.
@@ -2589,13 +2589,13 @@ object IconPreloader {
     /** True for PNG/JPEG/GIF/WebP magic bytes; error pages are not icons. */
     private fun looksLikeImage(bytes: ByteArray): Boolean {
         if (bytes.size < 4) return false
-        val png = bytes[0] == 0x89.toByte() && bytes[1] == 0x50.toByte()
-        val jpeg = bytes[0] == 0xFF.toByte() && bytes[1] == 0xD8.toByte()
-        val gif = bytes[0] == 'G'.code.toByte() &&
-            bytes[1] == 'I'.code.toByte() && bytes[2] == 'F'.code.toByte()
+        val png = bytes[0] == 0x89.toByteDirect() && bytes[1] == 0x50.toByteDirect()
+        val jpeg = bytes[0] == 0xFF.toByteDirect() && bytes[1] == 0xD8.toByteDirect()
+        val gif = bytes[0] == 'G'.code.toByteDirect() &&
+            bytes[1] == 'I'.code.toByteDirect() && bytes[2] == 'F'.code.toByteDirect()
         val webp = bytes.size >= 12 &&
-            bytes[0] == 'R'.code.toByte() && bytes[1] == 'I'.code.toByte() &&
-            bytes[8] == 'W'.code.toByte() && bytes[9] == 'E'.code.toByte()
+            bytes[0] == 'R'.code.toByteDirect() && bytes[1] == 'I'.code.toByteDirect() &&
+            bytes[8] == 'W'.code.toByteDirect() && bytes[9] == 'E'.code.toByteDirect()
         return png || jpeg || gif || webp
     }
 
@@ -2628,7 +2628,7 @@ object IconPreloader {
             var hops = 0
             var code = -1
             while (true) {
-                conn = (parsed.openConnection()
+                conn = (parsed.openConnectionDirect()
                     as HttpURLConnection).applyDirect {
                     connectTimeout = 10_000
                     readTimeout = 20_000
@@ -2637,12 +2637,12 @@ object IconPreloader {
                         "User-Agent", USER_AGENT,
                     )
                 }
-                code = conn.responseCode
+                code = conn.responseCodeDirect()
                 if (code !in 300..399) break
                 val location = conn
-                    .getHeaderField("Location")
+                    .getHeaderFieldDirect("Location")
                     ?.trimDirect()
-                conn.disconnect()
+                conn.disconnectDirect()
                 if (location.isNullOrEmpty() ||
                     ++hops > 3
                 ) {
@@ -2655,7 +2655,7 @@ object IconPreloader {
                 }
             }
             if (code !in 200..299) return false
-            val bytes = conn.inputStream.use { input ->
+            val bytes = conn.inputStreamDirect().use { input ->
                 // Perf (v6.77.0): presize from the reported
                 // length, clamped to the icon cap so a lying
                 // header cannot force a huge allocation.
@@ -2675,7 +2675,7 @@ object IconPreloader {
                     }
                     out.write(buffer, 0, read)
                 }
-                out.toByteArray()
+                out.toByteArrayDirect()
             }
             if (!looksLikeImage(bytes)) return false
             // Write beside then rename, so a killed preload never
@@ -2685,15 +2685,15 @@ object IconPreloader {
             // the same icon at once cannot stomp each
             // other's tmp. Same target file.
             val tmp = fileDirect(
-                target.parentFile,
+                target.parentFileDirect(),
                 target.name + "." + System.nanoTime() + ".tmp",
             )
             // Cleanup (v10.38.0): same stranded-tmp
             // guard as the UI image loader.
             try {
                 tmp.writeBytes(bytes)
-                if (!tmp.renameTo(target)) {
-                    tmp.copyTo(target, overwrite = true)
+                if (!tmp.renameToDirect(target)) {
+                    tmp.copyToDirect(target, overwrite = true)
                 }
             } finally {
                 tmp.deleteDirect()
@@ -2702,7 +2702,7 @@ object IconPreloader {
         } catch (_: Exception) {
             return false
         } finally {
-            conn?.disconnect()
+            conn?.disconnectDirect()
         }
     }
 

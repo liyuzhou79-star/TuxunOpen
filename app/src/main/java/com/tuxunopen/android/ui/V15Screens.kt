@@ -5,6 +5,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.SharedIntentExtraText
+import com.tuxunopen.android.data.SharedIntentActionSend
+import com.tuxunopen.android.data.createChooserDirect
 import com.tuxunopen.android.data.addDirect
 import com.tuxunopen.android.data.toFloatDirect
 
@@ -16,7 +19,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -916,13 +918,13 @@ fun BatchManageScreen(
                             }
                             try {
                                 context.safeStartActivity(
-                                    Intent.createChooser(
+                                    createChooserDirect(
                                         Intent(
-                                            Intent.ACTION_SEND,
+                                            SharedIntentActionSend,
                                         ).applyDirect {
                                             type = "text/plain"
                                             putExtra(
-                                                Intent.EXTRA_TEXT,
+                                                SharedIntentExtraText,
                                                 text,
                                             )
                                         },

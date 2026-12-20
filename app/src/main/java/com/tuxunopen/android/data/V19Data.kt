@@ -1460,14 +1460,14 @@ return jsonObjectDirect()
 .putDirect("intro", intro)
 .putDirect("author", author)
 .putDirect("category", category)
-.putDirect("iconUrl", iconUrl?: JSONObject.NULL)
-.putDirect("screenshotUrl", screenshotUrl?: JSONObject.NULL)
+.putDirect("iconUrl", iconUrl?: SharedJsonNull)
+.putDirect("screenshotUrl", screenshotUrl?: SharedJsonNull)
 .putDirect("badges", jsonArrayDirect(badges))
 .putDirect("facts", factsArr)
-.putDirect("officialUrl", officialUrl?: JSONObject.NULL)
+.putDirect("officialUrl", officialUrl?: SharedJsonNull)
 .putDirect("sourceLabel", sourceLabel)
 .putDirect("isExternal", isExternal)
-.putDirect("personalLine", personalLine?: JSONObject.NULL)
+.putDirect("personalLine", personalLine?: SharedJsonNull)
 .putDirect("footer", footer)
 }
 }
@@ -1629,5 +1629,5 @@ null
 // order.
 private val catalogSubscriptionComparator:
     Comparator<CatalogSubscription> =
-    compareBy<CatalogSubscription> { it.kind.ordinal }
-        .thenBy(String.CASE_INSENSITIVE_ORDER) { it.value }
+    compareBy<CatalogSubscription> { it.kind.ordinalDirect() }
+        .thenBy(SharedCaseInsensitiveOrder) { it.value }

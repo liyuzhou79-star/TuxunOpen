@@ -1,5 +1,9 @@
 package com.tuxunopen.android
 
+import com.tuxunopen.android.data.SharedIntentActionView
+import com.tuxunopen.android.data.SharedIntentFlagNewTask
+import com.tuxunopen.android.data.SharedPendingFlagUpdateCurrent
+import com.tuxunopen.android.data.SharedPendingFlagImmutable
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -111,15 +115,15 @@ class StoreWidgetProvider : AppWidgetProvider() {
         requestCode: Int,
     ): PendingIntent {
         val intent = Intent(context, MainActivity::class.java).applyDirect {
-            action = Intent.ACTION_VIEW
+            action = SharedIntentActionView
             putExtra(MainActivity.EXTRA_SHORTCUT, target)
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+            flags = SharedIntentFlagNewTask or
                 Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         return PendingIntent.getActivity(
             context, requestCode, intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or
-                PendingIntent.FLAG_IMMUTABLE,
+            SharedPendingFlagUpdateCurrent or
+                SharedPendingFlagImmutable,
         )
     }
 
@@ -161,8 +165,8 @@ class StoreWidgetProvider : AppWidgetProvider() {
             R.id.widget_refresh,
             PendingIntent.getBroadcast(
                 context, 3, refresh,
-                PendingIntent.FLAG_UPDATE_CURRENT or
-                    PendingIntent.FLAG_IMMUTABLE,
+                SharedPendingFlagUpdateCurrent or
+                    SharedPendingFlagImmutable,
             ),
         )
         return views

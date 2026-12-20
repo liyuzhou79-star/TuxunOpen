@@ -6,6 +6,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.SharedAppVersionName
+import com.tuxunopen.android.data.SharedIntentExtraText
+import com.tuxunopen.android.data.createChooserDirect
 import com.tuxunopen.android.data.addDirect
 import com.tuxunopen.android.data.toIntDirect
 import com.tuxunopen.android.data.toFloatDirect
@@ -14,7 +17,6 @@ import com.tuxunopen.android.data.nowMillisDirect
 
 import androidx.compose.runtime.Immutable
 import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,7 +31,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import com.tuxunopen.android.BuildConfig
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.todayEpochDay
 import com.tuxunopen.android.data.firstDirect
@@ -144,10 +145,10 @@ private fun runV20Action(
 private fun sharePlainText(context: Context, title: String, text: String) {
     try {
         context.safeStartActivity(
-            Intent.createChooser(
+            createChooserDirect(
             sendIntentDirect().applyDirect {
                 type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, text)
+                putExtra(SharedIntentExtraText, text)
             },
             title,
         ),
@@ -2460,6 +2461,11 @@ null, null, ),
     "这一版为什么说名单和设置读写更轻一点？",
     "全 App 千余处重复写的名单增删清空、文字拼接、本地设置读写、目录数据读取和数字转换收进共享入口，每处不再重复写同一份写法；名单顺序、设置值、目录内容和样子与以前逐条一样。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版为什么说底层写法更轻一点？",
+    "全 App 四百七十多处重复写的平台常量、文件与网络读写、字符判断、分享与系统服务等底层写法收进共享入口，每处不再重复写同一份；数值、文字、时机和样子与以前逐条一样，目录也同步到最新。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2532,7 +2538,7 @@ fun HelpCenterScreen(
                     title = "有问题，先在这里找",
                     body = "共 ${HELP_FAQS.size} 个常见问题，分 " +
                     "${groups.size} 组。当前版本 " +
-                    "v${BuildConfig.VERSION_NAME}，目录里共 " +
+                    "v${SharedAppVersionName}，目录里共 " +
                     "${state.apps.size} 个 App。" +
                     "每条答案下面能直达对应的页面。",
                 )
@@ -3032,7 +3038,7 @@ fun CatalogCoverageScreen(
                             }
                             V20FactRow(
                                 "商店版本",
-                                "v${BuildConfig.VERSION_NAME}",
+                                "v${SharedAppVersionName}",
                             )
                             SpacerH10()
                             AppRowSpaced10 {
@@ -3974,7 +3980,7 @@ private fun coverageShareCached(
         return cached
     }
     val built = buildStringDirect(1024) {
-        appendLine("商店版本 v${BuildConfig.VERSION_NAME}")
+        appendLine("商店版本 v${SharedAppVersionName}")
         if (sourceLabel != null &&
             fetchedAtMillis != null
         ) {

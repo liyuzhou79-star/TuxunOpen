@@ -5,6 +5,25 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.SharedIntMaxValue
+import com.tuxunopen.android.data.SharedJsonNull
+import com.tuxunopen.android.data.SharedUtf8
+import com.tuxunopen.android.data.SharedAppVersionName
+import com.tuxunopen.android.data.SharedIntentExtraText
+import com.tuxunopen.android.data.SharedIntentActionSend
+import com.tuxunopen.android.data.SharedIntentFlagGrantRead
+import com.tuxunopen.android.data.createChooserDirect
+import com.tuxunopen.android.data.getSystemServiceDirect
+import com.tuxunopen.android.data.addFlagsDirect
+import com.tuxunopen.android.data.openConnectionDirect
+import com.tuxunopen.android.data.disconnectDirect
+import com.tuxunopen.android.data.keysDirect
+import com.tuxunopen.android.data.hasNextDirect
+import com.tuxunopen.android.data.nextDirect
+import com.tuxunopen.android.data.showDirect
+import com.tuxunopen.android.data.absolutePathDirect
+import com.tuxunopen.android.data.responseCodeDirect
+import com.tuxunopen.android.data.inputStreamDirect
 import com.tuxunopen.android.data.addDirect
 import com.tuxunopen.android.data.addAllDirect
 import com.tuxunopen.android.data.clearDirect
@@ -73,7 +92,6 @@ import androidx.core.content.FileProvider
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
-import com.tuxunopen.android.BuildConfig
 import com.tuxunopen.android.R
 import com.tuxunopen.android.data.AppLog
 import com.tuxunopen.android.data.todayEpochDay
@@ -144,6 +162,7 @@ import com.tuxunopen.android.data.coerceAtMostDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.95.0 · 3340" to "超大打包精简性能：四百七十多处平台常量、文件与网络等剩余高频写法收进共享入口，离线目录同步最新；样子不变。",
     "v10.94.0 · 3340" to "精简性能：千余处名单增删、文字拼接、本地设置读写、目录读取与数字转换写法收进共享入口；目录与样子不变。",
     "v10.93.0 · 3240" to "精简性能：普通文字、只带修饰的列/盒子、居中盒子、整套规格按钮、底栏条目、带说明图标、角标与空白间隔收进共享入口，五百四十多处少重复规格；目录与样子不变。",
     "v10.92.0 · 3240" to "精简性能：两百七十多处主题取值、文字溢出与字重等剩余高频规格收进共享入口，离线目录同步最新；样子不变。",
@@ -1497,13 +1516,13 @@ private fun MyRoot(
                         )
                     }
                     cleanContext.safeStartActivity(
-                        android.content.Intent.createChooser(
+                        createChooserDirect(
                             android.content.Intent(
-                                android.content.Intent.ACTION_SEND,
+                                android.content.SharedIntentActionSend,
                             ).applyDirect {
                                 type = "text/plain"
                                 putExtra(
-                                    android.content.Intent.EXTRA_TEXT, text,
+                                    android.content.SharedIntentExtraText, text,
                                 )
                             },
                             "分享我的清单",
@@ -1775,7 +1794,7 @@ private fun OfflineScreen(
                         }
                     }
                 }
-                items(shownPackages, key = { it.file.absolutePath }, contentType = { "app" }) { pkg ->
+                items(shownPackages, key = { it.file.absolutePathDirect() }, contentType = { "app" }) { pkg ->
                     val isActive = pkg.app?.id in activeIds
                     AppCard(
                         modifier = sharedFillAnimateItem(),
@@ -1859,7 +1878,7 @@ private fun OfflineScreen(
                                                                     context
                                                                         .packageName,
                                                             ),
-                                                        ).addFlags(
+                                                        ).addFlagsDirect(
                                                             Intent
                                                                 .FLAG_ACTIVITY_NEW_TASK,
                                                         ),
@@ -3142,7 +3161,7 @@ private fun InstalledScreen(
                                     "调不起卸载，可以去系统" +
                                     "设置里手动卸。",
                                 SharedToastLengthShort,
-                            ).show()
+                            ).showDirect()
                         } else {
                             context.safeStartActivity(
                                 intent,
@@ -3502,7 +3521,7 @@ private fun SettingsScreen(
                                                     "开通知",
                                                 android.widget.Toast
                                                     .LENGTH_SHORT,
-                                            ).show()
+                                            ).showDirect()
                                     } catch (_: Exception) {
                                     }
                                 }
@@ -3825,7 +3844,7 @@ private fun AboutScreen(
                     Column {
                         AppHeadlineSmallBoldText("TuxunOpen", color = appOnSurfaceColor())
                         AppBodyText(
-                            "图寻开源商店 · 版本 ${BuildConfig.VERSION_NAME}",
+                            "图寻开源商店 · 版本 ${SharedAppVersionName}",
                             color = appOnSurfaceVariantColor(),
                         )
                         AppBodyText(
@@ -3862,7 +3881,7 @@ private fun AboutScreen(
                             val conn = (java.net.URL(
                                 "https://api.github.com/repos/" +
                                     "liyuzhou79-star/TuxunOpen/releases/latest",
-                            ).openConnection()
+                            ).openConnectionDirect()
                                 as java.net.HttpURLConnection).applyDirect {
                                 connectTimeout = 10_000
                                 readTimeout = 15_000
@@ -3889,9 +3908,9 @@ private fun AboutScreen(
                             // even when the read throws. The
                             // release JSON is a few KB; 512KB
                             // is generous headroom.
-                            val httpCode = conn.responseCode
+                            val httpCode = conn.responseCodeDirect()
                             val body = try {
-                                conn.inputStream.use { input ->
+                                conn.inputStreamDirect().use { input ->
                                     val out =
                                         java.io.ByteArrayOutputStream(
                                             32 * 1024,
@@ -3918,11 +3937,11 @@ private fun AboutScreen(
                                         out.write(buf, 0, n)
                                     }
                                     out.toString(
-                                        Charsets.UTF_8.name(),
+                                        SharedUtf8.name(),
                                     )
                                 }
                             } finally {
-                                conn.disconnect()
+                                conn.disconnectDirect()
                             }
                             // Honesty (v10.4.0): a 404 or
                             // rate-limit body has no tag
@@ -3945,14 +3964,14 @@ private fun AboutScreen(
                             if (tag.isNotBlankDirect() &&
                                 compareVersions(
                                     tag,
-                                    BuildConfig.VERSION_NAME,
+                                    SharedAppVersionName,
                                 ) > 0
                             ) {
                                 "有新版 v$tag，点开去下载"
                             } else if (
                                 tag.isNotBlankDirect()
                             ) {
-                                "已经是最新版 v${BuildConfig.VERSION_NAME}"
+                                "已经是最新版 v${SharedAppVersionName}"
                             } else {
                                 "检查失败，点开手动看"
                             }
@@ -4070,11 +4089,11 @@ private fun AboutScreen(
                             type = "text/plain"
                             putExtra(Intent.EXTRA_STREAM, uri)
                             addFlags(
-                                Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                                SharedIntentFlagGrantRead,
                             )
                         }
                         context.safeStartActivity(
-                            Intent.createChooser(intent, "导出日志"),
+                            createChooserDirect(intent, "导出日志"),
                         )
                     } catch (_: Exception) {
                         try {
@@ -4082,7 +4101,7 @@ private fun AboutScreen(
                                 context,
                                 "导出日志失败，稍后再试",
                                 SharedToastLengthShort,
-                            ).show()
+                            ).showDirect()
                         } catch (_: Exception) {
                         }
                     }
@@ -4136,7 +4155,7 @@ private fun AboutScreen(
                                     // Same cap and plain
                                     // words as safeCopy.
                                     val cm = context
-                                        .getSystemService(
+                                        .getSystemServiceDirect(
                                             android.content.Context
                                                 .CLIPBOARD_SERVICE,
                                         ) as? android.content
@@ -4169,7 +4188,7 @@ private fun AboutScreen(
                                                     android.widget
                                                         .Toast
                                                         .LENGTH_LONG,
-                                                ).show()
+                                                ).showDirect()
                                         } catch (_: Exception) {
                                         }
                                     }
@@ -4410,10 +4429,10 @@ private fun FavoritesScreen(
                         "在 TuxunOpen「我的收藏」里点「导入收藏」，粘贴下面这段就能恢复：\n" +
                         favoritesExportText(state, favContext)
                     favContext.safeStartActivity(
-                        Intent.createChooser(
+                        createChooserDirect(
                             sendIntentDirect().applyDirect {
                                 type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, text)
+                                putExtra(SharedIntentExtraText, text)
                             },
                             "导出我的收藏",
                         ),
@@ -5958,7 +5977,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                 AppColumnPadding18 {
                     val sourceSpread = rememberDirect(apps) {
                         statsPiece(apps, "source") {
-                            countDesc(apps, Int.MAX_VALUE) {
+                            countDesc(apps, SharedIntMaxValue) {
                                 it.sourceLabel
                             }
                         }
@@ -5973,7 +5992,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                 AppColumnPadding18 {
                     val categorySpread = rememberDirect(apps) {
                         statsPiece(apps, "category") {
-                            countDesc(apps, Int.MAX_VALUE) {
+                            countDesc(apps, SharedIntMaxValue) {
                                 it.category
                             }
                         }
@@ -6765,10 +6784,10 @@ private fun SettingsBackupCard(state: StoreState) {
                             "粘贴下面这段就能恢复：\n" +
                             settingsBackupText(state, context)
                         context.safeStartActivity(
-                            Intent.createChooser(
+                            createChooserDirect(
                                 sendIntentDirect().applyDirect {
                                     type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, text)
+                                    putExtra(SharedIntentExtraText, text)
                                 },
                                 "导出设置备份",
                             ),
@@ -6988,7 +7007,7 @@ private fun settingsBackupText(
         .putDirect(
             "batchOperation",
             com.tuxunopen.android.data.BatchOperationStore
-                .exportJsonObject(context) ?: JSONObject.NULL,
+                .exportJsonObject(context) ?: SharedJsonNull,
         )
         .toStringDirect()
 }
@@ -7171,15 +7190,15 @@ private fun applySettingsBackup(
     val tags = root.optJSONObjectDirect("favoriteTags")
     if (tags != null) {
         val incoming = LinkedHashMap<String, List<String>>()
-        val keys = tags.keys()
+        val keys = tags.keysDirect()
         // Fail-safe (v10.40.0): same caps the tag
         // store's own loader applies (10000 keys,
         // 100 scanned per app, blank/over-long
         // ids skipped); normal tags unchanged.
         var scannedKeys = 0
-        while (keys.hasNext() && scannedKeys < 10_000) {
+        while (keys.hasNextDirect() && scannedKeys < 10_000) {
             scannedKeys++
-            val id = keys.next()
+            val id = keys.nextDirect()
             if (id.isBlankDirect() || id.length > 200) {
                 continue
             }

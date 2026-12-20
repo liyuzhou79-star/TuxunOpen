@@ -6,6 +6,13 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.SharedIntentExtraText
+import com.tuxunopen.android.data.SharedIntentExtraSubject
+import com.tuxunopen.android.data.SharedIntentFlagGrantRead
+import com.tuxunopen.android.data.SharedPaintAntiAliasFlag
+import com.tuxunopen.android.data.SharedActivityService
+import com.tuxunopen.android.data.createChooserDirect
+import com.tuxunopen.android.data.getSystemServiceDirect
 import com.tuxunopen.android.data.addDirect
 import com.tuxunopen.android.data.clearDirect
 import com.tuxunopen.android.data.toIntDirect
@@ -1097,8 +1104,8 @@ private data class MemorySnapshot(
 private fun readMemorySnapshot(context: Context): MemorySnapshot {
     val runtime = Runtime.getRuntime()
     val heapUsed = runtime.totalMemory() - runtime.freeMemory()
-    val manager = context.getSystemService(
-        Context.ACTIVITY_SERVICE,
+    val manager = context.getSystemServiceDirect(
+        SharedActivityService,
     ) as? android.app.ActivityManager
     val info = android.app.ActivityManager.MemoryInfo()
     manager?.getMemoryInfo(info)
@@ -1385,12 +1392,12 @@ fun PerformanceScreen(
                         onClick = {
                             try {
                                 context.safeStartActivity(
-                                    Intent.createChooser(
+                                    createChooserDirect(
                                         sendIntentDirect()
                                             .applyDirect {
                                                 type = "text/plain"
                                                 putExtra(
-                                                    Intent.EXTRA_TEXT,
+                                                    SharedIntentExtraText,
                                                     report.toShareText(),
                                                 )
                                             },
@@ -1843,7 +1850,7 @@ private fun textPaint(
     sizePx: Float,
     color: Int,
     bold: Boolean = false,
-): TextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).applyDirect {
+): TextPaint = TextPaint(SharedPaintAntiAliasFlag).applyDirect {
     textSize = sizePx
     this.color = color
     typeface = if (bold) {
@@ -1908,7 +1915,7 @@ private fun drawRoundedBitmap(
         bitmap,
         Rect(srcX, srcY, srcX + srcW, srcY + srcH),
         dest,
-        Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG),
+        Paint(SharedPaintAntiAliasFlag or Paint.FILTER_BITMAP_FLAG),
     )
     canvas.restore()
 }
@@ -2017,7 +2024,7 @@ private fun renderShareCardBitmap(
     val canvas = Canvas(bitmap)
     canvas.drawColor(colors.surface)
     // Header band with rounded bottom corners.
-    val headerPaint = Paint(Paint.ANTI_ALIAS_FLAG).applyDirect {
+    val headerPaint = Paint(SharedPaintAntiAliasFlag).applyDirect {
         color = colors.header
     }
     canvas.drawRoundRect(
@@ -2031,7 +2038,7 @@ private fun renderShareCardBitmap(
     if (icon != null) {
         drawRoundedBitmap(canvas, icon, iconRect, 44f)
     } else {
-        val tilePaint = Paint(Paint.ANTI_ALIAS_FLAG).applyDirect {
+        val tilePaint = Paint(SharedPaintAntiAliasFlag).applyDirect {
             color = colors.primary
         }
         canvas.drawRoundRect(iconRect, 44f, 44f, tilePaint)
@@ -2075,7 +2082,7 @@ private fun renderShareCardBitmap(
             badgeX = margin
             y += 76f
         }
-        val pillPaint = Paint(Paint.ANTI_ALIAS_FLAG).applyDirect {
+        val pillPaint = Paint(SharedPaintAntiAliasFlag).applyDirect {
             color = colors.badge
         }
         canvas.drawRoundRect(
@@ -2110,7 +2117,7 @@ private fun renderShareCardBitmap(
     }
     if (!card.personalLine.isNullOrBlankDirect()) {
         val boxHeight = personalHeight.toFloatDirect()
-        val boxPaint = Paint(Paint.ANTI_ALIAS_FLAG).applyDirect {
+        val boxPaint = Paint(SharedPaintAntiAliasFlag).applyDirect {
             color = colors.personalBox
         }
         canvas.drawRoundRect(
@@ -2398,19 +2405,19 @@ fun ShareCardDialog(
                                             Intent.EXTRA_STREAM, uri,
                                         )
                                         putExtra(
-                                            Intent.EXTRA_SUBJECT,
+                                            SharedIntentExtraSubject,
                                             card.title + " · 开源 App",
                                         )
                                         putExtra(
-                                            Intent.EXTRA_TEXT,
+                                            SharedIntentExtraText,
                                             shareCardCaption(card),
                                         )
                                         addFlags(
-                                            Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                                            SharedIntentFlagGrantRead,
                                         )
                                     }
                                 context.safeStartActivity(
-                                    Intent.createChooser(
+                                    createChooserDirect(
                                         intent,
                                         "分享 " + card.title + " 卡片",
                                     ),
@@ -2481,16 +2488,16 @@ fun ShareCardDialog(
                         onClick = {
                             try {
                                 context.safeStartActivity(
-                                    Intent.createChooser(
+                                    createChooserDirect(
                                         sendIntentDirect().applyDirect {
                                             type = "text/plain"
                                             putExtra(
-                                                Intent.EXTRA_SUBJECT,
+                                                SharedIntentExtraSubject,
                                                 card.title +
                                                     " · 开源 App",
                                             )
                                             putExtra(
-                                                Intent.EXTRA_TEXT,
+                                                SharedIntentExtraText,
                                                 shareCardCaption(card),
                                             )
                                         },

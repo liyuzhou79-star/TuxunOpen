@@ -6,6 +6,11 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.SharedUtf8
+import com.tuxunopen.android.data.SharedIntentExtraText
+import com.tuxunopen.android.data.SharedIntentExtraSubject
+import com.tuxunopen.android.data.createChooserDirect
+import com.tuxunopen.android.data.absolutePathDirect
 import com.tuxunopen.android.data.addDirect
 import com.tuxunopen.android.data.clearDirect
 import com.tuxunopen.android.data.toFloatDirect
@@ -14,7 +19,6 @@ import com.tuxunopen.android.data.mutableStateDirect
 import com.tuxunopen.android.data.launchDirect
 import com.tuxunopen.android.data.withIoDirect
 
-import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -169,7 +173,7 @@ fun MonthlyReportScreen(
                 ?.use { out ->
                     // Perf (v6.79.0): stream instead of copying
                     // the whole export into a byte array.
-                    java.io.OutputStreamWriter(out, Charsets.UTF_8)
+                    java.io.OutputStreamWriter(out, SharedUtf8)
                         .use { writer -> writer.write(pendingSave) }
                 } != null
         } catch (_: Exception) {
@@ -578,7 +582,7 @@ fun MonthlyReportScreen(
                 // as the offline-packages page).
                 items(
                     packages.takeCachedDirect(5),
-                    key = { "pkg-" + it.file.absolutePath },
+                    key = { "pkg-" + it.file.absolutePathDirect() },
                     contentType = { "pkg" },
                 ) { pkg ->
                     val app = pkg.appId?.letDirect { appById[it] }
@@ -721,17 +725,17 @@ fun MonthlyReportScreen(
                         AppButton(
                             onClick = {
                                 context.safeStartActivity(
-                                    Intent.createChooser(
+                                    createChooserDirect(
                                         sendIntentDirect()
                                             .applyDirect {
                                                 type = "text/plain"
                                                 putExtra(
-                                                    Intent.EXTRA_SUBJECT,
+                                                    SharedIntentExtraSubject,
                                                     "存储与流量月报 · " +
                                                         report.label,
                                                 )
                                                 putExtra(
-                                                    Intent.EXTRA_TEXT,
+                                                    SharedIntentExtraText,
                                                     exportText,
                                                 )
                                             },

@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android
 
+import com.tuxunopen.android.data.SharedIntentActionView
+import com.tuxunopen.android.data.getStringExtraDirect
 import com.tuxunopen.android.data.toStringDirect
 import com.tuxunopen.android.data.mutableStateDirect
 import com.tuxunopen.android.data.withIoDirect
@@ -73,7 +75,6 @@ import com.tuxunopen.android.ui.UpdatesScreen
 import com.tuxunopen.android.ui.rememberFalseState
 import com.tuxunopen.android.ui.appButtonShapes
 import com.tuxunopen.android.ui.appTextButtonColors
-import com.tuxunopen.android.ui.appNavigationBarItemColors
 import com.tuxunopen.android.ui.appNavigationBarContainerColor
 import com.tuxunopen.android.ui.appNavigationBarContentColor
 import com.tuxunopen.android.ui.appNavigationBarWindowInsets
@@ -117,7 +118,7 @@ class MainActivity : ComponentActivity() {
         // whitelist onNewIntent already had, so an
         // arbitrary extra never reaches StoreRoot.
         val shortcut = try {
-            intent?.getStringExtra(EXTRA_SHORTCUT)
+            intent?.getStringExtraDirect(EXTRA_SHORTCUT)
         } catch (_: Exception) {
             null
         }
@@ -158,7 +159,7 @@ class MainActivity : ComponentActivity() {
         // StoreRoot; anything else must not recreate
         // the activity and throw away scroll/state.
         val target = try {
-            intent.getStringExtra(EXTRA_SHORTCUT)
+            intent.getStringExtraDirect(EXTRA_SHORTCUT)
         } catch (_: Exception) {
             null
         }
@@ -229,7 +230,7 @@ class MainActivity : ComponentActivity() {
                 val target = android.content.Intent(
                     this, MainActivity::class.java,
                 ).applyDirect {
-                    action = android.content.Intent.ACTION_VIEW
+                    action = android.content.SharedIntentActionView
                     putExtra(EXTRA_SHORTCUT, id)
                 }
                 return android.content.pm.ShortcutInfo.Builder(this, id)

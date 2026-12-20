@@ -972,8 +972,8 @@ object SavedSearches {
             .putDirect("query", search.query)
             .putDirect("filter", filter)
             .putDirect("favoritesOnly", search.favoritesOnly)
-            .putDirect("category", search.category ?: JSONObject.NULL)
-            .putDirect("sort", search.sort ?: JSONObject.NULL)
+            .putDirect("category", search.category ?: SharedJsonNull)
+            .putDirect("sort", search.sort ?: SharedJsonNull)
             .putDirect("pinned", search.pinned)
             .putDirect("createdAt", search.createdAtMillis)
             .putDirect("updatedAt", search.updatedAtMillis)
@@ -2339,7 +2339,7 @@ object NotificationInboxStore {
             .putDirect("kind", entry.kind.id)
             .putDirect("title", entry.title)
             .putDirect("body", entry.body)
-            .putDirect("appId", entry.appId ?: JSONObject.NULL)
+            .putDirect("appId", entry.appId ?: SharedJsonNull)
             .putDirect("timeMillis", entry.timeMillis)
             .putDirect("read", entry.read)
             .putDirect("dedupeKey", entry.dedupeKey)
@@ -2932,7 +2932,7 @@ object InstalledListExport {
                     .putDirect("packageName", entry.packageName)
                     .putDirect(
                         "installedVersion",
-                        entry.installedVersion ?: JSONObject.NULL,
+                        entry.installedVersion ?: SharedJsonNull,
                     )
                     .putDirect("installedVersionCode", entry.installedVersionCode)
                     .putDirect("catalogVersion", entry.catalogVersion)
@@ -3468,7 +3468,7 @@ object BatchOperationStore {
 private val favoriteGroupComparator: Comparator<FavoriteGroup> =
     compareBy<FavoriteGroup> { it.sortOrder }
         .thenBy { it.createdAtMillis }
-        .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
+        .thenBy(SharedCaseInsensitiveOrder) { it.name }
 
 private val savedSearchComparator: Comparator<SavedSearch> =
     compareByDescending<SavedSearch> { it.pinned }

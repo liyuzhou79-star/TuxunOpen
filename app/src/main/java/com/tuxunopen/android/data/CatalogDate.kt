@@ -42,7 +42,7 @@ import java.util.concurrent.ConcurrentHashMap
  * and always sees the current default time zone.
  */
 
-/** Parsed epoch days by raw string; Long.MIN_VALUE = invalid. */
+/** Parsed epoch days by raw string; SharedLongMinValue = invalid. */
 private val catalogEpochDayCache =
     ConcurrentHashMap<String, Long>(4096)
 
@@ -62,21 +62,21 @@ fun catalogEpochDay(raw: String?): Long? {
     // Hit first; only a miss pays for trim/size/parse.
     // Same key, same invalid sentinel, same result.
     catalogEpochDayCache[raw]?.letDirect { hit ->
-        return hit.takeIfDirect { it != Long.MIN_VALUE }
+        return hit.takeIfDirect { it != SharedLongMinValue }
     }
     val key = raw.trimDirect()
     if (key != raw) {
         catalogEpochDayCache[key]?.letDirect { hit ->
-            return hit.takeIfDirect { it != Long.MIN_VALUE }
+            return hit.takeIfDirect { it != SharedLongMinValue }
         }
     }
     if (catalogEpochDayCache.size > 4096) {
         catalogEpochDayCache.clearDirect()
     }
     val cached = catalogEpochDayCache.getOrPutDirect(key) {
-        parseCatalogEpochDay(key) ?: Long.MIN_VALUE
+        parseCatalogEpochDay(key) ?: SharedLongMinValue
     }
-    return cached.takeIfDirect { it != Long.MIN_VALUE }
+    return cached.takeIfDirect { it != SharedLongMinValue }
 }
 
 /**
@@ -242,9 +242,9 @@ fun formatCatalogDay(millis: Long): String {
         cal.timeInMillis = millis
         return String.format(
             Locale.US, "%04d-%02d-%02d",
-            cal.get(Calendar.YEAR),
-            cal.get(Calendar.MONTH) + 1,
-            cal.get(Calendar.DAY_OF_MONTH),
+            cal.get(SharedCalendarYear),
+            cal.get(SharedCalendarMonth) + 1,
+            cal.get(SharedCalendarDayOfMonth),
         )
     }
     val label = year.toStringDirect().padStartDirect(4, '0') +
@@ -267,8 +267,8 @@ fun formatCatalogMonth(millis: Long): String {
         cal.timeInMillis = millis
         return String.format(
             Locale.US, "%04d-%02d",
-            cal.get(Calendar.YEAR),
-            cal.get(Calendar.MONTH) + 1,
+            cal.get(SharedCalendarYear),
+            cal.get(SharedCalendarMonth) + 1,
         )
     }
     val key = year * 100L + month

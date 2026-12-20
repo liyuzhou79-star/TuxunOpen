@@ -2,7 +2,6 @@ package com.tuxunopen.android.data
 
 import androidx.compose.runtime.Immutable
 import android.content.Context
-import android.net.NetworkCapabilities
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Calendar
@@ -125,7 +124,7 @@ data class AppHealthEntry(
 ) {
     val isHealthy: Boolean get() = issues.isEmptyDirect()
     val worstSeverity: AppHealthSeverity?
-        get() = issues.minByDirectOrNull { it.severity.ordinal }?.severity
+        get() = issues.minByDirectOrNull { it.severity.ordinalDirect() }?.severity
     val gradeLabel: String
         get() = when {
             score >= 90 -> "很健康"
@@ -376,10 +375,10 @@ fun isDescriptionRich(app: CatalogApp): Boolean {
     val text = app.description
     var start = 0
     var end = text.length
-    while (start < end && text[start].isWhitespace()) {
+    while (start < end && text[start].isWhitespaceDirect()) {
         start++
     }
-    while (end > start && text[end - 1].isWhitespace()) {
+    while (end > start && text[end - 1].isWhitespaceDirect()) {
         end--
     }
     return end - start >= DESCRIPTION_RICH_MIN_CHARS
@@ -425,7 +424,7 @@ fun isValidPackageName(name: String): Boolean {
         if (!first.isLetter() && first != '_') return false
         for (i in partStart until partEnd) {
             val ch = name[i]
-            if (!ch.isLetterOrDigit() && ch != '_') {
+            if (!ch.isLetterOrDigitDirect() && ch != '_') {
                 return false
             }
         }
@@ -1336,8 +1335,8 @@ fun downloadTrafficStats(
         } else {
             failedBytes += entry.bytes
         }
-        networkBytes[entry.networkKind.ordinal] += entry.bytes
-        networkCounts[entry.networkKind.ordinal]++
+        networkBytes[entry.networkKind.ordinalDirect()] += entry.bytes
+        networkCounts[entry.networkKind.ordinalDirect()]++
         val label = formatCatalogDay(entry.timeMillis)
         if (label == today) todayBytes += entry.bytes
         if (entry.timeMillis >=
@@ -1375,12 +1374,12 @@ fun downloadTrafficStats(
     // the used kinds and sort in place (stable).
     val byNetwork = ArrayList<TrafficBucket>(TrafficNetworkKind.entries.size)
     for (kind in TrafficNetworkKind.entries) {
-        val count = networkCounts[kind.ordinal]
+        val count = networkCounts[kind.ordinalDirect()]
         if (count > 0) {
             byNetwork.addDirect(
                 TrafficBucket(
                     label = kind.label,
-                    bytes = networkBytes[kind.ordinal],
+                    bytes = networkBytes[kind.ordinalDirect()],
                     count = count,
                 ),
             )
@@ -1394,19 +1393,19 @@ fun downloadTrafficStats(
         successBytes = successBytes,
         failedBytes = failedBytes,
         wifiBytes = networkBytes[
-            TrafficNetworkKind.WIFI.ordinal
+            TrafficNetworkKind.WIFI.ordinalDirect()
         ],
         mobileBytes = networkBytes[
-            TrafficNetworkKind.MOBILE.ordinal
+            TrafficNetworkKind.MOBILE.ordinalDirect()
         ],
         ethernetBytes = networkBytes[
-            TrafficNetworkKind.ETHERNET.ordinal
+            TrafficNetworkKind.ETHERNET.ordinalDirect()
         ],
         vpnBytes = networkBytes[
-            TrafficNetworkKind.VPN.ordinal
+            TrafficNetworkKind.VPN.ordinalDirect()
         ],
         unknownBytes = networkBytes[
-            TrafficNetworkKind.UNKNOWN.ordinal
+            TrafficNetworkKind.UNKNOWN.ordinalDirect()
         ],
         todayBytes = todayBytes,
         last7DaysBytes = last7DaysBytes,
@@ -1539,13 +1538,13 @@ object DownloadTrafficStore {
         val caps = cm.getNetworkCapabilities(network)
             ?: return TrafficNetworkKind.UNKNOWN
         return when {
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ->
+            caps.hasTransportDirect(SharedTransportWifi) ->
                 TrafficNetworkKind.WIFI
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) ->
+            caps.hasTransportDirect(SharedTransportEthernet) ->
                 TrafficNetworkKind.ETHERNET
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ->
+            caps.hasTransportDirect(SharedTransportCellular) ->
                 TrafficNetworkKind.MOBILE
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) ->
+            caps.hasTransportDirect(SharedTransportVpn) ->
                 TrafficNetworkKind.VPN
             else -> TrafficNetworkKind.UNKNOWN
         }
@@ -1901,7 +1900,7 @@ private fun categoryTrend(
     val cal = sharedCalendar()
     for (offset in months - 1 downTo 0) {
         cal.timeInMillis = nowMillis
-        cal.addDirect(Calendar.MONTH, -offset)
+        cal.addDirect(SharedCalendarMonth, -offset)
         buckets[formatCatalogMonth(cal.timeInMillis)] = 0
     }
     for (app in apps) {
@@ -2085,7 +2084,7 @@ fun categoryBoard(
                 }
                 board
             },
-            scoreOf = { (it.stars ?: 0L).coerceAtMostDirect(Int.MAX_VALUE.toLongDirect()).toIntDirect() },
+            scoreOf = { (it.stars ?: 0L).coerceAtMostDirect(SharedIntMaxValue.toLongDirect()).toIntDirect() },
             labelOf = { "${formatStars(it.stars ?: 0L)} 星" },
         ),
         smallestBoard = rankingEntries(
@@ -2103,7 +2102,7 @@ fun categoryBoard(
                 board
             },
             scoreOf = {
-                (it.apkSize / 1024L).coerceAtMostDirect(Int.MAX_VALUE.toLongDirect())
+                (it.apkSize / 1024L).coerceAtMostDirect(SharedIntMaxValue.toLongDirect())
                     .toIntDirect()
             },
             labelOf = { formatSize(it.apkSize) },
@@ -2117,19 +2116,19 @@ fun categoryBoard(
 // order.
 private val healthEntryComparator: Comparator<AppHealthEntry> =
     compareBy<AppHealthEntry> { it.score }
-        .thenBy(String.CASE_INSENSITIVE_ORDER) { it.app.name }
+        .thenBy(SharedCaseInsensitiveOrder) { it.app.name }
         .thenBy { it.app.id }
 
 private val healthIssueComparator: Comparator<AppHealthIssue> =
-    compareBy<AppHealthIssue> { it.severity.ordinal }
-        .thenBy { it.kind.ordinal }
+    compareBy<AppHealthIssue> { it.severity.ordinalDirect() }
+        .thenBy { it.kind.ordinalDirect() }
 
 private val recommendationComparator:
     Comparator<AppRecommendation> =
     compareByDescending<AppRecommendation> { it.score }
         .thenByDescending { it.app.quality }
         .thenByDescending { it.app.stars ?: -1L }
-        .thenBy(String.CASE_INSENSITIVE_ORDER) { it.app.name }
+        .thenBy(SharedCaseInsensitiveOrder) { it.app.name }
         .thenBy { it.app.id }
 
 private val countPairTailComparator:
@@ -2143,7 +2142,7 @@ private val trafficBucketComparator: Comparator<TrafficBucket> =
 
 private val catalogNameTailComparator: Comparator<CatalogApp> =
     compareBy<CatalogApp, String>(
-        String.CASE_INSENSITIVE_ORDER,
+        SharedCaseInsensitiveOrder,
     ) { it.name }.thenBy { it.id }
 
 private val starsBoardComparator: Comparator<CatalogApp> =

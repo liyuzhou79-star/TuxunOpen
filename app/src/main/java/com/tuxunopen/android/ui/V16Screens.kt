@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.SharedIntentExtraText
+import com.tuxunopen.android.data.createChooserDirect
 import com.tuxunopen.android.data.addDirect
 import com.tuxunopen.android.data.clearDirect
 import com.tuxunopen.android.data.toFloatDirect
@@ -12,7 +14,6 @@ import com.tuxunopen.android.data.toFloatDirect
 import com.tuxunopen.android.data.toStringDirect
 import com.tuxunopen.android.data.mutableStateDirect
 
-import android.content.Intent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
@@ -139,10 +140,10 @@ private fun shareText(
     text: String,
 ) {
     context.safeStartActivity(
-        Intent.createChooser(
+        createChooserDirect(
             sendIntentDirect().applyDirect {
                 type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, text)
+                putExtra(SharedIntentExtraText, text)
             },
             title,
         ),

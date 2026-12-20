@@ -122,7 +122,7 @@ object GitHubAuth {
             )
             val plain = String(
                 cipher.doFinal(raw.copyOfRange(12, raw.size)),
-                Charsets.UTF_8,
+                SharedUtf8,
             )
             // Fail-safe (v10.1.0): match the save-side
             // cap; a blank/oversized decrypted value
@@ -153,7 +153,7 @@ object GitHubAuth {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, secretKey())
         val sealed = cipher.iv + cipher.doFinal(
-            clean.toByteArray(Charsets.UTF_8),
+            clean.toByteArrayDirect(SharedUtf8),
         )
         context.cachedPrefs(PREFS).editDirect()
             .putStringDirect(
@@ -584,7 +584,7 @@ object GitHubAuth {
             return
         }
         val token = token(context) ?: return
-        conn.setRequestProperty("Authorization", "Bearer $token")
+        conn.setRequestPropertyDirect("Authorization", "Bearer $token")
     }
 
     /** "owner/repo" for GitHub-sourced apps, else null. */
@@ -606,7 +606,7 @@ object GitHubAuth {
         form: Map<String, String>?,
         token: String?,
     ): Pair<Int, String> {
-        val conn = URL(url).openConnection() as HttpURLConnection
+        val conn = URL(url).openConnectionDirect() as HttpURLConnection
         try {
             conn.requestMethod = method
             // Fail-safe (v9.4.0): never let a 302
@@ -616,16 +616,16 @@ object GitHubAuth {
             conn.instanceFollowRedirects = false
             conn.connectTimeout = 10_000
             conn.readTimeout = 20_000
-            conn.setRequestProperty("User-Agent", USER_AGENT)
-            conn.setRequestProperty("Accept", "application/json")
-            conn.setRequestProperty(
+            conn.setRequestPropertyDirect("User-Agent", USER_AGENT)
+            conn.setRequestPropertyDirect("Accept", "application/json")
+            conn.setRequestPropertyDirect(
                 "X-GitHub-Api-Version", "2022-11-28",
             )
             if (token != null &&
                 conn.url.protocol == "https" &&
                 conn.url.host == "api.github.com"
             ) {
-                conn.setRequestProperty(
+                conn.setRequestPropertyDirect(
                     "Authorization", "Bearer $token",
                 )
             }
@@ -637,17 +637,17 @@ object GitHubAuth {
                         URLEncoder.encode(it.value, "UTF-8")
                 }
                 conn.doOutput = true
-                conn.setRequestProperty(
+                conn.setRequestPropertyDirect(
                     "Content-Type",
                     "application/x-www-form-urlencoded",
                 )
-                conn.outputStream.use {
-                    it.write(encoded.toByteArray(Charsets.UTF_8))
+                conn.outputStreamDirect().use {
+                    it.write(encoded.toByteArrayDirect(SharedUtf8))
                 }
             }
-            val code = conn.responseCode
+            val code = conn.responseCodeDirect()
             val stream = if (code in 200..299) {
-                conn.inputStream
+                conn.inputStreamDirect()
             } else {
                 conn.errorStream
             }
@@ -664,11 +664,11 @@ object GitHubAuth {
                     }
                     out.write(buf, 0, n)
                 }
-                out.toString(Charsets.UTF_8.name())
+                out.toString(SharedUtf8.name())
             } ?: ""
             return code to body
         } finally {
-            conn.disconnect()
+            conn.disconnectDirect()
         }
     }
 }

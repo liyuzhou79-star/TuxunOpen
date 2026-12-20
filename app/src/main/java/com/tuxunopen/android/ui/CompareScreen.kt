@@ -5,13 +5,16 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.SharedUtf8
+import com.tuxunopen.android.data.SharedIntentExtraText
+import com.tuxunopen.android.data.SharedIntentExtraSubject
+import com.tuxunopen.android.data.createChooserDirect
 import com.tuxunopen.android.data.addDirect
 import com.tuxunopen.android.data.appendDirect
 
 import com.tuxunopen.android.data.toStringDirect
 import com.tuxunopen.android.data.stringBuilderDirect
 import androidx.compose.runtime.Immutable
-import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -557,7 +560,7 @@ private fun CompareExportCard(
                 ?.use { out ->
                     // Perf (v6.79.0): stream instead of copying
                     // the whole export into a byte array.
-                    java.io.OutputStreamWriter(out, Charsets.UTF_8)
+                    java.io.OutputStreamWriter(out, SharedUtf8)
                         .use { writer -> writer.write(pendingSave) }
                 } != null
         } catch (_: Exception) {
@@ -631,15 +634,15 @@ private fun CompareExportCard(
                 AppButton(
                     onClick = {
                         context.safeStartActivity(
-                            Intent.createChooser(
+                            createChooserDirect(
                                 sendIntentDirect().applyDirect {
                                     type = "text/plain"
                                     putExtra(
-                                        Intent.EXTRA_SUBJECT,
+                                        SharedIntentExtraSubject,
                                         "应用对比：${a.name} vs ${b.name}",
                                     )
                                     putExtra(
-                                        Intent.EXTRA_TEXT,
+                                        SharedIntentExtraText,
                                         shareText(),
                                     )
                                 },
