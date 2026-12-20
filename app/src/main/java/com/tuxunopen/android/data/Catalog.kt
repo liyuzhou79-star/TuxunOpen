@@ -9688,7 +9688,7 @@ internal fun SharedPreferences.Editor.putStringDirect(
 
 internal fun SharedPreferences.Editor.putStringSetDirect(
     key: String?,
-    values: MutableSet<String>?,
+    values: Set<String>?,
 ): SharedPreferences.Editor = putStringSet(key, values)
 
 internal fun SharedPreferences.Editor.putBooleanDirect(
@@ -9718,7 +9718,7 @@ internal fun SharedPreferences.getStringDirect(
 
 internal fun SharedPreferences.getStringSetDirect(
     key: String?,
-    defValues: MutableSet<String>?,
+    defValues: Set<String>?,
 ): MutableSet<String>? = getStringSet(key, defValues)
 
 internal fun SharedPreferences.getBooleanDirect(
