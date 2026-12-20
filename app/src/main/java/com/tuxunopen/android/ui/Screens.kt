@@ -4790,9 +4790,9 @@ private var homeRecentSource: List<String>? = null
 private var homeRecentCache: List<CatalogApp>? = null
 private var homeNewlyLists: HomeLists? = null
 private var homeNewlySource:
-    List<com.tuxunopen.android.data.NewlyAddedEntry>? = null
+    List<NewlyAddedEntry>? = null
 private var homeNewlyCache: List<Pair<
-    com.tuxunopen.android.data.NewlyAddedEntry,
+    NewlyAddedEntry,
     CatalogApp,
     >>? = null
 private var orderedCatsSource: Map<String, Int>? = null
@@ -4829,9 +4829,9 @@ private fun homeRecentStore(
 
 private fun homeNewlyCached(
     lists: HomeLists,
-    log: List<com.tuxunopen.android.data.NewlyAddedEntry>,
+    log: List<NewlyAddedEntry>,
 ): List<Pair<
-    com.tuxunopen.android.data.NewlyAddedEntry,
+    NewlyAddedEntry,
     CatalogApp,
     >>? {
     val cached = homeNewlyCache
@@ -4847,9 +4847,9 @@ private fun homeNewlyCached(
 
 private fun homeNewlyStore(
     lists: HomeLists,
-    log: List<com.tuxunopen.android.data.NewlyAddedEntry>,
+    log: List<NewlyAddedEntry>,
     built: List<Pair<
-        com.tuxunopen.android.data.NewlyAddedEntry,
+        NewlyAddedEntry,
         CatalogApp,
         >>,
 ) {
