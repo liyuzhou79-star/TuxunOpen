@@ -31,24 +31,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.OpenInNew
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.NewReleases
-import androidx.compose.material.icons.filled.Scale
-import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
@@ -60,7 +42,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.AlertDialogDefaults
-import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -204,7 +185,7 @@ fun DetailScreen(
             },
             navigationIcon = {
                 IconButton(colors = appIconButtonColors(), onClick = onBack, shapes = appIconButtonShapes()) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                    Icon(IconMirroredArrowBack, contentDescription = "返回")
                 }
             },
             windowInsets = appTopAppBarWindowInsets(),
@@ -298,10 +279,9 @@ fun DetailScreen(
                                             if (app.id in
                                                 state.favorites
                                             ) {
-                                                Icons.Filled.Favorite
+                                                IconFavorite
                                             } else {
-                                                Icons.Filled
-                                                    .FavoriteBorder
+                                                IconFavoriteBorder
                                             },
                                             contentDescription =
                                                 if (app.id in
@@ -405,7 +385,7 @@ fun DetailScreen(
                             )
                         }, shapes = appIconButtonShapes()) {
                             Icon(
-                                Icons.Filled.Share,
+                                IconShare,
                                 contentDescription = "分享 ${app.name}",
                                 tint = appPrimaryColor(),
                             )
@@ -418,9 +398,9 @@ fun DetailScreen(
                             ) { fav ->
                                 Icon(
                                     if (fav) {
-                                        Icons.Filled.Favorite
+                                        IconFavorite
                                     } else {
-                                        Icons.Filled.FavoriteBorder
+                                        IconFavoriteBorder
                                     },
                                     contentDescription = if (fav) {
                                         "取消收藏"
@@ -436,7 +416,7 @@ fun DetailScreen(
                         Spacer(SharedHeight10)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                Icons.Filled.ErrorOutline,
+                                IconErrorOutline,
                                 contentDescription = null,
                                 tint = appErrorColor(),
                             )
@@ -483,18 +463,18 @@ fun DetailScreen(
                 horizontalArrangement = SpacedBy8,
                 verticalArrangement = SpacedBy8,
             ) {
-                InfoChip("版本 ${app.versionName}", Icons.Filled.NewReleases)
+                InfoChip("版本 ${app.versionName}", IconNewReleases)
                 // No 官方外链 chip (v4.1.0): the hero button and
                 // license note already say it; a third copy only
                 // wrapped the chip row on narrow screens.
                 if (!app.isExternal) {
-                    InfoChip(formatSize(app.apkSize), Icons.Filled.Scale)
+                    InfoChip(formatSize(app.apkSize), IconScale)
                 }
                 InfoChip(
                     dateChip,
-                    Icons.Filled.CalendarMonth,
+                    IconCalendarMonth,
                 )
-                InfoChip(app.category, Icons.Filled.Folder)
+                InfoChip(app.category, IconFolder)
             }
 
             }
@@ -657,7 +637,7 @@ fun DetailScreen(
                 Column(modifier = SharedPadding18) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            Icons.Filled.VerifiedUser,
+                            IconVerifiedUser,
                             contentDescription = null,
                             tint = appPrimaryColor(),
                         )
@@ -744,8 +724,8 @@ fun DetailScreen(
                     TextButton(colors = appTextButtonColors(), onClick = { techExpanded = !techExpanded }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
                         Text(if (techExpanded) "收起技术细节" else "看技术细节")
                         Icon(
-                            if (techExpanded) Icons.Filled.ExpandLess
-                            else Icons.Filled.ExpandMore,
+                            if (techExpanded) IconExpandLess
+                            else IconExpandMore,
                             contentDescription = null,
                         )
                     }
@@ -881,9 +861,9 @@ exit = SharedFadeExit,
                                 )
                                 Icon(
                                     if (notesExpanded) {
-                                        Icons.Filled.ExpandLess
+                                        IconExpandLess
                                     } else {
-                                        Icons.Filled.ExpandMore
+                                        IconExpandMore
                                     },
                                     contentDescription = null,
                                 )
@@ -1002,9 +982,9 @@ exit = SharedFadeExit,
                             ) {
                                 Icon(
                                     if (historyExpanded) {
-                                        Icons.Filled.ExpandLess
+                                        IconExpandLess
                                     } else {
-                                        Icons.Filled.ExpandMore
+                                        IconExpandMore
                                     },
                                     contentDescription = null,
                                     modifier = SharedSize18,
@@ -1035,7 +1015,7 @@ exit = SharedFadeExit,
                                 contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
-                                    Icons.Filled.OpenInNew,
+                                    IconOpenInNew,
                                     contentDescription = null,
                                     modifier = SharedSize18,
                                 )
@@ -1338,7 +1318,7 @@ private fun ScreenshotGallery(
                 )
                 IconButton(colors = appIconButtonColors(), onClick = onDismiss, shapes = appIconButtonShapes()) {
                     Icon(
-                        Icons.Filled.Close,
+                        IconClose,
                         contentDescription = "关闭截图",
                     )
                 }
@@ -1409,8 +1389,7 @@ private fun ScreenshotGallery(
                             shapes = appIconButtonShapes(),
                         ) {
                             Icon(
-                                Icons.AutoMirrored.Filled
-                                    .KeyboardArrowLeft,
+                                IconMirroredKeyboardArrowLeft,
                                 contentDescription = "上一张截图",
                             )
                         }
@@ -1436,8 +1415,7 @@ private fun ScreenshotGallery(
                                 shapes = appIconButtonShapes(),
                         ) {
                             Icon(
-                                Icons.AutoMirrored.Filled
-                                    .KeyboardArrowRight,
+                                IconMirroredKeyboardArrowRight,
                                 contentDescription = "下一张截图",
                             )
                         }
@@ -1506,7 +1484,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
         }
         IconButton(colors = appIconButtonColors(), onClick = { show = true }, shapes = appIconButtonShapes()) {
             Icon(
-                Icons.Filled.HelpOutline,
+                IconHelpOutline,
                 contentDescription = group.title + "权限是什么？",
                 tint = appPrimaryColor(),
             )
@@ -1583,7 +1561,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
             )
             IconButton(colors = appIconButtonColors(), onClick = { show = true }, shapes = appIconButtonShapes()) {
                 Icon(
-                    Icons.Filled.HelpOutline,
+                    IconHelpOutline,
                     contentDescription = label + "是什么？",
                     tint = appPrimaryColor(),
                     modifier = SharedSize20,

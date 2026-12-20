@@ -30,59 +30,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.Queue
-import androidx.compose.material.icons.filled.Gavel
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.CleaningServices
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.CompareArrows
-import androidx.compose.material.icons.filled.CloudOff
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.NewReleases
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.SearchOff
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.SystemUpdate
-import androidx.compose.material.icons.filled.Newspaper
-import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.CreateNewFolder
-import androidx.compose.material.icons.filled.VerifiedUser
-import androidx.compose.material.icons.filled.Vibration
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Wifi
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.DataUsage
-import androidx.compose.material.icons.filled.HealthAndSafety
-import androidx.compose.material.icons.filled.Insights
-import androidx.compose.material.icons.filled.PieChart
-import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -192,6 +141,7 @@ import com.tuxunopen.android.data.buildStringDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.72.0 · 3130" to "大包：全 App 四百五十余处图标只读一份共享，删无用引用；样子与文字不变。",
     "v10.71.0 · 3130" to "精简性能：七处排序比较器只记一份，星标数字走标签缓存，大段文字预留位置，删无人调用的旧函数；顺序与文字不变。",
     "v10.70.0 · 3130" to "离线目录第三次瘦身：包名相对网址记号、分类与许可证字典，内容链接不变，断网打开更快、包更小。",
     "v10.69.0 · 3130" to "共享尺寸边距组合只建一份，裁剪组合按主题缓存。",
@@ -1216,7 +1166,7 @@ private fun MyRoot(
                     }
                 }
                 MenuRow(
-                    Icons.Filled.Queue,
+                    IconQueue,
                     "下载队列",
                     when {
                         queueTotal == 0 ->
@@ -1235,7 +1185,7 @@ private fun MyRoot(
                     DownloadRecords.count(recordsContext)
                 }
                 MenuRow(
-                    Icons.Filled.History,
+                    IconHistory,
                     "下载记录",
                     if (recordsCount == 0) {
                         "还没下载过，下过的 App 记在这里"
@@ -1245,11 +1195,11 @@ private fun MyRoot(
                 ) {
                     onPage(MyPage.RECORDS)
                 }
-                MenuRow(Icons.Filled.Apps, "已装清单", "目录里你装了哪些") {
+                MenuRow(IconApps, "已装清单", "目录里你装了哪些") {
                     onPage(MyPage.INSTALLED)
                 }
                 MenuRow(
-                    Icons.Filled.Notifications,
+                    IconNotifications,
                     "通知中心",
                     when {
                         state.inbox.isEmptyDirect() ->
@@ -1264,7 +1214,7 @@ private fun MyRoot(
                     onPage(MyPage.INBOX)
                 }
                 MenuRow(
-                    Icons.Filled.Queue,
+                    IconQueue,
                     "批量管理",
                     if (state.batchSelection.isEmptyDirect()) {
                         "已装 App 批量更新、卸载、导出清单"
@@ -1276,7 +1226,7 @@ private fun MyRoot(
                     onPage(MyPage.BATCH)
                 }
                 MenuRow(
-                    Icons.Filled.Favorite,
+                    IconFavorite,
                     "我的收藏",
                     "收藏了 ${state.favorites.size} 个 App",
                 ) {
@@ -1290,7 +1240,7 @@ private fun MyRoot(
                     GitHubAuth.token(ghContext) != null
                 }
                 MenuRow(
-                    Icons.Filled.Star,
+                    IconStar,
                     "GitHub 账号",
                     when {
                         ghSignedIn && ghUser != null ->
@@ -1305,7 +1255,7 @@ private fun MyRoot(
                     mutableStateOf<String?>(null)
                 }
                 MenuRow(
-                    Icons.Filled.AutoAwesome,
+                    IconAutoAwesome,
                     "随机 App",
                     "从 " + state.apps.size +
                         " 个里随机抽一个，不连着重复",
@@ -1319,18 +1269,18 @@ private fun MyRoot(
                         onApp(picked)
                     }
                 }
-                MenuRow(Icons.Filled.Settings, "设置", "刷新、下载、提醒") {
+                MenuRow(IconSettings, "设置", "刷新、下载、提醒") {
                     onPage(MyPage.SETTINGS)
                 }
-                MenuRow(Icons.Filled.Info, "关于", "版本、源码、日志") {
+                MenuRow(IconInfo, "关于", "版本、源码、日志") {
                     onPage(MyPage.ABOUT)
                 }
             }
             var moreTools by rememberSaveableFalseState()
             GroupCard {
                 MenuRow(
-                    if (moreTools) Icons.Filled.ExpandLess
-                    else Icons.Filled.ExpandMore,
+                    if (moreTools) IconExpandLess
+                    else IconExpandMore,
                     "更多工具",
                     if (moreTools) "收起不常用的入口"
                     else "对比、统计、报告、分享等都在这里",
@@ -1347,7 +1297,7 @@ private fun MyRoot(
                 Column(verticalArrangement = PageSpacedBy10) {
             GroupCard {
                 MenuRow(
-                    Icons.Filled.Share,
+                    IconShare,
                     "收藏夹分享",
                     if (state.favorites.isEmptyDirect()) {
                         "把收藏夹分享给朋友，或粘贴导入别人的"
@@ -1359,7 +1309,7 @@ private fun MyRoot(
                     onPage(MyPage.FAV_SHARE)
                 }
                 MenuRow(
-                    Icons.Filled.Star,
+                    IconStar,
                     "我的评分",
                     if (state.ratingNotes.isEmptyDirect()) {
                         "给 App 打星、写笔记，只存在这台手机上"
@@ -1370,7 +1320,7 @@ private fun MyRoot(
                     onPage(MyPage.RATINGS)
                 }
                 MenuRow(
-                    Icons.Filled.CompareArrows,
+                    IconCompareArrows,
                     "应用对比",
                     if (state.compareIds.isEmptyDirect()) {
                         "选两个 App 并排比体积、星标、权限"
@@ -1395,7 +1345,7 @@ private fun MyRoot(
                     OfflinePackages.totals(offlineContext)
                 }
                 MenuRow(
-                    Icons.Filled.Download,
+                    IconDownload,
                     "离线安装包",
                     if (offlineTotals.first == 0) {
                         "缓存里还没有下好的安装包"
@@ -1409,14 +1359,14 @@ private fun MyRoot(
                     onPage(MyPage.OFFLINE)
                 }
                 MenuRow(
-                    Icons.Filled.Newspaper,
+                    IconNewspaper,
                     "更新日志聚合",
                     "所有可更新 App 的更新说明，一页看完",
                 ) {
                     onPage(MyPage.CHANGELOG)
                 }
                 MenuRow(
-                    Icons.Filled.History,
+                    IconHistory,
                     "目录变更中心",
                     if (state.changeHistory.isEmptyDirect()) {
                         "目录新增、更新、下架了什么，一页看清"
@@ -1429,14 +1379,14 @@ private fun MyRoot(
                     onPage(MyPage.CHANGES)
                 }
                 MenuRow(
-                    Icons.Filled.Tune,
+                    IconTune,
                     "首页区块",
                     "首页显示哪些区块、按什么顺序，自己排",
                 ) {
                     onPage(MyPage.HOME_LAYOUT)
                 }
                 MenuRow(
-                    Icons.Filled.NewReleases,
+                    IconNewReleases,
                     "新收录日志",
                     if (state.newlyAddedLog.isEmptyDirect()) {
                         "目录新增 App 时会记在这里"
@@ -1449,19 +1399,19 @@ private fun MyRoot(
             }
             GroupCard {
                 MenuRow(
-                    Icons.Filled.Info, "帮助中心",
+                    IconInfo, "帮助中心",
                     "常见问题分组搜索，答案下直达对应页面",
                 ) {
                     onPage(MyPage.HELP)
                 }
                 MenuRow(
-                    Icons.Filled.Description, "全功能清单",
+                    IconDescription, "全功能清单",
                     "商店所有功能一页看完，点条目直达",
                 ) {
                     onPage(MyPage.FEATURES)
                 }
                 MenuRow(
-                    Icons.Filled.BarChart, "目录覆盖报告",
+                    IconBarChart, "目录覆盖报告",
                     "已收录 ${state.apps.size} 个 App，" +
                         "规模、资料覆盖与缺口一页看清",
                 ) {
@@ -1475,7 +1425,7 @@ private fun MyRoot(
                         .usage(cleanContext)
                 }
                 MenuRow(
-                    Icons.Filled.Storage,
+                    IconStorage,
                     "存储占用管理",
                     "商店共占 " +
                         com.tuxunopen.android.data.formatSize(
@@ -1485,10 +1435,10 @@ private fun MyRoot(
                 ) {
                     onPage(MyPage.STORAGE)
                 }
-                MenuRow(Icons.Filled.Gavel, "许可证说明", "开源许可证都是啥意思") {
+                MenuRow(IconGavel, "许可证说明", "开源许可证都是啥意思") {
                     onPage(MyPage.LICENSES)
                 }
-                MenuRow(Icons.Filled.Share, "分享我的清单", "收藏和已装的 App 一键分享") {
+                MenuRow(IconShare, "分享我的清单", "收藏和已装的 App 一键分享") {
                     // Slim (v6.11.0): two catalog scans (the
                     // second with an installed lookup each);
                     // one pass now, lists unchanged.
@@ -1549,53 +1499,53 @@ private fun MyRoot(
                         ),
                     )
                 }
-                MenuRow(Icons.Filled.BarChart, "商店统计", "收录了多少、都从哪来") {
+                MenuRow(IconBarChart, "商店统计", "收录了多少、都从哪来") {
                     onPage(MyPage.STATS)
                 }
                 MenuRow(
-                    Icons.Filled.VerifiedUser,
+                    IconVerifiedUser,
                     "目录健康度",
                     "图标、截图、权限齐不齐，缺口在哪",
                 ) {
                     onPage(MyPage.HEALTH)
                 }
                 MenuRow(
-                    Icons.Filled.HealthAndSafety,
+                    IconHealthAndSafety,
                     "应用健康体检",
                     "已装 App 过期、停更、权限、体积一页查清",
                 ) {
                     onPage(MyPage.APP_HEALTH)
                 }
                 MenuRow(
-                    Icons.Filled.AutoAwesome,
+                    IconAutoAwesome,
                     "为你推荐",
                     "按收藏、评分、已装在本机算，不联网",
                 ) {
                     onPage(MyPage.RECOMMEND)
                 }
                 MenuRow(
-                    Icons.Filled.DataUsage,
+                    IconDataUsage,
                     "流量统计",
                     "下载用了多少流量，历史可导出",
                 ) {
                     onPage(MyPage.TRAFFIC)
                 }
                 MenuRow(
-                    Icons.Filled.CalendarMonth,
+                    IconCalendarMonth,
                     "存储与流量月报",
                     "按月看下载流量和商店占用，可导出",
                 ) {
                     onPage(MyPage.MONTHLY)
                 }
                 MenuRow(
-                    Icons.Filled.Widgets,
+                    IconWidgets,
                     "桌面小部件",
                     "更新数和推荐放桌面，预览、刷新、添加",
                 ) {
                     onPage(MyPage.WIDGET)
                 }
                 MenuRow(
-                    Icons.Filled.NotificationsActive,
+                    IconNotificationsActive,
                     "订阅管理",
                     if (state.catalogSubscriptions.isEmptyDirect() &&
                         state.subscriptions.isEmptyDirect()
@@ -1612,28 +1562,28 @@ private fun MyRoot(
                     onPage(MyPage.SUBSCRIPTIONS)
                 }
                 MenuRow(
-                    Icons.Filled.Speed,
+                    IconSpeed,
                     "性能与内存",
                     "启动和目录耗时、内存缓存、预加载档位",
                 ) {
                     onPage(MyPage.PERFORMANCE)
                 }
                 MenuRow(
-                    Icons.Filled.Insights,
+                    IconInsights,
                     "分类深度",
                     "每个分类的趋势、活跃榜、质量榜",
                 ) {
                     onCategoryDepth()
                 }
                 MenuRow(
-                    Icons.Filled.PieChart,
+                    IconPieChart,
                     "目录分布",
                     "许可证、来源、分类、体积、质量、活跃度分布图",
                 ) {
                     onPage(MyPage.CATALOG_VIZ)
                 }
                 MenuRow(
-                    Icons.Filled.SystemUpdate,
+                    IconSystemUpdate,
                     "更新策略",
                     com.tuxunopen.android.data.AutoUpdatePolicy
                         .summary(state.settings),
@@ -1699,7 +1649,7 @@ fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> U
             )
         }
         Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            IconMirroredKeyboardArrowRight,
             contentDescription = null,
             tint = appOnSurfaceVariantColor(),
         )
@@ -1714,7 +1664,7 @@ fun SubTopBar(title: String, onBack: () -> Unit) {
         title = { Text(title, fontWeight = FontWeight.Bold) },
         navigationIcon = {
             IconButton(colors = appIconButtonColors(), onClick = onBack, shapes = appIconButtonShapes()) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
+                Icon(IconMirroredArrowBack, contentDescription = "返回")
             }
         },
         windowInsets = appTopAppBarWindowInsets(),
@@ -1772,7 +1722,7 @@ private fun OfflineScreen(
         SubTopBar("离线安装包", onBack)
         if (packages.isEmptyDirect()) {
             EmptyState(
-                icon = Icons.Filled.Download,
+                icon = IconDownload,
                 title = "缓存里还没有安装包",
                 subtitle = "在商店里下载过的 App 安装包会留在这里，" +
                     "没网时也能直接装。去首页逛逛吧。",
@@ -1822,7 +1772,7 @@ private fun OfflineScreen(
                                 contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
-                                    Icons.Filled.Delete,
+                                    IconDelete,
                                     contentDescription = null,
                                 )
                                 Spacer(SharedWidth8)
@@ -1848,7 +1798,7 @@ private fun OfflineScreen(
                                     AppIcon(pkg.app, size = 48)
                                 } else {
                                     Icon(
-                                        Icons.Filled.Apps,
+                                        IconApps,
                                         contentDescription = null,
                                         tint = appPrimaryColor(),
                                         modifier = SharedSize48,
@@ -1992,7 +1942,7 @@ private fun OfflineScreen(
                                     contentPadding = SharedButtonContentPadding,
                                 ) {
                                     Icon(
-                                        Icons.Filled.Delete,
+                                        IconDelete,
                                         contentDescription = null,
                                     )
                                     Spacer(SharedWidth6)
@@ -2015,9 +1965,9 @@ private fun OfflineScreen(
                         ) {
                             Icon(
                                 if (offlineExpanded) {
-                                    Icons.Filled.ExpandLess
+                                    IconExpandLess
                                 } else {
-                                    Icons.Filled.ExpandMore
+                                    IconExpandMore
                                 },
                                 contentDescription = null,
                                 modifier = SharedSize18,
@@ -2110,7 +2060,7 @@ private fun NewlyScreen(
         SubTopBar("新收录日志", onBack)
         if (state.newlyAddedLog.isEmptyDirect()) {
             EmptyState(
-                icon = Icons.Filled.NewReleases,
+                icon = IconNewReleases,
                 title = "还没有新收录记录",
                 subtitle = "目录下次新增 App 时会记在这里。" +
                     "第一次打开只记下现有目录，不把老 App 算成新收录。",
@@ -2195,9 +2145,9 @@ private fun NewlyScreen(
                         ) {
                             Icon(
                                 if (newlyExpanded) {
-                                    Icons.Filled.ExpandLess
+                                    IconExpandLess
                                 } else {
-                                    Icons.Filled.ExpandMore
+                                    IconExpandMore
                                 },
                                 contentDescription = null,
                                 modifier = SharedSize18,
@@ -2355,7 +2305,7 @@ private fun DownloadQueueScreen(
         SubTopBar("下载队列", onBack)
         if (entries.isEmptyDirect()) {
             EmptyState(
-                icon = Icons.Filled.Queue,
+                icon = IconQueue,
                 title = "队列是空的",
                 subtitle = "开始下载后，排队、进度和待安装的 App " +
                     "都会统一列在这里。",
@@ -2419,7 +2369,7 @@ private fun DownloadQueueScreen(
                                                 contentPadding = SharedButtonContentPadding,
                                         ) {
                                             Icon(
-                                                Icons.Filled.Pause,
+                                                IconPause,
                                                 contentDescription = null,
                                             )
                                             Spacer(SharedWidth6)
@@ -2438,7 +2388,7 @@ private fun DownloadQueueScreen(
                                                 contentPadding = SharedButtonContentPadding,
                                         ) {
                                             Icon(
-                                                Icons.Filled.PlayArrow,
+                                                IconPlayArrow,
                                                 contentDescription = null,
                                             )
                                             Spacer(SharedWidth6)
@@ -2464,7 +2414,7 @@ private fun DownloadQueueScreen(
                                                 contentPadding = SharedButtonContentPadding,
                                         ) {
                                             Icon(
-                                                Icons.Filled.Close,
+                                                IconClose,
                                                 contentDescription = null,
                                             )
                                             Spacer(SharedWidth6)
@@ -2486,7 +2436,7 @@ private fun DownloadQueueScreen(
                                                 contentPadding = SharedButtonContentPadding,
                                         ) {
                                             Icon(
-                                                Icons.Filled.DeleteSweep,
+                                                IconDeleteSweep,
                                                 contentDescription = null,
                                             )
                                             Spacer(SharedWidth6)
@@ -2665,7 +2615,7 @@ private fun DownloadQueueScreen(
                                                 contentPadding = SharedButtonContentPadding,
                                         ) {
                                             Icon(
-                                                Icons.Filled.Refresh,
+                                                IconRefresh,
                                                 contentDescription = null,
                                             )
                                             Spacer(SharedWidth6)
@@ -2773,7 +2723,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
         ) { empty ->
         if (empty) {
             EmptyState(
-                icon = Icons.Filled.Download,
+                icon = IconDownload,
                 title = "还没下载过",
                 subtitle = "在商店里下的 App 会记在这里。",
             )
@@ -2809,7 +2759,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                                     }
                                 }, shapes = appIconButtonShapes()) {
                                     Icon(
-                                        Icons.Filled.Delete,
+                                        IconDelete,
                                         contentDescription = "删除 " + record.appName + " 的下载记录",
                                         tint = appOnSurfaceVariantColor(),
                                     )
@@ -2853,9 +2803,9 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                             )
                             Icon(
                                 if (recordsExpanded) {
-                                    Icons.Filled.ExpandLess
+                                    IconExpandLess
                                 } else {
-                                    Icons.Filled.ExpandMore
+                                    IconExpandMore
                                 },
                                 contentDescription = null,
                             )
@@ -2972,7 +2922,7 @@ private fun InstalledScreen(
         SubTopBar("已装清单", onBack)
         if (installed.isEmptyDirect()) {
             EmptyState(
-                icon = Icons.Filled.Apps,
+                icon = IconApps,
                 title = "还没装目录里的 App",
                 subtitle = "装了之后会列在这里，更新页也会盯着新版。",
             )
@@ -3020,7 +2970,7 @@ private fun InstalledScreen(
                                             contentPadding = SharedButtonContentPadding,
                                     ) {
                                         Icon(
-                                            Icons.Filled.Delete,
+                                            IconDelete,
                                             contentDescription = null,
                                         )
                                         Spacer(SharedWidth6)
@@ -3259,7 +3209,7 @@ private fun InstalledScreen(
                                     contentPadding = SharedButtonContentPadding,
                                 ) {
                                     Icon(
-                                        Icons.Filled.Delete,
+                                        IconDelete,
                                         contentDescription = null,
                                     )
                                     Spacer(SharedWidth6)
@@ -3515,19 +3465,19 @@ private fun SettingsScreen(
             SectionTitle("下载与目录")
             GroupCard {
                 SwitchRow(
-                    Icons.Filled.Refresh, "目录自动刷新",
+                    IconRefresh, "目录自动刷新",
                     "打开商店时自动拉最新目录",
                     s.autoRefresh,
                 ) { state.updateSettings(s.copy(autoRefresh = it)) }
                 CatalogSourceCard(state)
                 SwitchRow(
-                    Icons.Filled.Wifi, "仅 Wi-Fi 下载",
+                    IconWifi, "仅 Wi-Fi 下载",
                     "没连 Wi-Fi 时不下载，省流量",
                     s.wifiOnly,
                 ) { state.updateSettings(s.copy(wifiOnly = it)) }
                 DownloadPlanCard(state)
                 MenuRow(
-                    Icons.Filled.SystemUpdate,
+                    IconSystemUpdate,
                     "更新策略",
                     com.tuxunopen.android.data.AutoUpdatePolicy.summary(state.settings),
                 ) {
@@ -3536,7 +3486,7 @@ private fun SettingsScreen(
                 DownloadRetryCard(state)
                 PreloadSettingsCard(state)
                 SwitchRow(
-                    Icons.Filled.SystemUpdate, "下载完成自动安装",
+                    IconSystemUpdate, "下载完成自动安装",
                     "下完校验通过就直接打开系统安装界面，不用再点待安装",
                     state.autoInstall,
                 ) { state.updateAutoInstall(it) }
@@ -3545,7 +3495,7 @@ private fun SettingsScreen(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            Icons.Filled.Download,
+                            IconDownload,
                             contentDescription = null,
                             tint = appPrimaryColor(),
                         )
@@ -3581,7 +3531,7 @@ private fun SettingsScreen(
                     }
                 }
                 SwitchRow(
-                    Icons.Filled.CloudOff, "离线模式",
+                    IconCloudOff, "离线模式",
                     "开着时目录不刷新、新下载会被拦下、" +
                         "没缓存的图标不拉；正在下的不会被掐断，" +
                         "已下载的安装包照样能装",
@@ -3592,7 +3542,7 @@ private fun SettingsScreen(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            Icons.Filled.Speed,
+                            IconSpeed,
                             contentDescription = null,
                             tint = appPrimaryColor(),
                         )
@@ -3647,17 +3597,17 @@ private fun SettingsScreen(
             SectionTitle("通知")
             GroupCard {
                 SwitchRow(
-                    Icons.Filled.Notifications, "下载完成提醒",
+                    IconNotifications, "下载完成提醒",
                     "下完发一条通知，点它安装",
                     s.notifyDone,
                 ) { state.updateSettings(s.copy(notifyDone = it)) }
                 SwitchRow(
-                    Icons.Filled.SystemUpdate, "更新提醒",
+                    IconSystemUpdate, "更新提醒",
                     "目录刷新发现已装 App 有新版时发一条通知",
                     state.updateNotify,
                 ) { state.updateUpdateNotify(it) }
                 SwitchRow(
-                    Icons.Filled.NewReleases, "目录变更提醒",
+                    IconNewReleases, "目录变更提醒",
                     "目录新增、更新、下架 App 时记进通知中心",
                     s.notifyCatalogChanges,
                 ) {
@@ -3666,7 +3616,7 @@ private fun SettingsScreen(
                     )
                 }
                 MenuRow(
-                    Icons.Filled.Notifications,
+                    IconNotifications,
                     "通知中心",
                     when {
                         state.inbox.isEmptyDirect() ->
@@ -3681,7 +3631,7 @@ private fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        Icons.Filled.NotificationsActive,
+                        IconNotificationsActive,
                         contentDescription = null,
                         tint = appPrimaryColor(),
                     )
@@ -3767,7 +3717,7 @@ private fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        Icons.Filled.Notifications,
+                        IconNotifications,
                         contentDescription = null,
                         tint = appPrimaryColor(),
                     )
@@ -3830,24 +3780,24 @@ private fun SettingsScreen(
             SectionTitle("外观与反馈")
             GroupCard {
                 SwitchRow(
-                    Icons.Filled.Palette, "动态颜色",
+                    IconPalette, "动态颜色",
                     "跟着壁纸变色（Android 12 以上）",
                     s.dynamicColor,
                 ) { state.updateSettings(s.copy(dynamicColor = it)) }
                 SwitchRow(
-                    Icons.Filled.DarkMode, "AMOLED 纯黑深色",
+                    IconDarkMode, "AMOLED 纯黑深色",
                     "深色模式下背景变纯黑，OLED 屏更省电；浅色时不生效",
                     state.amoledDark,
                 ) { state.updateAmoledDark(it) }
                 SwitchRow(
-                    Icons.Filled.Vibration, "震动反馈",
+                    IconVibration, "震动反馈",
                     "点按和切换时轻轻震一下",
                     s.haptics,
                 ) { state.updateSettings(s.copy(haptics = it)) }
                 AccessibilityFontCard(state)
                 Column(modifier = SharedPaddingH18V10) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.DarkMode, contentDescription = null)
+                        Icon(IconDarkMode, contentDescription = null)
                         Spacer(SharedWidth12)
                         Column {
                             Text("深色模式", style = appBodyLargeStyle())
@@ -3881,8 +3831,8 @@ private fun SettingsScreen(
             }
             GroupCard {
                 MenuRow(
-                    if (moreSettings) Icons.Filled.ExpandLess
-                    else Icons.Filled.ExpandMore,
+                    if (moreSettings) IconExpandLess
+                    else IconExpandMore,
                     "更多设置",
                     if (moreSettings) "收起存储与数据管理"
                     else "存储、清理缓存、备份与恢复默认都在这里",
@@ -3903,7 +3853,7 @@ private fun SettingsScreen(
                     GroupCard {
                         StoragePolicyRows(state)
                         MenuRow(
-                            Icons.Filled.Storage,
+                            IconStorage,
                             "存储占用管理",
                             "缓存、离线包、记录各占多少，分项清理",
                         ) { onOpenStorage() }
@@ -3944,7 +3894,7 @@ private fun DataManagementCard(state: StoreState) {
     }
     GroupCard {
         MenuRow(
-            Icons.Filled.CleaningServices,
+            IconCleaningServices,
             "清理下载缓存",
             "已下载安装包和图标缓存共 " +
                 com.tuxunopen.android.data.formatSize(cacheBytes) +
@@ -3959,7 +3909,7 @@ private fun DataManagementCard(state: StoreState) {
             Haptics.tick()
         }
         MenuRow(
-            Icons.Filled.Refresh,
+            IconRefresh,
             "清理图标缓存",
             "只删缓存的 App 图标和截图，下次打开重新加载",
         ) {
@@ -3971,7 +3921,7 @@ private fun DataManagementCard(state: StoreState) {
             Haptics.tick()
         }
         MenuRow(
-            Icons.Filled.History,
+            IconHistory,
             "清空下载记录",
             if (recordCount == 0) {
                 "现在没有下载记录"
@@ -3982,7 +3932,7 @@ private fun DataManagementCard(state: StoreState) {
             if (recordCount > 0) confirm = "records"
         }
         MenuRow(
-            Icons.Filled.SearchOff,
+            IconSearchOff,
             "清空搜索与浏览记录",
             "搜索记录 $searchCount 条、最近看过 " +
                 "${state.recentlyViewed.size} 个，一起删掉",
@@ -3992,7 +3942,7 @@ private fun DataManagementCard(state: StoreState) {
             }
         }
         MenuRow(
-            Icons.Filled.SystemUpdate,
+            IconSystemUpdate,
             "恢复忽略的更新",
             if (state.ignoredUpdates.isEmptyDirect()) {
                 "没有被忽略的更新"
@@ -4009,7 +3959,7 @@ private fun DataManagementCard(state: StoreState) {
             }
         }
         MenuRow(
-            Icons.Filled.Favorite,
+            IconFavorite,
             "清空收藏、标签与分组",
             if (state.favorites.isEmptyDirect()) {
                 "现在没有收藏"
@@ -4020,7 +3970,7 @@ private fun DataManagementCard(state: StoreState) {
             if (state.favorites.isNotEmptyDirect()) confirm = "favorites"
         }
         MenuRow(
-            Icons.Filled.Info,
+            IconInfo,
             "目录信息",
             "共 ${state.apps.size} 个 App，目录生成于 " +
                 com.tuxunopen.android.data.formatDate(
@@ -4028,7 +3978,7 @@ private fun DataManagementCard(state: StoreState) {
                 ) + "，点一下刷新",
         ) { state.refresh() }
         MenuRow(
-            Icons.Filled.Refresh,
+            IconRefresh,
             "恢复默认设置",
             "所有开关回到出厂样子，收藏和记录不动",
         ) { confirm = "reset" }
@@ -4196,10 +4146,10 @@ appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
                 modifier = SharedPaddingStart4Top8,
             )
             GroupCard {
-                MenuRow(Icons.Filled.Code, "查看原始码", "商店和爬虫的全部源码") {
+                MenuRow(IconCode, "查看原始码", "商店和爬虫的全部源码") {
                     openUrl(context, "https://github.com/liyuzhou79-star/TuxunOpen")
                 }
-                MenuRow(Icons.Filled.Description, "开源许可证", "GPL-3.0") {
+                MenuRow(IconDescription, "开源许可证", "GPL-3.0") {
                     openUrl(
                         context,
                         "https://github.com/liyuzhou79-star/TuxunOpen/blob/main/LICENSE",
@@ -4209,7 +4159,7 @@ appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
                     mutableStateOf("看商店自己的新版")
                 }
                 val scope = androidx.compose.runtime.rememberCoroutineScope()
-                MenuRow(Icons.Filled.SystemUpdate, "取得更新", updateText) {
+                MenuRow(IconSystemUpdate, "取得更新", updateText) {
                     updateText = "正在检查…"
                     scope.launch(kotlinx.coroutines.Dispatchers.IO) {
                         val result = try {
@@ -4381,9 +4331,9 @@ appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
                             )
                             Icon(
                                 if (historyExpanded) {
-                                    Icons.Filled.ExpandLess
+                                    IconExpandLess
                                 } else {
-                                    Icons.Filled.ExpandMore
+                                    IconExpandMore
                                 },
                                 contentDescription = null,
                             )
@@ -4399,19 +4349,19 @@ appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
             }
             GroupCard {
                 MenuRow(
-                    Icons.Filled.Refresh, "再看一次新手引导",
+                    IconRefresh, "再看一次新手引导",
                     "四页介绍，随时可跳过",
                 ) { state.reopenOnboarding() }
                 MenuRow(
-                    Icons.Filled.Info, "帮助中心",
+                    IconInfo, "帮助中心",
                     "常见问题分组搜索，答案下直达对应页面",
                 ) { onPage(MyPage.HELP) }
                 MenuRow(
-                    Icons.Filled.Description, "全功能清单",
+                    IconDescription, "全功能清单",
                     "商店所有功能一页看完，点条目直达",
                 ) { onPage(MyPage.FEATURES) }
                 MenuRow(
-                    Icons.Filled.BarChart, "目录覆盖报告",
+                    IconBarChart, "目录覆盖报告",
                     "收录规模、资料覆盖与缺口一页看清",
                 ) { onPage(MyPage.COVERAGE) }
             }
@@ -4422,11 +4372,11 @@ appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
             )
             GroupCard {
                 SwitchRow(
-                    Icons.Filled.BugReport, "保存日志",
+                    IconBugReport, "保存日志",
                     "记下刷新和下载的情况，出问题时能查",
                     s.saveLog,
                 ) { state.updateSettings(s.copy(saveLog = it)) }
-                MenuRow(Icons.Filled.Description, "导出日志", "把日志文件发出去") {
+                MenuRow(IconDescription, "导出日志", "把日志文件发出去") {
                     // FileProvider can throw on odd paths
                     // (v2.8.0 audit): never exit the store.
                     try {
@@ -4457,7 +4407,7 @@ appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
                         }
                     }
                 }
-                MenuRow(Icons.Filled.Refresh, "清空日志", "删掉已保存的日志") {
+                MenuRow(IconRefresh, "清空日志", "删掉已保存的日志") {
                     AppLog.clear(context)
                     Haptics.tick()
                 }
@@ -4470,7 +4420,7 @@ appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
                     AppLog.lastCrash(context)
                 }
                 MenuRow(
-                    Icons.Filled.BugReport, "上次崩溃记录",
+                    IconBugReport, "上次崩溃记录",
                     if (crashText == null) {
                         "没有记录，说明上次是正常退出的"
                     } else {
@@ -4805,7 +4755,7 @@ private fun FavoritesScreen(
                 shapes = appButtonShapes(), elevation = appButtonElevation(),
                 contentPadding = SharedButtonContentPadding,
             ) {
-                Icon(Icons.Filled.Share, contentDescription = null)
+                Icon(IconShare, contentDescription = null)
                 Spacer(SharedWidth8)
                 Text("导出收藏")
             }
@@ -4836,7 +4786,7 @@ private fun FavoritesScreen(
                 shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
                 contentPadding = SharedButtonContentPadding,
             ) {
-                Icon(Icons.Filled.Download, contentDescription = null)
+                Icon(IconDownload, contentDescription = null)
                 Spacer(SharedWidth8)
                 Text("导入收藏")
             }
@@ -5103,7 +5053,7 @@ exit = SharedFadeExit,
                     },
                     leadingIcon = {
                         Icon(
-                            Icons.Filled.Folder,
+                            IconFolder,
                             contentDescription = null,
                             modifier = SharedSize16,
                         )
@@ -5122,7 +5072,7 @@ exit = SharedFadeExit,
                 label = { Text("新建分组") },
                 leadingIcon = {
                     Icon(
-                        Icons.Filled.CreateNewFolder,
+                        IconCreateNewFolder,
                         contentDescription = null,
                         modifier = SharedSize16,
                     )
@@ -5378,7 +5328,7 @@ exit = SharedFadeExit,
                                 )
                                 Spacer(SharedWidth8)
                                 Icon(
-                                    Icons.Filled.Folder,
+                                    IconFolder,
                                     contentDescription = null,
                                     tint = appPrimaryColor(),
                                     modifier = SharedSize18,
@@ -5619,7 +5569,7 @@ exit = SharedFadeExit,
         ) { empty ->
         if (empty) {
             EmptyState(
-                icon = Icons.Filled.Favorite,
+                icon = IconFavorite,
                 title = when {
                     favoritesRaw.isEmptyDirect() -> "还没收藏"
                     selectedGroup != null ->
@@ -5714,7 +5664,7 @@ exit = SharedFadeExit,
                                     label = { Text(appGroup.name) },
                                     leadingIcon = {
                                         Icon(
-                                            Icons.Filled.Folder,
+                                            IconFolder,
                                             contentDescription = null,
                                             modifier = Modifier
                                                 .then(SharedSize16),
@@ -5742,9 +5692,9 @@ exit = SharedFadeExit,
                         ) {
                             Icon(
                                 if (favoritesExpanded) {
-                                    Icons.Filled.ExpandLess
+                                    IconExpandLess
                                 } else {
-                                    Icons.Filled.ExpandMore
+                                    IconExpandMore
                                 },
                                 contentDescription = null,
                                 modifier = SharedSize18,
@@ -6687,9 +6637,9 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             )
                             Icon(
                                 if (licensesExpanded) {
-                                    Icons.Filled.ExpandLess
+                                    IconExpandLess
                                 } else {
-                                    Icons.Filled.ExpandMore
+                                    IconExpandMore
                                 },
                                 contentDescription = null,
                             )
@@ -6827,9 +6777,9 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             )
                             Icon(
                                 if (authorsExpanded) {
-                                    Icons.Filled.ExpandLess
+                                    IconExpandLess
                                 } else {
-                                    Icons.Filled.ExpandMore
+                                    IconExpandMore
                                 },
                                 contentDescription = null,
                             )
@@ -7262,7 +7212,7 @@ private fun HealthGapSection(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    Icons.Filled.VerifiedUser,
+                    IconVerifiedUser,
                     contentDescription = null,
                     tint = appPrimaryColor(),
                 )
@@ -7311,7 +7261,7 @@ private fun HealthGapSection(
                         )
                     }
                     Icon(
-                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        IconMirroredKeyboardArrowRight,
                         contentDescription = null,
                         tint = appOnSurfaceVariantColor(),
                     )
@@ -7395,7 +7345,7 @@ private fun SettingsBackupCard(state: StoreState) {
                     shapes = appButtonShapes(), elevation = appButtonElevation(),
                     contentPadding = SharedButtonContentPadding,
                 ) {
-                    Icon(Icons.Filled.Share, contentDescription = null)
+                    Icon(IconShare, contentDescription = null)
                     Spacer(SharedWidth8)
                     Text("导出备份")
                 }

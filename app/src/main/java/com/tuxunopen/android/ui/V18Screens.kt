@@ -17,17 +17,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.DataUsage
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material.icons.filled.SystemUpdate
-import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
@@ -300,7 +289,7 @@ fun MonthlyReportScreen(
                                 label = { Text(item.label) },
                                 leadingIcon = {
                                     Icon(
-                                        Icons.Filled.CalendarMonth,
+                                        IconCalendarMonth,
                                         contentDescription = null,
                                         modifier = SharedSize16,
                                     )
@@ -323,7 +312,7 @@ fun MonthlyReportScreen(
                                 Alignment.CenterVertically,
                         ) {
                             Icon(
-                                Icons.Filled.DataUsage,
+                                IconDataUsage,
                                 contentDescription = null,
                                 tint = appOnPrimaryContainerColor(),
                             )
@@ -407,7 +396,7 @@ fun MonthlyReportScreen(
             if (report.trafficCount == 0) {
                 item(key = "month-empty", contentType = "month-empty") {
                     EmptyState(
-                        icon = Icons.Filled.Download,
+                        icon = IconDownload,
                         title = "这个月还没下过东西",
                         subtitle = "换个有记录的月份看看，" +
                             "或者去首页下载一个 App 再回来。" +
@@ -502,7 +491,7 @@ fun MonthlyReportScreen(
                 ReportCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            Icons.Filled.Storage,
+                            IconStorage,
                             contentDescription = null,
                             tint = appPrimaryColor(),
                         )
@@ -815,7 +804,7 @@ fun MonthlyReportScreen(
                             contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
-                                Icons.Filled.Share,
+                                IconShare,
                                 contentDescription = null,
                                 modifier = SharedSize18,
                             )
@@ -840,7 +829,7 @@ fun MonthlyReportScreen(
                             contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
-                                Icons.Filled.ContentCopy,
+                                IconContentCopy,
                                 contentDescription = null,
                                 modifier = SharedSize18,
                             )
@@ -867,7 +856,7 @@ fun MonthlyReportScreen(
                             contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
-                                Icons.Filled.Save,
+                                IconSave,
                                 contentDescription = null,
                                 modifier = SharedSize18,
                             )
@@ -889,7 +878,7 @@ fun MonthlyReportScreen(
                             contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
-                                Icons.Filled.Save,
+                                IconSave,
                                 contentDescription = null,
                                 modifier = SharedSize18,
                             )
@@ -996,7 +985,7 @@ fun WidgetScreen(
                                     Alignment.CenterVertically,
                             ) {
                                 Icon(
-                                    Icons.Filled.Widgets,
+                                    IconWidgets,
                                     contentDescription = null,
                                     tint = appOnPrimaryContainerColor(),
                                 )
@@ -1135,7 +1124,7 @@ fun WidgetScreen(
                         contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
-                            Icons.Filled.Refresh,
+                            IconRefresh,
                             contentDescription = null,
                             modifier = SharedSize18,
                         )
@@ -1186,7 +1175,7 @@ fun WidgetScreen(
                         contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
-                            Icons.Filled.Widgets,
+                            IconWidgets,
                             contentDescription = null,
                             modifier = SharedSize18,
                         )
@@ -1231,7 +1220,7 @@ fun WidgetScreen(
                                 Alignment.CenterVertically,
                         ) {
                             Icon(
-                                Icons.Filled.SystemUpdate,
+                                IconSystemUpdate,
                                 contentDescription = null,
                                 tint = appPrimaryColor(),
                             )
@@ -1318,7 +1307,7 @@ fun WidgetScreen(
             ) {
                 item(key = "widget-empty", contentType = "widget-empty") {
                     EmptyState(
-                        icon = Icons.Filled.Widgets,
+                        icon = IconWidgets,
                         title = "暂时没什么可放桌面的",
                         subtitle = "目录加载好、收藏几个 App " +
                             "之后，这里会有更新数和推荐。" +

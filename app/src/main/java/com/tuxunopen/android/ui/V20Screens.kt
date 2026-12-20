@@ -17,65 +17,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.Assessment
-import androidx.compose.material.icons.filled.Backup
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.Category
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.Checklist
-import androidx.compose.material.icons.filled.Cloud
-import androidx.compose.material.icons.filled.CloudOff
-import androidx.compose.material.icons.automirrored.filled.CompareArrows
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Dataset
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Explore
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Gavel
-import androidx.compose.material.icons.filled.HealthAndSafety
-import androidx.compose.material.icons.automirrored.filled.HelpOutline
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Inbox
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Insights
-import androidx.compose.material.icons.filled.Inventory2
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.NewReleases
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.NotificationsOff
-import androidx.compose.material.icons.filled.OpenInNew
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PhotoLibrary
-import androidx.compose.material.icons.filled.PieChart
-import androidx.compose.material.icons.filled.Queue
-import androidx.compose.material.icons.filled.Recommend
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.RocketLaunch
-import androidx.compose.material.icons.filled.ScreenRotation
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.SearchOff
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material.icons.filled.SupportAgent
-import androidx.compose.material.icons.filled.SystemUpdate
-import androidx.compose.material.icons.filled.TipsAndUpdates
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Verified
-import androidx.compose.material.icons.filled.Vibration
-import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
@@ -283,7 +224,7 @@ private fun V20SearchField(
         label = { Text(label) },
         placeholder = { Text(placeholder) },
         leadingIcon = {
-            Icon(Icons.Filled.Search, contentDescription = null)
+            Icon(IconSearch, contentDescription = null)
         },
         singleLine = true,
         modifier = SharedFillMaxWidth,
@@ -2667,6 +2608,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "这一版排序和星标数字有什么变化？",
     "v10.71.0 目录 3130 个不变。收藏、已装、订阅、下载队列、存储占用、许可证和更新列表的排序规则改成只记一份共享比较器，顺序逐条不变；一万以下的星标数字走同一个标签缓存；分享、导出和通知的大段文字预先留好位置。样子和文字都不变，只是少做重复活。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版图标为什么更快？",
+    "全 App 的图标只读一份共享，不再每次刷新现取；样子不变。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2739,7 +2685,7 @@ fun HelpCenterScreen(
         ) {
             item(key = "help-hero", contentType = "help-hero") {
                 V20Hero(
-                    icon = Icons.Filled.SupportAgent,
+                    icon = IconSupportAgent,
                     title = "有问题，先在这里找",
                     body = "共 ${HELP_FAQS.size} 个常见问题，分 " +
                     "${groups.size} 组。当前版本 " +
@@ -2769,7 +2715,7 @@ fun HelpCenterScreen(
                         contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
-                            Icons.AutoMirrored.Filled.MenuBook,
+                            IconMirroredMenuBook,
                             contentDescription = null,
                         )
                         Spacer(SharedWidth8)
@@ -2797,7 +2743,7 @@ fun HelpCenterScreen(
                             Text("刷新中…")
                         } else {
                             Icon(
-                                Icons.Filled.Refresh,
+                                IconRefresh,
                                 contentDescription = null,
                             )
                             Spacer(SharedWidth8)
@@ -2845,7 +2791,7 @@ fun HelpCenterScreen(
             item(key = "help-quick", contentType = "help-quick") {
                 GroupCard {
                     MenuRow(
-                        Icons.Filled.Checklist, "全功能清单",
+                        IconChecklist, "全功能清单",
                         "共 ${FeatureChecklist.totalCount} 项功能一页看完，点条目直达",
                     ) {
                         runV20Action(
@@ -2854,7 +2800,7 @@ fun HelpCenterScreen(
                         )
                     }
                     MenuRow(
-                        Icons.Filled.Dataset, "目录覆盖报告",
+                        IconDataset, "目录覆盖报告",
                         "收录规模、资料齐不齐、缺口在哪",
                     ) {
                         runV20Action(
@@ -2863,7 +2809,7 @@ fun HelpCenterScreen(
                         )
                     }
                     MenuRow(
-                        Icons.Filled.Settings, "设置",
+                        IconSettings, "设置",
                         "刷新、下载、提醒、字号、深色",
                     ) {
                         runV20Action(
@@ -2872,7 +2818,7 @@ fun HelpCenterScreen(
                         )
                     }
                     MenuRow(
-                        Icons.Filled.Gavel, "许可证说明",
+                        IconGavel, "许可证说明",
                         "开源许可证都是啥意思",
                     ) {
                         runV20Action(
@@ -2881,7 +2827,7 @@ fun HelpCenterScreen(
                         )
                     }
                     MenuRow(
-                        Icons.Filled.Info, "关于",
+                        IconInfo, "关于",
                         "版本、源码、日志导出",
                     ) {
                         runV20Action(
@@ -2894,7 +2840,7 @@ fun HelpCenterScreen(
             if (shown.isEmptyDirect()) {
                 item(key = "help-empty", contentType = "help-empty") {
                     EmptyState(
-                        icon = Icons.Filled.SearchOff,
+                        icon = IconSearchOff,
                         title = "没找到这个问题",
                         subtitle = "换个说法搜搜看，比如「下载」「更新」" +
                         "「收藏」。也可以先看全功能清单，" +
@@ -2949,7 +2895,7 @@ fun HelpCenterScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Icon(
-                                    Icons.AutoMirrored.Filled.HelpOutline,
+                                    IconMirroredHelpOutline,
                                     contentDescription = null,
                                     tint = appPrimaryColor(),
                                 )
@@ -2961,9 +2907,9 @@ fun HelpCenterScreen(
                                 )
                                 Icon(
                                     if (open) {
-                                        Icons.Filled.ExpandLess
+                                        IconExpandLess
                                     } else {
-                                        Icons.Filled.ExpandMore
+                                        IconExpandMore
                                     },
                                     contentDescription = null,
                                     tint = appOnSurfaceVariantColor(),
@@ -3002,8 +2948,7 @@ exit = SharedFadeExit,
                                             Text(actionLabel)
                                             Spacer(SharedWidth6)
                                             Icon(
-                                                Icons.AutoMirrored.Filled
-                                                .KeyboardArrowRight,
+                                                IconMirroredKeyboardArrowRight,
                                                 contentDescription = null,
                                             )
                                         }
@@ -3028,9 +2973,9 @@ exit = SharedFadeExit,
                     ) {
                         Icon(
                             if (showAllFaq) {
-                                Icons.Filled.ExpandLess
+                                IconExpandLess
                             } else {
-                                Icons.Filled.ExpandMore
+                                IconExpandMore
                             },
                             contentDescription = null,
                         )
@@ -3213,7 +3158,7 @@ fun CatalogCoverageScreen(
             ) {
                 item(key = "coverage-empty", contentType = "coverage-empty") {
                     EmptyState(
-                        icon = Icons.Filled.CloudOff,
+                        icon = IconCloudOff,
                         title = "目录还没加载出来",
                         subtitle = "现在算不出覆盖报告。" +
                             "刷新一下目录，或者检查是不是离线模式开着。",
@@ -3237,7 +3182,7 @@ fun CatalogCoverageScreen(
             ) {
                 item(key = "coverage-hero", contentType = "coverage-hero") {
                     V20Hero(
-                        icon = Icons.Filled.Dataset,
+                        icon = IconDataset,
                         title = "目录里共 $total 个 App",
                         body = report.summaryLine() +
                             "数字按本机当前目录实时计算，" +
@@ -3303,7 +3248,7 @@ fun CatalogCoverageScreen(
                                         Text("刷新中…")
                                     } else {
                                         Icon(
-                                            Icons.Filled.Refresh,
+                                            IconRefresh,
                                             contentDescription = null,
                                         )
                                         Spacer(SharedWidth8)
@@ -3323,7 +3268,7 @@ fun CatalogCoverageScreen(
                                     contentPadding = SharedButtonContentPadding,
                                 ) {
                                     Icon(
-                                        Icons.Filled.Share,
+                                        IconShare,
                                         contentDescription = null,
                                     )
                                     Spacer(SharedWidth8)
@@ -3353,7 +3298,7 @@ fun CatalogCoverageScreen(
                                     contentPadding = SharedButtonContentPadding,
                                 ) {
                                     Icon(
-                                        Icons.Filled.ContentCopy,
+                                        IconContentCopy,
                                         contentDescription = null,
                                     )
                                     Spacer(SharedWidth8)
@@ -3377,7 +3322,7 @@ fun CatalogCoverageScreen(
                                     contentPadding = SharedButtonContentPadding,
                                 ) {
                                     Icon(
-                                        Icons.Filled.ContentCopy,
+                                        IconContentCopy,
                                         contentDescription = null,
                                     )
                                     Spacer(SharedWidth8)
@@ -3649,7 +3594,7 @@ fun CatalogCoverageScreen(
                 if (gapMetric == null) {
                     item(key = "coverage-gap-none", contentType = "coverage-gap-none") {
                         EmptyState(
-                            icon = Icons.Filled.Insights,
+                            icon = IconInsights,
                             title = "还没选要看的缺口",
                             subtitle = "点上面任意一项，比如「官方截图」，" +
                                 "这里就会列出还没截图的 App。",
@@ -3658,7 +3603,7 @@ fun CatalogCoverageScreen(
                 } else if (gapMetric.applicableCount == 0) {
                     item(key = "coverage-gap-na", contentType = "coverage-gap-na") {
                         EmptyState(
-                            icon = Icons.Filled.Insights,
+                            icon = IconInsights,
                             title = "这一项暂时不适用",
                             subtitle = "当前目录里没有适用的 App，" +
                                 "所以不算缺口。" + gapMetric.note + "。",
@@ -3667,7 +3612,7 @@ fun CatalogCoverageScreen(
                 } else if (gapMetric.isComplete) {
                     item(key = "coverage-gap-full", contentType = "coverage-gap-full") {
                         EmptyState(
-                            icon = Icons.Filled.CheckCircle,
+                            icon = IconCheckCircle,
                             title = "这一项全覆盖了",
                             subtitle = "适用的 ${gapMetric.applicableCount} 个" +
                                 " App 都有「${gapMetric.label}」记录，" +
@@ -3722,8 +3667,7 @@ fun CatalogCoverageScreen(
                                     )
                                 }
                                 Icon(
-                                    Icons.AutoMirrored.Filled
-                                        .KeyboardArrowRight,
+                                    IconMirroredKeyboardArrowRight,
                                     contentDescription = "查看详情",
                                     tint = appOnSurfaceVariantColor(),
                                 )
@@ -3752,9 +3696,9 @@ fun CatalogCoverageScreen(
                                 )
                                 Icon(
                                     if (showAllGaps) {
-                                        Icons.Filled.ExpandLess
+                                        IconExpandLess
                                     } else {
-                                        Icons.Filled.ExpandMore
+                                        IconExpandMore
                                     },
                                     contentDescription = null,
                                 )
@@ -3785,59 +3729,59 @@ fun CatalogCoverageScreen(
  * a generic checklist icon instead of crashing.
  */
 private fun featureIcon(iconId: String): ImageVector = when (iconId) {
-    "apps" -> Icons.Filled.Apps
-    "assessment" -> Icons.Filled.Assessment
-    "auto-awesome" -> Icons.Filled.AutoAwesome
-    "backup" -> Icons.Filled.Backup
-    "bar-chart" -> Icons.Filled.BarChart
-    "bookmark" -> Icons.Filled.Bookmark
-    "category" -> Icons.Filled.Category
-    "check-circle" -> Icons.Filled.CheckCircle
-    "checklist" -> Icons.Filled.Checklist
-    "cloud" -> Icons.Filled.Cloud
-    "cloud-off" -> Icons.Filled.CloudOff
-    "compare" -> Icons.AutoMirrored.Filled.CompareArrows
-    "dataset" -> Icons.Filled.Dataset
-    "download" -> Icons.Filled.Download
-    "explore" -> Icons.Filled.Explore
-    "favorite" -> Icons.Filled.Favorite
-    "gavel" -> Icons.Filled.Gavel
-    "health" -> Icons.Filled.HealthAndSafety
-    "help" -> Icons.AutoMirrored.Filled.HelpOutline
-    "history" -> Icons.Filled.History
-    "home" -> Icons.Filled.Home
-    "inbox" -> Icons.Filled.Inbox
-    "info" -> Icons.Filled.Info
-    "insights" -> Icons.Filled.Insights
-    "inventory" -> Icons.Filled.Inventory2
-    "menu-book" -> Icons.AutoMirrored.Filled.MenuBook
-    "new-releases" -> Icons.Filled.NewReleases
-    "notifications-active" -> Icons.Filled.NotificationsActive
-    "notifications-off" -> Icons.Filled.NotificationsOff
-    "open-in-new" -> Icons.Filled.OpenInNew
-    "palette" -> Icons.Filled.Palette
-    "pause" -> Icons.Filled.Pause
-    "photo-library" -> Icons.Filled.PhotoLibrary
-    "pie-chart" -> Icons.Filled.PieChart
-    "queue" -> Icons.Filled.Queue
-    "recommend" -> Icons.Filled.Recommend
-    "refresh" -> Icons.Filled.Refresh
-    "rocket" -> Icons.Filled.RocketLaunch
-    "screen-rotation" -> Icons.Filled.ScreenRotation
-    "search" -> Icons.Filled.Search
-    "settings" -> Icons.Filled.Settings
-    "share" -> Icons.Filled.Share
-    "shield" -> Icons.Filled.Shield
-    "speed" -> Icons.Filled.Speed
-    "star" -> Icons.Filled.Star
-    "storage" -> Icons.Filled.Storage
-    "system-update" -> Icons.Filled.SystemUpdate
-    "tips" -> Icons.Filled.TipsAndUpdates
-    "tune" -> Icons.Filled.Tune
-    "verified" -> Icons.Filled.Verified
-    "vibration" -> Icons.Filled.Vibration
-    "widgets" -> Icons.Filled.Widgets
-    else -> Icons.Filled.Checklist
+    "apps" -> IconApps
+    "assessment" -> IconAssessment
+    "auto-awesome" -> IconAutoAwesome
+    "backup" -> IconBackup
+    "bar-chart" -> IconBarChart
+    "bookmark" -> IconBookmark
+    "category" -> IconCategory
+    "check-circle" -> IconCheckCircle
+    "checklist" -> IconChecklist
+    "cloud" -> IconCloud
+    "cloud-off" -> IconCloudOff
+    "compare" -> IconMirroredCompareArrows
+    "dataset" -> IconDataset
+    "download" -> IconDownload
+    "explore" -> IconExplore
+    "favorite" -> IconFavorite
+    "gavel" -> IconGavel
+    "health" -> IconHealthAndSafety
+    "help" -> IconMirroredHelpOutline
+    "history" -> IconHistory
+    "home" -> IconHome
+    "inbox" -> IconInbox
+    "info" -> IconInfo
+    "insights" -> IconInsights
+    "inventory" -> IconInventory2
+    "menu-book" -> IconMirroredMenuBook
+    "new-releases" -> IconNewReleases
+    "notifications-active" -> IconNotificationsActive
+    "notifications-off" -> IconNotificationsOff
+    "open-in-new" -> IconOpenInNew
+    "palette" -> IconPalette
+    "pause" -> IconPause
+    "photo-library" -> IconPhotoLibrary
+    "pie-chart" -> IconPieChart
+    "queue" -> IconQueue
+    "recommend" -> IconRecommend
+    "refresh" -> IconRefresh
+    "rocket" -> IconRocketLaunch
+    "screen-rotation" -> IconScreenRotation
+    "search" -> IconSearch
+    "settings" -> IconSettings
+    "share" -> IconShare
+    "shield" -> IconShield
+    "speed" -> IconSpeed
+    "star" -> IconStar
+    "storage" -> IconStorage
+    "system-update" -> IconSystemUpdate
+    "tips" -> IconTipsAndUpdates
+    "tune" -> IconTune
+    "verified" -> IconVerified
+    "vibration" -> IconVibration
+    "widgets" -> IconWidgets
+    else -> IconChecklist
 }
 
 /**
@@ -3968,7 +3912,7 @@ fun FeatureListScreen(
         ) {
             item(key = "features-hero", contentType = "features-hero") {
                 V20Hero(
-                    icon = Icons.Filled.Checklist,
+                    icon = IconChecklist,
                     title = "共 ${FeatureChecklist.totalCount} 项功能",
                     // Slim (v4.5.0): title already says the
                     // total; body no longer repeats it.
@@ -4018,7 +3962,7 @@ fun FeatureListScreen(
                         contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
-                            Icons.Filled.Share,
+                            IconShare,
                             contentDescription = null,
                         )
                         Spacer(SharedWidth8)
@@ -4044,7 +3988,7 @@ fun FeatureListScreen(
                         contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
-                            Icons.Filled.ContentCopy,
+                            IconContentCopy,
                             contentDescription = null,
                         )
                         Spacer(SharedWidth8)
@@ -4069,7 +4013,7 @@ fun FeatureListScreen(
                     contentPadding = SharedButtonContentPadding,
                 ) {
                     Icon(
-                        Icons.Filled.ContentCopy,
+                        IconContentCopy,
                         contentDescription = null,
                     )
                     Spacer(SharedWidth8)
@@ -4102,7 +4046,7 @@ fun FeatureListScreen(
             if (shown.isEmptyDirect()) {
                 item(key = "features-empty", contentType = "features-empty") {
                     EmptyState(
-                        icon = Icons.Filled.SearchOff,
+                        icon = IconSearchOff,
                         title = "没找到这个功能",
                         subtitle = "换个说法搜搜看，或者去帮助中心" +
                             "按问题找答案。",
@@ -4202,8 +4146,7 @@ fun FeatureListScreen(
                             }
                             if (action != null) {
                                 Icon(
-                                    Icons.AutoMirrored.Filled
-                                        .KeyboardArrowRight,
+                                    IconMirroredKeyboardArrowRight,
                                     contentDescription = "打开" + item.title,
                                     tint = appOnSurfaceVariantColor(),
                                 )
@@ -4226,9 +4169,9 @@ fun FeatureListScreen(
                     ) {
                         Icon(
                             if (showAllFeatures) {
-                                Icons.Filled.ExpandLess
+                                IconExpandLess
                             } else {
-                                Icons.Filled.ExpandMore
+                                IconExpandMore
                             },
                             contentDescription = null,
                         )
@@ -4265,7 +4208,7 @@ fun FeatureListScreen(
                     contentPadding = SharedButtonContentPadding,
                 ) {
                     Icon(
-                        Icons.Filled.Dataset,
+                        IconDataset,
                         contentDescription = null,
                     )
                     Spacer(SharedWidth8)

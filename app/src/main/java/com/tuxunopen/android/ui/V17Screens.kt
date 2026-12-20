@@ -14,22 +14,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BatteryChargingFull
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.ContentPaste
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.PieChart
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.SystemUpdate
-import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -350,7 +334,7 @@ fun FavoritesShareScreen(
                 V17Card {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            Icons.Filled.Favorite,
+                            IconFavorite,
                             contentDescription = null,
                             tint = appPrimaryColor(),
                             modifier = SharedSize28,
@@ -421,7 +405,7 @@ fun FavoritesShareScreen(
                             shapes = appButtonShapes(), elevation = appButtonElevation(),
                             contentPadding = SharedButtonContentPadding,
                         ) {
-                            Icon(Icons.Filled.Share, contentDescription = null)
+                            Icon(IconShare, contentDescription = null)
                             Spacer(SharedWidth8)
                             Text("分享收藏夹")
                         }
@@ -450,7 +434,7 @@ fun FavoritesShareScreen(
                             contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
-                                Icons.Filled.ContentCopy,
+                                IconContentCopy,
                                 contentDescription = null,
                             )
                             Spacer(SharedWidth8)
@@ -494,7 +478,7 @@ fun FavoritesShareScreen(
                         contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
-                            Icons.Filled.ContentCopy,
+                            IconContentCopy,
                             contentDescription = null,
                         )
                         Spacer(SharedWidth8)
@@ -507,7 +491,7 @@ fun FavoritesShareScreen(
                     V17Card {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                Icons.Filled.Folder,
+                                IconFolder,
                                 contentDescription = null,
                                 tint = appPrimaryColor(),
                             )
@@ -554,7 +538,7 @@ fun FavoritesShareScreen(
                                     contentPadding = SharedButtonContentPadding,
                                 ) {
                                     Icon(
-                                        Icons.Filled.Share,
+                                        IconShare,
                                         contentDescription = null,
                                         modifier = SharedSize18,
                                     )
@@ -569,7 +553,7 @@ fun FavoritesShareScreen(
             if (favoriteApps.isEmptyDirect()) {
                 item(key = "fav-share-empty", contentType = "fav-share-empty") {
                     EmptyState(
-                        icon = Icons.Filled.Favorite,
+                        icon = IconFavorite,
                         title = "收藏夹还是空的",
                         subtitle = "在 App 详情页点收藏，这里就能把整个" +
                             "收藏夹分享给朋友；也可以直接在下面粘贴" +
@@ -662,7 +646,7 @@ fun FavoritesShareScreen(
                             contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
-                                Icons.Filled.ContentPaste,
+                                IconContentPaste,
                                 contentDescription = null,
                             )
                             Spacer(SharedWidth8)
@@ -683,7 +667,7 @@ fun FavoritesShareScreen(
                         Spacer(SharedHeight10)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                Icons.Filled.ErrorOutline,
+                                IconErrorOutline,
                                 contentDescription = null,
                                 tint = appErrorColor(),
                             )
@@ -700,7 +684,7 @@ fun FavoritesShareScreen(
                         Spacer(SharedHeight10)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                Icons.Filled.CheckCircle,
+                                IconCheckCircle,
                                 contentDescription = null,
                                 tint = appPrimaryColor(),
                             )
@@ -1082,7 +1066,7 @@ fun UpdatePolicyScreen(
                 V17Card {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            Icons.Filled.SystemUpdate,
+                            IconSystemUpdate,
                             contentDescription = null,
                             tint = appPrimaryColor(),
                             modifier = SharedSize28,
@@ -1122,7 +1106,7 @@ fun UpdatePolicyScreen(
                             contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
-                                Icons.Filled.SystemUpdate,
+                                IconSystemUpdate,
                                 contentDescription = null,
                             )
                             Spacer(SharedWidth8)
@@ -1138,7 +1122,7 @@ fun UpdatePolicyScreen(
                             contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
-                                Icons.Filled.Refresh,
+                                IconRefresh,
                                 contentDescription = null,
                             )
                             Spacer(SharedWidth8)
@@ -1162,9 +1146,9 @@ fun UpdatePolicyScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             if (decision.allowed) {
-                                Icons.Filled.CheckCircle
+                                IconCheckCircle
                             } else {
-                                Icons.Filled.ErrorOutline
+                                IconErrorOutline
                             },
                             contentDescription = null,
                             tint = if (decision.allowed) {
@@ -1197,7 +1181,7 @@ fun UpdatePolicyScreen(
                                 modifier = SharedFillMaxWidthPaddingV4,
                             ) {
                                 Icon(
-                                    Icons.Filled.ErrorOutline,
+                                    IconErrorOutline,
                                     contentDescription = null,
                                     tint = appErrorColor(),
                                     modifier = SharedSize20,
@@ -1233,18 +1217,18 @@ fun UpdatePolicyScreen(
                 SectionTitle("策略开关")
                 GroupCard {
                     SwitchRow(
-                        Icons.Filled.SystemUpdate, "自动下载更新",
+                        IconSystemUpdate, "自动下载更新",
                         "刷新目录发现新版、条件都满足时自己下载，" +
                             "安装仍由你点",
                         settings.autoUpdateEnabled,
                     ) { state.setAutoUpdateEnabled(it) }
                     SwitchRow(
-                        Icons.Filled.Wifi, "自动更新仅 Wi-Fi",
+                        IconWifi, "自动更新仅 Wi-Fi",
                         "没连 Wi-Fi 时不自动下，省流量；手动更新不受影响",
                         settings.autoUpdateWifiOnly,
                     ) { state.setAutoUpdateWifiOnly(it) }
                     SwitchRow(
-                        Icons.Filled.BatteryChargingFull,
+                        IconBatteryChargingFull,
                         "自动更新仅充电时",
                         "没插充电器时不自动下，省电；手动更新不受影响",
                         settings.autoUpdateChargingOnly,
@@ -1256,7 +1240,7 @@ fun UpdatePolicyScreen(
                 V17Card {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            Icons.Filled.Schedule,
+                            IconSchedule,
                             contentDescription = null,
                             tint = appPrimaryColor(),
                         )
@@ -1363,7 +1347,7 @@ fun UpdatePolicyScreen(
             if (pending.isEmptyDirect()) {
                 item(key = "policy-pending-empty", contentType = "policy-pending-empty") {
                     EmptyState(
-                        icon = Icons.Filled.CheckCircle,
+                        icon = IconCheckCircle,
                         title = "没有等着更新的 App",
                         subtitle = "已装的 App 都是目录里的最新版，" +
                             "或者还没装目录里的 App。" +
@@ -1619,9 +1603,9 @@ private fun VizSliceCard(
                 Spacer(SharedWidth4)
                 Icon(
                     if (expanded) {
-                        Icons.Filled.ExpandLess
+                        IconExpandLess
                     } else {
-                        Icons.Filled.ExpandMore
+                        IconExpandMore
                     },
                     contentDescription = null,
                     tint = appOnSurfaceVariantColor(),
@@ -1697,9 +1681,9 @@ private fun VizSliceCard(
                     ) {
                         Icon(
                             if (showAllApps) {
-                                Icons.Filled.ExpandLess
+                                IconExpandLess
                             } else {
-                                Icons.Filled.ExpandMore
+                                IconExpandMore
                             },
                             contentDescription = null,
                             modifier = SharedSize18,
@@ -1863,7 +1847,7 @@ fun CatalogVizScreen(
         SubTopBar("目录分布", onBack)
         if (apps.isEmptyDirect()) {
             EmptyState(
-                icon = Icons.Filled.PieChart,
+                icon = IconPieChart,
                 title = "目录还没加载出来",
                 subtitle = "等目录刷新完成，这里就能看许可证、" +
                     "来源、分类、体积等分布。也可以先回首页下拉刷新。",
@@ -1881,7 +1865,7 @@ fun CatalogVizScreen(
                 V17Card {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            Icons.Filled.PieChart,
+                            IconPieChart,
                             contentDescription = null,
                             tint = appPrimaryColor(),
                             modifier = SharedSize28,
@@ -1941,7 +1925,7 @@ fun CatalogVizScreen(
                         shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
                         contentPadding = SharedButtonContentPadding,
                     ) {
-                        Icon(Icons.Filled.Share, contentDescription = null)
+                        Icon(IconShare, contentDescription = null)
                         Spacer(SharedWidth8)
                         Text("分享当前分布")
                     }

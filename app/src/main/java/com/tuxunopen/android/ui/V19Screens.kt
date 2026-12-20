@@ -34,28 +34,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.CleaningServices
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.NewReleases
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -80,7 +58,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
@@ -469,7 +446,7 @@ fun SubscriptionManageScreen(
                 V19Card(primary = true) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            Icons.Filled.NotificationsActive,
+                            IconNotificationsActive,
                             contentDescription = null,
                             tint = appOnPrimaryContainerColor(),
                         )
@@ -496,7 +473,7 @@ fun SubscriptionManageScreen(
             item(key = "sub-gate", contentType = "sub-gate") {
                 GroupCard {
                     SwitchRow(
-                        Icons.Filled.Notifications,
+                        IconNotifications,
                         "目录变更提醒",
                         if (state.settings.notifyCatalogChanges) {
                             "开着：订阅命中会发通知，也会记进通知中心"
@@ -586,7 +563,7 @@ fun SubscriptionManageScreen(
                         contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
-                            Icons.Filled.Delete,
+                            IconDelete,
                             contentDescription = null,
                         )
                         Spacer(SharedWidth8)
@@ -638,7 +615,7 @@ fun SubscriptionManageScreen(
                                 )
                             }
                             Icon(
-                                Icons.Filled.NewReleases,
+                                IconNewReleases,
                                 contentDescription = "订阅命中",
                                 tint = appPrimaryColor(),
                             )
@@ -735,7 +712,7 @@ fun SubscriptionManageScreen(
                         placeholder = { Text("比如作者的 GitHub 名") },
                         leadingIcon = {
                             Icon(
-                                Icons.Filled.Search,
+                                IconSearch,
                                 contentDescription = null,
                             )
                         },
@@ -760,7 +737,7 @@ fun SubscriptionManageScreen(
             if (authors.isNotEmptyDirect() && shownAuthors.isEmptyDirect()) {
                 item(key = "sub-author-empty", contentType = "sub-author-empty") {
                     EmptyState(
-                        icon = Icons.Filled.Search,
+                        icon = IconSearch,
                         title = "没找到这位作者",
                         subtitle = "换个写法再搜，或清空搜索看全部作者。",
                         actionLabel = "清空搜索",
@@ -783,7 +760,7 @@ fun SubscriptionManageScreen(
                 val checked = authorKey in checkedAuthors
                 GroupCard {
                     SwitchRow(
-                        Icons.Filled.Person,
+                        IconPerson,
                         author,
                         "收录了 ${apps.size} 个：" +
                             // Perf (v6.66.0): take +
@@ -835,9 +812,9 @@ fun SubscriptionManageScreen(
                     ) {
                         Icon(
                             if (authorsExpanded) {
-                                Icons.Filled.ExpandLess
+                                IconExpandLess
                             } else {
-                                Icons.Filled.ExpandMore
+                                IconExpandMore
                             },
                             contentDescription = null,
                             modifier = SharedSize18,
@@ -912,7 +889,7 @@ fun SubscriptionManageScreen(
                 V19Card {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            Icons.Filled.Info,
+                            IconInfo,
                             contentDescription = null,
                             tint = appPrimaryColor(),
                         )
@@ -1008,7 +985,7 @@ private fun SubscriptionRow(
                     if (sub.kind == CatalogSubscriptionKind.CATEGORY) {
                         categoryIcon(sub.value)
                     } else {
-                        Icons.Filled.Person
+                        IconPerson
                     },
                     contentDescription = null,
                     tint = appPrimaryColor(),
@@ -1041,9 +1018,9 @@ private fun SubscriptionRow(
                 }
                 Icon(
                     if (expanded) {
-                        Icons.Filled.ExpandLess
+                        IconExpandLess
                     } else {
-                        Icons.Filled.ExpandMore
+                        IconExpandMore
                     },
                     contentDescription = if (expanded) {
                         "收起"
@@ -1164,9 +1141,9 @@ exit = SharedFadeExit,
                             )
                             Icon(
                                 if (showAllMatching) {
-                                    Icons.Filled.ExpandLess
+                                    IconExpandLess
                                 } else {
-                                    Icons.Filled.ExpandMore
+                                    IconExpandMore
                                 },
                                 contentDescription = null,
                             )
@@ -1185,7 +1162,7 @@ exit = SharedFadeExit,
                             contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
-                            Icons.Filled.Delete,
+                            IconDelete,
                             contentDescription = null,
                         )
                         Spacer(SharedWidth8)
@@ -1281,11 +1258,11 @@ private fun PerfKindCard(summary: PerfKindSummary) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 if (summary.isEmpty) {
-                    Icons.Filled.Info
+                    IconInfo
                 } else if (summary.withinReference == true) {
-                    Icons.Filled.CheckCircle
+                    IconCheckCircle
                 } else {
-                    Icons.Filled.ErrorOutline
+                    IconErrorOutline
                 },
                 contentDescription = null,
                 tint = when {
@@ -1412,7 +1389,7 @@ fun PerformanceScreen(
                 V19Card(primary = true) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            Icons.Filled.Speed,
+                            IconSpeed,
                             contentDescription = null,
                             tint = appOnPrimaryContainerColor(),
                         )
@@ -1438,7 +1415,7 @@ fun PerformanceScreen(
                             Haptics.tick()
                         }, shapes = appIconButtonShapes()) {
                             Icon(
-                                Icons.Filled.Refresh,
+                                IconRefresh,
                                 contentDescription = "重新读取",
                                 tint = appOnPrimaryContainerColor(),
                             )
@@ -1524,7 +1501,7 @@ fun PerformanceScreen(
                         contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
-                            Icons.Filled.ContentCopy,
+                            IconContentCopy,
                             contentDescription = null,
                         )
                         Spacer(SharedWidth8)
@@ -1555,7 +1532,7 @@ fun PerformanceScreen(
                         contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
-                            Icons.Filled.Share,
+                            IconShare,
                             contentDescription = null,
                         )
                         Spacer(SharedWidth8)
@@ -1569,7 +1546,7 @@ fun PerformanceScreen(
                             contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
-                                Icons.Filled.Delete,
+                                IconDelete,
                                 contentDescription = null,
                             )
                             Spacer(SharedWidth8)
@@ -1658,7 +1635,7 @@ fun PerformanceScreen(
                         contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
-                            Icons.Filled.CleaningServices,
+                            IconCleaningServices,
                             contentDescription = null,
                         )
                         Spacer(SharedWidth8)
@@ -1709,7 +1686,7 @@ fun PerformanceScreen(
                             contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
-                                Icons.Filled.Speed,
+                                IconSpeed,
                                 contentDescription = null,
                             )
                             Spacer(SharedWidth8)
@@ -1730,7 +1707,7 @@ fun PerformanceScreen(
                             contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
-                                Icons.Filled.Tune,
+                                IconTune,
                                 contentDescription = null,
                             )
                             Spacer(SharedWidth8)
@@ -1836,7 +1813,7 @@ fun PerformanceScreen(
                         }
                     }
                     SwitchRow(
-                        Icons.Filled.Apps,
+                        IconApps,
                         "预加载截图",
                         "连详情页截图一起提前拉好，占流量和缓存更多",
                         settings.preloadScreenshots,
@@ -1867,7 +1844,7 @@ fun PerformanceScreen(
                                 Text("正在预加载…")
                             } else {
                                 Icon(
-                                    Icons.Filled.Download,
+                                    IconDownload,
                                     contentDescription = null,
                                 )
                                 Spacer(SharedWidth8)
@@ -1935,7 +1912,7 @@ fun PerformanceScreen(
                         }
                     }
                     SwitchRow(
-                        Icons.Filled.Refresh,
+                        IconRefresh,
                         "打开商店自动刷新目录",
                         "关掉后启动更快、更省流量，目录要手动刷新",
                         settings.autoRefresh,
@@ -1955,7 +1932,7 @@ fun PerformanceScreen(
                 V19Card {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            Icons.Filled.Storage,
+                            IconStorage,
                             contentDescription = null,
                             tint = appPrimaryColor(),
                         )
@@ -2574,7 +2551,7 @@ fun ShareCardDialog(
                     )
                 } else {
                     EmptyState(
-                        icon = Icons.Filled.ErrorOutline,
+                        icon = IconErrorOutline,
                         title = "分享卡没生成出来",
                         subtitle = note
                             ?: "可以先用下面的文字分享。",
@@ -2687,7 +2664,7 @@ fun ShareCardDialog(
                     modifier = SharedFillMaxWidth, elevation = appButtonElevation(),
                     contentPadding = SharedButtonContentPadding,
                 ) {
-                    Icon(Icons.Filled.Share, contentDescription = null)
+                    Icon(IconShare, contentDescription = null)
                     Spacer(SharedWidth8)
                     Text("分享图片")
                 }
@@ -2719,7 +2696,7 @@ fun ShareCardDialog(
                         contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
-                            Icons.Filled.Save,
+                            IconSave,
                             contentDescription = null,
                         )
                         Spacer(SharedWidth8)
@@ -2743,7 +2720,7 @@ fun ShareCardDialog(
                         contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
-                            Icons.Filled.ContentCopy,
+                            IconContentCopy,
                             contentDescription = null,
                         )
                         Spacer(SharedWidth8)
@@ -2780,7 +2757,7 @@ fun ShareCardDialog(
                         contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
-                            Icons.Filled.Share,
+                            IconShare,
                             contentDescription = null,
                         )
                         Spacer(SharedWidth8)

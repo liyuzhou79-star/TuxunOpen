@@ -14,17 +14,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.CompareArrows
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -106,7 +95,7 @@ fun CompareScreen(
             navigationIcon = {
                 IconButton(colors = appIconButtonColors(), onClick = onBack, shapes = appIconButtonShapes()) {
                     Icon(
-                        Icons.AutoMirrored.Filled.ArrowBack,
+                        IconMirroredArrowBack,
                         contentDescription = "返回",
                     )
                 }
@@ -249,7 +238,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                                 },
                                 trailingIcon = {
                                     Icon(
-                                        Icons.Filled.Close,
+                                        IconClose,
                                         contentDescription =
                                             "移出 ${app.name}",
                                         modifier = SharedSize16,
@@ -271,7 +260,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                     singleLine = true,
                     label = { Text("搜 App 名、作者或分类") },
                     leadingIcon = {
-                        Icon(Icons.Filled.Search, contentDescription = null)
+                        Icon(IconSearch, contentDescription = null)
                     },
                     shape = appOutlinedTextFieldShape(),
                 )
@@ -280,7 +269,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
         if (candidates.isEmptyDirect()) {
             item(key = "picker-empty", contentType = "picker-empty") {
                 EmptyState(
-                    icon = Icons.Filled.CompareArrows,
+                    icon = IconCompareArrows,
                     title = "没搜到",
                     subtitle = "换个词试试，或者清空搜索看全部。",
                     actionLabel = "清空搜索",
@@ -365,9 +354,9 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                     )
                     Icon(
                         if (pickerExpanded) {
-                            Icons.Filled.ExpandLess
+                            IconExpandLess
                         } else {
-                            Icons.Filled.ExpandMore
+                            IconExpandMore
                         },
                         contentDescription = null,
                     )
@@ -732,7 +721,7 @@ private fun CompareExportCard(
                     contentPadding = SharedButtonContentPadding,
                 ) {
                     Icon(
-                        Icons.Filled.Share,
+                        IconShare,
                         contentDescription = null,
                         modifier = SharedSize18,
                     )
@@ -756,7 +745,7 @@ private fun CompareExportCard(
                     contentPadding = SharedButtonContentPadding,
                 ) {
                     Icon(
-                        Icons.Filled.ContentCopy,
+                        IconContentCopy,
                         contentDescription = null,
                         modifier = SharedSize18,
                     )
@@ -790,7 +779,7 @@ private fun CompareExportCard(
                     contentPadding = SharedButtonContentPadding,
                 ) {
                     Icon(
-                        Icons.Filled.Save,
+                        IconSave,
                         contentDescription = null,
                         modifier = SharedSize18,
                     )
@@ -818,7 +807,7 @@ private fun CompareExportCard(
                     contentPadding = SharedButtonContentPadding,
                 ) {
                     Icon(
-                        Icons.Filled.Save,
+                        IconSave,
                         contentDescription = null,
                         modifier = SharedSize18,
                     )
@@ -931,7 +920,7 @@ private fun CompareCell(
     ) {
         if (winner) {
             Icon(
-                Icons.Filled.CheckCircle,
+                IconCheckCircle,
                 contentDescription = "这一项占优",
                 tint = appPrimaryColor(),
                 modifier = SharedSize16,
@@ -983,7 +972,7 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                Icons.Filled.CompareArrows,
+                IconCompareArrows,
                 contentDescription = null,
             )
             Spacer(SharedWidth10)

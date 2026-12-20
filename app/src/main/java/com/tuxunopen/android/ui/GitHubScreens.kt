@@ -11,9 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -452,7 +449,7 @@ fun GitHubScreen(
                                             )
                                         }
                                         Icon(
-                                            Icons.Filled.Star,
+                                            IconStar,
                                             contentDescription = "已星标",
                                             tint = appPrimaryColor(),
                                         )
@@ -582,7 +579,7 @@ private fun GitHubAvatar(url: String?) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                Icons.Filled.Star,
+                IconStar,
                 contentDescription = null,
                 tint = appOnPrimaryContainerColor(),
                 modifier = SharedSize28,
@@ -677,9 +674,9 @@ fun GitHubStarButton(app: CatalogApp) {
         ) {
             Icon(
                 if (starred == true) {
-                    Icons.Filled.Star
+                    IconStar
                 } else {
-                    Icons.Filled.StarBorder
+                    IconStarBorder
                 },
                 contentDescription = null,
                 tint = appPrimaryColor(),

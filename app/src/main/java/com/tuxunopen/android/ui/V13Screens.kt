@@ -14,19 +14,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.CleaningServices
-import androidx.compose.material.icons.filled.CloudSync
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Newspaper
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -92,7 +79,7 @@ fun CatalogSourceCard(state: StoreState) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                Icons.Filled.CloudSync,
+                IconCloudSync,
                 contentDescription = null,
                 tint = appPrimaryColor(),
             )
@@ -189,7 +176,7 @@ fun CatalogSourceCard(state: StoreState) {
 @Composable
 fun StoragePolicyRows(state: StoreState) {
     SwitchRow(
-        Icons.Filled.CleaningServices, "下载完成自动清理",
+        IconCleaningServices, "下载完成自动清理",
         "下完一个 App 后，删掉它旧版本的缓存包和过期的离线包；" +
             "刚下好的那个保留，等你安装",
         state.settings.autoCleanAfterDownload,
@@ -199,7 +186,7 @@ fun StoragePolicyRows(state: StoreState) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                Icons.Filled.History,
+                IconHistory,
                 contentDescription = null,
                 tint = appPrimaryColor(),
             )
@@ -303,38 +290,38 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
         storageRowsCached(usage) ?: run {
     listOfDirect(
         StorageRowSpec(
-            "icons", Icons.Filled.Refresh, "图标与截图缓存",
+            "icons", IconRefresh, "图标与截图缓存",
             "${usage.iconCacheCount} 个文件，删了下次打开重新加载",
             usage.iconCacheBytes, "清理",
         ),
         StorageRowSpec(
-            "offline", Icons.Filled.Download, "离线安装包",
+            "offline", IconDownload, "离线安装包",
             "${usage.offlinePackageCount} 个下好的安装包，" +
                 "删了需要时重新下载，已装的 App 不受影响",
             usage.offlinePackageBytes, "清理",
         ),
         StorageRowSpec(
-            "partials", Icons.Filled.Download, "没下完的半成品",
+            "partials", IconDownload, "没下完的半成品",
             "${usage.partialCount} 个，删了就不能断点续传，下次从头下",
             usage.partialBytes, "清理",
         ),
         StorageRowSpec(
-            "other", Icons.Filled.Storage, "其他缓存",
+            "other", IconStorage, "其他缓存",
             "不属于上面几类的缓存文件",
             usage.otherCacheBytes, "清理",
         ),
         StorageRowSpec(
-            "catalog", Icons.Filled.Description, "目录缓存",
+            "catalog", IconDescription, "目录缓存",
             "上次拉到的目录。删了先用包内自带目录，刷新后恢复最新",
             usage.catalogCacheBytes, "清理",
         ),
         StorageRowSpec(
-            "log", Icons.Filled.Description, "调试日志",
+            "log", IconDescription, "调试日志",
             "关于页能导出的那份日志",
             usage.logBytes, "清理",
         ),
         StorageRowSpec(
-            "records", Icons.Filled.History, "本地记录",
+            "records", IconHistory, "本地记录",
             "设置、收藏、分组、保存的搜索等本地文件共 " +
                 formatSize(usage.recordsBytes) +
                 "，这里不一键删；下载记录 ${usage.downloadRecordCount} 条" +
@@ -361,7 +348,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                 Column(modifier = SharedPadding18) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            Icons.Filled.Storage,
+                            IconStorage,
                             contentDescription = null,
                             tint = appOnPrimaryContainerColor(),
                         )
@@ -395,7 +382,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                         contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
-                            Icons.Filled.CleaningServices,
+                            IconCleaningServices,
                             contentDescription = null,
                         )
                         Spacer(SharedWidth8)
@@ -506,7 +493,7 @@ exit = SharedFadeExit,
                                     contentPadding = SharedButtonContentPadding,
                                 ) {
                                     Icon(
-                                        Icons.Filled.Delete,
+                                        IconDelete,
                                         contentDescription = null,
                                         modifier = SharedSize16,
                                     )
@@ -522,7 +509,7 @@ exit = SharedFadeExit,
             GroupCard {
                 StoragePolicyRows(state)
                 MenuRow(
-                    Icons.Filled.CleaningServices,
+                    IconCleaningServices,
                     "现在按保留策略清理",
                     "立刻删掉超过「" +
                         formatRetentionDays(
@@ -695,7 +682,7 @@ fun ChangelogScreen(
         SubTopBar("更新日志聚合", onBack)
         if (updates.isEmptyDirect()) {
             EmptyState(
-                icon = Icons.Filled.CheckCircle,
+                icon = IconCheckCircle,
                 title = "没有可更新的 App",
                 subtitle = "你装的目录 App 都是最新版。" +
                     "有新版时，它们的更新说明会在这里一页看完。",
@@ -718,7 +705,7 @@ fun ChangelogScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(
-                                Icons.Filled.Newspaper,
+                                IconNewspaper,
                                 contentDescription = null,
                                 tint = appPrimaryColor(),
                             )
@@ -822,9 +809,9 @@ fun ChangelogScreen(
                             }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
                                 Icon(
                                     if (isExpanded) {
-                                        Icons.Filled.ExpandLess
+                                        IconExpandLess
                                     } else {
-                                        Icons.Filled.ExpandMore
+                                        IconExpandMore
                                     },
                                     contentDescription = null,
                                     modifier = SharedSize16,

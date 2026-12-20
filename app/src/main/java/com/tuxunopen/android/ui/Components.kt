@@ -61,6 +61,94 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Assessment
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Backup
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.BatteryChargingFull
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Checklist
+import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.CloudSync
+import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.ContentPaste
+import androidx.compose.material.icons.filled.CreateNewFolder
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.DataUsage
+import androidx.compose.material.icons.filled.Dataset
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.FormatSize
+import androidx.compose.material.icons.filled.Gavel
+import androidx.compose.material.icons.filled.HealthAndSafety
+import androidx.compose.material.icons.filled.HelpOutline
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Inbox
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.NewReleases
+import androidx.compose.material.icons.filled.Newspaper
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.NotificationsOff
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.PieChart
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.Queue
+import androidx.compose.material.icons.filled.Recommend
+import androidx.compose.material.icons.filled.RocketLaunch
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Scale
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.ScreenRotation
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SearchOff
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.filled.SignalCellularAlt
+import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material.icons.filled.Storefront
+import androidx.compose.material.icons.filled.SupportAgent
+import androidx.compose.material.icons.filled.TipsAndUpdates
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Verified
+import androidx.compose.material.icons.filled.VerifiedUser
+import androidx.compose.material.icons.filled.Vibration
+import androidx.compose.material.icons.filled.Widgets
+import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.CompareArrows
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CompareArrows
@@ -672,7 +760,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                Icons.Filled.Apps,
+                IconApps,
                 contentDescription = null,
                 tint = fg,
                 modifier = glyphModifier,
@@ -1895,6 +1983,110 @@ internal fun rememberSaveableScrollState() =
 @Composable
 internal fun rememberScrollbarAlpha() =
     remember { Animatable(SCROLLBAR_IDLE_ALPHA) }
+
+// Perf (v10.72.0): every material icon access
+// went through the material-icons extension-
+// property getter on every recomposition
+// (450+ sites). Each icon is read once into a
+// shared val; call sites read the field. Same
+// ImageVector instance and glyph everywhere.
+internal val IconApps: ImageVector = Icons.Filled.Apps
+internal val IconAssessment: ImageVector = Icons.Filled.Assessment
+internal val IconAutoAwesome: ImageVector = Icons.Filled.AutoAwesome
+internal val IconBackup: ImageVector = Icons.Filled.Backup
+internal val IconBarChart: ImageVector = Icons.Filled.BarChart
+internal val IconBatteryChargingFull: ImageVector = Icons.Filled.BatteryChargingFull
+internal val IconBookmark: ImageVector = Icons.Filled.Bookmark
+internal val IconBugReport: ImageVector = Icons.Filled.BugReport
+internal val IconCalendarMonth: ImageVector = Icons.Filled.CalendarMonth
+internal val IconCategory: ImageVector = Icons.Filled.Category
+internal val IconCheckCircle: ImageVector = Icons.Filled.CheckCircle
+internal val IconChecklist: ImageVector = Icons.Filled.Checklist
+internal val IconCleaningServices: ImageVector = Icons.Filled.CleaningServices
+internal val IconClose: ImageVector = Icons.Filled.Close
+internal val IconCloud: ImageVector = Icons.Filled.Cloud
+internal val IconCloudOff: ImageVector = Icons.Filled.CloudOff
+internal val IconCloudSync: ImageVector = Icons.Filled.CloudSync
+internal val IconCode: ImageVector = Icons.Filled.Code
+internal val IconCompareArrows: ImageVector = Icons.Filled.CompareArrows
+internal val IconContentCopy: ImageVector = Icons.Filled.ContentCopy
+internal val IconContentPaste: ImageVector = Icons.Filled.ContentPaste
+internal val IconCreateNewFolder: ImageVector = Icons.Filled.CreateNewFolder
+internal val IconDarkMode: ImageVector = Icons.Filled.DarkMode
+internal val IconDataUsage: ImageVector = Icons.Filled.DataUsage
+internal val IconDataset: ImageVector = Icons.Filled.Dataset
+internal val IconDelete: ImageVector = Icons.Filled.Delete
+internal val IconDeleteSweep: ImageVector = Icons.Filled.DeleteSweep
+internal val IconDescription: ImageVector = Icons.Filled.Description
+internal val IconDownload: ImageVector = Icons.Filled.Download
+internal val IconEditNote: ImageVector = Icons.Filled.EditNote
+internal val IconErrorOutline: ImageVector = Icons.Filled.ErrorOutline
+internal val IconExpandLess: ImageVector = Icons.Filled.ExpandLess
+internal val IconExpandMore: ImageVector = Icons.Filled.ExpandMore
+internal val IconExplore: ImageVector = Icons.Filled.Explore
+internal val IconFavorite: ImageVector = Icons.Filled.Favorite
+internal val IconFavoriteBorder: ImageVector = Icons.Filled.FavoriteBorder
+internal val IconFolder: ImageVector = Icons.Filled.Folder
+internal val IconFormatSize: ImageVector = Icons.Filled.FormatSize
+internal val IconGavel: ImageVector = Icons.Filled.Gavel
+internal val IconHealthAndSafety: ImageVector = Icons.Filled.HealthAndSafety
+internal val IconHelpOutline: ImageVector = Icons.Filled.HelpOutline
+internal val IconHistory: ImageVector = Icons.Filled.History
+internal val IconHome: ImageVector = Icons.Filled.Home
+internal val IconInbox: ImageVector = Icons.Filled.Inbox
+internal val IconInfo: ImageVector = Icons.Filled.Info
+internal val IconInsights: ImageVector = Icons.Filled.Insights
+internal val IconInventory2: ImageVector = Icons.Filled.Inventory2
+internal val IconKeyboardArrowDown: ImageVector = Icons.Filled.KeyboardArrowDown
+internal val IconKeyboardArrowUp: ImageVector = Icons.Filled.KeyboardArrowUp
+internal val IconNewReleases: ImageVector = Icons.Filled.NewReleases
+internal val IconNewspaper: ImageVector = Icons.Filled.Newspaper
+internal val IconNotifications: ImageVector = Icons.Filled.Notifications
+internal val IconNotificationsActive: ImageVector = Icons.Filled.NotificationsActive
+internal val IconNotificationsOff: ImageVector = Icons.Filled.NotificationsOff
+internal val IconOpenInNew: ImageVector = Icons.Filled.OpenInNew
+internal val IconPalette: ImageVector = Icons.Filled.Palette
+internal val IconPause: ImageVector = Icons.Filled.Pause
+internal val IconPerson: ImageVector = Icons.Filled.Person
+internal val IconPhotoLibrary: ImageVector = Icons.Filled.PhotoLibrary
+internal val IconPieChart: ImageVector = Icons.Filled.PieChart
+internal val IconPlayArrow: ImageVector = Icons.Filled.PlayArrow
+internal val IconPushPin: ImageVector = Icons.Filled.PushPin
+internal val IconQueue: ImageVector = Icons.Filled.Queue
+internal val IconRecommend: ImageVector = Icons.Filled.Recommend
+internal val IconRefresh: ImageVector = Icons.Filled.Refresh
+internal val IconRocketLaunch: ImageVector = Icons.Filled.RocketLaunch
+internal val IconSave: ImageVector = Icons.Filled.Save
+internal val IconScale: ImageVector = Icons.Filled.Scale
+internal val IconSchedule: ImageVector = Icons.Filled.Schedule
+internal val IconScreenRotation: ImageVector = Icons.Filled.ScreenRotation
+internal val IconSearch: ImageVector = Icons.Filled.Search
+internal val IconSearchOff: ImageVector = Icons.Filled.SearchOff
+internal val IconSettings: ImageVector = Icons.Filled.Settings
+internal val IconShare: ImageVector = Icons.Filled.Share
+internal val IconShield: ImageVector = Icons.Filled.Shield
+internal val IconShuffle: ImageVector = Icons.Filled.Shuffle
+internal val IconSignalCellularAlt: ImageVector = Icons.Filled.SignalCellularAlt
+internal val IconSpeed: ImageVector = Icons.Filled.Speed
+internal val IconStar: ImageVector = Icons.Filled.Star
+internal val IconStarBorder: ImageVector = Icons.Filled.StarBorder
+internal val IconStorage: ImageVector = Icons.Filled.Storage
+internal val IconStorefront: ImageVector = Icons.Filled.Storefront
+internal val IconSupportAgent: ImageVector = Icons.Filled.SupportAgent
+internal val IconSystemUpdate: ImageVector = Icons.Filled.SystemUpdate
+internal val IconTipsAndUpdates: ImageVector = Icons.Filled.TipsAndUpdates
+internal val IconTune: ImageVector = Icons.Filled.Tune
+internal val IconVerified: ImageVector = Icons.Filled.Verified
+internal val IconVerifiedUser: ImageVector = Icons.Filled.VerifiedUser
+internal val IconVibration: ImageVector = Icons.Filled.Vibration
+internal val IconWidgets: ImageVector = Icons.Filled.Widgets
+internal val IconWifi: ImageVector = Icons.Filled.Wifi
+internal val IconMirroredArrowBack: ImageVector = Icons.AutoMirrored.Filled.ArrowBack
+internal val IconMirroredCompareArrows: ImageVector = Icons.AutoMirrored.Filled.CompareArrows
+internal val IconMirroredHelpOutline: ImageVector = Icons.AutoMirrored.Filled.HelpOutline
+internal val IconMirroredKeyboardArrowLeft: ImageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft
+internal val IconMirroredKeyboardArrowRight: ImageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight
+internal val IconMirroredMenuBook: ImageVector = Icons.AutoMirrored.Filled.MenuBook
 
 // Perf (v10.52.0): constant Modifier chains
 // (fill/height/width/size/padding) were rebuilt
@@ -3304,7 +3496,7 @@ fun InstallButton(
                 modifier = modifier, border = appOutlinedButtonBorder(false),
                 contentPadding = SharedButtonContentPadding,
             ) {
-                Icon(Icons.Filled.OpenInNew, contentDescription = null)
+                Icon(IconOpenInNew, contentDescription = null)
                 Spacer(SharedWidth8)
                 Text("离线模式开着")
             }
@@ -3322,7 +3514,7 @@ fun InstallButton(
             modifier = modifier, border = appOutlinedButtonBorder(true),
             contentPadding = SharedButtonContentPadding,
         ) {
-            Icon(Icons.Filled.OpenInNew, contentDescription = null)
+            Icon(IconOpenInNew, contentDescription = null)
             Spacer(SharedWidth8)
             Text("前往官方 GitHub")
         }
@@ -3424,7 +3616,7 @@ fun InstallButton(
                     modifier = modifier, elevation = appButtonElevation(),
                     contentPadding = SharedButtonContentPadding,
                 ) {
-                    Icon(Icons.Filled.CheckCircle, contentDescription = null)
+                    Icon(IconCheckCircle, contentDescription = null)
                     Spacer(SharedWidth8)
                     Text("待安装，点这里装")
                 }
@@ -3437,7 +3629,7 @@ fun InstallButton(
                     modifier = modifier, border = appOutlinedButtonBorder(true),
                     contentPadding = SharedButtonContentPadding,
                 ) {
-                    Icon(Icons.Filled.Refresh, contentDescription = null)
+                    Icon(IconRefresh, contentDescription = null)
                     Spacer(SharedWidth8)
                     Text("重试")
                 }
@@ -3451,7 +3643,7 @@ fun InstallButton(
                         modifier = modifier, elevation = appButtonElevation(),
                         contentPadding = SharedButtonContentPadding,
                     ) {
-                        Icon(Icons.Filled.Download, contentDescription = null)
+                        Icon(IconDownload, contentDescription = null)
                         Spacer(SharedWidth8)
                         Text("安装")
                     }
@@ -3462,7 +3654,7 @@ fun InstallButton(
                         modifier = modifier, elevation = appButtonElevation(),
                         contentPadding = SharedButtonContentPadding,
                     ) {
-                        Icon(Icons.Filled.SystemUpdate, contentDescription = null)
+                        Icon(IconSystemUpdate, contentDescription = null)
                         Spacer(SharedWidth8)
                         Text("更新")
                     }
@@ -3473,7 +3665,7 @@ fun InstallButton(
                         modifier = modifier, border = appOutlinedButtonBorder(true),
                         contentPadding = SharedButtonContentPadding,
                     ) {
-                        Icon(Icons.Filled.OpenInNew, contentDescription = null)
+                        Icon(IconOpenInNew, contentDescription = null)
                         Spacer(SharedWidth8)
                         Text("打开")
                     }
@@ -3588,7 +3780,7 @@ fun AppRow(
                         }
                         if (favorite) {
                             Icon(
-                                Icons.Filled.Favorite,
+                                IconFavorite,
                                 contentDescription = "已收藏",
                                 tint = appErrorColor(),
                                 modifier = SharedSize16,
@@ -3617,7 +3809,7 @@ fun AppRow(
                     Spacer(SharedHeight4)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            Icons.Filled.ErrorOutline,
+                            IconErrorOutline,
                             contentDescription = null,
                             tint = appErrorColor(),
                             modifier = SharedSize16,
@@ -3635,7 +3827,7 @@ fun AppRow(
             if (onToggleCompare != null) {
                 IconButton(colors = appIconButtonColors(), onClick = onToggleCompare, shapes = appIconButtonShapes()) {
                     Icon(
-                        Icons.Filled.CompareArrows,
+                        IconCompareArrows,
                         contentDescription = if (compareSelected) {
                             "把 ${app.name} 移出对比"
                         } else {

@@ -17,22 +17,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.NewReleases
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.SystemUpdate
-import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Button
@@ -317,7 +301,7 @@ fun BatchManageScreen(
         SubTopBar("批量管理", onBack)
         if (installedApps.isEmptyDirect()) {
             EmptyState(
-                icon = Icons.Filled.Apps,
+                icon = IconApps,
                 title = "还没装目录里的 App",
                 subtitle = "装了之后能在这里批量更新、" +
                     "批量卸载，或者导出一份已装清单。",
@@ -439,7 +423,7 @@ fun BatchManageScreen(
                                 contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
-                                    Icons.Filled.SystemUpdate,
+                                    IconSystemUpdate,
                                     contentDescription = null,
                                 )
                                 Spacer(SharedWidth6)
@@ -458,7 +442,7 @@ fun BatchManageScreen(
                                 contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
-                                    Icons.Filled.Delete,
+                                    IconDelete,
                                     contentDescription = null,
                                 )
                                 Spacer(SharedWidth6)
@@ -474,7 +458,7 @@ fun BatchManageScreen(
                                 contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
-                                    Icons.Filled.Share,
+                                    IconShare,
                                     contentDescription = null,
                                 )
                                 Spacer(SharedWidth6)
@@ -507,7 +491,7 @@ exit = SharedFadeExit,
                                     Alignment.CenterVertically,
                             ) {
                                 Icon(
-                                    Icons.Filled.History,
+                                    IconHistory,
                                     contentDescription = null,
                                     tint = appPrimaryColor(),
                                 )
@@ -651,7 +635,7 @@ exit = SharedFadeExit,
                                             contentPadding = SharedButtonContentPadding,
                                     ) {
                                         Icon(
-                                            Icons.Filled.Refresh,
+                                            IconRefresh,
                                             contentDescription = null,
                                         )
                                         Spacer(SharedWidth6)
@@ -676,7 +660,7 @@ exit = SharedFadeExit,
             if (visible.isEmptyDirect()) {
                 item(key = "batch-empty", contentType = "batch-empty") {
                     EmptyState(
-                        icon = Icons.Filled.CheckCircle,
+                        icon = IconCheckCircle,
                         title = if (filter == "有更新") {
                             "没有可更新的已装 App"
                         } else {
@@ -778,7 +762,7 @@ exit = SharedFadeExit,
                         }
                         IconButton(colors = appIconButtonColors(), onClick = { onApp(app) }, shapes = appIconButtonShapes()) {
                             Icon(
-                                Icons.Filled.Info,
+                                IconInfo,
                                 contentDescription =
                                     "查看 " + app.name + " 详情",
                             )
@@ -1252,8 +1236,7 @@ fun NotificationCenterScreen(
                                             contentPadding = SharedButtonContentPadding,
                                     ) {
                                         Icon(
-                                            Icons.Filled
-                                                .CheckCircle,
+                                            IconCheckCircle,
                                             contentDescription = null,
                                         )
                                         Spacer(SharedWidth6)
@@ -1287,8 +1270,7 @@ fun NotificationCenterScreen(
                                             contentPadding = SharedButtonContentPadding,
                                     ) {
                                         Icon(
-                                            Icons.Filled
-                                                .DeleteSweep,
+                                            IconDeleteSweep,
                                             contentDescription = null,
                                         )
                                         Spacer(SharedWidth6)
@@ -1304,7 +1286,7 @@ fun NotificationCenterScreen(
                                     contentPadding = SharedButtonContentPadding,
                                 ) {
                                     Icon(
-                                        Icons.Filled.Delete,
+                                        IconDelete,
                                         contentDescription = null,
                                     )
                                     Spacer(SharedWidth6)
@@ -1332,7 +1314,7 @@ exit = SharedFadeExit,
             if (visible.isEmptyDirect()) {
                 item(key = "inbox-empty", contentType = "inbox-empty") {
                     EmptyState(
-                        icon = Icons.Filled.Notifications,
+                        icon = IconNotifications,
                         title = when {
                             all.isEmptyDirect() -> "还没有通知"
                             unreadOnly -> "没有未读通知"
@@ -1384,11 +1366,11 @@ exit = SharedFadeExit,
                         Icon(
                             when (entry.kind) {
                                 InboxKind.UPDATE ->
-                                    Icons.Filled.SystemUpdate
+                                    IconSystemUpdate
                                 InboxKind.DOWNLOAD_DONE ->
-                                    Icons.Filled.Download
+                                    IconDownload
                                 InboxKind.CATALOG_CHANGE ->
-                                    Icons.Filled.NewReleases
+                                    IconNewReleases
                             },
                             contentDescription = null,
                             tint = appPrimaryColor(),
@@ -1449,7 +1431,7 @@ exit = SharedFadeExit,
                             shapes = appIconButtonShapes(),
                         ) {
                             Icon(
-                                Icons.Filled.Close,
+                                IconClose,
                                 contentDescription =
                                     "删掉通知：" + entry.title,
                             )
@@ -1563,7 +1545,7 @@ fun PreloadSettingsCard(state: StoreState) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                Icons.Filled.Speed,
+                IconSpeed,
                 contentDescription = null,
                 tint = appPrimaryColor(),
             )
@@ -1727,7 +1709,7 @@ fun PreloadSettingsCard(state: StoreState) {
                     )
                 } else {
                     Icon(
-                        Icons.Filled.Wifi,
+                        IconWifi,
                         contentDescription = null,
                     )
                 }
@@ -1757,7 +1739,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 contentPadding = SharedButtonContentPadding,
             ) {
                 Icon(
-                    Icons.Filled.DeleteSweep,
+                    IconDeleteSweep,
                     contentDescription = null,
                 )
                 Spacer(SharedWidth6)

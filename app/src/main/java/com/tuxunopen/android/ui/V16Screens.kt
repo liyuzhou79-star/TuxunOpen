@@ -16,23 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.DataUsage
-import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.HealthAndSafety
-import androidx.compose.material.icons.filled.Insights
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.SignalCellularAlt
-import androidx.compose.material.icons.filled.SystemUpdate
-import androidx.compose.material.icons.filled.VerifiedUser
-import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Button
@@ -249,7 +232,7 @@ fun AppHealthScreen(
         SubTopBar("应用健康体检", onBack)
         if (report.checkedCount == 0) {
             EmptyState(
-                icon = Icons.Filled.HealthAndSafety,
+                icon = IconHealthAndSafety,
                 title = "还没有可体检的 App",
                 subtitle = "体检只看目录里、并且已经装在这台手机上的 App。" +
                     "先去首页装一个，回来这里就能看报告。",
@@ -272,7 +255,7 @@ fun AppHealthScreen(
                     Column(modifier = SharedPadding18) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                Icons.Filled.HealthAndSafety,
+                                IconHealthAndSafety,
                                 contentDescription = null,
                                 tint = appOnPrimaryContainerColor(),
                                 modifier = SharedSize30,
@@ -314,7 +297,7 @@ fun AppHealthScreen(
                                 contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
-                                    Icons.Filled.Refresh,
+                                    IconRefresh,
                                     contentDescription = null,
                                 )
                                 Spacer(SharedWidth8)
@@ -334,7 +317,7 @@ fun AppHealthScreen(
                                 contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
-                                    Icons.Filled.Share,
+                                    IconShare,
                                     contentDescription = null,
                                 )
                                 Spacer(SharedWidth8)
@@ -372,7 +355,7 @@ fun AppHealthScreen(
             if (shown.isEmptyDirect()) {
                 item(key = "health-empty", contentType = "health-empty") {
                     EmptyState(
-                        icon = Icons.Filled.CheckCircle,
+                        icon = IconCheckCircle,
                         title = if (filter == 1) {
                             "没有要处理的 App"
                         } else {
@@ -474,7 +457,7 @@ private fun HealthEntryCard(
                 Spacer(SharedHeight8)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        Icons.Filled.CheckCircle,
+                        IconCheckCircle,
                         contentDescription = null,
                         tint = appPrimaryColor(),
                         modifier = SharedSize18,
@@ -493,11 +476,11 @@ private fun HealthEntryCard(
                         Icon(
                             when (issue.kind.name) {
                                 "UPDATE_OVERDUE", "UPDATE_AVAILABLE" ->
-                                    Icons.Filled.SystemUpdate
+                                    IconSystemUpdate
                                 "HIGH_RISK_PERMISSIONS",
                                 "MANY_PERMISSIONS" ->
-                                    Icons.Filled.VerifiedUser
-                                else -> Icons.Filled.ErrorOutline
+                                    IconVerifiedUser
+                                else -> IconErrorOutline
                             },
                             contentDescription = null,
                             tint = if (
@@ -674,7 +657,7 @@ private fun RecommendCard(
                 }
                 if (rec.app.id in state.favorites) {
                     Icon(
-                        Icons.Filled.Favorite,
+                        IconFavorite,
                         contentDescription = "已收藏",
                         tint = appErrorColor(),
                         modifier = SharedSize18,
@@ -695,7 +678,7 @@ private fun RecommendCard(
             for (reason in rec.reasons.takeDirect(2)) {
                 Row {
                     Icon(
-                        Icons.Filled.AutoAwesome,
+                        IconAutoAwesome,
                         contentDescription = null,
                         tint = appPrimaryColor(),
                         modifier = SharedSize16,
@@ -803,7 +786,7 @@ fun SmartRecommendScreen(
         SubTopBar("为你推荐", onBack)
         if (result.items.isEmptyDirect()) {
             EmptyState(
-                icon = Icons.Filled.AutoAwesome,
+                icon = IconAutoAwesome,
                 title = "暂时没有可推荐的",
                 subtitle = "目录里没装、没收藏的 App 都推完了，" +
                     "或者目录还没加载出来。刷新目录后再来看看。",
@@ -962,9 +945,9 @@ fun TrafficStatsScreen(
                                     currentKind ==
                                     TrafficNetworkKind.ETHERNET
                                 ) {
-                                    Icons.Filled.Wifi
+                                    IconWifi
                                 } else {
-                                    Icons.Filled.SignalCellularAlt
+                                    IconSignalCellularAlt
                                 },
                                 contentDescription = null,
                                 tint = appOnPrimaryContainerColor(),
@@ -1069,7 +1052,7 @@ fun TrafficStatsScreen(
                                 contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
-                                    Icons.Filled.DeleteSweep,
+                                    IconDeleteSweep,
                                     contentDescription = null,
                                 )
                                 Spacer(SharedWidth8)
@@ -1159,7 +1142,7 @@ fun TrafficStatsScreen(
                                 )
                             }
                             Icon(
-                                Icons.Filled.DataUsage,
+                                IconDataUsage,
                                 contentDescription = null,
                                 tint = appPrimaryColor(),
                             )
@@ -1231,7 +1214,7 @@ fun TrafficStatsScreen(
                                 contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
-                                    Icons.Filled.Share,
+                                    IconShare,
                                     contentDescription = null,
                                 )
                                 Spacer(SharedWidth8)
@@ -1257,7 +1240,7 @@ fun TrafficStatsScreen(
                                 contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
-                                    Icons.Filled.ContentCopy,
+                                    IconContentCopy,
                                     contentDescription = null,
                                 )
                                 Spacer(SharedWidth8)
@@ -1283,7 +1266,7 @@ fun TrafficStatsScreen(
                                 contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
-                                    Icons.Filled.ContentCopy,
+                                    IconContentCopy,
                                     contentDescription = null,
                                 )
                                 Spacer(SharedWidth8)
@@ -1407,7 +1390,7 @@ fun CategoryDepthScreen(
         SubTopBar("分类深度", onBack)
         if (present.isEmptyDirect()) {
             EmptyState(
-                icon = Icons.Filled.Insights,
+                icon = IconInsights,
                 title = "目录还没加载出来",
                 subtitle = "分类深度要读目录数据，刷新目录后再来。",
                 actionLabel = "刷新目录",
@@ -1444,7 +1427,7 @@ fun CategoryDepthScreen(
             }
             if (board == null) {
                 EmptyState(
-                    icon = Icons.Filled.Insights,
+                    icon = IconInsights,
                     title = "这个分类暂时是空的",
                     subtitle = "目录刷新后如果有新 App，会出现在这里。",
                     actionLabel = "刷新目录",
@@ -1561,7 +1544,7 @@ fun CategoryDepthScreen(
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
-                                    Icons.Filled.BarChart,
+                                    IconBarChart,
                                     contentDescription = null,
                                     tint = appPrimaryColor(),
                                 )

@@ -30,31 +30,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.OpenInNew
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.VerifiedUser
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.SystemUpdate
-import androidx.compose.material.icons.filled.Shuffle
-import androidx.compose.material.icons.filled.Queue
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.CompareArrows
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.CloudOff
-import androidx.compose.material.icons.filled.NewReleases
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.SearchOff
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.PushPin
-import androidx.compose.material.icons.filled.Storefront
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -467,15 +442,15 @@ val CATEGORY_INTROS = mapOfDirect(
 
 /** Icon per home category shortcut; proven icon set only. */
 fun categoryIcon(category: String) = when (category) {
-    "工具系统" -> Icons.Filled.Settings
-    "浏览器隐私" -> Icons.Filled.VerifiedUser
-    "影音阅读" -> Icons.Filled.Description
-    "生活安全" -> Icons.Filled.Favorite
-    "游戏" -> Icons.Filled.Apps
-    "全部" -> Icons.Filled.Search
-    "自动发现" -> Icons.Filled.Search
-    "官方外链" -> Icons.Filled.OpenInNew
-    else -> Icons.Filled.Apps
+    "工具系统" -> IconSettings
+    "浏览器隐私" -> IconVerifiedUser
+    "影音阅读" -> IconDescription
+    "生活安全" -> IconFavorite
+    "游戏" -> IconApps
+    "全部" -> IconSearch
+    "自动发现" -> IconSearch
+    "官方外链" -> IconOpenInNew
+    else -> IconApps
 }
 
 @Composable
@@ -504,7 +479,7 @@ fun CatalogFreshness(state: StoreState) {
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    if (cs.refreshError != null) Icons.Filled.CloudOff else Icons.Filled.Storefront,
+                    if (cs.refreshError != null) IconCloudOff else IconStorefront,
                     contentDescription = null,
                     tint = if (cs.refreshError != null) {
                         appOnErrorContainerColor()
@@ -536,7 +511,7 @@ fun CatalogFreshness(state: StoreState) {
                 LoadingIndicator(modifier = SharedSize24)
             } else {
                 IconButton(colors = appIconButtonColors(), onClick = { state.refresh() }, shapes = appIconButtonShapes()) {
-                    Icon(Icons.Filled.Refresh, contentDescription = "刷新目录")
+                    Icon(IconRefresh, contentDescription = "刷新目录")
                 }
             }
         }
@@ -553,7 +528,7 @@ exit = SharedFadeExit,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    Icons.Filled.NewReleases,
+                    IconNewReleases,
                     contentDescription = null,
                     tint = appPrimaryColor(),
                     modifier = SharedSize18,
@@ -567,7 +542,7 @@ exit = SharedFadeExit,
                 )
                 IconButton(colors = appIconButtonColors(), onClick = { state.dismissRefreshNote() }, shapes = appIconButtonShapes()) {
                     Icon(
-                        Icons.Filled.Close,
+                        IconClose,
                         contentDescription = "关掉目录更新提示",
                         modifier = SharedSize18,
                     )
@@ -639,18 +614,18 @@ fun HomeScreen(
             actions = {
                 IconButton(colors = appIconButtonColors(), onClick = onCustomizeHome, shapes = appIconButtonShapes()) {
                     Icon(
-                        Icons.Filled.Tune,
+                        IconTune,
                         contentDescription = "排首页区块",
                     )
                 }
                 IconButton(colors = appIconButtonColors(), onClick = pickRandomHome, shapes = appIconButtonShapes()) {
                     Icon(
-                        Icons.Filled.Shuffle,
+                        IconShuffle,
                         contentDescription = "随机 App",
                     )
                 }
                 IconButton(colors = appIconButtonColors(), onClick = onSearch, shapes = appIconButtonShapes()) {
-                    Icon(Icons.Filled.Search, contentDescription = "搜索")
+                    Icon(IconSearch, contentDescription = "搜索")
                 }
             },
             scrollBehavior = scrollBehavior,
@@ -668,7 +643,7 @@ fun HomeScreen(
                 HomeSkeleton()
             } else if (apps.isEmptyDirect()) {
                 EmptyState(
-                    icon = Icons.Filled.Storefront,
+                    icon = IconStorefront,
                     title = "目录还没加载出来",
                     subtitle = "联网后点刷新，商店会把最新目录拉下来。",
                     actionLabel = "刷新目录",
@@ -1337,7 +1312,7 @@ fun HomeScreen(
                                     contentPadding = SharedButtonContentPadding,
                                 ) {
                                     Icon(
-                                        Icons.Filled.Search,
+                                        IconSearch,
                                         contentDescription = null,
                                     )
                                     Spacer(SharedWidth8)
@@ -1363,7 +1338,7 @@ fun HomeScreen(
                                             Alignment.CenterVertically,
                                     ) {
                                     Icon(
-                                        Icons.Filled.CloudOff,
+                                        IconCloudOff,
                                         contentDescription = null,
                                         tint = appOnErrorContainerColor(),
                                     )
@@ -1470,7 +1445,7 @@ fun HomeScreen(
                         }
                         val entries = listOfDirect(
                             Triple(
-                                Icons.Filled.SystemUpdate,
+                                IconSystemUpdate,
                                 "查更新",
                                 if (updateCount > 0) {
                                     "$updateCount 个可更新"
@@ -1479,12 +1454,12 @@ fun HomeScreen(
                                 },
                             ) to QuickEntry.UPDATES,
                             Triple(
-                                Icons.Filled.Favorite,
+                                IconFavorite,
                                 "我的收藏",
                                 "${state.favorites.size} 个",
                             ) to QuickEntry.FAVORITES,
                             Triple(
-                                Icons.Filled.Queue,
+                                IconQueue,
                                 "下载队列",
                                 if (queueActive > 0) {
                                     "正在处理 $queueActive 个"
@@ -1493,12 +1468,12 @@ fun HomeScreen(
                                 },
                             ) to QuickEntry.QUEUE,
                             Triple(
-                                Icons.Filled.Download,
+                                IconDownload,
                                 "离线安装包",
                                 "$offlineCount 个已缓存",
                             ) to QuickEntry.OFFLINE_PACKAGES,
                             Triple(
-                                Icons.Filled.CompareArrows,
+                                IconCompareArrows,
                                 "应用对比",
                                 if (state.compareIds.isEmptyDirect()) {
                                     "选两个比一比"
@@ -1585,7 +1560,7 @@ fun HomeScreen(
                                             Alignment.Center,
                                     ) {
                                         Icon(
-                                            Icons.Filled.Shuffle,
+                                            IconShuffle,
                                             contentDescription = "随便逛逛",
                                             tint = appOnSecondaryContainerColor(),
                                         )
@@ -2429,7 +2404,7 @@ fun HomeScreen(
                     if (visibleSections.isEmptyDirect()) {
                         item(key = "home-sections-empty", contentType = "home-sections-empty") {
                             EmptyState(
-                                icon = Icons.Filled.Tune,
+                                icon = IconTune,
                                 title = "首页区块全藏起来了",
                                 subtitle = "目录状态还在上面。" +
                                     "打开任意一个区块，首页就回来了。",
@@ -2578,7 +2553,7 @@ fun CategoryScreen(
                 state.categoryFeaturedApps(category)
             if (group.isEmptyDirect()) {
                 EmptyState(
-                    icon = Icons.Filled.SearchOff,
+                    icon = IconSearchOff,
                     title = "这个分类暂时是空的",
                     subtitle = "目录刷新后如果有新 App，" +
                         "会出现在这里。",
@@ -2823,7 +2798,7 @@ private fun CategoryHeaderStats(
                     contentPadding = SharedButtonContentPadding,
                 ) {
                     Icon(
-                        Icons.Filled.Shuffle,
+                        IconShuffle,
                         contentDescription = null,
                         modifier = SharedSize18,
                     )
@@ -2951,11 +2926,11 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             },
             modifier = SharedFillMaxWidthPaddingH16V8,
             placeholder = { Text("名称、作者或包名") },
-            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+            leadingIcon = { Icon(IconSearch, contentDescription = null) },
             trailingIcon = if (query.isNotEmptyDirect()) {
                 {
                     IconButton(colors = appIconButtonColors(), onClick = { query = "" }, shapes = appIconButtonShapes()) {
-                        Icon(Icons.Filled.Close, contentDescription = "清空搜索")
+                        Icon(IconClose, contentDescription = "清空搜索")
                     }
                 }
             } else {
@@ -2991,7 +2966,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                 shapes = appIconButtonShapes(),
                             ) {
                                 Icon(
-                                    Icons.Filled.Close,
+                                    IconClose,
                                     contentDescription = "删掉搜索记录 " + h,
                                     modifier = SharedSize16,
                                 )
@@ -3091,7 +3066,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     leadingIcon = if (saved.pinned) {
                         {
                             Icon(
-                                Icons.Filled.PushPin,
+                                IconPushPin,
                                 contentDescription = "已置顶",
                                 modifier = SharedSize16,
                             )
@@ -3115,7 +3090,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 label = { Text("保存当前条件") },
                 leadingIcon = {
                     Icon(
-                        Icons.Filled.Bookmark,
+                        IconBookmark,
                         contentDescription = null,
                         modifier = SharedSize16,
                     )
@@ -3276,7 +3251,7 @@ exit = SharedFadeExit,
                                 ) {
                                     if (saved.pinned) {
                                         Icon(
-                                            Icons.Filled.PushPin,
+                                            IconPushPin,
                                             contentDescription = "已置顶",
                                             tint = appPrimaryColor(),
                                             modifier = Modifier
@@ -3518,7 +3493,7 @@ exit = SharedFadeExit,
                 verticalArrangement = PageSpacedBy10,
             ) {
                 EmptyState(
-                    icon = Icons.Filled.SearchOff,
+                    icon = IconSearchOff,
                     title = "没找到「$query」",
                     subtitle = if (anyFilter) {
                         "现在选着分类，符合的没有了。点下面" +
@@ -3821,9 +3796,9 @@ fun BatchProgressCard(state: StoreState) {
                         ) {
                             Icon(
                                 if (state.pausedAll) {
-                                    Icons.Filled.PlayArrow
+                                    IconPlayArrow
                                 } else {
-                                    Icons.Filled.Pause
+                                    IconPause
                                 },
                                 contentDescription = null,
                                 modifier = SharedSize18,
@@ -3913,7 +3888,7 @@ fun UpdatesScreen(
                     state.refreshInstalled()
                     state.refresh()
                 }, shapes = appIconButtonShapes()) {
-                    Icon(Icons.Filled.Refresh, contentDescription = "重新检测")
+                    Icon(IconRefresh, contentDescription = "重新检测")
                 }
             },
             windowInsets = appTopAppBarWindowInsets(),
@@ -4103,7 +4078,7 @@ fun UpdatesScreen(
         when {
             updates.isEmptyDirect() && onlyUpdatable -> {
                 EmptyState(
-                    icon = Icons.Filled.CheckCircle,
+                    icon = IconCheckCircle,
                     title = "都已经是最新版",
                     subtitle = if (installedApps.isEmptyDirect()) {
                         "你还没装过目录里的 App，去首页逛逛吧。"
@@ -4557,25 +4532,25 @@ fun HomeSkeleton() {
 // every recomposition. Same pages, same order.
 private val ONBOARDING_PAGES = listOfDirect(
         Triple(
-            Icons.Filled.Storefront,
+            IconStorefront,
             "欢迎来到 TuxunOpen",
             "这里全是开源 App，精选自 GitHub 和 F-Droid。" +
                 "商店不托管安装包，下载直连作者官方渠道。",
         ),
         Triple(
-            Icons.Filled.VerifiedUser,
+            IconVerifiedUser,
             "装之前先核对",
             "每个 App 都写清许可证和来源，安装前核对包名和校验值。" +
                 "许可证不允许店内下载的，会标成「官方外链」，去作者页面获取。",
         ),
         Triple(
-            Icons.Filled.Favorite,
+            IconFavorite,
             "逛起来很顺手",
             "点卡片看详情，收藏喜欢的，更新页盯着新版，" +
                 "下载队列统一管进度。质量分帮你看资料齐不齐。",
         ),
         Triple(
-            Icons.Filled.Storefront,
+            IconStorefront,
             "有问题找帮助中心",
             "「我的」里有帮助中心和全功能清单：常见问题能搜，" +
                 "每个功能在哪、干什么的一页看清，点条目直达。" +

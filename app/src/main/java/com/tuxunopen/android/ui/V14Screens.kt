@@ -17,21 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.EditNote
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.FormatSize
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.NewReleases
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.StarBorder
-import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -142,7 +127,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
         Column(modifier = SharedPaddingH18V14) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    Icons.Filled.EditNote,
+                    IconEditNote,
                     contentDescription = null,
                     tint = appPrimaryColor(),
                 )
@@ -187,9 +172,9 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                     ) {
                         Icon(
                             if (stars >= value) {
-                                Icons.Filled.Star
+                                IconStar
                             } else {
-                                Icons.Filled.StarBorder
+                                IconStarBorder
                             },
                             contentDescription = null,
                             tint = if (stars >= value) {
@@ -432,7 +417,7 @@ fun RatingsScreen(
             if (sorted.isEmptyDirect()) {
                 item(key = "empty", contentType = "empty") {
                     EmptyState(
-                        icon = Icons.Filled.StarBorder,
+                        icon = IconStarBorder,
                         title = "这里还空着",
                         subtitle = "去任意 App 详情页打个分、写句笔记，" +
                             "就会出现在这里，星高的排前面。",
@@ -510,7 +495,7 @@ fun RatingsScreen(
                             shapes = appIconButtonShapes(),
                         ) {
                             Icon(
-                                Icons.Filled.Delete,
+                                IconDelete,
                                 contentDescription =
                                     "删掉 ${app?.name ?: entry.appId} " +
                                         "的评分和笔记",
@@ -533,9 +518,9 @@ fun RatingsScreen(
                     ) {
                         Icon(
                             if (ratingsExpanded) {
-                                Icons.Filled.ExpandLess
+                                IconExpandLess
                             } else {
-                                Icons.Filled.ExpandMore
+                                IconExpandMore
                             },
                             contentDescription = null,
                             modifier = SharedSize18,
@@ -609,7 +594,7 @@ fun DownloadPlanCard(state: StoreState) {
     Column(modifier = SharedPaddingH18V10) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                Icons.Filled.Schedule,
+                IconSchedule,
                 contentDescription = null,
                 tint = appPrimaryColor(),
             )
@@ -643,7 +628,7 @@ fun DownloadPlanCard(state: StoreState) {
             modifier = SharedFillMaxWidth,
         ) {
             Icon(
-                Icons.Filled.Wifi,
+                IconWifi,
                 contentDescription = null,
                 tint = appPrimaryColor(),
                 modifier = SharedSize20,
@@ -934,7 +919,7 @@ fun CatalogChangesScreen(
                             contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
-                                Icons.Filled.Refresh,
+                                IconRefresh,
                                 contentDescription = null,
                                 modifier = SharedSize18,
                             )
@@ -1133,7 +1118,7 @@ fun CatalogChangesScreen(
             if (state.changeHistory.isEmptyDirect()) {
                 item(key = "history-empty", contentType = "history-empty") {
                     EmptyState(
-                        icon = Icons.Filled.History,
+                        icon = IconHistory,
                         title = "还没有记下变更",
                         subtitle = "以后每次目录刷新带出增删或更新，" +
                             "都会按时间记在这里，最多留最近 50 次。",
@@ -1189,7 +1174,7 @@ fun CatalogChangesScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(
-                                Icons.Filled.NewReleases,
+                                IconNewReleases,
                                 contentDescription = null,
                                 tint = appPrimaryColor(),
                             )
@@ -1217,9 +1202,9 @@ fun CatalogChangesScreen(
                             }
                             Icon(
                                 if (expanded) {
-                                    Icons.Filled.ExpandLess
+                                    IconExpandLess
                                 } else {
-                                    Icons.Filled.ExpandMore
+                                    IconExpandMore
                                 },
                                 contentDescription = null,
                                 tint = appOnSurfaceVariantColor(),
@@ -1554,7 +1539,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                                 shapes = appIconButtonShapes(),
                             ) {
                                 Icon(
-                                    Icons.Filled.KeyboardArrowUp,
+                                    IconKeyboardArrowUp,
                                     contentDescription =
                                         "把「${section.label}」往上移",
                                 )
@@ -1569,7 +1554,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                                 shapes = appIconButtonShapes(),
                             ) {
                                 Icon(
-                                    Icons.Filled.KeyboardArrowDown,
+                                    IconKeyboardArrowDown,
                                     contentDescription =
                                         "把「${section.label}」往下移",
                                 )
@@ -1606,7 +1591,7 @@ fun AccessibilityFontCard(state: StoreState) {
     Column(modifier = SharedPaddingH18V10) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                Icons.Filled.FormatSize,
+                IconFormatSize,
                 contentDescription = null,
                 tint = appPrimaryColor(),
             )
@@ -1698,7 +1683,7 @@ fun DownloadRetryCard(state: StoreState) {
     Column(modifier = SharedPaddingH18V10) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                Icons.Filled.Refresh,
+                IconRefresh,
                 contentDescription = null,
                 tint = appPrimaryColor(),
             )
