@@ -2081,6 +2081,61 @@ object CatalogParser {
         else -> value
     }
 
+    // Slim (v10.70.0): package-relative markers in the
+    // bundled fallback. ~/i/ = this entry's F-Droid icon,
+    // ~/s/ = its F-Droid package page, ~/t/<file> = one
+    // F-Droid phone screenshot. Expansion rebuilds the
+    // exact https URL from the entry's own packageName
+    // before caps and the https/host checks, so guards
+    // see the real host. A packageName outside
+    // [A-Za-z0-9._-] (or containing ".."), or a shot file
+    // containing "/" or "..", expands to blank: never a
+    // guessed host or path. Full URLs and the v10.67.0
+    // prefix markers pass through expandUrl unchanged.
+    private fun expandPkgUrl(
+        value: String,
+        packageName: String,
+    ): String {
+        val isMarker = value == "~/i/" || value == "~/s/" ||
+            value.startsWithDirect("~/t/")
+        if (!isMarker) return expandUrl(value)
+        var pkgOk = packageName.isNotEmptyDirect() &&
+            !packageName.containsDirect("..")
+        if (pkgOk) {
+            for (ch in packageName) {
+                if (!(ch in 'a'..'z' || ch in 'A'..'Z' ||
+                        ch in '0'..'9' || ch == '.' ||
+                        ch == '_' || ch == '-')
+                ) {
+                    pkgOk = false
+                    break
+                }
+            }
+        }
+        if (!pkgOk) return ""
+        return when {
+            value == "~/i/" ->
+                "https://f-droid.org/repo/" + packageName +
+                    "/en-US/icon.png"
+            value == "~/s/" ->
+                "https://f-droid.org/packages/" +
+                    packageName + "/"
+            else -> {
+                val file = value.substring(4)
+                if (file.isEmptyDirect() ||
+                    file.containsDirect("/") ||
+                    file.containsDirect("..")
+                ) {
+                    ""
+                } else {
+                    "https://f-droid.org/repo/" +
+                        packageName +
+                        "/en-US/phoneScreenshots/" + file
+                }
+            }
+        }
+    }
+
     private fun optLongOrNull(
         a: JSONObject,
         key: String,
@@ -2165,8 +2220,11 @@ object CatalogParser {
         // top-level permDict and entries as indices.
         // Absent online (entries stay plain strings);
         // capped like every other catalog input.
-        val permDict: List<String> =
-            root.optJSONArray("permDict")?.letDirect { dict ->
+        // Slim (v10.70.0): same for the low-cardinality
+        // category / license / licenseName fields
+        // (catDict / licenseDict / licenseNameDict).
+        fun dictList(name: String): List<String> =
+            root.optJSONArray(name)?.letDirect { dict ->
                 val out = ArrayList<String>(
                     minDirect(dict.length(), 512),
                 )
@@ -2175,6 +2233,28 @@ object CatalogParser {
                 }
                 out
             } ?: emptyListDirect()
+        val permDict: List<String> = dictList("permDict")
+        val catDict: List<String> = dictList("catDict")
+        val licenseDict: List<String> =
+            dictList("licenseDict")
+        val licenseNameDict: List<String> =
+            dictList("licenseNameDict")
+        // Index into a dict, plain string, or blank.
+        // Out-of-range reads blank so the existing
+        // fallbacks (unknown category, licenseName ->
+        // license) apply; never a guessed value.
+        fun dictValue(
+            a: JSONObject,
+            key: String,
+            dict: List<String>,
+        ): String = when (val v = a.opt(key)) {
+            is Number -> {
+                val index = v.toInt()
+                if (index in dict.indices) dict[index] else ""
+            }
+            is String -> v
+            else -> ""
+        }
         val seenIds = HashSet<String>(scanCount * 2)
         for (i in 0 until scanCount) {
             // One bad/duplicate entry must never poison the
@@ -2193,6 +2273,13 @@ object CatalogParser {
             )
             if (rawId.isEmptyDirect()) continue
             val source = a.optJSONObject("source")
+            // Slim (v10.70.0): a source with only a type
+            // is stored as the plain type string; the
+            // object shape (online, github repo) is
+            // read exactly as before.
+            val sourceTypeRaw = source?.optString("type")
+                ?: (a.opt("source") as? String) ?: ""
+            val sourceRepoRaw = source?.optString("repo")
             // Fix (v6.88.0): three real entries shared the
             // id "auto-android" (repo name only, different
             // owners) and dedupe silently dropped two.
@@ -2203,7 +2290,7 @@ object CatalogParser {
             if (!seenIds.add(entryId)) {
                 val repoSlug = buildStringDirect {
                     for (ch in capText(
-                        source?.optString("repo") ?: "",
+                        sourceRepoRaw ?: "",
                         200,
                     ).lowercaseDirect()) {
                         if (ch in 'a'..'z' || ch in '0'..'9') {
@@ -2235,7 +2322,8 @@ object CatalogParser {
             val description =
                 capText(descriptionRaw, 4000)
             val license = intern(capText(
-                a.optString("license").trimDirect(), 200,
+                dictValue(a, "license", licenseDict)
+                    .trimDirect(), 200,
             ))
             // Slim (v10.42.0): versions repeat
             // across apps (3001 apps, ~1392
@@ -2271,6 +2359,13 @@ object CatalogParser {
             )
             val releaseNotes =
                 capText(a.optString("releaseNotes"), 20000)
+            // Slim (v10.70.0): bound once so the
+            // package-relative URL markers below can
+            // expand against it; same capped value the
+            // constructor stored before.
+            val packageName = capText(
+                a.optString("packageName").trimDirect(), 200,
+            )
             apps.add(
                 CatalogApp(
                     id = entryId,
@@ -2292,7 +2387,7 @@ object CatalogParser {
                     // break the grouped layout. Unknown
                     // parks in 自动发现, never dropped.
                     category = intern(
-                        a.optString("category")
+                        dictValue(a, "category", catDict)
                             .trimDirect().letDirect { raw ->
                                 when (raw) {
                                     "工具系统", "浏览器隐私",
@@ -2303,14 +2398,12 @@ object CatalogParser {
                             },
                     ),
                     description = description,
-                    packageName = capText(
-                        a.optString("packageName")
-                            .trimDirect(), 200,
-                    ),
+                    packageName = packageName,
                     license = license,
                     iconUrl = capText(
-                        expandUrl(
+                        expandPkgUrl(
                             a.optString("iconUrl").trimDirect(),
+                            packageName,
                         ),
                         2048,
                     ).ifBlankOrNullDirect(),
@@ -2320,18 +2413,18 @@ object CatalogParser {
                     // intern table. Real values <= 6.
                     sourceType = intern(
                         capText(
-                            (source?.optString("type")
-                                ?: "").trimDirect(),
+                            sourceTypeRaw.trimDirect(),
                             64,
                         ),
                     ),
-                    sourceRepo = source?.optString("repo")
+                    sourceRepo = sourceRepoRaw
                         ?.trimDirect()
                         ?.letDirect { capText(it, 200) }
                         ?.ifBlankOrNullDirect(),
                     sourceUrl = capText(
-                        expandUrl(
+                        expandPkgUrl(
                             a.optString("sourceUrl").trimDirect(),
+                            packageName,
                         ),
                         2048,
                     ).ifBlankOrNullDirect(),
@@ -2376,10 +2469,22 @@ object CatalogParser {
                         ?.trimDirect()?.lowercaseDirect()
                         ?.letDirect { capText(it, 200) }
                         ?.ifBlankOrNullDirect(),
+                    // Slim (v10.70.0): origin "auto" is
+                    // stored as 1 in the fallback; missing
+                    // still means curated and plain
+                    // strings (online) read as before.
                     origin = intern(
                         capText(
-                            a.optString("origin")
-                                .trimDirect(),
+                            (when (val ov = a.opt("origin")) {
+                                is Number ->
+                                    if (ov.toInt() == 1) {
+                                        "auto"
+                                    } else {
+                                        ""
+                                    }
+                                is String -> ov
+                                else -> ""
+                            }).trimDirect(),
                             64,
                         ).ifBlankDirect { "curated" },
                     ),
@@ -2389,8 +2494,10 @@ object CatalogParser {
                     // object per app. Value unchanged.
                     licenseName = intern(
                         capText(
-                            a.optString("licenseName")
-                                .trimDirect(), 200,
+                            dictValue(
+                                a, "licenseName",
+                                licenseNameDict,
+                            ).trimDirect(), 200,
                         ).ifBlankDirect { license },
                     ),
                     intro = if (introRaw.isBlankDirect() ||
@@ -2431,6 +2538,7 @@ object CatalogParser {
                     // is a card-tap OOM vector.
                     screenshots = screenshotList(
                         a.optJSONArray("screenshots"),
+                        packageName,
                     ),
                     history = historyList(
                         a.optJSONArray("history"),
@@ -2535,12 +2643,16 @@ object CatalogParser {
      * frame; this builds one (<= 12, so contains-dedupe
      * beats a HashSet).
      */
-    private fun screenshotList(arr: JSONArray?): List<String> {
+    private fun screenshotList(
+        arr: JSONArray?,
+        packageName: String = "",
+    ): List<String> {
         if (arr == null || arr.length() == 0) return emptyListDirect()
         val out = ArrayList<String>(minDirect(arr.length(), 12))
         for (i in 0 until minDirect(arr.length(), 12)) {
-            val value = expandUrl(
+            val value = expandPkgUrl(
                 arr.optString(i).trimDirect(),
+                packageName,
             )
             if (value.isEmptyDirect()) continue
             // https-only (v9.3.0): every real shot
@@ -2626,8 +2738,13 @@ object CatalogParser {
                     } else {
                         capText(notesRaw, 20000)
                     },
+                    // Slim (v10.70.0): fallback flattens
+                    // history apk {"size":n} to apkSize;
+                    // the nested shape (online) is read
+                    // first, same clamp either way.
                     apkSize = (h.optJSONObject("apk")
-                        ?.optLong("size") ?: 0L)
+                        ?.optLong("size")
+                        ?: h.optLong("apkSize"))
                         .coerceInDirect(
                             0L, 8L * 1024 * 1024 * 1024,
                         ),

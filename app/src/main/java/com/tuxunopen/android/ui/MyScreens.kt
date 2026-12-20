@@ -192,6 +192,7 @@ import com.tuxunopen.android.data.buildStringDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.70.0 · 3130" to "离线目录第三次瘦身：包名相对网址记号、分类与许可证字典，内容链接不变，断网打开更快、包更小。",
     "v10.69.0 · 3130" to "共享尺寸边距组合只建一份，裁剪组合按主题缓存。",
     "v10.68.0 · 3130" to "多行主题令牌补走共享入口，边框与分享卡颜色只记一份。",
     "v10.67.0 · 3130" to "离线目录二次瘦身约 6.4MB 降到约 4.9MB，图标无损转 WebP，安装包再小约 200KB，目录内容不变",
