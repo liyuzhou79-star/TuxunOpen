@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
@@ -165,7 +164,7 @@ private fun CompactAppRow(
     ) {
         AppIcon(app, size = 36)
         Spacer(SharedWidth12)
-        Column(modifier = SharedWeight1) {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 app.name,
                 style = MaterialTheme.typography.titleSmall,
@@ -529,7 +528,7 @@ fun FavoritesShareScreen(
                                     "${group.name}（${group.appIds.size} 个）",
                                     style = MaterialTheme.typography
                                         .bodyMedium,
-                                    modifier = SharedWeight1,
+                                    modifier = Modifier.weight(1f),
                                 )
                                 TextButton(
                                     onClick = {
@@ -633,8 +632,7 @@ fun FavoritesShareScreen(
                             error = null
                         },
                         label = { Text("粘贴收藏夹分享文本") },
-                        modifier = SharedFillMaxWidth
-                            .heightIn(min = 110.dp, max = 220.dp),
+                        modifier = SharedFillMaxWidthHeightIn110To220,
                     )
                     Spacer(SharedHeight10)
                     Row(horizontalArrangement = PageSpacedBy10) {
@@ -757,7 +755,7 @@ fun FavoritesShareScreen(
                                 "将新增的（勾选才导入）",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                modifier = SharedWeight1,
+                                modifier = Modifier.weight(1f),
                             )
                             TextButton(
                                 onClick = {
@@ -819,7 +817,7 @@ fun FavoritesShareScreen(
                                             "导入" + item.displayName
                                     },
                                 )
-                                Column(modifier = SharedWeight1) {
+                                Column(modifier = Modifier.weight(1f)) {
                                     if (app != null) {
                                         CompactAppRow(
                                             app,
@@ -892,7 +890,7 @@ fun FavoritesShareScreen(
                                     modifier = SharedFillMaxWidth
                                         .padding(vertical = 4.dp),
                                 ) {
-                                    Column(modifier = SharedWeight1) {
+                                    Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             item.displayName,
                                             style = MaterialTheme
@@ -1165,7 +1163,7 @@ fun UpdatePolicyScreen(
                             decision.summary,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
-                            modifier = SharedWeight1,
+                            modifier = Modifier.weight(1f),
                         )
                     }
                     Spacer(SharedHeight8)
@@ -1191,7 +1189,7 @@ fun UpdatePolicyScreen(
                                     modifier = SharedSize20,
                                 )
                                 Spacer(SharedWidth8)
-                                Column(modifier = SharedWeight1) {
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         reason.label,
                                         style = MaterialTheme
@@ -1593,7 +1591,7 @@ private fun VizSliceCard(
                     slice.label,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    modifier = SharedWeight1,
+                    modifier = Modifier.weight(1f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

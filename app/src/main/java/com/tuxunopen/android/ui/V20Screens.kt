@@ -262,7 +262,7 @@ private fun V20Hero(
                 )
             }
             Spacer(SharedWidth14)
-            Column(modifier = SharedWeight1) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     title,
                     style = MaterialTheme.typography.titleLarge,
@@ -358,7 +358,7 @@ private fun V20Bar(
             Text(
                 label,
                 style = MaterialTheme.typography.bodyLarge,
-                modifier = SharedWeight1,
+                modifier = Modifier.weight(1f),
             )
             Spacer(SharedWidth10)
             Text(
@@ -394,7 +394,7 @@ private fun V20FactRow(label: String, value: String) {
             label,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = SharedWeight1,
+            modifier = Modifier.weight(1f),
         )
         Spacer(SharedWidth12)
         Text(
@@ -2582,8 +2582,8 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
-    "行列权重和列表动画这版动了什么？",
-    "全 App 117 处行和列里的权重原先每次刷新都现建一个权重元素，这一版只建一份共享值，行和列共用，权重数值和布局比例不变。35 处列表项的出现、消失和换位动画原先每次刷新都现建三份默认弹簧规格，现在按官方默认参数共享规格，动画曲线和时长不变。剩余 16 处写死尺寸链也改用共享值，页面样子不变，滚动更省力。",
+    "列表动画和尺寸链这版动了什么？",
+    "全 App 35 处列表项的出现、消失和换位动画原先每次刷新都现建三份默认弹簧规格，这一版按官方默认参数各建一份共享规格，全部调用点改传共享规格，动画曲线和时长不变。剩余 22 处写死尺寸链（宽度/高度范围、撑满宽度加高度边距、圆形裁剪）每种只建一份共享值，14 处记住状态固定写法改走共用工厂，每处仍是各自独立的状态、恢复行为不变。页面样子不变，滚动更省力。",
     "打开我的", V20Action.TAB_MY,
 ),
 )
@@ -2873,7 +2873,7 @@ fun HelpCenterScreen(
                                     style = MaterialTheme.typography
                                     .titleMedium,
                                     fontWeight = FontWeight.SemiBold,
-                                    modifier = SharedWeight1,
+                                    modifier = Modifier.weight(1f),
                                 )
                                 Icon(
                                     if (open) {
@@ -3206,7 +3206,7 @@ fun CatalogCoverageScreen(
                                     onClick = { state.refresh() },
                                     enabled = !state.refreshing,
                                     shapes = appButtonShapes(),
-                                    modifier = SharedWeight1,
+                                    modifier = Modifier.weight(1f),
                                 ) {
                                     if (state.refreshing) {
                                         LoadingIndicator(
@@ -3231,7 +3231,7 @@ fun CatalogCoverageScreen(
                                         )
                                     },
                                     shapes = appButtonShapes(),
-                                    modifier = SharedWeight1,
+                                    modifier = Modifier.weight(1f),
                                 ) {
                                     Icon(
                                         Icons.Filled.Share,
@@ -3624,7 +3624,7 @@ fun CatalogCoverageScreen(
                             ) {
                                 AppIcon(app, size = 44)
                                 Spacer(SharedWidth12)
-                                Column(modifier = SharedWeight1) {
+                                Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         app.name,
                                         style = MaterialTheme.typography
@@ -4102,7 +4102,7 @@ fun FeatureListScreen(
                                 )
                             }
                             Spacer(SharedWidth12)
-                            Column(modifier = SharedWeight1) {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     item.title,
                                     style = MaterialTheme.typography

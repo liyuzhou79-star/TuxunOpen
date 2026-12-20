@@ -20,6 +20,7 @@ import androidx.compose.animation.core.InfiniteRepeatableSpec
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.fadeIn
@@ -45,15 +46,16 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
@@ -700,20 +702,6 @@ internal val RowContentPadding2 = PaddingValues(
 internal val ZeroContentPadding = PaddingValues(0.dp)
 internal val PageSpacedBy10 = Arrangement.spacedBy(10.dp)
 
-// Perf (v10.54.0): the weight(1f) scope member built a
-// fresh LayoutWeightElement on every recomposition
-// at 110+ Row/Column sites. The element is
-// immutable and stateless (weight + fill only;
-// parent data is written per node), and RowScope
-// is a public interface with default member
-// implementations, so one shared element captured
-// through a scope object serves every Row and
-// Column site. Weight and fill are unchanged.
-private object SharedWeightScope : RowScope
-
-internal val SharedWeight1: Modifier =
-    with(SharedWeightScope) { Modifier.weight(1f) }
-
 // Perf (v10.54.0): bare lazy-item animation
 // evaluated three default spring specs on every
 // recomposition of every item. Shared specs with
@@ -732,19 +720,6 @@ internal val SharedItemPlacementSpec:
             IntOffset.VisibilityThreshold,
     )
 
-// Perf (v10.54.0): remaining constant Modifier
-// chains (widthIn ranges and frequent two-step
-// chains on already-shared bases) were rebuilt on
-// every recomposition. One shared instance per
-// constant; every size value is unchanged.
-internal val SharedWidthIn64To96: Modifier = Modifier.widthIn(min = 64.dp, max = 96.dp)
-internal val SharedWidthIn220To280: Modifier = Modifier.widthIn(min = 220.dp, max = 280.dp)
-internal val SharedWidthIn104To160: Modifier = Modifier.widthIn(min = 104.dp, max = 160.dp)
-internal val SharedFillMaxWidthHeight8: Modifier = SharedFillMaxWidth.height(8.dp)
-internal val SharedFillMaxWidthPaddingV5: Modifier = SharedFillMaxWidth.padding(vertical = 5.dp)
-internal val SharedFillMaxWidthPadding14: Modifier = SharedFillMaxWidth.padding(14.dp)
-internal val SharedSize56CircleClip: Modifier = SharedSize56.clip(CircleShape)
-
 // Perf (v10.54.0): shared remember-state factory
 // for the empty string-set form. It remembers in
 // the caller's own slot exactly like the inline
@@ -755,6 +730,28 @@ internal fun rememberEmptyStringSetState() =
     remember {
         mutableStateOf<Set<String>>(emptySetDirect())
     }
+
+// Perf (v10.54.0): shared factories for the saveable
+// lazy-list/scroll states and the scrollbar alpha. Each
+// remembers in the caller's own slot with the same key
+// and saver as the inline form, so every site keeps its
+// own independent state and restore behaviour.
+@Composable
+internal fun rememberSaveableLazyListState(key: String) =
+    rememberSaveable(
+        key = key,
+        saver = LazyListState.Saver,
+    ) { LazyListState() }
+
+@Composable
+internal fun rememberSaveableScrollState() =
+    rememberSaveable(
+        saver = ScrollState.Saver,
+    ) { ScrollState(0) }
+
+@Composable
+internal fun rememberScrollbarAlpha() =
+    remember { Animatable(SCROLLBAR_IDLE_ALPHA) }
 
 // Perf (v10.52.0): constant Modifier chains
 // (fill/height/width/size/padding) were rebuilt
@@ -815,6 +812,28 @@ internal val SharedPaddingStart8Top4: Modifier = Modifier.padding(start = 8.dp, 
 internal val SharedPaddingH18V12: Modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp)
 internal val SharedPaddingH18V14: Modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp)
 internal val SharedPaddingH4V6: Modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)
+
+// Perf (v10.54.0): remaining constant Modifier
+// chains (widthIn ranges and frequent two-step
+// chains on already-shared bases) were rebuilt on
+// every recomposition. One shared instance per
+// constant; every size value is unchanged.
+internal val SharedWidthIn64To96: Modifier = Modifier.widthIn(min = 64.dp, max = 96.dp)
+internal val SharedWidthIn220To280: Modifier = Modifier.widthIn(min = 220.dp, max = 280.dp)
+internal val SharedWidthIn104To160: Modifier = Modifier.widthIn(min = 104.dp, max = 160.dp)
+internal val SharedFillMaxWidthHeight8: Modifier = SharedFillMaxWidth.height(8.dp)
+internal val SharedFillMaxWidthPaddingV5: Modifier = SharedFillMaxWidth.padding(vertical = 5.dp)
+internal val SharedFillMaxWidthPadding14: Modifier = SharedFillMaxWidth.padding(14.dp)
+internal val SharedSize56CircleClip: Modifier = SharedSize56.clip(CircleShape)
+internal val SharedFillMaxWidthHeightInMin52: Modifier =
+    SharedFillMaxWidth.heightIn(min = 52.dp)
+internal val SharedFillMaxWidthHeightInMin56: Modifier =
+    SharedFillMaxWidth.heightIn(min = 56.dp)
+internal val SharedFillMaxWidthHeightIn110To220: Modifier =
+    SharedFillMaxWidth.heightIn(min = 110.dp, max = 220.dp)
+internal val SharedFillMaxWidthHeightInMax760: Modifier =
+    SharedFillMaxWidth.heightIn(max = 760.dp)
+
 
 // Perf (v10.53.0): shared remember-state factories.
 // Each factory remembers in the caller's own slot
@@ -992,7 +1011,7 @@ fun Modifier.verticalScrollbar(
     reverseScrolling: Boolean = false,
 ): Modifier {
     val color = MaterialTheme.colorScheme.onSurfaceVariant
-    val alpha = remember { Animatable(SCROLLBAR_IDLE_ALPHA) }
+    val alpha = rememberScrollbarAlpha()
     // Perf (v10.50.0): thumb dp sizes were
     // converted to px on every draw frame;
     // convert once per density instead.
@@ -1045,7 +1064,7 @@ fun Modifier.horizontalScrollbar(
     reverseScrolling: Boolean = false,
 ): Modifier {
     val color = MaterialTheme.colorScheme.onSurfaceVariant
-    val alpha = remember { Animatable(SCROLLBAR_IDLE_ALPHA) }
+    val alpha = rememberScrollbarAlpha()
     // Perf (v10.50.0): thumb dp sizes were
     // converted to px on every draw frame;
     // convert once per density instead.
@@ -1101,7 +1120,7 @@ private fun Modifier.lazyScrollbar(
     vertical: Boolean,
 ): Modifier {
     val color = MaterialTheme.colorScheme.onSurfaceVariant
-    val alpha = remember { Animatable(SCROLLBAR_IDLE_ALPHA) }
+    val alpha = rememberScrollbarAlpha()
     // Perf (v10.50.0): thumb dp sizes were
     // converted to px on every draw frame;
     // convert once per density instead.
@@ -1246,9 +1265,7 @@ fun Modifier.verticalScrollWithScrollbar(
     // settings / about / detail columns keep their
     // place on back, tab switch and process restore
     // (lazy lists already did since v6.94.0).
-    val state = rememberSaveable(
-        saver = ScrollState.Saver,
-    ) { ScrollState(0) }
+    val state = rememberSaveableScrollState()
     return this
         .verticalScrollbar(state, reverseScrolling)
         .verticalScroll(
@@ -1268,9 +1285,7 @@ fun Modifier.horizontalScrollWithScrollbar(
 ): Modifier {
     // Scroll restore (v7.2.0): same saveable state
     // as the vertical variant.
-    val state = rememberSaveable(
-        saver = ScrollState.Saver,
-    ) { ScrollState(0) }
+    val state = rememberSaveableScrollState()
     return this
         .horizontalScrollbar(state, reverseScrolling)
         .horizontalScroll(
@@ -2097,7 +2112,7 @@ fun AppRow(
         ) {
             AppIcon(app, size = 56)
             Spacer(SharedWidth16)
-            Column(modifier = SharedWeight1) {
+            Column(modifier = Modifier.weight(1f)) {
                 // Name owns its line; badges wrap below in a
                 // FlowRow (v2.3.0 family audit). Badges sharing
                 // the name Row squeezed long names and clipped
@@ -2182,7 +2197,7 @@ fun AppRow(
                             text = download.reason,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error,
-                            modifier = SharedWeight1,
+                            modifier = Modifier.weight(1f),
                         )
                     }
                 }

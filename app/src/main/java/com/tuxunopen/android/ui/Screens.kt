@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -521,7 +520,7 @@ fun CatalogFreshness(state: StoreState) {
                 )
             }
             Spacer(SharedWidth12)
-            Column(modifier = SharedWeight1) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "共 ${cs.catalog.apps.size} 个开源 App",
                     style = MaterialTheme.typography.titleMedium,
@@ -573,7 +572,7 @@ exit = SharedFadeExit,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.SemiBold,
-                    modifier = SharedWeight1,
+                    modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = { state.dismissRefreshNote() }) {
                     Icon(
@@ -1280,10 +1279,7 @@ fun HomeScreen(
                 val homeExternal = homeLists.external
                 val homeNewAuto = homeLists.newAuto
                 val homeCategoryGroups = homeLists.categoryGroups
-                val homeListState = rememberSaveable(
-                    key = "home-scroll",
-                    saver = LazyListState.Saver,
-                ) { LazyListState() }
+                val homeListState = rememberSaveableLazyListState("home-scroll")
                 ScrollbarLazyColumn(
                     modifier = SharedFillMaxSize
                         .nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -1388,7 +1384,7 @@ fun HomeScreen(
                                     )
                                     Spacer(SharedWidth12)
                                     Column(
-                                        modifier = SharedWeight1,
+                                        modifier = Modifier.weight(1f),
                                     ) {
                                         Text(
                                             "离线模式开着",
@@ -1705,7 +1701,7 @@ fun HomeScreen(
                                                                 .surfaceContainerLow,
                                                     ),
                                                 modifier =
-                                                    SharedWeight1,
+                                                    Modifier.weight(1f),
                                             ) {
                                                 Column(
                                                     modifier = Modifier
@@ -1760,7 +1756,7 @@ fun HomeScreen(
                                             }
                                         }
                                         if (pairStart + 1 >= gridCategories.size) {
-                                            Spacer(SharedWeight1)
+                                            Spacer(Modifier.weight(1f))
                                         }
                                     }
                                 }
@@ -1927,7 +1923,7 @@ fun HomeScreen(
                                 ) {
                                     AppIcon(featured, size = 72)
                                     Spacer(SharedWidth14)
-                                    Column(modifier = SharedWeight1) {
+                                    Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             "今日推荐",
                                             style = MaterialTheme.typography
@@ -1988,7 +1984,7 @@ fun HomeScreen(
                                 modifier = SharedFillMaxWidth,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Box(modifier = SharedWeight1) {
+                                Box(modifier = Modifier.weight(1f)) {
                                     SectionTitle("最近看过")
                                 }
                                 androidx.compose.material3.TextButton(
@@ -2071,8 +2067,7 @@ fun HomeScreen(
                         androidx.compose.material3.OutlinedButton(
                             onClick = pickRandomHome,
                             shapes = appButtonShapes(),
-                            modifier = SharedFillMaxWidth
-                                .heightIn(min = 52.dp),
+                            modifier = SharedFillMaxWidthHeightInMin52,
                         ) {
                             Text(
                                 "随便逛逛：从 " + apps.size +
@@ -2562,10 +2557,7 @@ fun CategoryScreen(
     }
     // Fix (v6.94.0): saveable per-category scroll;
     // detail back / tab switch no longer jumps top.
-    val catListState = rememberSaveable(
-        key = "cat-scroll-" + selected,
-        saver = LazyListState.Saver,
-    ) { LazyListState() }
+    val catListState = rememberSaveableLazyListState("cat-scroll-" + selected)
     val catTopVisible = rememberTopBarVisible(catListState)
     // Perf (v9.5.0): the chip counts used to be
     // remembered inside the auto-hiding
@@ -2863,7 +2855,7 @@ private fun CategoryHeaderStats(
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = SharedWeight1,
+                    modifier = Modifier.weight(1f),
                 )
             }
             Spacer(SharedHeight14)
@@ -2952,7 +2944,7 @@ private fun CategoryFeaturedRow(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             AppIcon(app, size = 56)
                             Spacer(SharedWidth12)
-                            Column(modifier = SharedWeight1) {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     app.name,
                                     style = MaterialTheme.typography
@@ -3118,10 +3110,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 }
             }
         }
-        val searchListState = rememberSaveable(
-            key = "search-scroll",
-            saver = LazyListState.Saver,
-        ) { LazyListState() }
+        val searchListState = rememberSaveableLazyListState("search-scroll")
         val searchTopVisible =
             rememberTopBarVisible(searchListState)
         // Slim (v6.22.0): the toggle/bucket/license/
@@ -3369,7 +3358,7 @@ exit = SharedFadeExit,
                                         style = MaterialTheme
                                             .typography.titleSmall,
                                         fontWeight = FontWeight.SemiBold,
-                                        modifier = SharedWeight1,
+                                        modifier = Modifier.weight(1f),
                                     )
                                 }
                                 Text(
@@ -4006,10 +3995,7 @@ fun UpdatesScreen(
         var onlyUpdatable by rememberSaveable {
             mutableStateOf(true)
         }
-        val updatesListState = rememberSaveable(
-            key = "updates-scroll",
-            saver = LazyListState.Saver,
-        ) { LazyListState() }
+        val updatesListState = rememberSaveableLazyListState("updates-scroll")
         val updatesTopVisible =
             rememberTopBarVisible(updatesListState)
         var ignoredExpanded by rememberSaveable {
@@ -4277,9 +4263,7 @@ fun UpdatesScreen(
                                         },
                                         shapes = ButtonDefaults
                                             .shapes(),
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .heightIn(min = 52.dp),
+                                        modifier = SharedFillMaxWidthHeightInMin52,
                                     ) {
                                         Text(
                                             "全部更新（店内 " +
@@ -4571,12 +4555,12 @@ fun HomeSkeleton() {
         )
         Row(horizontalArrangement = PageSpacedBy10) {
             Box(
-                modifier = SharedWeight1.height(96.dp)
+                modifier = Modifier.weight(1f).height(96.dp)
                     .clip(MaterialTheme.shapes.extraLarge)
                     .background(block),
             )
             Box(
-                modifier = SharedWeight1.height(96.dp)
+                modifier = Modifier.weight(1f).height(96.dp)
                     .clip(MaterialTheme.shapes.extraLarge)
                     .background(block),
             )
@@ -4597,7 +4581,7 @@ fun HomeSkeleton() {
                             .background(block),
                     )
                     Spacer(SharedWidth14)
-                    Column(modifier = SharedWeight1) {
+                    Column(modifier = Modifier.weight(1f)) {
                         Box(
                             modifier = Modifier.fillMaxWidth(0.55f)
                                 .height(18.dp)
@@ -4691,7 +4675,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
         }
         HorizontalPager(
             state = pagerState,
-            modifier = SharedWeight1.fillMaxWidth(),
+            modifier = Modifier.weight(1f).fillMaxWidth(),
         ) { index ->
             val (icon, title, body) = pages[index]
             Column(
@@ -4764,8 +4748,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                 }
             },
             shapes = appButtonShapes(),
-            modifier = SharedFillMaxWidth
-                .heightIn(min = 56.dp),
+            modifier = SharedFillMaxWidthHeightInMin56,
         ) {
             Text(
                 if (page >= pages.lastIndex) "开始逛商店" else "下一页",

@@ -105,7 +105,7 @@ fun CatalogSourceCard(state: StoreState) {
                 tint = MaterialTheme.colorScheme.primary,
             )
             Spacer(SharedWidth16)
-            Column(modifier = SharedWeight1) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     "目录镜像源",
                     style = MaterialTheme.typography.titleMedium,
@@ -155,7 +155,7 @@ fun CatalogSourceCard(state: StoreState) {
                     onClick = { state.updateCatalogSource(source) },
                 )
                 Spacer(SharedWidth8)
-                Column(modifier = SharedWeight1) {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         source.label +
                             if (source == selected) "（当前选择）" else "",
@@ -213,7 +213,7 @@ fun StoragePolicyRows(state: StoreState) {
                 tint = MaterialTheme.colorScheme.primary,
             )
             Spacer(SharedWidth16)
-            Column(modifier = SharedWeight1) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     "离线包保留多久",
                     style = MaterialTheme.typography.titleMedium,
@@ -442,7 +442,7 @@ exit = SharedFadeExit,
                                 tint = MaterialTheme.colorScheme.primary,
                             )
                             Spacer(SharedWidth14)
-                            Column(modifier = SharedWeight1) {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     row.title,
                                     style = MaterialTheme.typography
@@ -738,7 +738,7 @@ fun ChangelogScreen(
                                 style = MaterialTheme.typography
                                     .titleMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                modifier = SharedWeight1,
+                                modifier = Modifier.weight(1f),
                             )
                             if (active.isNotEmptyDirect()) {
                                 Button(
@@ -816,7 +816,7 @@ fun ChangelogScreen(
                                     .bodySmall,
                                 color = MaterialTheme.colorScheme
                                     .onSurfaceVariant,
-                                modifier = SharedWeight1,
+                                modifier = Modifier.weight(1f),
                             )
                             TextButton(onClick = {
                                 expanded = if (isExpanded) {

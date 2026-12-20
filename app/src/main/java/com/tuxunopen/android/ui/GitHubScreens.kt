@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -393,7 +392,7 @@ fun GitHubScreen(
                         ) {
                             GitHubAvatar(user?.avatarUrl)
                             Spacer(SharedWidth14)
-                            Column(modifier = SharedWeight1) {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     user?.login?.let { "@$it" }
                                         ?: "已登录 GitHub",
@@ -455,7 +454,7 @@ fun GitHubScreen(
                                         Spacer(SharedWidth12)
                                         Column(
                                             modifier =
-                                                SharedWeight1,
+                                                Modifier.weight(1f),
                                         ) {
                                             Text(
                                                 app.name,
@@ -696,8 +695,7 @@ fun GitHubStarButton(app: CatalogApp) {
             },
             enabled = !busy,
             shapes = appButtonShapes(),
-            modifier = SharedFillMaxWidth
-                .heightIn(min = 52.dp),
+            modifier = SharedFillMaxWidthHeightInMin52,
         ) {
             Icon(
                 if (starred == true) {

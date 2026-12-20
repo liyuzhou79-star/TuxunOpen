@@ -519,7 +519,7 @@ exit = SharedFadeExit,
                                     style = MaterialTheme.typography
                                         .titleMedium,
                                     fontWeight = FontWeight.SemiBold,
-                                    modifier = SharedWeight1,
+                                    modifier = Modifier.weight(1f),
                                 )
                                 Text(
                                     formatDateTime(
@@ -566,7 +566,7 @@ exit = SharedFadeExit,
                                         app?.name ?: id,
                                         style = MaterialTheme
                                             .typography.bodyMedium,
-                                        modifier = SharedWeight1,
+                                        modifier = Modifier.weight(1f),
                                     )
                                     Badge(
                                         containerColor = when (
@@ -744,7 +744,7 @@ exit = SharedFadeExit,
                         )
                         AppIcon(app, size = 44)
                         Spacer(SharedWidth12)
-                        Column(modifier = SharedWeight1) {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 app.name,
                                 style = MaterialTheme.typography
@@ -1394,7 +1394,7 @@ exit = SharedFadeExit,
                             modifier = SharedSize24,
                         )
                         Spacer(SharedWidth12)
-                        Column(modifier = SharedWeight1) {
+                        Column(modifier = Modifier.weight(1f)) {
                             Row(
                                 verticalAlignment =
                                     Alignment.CenterVertically,
@@ -1408,7 +1408,7 @@ exit = SharedFadeExit,
                                     } else {
                                         FontWeight.Bold
                                     },
-                                    modifier = SharedWeight1,
+                                    modifier = Modifier.weight(1f),
                                 )
                                 if (!entry.read) {
                                     Badge(
@@ -1561,7 +1561,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 tint = MaterialTheme.colorScheme.primary,
             )
             Spacer(SharedWidth16)
-            Column(modifier = SharedWeight1) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     "图片预加载",
                     style = MaterialTheme.typography.titleMedium,
@@ -1653,7 +1653,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 }
                 .padding(vertical = 6.dp),
         ) {
-            Column(modifier = SharedWeight1) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     "连截图一起预加载",
                     style = MaterialTheme.typography.bodyLarge,

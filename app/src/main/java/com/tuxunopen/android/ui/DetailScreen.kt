@@ -367,7 +367,7 @@ fun DetailScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         AppIcon(app, size = 96)
                         Spacer(Modifier.width(18.dp))
-                        Column(modifier = SharedWeight1) {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 app.name,
                                 style = MaterialTheme.typography.headlineMedium,
@@ -399,7 +399,7 @@ fun DetailScreen(
                             onInstall = { state.install(app) },
                             onOpen = { state.open(app) },
                             onCancel = { state.cancelDownload(app) },
-                            modifier = SharedWeight1,
+                            modifier = Modifier.weight(1f),
                         )
                         Spacer(SharedWidth4)
                         val shareContext =
@@ -1342,7 +1342,7 @@ private fun ScreenshotGallery(
                     maxLines = 2,
                     overflow = androidx.compose.ui.text.style
                         .TextOverflow.Ellipsis,
-                    modifier = SharedWeight1,
+                    modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = onDismiss) {
                     Icon(
@@ -1486,7 +1486,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
         modifier = SharedFillMaxWidthPaddingV5,
         verticalAlignment = Alignment.Top,
     ) {
-        Column(modifier = SharedWeight1) {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = group.title + "（" + group.items.size + " 项）",
                 style = MaterialTheme.typography.titleSmall,
@@ -1583,7 +1583,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
                 label,
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = SharedWeight1,
+                modifier = Modifier.weight(1f),
             )
             IconButton(onClick = { show = true }) {
                 Icon(

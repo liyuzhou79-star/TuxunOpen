@@ -132,7 +132,7 @@ private fun StatBar(label: String, valueText: String, fraction: Float) {
             Text(
                 label,
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = SharedWeight1,
+                modifier = Modifier.weight(1f),
             )
             Text(
                 valueText,
@@ -438,7 +438,7 @@ private fun HealthEntryCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AppIcon(entry.app, size = 48)
                 Spacer(SharedWidth12)
-                Column(modifier = SharedWeight1) {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         entry.app.name,
                         style = MaterialTheme.typography.titleMedium,
@@ -513,7 +513,7 @@ private fun HealthEntryCard(
                             modifier = SharedSize18,
                         )
                         Spacer(SharedWidth6)
-                        Column(modifier = SharedWeight1) {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 issue.title + "（" +
                                     issue.severity.label + "）",
@@ -654,7 +654,7 @@ private fun RecommendCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AppIcon(rec.app, size = 52)
                 Spacer(SharedWidth12)
-                Column(modifier = SharedWeight1) {
+                Column(modifier = Modifier.weight(1f)) {
                     // Slim (v4.4.0): cap lines like the featured
                     // cards/AppRow; unlimited intro made the
                     // horizontal cards uneven heights.
@@ -709,7 +709,7 @@ private fun RecommendCard(
                         reason.text,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary,
-                        modifier = SharedWeight1,
+                        modifier = Modifier.weight(1f),
                     )
                 }
                 Spacer(SharedHeight2)
@@ -753,7 +753,7 @@ fun SmartRecommendSection(
             verticalAlignment = Alignment.CenterVertically,
             modifier = SharedFillMaxWidth,
         ) {
-            Column(modifier = SharedWeight1) {
+            Column(modifier = Modifier.weight(1f)) {
                 SectionTitle("为你推荐")
             }
             TextButton(
@@ -1137,7 +1137,7 @@ fun TrafficStatsScreen(
                                 AppIcon(app, size = 44)
                                 Spacer(SharedWidth12)
                             }
-                            Column(modifier = SharedWeight1) {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     bucket.label,
                                     style = MaterialTheme.typography
