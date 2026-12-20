@@ -1529,7 +1529,7 @@ internal fun groupPermissionsEntry(raw: List<String>): List<PermissionGroup> =
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal fun snapshotPointEntry(
+internal inline fun snapshotPointEntry(
     timeMillis: Long,
     total: Int,
     curated: Int,

@@ -8085,10 +8085,10 @@ internal fun Modifier.clickableEntry(
 ): Modifier =
     this.clickableDirect(enabled = enabled, onClickLabel = onClickLabel, role = role, onClick = onClick)
 
-internal fun Modifier.clipEntry(shape: Shape): Modifier =
+internal inline fun Modifier.clipEntry(shape: Shape): Modifier =
     this.clipDirect(shape = shape)
 
-internal fun colorEntry(value: Long): Color =
+internal inline fun colorEntry(value: Long): Color =
     colorDirect(value = value)
 
 internal fun Modifier.fillMaxSizeEntry(
@@ -8101,13 +8101,13 @@ internal fun Modifier.fillMaxWidthEntry(
 ): Modifier =
     this.fillMaxWidthDirect(fraction = fraction)
 
-internal fun hapticsDoubleClickEntry() =
+internal inline fun hapticsDoubleClickEntry() =
     hapticsDoubleClickDirect()
 
-internal fun hapticsTickEntry() =
+internal inline fun hapticsTickEntry() =
     hapticsTickDirect()
 
-internal fun Modifier.heightEntry(
+internal inline fun Modifier.heightEntry(
     height: androidx.compose.ui.unit.Dp,
 ): Modifier =
     this.heightDirect(height = height)
@@ -8159,10 +8159,10 @@ internal fun launchedEffectEntry(
 ) =
     launchedEffectDirect(*keys, block = block)
 
-internal fun offsetEntry(x: Float, y: Float): Offset =
+internal inline fun offsetEntry(x: Float, y: Float): Offset =
     offsetDirect(x = x, y = y)
 
-internal fun Modifier.paddingEntry(
+internal inline fun Modifier.paddingEntry(
     all: androidx.compose.ui.unit.Dp,
 ): Modifier =
     this.paddingDirect(all = all)
@@ -8181,12 +8181,12 @@ internal fun Modifier.paddingEntry(
 ): Modifier =
     this.paddingDirect(start = start, top = top, end = end, bottom = bottom)
 
-internal fun Modifier.paddingEntry(
+internal inline fun Modifier.paddingEntry(
     paddingValues: PaddingValues,
 ): Modifier =
     this.paddingDirect(paddingValues = paddingValues)
 
-internal fun paddingValuesEntry(all: Dp): PaddingValues =
+internal inline fun paddingValuesEntry(all: Dp): PaddingValues =
     paddingValuesDirect(all = all)
 
 internal fun paddingValuesEntry(
@@ -8203,13 +8203,13 @@ internal fun paddingValuesEntry(
 ): PaddingValues =
     paddingValuesDirect(start = start, top = top, end = end, bottom = bottom)
 
-internal fun paintEntry(flags: Int): android.graphics.Paint =
+internal inline fun paintEntry(flags: Int): android.graphics.Paint =
     paintDirect(flags = flags)
 
-internal fun paintEntry(): android.graphics.Paint =
+internal inline fun paintEntry(): android.graphics.Paint =
     paintDirect()
 
-internal fun rectFEntry(
+internal inline fun rectFEntry(
     left: Float,
     top: Float,
     right: Float,
@@ -8217,7 +8217,7 @@ internal fun rectFEntry(
 ): android.graphics.RectF =
     rectFDirect(left = left, top = top, right = right, bottom = bottom)
 
-internal fun rectFEntry(): android.graphics.RectF =
+internal inline fun rectFEntry(): android.graphics.RectF =
     rectFDirect()
 
 @Composable
@@ -8249,17 +8249,17 @@ internal fun <T> rememberSaveableEntry(
 ): MutableState<T> =
     rememberSaveableDirect(*inputs, stateSaver = stateSaver, key = key, init = init)
 
-internal fun roundedCornerShapeEntry(
+internal inline fun roundedCornerShapeEntry(
     size: Dp,
 ): RoundedCornerShape =
     roundedCornerShapeDirect(size = size)
 
-internal fun roundedCornerShapeEntry(
+internal inline fun roundedCornerShapeEntry(
     percent: Int,
 ): RoundedCornerShape =
     roundedCornerShapeDirect(percent = percent)
 
-internal fun roundedCornerShapeEntry(
+internal inline fun roundedCornerShapeEntry(
     topStart: Dp,
     topEnd: Dp,
     bottomEnd: Dp,
@@ -8273,18 +8273,18 @@ internal fun Modifier.semanticsEntry(
 ): Modifier =
     this.semanticsDirect(mergeDescendants = mergeDescendants, properties = properties)
 
-internal fun sendIntentEntry(): android.content.Intent =
+internal inline fun sendIntentEntry(): android.content.Intent =
     sendIntentDirect()
 
-internal fun spacedByEntry(
+internal inline fun spacedByEntry(
     space: Dp,
 ): Arrangement.HorizontalOrVertical =
     spacedByDirect(space = space)
 
-internal fun Color.toArgbEntry(): Int =
+internal inline fun Color.toArgbEntry(): Int =
     this.toArgbDirect()
 
-internal fun toastMakeTextEntry(
+internal inline fun toastMakeTextEntry(
     context: android.content.Context,
     text: CharSequence,
     duration: Int,
@@ -8299,10 +8299,10 @@ internal fun Modifier.toggleableEntry(
 ): Modifier =
     this.toggleableDirect(value = value, enabled = enabled, role = role, onValueChange = onValueChange)
 
-internal fun uriParseEntry(uriString: String): android.net.Uri =
+internal inline fun uriParseEntry(uriString: String): android.net.Uri =
     uriParseDirect(uriString = uriString)
 
-internal fun Modifier.widthEntry(
+internal inline fun Modifier.widthEntry(
     width: androidx.compose.ui.unit.Dp,
 ): Modifier =
     this.widthDirect(width = width)
@@ -8317,7 +8317,7 @@ internal fun Modifier.widthInEntry(
 // spellings written once. Each forwards to the
 // exact Direct spelling it replaced; sizes,
 // order and layout unchanged.
-internal fun Modifier.sizeEntry(size: Dp): Modifier =
+internal inline fun Modifier.sizeEntry(size: Dp): Modifier =
     sizeDirect(size)
 
 internal fun Modifier.sizeEntry(
@@ -8325,7 +8325,7 @@ internal fun Modifier.sizeEntry(
     height: Dp,
 ): Modifier = sizeDirect(width, height)
 
-internal fun Modifier.sizeEntry(size: DpSize): Modifier =
+internal inline fun Modifier.sizeEntry(size: DpSize): Modifier =
     sizeDirect(size)
 
 internal fun Modifier.thenEntry(

@@ -187,6 +187,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.119.0 · 3457" to "爬虫第五波放宽门槛扩大查询、界面层内部转发改直接展开；样子不变。",
     "v10.118.0 · 3457" to "精简性能：数据层三百多处内部转发写法改成直接展开、少绕一层；样子不变。",
     "v10.117.0 · 3457" to "爬虫第三波扩张向 6500 推进，清掉一百多处没用引用；样子不变。",
     "v10.116.0 · 3457" to "精简性能：离线目录第十二轮瘦身、上一轮短写还原补齐；样子不变。",
