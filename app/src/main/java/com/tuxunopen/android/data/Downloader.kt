@@ -720,7 +720,7 @@ object StorageManager {
         if (!result.isEmpty) {
             AppLog.log(
                 context,
-                "存储清理：释放 ${formatSize(result.freedBytes)}",
+                "存储清理：释放 ${formatSizeEntry(result.freedBytes)}",
             )
         }
         return result
@@ -840,7 +840,7 @@ object StorageManager {
         if (!result.isEmpty) {
             AppLog.log(
                 context,
-                "下载后自动清理：释放 ${formatSize(result.freedBytes)}",
+                "下载后自动清理：释放 ${formatSizeEntry(result.freedBytes)}",
             )
         }
         return result
@@ -1270,8 +1270,8 @@ object Downloader {
                 return fail(
                     context, app,
                     "手机剩余空间不够：这个安装包还要约 " +
-                        formatSize(needed) + "，现在只剩约 " +
-                        formatSize(usable) +
+                        formatSizeEntry(needed) + "，现在只剩约 " +
+                        formatSizeEntry(usable) +
                         "。清一点空间再下载，已下载的部分" +
                         "会保留续传。",
                     onState,

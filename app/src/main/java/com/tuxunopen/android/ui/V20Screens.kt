@@ -6,6 +6,10 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.todayEpochDayEntry
+import com.tuxunopen.android.data.formatDateTimeEntry
+import com.tuxunopen.android.data.formatDateEntry
+import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.linkedHashMapDirect
 import com.tuxunopen.android.data.linkedHashSetDirect
 import com.tuxunopen.android.data.intArrayDirect
@@ -174,8 +178,8 @@ private fun V20Hero(
 ) {
     AppCardEntry(
         modifier = SharedFillMaxWidth,
-        shape = appExtraLargeShape(),
-        containerColor = appPrimaryContainerColor(),
+        shape = appExtraLargeShapeEntry(),
+        containerColor = appPrimaryContainerColorEntry(),
     ) {
         AppCenterRowEntry(
             modifier = SharedPadding20,
@@ -185,7 +189,7 @@ private fun V20Hero(
             ) {
                 AppIconEntry(
                     icon,
-                    tint = appOnPrimaryContainerColor(),
+                    tint = appOnPrimaryContainerColorEntry(),
                     modifier = SharedSize40,
                 )
             }
@@ -193,12 +197,12 @@ private fun V20Hero(
             AppColumnEntry(modifier = sharedWeight(1f)) {
                 AppHeadlineBoldTextEntry(
                     title,
-                    color = appOnPrimaryContainerColor(),
+                    color = appOnPrimaryContainerColorEntry(),
                 )
                 SpacerH4Entry()
                 AppBodyTextEntry(
                     body,
-                    color = appOnPrimaryContainerColor(),
+                    color = appOnPrimaryContainerColorEntry(),
                 )
             }
         }
@@ -238,7 +242,7 @@ private fun V20ChipRow(
                 hapticsTickDirect()
                 onSelect(null)
             },
-            label = { AppPlainTextEntry("全部") }, border = appFilterChipBorder(true, selected == null),
+            label = { AppPlainTextEntry("全部") }, border = appFilterChipBorderEntry(true, selected == null),
         )
         for (label in labels) {
             AppFilterChipEntry(
@@ -247,7 +251,7 @@ private fun V20ChipRow(
                     hapticsTickDirect()
                     onSelect(if (selected == label) null else label)
                 },
-                label = { AppPlainTextEntry(label) }, border = appFilterChipBorder(true, selected == label),
+                label = { AppPlainTextEntry(label) }, border = appFilterChipBorderEntry(true, selected == label),
             )
         }
     }
@@ -284,7 +288,7 @@ private fun V20Bar(
             SpacerW10Entry()
             AppBodySemiBoldTextEntry(
                 valueLabel ?: "$count / $total · ${(fraction * 100).toIntDirect()}%",
-                color = appPrimaryColor(),
+                color = appPrimaryColorEntry(),
             )
         }
         SpacerH5Entry()
@@ -296,7 +300,7 @@ private fun V20Bar(
             SpacerH3Entry()
             AppSmallTextEntry(
                 note,
-                color = appOnSurfaceVariantColor(),
+                color = appOnSurfaceVariantColorEntry(),
             )
         }
     }
@@ -307,7 +311,7 @@ private fun V20FactRow(label: String, value: String) {
     AppRowTop(modifier = SharedFillMaxWidthPaddingV5) {
         AppBodyTextEntry(
             label,
-            color = appOnSurfaceVariantColor(),
+            color = appOnSurfaceVariantColorEntry(),
             modifier = sharedWeight(1f),
         )
         SpacerW12Entry()
@@ -2514,6 +2518,11 @@ null, null, ),
     "这一版为什么说文字、按钮和间隔更轻一点？",
     "全 App 两千三百多处重复写的自家文字、图标、行列、按钮、卡片、芯片、弹窗、输入框、进度、开关和间隔写法收进共享入口，每处不再重复写同一份；名单内容、顺序、数字和样子与以前逐条一样。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版为什么说颜色、形状和数字格式更轻一点？",
+    "全 App 一千一百多处重复写的颜色、形状、边框、配色、文字样式、修饰、状态保存和大小日期星标格式写法收进共享入口，每处不再重复写同一份；名单内容、顺序、数字和样子与以前逐条一样。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2532,7 +2541,7 @@ fun HelpCenterScreen(
     // Slim (v4.5.0): all FAQ titles listed by default made
     // this page very long; browsing shows 3 per group until
     // expanded, searching/filtering always shows every match.
-    var showAllFaq by rememberSaveableFalseState()
+    var showAllFaq by rememberSaveableFalseStateEntry()
     // Perf (v6.59.0): groups were map + distinct;
     // collect first-appearance groups directly.
     // Same groups, same order.
@@ -2640,7 +2649,7 @@ fun HelpCenterScreen(
                     AppBodyTextEntry(
                         "离线模式开着：目录不会刷新、新下载会被拦下。" +
                         "去设置里关掉就能恢复。",
-                        color = appErrorColor(),
+                        color = appErrorColorEntry(),
                     )
                 }
                 val note = state.refreshNote
@@ -2648,7 +2657,7 @@ fun HelpCenterScreen(
                     SpacerH6Entry()
                     AppBodyTextEntry(
                         note,
-                        color = appPrimaryColor(),
+                        color = appPrimaryColorEntry(),
                     )
                 }
             }
@@ -2752,8 +2761,8 @@ fun HelpCenterScreen(
                     val open = faq.question in expanded
                     AppCardEntry(
                         modifier = SharedFillMaxWidth,
-                        shape = appLargeShape(),
-                        containerColor = appSurfaceContainerLowColor(),
+                        shape = appLargeShapeEntry(),
+                        containerColor = appSurfaceContainerLowColorEntry(),
                     ) {
                         AppColumnPadding16 {
                             AppCenterRowEntry(
@@ -2777,7 +2786,7 @@ fun HelpCenterScreen(
                             ) {
                                 AppIconEntry(
                                     IconMirroredHelpOutline,
-                                    tint = appPrimaryColor(),
+                                    tint = appPrimaryColorEntry(),
                                 )
                                 SpacerW12Entry()
                                 AppTitleSemiBoldTextEntry(
@@ -2790,7 +2799,7 @@ fun HelpCenterScreen(
                                     } else {
                                         IconExpandMore
                                     },
-                                    tint = appOnSurfaceVariantColor(),
+                                    tint = appOnSurfaceVariantColorEntry(),
                                 )
                             }
                             AppFadeVisibilityEntry(open) {
@@ -2798,7 +2807,7 @@ fun HelpCenterScreen(
                                     SpacerH10Entry()
                                     AppLargeTextEntry(
                                         faq.answer,
-                                        color = appOnSurfaceVariantColor(),
+                                        color = appOnSurfaceVariantColorEntry(),
                                     )
                                     val action = faq.action
                                     val actionLabel = faq.actionLabel
@@ -2963,7 +2972,7 @@ private var extrasCache:
 private fun coverageExtrasCached(
     apps: List<CatalogApp>,
 ): Triple<IntArray, Pair<Int, Int>?, Pair<Int, Int>?> {
-    val day = todayEpochDay()
+    val day = todayEpochDayEntry()
     val cached = extrasCache
     if (cached != null && extrasApps === apps &&
         extrasDay == day
@@ -2983,10 +2992,10 @@ fun CatalogCoverageScreen(
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
 ) {
-    val context = appContext()
+    val context = appContextEntry()
     val clipboard = appClipboardManager()
     var gapMetricId by rememberSaveableNullState<String>()
-    var showAllGaps by rememberSaveableFalseState()
+    var showAllGaps by rememberSaveableFalseStateEntry()
     var feedback by rememberNullState<String>()
     val apps = state.apps
     val cs = state.catalogState
@@ -3058,7 +3067,7 @@ fun CatalogCoverageScreen(
                                 if (cs == null) {
                                     "未知"
                                 } else {
-                                    formatDate(cs.catalog.generatedAt)
+                                    formatDateEntry(cs.catalog.generatedAt)
                                 },
                             )
                             V20FactRow(
@@ -3070,7 +3079,7 @@ fun CatalogCoverageScreen(
                                 if (cs == null) {
                                     "未知"
                                 } else {
-                                    formatDateTime(cs.fetchedAtMillis)
+                                    formatDateTimeEntry(cs.fetchedAtMillis)
                                 },
                             )
                             if (cs?.sourceFellBack == true) {
@@ -3130,7 +3139,7 @@ fun CatalogCoverageScreen(
                             ) {
                                 AppTextButtonEntry(
                                     onClick = {
-                                        feedback = if (tryCopyText(
+                                        feedback = if (tryCopyTextEntry(
                                                 clipboard, shareText,
                                             )
                                         ) {
@@ -3150,7 +3159,7 @@ fun CatalogCoverageScreen(
                                 }
                                 AppTextButtonEntry(
                                     onClick = {
-                                        feedback = if (tryCopyText(
+                                        feedback = if (tryCopyTextEntry(
                                                 clipboard,
                                                 report.toMarkdown(),
                                             )
@@ -3173,7 +3182,7 @@ fun CatalogCoverageScreen(
                             if (!fb.isNullOrBlankDirect()) {
                                 AppBodySemiBoldTextEntry(
                                     fb,
-                                    color = appPrimaryColor(),
+                                    color = appPrimaryColorEntry(),
                                 )
                             }
                         }
@@ -3232,7 +3241,7 @@ fun CatalogCoverageScreen(
                                 if (distribution.knownSizeCount == 0) {
                                     "目录里没有体积数据"
                                 } else {
-                                    formatSize(distribution.totalKnownBytes) +
+                                    formatSizeEntry(distribution.totalKnownBytes) +
                                         "（${distribution.knownSizeCount} 个" +
                                         "有体积数据）"
                                 },
@@ -3242,7 +3251,7 @@ fun CatalogCoverageScreen(
                                 if (distribution.medianSizeBytes <= 0L) {
                                     "未知"
                                 } else {
-                                    formatSize(distribution.medianSizeBytes)
+                                    formatSizeEntry(distribution.medianSizeBytes)
                                 },
                             )
                             V20FactRow(
@@ -3276,13 +3285,13 @@ fun CatalogCoverageScreen(
                                 AppBodyTextEntry(
                                     "下面这些条目共用了同一个包名或 id，" +
                                         "是目录数据的问题，不是你的手机的问题。",
-                                    color = appOnSurfaceVariantColor(),
+                                    color = appOnSurfaceVariantColorEntry(),
                                 )
                                 for (group in report.duplicateGroups) {
                                     SpacerH10Entry()
                                     AppTitleSemiBoldTextEntry(
                                         group.label,
-                                        color = appErrorColor(),
+                                        color = appErrorColorEntry(),
                                     )
                                     AppBodyTextEntry(
                                         // Perf (v6.66.0):
@@ -3298,7 +3307,7 @@ fun CatalogCoverageScreen(
                                                 appendDirect(app.name)
                                             }
                                         },
-                                        color = appOnSurfaceVariantColor(),
+                                        color = appOnSurfaceVariantColorEntry(),
                                     )
                                 }
                             }
@@ -3317,7 +3326,7 @@ fun CatalogCoverageScreen(
                                     "安装包大小只算店内下载。" +
                                     "「没覆盖」只说明目录里没记录到，" +
                                     "不等于 App 本身没有。",
-                                color = appOnSurfaceVariantColor(),
+                                color = appOnSurfaceVariantColorEntry(),
                             )
                             SpacerH8Entry()
                             for (metric in report.metrics) {
@@ -3405,7 +3414,7 @@ fun CatalogCoverageScreen(
                         AppBodyTextEntry(
                             "选一项资料，下面列出适用的 App 里还没" +
                                 "记录到这一项的，点任意一行进详情核对。",
-                            color = appOnSurfaceVariantColor(),
+                            color = appOnSurfaceVariantColorEntry(),
                         )
                         SpacerH10Entry()
                         V20ChipRow(
@@ -3472,8 +3481,8 @@ fun CatalogCoverageScreen(
                         AppCardEntry(
                             onClick = { onApp(app) },
                             modifier = SharedFillMaxWidth,
-                            shape = appLargeShape(),
-                            containerColor = appSurfaceContainerLowColor(),
+                            shape = appLargeShapeEntry(),
+                            containerColor = appSurfaceContainerLowColorEntry(),
                         ) {
                             AppCenterRowEntry(
                                 modifier = SharedFillMaxWidthPadding14,
@@ -3489,7 +3498,7 @@ fun CatalogCoverageScreen(
                                     AppBodyTextEntry(
                                         app.category + " · " + app.author +
                                             " · " + app.sourceLabel,
-                                        color = appOnSurfaceVariantColor(),
+                                        color = appOnSurfaceVariantColorEntry(),
                                         maxLines = 1,
                                         overflow = SharedOverflowEllipsis,
                                     )
@@ -3497,7 +3506,7 @@ fun CatalogCoverageScreen(
                                 AppDescribedIconEntry(
                                     IconMirroredKeyboardArrowRight,
                                     contentDescription = "查看详情",
-                                    tint = appOnSurfaceVariantColor(),
+                                    tint = appOnSurfaceVariantColorEntry(),
                                 )
                             }
                         }
@@ -3669,14 +3678,14 @@ fun FeatureListScreen(
     onCategoryDepth: () -> Unit,
     onBack: () -> Unit,
 ) {
-    val context = appContext()
+    val context = appContextEntry()
     val clipboard = appClipboardManager()
     var query by rememberSaveableEmptyStringState()
     var group by rememberSaveableNullState<String>()
     var feedback by rememberNullState<String>()
     // Slim (v4.5.0): same as help centre — browsing shows
     // 4 per group until expanded; search/filter shows all.
-    var showAllFeatures by rememberSaveableFalseState()
+    var showAllFeatures by rememberSaveableFalseStateEntry()
     val groups = rememberDirect {
         // Perf (v6.65.0): map copied the labels;
         // collect directly. Same labels, same order.
@@ -3755,7 +3764,7 @@ fun FeatureListScreen(
                         SpacerW10Entry()
                         AppBodySemiBoldTextEntry(
                             "正在刷新目录…",
-                            color = appPrimaryColor(),
+                            color = appPrimaryColorEntry(),
                         )
                     }
                 }
@@ -3779,7 +3788,7 @@ fun FeatureListScreen(
                     }
                     AppOutlinedButtonEntry(
                         onClick = {
-                            feedback = if (tryCopyText(
+                            feedback = if (tryCopyTextEntry(
                                     clipboard,
                                     FeatureChecklist.toShareText(),
                                 )
@@ -3802,7 +3811,7 @@ fun FeatureListScreen(
                 }
                 AppTextButtonEntry(
                     onClick = {
-                        feedback = if (tryCopyText(
+                        feedback = if (tryCopyTextEntry(
                                 clipboard,
                                 FeatureChecklist.toMarkdown(),
                             )
@@ -3825,7 +3834,7 @@ fun FeatureListScreen(
                     SpacerH6Entry()
                     AppBodySemiBoldTextEntry(
                         fb,
-                        color = appPrimaryColor(),
+                        color = appPrimaryColorEntry(),
                     )
                 }
             }
@@ -3875,7 +3884,7 @@ fun FeatureListScreen(
                         )
                         AppBodyTextEntry(
                             featureGroup.description,
-                            color = appOnSurfaceVariantColor(),
+                            color = appOnSurfaceVariantColorEntry(),
                             modifier = SharedPaddingStart4,
                         )
                     }
@@ -3897,8 +3906,8 @@ fun FeatureListScreen(
                         },
                         enabled = action != null,
                         modifier = SharedFillMaxWidth,
-                        shape = appLargeShape(),
-                        colors = appCardColors(appSurfaceContainerLowColor(), appSurfaceContainerLowColor(), appOnSurfaceColor()), elevation = appCardElevation(),
+                        shape = appLargeShapeEntry(),
+                        colors = appCardColors(appSurfaceContainerLowColorEntry(), appSurfaceContainerLowColorEntry(), appOnSurfaceColor()), elevation = appCardElevation(),
                     ) {
                         AppCenterRowEntry(
                             modifier = SharedFillMaxWidthPadding16,
@@ -3908,7 +3917,7 @@ fun FeatureListScreen(
                             ) {
                                 AppIconEntry(
                                     featureIcon(item.iconId),
-                                    tint = appPrimaryColor(),
+                                    tint = appPrimaryColorEntry(),
                                     modifier = SharedSize28,
                                 )
                             }
@@ -3920,28 +3929,28 @@ fun FeatureListScreen(
                                 SpacerH2Entry()
                                 AppBodyTextEntry(
                                     item.description,
-                                    color = appOnSurfaceVariantColor(),
+                                    color = appOnSurfaceVariantColorEntry(),
                                 )
                                 if (item.note.isNotBlankDirect()) {
                                     SpacerH2Entry()
                                     AppSmallTextEntry(
                                         item.note,
-                                        color = appOnSurfaceVariantColor(),
+                                        color = appOnSurfaceVariantColorEntry(),
                                     )
                                 }
                                 SpacerH4Entry()
                                 AppTextDirect(
                                     "入口：" + item.entry +
                                         " · " + item.sinceLabel,
-                                    style = sharedTextStyle(8, SharedFontWeightSemiBold),
-                                    color = appPrimaryColor(),
+                                    style = sharedTextStyleEntry(8, SharedFontWeightSemiBold),
+                                    color = appPrimaryColorEntry(),
                                 )
                             }
                             if (action != null) {
                                 AppDescribedIconEntry(
                                     IconMirroredKeyboardArrowRight,
                                     contentDescription = "打开" + item.title,
-                                    tint = appOnSurfaceVariantColor(),
+                                    tint = appOnSurfaceVariantColorEntry(),
                                 )
                             }
                         }
@@ -3980,7 +3989,7 @@ fun FeatureListScreen(
                 SpacerH6Entry()
                 AppBodyTextEntry(
                     "目录里现在共 ${state.apps.sizeDirect()} 个 App。",
-                    color = appOnSurfaceVariantColor(),
+                    color = appOnSurfaceVariantColorEntry(),
                 )
                 SpacerH10Entry()
                 AppOutlinedButtonEntry(
@@ -4035,7 +4044,7 @@ private fun coverageShareCached(
             appendLineDirect(
                 "目录来源 $sourceLabel，" +
                     "本机拉取于 " +
-                    formatDateTime(fetchedAtMillis),
+                    formatDateTimeEntry(fetchedAtMillis),
             )
         }
         appendDirect(report.toShareText())

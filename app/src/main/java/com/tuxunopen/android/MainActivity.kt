@@ -5,6 +5,10 @@
 
 package com.tuxunopen.android
 
+import com.tuxunopen.android.ui.appContextEntry
+import com.tuxunopen.android.ui.rememberFalseStateEntry
+import com.tuxunopen.android.ui.appTextButtonColorsEntry
+import com.tuxunopen.android.ui.appButtonShapesEntry
 import com.tuxunopen.android.ui.AppBoxEntry
 import com.tuxunopen.android.ui.AppDescribedIconEntry
 import com.tuxunopen.android.ui.AppColumnEntry
@@ -313,7 +317,7 @@ private data class NavTarget(
 
 @Composable
 private fun StoreRoot(shortcut: String? = null) {
-    val context = appContext()
+    val context = appContextEntry()
     val scope = appCoroutineScope()
     val state = rememberDirect { StoreState(context.applicationContext, scope) }
     // v1.7.0 dynamic-shortcut landing: open the real page the
@@ -328,7 +332,7 @@ private fun StoreRoot(shortcut: String? = null) {
         )
     }
     var detailApp by rememberDirect { mutableStateDirect<CatalogApp?>(null) }
-    var searching by rememberFalseState()
+    var searching by rememberFalseStateEntry()
     var myPage by rememberDirect {
         mutableStateDirect(
             when (shortcut) {
@@ -338,10 +342,10 @@ private fun StoreRoot(shortcut: String? = null) {
             },
         )
     }
-    var comparing by rememberFalseState()
+    var comparing by rememberFalseStateEntry()
     var categoryJump by rememberDirect { mutableStateDirect<String?>(null) }
     // v1.6.0 overlays: category depth + smart recommendations.
-    var depthOpen by rememberFalseState()
+    var depthOpen by rememberFalseStateEntry()
     var depthInitial by rememberDirect { mutableStateDirect<String?>(null) }
     var recommendOpen by rememberDirect {
         mutableStateDirect(shortcut == "recommend")
@@ -472,8 +476,8 @@ private fun StoreRoot(shortcut: String? = null) {
                                 .clearLastCrash(context)
                             crashNotice = null
                         },
-                        colors = appTextButtonColors(),
-                        shapes = appButtonShapes(),
+                        colors = appTextButtonColorsEntry(),
+                        shapes = appButtonShapesEntry(),
                     ) { AppPlainTextEntry("知道了") }
                 },
             )

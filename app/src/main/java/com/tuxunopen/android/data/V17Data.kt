@@ -814,7 +814,7 @@ return if (app == null) {
 "· $id"
 } else {
 "· ${app.name}（${app.versionName}，" +
-"${formatSize(app.apkSize)}）"
+"${formatSizeEntry(app.apkSize)}）"
 }
 }
 for (group in groups) {
@@ -1541,14 +1541,14 @@ data class CatalogDistributionStats(
             if (knownSizeCount > 0) {
                 sb.appendDirect(
                     "已知体积的 $knownSizeCount 个合计 " +
-                        "${formatSize(totalKnownBytes)}，" +
-                        "中位数 ${formatSize(medianSizeBytes)}，" +
-                        "平均 ${formatSize(averageSizeBytes)}",
+                        "${formatSizeEntry(totalKnownBytes)}，" +
+                        "中位数 ${formatSizeEntry(medianSizeBytes)}，" +
+                        "平均 ${formatSizeEntry(averageSizeBytes)}",
                 )
                 largestApp?.letDirect {
                     sb.appendDirect(
                         "，最大的是 ${it.name}" +
-                            "（${formatSize(it.apkSize)}）",
+                            "（${formatSizeEntry(it.apkSize)}）",
                     )
                 }
                 sb.appendDirect("。")

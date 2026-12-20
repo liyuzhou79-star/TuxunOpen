@@ -6,6 +6,10 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.todayEpochDayEntry
+import com.tuxunopen.android.data.formatStarsEntry
+import com.tuxunopen.android.data.formatDateEntry
+import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.messageDirect
 import com.tuxunopen.android.data.SharedDownloadIdle
 import com.tuxunopen.android.data.SharedDownloadQueued
@@ -487,7 +491,7 @@ fun CatalogFreshness(state: StoreState) {
     // with a tonal icon container, M3E tokens only.
     AppCardEntry(
         modifier = SharedFillMaxWidth,
-        shape = appExtraLargeShape(),
+        shape = appExtraLargeShapeEntry(),
         containerColor = appSurfaceContainerColor(),
     ) {
         Column {
@@ -495,12 +499,12 @@ fun CatalogFreshness(state: StoreState) {
             modifier = SharedFillMaxWidthPaddingH16V14,
         ) {
             AppCenterBoxEntry(
-                modifier = sharedThenClip(SharedSize44, appLargeShape())
-                    .thenDirect(sharedBackgroundModifier(
+                modifier = sharedThenClipEntry(SharedSize44, appLargeShapeEntry())
+                    .thenDirect(sharedBackgroundModifierEntry(
                         if (cs.refreshError != null) {
                             appErrorContainerColor()
                         } else {
-                            appPrimaryContainerColor()
+                            appPrimaryContainerColorEntry()
                         })),
             ) {
                 AppIconEntry(
@@ -508,7 +512,7 @@ fun CatalogFreshness(state: StoreState) {
                     tint = if (cs.refreshError != null) {
                         appOnErrorContainerColor()
                     } else {
-                        appOnPrimaryContainerColor()
+                        appOnPrimaryContainerColorEntry()
                     },
                 )
             }
@@ -520,13 +524,13 @@ fun CatalogFreshness(state: StoreState) {
                 AppSmallTextEntry(
                     text = cs.refreshError
                         ?: ("目录更新于 " +
-                            formatDate(cs.catalog.generatedAt) +
+                            formatDateEntry(cs.catalog.generatedAt) +
                             if (cs.fetchedAtMillis > 0) {
                                 ""
                             } else {
                                 "（包内自带，联网后自动更新）"
                             }),
-                    color = appOnSurfaceVariantColor(),
+                    color = appOnSurfaceVariantColorEntry(),
                 )
             }
             if (state.refreshing) {
@@ -545,13 +549,13 @@ fun CatalogFreshness(state: StoreState) {
             ) {
                 AppIconEntry(
                     IconNewReleases,
-                    tint = appPrimaryColor(),
+                    tint = appPrimaryColorEntry(),
                     modifier = SharedSize18,
                 )
                 SpacerW8Entry()
                 AppBodySemiBoldTextEntry(
                     text = state.refreshNote ?: "",
-                    color = appPrimaryColor(),
+                    color = appPrimaryColorEntry(),
                     modifier = sharedWeight(1f),
                 )
                 AppIconButtonEntry( onClick = { state.dismissRefreshNote() }) {
@@ -663,7 +667,7 @@ fun HomeScreen(
                 // Warm the icon cache for the cards below so the
                 // first scroll does not pop icons in.
                 val preloadContext =
-                    appContext()
+                    appContextEntry()
                 // Slim (v6.5.0): the seventeen apps-only home
                 // sections each filtered/sorted the whole
                 // catalog in their own rememberDirect (activity score
@@ -1277,8 +1281,8 @@ fun HomeScreen(
                             homeLists.externalCount
                         CardDirect(
                             modifier = SharedFillMaxWidth,
-                            shape = appExtraLargeShape(),
-                            colors = appCardColors(appPrimaryContainerColor(), appOnPrimaryContainerColor()), elevation = appCardElevation(),
+                            shape = appExtraLargeShapeEntry(),
+                            colors = appCardColors(appPrimaryContainerColorEntry(), appOnPrimaryContainerColorEntry()), elevation = appCardElevation(),
                         ) {
                             AppColumnSpaced12(modifier = SharedPadding20) {
                                 AppHeadlineSmallBoldTextEntry("图寻开源商店")
@@ -1321,7 +1325,7 @@ fun HomeScreen(
                         itemDirect(key = "offline-banner", contentType = "offline-banner") {
                             AppCardEntry(
                                 modifier = SharedFillMaxWidth,
-                                shape = appExtraLargeShape(),
+                                shape = appExtraLargeShapeEntry(),
                                 containerColor = appErrorContainerColor(),
                             ) {
                                 AppColumnPadding16 {
@@ -1371,7 +1375,7 @@ fun HomeScreen(
                     // shortcuts with live counts, horizontally
                     // scrollable so small screens never squeeze.
                     itemDirect(key = "quick-entries", contentType = "quick-entries") {
-                        val quickContext = appContext()
+                        val quickContext = appContextEntry()
                         val updateCount = rememberDirect(
                             apps, state.installedTick,
                             state.ignoredUpdates,
@@ -1481,8 +1485,8 @@ fun HomeScreen(
                                         hapticsTickDirect()
                                         onQuick(target)
                                     },
-                                    shape = appExtraLargeShape(),
-                                    containerColor = appSurfaceContainerLowColor(),
+                                    shape = appExtraLargeShapeEntry(),
+                                    containerColor = appSurfaceContainerLowColorEntry(),
                                     modifier = SharedWidthIn104To160,
                                 ) {
                                     AppColumnEntry(
@@ -1492,9 +1496,9 @@ fun HomeScreen(
                                         AppCenterBoxEntry(
                                             modifier = Modifier
                                                 .thenDirect(SharedSize44)
-                                                .thenDirect(sharedClipModifier(
-                                                    appLargeShape()))
-                                                .thenDirect(sharedBackgroundModifier(
+                                                .thenDirect(sharedClipModifierEntry(
+                                                    appLargeShapeEntry()))
+                                                .thenDirect(sharedBackgroundModifierEntry(
                                                     appSecondaryContainerColor())),
                                         ) {
                                             AppDescribedIconEntry(
@@ -1510,7 +1514,7 @@ fun HomeScreen(
                                         )
                                         AppSmallTextEntry(
                                             sub,
-                                            color = appOnSurfaceVariantColor(),
+                                            color = appOnSurfaceVariantColorEntry(),
                                             maxLines = 2,
                                         )
                                     }
@@ -1521,16 +1525,16 @@ fun HomeScreen(
                                     hapticsTickDirect()
                                     pickRandomHome()
                                 },
-                                shape = appExtraLargeShape(),
-                                containerColor = appSurfaceContainerLowColor(),
+                                shape = appExtraLargeShapeEntry(),
+                                containerColor = appSurfaceContainerLowColorEntry(),
                                 modifier = SharedWidthIn104To160,
                             ) {
                                 AppColumnPadding14 {
                                     AppCenterBoxEntry(
                                         modifier = SharedSize44
-                                            .thenDirect(sharedClipModifier(
-                                                appLargeShape()))
-                                            .thenDirect(sharedBackgroundModifier(
+                                            .thenDirect(sharedClipModifierEntry(
+                                                appLargeShapeEntry()))
+                                            .thenDirect(sharedBackgroundModifierEntry(
                                                 appSecondaryContainerColor())),
                                     ) {
                                         AppDescribedIconEntry(
@@ -1546,7 +1550,7 @@ fun HomeScreen(
                                     )
                                     AppSmallTextEntry(
                                         "随机看一个",
-                                        color = appOnSurfaceVariantColor(),
+                                        color = appOnSurfaceVariantColorEntry(),
                                         maxLines = 2,
                                     )
                                 }
@@ -1589,11 +1593,11 @@ fun HomeScreen(
                                                     hapticsTickDirect()
                                                     onCategory(cat)
                                                 },
-                                                shape = appExtraLargeShape(),
+                                                shape = appExtraLargeShapeEntry(),
                                                 colors = CardDefaults
                                                     .cardColors(
                                                         containerColor =
-                                                            appSurfaceContainerLowColor(),
+                                                            appSurfaceContainerLowColorEntry(),
                                                     ),
                                                 modifier =
                                                     sharedWeight(1f), elevation = appCardElevation(),
@@ -1605,9 +1609,9 @@ fun HomeScreen(
                                                     AppCenterBoxEntry(
                                                         modifier = Modifier
                                                             .thenDirect(SharedSize44)
-                                                            .thenDirect(sharedClipModifier(
-                                                                appLargeShape()))
-                                                            .thenDirect(sharedBackgroundModifier(
+                                                            .thenDirect(sharedClipModifierEntry(
+                                                                appLargeShapeEntry()))
+                                                            .thenDirect(sharedBackgroundModifierEntry(
                                                                 appSecondaryContainerColor())),
                                                     ) {
                                                         AppIconEntry(
@@ -1623,7 +1627,7 @@ fun HomeScreen(
                                                     )
                                                     AppBodyTextEntry(
                                                         "$count 个 App",
-                                                        color = appOnSurfaceVariantColor(),
+                                                        color = appOnSurfaceVariantColorEntry(),
                                                     )
                                                 }
                                             }
@@ -1665,8 +1669,8 @@ fun HomeScreen(
                                 ) { app ->
                                     AppCardEntry(
                                         onClick = { onApp(app) },
-                                        shape = appExtraLargeShape(),
-                                        containerColor = appSurfaceContainerLowColor(),
+                                        shape = appExtraLargeShapeEntry(),
+                                        containerColor = appSurfaceContainerLowColorEntry(),
                                         modifier = SharedWidthIn220To280,
                                     ) {
                                         AppColumnEntry(
@@ -1684,7 +1688,7 @@ fun HomeScreen(
                                             if (app.intro.isNotBlankDirect()) {
                                                 AppBodyTextEntry(
                                                     app.intro,
-                                                    color = appOnSurfaceVariantColor(),
+                                                    color = appOnSurfaceVariantColorEntry(),
                                                     maxLines = 2,
                                                     overflow =
                                                         TextOverflow
@@ -1701,12 +1705,12 @@ fun HomeScreen(
                                                     },
                                                     app.stars?.letDirect {
                                                         "★ " +
-                                                            formatStars(it)
+                                                            formatStarsEntry(it)
                                                     },
-                                                    formatSize(app.apkSize),
+                                                    formatSizeEntry(app.apkSize),
                                                 ).joinDirect(" · "),
-                                                style = sharedTextStyle(6, SharedFontWeightSemiBold),
-                                                color = appPrimaryColor(),
+                                                style = sharedTextStyleEntry(6, SharedFontWeightSemiBold),
+                                                color = appPrimaryColorEntry(),
                                                 maxLines = 2,
                                                 overflow =
                                                     SharedOverflowEllipsis,
@@ -1752,7 +1756,7 @@ fun HomeScreen(
                                             .formatDateTime(
                                                 entry.timeMillis,
                                             ),
-                                    color = appPrimaryColor(),
+                                    color = appPrimaryColorEntry(),
                                     modifier = SharedPaddingStart8Top4,
                                 )
                             }
@@ -1761,7 +1765,7 @@ fun HomeScreen(
                             },
                             SharedHomeSectionTodayPick to {
                     if (featuredPool.isNotEmptyDirect()) {
-                        val day = (todayEpochDay())
+                        val day = (todayEpochDayEntry())
                             .toIntDirect()
                         val featured = featuredPool[
                             ((day % featuredPool.sizeDirect()) + featuredPool.sizeDirect()) %
@@ -1770,8 +1774,8 @@ fun HomeScreen(
                         itemDirect(key = "featured", contentType = "featured") {
                             AppCardEntry(
                                 onClick = { onApp(featured) },
-                                shape = appExtraLargeShape(),
-                                containerColor = appPrimaryContainerColor(),
+                                shape = appExtraLargeShapeEntry(),
+                                containerColor = appPrimaryContainerColorEntry(),
                                 modifier = SharedFillMaxWidth,
                             ) {
                                 AppCenterRowEntry(
@@ -1783,16 +1787,16 @@ fun HomeScreen(
                                         AppTextDirect(
                                             "今日推荐",
                                             style = appLabelLargeStyle(),
-                                            color = appOnPrimaryContainerColor(),
+                                            color = appOnPrimaryContainerColorEntry(),
                                         )
-                                        AppHeadlineSmallBoldTextEntry(featured.name, color = appOnPrimaryContainerColor(), maxLines = 2, overflow =
+                                        AppHeadlineSmallBoldTextEntry(featured.name, color = appOnPrimaryContainerColorEntry(), maxLines = 2, overflow =
                                                 SharedOverflowEllipsis)
                                         if (featured.intro
                                                 .isNotBlankDirect()
                                         ) {
                                             AppBodyTextEntry(
                                                 featured.intro,
-                                                color = appOnPrimaryContainerColor(),
+                                                color = appOnPrimaryContainerColorEntry(),
                                                 maxLines = 3,
                                                 overflow =
                                                     TextOverflow
@@ -1801,10 +1805,10 @@ fun HomeScreen(
                                         }
                                         if (featured.stars != null) {
                                             AppSmallTextEntry(
-                                                "★ " + formatStars(
+                                                "★ " + formatStarsEntry(
                                                     featured.stars,
                                                 ),
-                                                color = appOnPrimaryContainerColor(),
+                                                color = appOnPrimaryContainerColorEntry(),
                                             )
                                         }
                                     }
@@ -1825,9 +1829,9 @@ fun HomeScreen(
                                 }
                                 androidx.compose.material3.TextButton(
                                     onClick = { state.clearRecentlyViewed() },
-                                    shapes = appButtonShapes(),
+                                    shapes = appButtonShapesEntry(),
                                     contentPadding = SharedButtonContentPadding,
-                                    colors = appTextButtonColors(),
+                                    colors = appTextButtonColorsEntry(),
                                 ) { AppPlainTextEntry("清空") }
                             }
                         }
@@ -1904,7 +1908,7 @@ fun HomeScreen(
                     itemDirect(key = "random-pick", contentType = "random-pick") {
                         androidx.compose.material3.OutlinedButton(
                             onClick = pickRandomHome,
-                            shapes = appButtonShapes(),
+                            shapes = appButtonShapesEntry(),
                             modifier = SharedFillMaxWidthHeightInMin52, border = appOutlinedButtonBorder(true),
                             contentPadding = SharedButtonContentPadding,
                         ) {
@@ -2450,7 +2454,7 @@ fun CategoryScreen(
                             "$category " +
                                 (categoryCounts[category] ?: 0),
                         )
-                    }, border = appFilterChipBorder(true, selected == category),
+                    }, border = appFilterChipBorderEntry(true, selected == category),
                 )
             }
         }
@@ -2466,7 +2470,7 @@ fun CategoryScreen(
             // State restore (v7.3.0): expanded-all
             // survives detail back / tab switch,
             // per category.
-            var showAllCat by rememberSaveableFalseState(category)
+            var showAllCat by rememberSaveableFalseStateEntry(category)
             // Perf (v10.12.0): central per-category
             // cache; switching chips away and back
             // used to rebuild (and for 全部 re-sort)
@@ -2580,11 +2584,11 @@ fun categoryFeatured(apps: List<CatalogApp>): List<CatalogApp> {
 @Composable
 private fun CategoryStat(value: String, label: String) {
     AppColumnCentered {
-        AppHeadlineMediumBoldText(value, color = appOnPrimaryContainerColor())
+        AppHeadlineMediumBoldText(value, color = appOnPrimaryContainerColorEntry())
         AppTextDirect(
             label,
             style = appLabelMediumStyle(),
-            color = appOnPrimaryContainerColor(),
+            color = appOnPrimaryContainerColorEntry(),
         )
     }
 }
@@ -2642,26 +2646,26 @@ private fun CategoryHeaderStats(
     val updateCount = headerCounts[2]
     AppCardEntry(
         modifier = SharedFillMaxWidth,
-        shape = appExtraLargeShape(),
-        containerColor = appPrimaryContainerColor(),
+        shape = appExtraLargeShapeEntry(),
+        containerColor = appPrimaryContainerColorEntry(),
     ) {
         AppColumnPadding18 {
             AppCenterRowEntry() {
                 AppCenterBoxEntry(
-                    modifier = sharedThenClip(SharedSize48, appLargeShape())
-                        .thenDirect(sharedBackgroundModifier(
+                    modifier = sharedThenClipEntry(SharedSize48, appLargeShapeEntry())
+                        .thenDirect(sharedBackgroundModifierEntry(
                             appSurfaceContainerLowestColor())),
                 ) {
                     AppIconEntry(
                         categoryIcon(category),
-                        tint = appOnPrimaryContainerColor(),
+                        tint = appOnPrimaryContainerColorEntry(),
                         modifier = SharedSize28,
                     )
                 }
                 SpacerW14Entry()
                 AppHeadlineBoldTextEntry(
                     category + " · " + group.sizeDirect() + " 个 App",
-                    color = appOnPrimaryContainerColor(),
+                    color = appOnPrimaryContainerColorEntry(),
                     maxLines = 2,
                     overflow = SharedOverflowEllipsis,
                     modifier = sharedWeight(1f),
@@ -2734,7 +2738,7 @@ private fun CategoryFeaturedRow(
             itemsDirect(apps, key = { "cat-card-" + it.listKey }, contentType = { "app" }) { app ->
                 AppCardEntry(
                     onClick = { onApp(app) },
-                    shape = appExtraLargeShape(),
+                    shape = appExtraLargeShapeEntry(),
                     containerColor = appSurfaceContainerColor(),
                     modifier = SharedWidthIn220To280,
                 ) {
@@ -2750,7 +2754,7 @@ private fun CategoryFeaturedRow(
                                 )
                                 AppSmallTextEntry(
                                     app.author,
-                                    color = appOnSurfaceVariantColor(),
+                                    color = appOnSurfaceVariantColorEntry(),
                                     maxLines = 2,
                                     overflow = SharedOverflowEllipsis,
                                 )
@@ -2759,19 +2763,19 @@ private fun CategoryFeaturedRow(
                         SpacerH10Entry()
                         AppBodyTextEntry(
                             app.intro,
-                            color = appOnSurfaceVariantColor(),
+                            color = appOnSurfaceVariantColorEntry(),
                             maxLines = 2,
                             overflow = SharedOverflowEllipsis,
                         )
                         SpacerH8Entry()
                         AppTextDirect(
                             app.versionName + " · " +
-                                formatSize(app.apkSize) +
+                                formatSizeEntry(app.apkSize) +
                                 (app.stars?.letDirect {
-                                    " · ★ " + formatStars(it)
+                                    " · ★ " + formatStarsEntry(it)
                                 } ?: ""),
                             style = appLabelMediumStyle(),
-                            color = appOnSurfaceVariantColor(),
+                            color = appOnSurfaceVariantColorEntry(),
                         )
                         SpacerH12Entry()
                         InstallButton(
@@ -2796,7 +2800,7 @@ private fun CategoryFeaturedRow(
 @Composable
 fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
     var query by rememberSaveableEmptyStringState()
-    val context = appContext()
+    val context = appContextEntry()
     var history by rememberDirect {
         mutableStateDirect(
             com.tuxunopen.android.data.SearchHistoryStore.load(context),
@@ -2833,7 +2837,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 null
             },
             singleLine = true,
-            shape = appExtraLargeShape(),
+            shape = appExtraLargeShapeEntry(),
         )
         if (query.isEmptyDirect() && history.isNotEmptyDirect()) {
             AppFlowRowFillH16V4Spaced8 {
@@ -2870,7 +2874,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         com.tuxunopen.android.data.SearchHistoryStore.clear(context)
                         history = emptyListDirect()
                     },
-                    label = { AppPlainTextEntry("清空") }, border = appFilterChipBorder(true, false),
+                    label = { AppPlainTextEntry("清空") }, border = appFilterChipBorderEntry(true, false),
                 )
             }
         }
@@ -2883,7 +2887,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     AppFilterChipEntry(
                         selected = false,
                         onClick = { query = kw },
-                        label = { AppPlainTextEntry(kw) }, border = appFilterChipBorder(true, false),
+                        label = { AppPlainTextEntry(kw) }, border = appFilterChipBorderEntry(true, false),
                     )
                 }
             }
@@ -2901,13 +2905,13 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         var categoryFilter by rememberSaveableDirect {
             mutableStateDirect<String?>(null)
         }
-        var showSaveSearch by rememberFalseState()
+        var showSaveSearch by rememberFalseStateEntry()
         var saveSearchName by rememberEmptyStringState()
-        var saveSearchPinned by rememberFalseState()
+        var saveSearchPinned by rememberFalseStateEntry()
         var saveSearchError by rememberDirect {
             mutableStateDirect<String?>(null)
         }
-        var showSavedManager by rememberFalseState()
+        var showSavedManager by rememberFalseStateEntry()
         var savedFeedback by rememberDirect {
             mutableStateDirect<String?>(null)
         }
@@ -2943,7 +2947,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         }
                     } else {
                         null
-                    }, border = appFilterChipBorder(true, false),
+                    }, border = appFilterChipBorderEntry(true, false),
                 )
             }
             AppFilterChipEntry(
@@ -2961,13 +2965,13 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         IconBookmark,
                         modifier = SharedSize16,
                     )
-                }, border = appFilterChipBorder(conditionMeaningful, false),
+                }, border = appFilterChipBorderEntry(conditionMeaningful, false),
             )
             if (state.savedSearches.isNotEmptyDirect()) {
                 AppFilterChipEntry(
                     selected = false,
                     onClick = { showSavedManager = true },
-                    label = { AppPlainTextEntry("管理") }, border = appFilterChipBorder(true, false),
+                    label = { AppPlainTextEntry("管理") }, border = appFilterChipBorderEntry(true, false),
                 )
             }
         }
@@ -2975,7 +2979,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         AppFadeVisibilityEntry(savedFeedback != null) {
             AppBodySemiBoldTextEntry(
                 savedFeedback ?: "",
-                color = appPrimaryColor(),
+                color = appPrimaryColorEntry(),
                 modifier = SharedPaddingH16V2,
             )
         }
@@ -3006,7 +3010,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                 AppPlainTextEntry("起个名字，留空自动按条件生成")
                             },
                             singleLine = true,
-                            shape = appLargeShape(),
+                            shape = appLargeShapeEntry(),
                             modifier = SharedFillMaxWidth,
                         )
                         AppCenterRowEntry(
@@ -3025,7 +3029,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         AppFadeVisibilityEntry(saveSearchError != null) {
                             AppBodyTextEntry(
                                 saveSearchError ?: "",
-                                color = appErrorColor(),
+                                color = appErrorColorEntry(),
                             )
                         }
                     }
@@ -3084,7 +3088,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                         AppDescribedIconEntry(
                                             IconPushPin,
                                             contentDescription = "已置顶",
-                                            tint = appPrimaryColor(),
+                                            tint = appPrimaryColorEntry(),
                                             modifier = Modifier
                                                 .thenDirect(SharedSize16),
                                         )
@@ -3099,7 +3103,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                         } else {
                                             ""
                                         },
-                                    color = appOnSurfaceVariantColor(),
+                                    color = appOnSurfaceVariantColorEntry(),
                                 )
                                 AppFlowRowSpaced8 {
                                     AppTextButtonEntry( onClick = {
@@ -3172,7 +3176,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                             cat + " " +
                                 (searchCatCounts[cat] ?: 0),
                         )
-                    }, border = appFilterChipBorder(true, categoryFilter == cat),
+                    }, border = appFilterChipBorderEntry(true, categoryFilter == cat),
                 )
             }
         }
@@ -3212,7 +3216,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         // State restore (v7.9.0): expanded results
         // survive returning to the tab for the same
         // query+category; a new query still resets.
-        var showAllResults by rememberSaveableFalseState(query, categoryFilter)
+        var showAllResults by rememberSaveableFalseStateEntry(query, categoryFilter)
         // Perf (v6.37.0): take(30) copied on every
         // recomposition; cache it on its inputs.
         val shownResults = rememberDirect(results, showAllResults) {
@@ -3250,7 +3254,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             "找到 ${results.sizeDirect()} 个" +
                 (categoryFilter?.letDirect { "（分类：$it）" } ?: ""),
             style = appLabelLargeStyle(),
-            color = appOnSurfaceVariantColor(),
+            color = appOnSurfaceVariantColorEntry(),
             modifier = SharedPaddingH16V2,
         )
         if (suggestions.isNotEmptyDirect()) {
@@ -3265,7 +3269,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                             query = suggestion.name
                             hapticsTickDirect()
                         },
-                        label = { AppPlainTextEntry(suggestion.name) }, border = appFilterChipBorder(true, false),
+                        label = { AppPlainTextEntry(suggestion.name) }, border = appFilterChipBorderEntry(true, false),
                     )
                 }
             }
@@ -3317,7 +3321,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                 query = kw
                                 hapticsTickDirect()
                             },
-                            label = { AppPlainTextEntry(kw) }, border = appFilterChipBorder(true, false),
+                            label = { AppPlainTextEntry(kw) }, border = appFilterChipBorderEntry(true, false),
                         )
                     }
                 }
@@ -3493,8 +3497,8 @@ fun BatchProgressCard(state: StoreState) {
     }
     AppCardEntry(
         modifier = SharedFillMaxWidthPaddingH16V6,
-        shape = appExtraLargeShape(),
-        containerColor = appPrimaryContainerColor(),
+        shape = appExtraLargeShapeEntry(),
+        containerColor = appPrimaryContainerColorEntry(),
     ) {
         AppColumnPadding18 {
             // Modern (v7.1.0): pause/cancel used to sit
@@ -3522,23 +3526,23 @@ fun BatchProgressCard(state: StoreState) {
                             }
                     else -> "已下好 $ready 个，等你安装"
                 },
-                color = appOnPrimaryContainerColor(),
+                color = appOnPrimaryContainerColorEntry(),
             )
             AppBodyTextEntry(
-                text = "已下 " + formatSize(doneBytes) +
-                    " / 共 " + formatSize(totalBytes) +
+                text = "已下 " + formatSizeEntry(doneBytes) +
+                    " / 共 " + formatSizeEntry(totalBytes) +
                     if (speed > 0) {
-                        " · " + formatSize(speed) + "/s"
+                        " · " + formatSizeEntry(speed) + "/s"
                     } else {
                         ""
                     } +
                     " · " + etaText,
-                color = appOnPrimaryContainerColor(),
+                color = appOnPrimaryContainerColorEntry(),
             )
             if (retryNote != null) {
                 AppBodySemiBoldTextEntry(
                     text = retryNote,
-                    color = appOnPrimaryContainerColor(),
+                    color = appOnPrimaryContainerColorEntry(),
                 )
             }
             if (downloading.isNotEmptyDirect() ||
@@ -3556,9 +3560,9 @@ fun BatchProgressCard(state: StoreState) {
                                     state.pauseAllDownloads()
                                 }
                             },
-                            shapes = appButtonShapes(),
+                            shapes = appButtonShapesEntry(),
                             contentPadding = SharedButtonContentPadding,
-                            colors = appTextButtonColors(),
+                            colors = appTextButtonColorsEntry(),
                         ) {
                             AppIconEntry(
                                 if (state.pausedAll) {
@@ -3610,9 +3614,9 @@ fun BatchProgressCard(state: StoreState) {
                                     state.cancelDownload(app)
                                 }
                             },
-                            shapes = appButtonShapes(),
+                            shapes = appButtonShapesEntry(),
                             contentPadding = SharedButtonContentPadding,
-                            colors = appTextButtonColors(),
+                            colors = appTextButtonColorsEntry(),
                         ) { AppPlainTextEntry("全部取消") }
                     }
                 }
@@ -3621,12 +3625,12 @@ fun BatchProgressCard(state: StoreState) {
             AppLinearProgressEntry(
                 progress = { fraction },
                 modifier = SharedFillMaxWidth.heightDirect(10.dpDirect())
-                    .thenDirect(sharedClipModifier(appExtraSmallShape())),
+                    .thenDirect(sharedClipModifierEntry(appExtraSmallShape())),
             )
             AppTextDirect(
                 text = "总进度 ${(fraction * 100).toIntDirect()}%",
                 style = appLabelMediumStyle(),
-                color = appOnPrimaryContainerColor(),
+                color = appOnPrimaryContainerColorEntry(),
                 modifier = SharedPaddingTop6,
             )
         }
@@ -3669,14 +3673,14 @@ fun UpdatesScreen(
         val updatesListState = rememberSaveableLazyListState("updates-scroll")
         val updatesTopVisible =
             rememberTopBarVisible(updatesListState)
-        var ignoredExpanded by rememberSaveableFalseState()
-        var upToDateExpanded by rememberSaveableFalseState()
+        var ignoredExpanded by rememberSaveableFalseStateEntry()
+        var upToDateExpanded by rememberSaveableFalseStateEntry()
         // Slim (v5.8.0): the main updatable list itself was
         // shown in full (only the ignored / up-to-date tails
         // were slimmed); default to first 15, reset when the
         // filter or sort changes. Batch update and ignore-all
         // still cover everything.
-        var showAllUpdates by rememberSaveableFalseState()
+        var showAllUpdates by rememberSaveableFalseStateEntry()
         BatchProgressCard(state)
         // v6.19.0: all update sorts (size/newest/oldest) and
         // eleven filters deleted (user: nobody sorts updates
@@ -3692,7 +3696,7 @@ fun UpdatesScreen(
                     },
                     label = {
                         AppPlainTextEntry("只看可更新 " + updates.sizeDirect())
-                    }, border = appFilterChipBorder(true, onlyUpdatable),
+                    }, border = appFilterChipBorderEntry(true, onlyUpdatable),
                 )
                 AppFilterChipEntry(
                     selected = !onlyUpdatable,
@@ -3702,7 +3706,7 @@ fun UpdatesScreen(
                     },
                     label = {
                         AppPlainTextEntry("全部 " + installedApps.sizeDirect())
-                    }, border = appFilterChipBorder(true, !onlyUpdatable),
+                    }, border = appFilterChipBorderEntry(true, !onlyUpdatable),
                 )
             }
         }
@@ -3848,7 +3852,7 @@ fun UpdatesScreen(
                         // actions wrap in a FlowRow.
                         AppCardEntry(
                             modifier = SharedFillMaxWidth,
-                            shape = appExtraLargeShape(),
+                            shape = appExtraLargeShapeEntry(),
                             containerColor = appSurfaceContainerColor(),
                         ) {
                             AppColumnEntry(
@@ -3965,7 +3969,7 @@ fun UpdatesScreen(
                             AppBodyTextEntry(
                                 "这个筛选下没有更新，换上面" +
                                     "的筛选看看。",
-                                color = appOnSurfaceVariantColor(),
+                                color = appOnSurfaceVariantColorEntry(),
                                 modifier = SharedPaddingH4V8,
                             )
                         }
@@ -3989,15 +3993,15 @@ fun UpdatesScreen(
                             if (info != null) {
                                 AppSmallTextEntry(
                                     text = "已装 ${info.versionName ?: "未知版本"} → 新版 ${app.versionName}",
-                                    color = appOnSurfaceVariantColor(),
+                                    color = appOnSurfaceVariantColorEntry(),
                                     modifier = SharedPaddingStart8Top4,
                                 )
                             }
                             androidx.compose.material3.TextButton(
                                 onClick = { state.toggleIgnored(app) },
-                                shapes = appButtonShapes(),
+                                shapes = appButtonShapesEntry(),
                                 contentPadding = SharedButtonContentPadding,
-                                colors = appTextButtonColors(),
+                                colors = appTextButtonColorsEntry(),
                             ) { AppPlainTextEntry("这个先不更新") }
                         }
                     }
@@ -4008,9 +4012,9 @@ fun UpdatesScreen(
                                     showAllUpdates = !showAllUpdates
                                     hapticsTickDirect()
                                 },
-                                shapes = appButtonShapes(),
+                                shapes = appButtonShapesEntry(),
                                 contentPadding = SharedButtonContentPadding,
-                                colors = appTextButtonColors(),
+                                colors = appTextButtonColorsEntry(),
                             ) {
                                 AppPlainTextEntry(
                                     if (showAllUpdates) {
@@ -4029,9 +4033,9 @@ fun UpdatesScreen(
                                 SectionTitleDirect("已忽略的更新")
                                 androidx.compose.material3.TextButton(
                                     onClick = { state.setIgnored(emptySetDirect()) },
-                                    shapes = appButtonShapes(),
+                                    shapes = appButtonShapesEntry(),
                                     contentPadding = SharedButtonContentPadding,
-                                    colors = appTextButtonColors(),
+                                    colors = appTextButtonColorsEntry(),
                                 ) { AppPlainTextEntry("全部恢复提醒") }
                             }
                         }
@@ -4053,9 +4057,9 @@ fun UpdatesScreen(
                                 )
                                 androidx.compose.material3.TextButton(
                                     onClick = { state.toggleIgnored(app) },
-                                    shapes = appButtonShapes(),
+                                    shapes = appButtonShapesEntry(),
                                     contentPadding = SharedButtonContentPadding,
-                                    colors = appTextButtonColors(),
+                                    colors = appTextButtonColorsEntry(),
                                 ) { AppPlainTextEntry("恢复提醒") }
                             }
                         }
@@ -4067,9 +4071,9 @@ fun UpdatesScreen(
                                             !ignoredExpanded
                                         hapticsTickDirect()
                                     },
-                                    shapes = appButtonShapes(),
+                                    shapes = appButtonShapesEntry(),
                                     contentPadding = SharedButtonContentPadding,
-                                    colors = appTextButtonColors(),
+                                    colors = appTextButtonColorsEntry(),
                                 ) {
                                     AppPlainTextEntry(
                                         if (ignoredExpanded) {
@@ -4119,7 +4123,7 @@ fun UpdatesScreen(
                                         (info?.versionName
                                             ?: "最新版") +
                                         "，暂时没有新版",
-                                    color = appOnSurfaceVariantColor(),
+                                    color = appOnSurfaceVariantColorEntry(),
                                     modifier = SharedPaddingStart8Top4,
                                 )
                             }
@@ -4132,9 +4136,9 @@ fun UpdatesScreen(
                                             !upToDateExpanded
                                         hapticsTickDirect()
                                     },
-                                    shapes = appButtonShapes(),
+                                    shapes = appButtonShapesEntry(),
                                     contentPadding = SharedButtonContentPadding,
-                                    colors = appTextButtonColors(),
+                                    colors = appTextButtonColorsEntry(),
                                 ) {
                                     AppPlainTextEntry(
                                         if (upToDateExpanded) {
@@ -4177,58 +4181,58 @@ fun HomeSkeleton() {
             .thenDirect(SharedPaddingH16V12)) {
         AppTitleSemiBoldTextEntry(
             "正在加载目录…",
-            color = appOnSurfaceVariantColor(),
+            color = appOnSurfaceVariantColorEntry(),
         )
         AppBoxEntry(
             modifier = SharedFillMaxWidth.heightDirect(72.dpDirect())
-                .thenDirect(sharedClipModifier(appLargeShape())).thenDirect(sharedBackgroundModifier(block)),
+                .thenDirect(sharedClipModifierEntry(appLargeShapeEntry())).thenDirect(sharedBackgroundModifierEntry(block)),
         )
         AppRowSpaced10 {
             AppBoxEntry(
                 modifier = sharedWeight(1f).thenDirect(SharedHeight96)
-                    .thenDirect(sharedClipModifier(appExtraLargeShape()))
-                    .thenDirect(sharedBackgroundModifier(block)),
+                    .thenDirect(sharedClipModifierEntry(appExtraLargeShapeEntry()))
+                    .thenDirect(sharedBackgroundModifierEntry(block)),
             )
             AppBoxEntry(
                 modifier = sharedWeight(1f).thenDirect(SharedHeight96)
-                    .thenDirect(sharedClipModifier(appExtraLargeShape()))
-                    .thenDirect(sharedBackgroundModifier(block)),
+                    .thenDirect(sharedClipModifierEntry(appExtraLargeShapeEntry()))
+                    .thenDirect(sharedBackgroundModifierEntry(block)),
             )
         }
         repeatDirect(6) {
             AppCardEntry(
-                shape = appLargeShape(),
-                containerColor = appSurfaceContainerLowColor(),
+                shape = appLargeShapeEntry(),
+                containerColor = appSurfaceContainerLowColorEntry(),
                 modifier = SharedFillMaxWidth,
             ) {
                 AppCenterRowEntry(
                     modifier = SharedFillMaxWidthPadding14,
                 ) {
                     AppBoxEntry(
-                        modifier = sharedThenClip(SharedSize52, appLargeShape())
-                            .thenDirect(sharedBackgroundModifier(block)),
+                        modifier = sharedThenClipEntry(SharedSize52, appLargeShapeEntry())
+                            .thenDirect(sharedBackgroundModifierEntry(block)),
                     )
                     SpacerW14Entry()
                     AppColumnEntry(modifier = sharedWeight(1f)) {
                         AppBoxEntry(
-                            modifier = sharedThenClip(SharedFillMaxWidth55Height18, appSmallShape())
-                                .thenDirect(sharedBackgroundModifier(block)),
+                            modifier = sharedThenClipEntry(SharedFillMaxWidth55Height18, appSmallShape())
+                                .thenDirect(sharedBackgroundModifierEntry(block)),
                         )
                         SpacerH8Entry()
                         AppBoxEntry(
-                            modifier = sharedThenClip(SharedFillMaxWidth85Height14, appSmallShape())
-                                .thenDirect(sharedBackgroundModifier(block)),
+                            modifier = sharedThenClipEntry(SharedFillMaxWidth85Height14, appSmallShape())
+                                .thenDirect(sharedBackgroundModifierEntry(block)),
                         )
                         SpacerH8Entry()
                         AppBoxEntry(
-                            modifier = sharedThenClip(SharedFillMaxWidth40Height12, appSmallShape())
-                                .thenDirect(sharedBackgroundModifier(block)),
+                            modifier = sharedThenClipEntry(SharedFillMaxWidth40Height12, appSmallShape())
+                                .thenDirect(sharedBackgroundModifierEntry(block)),
                         )
                     }
                     SpacerW10Entry()
                     AppBoxEntry(
-                        modifier = sharedThenClip(SharedWidthIn64To96Height40, appExtraLargeShape())
-                            .thenDirect(sharedBackgroundModifier(block)),
+                        modifier = sharedThenClipEntry(SharedWidthIn64To96Height40, appExtraLargeShapeEntry())
+                            .thenDirect(sharedBackgroundModifierEntry(block)),
                     )
                 }
             }
@@ -4300,13 +4304,13 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     .verticalScrollWithScrollbar()
                     .thenDirect(SharedPaddingH8V12)) {
                 AppCenterBoxEntry(
-                    modifier = sharedThenClip(SharedSize120, appExtraLargeShape())
-                        .thenDirect(sharedBackgroundModifier(
-                            appPrimaryContainerColor())),
+                    modifier = sharedThenClipEntry(SharedSize120, appExtraLargeShapeEntry())
+                        .thenDirect(sharedBackgroundModifierEntry(
+                            appPrimaryContainerColorEntry())),
                 ) {
                     AppIconEntry(
                         icon,
-                        tint = appOnPrimaryContainerColor(),
+                        tint = appOnPrimaryContainerColorEntry(),
                         modifier = SharedSize60,
                     )
                 }
@@ -4315,7 +4319,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                 SpacerH12Entry()
                 AppLargeTextEntry(
                     body,
-                    color = appOnSurfaceVariantColor(),
+                    color = appOnSurfaceVariantColorEntry(),
                 )
             }
         }
@@ -4328,10 +4332,10 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     modifier = Modifier
                         .thenDirect(SharedPaddingHorizontal4)
                         .thenDirect(if (i == page) SharedSize10 else SharedSize8)
-                        .thenDirect(sharedClipModifier(CircleShape))
-                        .thenDirect(sharedBackgroundModifier(
+                        .thenDirect(sharedClipModifierEntry(CircleShape))
+                        .thenDirect(sharedBackgroundModifierEntry(
                             if (i == page) {
-                                appPrimaryColor()
+                                appPrimaryColorEntry()
                             } else {
                                 appSurfaceContainerHighColor()
                             })),

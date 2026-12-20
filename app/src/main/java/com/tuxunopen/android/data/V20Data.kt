@@ -1604,7 +1604,7 @@ data class CatalogCoverageReport(
             sb.appendLineDirect("商店版本 v$storeVersion，目录共 $totalCount 个 App")
         }
         if (generatedAt.isNotBlankDirect()) {
-            sb.appendLineDirect("目录生成于 ${formatDate(generatedAt)}")
+            sb.appendLineDirect("目录生成于 ${formatDateEntry(generatedAt)}")
         }
         if (sourceLabel.isNotBlankDirect()) {
             sb.appendLineDirect(
@@ -1635,9 +1635,9 @@ data class CatalogCoverageReport(
         )
         if (apkSizedCount > 0) {
             sb.appendLineDirect(
-                "安装包总体积 ${formatSize(apkTotalBytes)}" +
+                "安装包总体积 ${formatSizeEntry(apkTotalBytes)}" +
                     "（$apkSizedCount 个有体积数据），" +
-                    "单个包中位体积 ${formatSize(apkMedianBytes)}。",
+                    "单个包中位体积 ${formatSizeEntry(apkMedianBytes)}。",
             )
         }
         if (qualityAverage >= 0 || healthAverage >= 0) {
@@ -1711,7 +1711,7 @@ data class CatalogCoverageReport(
             sb.appendLineDirect()
         }
         if (generatedAt.isNotBlankDirect()) {
-            sb.appendLineDirect("目录生成于 ${formatDate(generatedAt)}")
+            sb.appendLineDirect("目录生成于 ${formatDateEntry(generatedAt)}")
             sb.appendLineDirect()
         }
         if (sourceLabel.isNotBlankDirect()) {
@@ -1744,9 +1744,9 @@ data class CatalogCoverageReport(
         )
         if (apkSizedCount > 0) {
             sb.appendLineDirect(
-                "- 安装包总体积 ${formatSize(apkTotalBytes)}" +
+                "- 安装包总体积 ${formatSizeEntry(apkTotalBytes)}" +
                     "（$apkSizedCount 个有体积数据），" +
-                    "中位体积 ${formatSize(apkMedianBytes)}",
+                    "中位体积 ${formatSizeEntry(apkMedianBytes)}",
             )
         }
         sb.appendLineDirect(

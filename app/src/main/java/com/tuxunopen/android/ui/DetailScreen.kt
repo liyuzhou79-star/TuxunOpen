@@ -6,6 +6,10 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.todayEpochDayEntry
+import com.tuxunopen.android.data.formatStarsEntry
+import com.tuxunopen.android.data.formatDateEntry
+import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.SharedDownloadIdle
 import com.tuxunopen.android.data.SharedDownloadQueued
 
@@ -174,9 +178,9 @@ fun DetailScreen(
     val download = state.downloads[app.id] ?: SharedDownloadIdle
     // State restore (v7.7.0): expanded 技术细节/版本历史
     // survive back and process restore, per app.
-    var techExpanded by rememberSaveableFalseState(app.id)
-    var historyExpanded by rememberSaveableFalseState(app.id)
-    var showShareCard by rememberFalseState(app.id)
+    var techExpanded by rememberSaveableFalseStateEntry(app.id)
+    var historyExpanded by rememberSaveableFalseStateEntry(app.id)
+    var showShareCard by rememberFalseStateEntry(app.id)
 
     AppColumnFillMaxSize {
         // Small top bar (v3.4.0): the medium collapsing bar
@@ -207,7 +211,7 @@ fun DetailScreen(
                             .thenDirect(SharedPaddingStart16End4Top12Bottom12)) {
                         AppCardEntry(
                             modifier = SharedFillMaxWidth,
-                            shape = appExtraLargeShape(),
+                            shape = appExtraLargeShapeEntry(),
                             containerColor = appSurfaceContainerColor(),
                         ) {
                             AppColumnPadding22 {
@@ -278,7 +282,7 @@ fun DetailScreen(
                                                 } else {
                                                     "收藏"
                                                 },
-                                            tint = appPrimaryColor(),
+                                            tint = appPrimaryColorEntry(),
                                         )
                                     }
                                     AppBodyTextEntry(
@@ -303,7 +307,7 @@ fun DetailScreen(
             // Hero: who this app is, at a glance.
             AppCardEntry(
                 modifier = SharedFillMaxWidth,
-                shape = appExtraLargeShape(),
+                shape = appExtraLargeShapeEntry(),
                 containerColor = appSurfaceContainerColor(),
             ) {
                 AppColumnPadding22 {
@@ -339,7 +343,7 @@ fun DetailScreen(
                         )
                         SpacerW4Entry()
                         val shareContext =
-                            appContext()
+                            appContextEntry()
                         AppIconButtonEntry( onClick = {
                             hapticsTickDirect()
                             shareContext.safeStartActivity(
@@ -364,7 +368,7 @@ fun DetailScreen(
                             AppDescribedIconEntry(
                                 IconShare,
                                 contentDescription = "分享 ${app.name}",
-                                tint = appPrimaryColor(),
+                                tint = appPrimaryColorEntry(),
                             )
                         }
                         AppIconButtonEntry( onClick = { state.toggleFavorite(app) }) {
@@ -384,7 +388,7 @@ fun DetailScreen(
                                     } else {
                                         "收藏"
                                     },
-                                    tint = appPrimaryColor(),
+                                    tint = appPrimaryColorEntry(),
                                 )
                             }
                         }
@@ -394,12 +398,12 @@ fun DetailScreen(
                         AppCenterRowEntry() {
                             AppIconEntry(
                                 IconErrorOutline,
-                                tint = appErrorColor(),
+                                tint = appErrorColorEntry(),
                             )
                             SpacerW6Entry()
                             AppBodyTextEntry(
                                 download.reason,
-                                color = appErrorColor(),
+                                color = appErrorColorEntry(),
                             )
                         }
                     }
@@ -411,7 +415,7 @@ fun DetailScreen(
                             } else {
                                 "许可证不允许店内下载，去官方页面获取"
                             },
-                            color = appOnSurfaceVariantColor(),
+                            color = appOnSurfaceVariantColorEntry(),
                         )
                     }
                 }
@@ -438,7 +442,7 @@ fun DetailScreen(
                 // license note already say it; a third copy only
                 // wrapped the chip row on narrow screens.
                 if (!app.isExternal) {
-                    InfoChip(formatSize(app.apkSize), IconScale)
+                    InfoChip(formatSizeEntry(app.apkSize), IconScale)
                 }
                 InfoChip(
                     dateChip,
@@ -494,7 +498,7 @@ fun DetailScreen(
                                 else -> "加入对比"
                             },
                         )
-                    }, border = appFilterChipBorder(true, app.id in state.compareIds),
+                    }, border = appFilterChipBorderEntry(true, app.id in state.compareIds),
                 )
                 AppFilterChipEntry(
                     selected = app.id in state.subscriptions,
@@ -502,7 +506,7 @@ fun DetailScreen(
                         state.toggleSubscription(app)
                         hapticsTickDirect()
                     },
-                    label = { AppPlainTextEntry("更新提醒") }, border = appFilterChipBorder(true, app.id in state.subscriptions),
+                    label = { AppPlainTextEntry("更新提醒") }, border = appFilterChipBorderEntry(true, app.id in state.subscriptions),
                 )
                 AppFilterChipEntry(
                     selected = state.isCatalogSubscribed(
@@ -514,7 +518,7 @@ fun DetailScreen(
                         )
                         hapticsTickDirect()
                     },
-                    label = { AppPlainTextEntry("关注作者") }, border = appFilterChipBorder(true, state.isCatalogSubscribed(
+                    label = { AppPlainTextEntry("关注作者") }, border = appFilterChipBorderEntry(true, state.isCatalogSubscribed(
                         CatalogSubscriptionKind.AUTHOR, app.author,
                     )),
                 )
@@ -524,7 +528,7 @@ fun DetailScreen(
                         showShareCard = true
                         hapticsTickDirect()
                     },
-                    label = { AppPlainTextEntry("分享卡片") }, border = appFilterChipBorder(true, false),
+                    label = { AppPlainTextEntry("分享卡片") }, border = appFilterChipBorderEntry(true, false),
                 )
             }
             if (showShareCard) {
@@ -554,7 +558,7 @@ fun DetailScreen(
                                 viewerIndex = index
                                 hapticsTickDirect()
                             },
-                            shape = appExtraLargeShape(),
+                            shape = appExtraLargeShapeEntry(),
                             containerColor = appSurfaceContainerColor(),
                         ) {
                             RemoteImage(
@@ -588,14 +592,14 @@ fun DetailScreen(
             // Source & license in plain words; technical details expandable.
             AppCardEntry(
                 modifier = SharedFillMaxWidth,
-                shape = appExtraLargeShape(),
+                shape = appExtraLargeShapeEntry(),
                 containerColor = appSurfaceContainerColor(),
             ) {
                 AppColumnPadding18 {
                     AppCenterRowEntry() {
                         AppIconEntry(
                             IconVerifiedUser,
-                            tint = appPrimaryColor(),
+                            tint = appPrimaryColorEntry(),
                         )
                         SpacerW8Entry()
                         AppHeadlineBoldTextEntry(
@@ -613,8 +617,8 @@ fun DetailScreen(
                     if (app.stars != null) {
                         HelpRow(
                             label = "星标",
-                            value = "★ ${formatStars(app.stars)}" +
-                                (app.forks?.letDirect { " · 被复制 ${formatStars(it)} 次" } ?: ""),
+                            value = "★ ${formatStarsEntry(app.stars)}" +
+                                (app.forks?.letDirect { " · 被复制 ${formatStarsEntry(it)} 次" } ?: ""),
                             helpTitle = "星标是什么？",
                             helpBody = "星标就是 GitHub 上的点赞收藏：多少人给这个项目点过星。" +
                                 "星越多，通常说明用的人越多、越受认可；" +
@@ -632,7 +636,7 @@ fun DetailScreen(
                     )
                     SpacerH6Entry()
                     val linkContext =
-                        appContext()
+                        appContextEntry()
                     val linkClipboard = androidx.compose.ui.platform
                         .LocalClipboardManager.current
                     AppFlowRowSpaced8 {
@@ -687,9 +691,9 @@ fun DetailScreen(
                                         "包名已复制",
                                     )
                                 },
-                                shapes = appButtonShapes(),
+                                shapes = appButtonShapesEntry(),
                                 contentPadding = SharedButtonContentPadding,
-                                colors = appTextButtonColors(),
+                                colors = appTextButtonColorsEntry(),
                             ) { AppPlainTextEntry("复制包名") }
                             // External apps have no in-store file
                             // (v4.1.0): a blank 下载文件 row and an
@@ -758,8 +762,8 @@ fun DetailScreen(
                 SectionTitleDirect("更新说明")
                 AppCardEntry(
                     modifier = SharedFillMaxWidth,
-                    shape = appExtraLargeShape(),
-                    containerColor = appSurfaceContainerLowColor(),
+                    shape = appExtraLargeShapeEntry(),
+                    containerColor = appSurfaceContainerLowColorEntry(),
                 ) {
                     // Long notes fold (v4.2.0): up to ~1500 chars
                     // used to stretch the whole detail page.
@@ -768,7 +772,7 @@ fun DetailScreen(
                         // cache; same cleaned text.
                         cleanNotesCached(app.releaseNotes)
                     }
-                    var notesExpanded by rememberFalseState(app.id)
+                    var notesExpanded by rememberFalseStateEntry(app.id)
                     AppColumnPadding18 {
                         AppBodyTextEntry(
                             text = if (notesExpanded ||
@@ -863,7 +867,7 @@ fun DetailScreen(
                 val historyNotes = historyPair.secondDirect()
                 SectionTitleDirect("版本历史")
                 val historyContext =
-                    appContext()
+                    appContextEntry()
                 GroupCard {
                     AppColumnPadding18 {
                         // Slim (v4.9.0): default the three
@@ -889,18 +893,18 @@ fun DetailScreen(
                             }
                             AppTextDirect(
                                 entry.version + " · " +
-                                    formatDate(entry.publishedAt) +
+                                    formatDateEntry(entry.publishedAt) +
                                     if (entry.apkSize > 0) {
-                                        " · " + formatSize(entry.apkSize)
+                                        " · " + formatSizeEntry(entry.apkSize)
                                     } else {
                                         ""
                                     },
-                                style = sharedTextStyle(1, SharedFontWeightMedium),
+                                style = sharedTextStyleEntry(1, SharedFontWeightMedium),
                             )
                             if (historyNotes[index].isNotBlankDirect()) {
                                 AppSmallTextEntry(
                                     historyNotes[index],
-                                    color = appOnSurfaceVariantColor(),
+                                    color = appOnSurfaceVariantColorEntry(),
                                 )
                             }
                         }
@@ -1177,7 +1181,7 @@ private fun ScreenshotGallery(
     ) {
         AppBoxEntry(
             modifier = SharedFillMaxSize
-                .thenDirect(sharedBackgroundModifier(appBackgroundColor())),
+                .thenDirect(sharedBackgroundModifierEntry(appBackgroundColor())),
         ) {
             androidx.compose.foundation.pager.HorizontalPager(
                 state = pagerState,
@@ -1276,9 +1280,9 @@ private fun ScreenshotGallery(
                                     color = if (
                                         i == pagerState.currentPage
                                     ) {
-                                        appPrimaryColor()
+                                        appPrimaryColorEntry()
                                     } else {
-                                        appOnSurfaceVariantColor()
+                                        appOnSurfaceVariantColorEntry()
                                     },
                                     shape = appExtraSmallShape(),
                                 ),
@@ -1310,7 +1314,7 @@ private fun ScreenshotGallery(
                         }
                         AppSmallTextEntry(
                             "左右滑换图 · 双指或双击放大",
-                            color = appOnSurfaceVariantColor(),
+                            color = appOnSurfaceVariantColorEntry(),
                         )
                         AppIconButtonEntry(
                             onClick = {
@@ -1337,8 +1341,8 @@ private fun ScreenshotGallery(
                 AppTextDirect(
                     text = "${pagerState.currentPage + 1} / " +
                         "${screenshots.sizeDirect()}",
-                    style = sharedTextStyle(7, SharedFontWeightSemiBold),
-                    color = appOnSurfaceVariantColor(),
+                    style = sharedTextStyleEntry(7, SharedFontWeightSemiBold),
+                    color = appOnSurfaceVariantColorEntry(),
                 )
             }
         }
@@ -1347,11 +1351,11 @@ private fun ScreenshotGallery(
 
 @Composable
 private fun PermissionGroupRow(group: PermissionGroup) {
-    var show by rememberFalseState()
+    var show by rememberFalseStateEntry()
     // Slim (v4.6.0): a group can hold dozens of items; show
     // the first six plus a count until expanded. The title
     // count and the help dialog are unchanged.
-    var itemsExpanded by rememberFalseState(group)
+    var itemsExpanded by rememberFalseStateEntry(group)
     val itemsText = rememberDirect(group, itemsExpanded) {
         if (itemsExpanded || group.items.sizeDirect() <= 6) {
             group.items.joinDirect("、")
@@ -1365,7 +1369,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
             AppTitleSmallSemiBoldTextEntry(text = group.title + "（" + group.items.sizeDirect() + " 项）")
             AppBodyTextEntry(
                 text = itemsText,
-                color = appOnSurfaceVariantColor(),
+                color = appOnSurfaceVariantColorEntry(),
             )
             if (group.items.sizeDirect() > 6) {
                 AppTextButtonEntry(
@@ -1388,7 +1392,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
             AppDescribedIconEntry(
                 IconHelpOutline,
                 contentDescription = group.title + "权限是什么？",
-                tint = appPrimaryColor(),
+                tint = appPrimaryColorEntry(),
             )
         }
     }
@@ -1422,7 +1426,7 @@ private fun InfoRow(label: String, value: String) {
         AppTextDirect(
             label,
             style = appLabelLargeStyle(),
-            color = appOnSurfaceVariantColor(),
+            color = appOnSurfaceVariantColorEntry(),
         )
         AppBodyTextEntry(
             value,
@@ -1434,7 +1438,7 @@ private fun InfoRow(label: String, value: String) {
 
 @Composable
 private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: String) {
-    var show by rememberFalseState()
+    var show by rememberFalseStateEntry()
     // Stacked (v2.4.0): fixed 96dp label + value + help button
     // in one row squeezed the value at large font sizes.
     // Slim (v4.3.0): the ? sits beside the label instead of a
@@ -1445,14 +1449,14 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
             AppTextDirect(
                 label,
                 style = appLabelLargeStyle(),
-                color = appOnSurfaceVariantColor(),
+                color = appOnSurfaceVariantColorEntry(),
                 modifier = sharedWeight(1f),
             )
             AppIconButtonEntry( onClick = { show = true }) {
                 AppDescribedIconEntry(
                     IconHelpOutline,
                     contentDescription = label + "是什么？",
-                    tint = appPrimaryColor(),
+                    tint = appPrimaryColorEntry(),
                     modifier = SharedSize20,
                 )
             }
@@ -1502,14 +1506,14 @@ fun shareText(app: CatalogApp): String {
         appendLineDirect(
             "版本：" + app.versionName +
                 if (app.apkSize > 0) {
-                    " · 安装包 " + formatSize(app.apkSize)
+                    " · 安装包 " + formatSizeEntry(app.apkSize)
                 } else {
                     ""
                 },
         )
         appendLineDirect(
             "更新：" + formatAge(app.publishedAt) +
-                "（" + formatDate(app.publishedAt) + "）",
+                "（" + formatDateEntry(app.publishedAt) + "）",
         )
         appendLineDirect(
             "许可证：" + app.licenseName +
@@ -1523,7 +1527,7 @@ fun shareText(app: CatalogApp): String {
         )
         appendLineDirect("官方来源：" + app.sourceLabel)
         app.stars?.letDirect {
-            appendLineDirect("GitHub 星标：" + formatStars(it))
+            appendLineDirect("GitHub 星标：" + formatStarsEntry(it))
         }
         if (app.packageName.isNotBlankDirect()) {
             appendLineDirect("包名：" + app.packageName)
@@ -1712,14 +1716,14 @@ private var shownHistoryCache: List<
 private fun detailDateChipCached(
     app: com.tuxunopen.android.data.CatalogApp,
 ): String {
-    val day = todayEpochDay()
+    val day = todayEpochDayEntry()
     val cached = dateChipCache
     if (cached != null && dateChipApp === app &&
         dateChipDay == day
     ) {
         return cached
     }
-    val built = formatDate(app.publishedAt) + " · " +
+    val built = formatDateEntry(app.publishedAt) + " · " +
         com.tuxunopen.android.data
             .formatAge(app.publishedAt)
     dateChipApp = app

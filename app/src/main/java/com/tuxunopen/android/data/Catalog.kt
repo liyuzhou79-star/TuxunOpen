@@ -4297,7 +4297,7 @@ object CatalogRepository {
             // an already-poisoned local value no longer
             // blocks a sane fresh catalog.
             val todayDay =
-                todayEpochDay()
+                todayEpochDayEntry()
             val freshDay = catalogEpochDay(freshGen)
             val oldDay = catalogEpochDay(oldGen)
             if (freshGen.isNotBlankDirect() &&
@@ -5616,7 +5616,7 @@ private val ageYearLabels = Array(30) { "${it + 1} 年前更新" }
 /** Plain age: 今天 / 3 天前 / 2 个月前 / 1 年前. */
 fun formatAge(iso: String?): String {
     if (iso.isNullOrBlankDirect()) return "时间未知"
-    val days = publishedAgeDays(iso) ?: return formatDate(iso)
+    val days = publishedAgeDays(iso) ?: return formatDateEntry(iso)
     return when {
         days <= 0L -> "今天更新"
         days == 1L -> "昨天更新"
@@ -6349,7 +6349,7 @@ object UpdateSubscriptionStore {
         // toMap was four passes; fill the map directly
         // (duplicate id still last-wins, order kept).
         val raw = prefs(context).getStringDirect("entries", "") ?: ""
-        val day = todayEpochDay()
+        val day = todayEpochDayEntry()
         val cached = entriesCache
         if (cached != null && cached.raw == raw &&
             cached.day == day
@@ -6623,14 +6623,14 @@ fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
             better = higherWins(left.versionCode, right.versionCode),
         ),
         row(
-            "apkSize", "安装包大小", formatSize(left.apkSize),
-            formatSize(right.apkSize), better = sizeBetter,
+            "apkSize", "安装包大小", formatSizeEntry(left.apkSize),
+            formatSizeEntry(right.apkSize), better = sizeBetter,
             differs = left.apkSize > 0 && right.apkSize > 0 &&
                 left.apkSize != right.apkSize,
         ),
         row(
-            "publishedAt", "最近更新", formatDate(left.publishedAt),
-            formatDate(right.publishedAt), better = dateBetter,
+            "publishedAt", "最近更新", formatDateEntry(left.publishedAt),
+            formatDateEntry(right.publishedAt), better = dateBetter,
         ),
         row(
             "license", "许可证", licenseFullName(left.license),
@@ -6644,14 +6644,14 @@ fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
         ),
         row(
             "stars", "星标",
-            left.stars?.letDirect { formatStars(it) } ?: "未知",
-            right.stars?.letDirect { formatStars(it) } ?: "未知",
+            left.stars?.letDirect { formatStarsEntry(it) } ?: "未知",
+            right.stars?.letDirect { formatStarsEntry(it) } ?: "未知",
             better = higherWins(left.stars, right.stars),
         ),
         row(
             "forks", "Fork",
-            left.forks?.letDirect { formatStars(it) } ?: "未知",
-            right.forks?.letDirect { formatStars(it) } ?: "未知",
+            left.forks?.letDirect { formatStarsEntry(it) } ?: "未知",
+            right.forks?.letDirect { formatStarsEntry(it) } ?: "未知",
             better = higherWins(left.forks, right.forks),
         ),
         row(
@@ -6991,7 +6991,7 @@ object CatalogSnapshotStore {
         // points in the same order.
         val raw = prefs(context)
             .getStringDirect("countSnapshots", "") ?: ""
-        val day = todayEpochDay()
+        val day = todayEpochDayEntry()
         val cached = countsCache
         if (cached != null && cached.raw == raw &&
             cached.day == day
@@ -7162,7 +7162,7 @@ object CatalogSnapshotStore {
         // (scan-capped at 1000) and trim per call, so
         // latestChange(limit=1) and the full history
         // share one parse. Same entries, same order.
-        val day = todayEpochDay()
+        val day = todayEpochDayEntry()
         val cached = historyCache
         if (cached != null && cached.raw == raw &&
             cached.day == day
@@ -10707,3 +10707,25 @@ internal fun downloadReadyDirect(
 internal fun downloadFailedDirect(
     reason: String,
 ): DownloadState.Failed = DownloadState.Failed(reason)
+
+// v10.104.0 shared entries: format* and
+// todayEpochDay spellings written once,
+// forwarding to the exact definitions with the
+// same parameters/defaults; text unchanged.
+internal fun formatSizeEntry(bytes: Long) =
+    formatSize(bytes = bytes)
+
+internal fun formatDateEntry(iso: String?) =
+    formatDate(iso = iso)
+
+internal fun formatDateTimeEntry(millis: Long) =
+    formatDateTime(millis = millis)
+
+internal fun formatStarsEntry(stars: Long) =
+    formatStars(stars = stars)
+
+internal fun todayEpochDayEntry() =
+    todayEpochDay()
+
+internal fun formatTrafficSizeEntry(bytes: Long) =
+    formatTrafficSize(bytes = bytes)

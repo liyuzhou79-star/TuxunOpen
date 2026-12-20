@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.formatDateEntry
+import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.SharedDownloadIdle
 
 import com.tuxunopen.android.data.linkedHashSetDirect
@@ -73,7 +75,7 @@ fun CatalogSourceCard(state: StoreState) {
         AppCenterRowEntry() {
             AppIconEntry(
                 IconCloudSync,
-                tint = appPrimaryColor(),
+                tint = appPrimaryColorEntry(),
             )
             SpacerW16Entry()
             AppColumnEntry(modifier = sharedWeight(1f)) {
@@ -92,7 +94,7 @@ fun CatalogSourceCard(state: StoreState) {
                         } else {
                             "目录还没加载完。"
                         },
-                    color = appOnSurfaceVariantColor(),
+                    color = appOnSurfaceVariantColorEntry(),
                 )
             }
             if (state.refreshing) {
@@ -106,7 +108,7 @@ fun CatalogSourceCard(state: StoreState) {
             "镜像只镜像目录文件本身，慢或拉不到时自动回退官方源；" +
                 "安装包永远直连每个 App 的官方渠道，不走镜像。" +
                 "选官方源时不会偷偷绕道第三方镜像。",
-            color = appOnSurfaceVariantColor(),
+            color = appOnSurfaceVariantColorEntry(),
         )
         SpacerH8Entry()
         for (source in CatalogRepository.sourceOptions) {
@@ -135,11 +137,11 @@ fun CatalogSourceCard(state: StoreState) {
                     )
                     AppSmallTextEntry(
                         source.description,
-                        color = appOnSurfaceVariantColor(),
+                        color = appOnSurfaceVariantColorEntry(),
                     )
                     AppSmallTextEntry(
                         source.url,
-                        color = appOnSurfaceVariantColor(),
+                        color = appOnSurfaceVariantColorEntry(),
                     )
                 }
             }
@@ -147,7 +149,7 @@ fun CatalogSourceCard(state: StoreState) {
         if (state.offlineMode) {
             AppSmallTextEntry(
                 "离线模式开着：换源会先记下来，关掉离线模式刷新时才生效。",
-                color = appErrorColor(),
+                color = appErrorColorEntry(),
             )
         }
     }
@@ -169,7 +171,7 @@ fun StoragePolicyRows(state: StoreState) {
         AppCenterRowEntry() {
             AppIconEntry(
                 IconHistory,
-                tint = appPrimaryColor(),
+                tint = appPrimaryColorEntry(),
             )
             SpacerW16Entry()
             AppColumnEntry(modifier = sharedWeight(1f)) {
@@ -183,7 +185,7 @@ fun StoragePolicyRows(state: StoreState) {
                         ) +
                         "」。超过这个天数的缓存安装包和没下完的" +
                         "半成品会被自动清掉；选一直保留就永不自动删。",
-                    color = appOnSurfaceVariantColor(),
+                    color = appOnSurfaceVariantColorEntry(),
                 )
             }
         }
@@ -196,7 +198,7 @@ fun StoragePolicyRows(state: StoreState) {
                 AppFilterChipEntry(
                     selected = state.settings.offlineRetentionDays == days,
                     onClick = { state.updateOfflineRetentionDays(days) },
-                    label = { AppPlainTextEntry(formatRetentionDays(days)) }, border = appFilterChipBorder(true, state.settings.offlineRetentionDays == days),
+                    label = { AppPlainTextEntry(formatRetentionDays(days)) }, border = appFilterChipBorderEntry(true, state.settings.offlineRetentionDays == days),
                 )
             }
         }
@@ -222,7 +224,7 @@ private data class StorageRowSpec(
  */
 @Composable
 fun StorageScreen(state: StoreState, onBack: () -> Unit) {
-    val context = appContext()
+    val context = appContextEntry()
     var tick by rememberZeroIntState()
     var feedback by rememberEmptyStringState()
     var confirm by rememberNullState<String>()
@@ -237,7 +239,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
             buildStringDirect {
                 appendDirect(what)
                 appendDirect("完成，释放 ")
-                appendDirect(formatSize(result.freedBytes))
+                appendDirect(formatSizeEntry(result.freedBytes))
                 if (result.offlinePackagesDeleted > 0) {
                     appendDirect(
                         "，删了 ${result.offlinePackagesDeleted} 个离线包",
@@ -301,7 +303,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
         StorageRowSpec(
             "records", IconHistory, "本地记录",
             "设置、收藏、分组、保存的搜索等本地文件共 " +
-                formatSize(usage.recordsBytes) +
+                formatSizeEntry(usage.recordsBytes) +
                 "，这里不一键删；下载记录 ${usage.downloadRecordCount} 条" +
                 "和搜索/浏览记录可以单独清",
             usage.recordsBytes, "清历史记录",
@@ -317,33 +319,33 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                 .thenDirect(SharedPaddingH16V12)) {
             AppCardEntry(
                 modifier = SharedFillMaxWidth,
-                shape = appExtraLargeShape(),
-                containerColor = appPrimaryContainerColor(),
+                shape = appExtraLargeShapeEntry(),
+                containerColor = appPrimaryContainerColorEntry(),
             ) {
                 AppColumnPadding18 {
                     AppCenterRowEntry() {
                         AppIconEntry(
                             IconStorage,
-                            tint = appOnPrimaryContainerColor(),
+                            tint = appOnPrimaryContainerColorEntry(),
                         )
                         SpacerW10Entry()
                         AppHeadlineBoldTextEntry(
-                            "商店共占 " + formatSize(usage.totalBytes),
-                            color = appOnPrimaryContainerColor(),
+                            "商店共占 " + formatSizeEntry(usage.totalBytes),
+                            color = appOnPrimaryContainerColorEntry(),
                         )
                     }
                     SpacerH6Entry()
                     AppBodyTextEntry(
-                        "缓存 " + formatSize(usage.cacheBytes) +
+                        "缓存 " + formatSizeEntry(usage.cacheBytes) +
                             " · 离线包 " +
-                            formatSize(usage.offlineBytes) +
+                            formatSizeEntry(usage.offlineBytes) +
                             " · 记录 " +
-                            formatSize(usage.recordsBytes) +
+                            formatSizeEntry(usage.recordsBytes) +
                             "。一键清理能释放约 " +
-                            formatSize(usage.cleanableBytes) +
+                            formatSizeEntry(usage.cleanableBytes) +
                             "（缓存、离线包、半成品和日志；" +
                             "目录缓存和历史记录不动）。",
-                        color = appOnPrimaryContainerColor(),
+                        color = appOnPrimaryContainerColorEntry(),
                     )
                     SpacerH12Entry()
                     AppButtonEntry(
@@ -356,7 +358,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                         SpacerW8Entry()
                         AppPlainTextEntry(
                             "一键清理 " +
-                                formatSize(usage.cleanableBytes),
+                                formatSizeEntry(usage.cleanableBytes),
                         )
                     }
                 }
@@ -364,7 +366,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
             AppFadeVisibilityEntry(feedback.isNotEmptyDirect()) {
                 AppBodySemiBoldTextEntry(
                     feedback,
-                    color = appPrimaryColor(),
+                    color = appPrimaryColorEntry(),
                 )
             }
             SectionTitleDirect("分项占用")
@@ -374,7 +376,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                         AppCenterRowEntry() {
                             AppIconEntry(
                                 row.icon,
-                                tint = appPrimaryColor(),
+                                tint = appPrimaryColorEntry(),
                             )
                             SpacerW14Entry()
                             AppColumnEntry(modifier = sharedWeight(1f)) {
@@ -383,10 +385,10 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                                 )
                                 AppSmallTextEntry(
                                     row.detail,
-                                    color = appOnSurfaceVariantColor(),
+                                    color = appOnSurfaceVariantColorEntry(),
                                 )
                             }
-                            AppTitleSmallSemiBoldTextEntry(formatSize(row.bytes))
+                            AppTitleSmallSemiBoldTextEntry(formatSizeEntry(row.bytes))
                         }
                         SpacerH6Entry()
                         AppLinearProgressEntry(
@@ -470,7 +472,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                 "说明：这里只管 TuxunOpen 自己占的空间，不动你装好的" +
                     " App，也不删收藏、分组和保存的搜索。" +
                     "系统设置里清掉本应用数据会把这些一起删，慎用。",
-                color = appOnSurfaceVariantColor(),
+                color = appOnSurfaceVariantColorEntry(),
             )
             SpacerH24Entry()
         }
@@ -483,7 +485,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                 "一键清理？",
                 "会删掉图标缓存、其他缓存、离线安装包、" +
                     "没下完的半成品和日志，约释放 " +
-                    formatSize(usage.cleanableBytes) +
+                    formatSizeEntry(usage.cleanableBytes) +
                     "。目录缓存、历史记录、收藏分组不动；" +
                     "离线包删了需要时重新下载。",
                 "清理",
@@ -491,21 +493,21 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
             "offline" -> tripleDirect(
                 "清理离线安装包？",
                 "删掉 ${usage.offlinePackageCount} 个缓存安装包（" +
-                    formatSize(usage.offlinePackageBytes) +
+                    formatSizeEntry(usage.offlinePackageBytes) +
                     "）。已装的 App 不受影响，需要时重新下载。",
                 "清理",
             )
             "partials" -> tripleDirect(
                 "清理没下完的半成品？",
                 "删掉 ${usage.partialCount} 个半成品（" +
-                    formatSize(usage.partialBytes) +
+                    formatSizeEntry(usage.partialBytes) +
                     "），之后不能断点续传，下次从头下。",
                 "清理",
             )
             "catalog" -> tripleDirect(
                 "清理目录缓存？",
                 "删掉上次拉到的目录（" +
-                    formatSize(usage.catalogCacheBytes) +
+                    formatSizeEntry(usage.catalogCacheBytes) +
                     "）。商店会先用包内自带目录，刷新成功后" +
                     "恢复最新目录。",
                 "清理",
@@ -608,7 +610,7 @@ fun ChangelogScreen(
     var expanded by rememberEmptyStringSetState()
     // Slim (v5.4.0): list defaults to first 15; expand-all /
     // collapse-all for the notes still cover every update.
-    var showAllChangelog by rememberSaveableFalseState()
+    var showAllChangelog by rememberSaveableFalseStateEntry()
 
     AppColumnFillMaxSize {
         SubTopBarDirect("更新日志聚合", onBack)
@@ -633,7 +635,7 @@ fun ChangelogScreen(
                         ) {
                             AppIconEntry(
                                 IconNewspaper,
-                                tint = appPrimaryColor(),
+                                tint = appPrimaryColorEntry(),
                             )
                             SpacerW8Entry()
                             AppTitleSemiBoldTextEntry(
@@ -644,7 +646,7 @@ fun ChangelogScreen(
                                         ""
                                     } +
                                     "，共 " +
-                                    formatSize(activeBytes),
+                                    formatSizeEntry(activeBytes),
                                 modifier = sharedWeight(1f),
                             )
                             if (active.isNotEmptyDirect()) {
@@ -711,9 +713,9 @@ fun ChangelogScreen(
                             AppSmallTextEntry(
                                 "已装 ${info?.versionName ?: "未知版本"}" +
                                     " → 新版 ${app.versionName}" +
-                                    " · 发布于 ${formatDate(app.publishedAt)}" +
+                                    " · 发布于 ${formatDateEntry(app.publishedAt)}" +
                                     if (ignored) " · 已忽略" else "",
-                                color = appOnSurfaceVariantColor(),
+                                color = appOnSurfaceVariantColorEntry(),
                                 modifier = sharedWeight(1f),
                             )
                             AppTextButtonEntry( onClick = {
@@ -744,8 +746,8 @@ fun ChangelogScreen(
                         AppFadeVisibilityEntry(isExpanded) {
                             AppCardEntry(
                                 modifier = SharedFillMaxWidthPaddingTop4,
-                                shape = appLargeShape(),
-                                containerColor = appSurfaceContainerLowColor(),
+                                shape = appLargeShapeEntry(),
+                                containerColor = appSurfaceContainerLowColorEntry(),
                             ) {
                                 AppColumnPadding16 {
                                     AppBodyTextEntry(

@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.formatDateTimeEntry
+import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.linkedHashSetDirect
 
 import com.tuxunopen.android.data.arrayListDirect
@@ -104,14 +106,14 @@ fun BatchManageScreen(
 ) {
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
-    val context = appContext()
+    val context = appContextEntry()
     val clipboard = androidx.compose.ui.platform
         .LocalClipboardManager.current
     var filter by rememberSaveableDirect { mutableStateDirect("全部") }
     var feedback by rememberNullState<String>()
-    var showUpdateConfirm by rememberFalseState()
-    var showUninstallConfirm by rememberFalseState()
-    var showExport by rememberFalseState()
+    var showUpdateConfirm by rememberFalseStateEntry()
+    var showUninstallConfirm by rememberFalseStateEntry()
+    var showExport by rememberFalseStateEntry()
     // Slim (v6.14.0): operation progress rows scanned the
     // whole catalog per id on every progress tick.
     // Perf (v10.10.0): central id index, see
@@ -121,7 +123,7 @@ fun BatchManageScreen(
     // Slim (v5.5.0): filter+sort re-ran over the whole
     // catalog on every recomposition; cache it. The list
     // defaults to first 15; select-all still covers all.
-    var showAllBatch by rememberFalseState(filter)
+    var showAllBatch by rememberFalseStateEntry(filter)
     // Hardening (v6.41.0): the installed list and the
     // installed-info table used to be two separate
     // installed() sweeps, the second force-unwrapped
@@ -325,7 +327,7 @@ fun BatchManageScreen(
                                         filter = name
                                         hapticsTickDirect()
                                     },
-                                    label = { AppPlainTextEntry(name) }, border = appFilterChipBorder(true, filter == name),
+                                    label = { AppPlainTextEntry(name) }, border = appFilterChipBorderEntry(true, filter == name),
                                 )
                             }
                             AppFilterChipEntry(
@@ -349,7 +351,7 @@ fun BatchManageScreen(
                                     feedback = "已全选当前" +
                                         "列表的 ${visible.sizeDirect()} 个。"
                                 },
-                                label = { AppPlainTextEntry("全选当前列表") }, border = appFilterChipBorder(true, false),
+                                label = { AppPlainTextEntry("全选当前列表") }, border = appFilterChipBorderEntry(true, false),
                             )
                             AppFilterChipEntry(
                                 selected = false,
@@ -368,7 +370,7 @@ fun BatchManageScreen(
                                     )
                                     feedback = "已反选当前列表。"
                                 },
-                                label = { AppPlainTextEntry("反选") }, border = appFilterChipBorder(true, false),
+                                label = { AppPlainTextEntry("反选") }, border = appFilterChipBorderEntry(true, false),
                             )
                             if (selected.isNotEmptyDirect()) {
                                 AppFilterChipEntry(
@@ -377,7 +379,7 @@ fun BatchManageScreen(
                                         state.clearBatchSelection()
                                         feedback = "勾选已清空。"
                                     },
-                                    label = { AppPlainTextEntry("清空勾选") }, border = appFilterChipBorder(true, false),
+                                    label = { AppPlainTextEntry("清空勾选") }, border = appFilterChipBorderEntry(true, false),
                                 )
                             }
                         }
@@ -427,7 +429,7 @@ fun BatchManageScreen(
                         AppFadeVisibilityEntry(feedback != null) {
                             AppBodySemiBoldTextEntry(
                                 feedback ?: "",
-                                color = appPrimaryColor(),
+                                color = appPrimaryColorEntry(),
                                 modifier = Modifier
                                     .thenDirect(SharedPaddingTop10),
                             )
@@ -443,7 +445,7 @@ fun BatchManageScreen(
                             ) {
                                 AppIconEntry(
                                     IconHistory,
-                                    tint = appPrimaryColor(),
+                                    tint = appPrimaryColorEntry(),
                                 )
                                 SpacerW8Entry()
                                 AppTitleSemiBoldTextEntry(
@@ -451,16 +453,16 @@ fun BatchManageScreen(
                                     modifier = sharedWeight(1f),
                                 )
                                 AppSmallTextEntry(
-                                    formatDateTime(
+                                    formatDateTimeEntry(
                                         operation.startedAtMillis,
                                     ),
-                                    color = appOnSurfaceVariantColor(),
+                                    color = appOnSurfaceVariantColorEntry(),
                                 )
                             }
                             SpacerH6Entry()
                             AppTextDirect(
                                 operation.summaryText(),
-                                style = sharedTextStyle(1, SharedFontWeightMedium),
+                                style = sharedTextStyleEntry(1, SharedFontWeightMedium),
                             )
                             SpacerH8Entry()
                             val progress by animateFloatDirect(
@@ -473,7 +475,7 @@ fun BatchManageScreen(
                             AppLinearProgressEntry(
                                 progress = { progress },
                                 modifier = SharedFillMaxWidthHeight8
-                                    .thenDirect(sharedClipModifier(
+                                    .thenDirect(sharedClipModifierEntry(
                                         appExtraSmallShape())),
                             )
                             for (id in operation.appIds) {
@@ -494,7 +496,7 @@ fun BatchManageScreen(
                                             BatchItemStatus.FAILED ->
                                                 appErrorContainerColor()
                                             BatchItemStatus.RUNNING ->
-                                                appPrimaryContainerColor()
+                                                appPrimaryContainerColorEntry()
                                             else -> appSurfaceContainerHighColor()
                                         },
                                         contentColor = when (
@@ -505,8 +507,8 @@ fun BatchManageScreen(
                                             BatchItemStatus.FAILED ->
                                                 appOnErrorContainerColor()
                                             BatchItemStatus.RUNNING ->
-                                                appOnPrimaryContainerColor()
-                                            else -> appOnSurfaceVariantColor()
+                                                appOnPrimaryContainerColorEntry()
+                                            else -> appOnSurfaceVariantColorEntry()
                                         },
                                     ) {
                                         AppPlainTextEntry(
@@ -611,8 +613,8 @@ fun BatchManageScreen(
                 AppCardEntry(
                     onClick = { state.toggleBatchSelection(app) },
                     modifier = sharedAnimateItem().thenDirect(SharedFillMaxWidth),
-                    shape = appLargeShape(),
-                    containerColor = if (checked) { appSecondaryContainerColor() } else { appSurfaceContainerLowColor() },
+                    shape = appLargeShapeEntry(),
+                    containerColor = if (checked) { appSecondaryContainerColor() } else { appSurfaceContainerLowColorEntry() },
                 ) {
                     AppCenterRowEntry(
                         modifier = SharedPaddingH14V12,
@@ -634,7 +636,7 @@ fun BatchManageScreen(
                                     (info?.versionName ?: "未知版本") +
                                     " · 目录 " + app.versionName +
                                     " · " +
-                                    formatSize(info?.apkBytes ?: 0L) +
+                                    formatSizeEntry(info?.apkBytes ?: 0L) +
                                     if (app.id in
                                         state.ignoredUpdates &&
                                         canUpdate
@@ -643,7 +645,7 @@ fun BatchManageScreen(
                                     } else {
                                         ""
                                     },
-                                color = appOnSurfaceVariantColor(),
+                                color = appOnSurfaceVariantColorEntry(),
                             )
                             val download =
                                 state.downloads[app.id]
@@ -669,14 +671,14 @@ fun BatchManageScreen(
                                                 download.reason
                                         DownloadState.Idle -> ""
                                     },
-                                    color = appPrimaryColor(),
+                                    color = appPrimaryColorEntry(),
                                 )
                             }
                         }
                         if (canUpdate) {
                             AppBadge(
-                                containerColor = appPrimaryContainerColor(),
-                                contentColor = appOnPrimaryContainerColor(),
+                                containerColor = appPrimaryContainerColorEntry(),
+                                contentColor = appOnPrimaryContainerColorEntry(),
                             ) { AppPlainTextEntry("有新版") }
                         }
                         AppIconButtonEntry( onClick = { onApp(app) }) {
@@ -742,7 +744,7 @@ fun BatchManageScreen(
                         // lambda pass; build directly.
                         batchConfirm.third +
                             "。\n安装包合计约 " +
-                            formatSize(totalBytes) +
+                            formatSizeEntry(totalBytes) +
                             "，会进下载队列逐个下、校验好" +
                             "等你点安装，不会静默装。" +
                             if (ignoredCount > 0) {
@@ -958,7 +960,7 @@ fun BatchManageScreen(
                     ) { AppPlainTextEntry("分享文本清单") }
                     AppOutlinedButtonEntry(
                         onClick = {
-                            feedback = if (tryCopyText(
+                            feedback = if (tryCopyTextEntry(
                                     clipboard,
                                     InstalledListExport
                                         .exportText(entries),
@@ -975,7 +977,7 @@ fun BatchManageScreen(
                     ) { AppPlainTextEntry("复制文本清单") }
                     AppOutlinedButtonEntry(
                         onClick = {
-                            feedback = if (tryCopyText(
+                            feedback = if (tryCopyTextEntry(
                                     clipboard,
                                     InstalledListExport
                                         .exportJson(entries),
@@ -1012,9 +1014,9 @@ fun NotificationCenterScreen(
     onApp: (CatalogApp) -> Unit,
     onBack: () -> Unit,
 ) {
-    var unreadOnly by rememberSaveableFalseState()
+    var unreadOnly by rememberSaveableFalseStateEntry()
     var feedback by rememberNullState<String>()
-    var showClearConfirm by rememberFalseState()
+    var showClearConfirm by rememberFalseStateEntry()
 
     launchedEffectDirect(Unit) { state.refreshInbox() }
 
@@ -1027,7 +1029,7 @@ fun NotificationCenterScreen(
     // Slim (v5.5.0): inbox keeps up to 100 entries and all
     // were listed; default to first 15, mark-all-read and
     // clear still cover everything.
-    var showAllInbox by rememberSaveableFalseState(unreadOnly)
+    var showAllInbox by rememberSaveableFalseStateEntry(unreadOnly)
     // Slim (v6.21.0): per-kind filter chips deleted; only
     // the unread toggle remains.
     // Perf (v10.22.0): re-entry cache keyed by
@@ -1064,7 +1066,7 @@ fun NotificationCenterScreen(
                                     unreadOnly = !unreadOnly
                                     hapticsTickDirect()
                                 },
-                                label = { AppPlainTextEntry("只看未读") }, border = appFilterChipBorder(true, unreadOnly),
+                                label = { AppPlainTextEntry("只看未读") }, border = appFilterChipBorderEntry(true, unreadOnly),
                             )
                         }
                         if (all.isNotEmptyDirect()) {
@@ -1131,7 +1133,7 @@ fun NotificationCenterScreen(
                         AppFadeVisibilityEntry(feedback != null) {
                             AppBodySemiBoldTextEntry(
                                 feedback ?: "",
-                                color = appPrimaryColor(),
+                                color = appPrimaryColorEntry(),
                                 modifier = Modifier
                                     .thenDirect(SharedPaddingTop10),
                             )
@@ -1180,8 +1182,8 @@ fun NotificationCenterScreen(
                         hapticsTickDirect()
                     },
                     modifier = sharedAnimateItem().thenDirect(SharedFillMaxWidth),
-                    shape = appLargeShape(),
-                    containerColor = if (entry.read) { appSurfaceContainerLowColor() } else { appPrimaryContainerColor() },
+                    shape = appLargeShapeEntry(),
+                    containerColor = if (entry.read) { appSurfaceContainerLowColorEntry() } else { appPrimaryContainerColorEntry() },
                 ) {
                     AppRowTop(modifier = SharedPaddingH16V14) {
                         AppIconEntry(
@@ -1193,7 +1195,7 @@ fun NotificationCenterScreen(
                                 InboxKind.CATALOG_CHANGE ->
                                     IconNewReleases
                             },
-                            tint = appPrimaryColor(),
+                            tint = appPrimaryColorEntry(),
                             modifier = SharedSize24,
                         )
                         SpacerW12Entry()
@@ -1212,7 +1214,7 @@ fun NotificationCenterScreen(
                                 if (!entry.read) {
                                     AppBadge(
                                         containerColor =
-                                            appErrorColor(),
+                                            appErrorColorEntry(),
                                         contentColor =
                                             appOnErrorColor(),
                                     ) { AppPlainTextEntry("未读") }
@@ -1221,12 +1223,12 @@ fun NotificationCenterScreen(
                             if (entry.body.isNotBlankDirect()) {
                                 AppBodyTextEntry(
                                     entry.body,
-                                    color = appOnSurfaceVariantColor(),
+                                    color = appOnSurfaceVariantColorEntry(),
                                 )
                             }
                             AppSmallTextEntry(
                                 entry.kind.label + " · " +
-                                    formatDateTime(
+                                    formatDateTimeEntry(
                                         entry.timeMillis,
                                     ) +
                                     if (app != null) {
@@ -1234,7 +1236,7 @@ fun NotificationCenterScreen(
                                     } else {
                                         ""
                                     },
-                                color = appOnSurfaceVariantColor(),
+                                color = appOnSurfaceVariantColorEntry(),
                             )
                         }
                         AppIconButtonEntry(
@@ -1309,7 +1311,7 @@ fun NotificationCenterScreen(
 
 @Composable
 fun PreloadSettingsCard(state: StoreState) {
-    val context = appContext()
+    val context = appContextEntry()
     val settings = state.settings
     val policy = settings.imagePreloadPolicyOption
     var cacheTick by rememberZeroIntState()
@@ -1341,7 +1343,7 @@ fun PreloadSettingsCard(state: StoreState) {
         AppCenterRowEntry() {
             AppIconEntry(
                 IconSpeed,
-                tint = appPrimaryColor(),
+                tint = appPrimaryColorEntry(),
             )
             SpacerW16Entry()
             AppColumnEntry(modifier = sharedWeight(1f)) {
@@ -1356,7 +1358,7 @@ fun PreloadSettingsCard(state: StoreState) {
                     ) +
                         "提前拉好图标，滑列表时不用等图片" +
                         "一张张出来；关掉最省流量。",
-                    color = appOnSurfaceVariantColor(),
+                    color = appOnSurfaceVariantColorEntry(),
                 )
             }
         }
@@ -1368,14 +1370,14 @@ fun PreloadSettingsCard(state: StoreState) {
                     onClick = {
                         state.updateImagePreloadPolicy(option)
                     },
-                    label = { AppPlainTextEntry(option.label) }, border = appFilterChipBorder(true, policy == option),
+                    label = { AppPlainTextEntry(option.label) }, border = appFilterChipBorderEntry(true, policy == option),
                 )
             }
         }
         AppSmallTextEntry(
             policy.description + "。离线模式开着时，" +
                 "不管这里选什么都不预加载。",
-            color = appOnSurfaceVariantColor(),
+            color = appOnSurfaceVariantColorEntry(),
             modifier = SharedPaddingTop4,
         )
         SpacerH10Entry()
@@ -1396,7 +1398,7 @@ fun PreloadSettingsCard(state: StoreState) {
                                 "$count 张"
                             },
                         )
-                    }, border = appFilterChipBorder(true, settings.imagePreloadCount == count),
+                    }, border = appFilterChipBorderEntry(true, settings.imagePreloadCount == count),
                 )
             }
         }
@@ -1426,7 +1428,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 AppBodyTextEntry(
                     "详情页的截图也提前拉好。截图比图标大，" +
                         "流量贵时别开。",
-                    color = appOnSurfaceVariantColor(),
+                    color = appOnSurfaceVariantColorEntry(),
                 )
             }
             AppSwitchEntry(
@@ -1440,10 +1442,10 @@ fun PreloadSettingsCard(state: StoreState) {
         AppBodyTextEntry(
             "图标缓存：目录里 $totalIcons 个 App 有图标，" +
                 "已缓存 $cachedIcons 个，缓存共占 " +
-                formatSize(iconCacheBytes) +
+                formatSizeEntry(iconCacheBytes) +
                 "。启动时先用上次缓存的目录立刻显示，" +
                 "再在后台拉最新目录，所以打开商店不用干等。",
-            color = appOnSurfaceVariantColor(),
+            color = appOnSurfaceVariantColorEntry(),
         )
         if (totalIcons > 0) {
             SpacerH6Entry()
@@ -1454,7 +1456,7 @@ fun PreloadSettingsCard(state: StoreState) {
             )
             AppLinearProgressEntry(
                 progress = { share },
-                modifier = sharedThenClip(SharedFillMaxWidthHeight8, appExtraSmallShape()),
+                modifier = sharedThenClipEntry(SharedFillMaxWidthHeight8, appExtraSmallShape()),
             )
         }
         SpacerH10Entry()
@@ -1487,7 +1489,7 @@ fun PreloadSettingsCard(state: StoreState) {
                     hapticsTickDirect()
                     state.updatePreloadNote(
                         "图标缓存已清掉，释放 " +
-                            formatSize(result.freedBytes) +
+                            formatSizeEntry(result.freedBytes) +
                             "。之后滑到哪会重新拉到哪。",
                     )
                 },
@@ -1502,7 +1504,7 @@ fun PreloadSettingsCard(state: StoreState) {
         AppFadeVisibilityEntry(state.preloadNote != null) {
             AppBodySemiBoldTextEntry(
                 state.preloadNote ?: "",
-                color = appPrimaryColor(),
+                color = appPrimaryColorEntry(),
                 modifier = SharedPaddingTop8,
             )
         }

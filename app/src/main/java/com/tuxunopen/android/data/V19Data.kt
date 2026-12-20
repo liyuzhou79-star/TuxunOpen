@@ -459,7 +459,7 @@ object CatalogSubscriptionStore {
     private fun loadRaw(context: Context): List<CatalogSubscription> {
         val raw = prefs(context).getStringDirect(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
-        val day = todayEpochDay()
+        val day = todayEpochDayEntry()
         val cached = subsCache
         if (cached != null && cached.raw == raw &&
             cached.day == day
@@ -935,7 +935,7 @@ val isEmpty: Boolean get() = totalSamples == 0 && totalFailures == 0
 */
 fun toShareText(): String {
 val sb = stringBuilderDirect()
-sb.appendLineDirect("TuxunOpen 性能审计（${formatDateTime(generatedAtMillis)}）")
+sb.appendLineDirect("TuxunOpen 性能审计（${formatDateTimeEntry(generatedAtMillis)}）")
 if (isEmpty) {
 sb.appendLineDirect("还没有耗时记录。用几次商店、刷新几次目录后再看。")
 return sb.toStringDirect().trimEndDirect()
@@ -967,7 +967,7 @@ sb.appendLineDirect()
 sb.appendLineDirect("最近记录：")
 for (sample in recentSamples) {
 sb.appendLineDirect(
-"- ${formatDateTime(sample.timeMillis)} " +
+"- ${formatDateTimeEntry(sample.timeMillis)} " +
 sample.summaryLine(),
 )
 }
@@ -1043,7 +1043,7 @@ private var samplesCache: SamplesCache? = null
 private fun loadRaw(context: Context): List<PerfSample> {
 val raw = prefs(context).getStringDirect(KEY, "")?: ""
 if (raw.isBlankDirect()) return emptyListDirect()
-val day = todayEpochDay()
+val day = todayEpochDayEntry()
 val cached = samplesCache
 if (cached != null && cached.raw == raw &&
 cached.day == day
@@ -1510,7 +1510,7 @@ result.addDirect(ShareCardFact("版本", version))
 }
 if (app.apkSize > 0) {
 result.addDirect(
-ShareCardFact("安装包", formatSize(app.apkSize)),
+ShareCardFact("安装包", formatSizeEntry(app.apkSize)),
 )
 }
 if (!app.publishedAt.isNullOrBlankDirect()) {
@@ -1518,7 +1518,7 @@ result.addDirect(
 ShareCardFact(
 "更新",
 "${formatAge(app.publishedAt)}" +
-"（${formatDate(app.publishedAt)}）",
+"（${formatDateEntry(app.publishedAt)}）",
 ),
 )
 }
@@ -1534,7 +1534,7 @@ if (license.isNotBlankDirect()) {
 result.addDirect(ShareCardFact("许可证", license))
 }
 app.stars?.letDirect {
-result.addDirect(ShareCardFact("GitHub 星标", formatStars(it)))
+result.addDirect(ShareCardFact("GitHub 星标", formatStarsEntry(it)))
 }
 if (app.quality >= 0) {
 // Quality is record completeness, and the card says

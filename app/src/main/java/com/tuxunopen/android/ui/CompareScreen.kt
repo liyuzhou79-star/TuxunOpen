@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.formatStarsEntry
+import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.writeDirect
 import com.tuxunopen.android.data.SharedDownloadIdle
 
@@ -188,7 +190,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
     // or not (a common search word used to wall the page
     // with every match); expand shows all, changing the
     // query collapses again. Nothing is hidden for good.
-    var pickerExpanded by rememberSaveableFalseState(query)
+    var pickerExpanded by rememberSaveableFalseStateEntry(query)
     val q = query.trimDirect()
     // Perf (v10.17.0): file-local candidate cache;
     // re-entering the picker rescanned the whole
@@ -273,8 +275,8 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
             AppCardEntry(
                 onClick = { state.toggleCompare(app) },
                 modifier = sharedFillAnimateItem(),
-                shape = appLargeShape(),
-                containerColor = if (selected) { appPrimaryContainerColor() } else { appSurfaceContainerLowColor() },
+                shape = appLargeShapeEntry(),
+                containerColor = if (selected) { appPrimaryContainerColorEntry() } else { appSurfaceContainerLowColorEntry() },
             ) {
                 AppCenterRowEntry(
                     modifier = SharedFillMaxWidthPadding14,
@@ -290,18 +292,18 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                         if (app.intro.isNotBlankDirect()) {
                             AppBodyTextEntry(
                                 app.intro,
-                                color = appOnSurfaceVariantColor(),
+                                color = appOnSurfaceVariantColorEntry(),
                                 maxLines = 2,
                                 overflow = SharedOverflowEllipsis,
                             )
                         }
                         AppTextDirect(
-                            "${app.category} · ${formatSize(app.apkSize)}" +
+                            "${app.category} · ${formatSizeEntry(app.apkSize)}" +
                                 (app.stars?.letDirect {
-                                    " · ★ " + formatStars(it)
+                                    " · ★ " + formatStarsEntry(it)
                                 } ?: ""),
                             style = appLabelMediumStyle(),
-                            color = appOnSurfaceVariantColor(),
+                            color = appOnSurfaceVariantColorEntry(),
                             maxLines = 1,
                             overflow = SharedOverflowEllipsis,
                         )
@@ -432,7 +434,7 @@ private fun CompareTable(
         itemDirect(key = "compare-verdict", contentType = "compare-verdict") {
             AppCardEntry(
                 modifier = SharedFillMaxWidth,
-                shape = appExtraLargeShape(),
+                shape = appExtraLargeShapeEntry(),
                 containerColor = appSecondaryContainerColor(),
             ) {
                 AppColumnPadding18 {
@@ -496,7 +498,7 @@ private fun CompareTable(
                                 plainNames(
                                     comparison.commonPermissions,
                                 ),
-                            color = appOnSurfaceVariantColor(),
+                            color = appOnSurfaceVariantColorEntry(),
                         )
                         SpacerH4Entry()
                         AppBodyTextEntry(
@@ -553,10 +555,10 @@ private fun CompareExportCard(
     a: CatalogApp,
     b: CatalogApp,
 ) {
-    val context = appContext()
+    val context = appContextEntry()
     val clipboard = appClipboardManager()
     var note by rememberNullState<String>()
-    var includeInstalled by rememberSaveableFalseState()
+    var includeInstalled by rememberSaveableFalseStateEntry()
     var pendingSave by rememberEmptyStringState()
     val saveLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("*/*"),
@@ -613,7 +615,7 @@ private fun CompareExportCard(
             AppBodyTextEntry(
                 "把这张对比表发给朋友、复制成文本，" +
                     "或存成 Markdown / JSON 文件慢慢看。",
-                color = appOnSurfaceVariantColor(),
+                color = appOnSurfaceVariantColorEntry(),
             )
             SpacerH8Entry()
             AppCenterRowEntry(
@@ -630,7 +632,7 @@ private fun CompareExportCard(
                     )
                     AppBodyTextEntry(
                         "默认不带，免得把你装了什么发给别人。",
-                        color = appOnSurfaceVariantColor(),
+                        color = appOnSurfaceVariantColorEntry(),
                     )
                 }
                 SpacerW12Entry()
@@ -671,7 +673,7 @@ private fun CompareExportCard(
                 }
                 AppOutlinedButtonEntry(
                     onClick = {
-                        note = if (tryCopyText(
+                        note = if (tryCopyTextEntry(
                                 clipboard, shareText(),
                             )
                         ) {
@@ -745,7 +747,7 @@ private fun CompareExportCard(
                 SpacerH8Entry()
                 AppBodyTextEntry(
                     note.orEmptyDirect(),
-                    color = appPrimaryColor(),
+                    color = appPrimaryColorEntry(),
                 )
             }
         }
@@ -761,8 +763,8 @@ private fun CompareHeadCard(
 ) {
     AppCardEntry(
         modifier = modifier,
-        shape = appExtraLargeShape(),
-        containerColor = appPrimaryContainerColor(),
+        shape = appExtraLargeShapeEntry(),
+        containerColor = appPrimaryContainerColorEntry(),
     ) {
         AppColumnCentered(modifier = SharedPadding16) {
             AppIconEntry(app, size = 64)
@@ -770,7 +772,7 @@ private fun CompareHeadCard(
             AppTitleBoldTextEntry(
                 app.name,
                 textAlign = SharedTextAlignCenter,
-                color = appOnPrimaryContainerColor(),
+                color = appOnPrimaryContainerColorEntry(),
                 modifier = Modifier.clickableDirect(role = SharedRoleButton) {
                     onApp(app)
                 },
@@ -778,7 +780,7 @@ private fun CompareHeadCard(
             AppSmallTextEntry(
                 app.author,
                 textAlign = SharedTextAlignCenter,
-                color = appOnPrimaryContainerColor(),
+                color = appOnPrimaryContainerColorEntry(),
                 maxLines = 2,
                 overflow = SharedOverflowEllipsis,
             )
@@ -813,9 +815,9 @@ private fun CompareRowView(row: CompareRow) {
         )
         AppTextDirect(
             row.label,
-            style = sharedTextStyle(6, SharedFontWeightBold),
+            style = sharedTextStyleEntry(6, SharedFontWeightBold),
             textAlign = SharedTextAlignCenter,
-            color = appOnSurfaceVariantColor(),
+            color = appOnSurfaceVariantColorEntry(),
             modifier = SharedWidthIn64To96PaddingHorizontal4,
         )
         CompareCell(
@@ -840,7 +842,7 @@ private fun CompareCell(
             AppDescribedIconEntry(
                 IconCheckCircle,
                 contentDescription = "这一项占优",
-                tint = appPrimaryColor(),
+                tint = appPrimaryColorEntry(),
                 modifier = SharedSize16,
             )
             SpacerW4Entry()
@@ -853,7 +855,7 @@ private fun CompareCell(
                 SharedFontWeightNormal
             },
             color = if (winner) {
-                appPrimaryColor()
+                appPrimaryColorEntry()
             } else {
                 appOnSurfaceColor()
             },
@@ -881,7 +883,7 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
     if (picked.isEmptyDirect()) return
     CardDirect(
         modifier = SharedFillMaxWidthPaddingH16V10,
-        shape = appExtraLargeShape(),
+        shape = appExtraLargeShapeEntry(),
         colors = appCardColors(appInverseSurfaceColor(), appInverseOnSurfaceColor()), elevation = appCardElevation(),
     ) {
         AppCenterRowEntry(

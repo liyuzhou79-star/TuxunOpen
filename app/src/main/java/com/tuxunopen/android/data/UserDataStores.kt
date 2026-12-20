@@ -142,7 +142,7 @@ object FavoriteGroups {
     private fun loadRaw(context: Context): List<FavoriteGroup> {
         val raw = prefs(context).getStringDirect(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
-        val day = todayEpochDay()
+        val day = todayEpochDayEntry()
         val cached = groupsCache
         if (cached != null && cached.raw == raw &&
             cached.day == day
@@ -894,11 +894,11 @@ data class SavedSearch(
         val lo = filter.minSizeBytes
         val hi = filter.maxSizeBytes
         if (lo != null && hi != null) {
-            parts.addDirect("${formatSize(lo)}–${formatSize(hi)}")
+            parts.addDirect("${formatSizeEntry(lo)}–${formatSizeEntry(hi)}")
         } else if (hi != null) {
-            parts.addDirect("≤${formatSize(hi)}")
+            parts.addDirect("≤${formatSizeEntry(hi)}")
         } else if (lo != null) {
-            parts.addDirect("≥${formatSize(lo)}")
+            parts.addDirect("≥${formatSizeEntry(lo)}")
         }
         if (favoritesOnly) parts.addDirect("只看收藏")
         return if (parts.isEmptyDirect()) "全部应用" else parts.joinDirect(" · ")
@@ -1071,7 +1071,7 @@ object SavedSearches {
     private fun loadRaw(context: Context): List<SavedSearch> {
         val raw = prefs(context).getStringDirect(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
-        val day = todayEpochDay()
+        val day = todayEpochDayEntry()
         val cached = searchesCache
         if (cached != null && cached.raw == raw &&
             cached.day == day
@@ -1560,7 +1560,7 @@ object PersonalNotesStore {
     private fun loadRaw(context: Context): List<PersonalAppNote> {
         val raw = prefs(context).getStringDirect(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
-        val day = todayEpochDay()
+        val day = todayEpochDayEntry()
         val cached = notesCache
         if (cached != null && cached.raw == raw &&
             cached.day == day
@@ -2380,7 +2380,7 @@ object NotificationInboxStore {
     private fun loadRaw(context: Context): List<InboxEntry> {
         val raw = prefs(context).getStringDirect(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
-        val day = todayEpochDay()
+        val day = todayEpochDayEntry()
         val cached = inboxCache
         if (cached != null && cached.raw == raw &&
             cached.day == day
@@ -2832,7 +2832,7 @@ data class InstalledListSummary(
     fun summaryText(): String =
         "共 $total 个已装应用" +
             (if (updatable > 0) "，$updatable 个有新版" else "") +
-            "，安装包合计 ${formatSize(totalApkBytes)}"
+            "，安装包合计 ${formatSizeEntry(totalApkBytes)}"
 }
 
 /**
@@ -2905,7 +2905,7 @@ object InstalledListExport {
     ): String {
         val out = stringBuilderDirect()
         out.appendLineDirect("TuxunOpen 已装应用清单")
-        out.appendLineDirect("导出于 ${formatDateTime(exportedAtMillis)}")
+        out.appendLineDirect("导出于 ${formatDateTimeEntry(exportedAtMillis)}")
         out.appendLineDirect(summarize(entries).summaryText())
         out.appendLineDirect()
         for (entry in entries) {
@@ -2915,7 +2915,7 @@ object InstalledListExport {
             }
             out.appendLineDirect()
             out.appendLineDirect(
-                "  ${entry.packageName} · ${formatSize(entry.apkBytes)}",
+                "  ${entry.packageName} · ${formatSizeEntry(entry.apkBytes)}",
             )
         }
         return out.toStringDirect().trimEndDirect()
@@ -3343,7 +3343,7 @@ object BatchOperationStore {
     fun load(context: Context): BatchOperationState? {
         val raw = prefs(context).getStringDirect(KEY, "") ?: ""
         if (raw.isBlankDirect()) return null
-        val day = todayEpochDay()
+        val day = todayEpochDayEntry()
         val cached = loadCache
         if (cached != null && cached.raw == raw &&
             cached.day == day

@@ -124,7 +124,7 @@ fun TuxunOpenTheme(
     amoled: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val context = appContext()
+    val context = appContextEntry()
     // Perf (v10.24.0): the root recomposes on
     // download ticks and tab switches, and every
     // pass rebuilt the whole color scheme

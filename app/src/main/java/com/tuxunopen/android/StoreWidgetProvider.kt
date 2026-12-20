@@ -1,5 +1,6 @@
 package com.tuxunopen.android
 
+import com.tuxunopen.android.data.formatDateTimeEntry
 import com.tuxunopen.android.data.intentDirect
 
 import com.tuxunopen.android.data.SharedIntentActionView
@@ -149,7 +150,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
             widgetLinesCached(snapshot),
         )
         val stamp = if (snapshot.generatedAtMillis > 0) {
-            "更新于 " + formatDateTime(snapshot.generatedAtMillis) +
+            "更新于 " + formatDateTimeEntry(snapshot.generatedAtMillis) +
                 if (snapshot.isStale()) "（有点旧，点刷新）" else ""
         } else {
             "点刷新生成"

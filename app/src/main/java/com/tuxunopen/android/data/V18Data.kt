@@ -128,7 +128,7 @@ exportedAtMillis: Long = nowMillisDirect(),
 val comparison = compareApps(left, right)
 val sb = stringBuilderDirect()
 sb.appendLineDirect("${left.name} vs ${right.name}")
-sb.appendLineDirect("导出时间：${formatDateTime(exportedAtMillis)}")
+sb.appendLineDirect("导出时间：${formatDateTimeEntry(exportedAtMillis)}")
 sb.appendLineDirect()
 sb.appendLineDirect("小结：${verdict(comparison)}$CAVEAT")
 sb.appendLineDirect()
@@ -204,7 +204,7 @@ val sb = stringBuilderDirect()
 sb.appendLineDirect("# 应用对比：${left.name} vs ${right.name}")
 sb.appendLineDirect()
 sb.appendLineDirect(
-"导出时间：${formatDateTime(exportedAtMillis)}" +
+"导出时间：${formatDateTimeEntry(exportedAtMillis)}" +
 "（TuxunOpen）",
 )
 sb.appendLineDirect()
@@ -476,7 +476,7 @@ object MonthlyStorageSnapshotStore {
     fun list(context: Context): List<MonthlyStorageSnapshot> {
         val raw = prefs(context).getStringDirect(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
-        val day = todayEpochDay()
+        val day = todayEpochDayEntry()
         val cached = snapshotsCache
         if (cached != null && cached.raw == raw &&
             cached.day == day
@@ -820,9 +820,9 @@ data class MonthlyUsageReport(
 
     private fun deltaText(delta: Long?): String = when {
         delta == null -> ""
-        delta > 0 -> "，比上月多 ${formatTrafficSize(delta)}"
+        delta > 0 -> "，比上月多 ${formatTrafficSizeEntry(delta)}"
         delta < 0 ->
-            "，比上月少 ${formatTrafficSize(-delta)}"
+            "，比上月少 ${formatTrafficSizeEntry(-delta)}"
         else -> "，和上月一样"
     }
 
@@ -837,20 +837,20 @@ data class MonthlyUsageReport(
             } else {
                 sb.appendDirect(
                     "一共下载了 $trafficCount 次、" +
-                        formatTrafficSize(trafficBytes),
+                        formatTrafficSizeEntry(trafficBytes),
                 )
                 sb.appendDirect(deltaText(trafficDeltaBytes))
                 sb.appendDirect(
-                    "（Wi-Fi ${formatTrafficSize(wifiBytes)}，" +
+                    "（Wi-Fi ${formatTrafficSizeEntry(wifiBytes)}，" +
                         "移动数据 " +
-                        "${formatTrafficSize(mobileBytes)}）",
+                        "${formatTrafficSizeEntry(mobileBytes)}）",
                 )
             }
             sb.appendDirect("。")
             val storage = storageBytes
             if (storage != null) {
                 sb.appendDirect(
-                    "商店占了 ${formatTrafficSize(storage)}" +
+                    "商店占了 ${formatTrafficSizeEntry(storage)}" +
                         deltaText(storageDeltaBytes) + "。",
                 )
             } else {
@@ -1155,16 +1155,16 @@ object MonthlyUsageReports {
             sb.appendLineDirect("  这个月没有下载记录。")
         } else {
             sb.appendLineDirect(
-                "  合计：${formatTrafficSize(report.trafficBytes)}" +
+                "  合计：${formatTrafficSizeEntry(report.trafficBytes)}" +
                     "（${report.trafficCount} 次，成功 " +
                     "${report.trafficSuccessCount} 次，" +
                     "平均每次 " +
-                    "${formatTrafficSize(report.averageTrafficBytes)}）",
+                    "${formatTrafficSizeEntry(report.averageTrafficBytes)}）",
             )
             for (bucket in report.byNetwork) {
                 sb.appendLineDirect(
                     "  ${bucket.label}：" +
-                        "${formatTrafficSize(bucket.bytes)}" +
+                        "${formatTrafficSizeEntry(bucket.bytes)}" +
                         "（${bucket.count} 次）",
                 )
             }
@@ -1175,7 +1175,7 @@ object MonthlyUsageReports {
                 sb.appendLineDirect(
                     "  最大的一次：${largest.appName} " +
                         "${largest.version}，" +
-                        formatTrafficSize(largest.bytes),
+                        formatTrafficSizeEntry(largest.bytes),
                 )
             }
             if (report.byApp.isNotEmptyDirect()) {
@@ -1183,7 +1183,7 @@ object MonthlyUsageReports {
                 for (bucket in report.byApp) {
                     sb.appendLineDirect(
                         "    ${bucket.label}：" +
-                            "${formatTrafficSize(bucket.bytes)}" +
+                            "${formatTrafficSizeEntry(bucket.bytes)}" +
                             "（${bucket.count} 次）",
                     )
                 }
@@ -1197,15 +1197,15 @@ object MonthlyUsageReports {
             live != null -> {
                 sb.appendLineDirect(
                     "  现在合计：" +
-                        formatTrafficSize(live.totalBytes) +
+                        formatTrafficSizeEntry(live.totalBytes) +
                         "，一键能清 " +
-                        formatTrafficSize(live.cleanableBytes),
+                        formatTrafficSizeEntry(live.cleanableBytes),
                 )
                 for (slice in storageSlices(live)) {
                     if (slice.bytes <= 0) continue
                     sb.appendLineDirect(
                         "  ${slice.label}：" +
-                            "${formatTrafficSize(slice.bytes)}" +
+                            "${formatTrafficSizeEntry(slice.bytes)}" +
                             "（${slice.percentLabel}）",
                     )
                 }
@@ -1213,20 +1213,20 @@ object MonthlyUsageReports {
             snapshot != null -> {
                 sb.appendLineDirect(
                     "  月内快照合计：" +
-                        formatTrafficSize(snapshot.totalBytes) +
-                        "（${formatDateTime(snapshot.recordedAtMillis)}" +
+                        formatTrafficSizeEntry(snapshot.totalBytes) +
+                        "（${formatDateTimeEntry(snapshot.recordedAtMillis)}" +
                         " 采样）",
                 )
                 sb.appendLineDirect(
-                    "  缓存 ${formatTrafficSize(snapshot.cacheBytes)}" +
+                    "  缓存 ${formatTrafficSizeEntry(snapshot.cacheBytes)}" +
                         "，离线包 " +
-                        "${formatTrafficSize(snapshot.offlineBytes)}" +
+                        "${formatTrafficSizeEntry(snapshot.offlineBytes)}" +
                         "，目录缓存 " +
-                        formatTrafficSize(
+                        formatTrafficSizeEntry(
                             snapshot.catalogCacheBytes,
                         ) +
                         "，记录 " +
-                        formatTrafficSize(snapshot.recordsBytes),
+                        formatTrafficSizeEntry(snapshot.recordsBytes),
                 )
             }
             else -> sb.appendLineDirect(
@@ -1354,7 +1354,7 @@ data class WidgetUpdateItem(
     /** "1.2.3 → 1.3.0 · 24.5 MB" row sub-line. */
     val subLabel: String
         get() = "$installedVersion → $catalogVersion" +
-            if (apkSize > 0) " · ${formatSize(apkSize)}" else ""
+            if (apkSize > 0) " · ${formatSizeEntry(apkSize)}" else ""
 }
 
 /** One recommended app, widget-row ready. */
@@ -1374,7 +1374,7 @@ data class WidgetRecommendedItem(
     /** "工具系统 · 12.0 MB" row sub-line. */
     val subLabel: String
         get() = category +
-            if (apkSize > 0) " · ${formatSize(apkSize)}" else ""
+            if (apkSize > 0) " · ${formatSizeEntry(apkSize)}" else ""
 }
 
 /**
@@ -1421,7 +1421,7 @@ data class WidgetSnapshot(
     val subHeadline: String
         get() = when {
             updateCount > 0 && updateTotalBytes > 0 ->
-                "更新一共约 ${formatSize(updateTotalBytes)}，" +
+                "更新一共约 ${formatSizeEntry(updateTotalBytes)}，" +
                     "点开看看"
             updateCount > 0 -> "点开看看是哪些"
             recommendations.isNotEmptyDirect() ->

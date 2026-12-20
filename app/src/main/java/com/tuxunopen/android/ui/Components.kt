@@ -6,6 +6,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.formatStarsEntry
+import com.tuxunopen.android.data.formatSizeEntry
 import com.tuxunopen.android.data.writeDirect
 import com.tuxunopen.android.data.threadLocalDirect
 import com.tuxunopen.android.data.delayDirect
@@ -808,13 +810,13 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
             },
         )
     }
-    val iconContext = appContext()
+    val iconContext = appContextEntry()
     launchedEffectDirect(app.iconUrl, maxDimensionPx) {
         if (bitmap != null) return@launchedEffectDirect
         val url = app.iconUrl ?: return@launchedEffectDirect
         bitmap = loadImageCached(iconContext, url, maxDimensionPx = maxDimensionPx)
     }
-    val shape = appLargeShape()
+    val shape = appLargeShapeEntry()
     val bmp = bitmap
     if (bmp != null) {
         // No squeeze/stretch (v7.9.0): Crop cut the
@@ -845,8 +847,8 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
         val (bg, fg) = when (
             (app.id.hashCode() and SharedIntMaxValue) % 3
         ) {
-            0 -> appPrimaryContainerColor() to
-                appOnPrimaryContainerColor()
+            0 -> appPrimaryContainerColorEntry() to
+                appOnPrimaryContainerColorEntry()
             1 -> appSecondaryContainerColor() to
                 appOnSecondaryContainerColor()
             else -> appTertiaryContainerColor() to
@@ -961,7 +963,7 @@ private fun cachedThemeColor(
     key: String,
     build: @Composable () -> Color,
 ): Color {
-    val scheme = appColorScheme()
+    val scheme = appColorSchemeEntry()
     if (cachedTokenScheme !== scheme) {
         cachedTokenScheme = scheme
         cachedTokenColors.clearDirect()
@@ -1011,37 +1013,37 @@ private fun cachedThemeShape(
 @Composable
 internal fun appBackgroundColor(): Color =
     cachedThemeColor("background") {
-        appColorScheme().background
+        appColorSchemeEntry().background
     }
 
 @Composable
 internal fun appErrorColor(): Color =
     cachedThemeColor("error") {
-        appColorScheme().error
+        appColorSchemeEntry().error
     }
 
 @Composable
 internal fun appErrorContainerColor(): Color =
     cachedThemeColor("errorContainer") {
-        appColorScheme().errorContainer
+        appColorSchemeEntry().errorContainer
     }
 
 @Composable
 internal fun appInverseOnSurfaceColor(): Color =
     cachedThemeColor("inverseOnSurface") {
-        appColorScheme().inverseOnSurface
+        appColorSchemeEntry().inverseOnSurface
     }
 
 @Composable
 internal fun appInverseSurfaceColor(): Color =
     cachedThemeColor("inverseSurface") {
-        appColorScheme().inverseSurface
+        appColorSchemeEntry().inverseSurface
     }
 
 @Composable
 internal fun appOnErrorContainerColor(): Color =
     cachedThemeColor("onErrorContainer") {
-        appColorScheme().onErrorContainer
+        appColorSchemeEntry().onErrorContainer
     }
 
 // Perf (v10.68.0): onError / tertiary pair /
@@ -1050,97 +1052,97 @@ internal fun appOnErrorContainerColor(): Color =
 @Composable
 internal fun appOnErrorColor(): Color =
     cachedThemeColor("onError") {
-        appColorScheme().onError
+        appColorSchemeEntry().onError
     }
 
 @Composable
 internal fun appTertiaryContainerColor(): Color =
     cachedThemeColor("tertiaryContainer") {
-        appColorScheme().tertiaryContainer
+        appColorSchemeEntry().tertiaryContainer
     }
 
 @Composable
 internal fun appOnTertiaryContainerColor(): Color =
     cachedThemeColor("onTertiaryContainer") {
-        appColorScheme().onTertiaryContainer
+        appColorSchemeEntry().onTertiaryContainer
     }
 
 @Composable
 internal fun appOnPrimaryContainerColor(): Color =
     cachedThemeColor("onPrimaryContainer") {
-        appColorScheme().onPrimaryContainer
+        appColorSchemeEntry().onPrimaryContainer
     }
 
 @Composable
 internal fun appOnSecondaryContainerColor(): Color =
     cachedThemeColor("onSecondaryContainer") {
-        appColorScheme().onSecondaryContainer
+        appColorSchemeEntry().onSecondaryContainer
     }
 
 @Composable
 internal fun appOnSurfaceColor(): Color =
     cachedThemeColor("onSurface") {
-        appColorScheme().onSurface
+        appColorSchemeEntry().onSurface
     }
 
 @Composable
 internal fun appOnSurfaceVariantColor(): Color =
     cachedThemeColor("onSurfaceVariant") {
-        appColorScheme().onSurfaceVariant
+        appColorSchemeEntry().onSurfaceVariant
     }
 
 @Composable
 internal fun appOutlineVariantColor(): Color =
     cachedThemeColor("outlineVariant") {
-        appColorScheme().outlineVariant
+        appColorSchemeEntry().outlineVariant
     }
 
 @Composable
 internal fun appPrimaryColor(): Color =
     cachedThemeColor("primary") {
-        appColorScheme().primary
+        appColorSchemeEntry().primary
     }
 
 @Composable
 internal fun appPrimaryContainerColor(): Color =
     cachedThemeColor("primaryContainer") {
-        appColorScheme().primaryContainer
+        appColorSchemeEntry().primaryContainer
     }
 
 @Composable
 internal fun appSecondaryContainerColor(): Color =
     cachedThemeColor("secondaryContainer") {
-        appColorScheme().secondaryContainer
+        appColorSchemeEntry().secondaryContainer
     }
 
 @Composable
 internal fun appSurfaceColor(): Color =
     cachedThemeColor("surface") {
-        appColorScheme().surface
+        appColorSchemeEntry().surface
     }
 
 @Composable
 internal fun appSurfaceContainerColor(): Color =
     cachedThemeColor("surfaceContainer") {
-        appColorScheme().surfaceContainer
+        appColorSchemeEntry().surfaceContainer
     }
 
 @Composable
 internal fun appSurfaceContainerHighColor(): Color =
     cachedThemeColor("surfaceContainerHigh") {
-        appColorScheme().surfaceContainerHigh
+        appColorSchemeEntry().surfaceContainerHigh
     }
 
 @Composable
 internal fun appSurfaceContainerLowColor(): Color =
     cachedThemeColor("surfaceContainerLow") {
-        appColorScheme().surfaceContainerLow
+        appColorSchemeEntry().surfaceContainerLow
     }
 
 @Composable
 internal fun appSurfaceContainerLowestColor(): Color =
     cachedThemeColor("surfaceContainerLowest") {
-        appColorScheme().surfaceContainerLowest
+        appColorSchemeEntry().surfaceContainerLowest
     }
 
 @Composable
@@ -1391,7 +1393,7 @@ internal fun AppButton(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
-        shapes = appButtonShapes(),
+        shapes = appButtonShapesEntry(),
         elevation = appButtonElevation(),
         contentPadding = SharedButtonContentPadding,
         content = content,
@@ -1406,11 +1408,11 @@ internal fun AppTextButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     TextButtonDirect(
-        colors = appTextButtonColors(),
+        colors = appTextButtonColorsEntry(),
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
-        shapes = appButtonShapes(),
+        shapes = appButtonShapesEntry(),
         contentPadding = SharedButtonContentPadding,
         content = content,
     )
@@ -1429,7 +1431,7 @@ internal fun AppOutlinedButton(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
-        shapes = appButtonShapes(),
+        shapes = appButtonShapesEntry(),
         border = appOutlinedButtonBorder(borderEnabled),
         contentPadding = SharedButtonContentPadding,
         content = content,
@@ -1780,7 +1782,7 @@ internal fun AppTitleBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(0, SharedFontWeightBold),
+        style = sharedTextStyleEntry(0, SharedFontWeightBold),
     )
 }
 
@@ -1802,7 +1804,7 @@ internal fun AppTitleBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(0, SharedFontWeightBold),
+        style = sharedTextStyleEntry(0, SharedFontWeightBold),
     )
 }
 
@@ -1824,7 +1826,7 @@ internal fun AppTitleSemiBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(0, SharedFontWeightSemiBold),
+        style = sharedTextStyleEntry(0, SharedFontWeightSemiBold),
     )
 }
 
@@ -1846,7 +1848,7 @@ internal fun AppTitleSemiBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(0, SharedFontWeightSemiBold),
+        style = sharedTextStyleEntry(0, SharedFontWeightSemiBold),
     )
 }
 
@@ -1868,7 +1870,7 @@ internal fun AppBodySemiBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(1, SharedFontWeightSemiBold),
+        style = sharedTextStyleEntry(1, SharedFontWeightSemiBold),
     )
 }
 
@@ -1890,7 +1892,7 @@ internal fun AppBodySemiBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(1, SharedFontWeightSemiBold),
+        style = sharedTextStyleEntry(1, SharedFontWeightSemiBold),
     )
 }
 
@@ -1912,7 +1914,7 @@ internal fun AppHeadlineBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(2, SharedFontWeightBold),
+        style = sharedTextStyleEntry(2, SharedFontWeightBold),
     )
 }
 
@@ -1934,7 +1936,7 @@ internal fun AppHeadlineBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(2, SharedFontWeightBold),
+        style = sharedTextStyleEntry(2, SharedFontWeightBold),
     )
 }
 
@@ -2082,7 +2084,7 @@ private fun <T : Any> sharedDefault(
     key: String,
     build: @Composable () -> T,
 ): T {
-    val scheme = appColorScheme()
+    val scheme = appColorSchemeEntry()
     if (cachedSharedDefaultsScheme !== scheme) {
         cachedSharedDefaultsScheme = scheme
         cachedSharedDefaults.clearDirect()
@@ -2119,7 +2121,7 @@ private var cachedButtonColors: ButtonColors? = null
 
 @Composable
 internal fun appButtonColors(): ButtonColors {
-    val scheme = appColorScheme()
+    val scheme = appColorSchemeEntry()
     val cached = cachedButtonColors
     if (cached != null && cachedButtonColorsFor === scheme) {
         return cached
@@ -2135,7 +2137,7 @@ private var cachedOutlinedButtonColors: ButtonColors? = null
 
 @Composable
 internal fun appOutlinedButtonColors(): ButtonColors {
-    val scheme = appColorScheme()
+    val scheme = appColorSchemeEntry()
     val cached = cachedOutlinedButtonColors
     if (cached != null && cachedOutlinedButtonColorsFor === scheme) {
         return cached
@@ -2151,7 +2153,7 @@ private var cachedTextButtonColors: ButtonColors? = null
 
 @Composable
 internal fun appTextButtonColors(): ButtonColors {
-    val scheme = appColorScheme()
+    val scheme = appColorSchemeEntry()
     val cached = cachedTextButtonColors
     if (cached != null && cachedTextButtonColorsFor === scheme) {
         return cached
@@ -2167,7 +2169,7 @@ private var cachedIconButtonColors: IconButtonColors? = null
 
 @Composable
 internal fun appIconButtonColors(): IconButtonColors {
-    val scheme = appColorScheme()
+    val scheme = appColorSchemeEntry()
     val cached = cachedIconButtonColors
     if (cached != null && cachedIconButtonColorsFor === scheme) {
         return cached
@@ -2183,7 +2185,7 @@ private var cachedFilterChipColors: SelectableChipColors? = null
 
 @Composable
 internal fun appFilterChipColors(): SelectableChipColors {
-    val scheme = appColorScheme()
+    val scheme = appColorSchemeEntry()
     val cached = cachedFilterChipColors
     if (cached != null && cachedFilterChipColorsFor === scheme) {
         return cached
@@ -2199,7 +2201,7 @@ private var cachedAssistChipColors: ChipColors? = null
 
 @Composable
 internal fun appAssistChipColors(): ChipColors {
-    val scheme = appColorScheme()
+    val scheme = appColorSchemeEntry()
     val cached = cachedAssistChipColors
     if (cached != null && cachedAssistChipColorsFor === scheme) {
         return cached
@@ -2215,7 +2217,7 @@ private var cachedInputChipColors: SelectableChipColors? = null
 
 @Composable
 internal fun appInputChipColors(): SelectableChipColors {
-    val scheme = appColorScheme()
+    val scheme = appColorSchemeEntry()
     val cached = cachedInputChipColors
     if (cached != null && cachedInputChipColorsFor === scheme) {
         return cached
@@ -2231,7 +2233,7 @@ private var cachedSwitchColors: SwitchColors? = null
 
 @Composable
 internal fun appSwitchColors(): SwitchColors {
-    val scheme = appColorScheme()
+    val scheme = appColorSchemeEntry()
     val cached = cachedSwitchColors
     if (cached != null && cachedSwitchColorsFor === scheme) {
         return cached
@@ -2247,7 +2249,7 @@ private var cachedCheckboxColors: CheckboxColors? = null
 
 @Composable
 internal fun appCheckboxColors(): CheckboxColors {
-    val scheme = appColorScheme()
+    val scheme = appColorSchemeEntry()
     val cached = cachedCheckboxColors
     if (cached != null && cachedCheckboxColorsFor === scheme) {
         return cached
@@ -2263,7 +2265,7 @@ private var cachedRadioButtonColors: RadioButtonColors? = null
 
 @Composable
 internal fun appRadioButtonColors(): RadioButtonColors {
-    val scheme = appColorScheme()
+    val scheme = appColorSchemeEntry()
     val cached = cachedRadioButtonColors
     if (cached != null && cachedRadioButtonColorsFor === scheme) {
         return cached
@@ -2279,7 +2281,7 @@ private var cachedOutlinedTextFieldColors: TextFieldColors? = null
 
 @Composable
 internal fun appOutlinedTextFieldColors(): TextFieldColors {
-    val scheme = appColorScheme()
+    val scheme = appColorSchemeEntry()
     val cached = cachedOutlinedTextFieldColors
     if (cached != null && cachedOutlinedTextFieldColorsFor === scheme) {
         return cached
@@ -2295,7 +2297,7 @@ private var cachedTopAppBarColors: TopAppBarColors? = null
 
 @Composable
 internal fun appTopAppBarColors(): TopAppBarColors {
-    val scheme = appColorScheme()
+    val scheme = appColorSchemeEntry()
     val cached = cachedTopAppBarColors
     if (cached != null && cachedTopAppBarColorsFor === scheme) {
         return cached
@@ -2346,7 +2348,7 @@ internal fun appCardColors(
     containerColor: Color,
     contentColor: Color,
 ): CardColors {
-    val scheme = appColorScheme()
+    val scheme = appColorSchemeEntry()
     if (cachedCardColors2For !== scheme) {
         cachedCardColors2For = scheme
         cachedCardColors2.clearDirect()
@@ -2389,7 +2391,7 @@ internal fun appCardColors(
     disabledContainerColor: Color,
     disabledContentColor: Color,
 ): CardColors {
-    val scheme = appColorScheme()
+    val scheme = appColorSchemeEntry()
     if (cachedCardColors3For !== scheme) {
         cachedCardColors3For = scheme
         cachedCardColors3.clearDirect()
@@ -2562,7 +2564,7 @@ internal fun sharedThenClip(
     val key = base to shape
     val cached = cachedThenClipModifiers[key]
     if (cached != null) return cached
-    val fresh = base.thenDirect(sharedClipModifier(shape))
+    val fresh = base.thenDirect(sharedClipModifierEntry(shape))
     if (cachedThenClipModifiers.sizeDirect() >= 32) {
         cachedThenClipModifiers.clearDirect()
     }
@@ -3422,7 +3424,7 @@ internal fun AppTitleSmallSemiBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(4, SharedFontWeightSemiBold),
+        style = sharedTextStyleEntry(4, SharedFontWeightSemiBold),
     )
 }
 @Composable
@@ -3441,7 +3443,7 @@ internal fun AppTitleSmallSemiBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(4, SharedFontWeightSemiBold),
+        style = sharedTextStyleEntry(4, SharedFontWeightSemiBold),
     )
 }
 @Composable
@@ -3460,7 +3462,7 @@ internal fun AppTitleSmallBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(4, SharedFontWeightBold),
+        style = sharedTextStyleEntry(4, SharedFontWeightBold),
     )
 }
 @Composable
@@ -3479,7 +3481,7 @@ internal fun AppTitleSmallBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(4, SharedFontWeightBold),
+        style = sharedTextStyleEntry(4, SharedFontWeightBold),
     )
 }
 @Composable
@@ -3498,7 +3500,7 @@ internal fun AppHeadlineSmallBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(3, SharedFontWeightBold),
+        style = sharedTextStyleEntry(3, SharedFontWeightBold),
     )
 }
 @Composable
@@ -3517,7 +3519,7 @@ internal fun AppHeadlineSmallBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(3, SharedFontWeightBold),
+        style = sharedTextStyleEntry(3, SharedFontWeightBold),
     )
 }
 @Composable
@@ -3536,7 +3538,7 @@ internal fun AppHeadlineMediumBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(5, SharedFontWeightBold),
+        style = sharedTextStyleEntry(5, SharedFontWeightBold),
     )
 }
 @Composable
@@ -3555,7 +3557,7 @@ internal fun AppHeadlineMediumBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(5, SharedFontWeightBold),
+        style = sharedTextStyleEntry(5, SharedFontWeightBold),
     )
 }
 @Composable
@@ -3706,7 +3708,7 @@ internal val SharedWidthIn104To160: Modifier = Modifier.widthInDirect(min = 104.
 internal val SharedFillMaxWidthHeight8: Modifier = SharedFillMaxWidth.heightDirect(8.dpDirect())
 internal val SharedFillMaxWidthPaddingV5: Modifier = SharedFillMaxWidth.paddingDirect(vertical = 5.dpDirect())
 internal val SharedFillMaxWidthPadding14: Modifier = SharedFillMaxWidth.paddingDirect(14.dpDirect())
-internal val SharedSize56CircleClip: Modifier = SharedSize56.thenDirect(sharedClipModifier(CircleShape))
+internal val SharedSize56CircleClip: Modifier = SharedSize56.thenDirect(sharedClipModifierEntry(CircleShape))
 internal val SharedFillMaxWidthHeightInMin52: Modifier =
     SharedFillMaxWidth.heightInDirect(min = 52.dpDirect())
 internal val SharedFillMaxWidthHeightInMin56: Modifier =
@@ -4047,7 +4049,7 @@ private fun <T : Any> cachedBorder(
     key: String,
     build: @Composable () -> T,
 ): T {
-    val scheme = appColorScheme()
+    val scheme = appColorSchemeEntry()
     if (cachedBorderScheme !== scheme) {
         cachedBorderScheme = scheme
         cachedBorders.clearDirect()
@@ -4140,7 +4142,7 @@ private val cachedCardColors = hashMapDirect<Long, CardColors>()
 
 @Composable
 internal fun appCardColors(containerColor: Color): CardColors {
-    val scheme = appColorScheme()
+    val scheme = appColorSchemeEntry()
     if (cachedCardColorsFor !== scheme) {
         cachedCardColorsFor = scheme
         cachedCardColors.clearDirect()
@@ -4218,7 +4220,7 @@ fun Modifier.verticalScrollbar(
     state: ScrollState,
     reverseScrolling: Boolean = false,
 ): Modifier {
-    val color = appOnSurfaceVariantColor()
+    val color = appOnSurfaceVariantColorEntry()
     val alpha = rememberScrollbarAlpha()
     // Perf (v10.50.0): thumb dp sizes were
     // converted to px on every draw frame;
@@ -4271,7 +4273,7 @@ fun Modifier.horizontalScrollbar(
     state: ScrollState,
     reverseScrolling: Boolean = false,
 ): Modifier {
-    val color = appOnSurfaceVariantColor()
+    val color = appOnSurfaceVariantColorEntry()
     val alpha = rememberScrollbarAlpha()
     // Perf (v10.50.0): thumb dp sizes were
     // converted to px on every draw frame;
@@ -4327,7 +4329,7 @@ private fun Modifier.lazyScrollbar(
     state: LazyListState,
     vertical: Boolean,
 ): Modifier {
-    val color = appOnSurfaceVariantColor()
+    val color = appOnSurfaceVariantColorEntry()
     val alpha = rememberScrollbarAlpha()
     // Perf (v10.50.0): thumb dp sizes were
     // converted to px on every draw frame;
@@ -4516,7 +4518,7 @@ fun InfoChip(label: String, icon: ImageVector? = null) {
     Surface(
         shape = appMediumShape(),
         color = appSurfaceContainerColor(),
-        contentColor = appOnSurfaceVariantColor(),
+        contentColor = appOnSurfaceVariantColorEntry(),
         border = appInfoChipBorder(),
     ) {
         AppCenterRowEntry(
@@ -4527,7 +4529,7 @@ fun InfoChip(label: String, icon: ImageVector? = null) {
                 AppIconEntry(
                     icon,
                     modifier = SharedSize18,
-                    tint = appPrimaryColor(),
+                    tint = appPrimaryColorEntry(),
                 )
             }
             AppTextDirect(
@@ -5076,7 +5078,7 @@ fun InstallButton(
 ) {
     if (app.isExternal) {
         // License does not allow in-store download: jump to official page.
-        val context = appContext()
+        val context = appContextEntry()
         if (com.tuxunopen.android.data.SettingsStore.offlineModeEnabled(context)) {
             // Offline mode (v1.2.0): do not jump out to the
             // browser either; say why the button is inert.
@@ -5131,7 +5133,7 @@ fun InstallButton(
                         AppTextDirect(
                             "下载中 ${state.percent}% · 点按取消" +
                                 if (state.bytesPerSecond > 0) {
-                                    " · " + formatSize(state.bytesPerSecond) + "/s"
+                                    " · " + formatSizeEntry(state.bytesPerSecond) + "/s"
                                 } else {
                                     ""
                                 },
@@ -5140,7 +5142,7 @@ fun InstallButton(
                     SpacerH6Entry()
                     AppLinearProgressEntry(
                         progress = { state.percent / 100f },
-                        modifier = sharedThenClip(SharedFillMaxWidthHeight6, appExtraSmallShape()),
+                        modifier = sharedThenClipEntry(SharedFillMaxWidthHeight6, appExtraSmallShape()),
                     )
                     // Retry wiring: the downloader's plain-language
                     // note (or the attempt count) is shown, never
@@ -5154,8 +5156,8 @@ fun InstallButton(
                         SpacerH4Entry()
                         AppTextDirect(
                             text = retryNote,
-                            style = sharedTextStyle(8, SharedFontWeightSemiBold),
-                            color = appPrimaryColor(),
+                            style = sharedTextStyleEntry(8, SharedFontWeightSemiBold),
+                            color = appPrimaryColorEntry(),
                         )
                     }
                 }
@@ -5263,14 +5265,14 @@ fun AppRow(
             "${app.versionName} · " +
                 formatAge(app.publishedAt) +
                 (app.stars?.letDirect {
-                    " · ★ ${formatStars(it)}"
+                    " · ★ ${formatStarsEntry(it)}"
                 } ?: "")
         } else {
             "${app.versionName} · " +
-                "${formatSize(app.apkSize)} · " +
+                "${formatSizeEntry(app.apkSize)} · " +
                 formatAge(app.publishedAt) +
                 (app.stars?.letDirect {
-                    " · ★ ${formatStars(it)}"
+                    " · ★ ${formatStarsEntry(it)}"
                 } ?: "")
         }
     }
@@ -5283,7 +5285,7 @@ fun AppRow(
         } else {
             modifier.thenDirect(SharedFillMaxWidth)
         },
-        shape = appExtraLargeShape(),
+        shape = appExtraLargeShapeEntry(),
         containerColor = appSurfaceContainerColor(),
     ) {
         // Button sits BELOW the text (device screenshot
@@ -5311,8 +5313,8 @@ fun AppRow(
                     AppFlowRowSpaced6V4 {
                         if (pinned) {
                             BadgeDirect(
-                                containerColor = appPrimaryContainerColor(),
-                                contentColor = appOnPrimaryContainerColor(),
+                                containerColor = appPrimaryContainerColorEntry(),
+                                contentColor = appOnPrimaryContainerColorEntry(),
                             ) { AppTextDirect("精选") }
                         }
                         if (stale) {
@@ -5331,7 +5333,7 @@ fun AppRow(
                             AppDescribedIconEntry(
                                 IconFavorite,
                                 contentDescription = "已收藏",
-                                tint = appErrorColor(),
+                                tint = appErrorColorEntry(),
                                 modifier = SharedSize16,
                             )
                         }
@@ -5340,7 +5342,7 @@ fun AppRow(
                 if (app.intro.isNotBlankDirect()) {
                     AppBodyTextEntry(
                         text = app.intro,
-                        color = appOnSurfaceVariantColor(),
+                        color = appOnSurfaceVariantColorEntry(),
                         maxLines = 2,
                         overflow = SharedOverflowEllipsis,
                     )
@@ -5349,7 +5351,7 @@ fun AppRow(
                 AppTextDirect(
                     text = metaLine,
                     style = appLabelMediumStyle(),
-                    color = appOnSurfaceVariantColor(),
+                    color = appOnSurfaceVariantColorEntry(),
                     maxLines = 1,
                     overflow = SharedOverflowEllipsis,
                 )
@@ -5358,13 +5360,13 @@ fun AppRow(
                     AppCenterRowEntry() {
                         AppIconEntry(
                             IconErrorOutline,
-                            tint = appErrorColor(),
+                            tint = appErrorColorEntry(),
                             modifier = SharedSize16,
                         )
                         SpacerW4Entry()
                         AppSmallTextEntry(
                             text = download.reason,
-                            color = appErrorColor(),
+                            color = appErrorColorEntry(),
                             modifier = sharedWeight(1f),
                         )
                     }
@@ -5380,14 +5382,14 @@ fun AppRow(
                             "把 ${app.name} 加入对比"
                         },
                         tint = if (compareSelected) {
-                            appPrimaryColor()
+                            appPrimaryColorEntry()
                         } else {
-                            appOnSurfaceVariantColor()
+                            appOnSurfaceVariantColorEntry()
                         },
                         modifier = SharedSize22
                             .backgroundDirect(
                                 if (compareSelected) {
-                                    appPrimaryContainerColor()
+                                    appPrimaryContainerColorEntry()
                                 } else {
                                     appSurfaceContainerHighColor()
                                 },
@@ -5424,25 +5426,25 @@ fun EmptyState(
 ) {
     AppColumnCenterBoth(modifier = SharedFillMaxWidthPaddingH32V48) {
         AppBoxDirect(
-            modifier = sharedThenClip(SharedSize84, appExtraLargeShape())
-                .thenDirect(sharedBackgroundModifier(appSurfaceContainerHighColor())),
+            modifier = sharedThenClipEntry(SharedSize84, appExtraLargeShapeEntry())
+                .thenDirect(sharedBackgroundModifierEntry(appSurfaceContainerHighColor())),
             contentAlignment = SharedAlignmentCenter,
         ) {
             AppIconEntry(
                 icon,
                 modifier = SharedSize40,
-                tint = appOnSurfaceVariantColor(),
+                tint = appOnSurfaceVariantColorEntry(),
             )
         }
         SpacerH16Entry()
         AppTextDirect(
             text = title,
-            style = sharedTextStyle(2, SharedFontWeightSemiBold),
+            style = sharedTextStyleEntry(2, SharedFontWeightSemiBold),
         )
         SpacerH6Entry()
         AppBodyTextEntry(
             text = subtitle,
-            color = appOnSurfaceVariantColor(),
+            color = appOnSurfaceVariantColorEntry(),
         )
         if (actionLabel != null && onAction != null) {
             SpacerH18Entry()
@@ -5458,7 +5460,7 @@ fun SectionTitle(text: String) {
     AppTextDirect(
         text = text,
         // 大换新 (v6.97.0, Play section headers):
-        style = sharedTextStyle(3, SharedFontWeightBold),
+        style = sharedTextStyleEntry(3, SharedFontWeightBold),
         modifier = SharedPaddingStart4Top24Bottom12
             .semanticsDirect { heading() },
     )
@@ -5480,7 +5482,7 @@ fun RemoteImage(
     var bitmap by rememberDirect(url) {
         mutableStateDirect(peekImageCache(url, 512))
     }
-    val imgContext = appContext()
+    val imgContext = appContextEntry()
     launchedEffectDirect(url) {
         if (bitmap != null) return@launchedEffectDirect
         // Thumbnails never need 1024px; 512 halves peak
@@ -5496,7 +5498,7 @@ fun RemoteImage(
             contentScale = contentScale,
         )
     } else {
-        AppBoxDirect(modifier = modifier.thenDirect(sharedBackgroundModifier(appSurfaceContainerHighColor())))
+        AppBoxDirect(modifier = modifier.thenDirect(sharedBackgroundModifierEntry(appSurfaceContainerHighColor())))
     }
 }
 
@@ -7307,3 +7309,101 @@ internal fun SpacerW16Entry() {
 internal fun SpacerW18Entry() {
     SpacerW18()
 }
+
+// v10.104.0 shared entries: own app* color/
+// shape/border/scheme/context, shared* style/
+// modifier, remember*State and tryCopyText
+// spellings written once, forwarding to the exact
+// definitions with the same parameters/defaults;
+// order, sizes and text unchanged.
+@Composable
+internal fun appOnSurfaceVariantColorEntry() =
+    appOnSurfaceVariantColor()
+
+@Composable
+internal fun appPrimaryColorEntry() =
+    appPrimaryColor()
+
+@Composable
+internal fun appOnPrimaryContainerColorEntry() =
+    appOnPrimaryContainerColor()
+
+@Composable
+internal fun appPrimaryContainerColorEntry() =
+    appPrimaryContainerColor()
+
+@Composable
+internal fun appSurfaceContainerLowColorEntry() =
+    appSurfaceContainerLowColor()
+
+@Composable
+internal fun appErrorColorEntry() =
+    appErrorColor()
+
+@Composable
+internal fun appExtraLargeShapeEntry() =
+    appExtraLargeShape()
+
+@Composable
+internal fun appLargeShapeEntry() =
+    appLargeShape()
+
+@Composable
+internal fun appFilterChipBorderEntry(
+    enabled: Boolean,
+    selected: Boolean,
+) =
+    appFilterChipBorder(enabled = enabled, selected = selected)
+
+@Composable
+internal fun appColorSchemeEntry() =
+    appColorScheme()
+
+@Composable
+internal fun appButtonShapesEntry() =
+    appButtonShapes()
+
+@Composable
+internal fun appTextButtonColorsEntry() =
+    appTextButtonColors()
+
+@Composable
+internal fun sharedTextStyleEntry(
+    slot: Int,
+    weight: FontWeight,
+) =
+    sharedTextStyle(slot = slot, weight = weight)
+
+internal fun sharedClipModifierEntry(shape: Shape) =
+    sharedClipModifier(shape = shape)
+
+internal fun sharedThenClipEntry(
+    base: Modifier,
+    shape: Shape,
+) =
+    sharedThenClip(base = base, shape = shape)
+
+internal fun sharedBackgroundModifierEntry(
+    color: Color,
+) =
+    sharedBackgroundModifier(color = color)
+
+@Composable
+internal fun rememberFalseStateEntry(vararg keys: Any?) =
+    rememberFalseState(*keys)
+
+@Composable
+internal fun rememberSaveableFalseStateEntry(
+    vararg keys: Any?,
+) =
+    rememberSaveableFalseState(*keys)
+
+@Composable
+internal fun appContextEntry() =
+    appContext()
+
+internal fun tryCopyTextEntry(
+    clipboard: androidx.compose.ui.platform.ClipboardManager,
+    text: String,
+) =
+    tryCopyText(clipboard = clipboard, text = text)

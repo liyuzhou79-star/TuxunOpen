@@ -226,11 +226,11 @@ data class AppHealthReport(
     fun toShareText(): String {
         val sb = stringBuilderDirect()
         sb.appendLineDirect("TuxunOpen 应用健康体检")
-        sb.appendLineDirect("体检时间：${formatDateTime(checkedAtMillis)}")
+        sb.appendLineDirect("体检时间：${formatDateTimeEntry(checkedAtMillis)}")
         sb.appendLineDirect(verdict)
         sb.appendLineDirect(
             "平均健康分 $averageScore，已装安装包合计 " +
-                formatSize(totalInstalledBytes) + "。",
+                formatSizeEntry(totalInstalledBytes) + "。",
         )
         for (entry in entries) {
             sb.appendLineDirect()
@@ -553,7 +553,7 @@ object AppHealthCheck {
                         severity = SharedAppHealthSeverityUrgent,
                         title = "有新版很久没更新",
                         detail = "目录里已经是 ${app.version}，" +
-                            "发布于 ${formatDate(app.publishedAt)}，" +
+                            "发布于 ${formatDateEntry(app.publishedAt)}，" +
                             "你装的还是 ${info.versionName ?: "旧版"}。" +
                             "拖太久可能错过安全修复。",
                         actionLabel = "去更新",
@@ -596,7 +596,7 @@ object AppHealthCheck {
                     kind = AppHealthIssueKind.LONG_UNUPDATED,
                     severity = SharedAppHealthSeverityNotice,
                     title = "很久没发新版",
-                    detail = "上次发布是 ${formatDate(app.publishedAt)}" +
+                    detail = "上次发布是 ${formatDateEntry(app.publishedAt)}" +
                         "（${formatAge(app.publishedAt)}）。" +
                         "不一定是停更，也可能只是很稳定。",
                     actionLabel = "看看详情",
@@ -661,7 +661,7 @@ object AppHealthCheck {
                         kind = AppHealthIssueKind.OVERSIZED,
                         severity = SharedAppHealthSeverityAttention,
                         title = "体积异常大",
-                        detail = "安装包 ${formatSize(installedBytes)}，" +
+                        detail = "安装包 ${formatSizeEntry(installedBytes)}，" +
                             "是「${app.category}」分类中位体积的" +
                             "约 ${formatFixed(ratio, 1)} 倍。" +
                             "空间紧张时可以考虑同类小体积替代。",
@@ -677,7 +677,7 @@ object AppHealthCheck {
                         kind = AppHealthIssueKind.OVERSIZED,
                         severity = SharedAppHealthSeverityNotice,
                         title = "体积偏大",
-                        detail = "安装包 ${formatSize(installedBytes)}，" +
+                        detail = "安装包 ${formatSizeEntry(installedBytes)}，" +
                             "是「${app.category}」分类中位体积的" +
                             "约 ${formatFixed(ratio, 1)} 倍。",
                         actionLabel = "看看详情",
@@ -694,8 +694,8 @@ object AppHealthCheck {
                         kind = AppHealthIssueKind.SIZE_MISMATCH,
                         severity = SharedAppHealthSeverityNotice,
                         title = "体积和目录对不上",
-                        detail = "本机安装包 ${formatSize(installedBytes)}，" +
-                            "目录里最新版是 ${formatSize(app.apkSize)}。" +
+                        detail = "本机安装包 ${formatSizeEntry(installedBytes)}，" +
+                            "目录里最新版是 ${formatSizeEntry(app.apkSize)}。" +
                             "可能是版本不同或分包不同，更新后一般就对上了。",
                         actionLabel = "去更新",
                     ),
@@ -1063,7 +1063,7 @@ object LocalRecommendationEngine {
                 reasons.addDirect(
                     RecommendationReason(
                         RecommendationReasonKind.POPULAR,
-                        "在 GitHub 有 ${formatStars(stars)} 星，很多人用",
+                        "在 GitHub 有 ${formatStarsEntry(stars)} 星，很多人用",
                         6,
                     ),
                 )
@@ -1272,16 +1272,16 @@ data class DownloadTrafficStats(
         get() = if (isEmpty) {
             "还没有下载流量记录，下载一次应用后这里就会有统计。"
         } else {
-            "一共下载了 $totalCount 次、${formatTrafficSize(totalBytes)}" +
-                "（Wi-Fi ${formatTrafficSize(wifiBytes)}，" +
-                "移动数据 ${formatTrafficSize(mobileBytes)}）。" +
+            "一共下载了 $totalCount 次、${formatTrafficSizeEntry(totalBytes)}" +
+                "（Wi-Fi ${formatTrafficSizeEntry(wifiBytes)}，" +
+                "移动数据 ${formatTrafficSizeEntry(mobileBytes)}）。" +
                 DownloadTrafficStore.ESTIMATE_NOTICE
         }
 }
 
 /** Traffic sizes: 0 is a real measured zero, not "大小未知". */
 fun formatTrafficSize(bytes: Long): String =
-    if (bytes <= 0) "0 B" else formatSize(bytes)
+    if (bytes <= 0) "0 B" else formatSizeEntry(bytes)
 
 /** Pure aggregation over traffic entries; [nowMillis] for windows. */
 fun downloadTrafficStats(
@@ -1467,7 +1467,7 @@ object DownloadTrafficStore {
     fun list(context: Context): List<DownloadTrafficEntry> {
         val raw = prefs(context).getStringDirect(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
-        val day = todayEpochDay()
+        val day = todayEpochDayEntry()
         val cached = trafficCache
         if (cached != null && cached.raw == raw &&
             cached.day == day
@@ -1704,12 +1704,12 @@ object DownloadHistoryExport {
         for (e in DownloadTrafficStore.list(context)) {
             sb.appendLineDirect(
                 listOfDirect(
-                    cell(formatDateTime(e.timeMillis)),
+                    cell(formatDateTimeEntry(e.timeMillis)),
                     cell(e.appId),
                     cell(e.appName),
                     cell(e.version),
                     e.bytes.toStringDirect(),
-                    cell(formatTrafficSize(e.bytes)),
+                    cell(formatTrafficSizeEntry(e.bytes)),
                     cell(e.networkKind.label),
                     if (e.ok) "1" else "0",
                 ).joinDirect(","),
@@ -1727,16 +1727,16 @@ object DownloadHistoryExport {
         val stats = DownloadTrafficStore.stats(context, nowMillis)
         val sb = stringBuilderDirect()
         sb.appendLineDirect("TuxunOpen 下载历史")
-        sb.appendLineDirect("导出时间：${formatDateTime(nowMillis)}")
+        sb.appendLineDirect("导出时间：${formatDateTimeEntry(nowMillis)}")
         sb.appendLineDirect(stats.summary)
         sb.appendLineDirect()
         sb.appendLineDirect("流量统计（估算，见上）")
-        sb.appendLineDirect("  今天：${formatTrafficSize(stats.todayBytes)}")
-        sb.appendLineDirect("  最近 7 天：${formatTrafficSize(stats.last7DaysBytes)}")
-        sb.appendLineDirect("  最近 30 天：${formatTrafficSize(stats.last30DaysBytes)}")
+        sb.appendLineDirect("  今天：${formatTrafficSizeEntry(stats.todayBytes)}")
+        sb.appendLineDirect("  最近 7 天：${formatTrafficSizeEntry(stats.last7DaysBytes)}")
+        sb.appendLineDirect("  最近 30 天：${formatTrafficSizeEntry(stats.last30DaysBytes)}")
         for (bucket in stats.byNetwork) {
             sb.appendLineDirect(
-                "  ${bucket.label}：${formatTrafficSize(bucket.bytes)}" +
+                "  ${bucket.label}：${formatTrafficSizeEntry(bucket.bytes)}" +
                     "（${bucket.count} 次）",
             )
         }
@@ -1745,7 +1745,7 @@ object DownloadHistoryExport {
             sb.appendLineDirect("下载最多的应用")
             for (bucket in stats.byApp) {
                 sb.appendLineDirect(
-                    "  ${bucket.label}：${formatTrafficSize(bucket.bytes)}" +
+                    "  ${bucket.label}：${formatTrafficSizeEntry(bucket.bytes)}" +
                         "（${bucket.count} 次）",
                 )
             }
@@ -1757,7 +1757,7 @@ object DownloadHistoryExport {
         }
         for (r in records) {
             sb.appendLineDirect(
-                "  ${formatDateTime(r.timeMillis)} ${r.appName} " +
+                "  ${formatDateTimeEntry(r.timeMillis)} ${r.appName} " +
                     "${r.version} ${if (r.ok) "成功" else "失败"}：" +
                     r.note,
             )
@@ -2086,7 +2086,7 @@ fun categoryBoard(
                 board
             },
             scoreOf = { (it.stars ?: 0L).coerceAtMostDirect(SharedIntMaxValue.toLongDirect()).toIntDirect() },
-            labelOf = { "${formatStars(it.stars ?: 0L)} 星" },
+            labelOf = { "${formatStarsEntry(it.stars ?: 0L)} 星" },
         ),
         smallestBoard = rankingEntries(
             runDirect {
@@ -2106,7 +2106,7 @@ fun categoryBoard(
                 (it.apkSize / 1024L).coerceAtMostDirect(SharedIntMaxValue.toLongDirect())
                     .toIntDirect()
             },
-            labelOf = { formatSize(it.apkSize) },
+            labelOf = { formatSizeEntry(it.apkSize) },
         ),
     )
 }
