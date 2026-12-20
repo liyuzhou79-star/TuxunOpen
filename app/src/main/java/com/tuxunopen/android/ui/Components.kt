@@ -122,6 +122,7 @@ import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.applyDirect
 import com.tuxunopen.android.data.isSafeHttpsAuthority
 import com.tuxunopen.android.data.endsWithDirect
+import com.tuxunopen.android.data.alsoDirect
 
 /**
  * In-memory image cache (v2.1.0 performance pass). Before this,
