@@ -20,15 +20,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -44,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
 import com.tuxunopen.android.BuildConfig
 import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.todayEpochDay
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.CatalogCoverageReport
 import com.tuxunopen.android.data.CoverageMetric
@@ -173,10 +169,10 @@ private fun V20Hero(
     title: String,
     body: String,
 ) {
-    Card(
+    AppCard(
         modifier = SharedFillMaxWidth,
         shape = appExtraLargeShape(),
-        colors = appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
+        containerColor = appPrimaryContainerColor(),
     ) {
         Row(
             modifier = SharedPadding20,
@@ -243,26 +239,22 @@ private fun V20ChipRow(
         horizontalArrangement = SpacedBy8,
         verticalArrangement = SpacedBy8,
     ) {
-        FilterChip(
-            colors = appFilterChipColors(),
+        AppFilterChip(
             selected = selected == null,
             onClick = {
                 Haptics.tick()
                 onSelect(null)
             },
-            label = { Text("全部") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, selected == null),
-            shapes = appFilterChipShapes(),
+            label = { Text("全部") }, border = appFilterChipBorder(true, selected == null),
         )
         for (label in labels) {
-            FilterChip(
-                colors = appFilterChipColors(),
+            AppFilterChip(
                 selected = selected == label,
                 onClick = {
                     Haptics.tick()
                     onSelect(if (selected == label) null else label)
                 },
-                label = { Text(label) }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, selected == label),
-                shapes = appFilterChipShapes(),
+                label = { Text(label) }, border = appFilterChipBorder(true, selected == label),
             )
         }
     }
@@ -305,13 +297,9 @@ private fun V20Bar(
             )
         }
         Spacer(SharedHeight5)
-        LinearProgressIndicator(
+        AppLinearProgress(
             progress = { fraction },
             modifier = SharedFillMaxWidthHeight6,
-            color = appLinearProgressColor(),
-            trackColor = appLinearProgressTrackColor(),
-            strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
-            gapSize = ProgressIndicatorDefaults.LinearIndicatorTrackGapSize,
         )
         if (!note.isNullOrBlankDirect()) {
             Spacer(SharedHeight3)
@@ -354,8 +342,12 @@ private data class FaqItem(
     val group: String,
     val question: String,
     val answer: String,
-    val actionLabel: String? = null,
-    val action: V20Action? = null,
+    // Perf (v10.80.0): most FAQs jump to the same
+    // place; that pair is the default now and the
+    // repeated lines are gone. FAQs with no jump
+    // pass null explicitly, the rest keep theirs.
+    val actionLabel: String? = "打开我的",
+    val action: V20Action? = V20Action.TAB_MY,
 ) {
     // Perf (v10.8.0): help search re-scanned the
     // question, the (long) answer and the group
@@ -426,7 +418,7 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "系统会让你给 TuxunOpen 开「允许安装未知应用」。" +
     "按系统弹窗去设置里打开这个开关，回来重新点安装即可。" +
     "不想开的话，商店里其它功能照常能用，只是装不了新 App。",
-),
+null, null, ),
     FaqItem(
     "下载与安装",
     "「官方外链」是什么意思？为什么不能在店里直接下？",
@@ -443,14 +435,14 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "或链接本身失效时，会弹一句大白话提示，不会退出商店。" +
     "这时可以点详情页的「复制官方链接」，粘贴到浏览器里打开；" +
     "还不行多半是作者页面暂时抽风，过会儿再试。",
-),
+null, null, ),
     FaqItem(
     "下载与安装",
     "下载前提示空间不够，是什么意思？",
     "商店下载前会先看手机剩余空间：不够装这个包加一点余量时，" +
     "会提前拦下并写清还要多少、还剩多少，不会下到一半才失败。" +
     "清一点空间再点下载，之前下好的部分会保留续传，不用从头来。",
-),
+null, null, ),
     FaqItem(
     "找应用",
     "怎么只看官方外链，或者只看能在店里直接下的？",
@@ -484,7 +476,7 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "签名的（比如你之前从别处装的）。商店不会强行覆盖，" +
     "会单独标注出来。想换成目录版，需要先卸载旧的再装，" +
     "注意卸载会清掉那个 App 的数据，先自己备份重要的。",
-),
+null, null, ),
     FaqItem(
     "更新",
     "能不能让它自己在合适的时机更新？",
@@ -545,7 +537,7 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "不等于它什么权限都不要。已经装了的 App，" +
     "详情页会直接读手机里真实的权限列表；没装的，" +
     "等装好后再看就是准的。",
-),
+null, null, ),
     FaqItem(
     "目录与来源",
     "目录多久更新一次？离线时能用吗？",
@@ -928,7 +920,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "批量管理、收藏、设置、关于八个常用的；对比、" +
     "统计、报告、分享等都在「更多工具」里，点一下" +
     "展开，功能一项没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "找应用",
@@ -936,7 +927,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "v3.7.0 把存储、数据管理和设置备份收进了设置页" +
     "底部的「更多设置」，点一下展开。清理缓存、恢复" +
     "默认这些低频操作都在里面，功能一项没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "找应用",
@@ -944,7 +934,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "v3.8.0 把重复的删了：版本、大小、更新日期和分类" +
     "在详情顶部的信息片里，信息卡只留许可证、星标和" +
     "官方来源，不再两处各写一遍。信息一项没少。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "找应用",
@@ -952,7 +941,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "v3.9.0 把 App 卡片上的质量徽标删了：卡片只留" +
     "名称、两行介绍和版本大小，变矮了、一屏能多看" +
     "几个。质量分在分类深度和统计页还能看。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "看详情",
@@ -961,7 +949,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "区开头是同一句话，要读两遍。现在顶部留短介绍，" +
     "「介绍」区只写没说过的部分；没有多余内容时整区" +
     "不出现。信息一点没少，只是少读一遍。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "看详情",
@@ -970,7 +957,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "时，整区不出现，不再留一行占位字。有截图、有权限" +
     "记录或已经装了的，照常显示。官方外链 App 的技术" +
     "细节也不再写空白的下载文件行。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "看详情",
@@ -980,7 +966,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "说明里都有）；版本历史不再重复当前版本那一条" +
     "（顶部信息片和更新说明已经写了），只列更早的" +
     "版本。长更新说明默认折叠，点「展开全文」看完。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "看详情",
@@ -990,7 +975,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "和每组重复的总计数；版本历史的官方发布页收成小" +
     "按钮。列表里官方外链 App 不再重复写「官方外链」" +
     "（按钮已经写了去哪下）。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "看详情",
@@ -1000,7 +984,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "点「展开全部历程」能看全，内容一条没删。为你推" +
     "荐的卡片也限了高低，详情页同类推荐收成四行，" +
     "页面主体更突出。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "看详情",
@@ -1010,7 +993,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "只露前几条，底部能展开全部；一搜或选组，匹配" +
     "的立刻全显。内容一条没删，分享和复制清单仍是" +
     "全量。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "看详情",
@@ -1019,7 +1001,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "有的许可证，其余常见的点「展开其他」能看全；" +
     "详情页每组权限超过六项默认只露前六项加总数，" +
     "点「展开全部」看完。内容一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "看详情",
@@ -1029,7 +1010,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "部」能看全每一项（以前靠后的只有汇总数）；下载" +
     "记录默认只露最近十五条，点底部能展开全部。内容" +
     "一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "看详情",
@@ -1038,7 +1018,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "十个、搜了全显匹配项；订阅展开默认列十二个，点" +
     "「展开全部」能看全（以前其余只有个数）；资料缺" +
     "口名单展开后也能收起。内容一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "看详情",
@@ -1047,7 +1026,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "条旧版本，点「展开全部」看完；分布图点开一个分" +
     "组默认列十二个，同样能展开看全。首页可选区块的" +
     "计算也做了缓存，滚动更顺。内容一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "看更新",
@@ -1056,7 +1034,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "版」两组默认各只露前十个；「我的评分」默认只露" +
     "前十五条、笔记预览限三行（全文在详情页看）。都" +
     "能点「展开全部」看全，内容一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "看更新",
@@ -1066,7 +1043,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "十五个/最近十五条，点「展开全部」看全；全部清理" +
     "仍清全部包，不只清露出的。已装清单的计算也做了" +
     "缓存，滚动更顺。内容一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "看更新",
@@ -1075,7 +1051,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "「订阅管理」里的作者默认只露收录最多的前十二位，" +
     "点「展开全部」看全；搜作者时匹配的全显。导出、" +
     "全部下载等批量操作仍作用于全部收藏。内容一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "看更新",
@@ -1085,7 +1060,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "分享清单默认前二十个，点「展开全部」看全；切分类、" +
     "改关键词或筛选会自动回到收起。分享、导入等操作" +
     "仍作用于全部。内容一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "看更新",
@@ -1095,7 +1069,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "最近命中的新应用默认前十个，点「展开全部」看全。" +
     "全部暂停、清除已结束、清空订阅等操作仍作用于" +
     "全部。内容一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "看更新",
@@ -1105,7 +1078,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "十五个、不会重复导入的默认前十个，点「展开全部」" +
     "看全。全选、全部已读、清空仍作用于全部。内容" +
     "一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "看更新",
@@ -1115,7 +1087,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "下架前十个、变更历史前十五次，为你推荐默认前" +
     "十五个，点「展开全部」看全。清空历史仍清全部。" +
     "内容一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "看更新",
@@ -1124,7 +1095,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "存储与流量月报的下载明细默认前十五条，已装清单" +
     "默认前十五个，点「展开全部」看全。月报导出仍按" +
     "整月算，全选和批量卸载仍作用于全部。内容一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "看更新",
@@ -1133,7 +1103,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "十五个，对比选 App 时搜索结果默认前二十个，点" +
     "「展开全部」看全，换筛选或搜索词自动收回。全部" +
     "更新仍作用于全部，内容一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "看详情",
@@ -1142,7 +1111,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "哪，进页面更快；收藏页标签默认只露前十二个，" +
     "点「展开全部」看全，选中的标签不会被藏起来。" +
     "内容一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1151,7 +1119,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "康度以前每次刷新都要把全部数据重数好几遍，" +
     "现在一次算好、记住结果，下载进度跳动和滚动" +
     "时不再反复重算。样子和内容一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1160,7 +1127,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "每个数字，和商店统计的头部与分布，以前都要" +
     "把目录扫十几遍才数得完。现在一趟算齐、记住" +
     "结果，切换和滚动更轻。样子和内容一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1169,7 +1135,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "字、通知中心每类的总数和未读、目录健康度的" +
     "覆盖与缺口，以前都要反复重数。现在一趟算齐、" +
     "记住结果，刷新和滚动更轻。样子内容一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1178,7 +1143,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "下载流量统计以前都要把记录和目录反复扫很多" +
     "遍才数得完。现在一趟算齐、记住结果，进统计" +
     "页和滚动更轻。样子和内容一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1188,7 +1152,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "类深度页每个分类的个数，以前都要反复重数。" +
     "现在一趟算齐、记住结果，刷新和滚动更轻。" +
     "样子和内容一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1197,7 +1160,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "遍目录，目录刷新数新增下架、订阅页的分类作" +
     "者表也反复重数。现在一趟算齐、记住结果，打" +
     "开和滚动更轻。样子和内容一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1207,7 +1169,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "搜索页的作者与许可证计数，以前都要反复重数。" +
     "现在一趟算齐、记住结果，勾选、切换和滚动更" +
     "轻。样子和内容一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1217,7 +1178,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "图片预加载的缓存计数和目录趋势统计，以前都要" +
     "反复重数。现在一趟算齐，下载时刷新更轻。样子" +
     "和内容一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1227,7 +1187,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "本与日子榜、对比表的整表重建，以前每次刷新" +
     "都要重算。现在记住结果、单趟算齐，切换和滚" +
     "动更轻。样子和内容一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1238,7 +1197,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "和对比导出的胜负，以前每读一个数都要重扫一" +
     "遍。现在一趟算齐记住，数字不变。样子和内容" +
     "一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1249,7 +1207,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "分，下载分析的估算体积，性能审计合计与目录" +
     "新增更新对比，以前每次刷新都要重算。现在一" +
     "趟算齐记住，数字不变。样子和内容一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1261,7 +1218,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "批量卸载与批量更新确认、首页区块计数和分类" +
     "深度，以前每次刷新都要重算。现在一趟算齐记" +
     "住，数字不变。样子和内容一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1271,7 +1227,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "的最高点，以前每次刷新都要重算。现在一趟算" +
     "齐记住，名单、顺序和数字不变。样子和内容一" +
     "条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1281,7 +1236,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "自己下拉或点刷新才显示转圈。切回商店的自动" +
     "刷新间隔也放宽，图标预热延后，不跟首屏抢网" +
     "络。目录还是会自己更新到最新。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1291,7 +1245,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "载记录，以前每次刷新都要拿每一行去全目录里逐" +
     "个找对应的 App。现在一趟算齐记住，名单、顺序" +
     "和数字不变。样子和内容一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1301,7 +1254,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "看过，以前每一行都要去全目录里逐个找对应的" +
     " App。现在先建好索引记住，名单、顺序和数字" +
     "不变。样子和内容一条没删。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1310,7 +1262,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "刷新到新目录也先上屏，图标预加载和记录整理" +
     "放到后台慢慢做，不再堵着顶部加载。内容和" +
     "样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1319,7 +1270,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "这份不整页重排，坏图标链接不再反复等超时；" +
     "批量重试、更新日志、评分排序等反复重算也改" +
     "成记住结果。内容、样子和数字不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1328,7 +1278,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "缓存目录先上屏、刷新立刻开始；目录没变时" +
     "不再做差异计算，首页各区只挑前几个不全排序。" +
     "内容和顺序不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1336,7 +1285,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "v6.18.0 起通知收件箱在后台读、不占主线程，" +
     "目录没变就不重读；自动更新没开时不再查电量" +
     "和网络；目录记录加锁防撞车。内容不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1346,7 +1294,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "只留徽标；原入口改叫「全部」，点开是全部" +
     "App。各页没用的筛选和排序都删了，剩下的" +
     "筛选条下滑自动隐藏、上滑回来，列表占满屏。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1355,7 +1302,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "15 份存档不再堵在首帧前读，改打开后后台读" +
     "回来；首页需要的设置、收藏照常先行。内容" +
     "和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1364,7 +1310,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "星高的排前面，为你推荐固定综合顺序，通知" +
     "中心只留「只看未读」；各页页脚旁白删了，" +
     "打开直接看列表。功能一项没少。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1373,7 +1318,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "搜索和分类里删掉的旧筛选残留也清干净了；" +
     "快捷方式和通知权限改打开后再处理，不堵" +
     "第一屏。看到的内容和顺序不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1382,7 +1326,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "不再堵第一屏；首页区块名单和未读条数也不再" +
     "反复重算，删掉的旧排序残留清干净了。" +
     "看到的内容和数字不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1390,7 +1333,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "v6.24.0 起清掉了一整链早就不用了的旧卡片" +
     "和旧存档代码，首页区块名单也不再反复重算。" +
     "看到的页面和内容不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1399,7 +1341,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "权限克制、许可证宽松的筛选早删了，现在看首页" +
     "对应的精选区；自动发现是徽标不是分类。剩下的" +
     "旧分享和旧审计代码也清干净了，页面样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1408,7 +1349,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "以前整个数据层原样塞进包里，现在只留真正" +
     "用到的代码。剩下的没人用的旧函数也清掉。" +
     "页面和用法不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1418,7 +1358,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "拿时间或名字当编号，碰上两条一模一样的" +
     "记录就可能撞号闪退；现在编号带上位置，" +
     "离线包也改用完整路径。看到的列表不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1428,7 +1367,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "名只差大小写、恢复的名单里有重复编号、或" +
     "分类正好叫 other，都不会再撞号闪退。订阅" +
     "页的勾选状态也改成查现成名单，滑起来更轻。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1438,7 +1376,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "App 在分类和搜索的分类按钮里找不到。现在" +
     "新分类会自动多一个按钮，搜索也只算一遍、" +
     "更快。原来的分类顺序和数量不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1448,7 +1385,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "读缓存。现在缓存里有就直接显示，每行的" +
     "版本大小时间也只算一次，滑起来更轻。" +
     "样子和内容不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1459,7 +1395,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "名字还重复算三遍。现在规则只备一份、" +
     "名字只算一次，拼音转换也不再反复" +
     "查方法。搜到的结果和顺序不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1469,7 +1404,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "只为拿前面几个。现在一趟挑完，精选置顶" +
     "也改成一趟分拣，详情页的介绍文本只算" +
     "一次。名单、顺序和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1480,7 +1414,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "反复加工。现在查询词只切一次，规范文" +
     "本直接用，搜索没选分类也不再复制整份" +
     "目录。结果和顺序不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1491,7 +1424,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "一遍。现在规则只编一次、满 60 行就停，" +
     "外链判断、下载和分享的文件名清洗也一" +
     "样收口。显示一字不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1501,7 +1433,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "条日志都要现建一个格式化器，建一次要" +
     "解析格式、装历法数据。现在每条线程留" +
     "一个反复用，日期样子一字不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1512,7 +1443,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "把整篇复制了才数。现在区块开关只查一" +
     "次，精选同趟分拣，介绍只扫首尾。区块" +
     "和名单不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1523,7 +1453,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "下载进度跳动不再复制；没图标的占位色" +
     "直接挑，日期标签手动补零。名单、顺序" +
     "和样子不变，离线目录同步到 342 个。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1534,7 +1463,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "原地排序，不再复制好几遍。大小、星标、" +
     "百分比标签改手动拼小数，不再每张卡解析" +
     "一遍格式。结果、顺序和标签样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1546,7 +1474,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "累加。平均评分、时钟、日期这些标签也改" +
     "手动拼，不再解析格式串。名单、顺序、统" +
     "计数字和标签样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1557,7 +1484,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "词），现在条件只算一次、扫多少个都复用。" +
     "许可证分组也不再把许可证整串转大写复制。" +
     "命中的名单、顺序和分组不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1570,7 +1496,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "一趟累加计数、星标和代表名，不再把每组" +
     "名单整组建出来。名单、顺序、数字和样子" +
     "不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1582,7 +1507,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "行也并进主循环；健康体检的中位数一趟收集" +
     "；详情页的权限大白话词表只建一次，不再每次" +
     "打开都重建。数字、顺序和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1593,7 +1517,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "告查重复以前把每个应用都分组建名单，现在" +
     "只记住重复的那几组；各种设置和记录的查表" +
     "也只规范一次。数字、顺序和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1604,7 +1527,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "相加。两个应用对比权限、目录刷新记变化、" +
     "按体积展开分布也都改成一趟做完。数字、" +
     "顺序和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1616,7 +1538,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "搜索时同一段话不再查两遍，名字整理好记" +
     "住；分类页筛选和精选置前一趟做完；清理" +
     "其他缓存只走一趟。数字、顺序和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1628,7 +1549,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "和残缺包各扫一遍下载目录，现在共用一份名" +
     "单；分类计数也一趟算完。数字、顺序和样子" +
     "不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1639,7 +1559,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "遍，现在只建一遍；搜索历史、最近看过和订" +
     "阅恢复改成一趟整理好；已装应用的权限名单" +
     "也一趟算完。数字、顺序和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1650,7 +1569,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "缀只拼一遍；覆盖报告一趟分好店内和 GitHub " +
     "名单；旧清理的释放数字只算真删掉的文件，不" +
     "再虚报。名单、顺序和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1661,7 +1579,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "整个目录数在下的，现在只看下载表；口味画像" +
     "和网络流量统计的计数也一趟数完。数字、顺序" +
     "和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1671,7 +1588,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "齐全度以前分三趟算，现在一趟算完；对比挑选" +
     "页前 20 个候选记住不反复复制；重复组名单原" +
     "地排序。数字、顺序和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1682,7 +1598,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "匹配预设记住不重算；许可证和作者统计的「其" +
     "他」尾数不再复制一份再加。数字、顺序和样子" +
     "不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1692,7 +1607,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "分五趟算名单、总大小和更新数，现在两趟算" +
     "完；收藏分享和统计切片的名单也改一趟拼好。" +
     "数字、顺序和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1702,7 +1616,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "首页最近看过和新收录以前拼几份名单，现在" +
     "一趟收集到五个就停；分类芯片和已装名单也" +
     "少绕一圈。结果、顺序和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1711,7 +1624,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "五趟，现在一趟收集到上限就停；对比名单读" +
     "写、粘贴导入收藏、目录快照名单也都少绕一" +
     "圈。结果、顺序和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1721,7 +1633,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "录、批量勾选和收藏短码导入，以前都要绕" +
     "几趟，现在一趟读好。名单、顺序和样子不" +
     "变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1730,7 +1641,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "走势、保存搜索的筛选条件、收藏分组导入" +
     "并入和中位数计算，以前都要绕几趟，现在" +
     "一趟做好。条件、成员和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1739,7 +1649,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "收录日志、权限分组、更新通知判定和推荐" +
     "信号，以前都要绕几趟，现在一趟做好。" +
     "内容、顺序和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1748,7 +1657,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "下架名单、收藏分组、对比表和备份导入" +
     "的 id，以前都要绕几趟，现在一趟做好。" +
     "内容、顺序和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1757,7 +1665,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "备份导出、标签导入、详情版本历史、" +
     "离线包和帮助分组，以前都要绕几趟，" +
     "现在一趟做好。内容、顺序和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1766,7 +1673,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "月报活跃日、批量名单、高危权限、" +
     "导入合并和收藏短码，以前都要绕几趟，" +
     "现在一趟做好。内容、顺序和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1776,7 +1682,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "分类榜单、收藏导出、月报和小组件，" +
     "以前都要绕几趟，现在一趟做好。" +
     "内容、顺序和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1785,7 +1690,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "首页名单、收藏筛选、收藏分组、" +
     "备份导入和分布切片，以前都要绕几趟，" +
     "现在一趟做好。内容、顺序和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1796,7 +1700,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "月报记录，以前都要绕几趟，现在" +
     "一趟做好。离线目录也同步到 385 个。" +
     "内容、顺序和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1806,7 +1709,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "首页区块、收件箱和体积分布，" +
     "以前都要绕几趟，现在一趟做好。" +
     "内容、顺序和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1816,7 +1718,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "分类榜单、月报、功能清单和" +
     "各页索引，以前都要绕几趟，现在" +
     "一趟做好。内容、顺序和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1826,7 +1727,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "校验计数和备份导出，以前都要" +
     "绕几趟，现在一趟做好。内容、" +
     "顺序和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1836,7 +1736,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "集合复制，以前都要绕几趟，" +
     "现在直扫直拼。内容、顺序和" +
     "样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1846,7 +1745,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "和首尾查找，以前都要绕几趟，" +
     "现在直收直扫。内容、顺序和" +
     "样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1856,7 +1754,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "和外链校验以前走正则，现在" +
     "只算一遍、逐字直扫。内容、" +
     "顺序和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1866,7 +1763,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "清洗逐字直扫，修剪和大小写" +
     "没变化就不复制。内容、顺序" +
     "和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1876,7 +1772,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "大小写比对和数字解析改逐字" +
     "直扫。内容、顺序和样子" +
     "不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1886,7 +1781,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "改直判直比，剩下包含查找和" +
     "字符修剪逐字直扫。内容、" +
     "顺序和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1896,7 +1790,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "取位改一趟直走，子串直查" +
     "边界。内容、顺序和样子" +
     "不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1905,7 +1798,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "域、建名单建映射、原地排序" +
     "和截尾改直走，校验直判。" +
     "内容、顺序和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "修复",
@@ -1914,7 +1806,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "败：打开商店会自动重新拉" +
     "取目录，缓存和包内目录都" +
     "能正常读出，不用清数据。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1923,7 +1814,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "只读尾部不再整份读入，缓存" +
     "遍历直走，文件大小一查。内" +
     "容、顺序和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1932,7 +1822,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "写改流式少拷贝，图片按大小" +
     "预分配，设置只读单键。内容" +
     "和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),
     FaqItem(
     "顺滑",
@@ -1941,7 +1830,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "线目录已同步；摘要器复用、" +
     "建目录一查，继续删重复活。" +
     "内容和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "目录",
     "离线目录有多少个？",
@@ -1949,7 +1837,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "个，断网打开也能看。查文件" +
     "一查到底，目录读入按大小预" +
     "分配。样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "目录",
     "本地数据读取怎么更顺了？",
@@ -1957,7 +1844,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "个；本地设置、收藏、历史的" +
     "读取不再反复查表，空名单直" +
     "接返回。数据和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "目录",
     "离线包列表怎么更顺了？",
@@ -1965,7 +1851,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "个；离线包找主人改索引直查" +
     "，下载记录计数不再建对象。" +
     "名单和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "目录",
     "检查更新怎么更稳了？",
@@ -1973,14 +1858,12 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "个；检查更新的读入加了上限" +
     "，网络标识带真实版本号，日" +
     "期标签复用。样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "目录",
     "统计页怎么更顺了？",
     "v6.83.0 离线目录同步到 1360" +
     "个；统计分桶和索引少建重复" +
     "对象。名单和样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "目录",
     "切换页面怎么不拉伸了？",
@@ -1988,14 +1871,12 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "个；页面切换只淡入淡出、" +
     "不再拉伸挤压，搜索缓存也" +
     "装得下整个目录。名单不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "账号",
     "怎么给 App 点星标？",
     "v6.85.0 起在「我的 → GitHub 账号」用验证码登录" +
     " GitHub，详情页就能点星标，还能看「我星标的」。" +
     "密码不经过本店，令牌加密存在手机上，退出就删。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "目录",
     "首页和订阅怎么更顺了？",
@@ -2003,7 +1884,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "个；首页、订阅和流量索引" +
     "一次到位少扩容，失败图标" +
     "名单也封顶。名单不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "目录",
     "搜索和刷新怎么更顺了？",
@@ -2011,7 +1891,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "个；搜索缓存、已装缓存和" +
     "目录刷新一次到位少扩容。" +
     "结果和名单不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "目录",
     "目录刷新失败、还是旧目录怎么办？",
@@ -2019,7 +1898,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "十几 MB，旧版上限太小把新目录拒了。" +
     "现在上限放宽、传输压缩，刷新就能拿到" +
     "最新目录；失败也会大白话说清原因。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "目录",
     "详情页同类推荐怎么更顺了？",
@@ -2027,14 +1905,12 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "同类推荐只留前四名不再整表" +
     "排序，搜索命中表一次到位。" +
     "推荐和结果不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "界面",
     "列表卡片怎么变样了？",
     "v6.90.0 大换新第二波：全 App 列表卡" +
     "和目录状态卡换现代版式，离线目录" +
     " 2168 个。功能和顺序不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "界面",
     "首页顶上那张大卡是什么？",
@@ -2042,14 +1918,12 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "店内直装、官方外链都是真数字，" +
     "下面按钮直达搜索；快捷入口和分类卡" +
     "图标也换了新样子。名单和顺序不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "目录",
     "连点刷新会报错吗？",
     "v6.92.0 修好了并发刷新撞车：手动刷新" +
     "和自动刷新同时跑也不会互相踩缓存。" +
     "离线目录 2168 个，详情页版式同步换新。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "目录",
     "搜错字时推荐怎么更顺了？",
@@ -2057,14 +1931,12 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "「你是不是想找」只留最接近的" +
     "几个，不再整表排序，模糊匹配" +
     "也不再反复分配。结果不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "界面",
     "滑很远点详情，回来位置还在吗？",
     "v6.94.0 修好了：首页、分类、搜索、" +
     "更新的滚动位置都保留，分类全部改按" +
     "最新在前，还加了随机 App。目录 2290 个。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "界面",
     "搜索和关于页怎么变样了？",
@@ -2072,7 +1944,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "和关于页大卡换现代版式；粘贴超长" +
     "关键词也不会卡，搜索记录自动去重。" +
     "结果和顺序不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "目录",
     "目录变大后搜索会不会变卡？",
@@ -2080,21 +1951,18 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "首字母/拼音缓存上限放大，目录再涨" +
     "也不会反复清仓重算，英文名不再白算" +
     "拼音。结果和顺序不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "界面",
     "首页和分类怎么变样了？",
     "v6.97.0 大换新：分区标题更大、分类" +
     "头卡三格真数字、精选横架换新。目录" +
     " 2690 个，滚动位置照样保留。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "界面",
     "详情页怎么变样了？",
     "v6.98.0 大换新：数据条、截图横架、" +
     "信息卡和星标按钮都换新，离线目录 " +
     "2690 个。长名字不再挤返回键。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "目录",
     "目录变大后打开会不会变慢？",
@@ -2102,7 +1970,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "目录和刷新对比的内部表都按两千多" +
     "个的规模预分配，不再边装边扩容。" +
     "名单、顺序和文字不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "目录",
     "爬虫按什么规则收录？",
@@ -2111,7 +1978,6 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "星标够或精选、非归档非 fork、包名能" +
     "提取、去重、黑名单拦 mod/crack。目录" +
     " 2690 个。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "更新",
     "更新页和下载队列换了什么？",
@@ -2119,536 +1985,434 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "下载队列卡片换成大圆角新样子；筛选、" +
     "展开和队列滚动位置转屏或重开都记得；" +
     "批量更新的暂停/取消不再挤标题。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "界面",
     "滑到一半返回会跳回顶部吗？",
     "v7.2.0：不会。首页、分类、搜索、更新和我的、设置、关于、详情等页面滚动位置都保留，返回接着看。目录 2690 个，下载记录行直接显示次数。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "发现",
     "随机 App 会不会连着抽到同一个？",
     "v7.3.0：不会。首页骰子、随便逛逛、我的页随机和分类头卡里的随机都记住上一个，目录 2690 个里抽下一个时避开它；分类里抽只抽本分类，全部就是全目录。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "分类全部排序会不会卡？",
     "v7.4.0：目录 2690 个；全部按时间排序和全 App 四十多处排序的内部下标改成不装箱的稳定归并排序，名单和顺序逐条不变，只是少造几千个临时对象。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "界面",
     "首页顶部为什么变简了？",
     "v7.5.0：总数和更新时间只在目录卡写一次，头卡只留店内直装、官方外链、分类数和搜索。目录 2690 个，入口一个没少。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "界面",
     "分类头卡的数字是什么意思？",
     "v7.6.0：标题写这个分类一共多少个，三格分别是店内直装、你已装、有新版，不再重复报总数。目录 2690 个。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "界面",
     "详情页展开的技术细节返回会收起吗？",
     "v7.7.0：不会，技术细节和版本历史展开状态按 App 保留，滚动位置也保留。目录 2690 个。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "界面",
     "我的页顶部为什么变简了？",
     "v7.8.0：收藏、未读、记录次数都在各自那一行写，顶部不再重复报数。目录 2829 个，入口一个没少。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "搜索",
     "搜索的分类和展开状态会保留吗？",
     "v7.9.0：会。搜的词、选的分类、展开全部都保留，切换页面回来还在；每个分类后面还写了真实个数。目录 2829 个。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "这一版快在哪？",
     "v8.0.0：目录 2829 个；按时间、大小这类数字排序时，数字键不再逐个装箱，筛选表和拆分长文本也按规模预分配。名单、顺序和文字逐条不变，只是少造临时对象。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "稳定",
     "同名的 App 会让列表闪退吗？",
     "v8.1.0：不会了。目录 2829 个里真有三个 id 相同的 App 以前挤进同一列表会重复 key 闪退，现在列表按 id 加包名认人；对比、收藏筛选、统计展开等状态切换页面回来也都保留。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "详情",
     "截图太小看不清怎么办？",
     "v8.2.0：点开截图后双指捏合或双击就能放大到 4 倍，放大后可以拖动看细节，再双击回到原样；放大时左右滑不会误换图，换一张图自动恢复原大小。目录 2829 个。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "界面里的排名为什么更快了？",
     "v8.3.0：目录 2919 个；我的页、分类、下载记录这些界面里的数字排序（个数、包大小、时间）不再逐个装箱，导入和标签的长文本拆分按长度预分配，名单尾部裁剪一次完成。名单、顺序和文字逐条不变，只是少造临时对象。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "顺滑",
     "目录数据带空格会不会认错许可证或下载方式？",
     "v8.4.0：目录解析把许可证、下载方式、版本和所有链接首尾空格都清掉再判断，带空格也不会把官方外链误判成店内下载、不会认错许可证；空主机名的假链接也会被拦下。筛选、展开和作者搜索切页面或杀进程后还在。目录 2919 个。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "更新",
     "装的是正式版，为什么以前还会提示有更新？",
     "v8.5.0：目录版本带 beta、rc 这类测试后缀或 +构建号时，以前会被算成比正式版还新，误报更新。现在测试版排在同号正式版前面、构建号不参与比较，不再误报；日期版和渠道后缀的比较不变。目录 2919 个。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "顺滑",
     "列表滑起来为什么比以前省一点？",
     "这一版把每个 App 的列表钥匙改成只算一次存好，以前每次刷新界面都要现拼一遍；星标对名单和批量进度查大小时用的表也按目录大小预先开好，不再一边装一边扩。样子和名单顺序都没变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "目录",
     "目录里分类或下载方式写错了会怎么样？",
     "v8.7.0：分类只认六个固定分组，写错或没见过的分类会归到「自动发现」，不会冒出只有一个 App 的怪分组；下载方式只要不是明确写店内下载，就按官方外链处理，许可证不允许的不会被误当成能店内直装。目录 2919 个。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "隐私与安全",
     "目录刷新会不会被旧目录或残缺目录覆盖？",
     "v8.8.0：不会。拉到的目录如果比本地旧，或者 App 数量少了一大半，会当成拉取失败处理：镜像会切回官方源，官方也拉不到就继续用本地目录并说明。下载校验也一样，校验值只要写了就一定查，格式看不懂就拦下不装。目录 2919 个。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "顺滑",
     "搜索打字时为什么比以前省一点？",
     "这一版把搜索时每个 App 各字段的判定结果存好复用，以前每打一个字都要把作者、包名、简介这些文字从头扫两遍；首页按分类分桶的名单也预先开好。搜到的名单、顺序和样子都没变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "安全",
     "下载为什么只认 https 链接？",
     "安装包只从 https 安全链接下载，http 明文链接、跳转降级到 http、主机写法伪装的链接都会被拦下并说明。目录里的下载链接本来就全是 https，正常下载不受影响；被拦时去详情页的官方页面手动下载。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "安全",
     "点星标时商店怎么保证不打错 GitHub 接口？",
     "目录里的仓库名会先过一遍严格检查，只认 GitHub 自己允许的字母、数字和少数符号，像 ../ 这种想拐去别的接口的写法直接不给星标按钮。登录令牌也只在 https 连接上才带，明文连接绝不发。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "顺滑",
     "首页打开时为什么少扫两遍目录？",
     "这一版把首页顶上外链个数和分类宫格的计数并进本来就要跑的那一遍分桶里，以前这两个数字各自再把整个目录从头数一遍；没露出来的区块也不再预先开好名单占地方。首页样子、名单和数字都没变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "安全",
     "下载到一半服务器多发数据、或包比已装的还旧，会怎么样？",
     "v9.3.0 起：下载数据一超过目录里的包大小就立刻停下并清掉坏的临时文件，不会把手机空间写满；续传时服务器没说清从哪续，就清掉重下，不拼坏包。下载包比手机里已装版本还旧时，安装前就说清拦下，不等系统装到一半失败。图标和截图也只走 https 安全链接。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "安全",
     "设置或登录数据写坏了，商店会不会打不开？",
     "不会。本地设置某个值类型写坏时按默认值读，不会卡在启动；主题、限速、保留天数等极端值会被钳回正常范围。GitHub 登录回包缺用户名、令牌空白或超长时按登录失败说人话，不会把坏令牌存下来，登录请求也不会被跳转带去别的站。日志和崩溃记录也有上限，一条超长消息撑不爆文件。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "分类和搜索页上下滑，顶上的分类数字会不会变？",
     "不会。v9.5.0 把分类计数从会随滚动隐藏的顶栏里挪了出来，滑下去再滑回来不用把两千多个 App 重新数一遍，数字和顺序跟以前一模一样，只是回来得更快。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "安全",
     "目录或下载链接指向内网地址、或包大得离谱，会怎么样？",
     "v9.6.0 起：下载链接、官方外链只要指向内网/保留 IP（比如 192.168 开头）或单段主机名，一律拦下不连、不跳，正常官方域名不受影响；目录没写包大小时下载也有 8GB 绝对上限，服务器一直发数据也不会写满手机。目录里发布时间、权限名、星标数等字段也都有上限，坏镜像塞荒谬数据撑不爆商店。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "安全与隐私",
     "目录链接会不会连到我家内网？",
     "v9.8.0 起下载、图标和截图共用同一套主机校验：内网地址、127.0.0.1 的各种写法、假域名和垃圾端口全拦下不连，目录里的正常官方链接不受影响。目录生成时间写错或写到未来也不会把商店卡在旧目录。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "列表滑起来会不会更跟手？这一版改了什么？",
     "v9.9.0 是精简性能版：全站最后一批列表（首页精选卡、详情截图、下载记录、已装列表、目录变化、作者榜等 22 处）补齐行类型标记，滚动时同类行互相复用、不同形状的行不再顶替重排，滑起来更稳；更新页已最新行不再重复查已装状态。还删了 30 条没在用的旧引用。名单、顺序、数字和文字和上一版逐条一样，长相没变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "安全与隐私",
     "本地记录写坏了会不会把商店卡住？",
     "v10.0.0 把剩下的本地小记录也加了封顶：收藏标签、性能样本、目录趋势点、新收录日志、已通知名单、对比选择和桌面小组件快照，读取时扫到上限就停、数字钳到合理范围，坏数据不再撑爆内存或把界面数字弄乱。正常数据和上一版逐条一样。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "安全与隐私",
     "备份里的时间写坏了会不会把记录顶到最前面？",
     "不会。下载流量、存储快照、性能样本里比今天还晚两天以上的时间会被当成坏数据丢掉，不会永久霸占列表最前面，也不会压住之后的新记录；订阅提醒、收藏分组、保存搜索这类记录的时间会被钳回合理范围，更新提醒不会因为一个未来时间就长期不响。正常记录的时间和顺序都不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "下载时界面会不会更顺？这一版改了什么？",
     "v10.2.0 是精简性能版：下载原来每收到一小块数据就刷新一次界面，网速快时一秒刷上百次；现在同百分比的进度最多每四分之一秒刷一次，百分比一变、重试或暂停提示、下载完成或失败都立刻显示，百分比和速度算法没变。限速开关也不再每块重读，改限速四分之一秒内对正在下的包生效。热门搜索词、主题档位等常数名单不再每帧新建，详情徽标和滚动条少做重复计算。名单、顺序、数字和文字和上一版逐条一样，长相没变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "安全",
     "本地记录坏了会不会把商店卡住？",
     "不会。搜索历史、最近浏览、忽略和订阅名单、目录快照都只扫到上限就停，超长和未来时间的坏记录直接跳过，正常记录一条不少。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "安全与隐私",
     "图标链接跳到内网地址会被打开吗？",
     "不会。图标、截图和图标预下载现在都手动跟随跳转，最多跳 3 次，每一跳都查是不是安全的 https 公开主机，跳到内网地址或降成 http 就直接不加载、显示占位图；目录拉取只准在同一个主机内跳转，镜像跳去别家会在发出请求前拦下并回退官方源。正常图标和目录刷新不受影响。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "列表滑动会不会更顺？这一版改了什么？",
     "v10.5.0 是精简性能版：以前没装的 App 每次列表行刷新都要重新问一遍系统装没装，目录里绝大多数没装，问的全是废话；现在问过一次就记住，装了新 App 回来刷新照旧能认出来。久未更新徽标不再重复判断，搜索命中不再逐个拼对象，覆盖报告三项数字一趟扫完。名单、顺序、数字和文字和上一版逐条一样，长相没变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "安全与隐私",
     "复制导出文本会不会把商店弄崩？",
     "v10.6.0 起不会了：以前 16 处复制按钮（已装清单、下载历史、收藏清单、备份、月报、报告等）直连剪贴板不设防，文本太长撞上系统剪贴板上限会整页崩、还先报了已复制。现在复制成功才报已复制，失败会明说并让你改用分享。同一版还给帮助/功能搜索、收藏夹标题、分组名、标签等输入框补了字数上限，粘贴一大段文字不再卡住；收藏名单、通知正文、小组件刷新和分享卡图片也都加了封顶，坏数据撑不爆。正常使用和上一版逐条一样。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "下载与安装",
     "图标加载不出来会一直重试吗？",
     "v10.7.0 起不会了：以前死图标、死截图每次滑回来、每次重开详情页都重新联网等超时，列表滑动被拖慢。现在加载失败会记 3 分钟，这段时间直接显示占位图不再重试，3 分钟后自动再试；离线模式不记失败，磁盘里后来有了缓存也照样先读磁盘。同一张图同时被多处需要时也只拉一份。设置页和性能页的图标缓存计数改成一趟列目录数完，数字不变；分享卡的图标和截图改成并行加载，生成更快。正常使用和上一版逐条一样。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "帮助中心搜索会不会更快？这一版改了什么？",
     "v10.8.0 是精简性能版：帮助中心二百多条问题以前每敲一个字就把每条的问题、答案、分组各扫一遍，现在每条预先备好一份检索文本、只扫一遍，搜起来更跟手，命中和顺序不变。全功能清单搜索的查询只处理一次；对比选择器收起时只存前 20 个候选（总数照常显示，展开还是全部）；分类、搜索、更新三页顶栏显隐不再每帧拼对象。名单、顺序、数字和文字和上一版逐条一样，长相没变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "更新与下载",
     "下载完成通知会不会把更新提醒顶掉？",
     "v10.9.0 起不会了：以前下载完成通知的编号是拿 App 编号算出来的，偶尔会和更新提醒、订阅提醒撞号，互相顶掉只剩一条，两个 App 同时下完也可能只剩一条。现在每个 App 的下载完成通知各占一条，谁也不顶谁。这一版还把几处口子收紧了：关于页检查更新带登录令牌时不再跟随跳转、令牌不会被带去别的地址；分享卡和日志能分享的文件范围收窄到各自的文件夹；系统备份不再带走 GitHub 登录记录、日志和目录缓存，收藏和设置照常备份；分享内容太长时直接说太长、让你改用复制或导出文件，不再只报打不开。正常使用和上一版逐条一样。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "下载与安装",
     "进各个页面为什么更快了？",
     "v10.10.0 做了一轮精简性能：以前评分、批量、收件箱、下载记录等九个页面各自建一份三千条的目录索引，来回切换反复建；现在全店共用一份，目录刷新才重建。首页离线包个数、存储用量和图标缓存大小改成直接数文件，不再先建整张表排序。网络状态改成一趟查清在线和 Wi-Fi，下载计划卡不再每次刷新都问系统两遍。名单、顺序、数字和文字和上一版逐条一样。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "角标和分类数字为什么算得更快了？",
     "v10.11.0 是精简性能版：可更新个数以前底部导航角标和首页快捷区各扫一遍全目录数，现在全店共用一份缓存数一次；分类页、搜索页和分类总览的分类计数也共用一份。订阅管理页的最近命中以前每条变更历史都重建一遍目录索引，现在用现成的中央索引。「我星标的」匹配挪到后台做，不再卡主线程。名单、顺序、数字和文字和上一版逐条一样，长相没变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "切页面回来为什么更快了？",
     "v10.12.0 是超大打包版：首页十几个货架、分类页每个分类的名单和精选行、详情页的同一作者和同类推荐、批量管理页的已装名单、我的更新页的可更新名单，以前切走再回来都要对三千条目录重算一遍，现在全店共用中央缓存算一次，目录刷新、装卸应用或改设置后才重算。流量页的名字索引、许可证页的计数、搜索页「大家都在用」前五也共用一份。名单、顺序、数字和文字和上一版逐条一样，长相没变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "对比、分布和覆盖页为什么打开更快了？",
     "v10.13.0 是超大打包版：对比页和对比托盘以前为两个已选 App 各扫一遍三千条目录找 id，现在直接查中央索引。目录分布、目录覆盖报告和收藏分享名单以前切走再回来就对三千条重算，现在记一份、目录刷新或收藏变化才重算。下载流量记录以前每次读都把存着的记录全量重新解析，现在原文没变就直接用上次的解析结果，新下载、清空、导入都会自动重解析。名单、顺序、数字和文字和上一版逐条一样，长相没变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "更新页、订阅页和收藏页为什么打开更快了？",
     "v10.14.0 是精简性能版：更新页的已装/可更新/已忽略/已是最新四份名单、分类深度页每个分类的榜单、订阅管理页的作者表和每条订阅的命中名单、我的收藏名单，以前切走再回来都要对三千条目录重算一遍，现在算一次记一份，目录刷新、装卸应用或改收藏/订阅后才重算。应用健康体检和智能推荐也不再各自扫目录查已装，共用中央已装名单。名单、顺序、数字和文字和上一版逐条一样，长相没变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "统计、健康和下载队列页为什么打开更快了？",
     "商店统计和目录健康页的分布、排行与缺口名单现在记一份，切走再回来直接读，目录刷新才重算；待更新名单也不再每次逐个查系统。下载队列只看正在下的几个，不再扫全目录。数字、名单和顺序都不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "已装清单、月报和分布页为什么打开更快了？",
     "已装清单、分享清单和订阅名单现在查中央索引，不再对三千个 App 逐个查系统或扫目录；首页健康精选、月报每月明细和分布页展开的名单记一份，切走再回来直接读。名单、顺序和数字都不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "搜索、推荐和覆盖报告为什么打开更快了？",
     "同一个搜索词切走再回来不用重新找，分类名单记一份；为你推荐和覆盖报告的统计也记一份，切页回来直接读，收藏、评分或装卸变了才重算。名单、顺序和数字都不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "离线包、图标计数和 GitHub 星标为什么打开更快了？",
     "离线安装包认主人、已缓存图标计数、GitHub 星标对目录这三件事，原先每次打开都把三千多个 App 重新对一遍表，现在目录没刷新就直接读记好的表；目录刷新后的本地记录也一遍扫完，月报打开时存储只量一遍，下载记录不再每次重新解析。名单、顺序和数字都不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "分组、笔记、收件箱这些本地记录为什么打开更快了？",
     "收藏分组、保存的搜索、个人笔记评分、通知收件箱、目录订阅、月报快照、性能样本、收藏标签和首页区块排版，原先每次打开都把存着的记录重新解析一遍，现在没改动就直接读记好的，改了或跨天才重新读；粘贴导入收藏也不再每次对整个目录建表。名单、顺序和数字都不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "目录快照和本地名单为什么打开更快了？",
     "上次目录的名单、版本签名表、变更历史、搜索历史、最近看过、忽略和订阅名单、批量勾选和操作状态、小部件快照、已提醒名单这些本地记录，原先每次打开都重新解析一遍，现在没改动就直接读记好的，刷新、导入或改动后才重新读。名单、顺序和数字都不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "推荐、分享、导入这些为什么打开更快了？",
     "智能推荐、订阅提醒、收藏分享和导入预览、收藏分组、下载队列和收藏导出，原先只为查几个 App 就把整个目录建一遍表，现在只查用得上的那几个；图片预加载的排序也记一份不再每轮重排，下载记录个数直接读记好的。名单、顺序、数字和导出内容都不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "设置为什么改完立刻生效、读起来还更快了？",
     "整份设置现在记一份：下载限速、离线模式、保存日志这些原先每块数据、每张图、每行日志都重新查存着的值，现在直接读记好的；保存设置时这一份同步更新，所以改完照常立刻生效，正在下的限速也一样。数值和开关含义都不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "主题、小部件和图标缓存这版动了什么？",
     "配色和动效方案记一份不再每次重拼，桌面快捷方式装好就不再每次冷启动重装，小部件刷新改后台重建不卡桌面，图标缓存并发写不再互相踩，复制超长文本会明说太长改用导出。样子、数字和手感都不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "详情、已装清单、批量管理这些页为什么打开更快了？",
     "详情页的权限分组、更新说明和版本历史，已装清单、下载队列、批量管理、健康体检、月报和对比表，原先离开再回来要重新算，现在没改动就直接读记好的；装卸、下载进度或筛选变了会自动重算。名单、顺序和数字都不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "界面开关、存储统计和网络判断这版动了什么？",
     "纯黑、更新提醒、字号档和下载计划记一份不再每次重查，改完照常立刻生效；存储统计一趟走完不再把下载目录扫两遍，数字不变；网络判断和通知复用同一份系统服务对象，在线、Wi-Fi 和通知都不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "安全",
     "外链、图片加载和分享卡这版动了什么？",
     "外链打开前会拦局域网和保留地址，这版把数错段号导致拦截失效的毛病修好，正常官方链接照常打开；同一张图并发加载不再重复下载；分享卡每段文字只排版一次，样子不变；截断文字正好切在表情中间不再留半个乱码。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "首页、分类、订阅和覆盖报告这版动了什么？",
     "这些页面算好的名单和数字现在记一份，退出再进不用重算：首页最近看过和最近新增、分类顺序和页头计数、订阅分区和作者搜索和最近命中、收藏导入分区、待更新总大小、分类深度计数、覆盖报告分享文、目录趋势。名单、顺序、数字和文字都和以前一样，目录或状态变了会自动重算。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "更新计数和大小标签这版动了什么？",
     "底部更新计数、更新名单和更新页分区现在只查版本，不再对每个 App 查权限和证书，打开更快，计数和名单和以前一样，详情页的权限、证书、大小照常。安装包大小标签记一份，图片缓存名也记满整个目录，滑列表少做重复活。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "分享、崩溃记录复制、通知和导出文件名这版动了什么？",
     "分享守卫现在连主题一起查长度，超长时明说改用复制或导出文件，不再整单失败只报打不开。关于页复制崩溃记录设防，太长或失败都说人话不再整页崩。更新和订阅通知正文拼到上限就停，文字逐字一样。GitHub 星标名单每页只扫请求的一百条。对比导出和分享卡的文件名封顶，长名字不再让存文件失败。名单、顺序、数字和文字都和以前一样。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "改系统时间、坏图片和小部件这版动了什么？",
     "图片失败重试、目录自动刷新节流、下载速度和限速现在都按不会倒退的单调时钟算，改系统时间不再让它们提前、久等或跳变。解不出的坏图片不再写进图片缓存，打开时不用先白解一遍。目录抓取时间和小部件快照的未来时间会钳住，不再永远显示未来或永不过期；目录元数据改原子落盘，日志导出不再读到半截，小部件快照重建排队串行、不会旧的盖新的。名单、顺序、数字和文字都和以前一样。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "对比、存储、详情和批量更新这版动了什么？",
     "这些页面算好的名单和文字现在记一份，退出再进不用重算：对比已选和权限差、存储分项、详情日期和介绍和版本历史、批量更新确认的大小和名单、GitHub 星标仓库、桌面小组件三行。名单、顺序、数字和文字都和以前一样，目录或状态变了会自动重算。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "收藏、记录分析和更新名单这版动了什么？",
     "收藏页的标签和分组计数、统计页下载记录分析、更新页分区和名单、搜索前三十、全功能清单的筛选分组，现在离开再回来直接读记好的，不再重新统计。名单、顺序、数字和以前一样，收藏、标签或记录变了会自动重算。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "目录分布、收藏分享和月报这版动了什么？",
     "这些页面算好的名单现在记一份，退出再进不用重算：目录分布九个维度的切片和最大值、收藏分享前二十、订阅作者前十二、为你推荐前十五、月报的分项和最大值。名单、顺序、数字和文字都和以前一样，目录或收藏变了会自动重算，展开全部还是看全部。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "各页前几条名单这版动了什么？",
     "离线包、收藏、订阅、月报、帮助问答等三十多处「先看前几条」的名单，现在按名单本身记一份，滑动和退出再进都不用重新截；名单变了会自动重算，看到的内容和顺序不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "星标、日期和许可证标签这版动了什么？",
     "星标数、发布日期、日期时间、许可证全名、月份名和耗时标签现在算过一次就记一份，列表滑动和反复进页面不用每行重新拼。日月标签改算术直出。文字和以前逐字一样，换时区会自动重算。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "引导页和各名单这版动了什么？",
     "首次引导的四页内容只建一次；首页、收藏、订阅、批量管理等三十多处名单按来源大小或上限预备好容量，不再边装边扩。看到的页数、名单、顺序和数字都不变，只是滑动和进页面更跟手。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "版本比较和超限拦截这版动了什么？",
     "版本号解析记一份，更新页反复比较不用每次重拆；目录、图片、接口的超限响应和下载超限都在写入前拦下，少占内存少写盘，看到的结果和提示不变。坏图在尺寸探测阶段出错也只显示占位，不会带崩页面。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "小标签改静态表这版动了什么？",
     "补零、更新年龄、评分星级、限速和保留天数预设、自动更新时段、百分比这些取值很少的标签，改成现成的表直接拿，不再每行现拼；下载重试说明也记一份。看到的文字和数字逐字不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "安全",
     "备份和收藏导入这版动了什么？",
     "界面层备份导入的收藏、标签、忽略、订阅和批量选择名单，现在和数据层一样有扫描上限，粘贴超大内容不会卡住导入；收藏粘贴和短码拆分收满就停，不再先把全部片段切出来。目录变动和批量状态解析也加了上限，报错不再把超长坏内容整段显示。正常备份和收藏导入的结果、计数和提示都不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "网络重定向这版动了什么？",
     "目录抓取、下载、图片加载、图标预加载跟重定向时，地址只解析一次带着走，不再每一跳重解析两遍；目录抓取带不带缓存校验也提前算好。守卫、跳数上限和提示都不变，下载和图片结果不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "目录解析这版动了什么？",
     "版本号、历史版本这些重复很多的字符串现在同值只留一份，空字段共用一个空串，每个 App 的截图、历史、权限小表解析完会压紧，不再留预留空位。目录内容、顺序和文字都不变，只是常驻内存更省。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "安全",
     "本地名单解析这版动了什么？",
     "收藏分组、保存的搜索、个人备注、首页板块和收件箱，本地读取和备份导入现在都有扫描上限：文件损坏或备份里塞满坏条目时，不再把整段坏条目扫完才返回，启动和导入不会被卡住。备份的 id 名单、下载记录和收藏导出也一样。正常名单远在上限内，读出的名单、顺序和计数都不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "读写缓冲这版动了什么？",
     "目录读取、下载、校验、图片和图标加载原先每次都新分配一块读写缓冲，现在每条线程复用同一块；目录的压缩缓存也换了大缓冲解压。限速、上限判断和提示都不变，下载和图片结果不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "流畅",
     "下载进度和体积中位数这版动了什么？",
     "下载进度现在在源头合并：百分比没变、间隔不到 250 毫秒的块不再往界面推，百分比变化、下完和暂停恢复照旧立刻显示，速度和百分比算法不变。搜索建议的距离、健康体检和分类看板的体积中位数改用不装箱的数组算，结果逐条不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "排序这版动了什么？",
     "十九处名单排序的比较规则改成只建一份、反复用：评分笔记、作者名单、分组、保存的搜索、个人备注、健康与推荐、流量与分布、订阅和分类榜单都算在内。比较的键一个没改，排出来的顺序和以前逐条一样，只是每次进页少拼一串临时对象。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "名单滚动这版动了什么？",
     "目录 App、收藏分组、健康条目、推荐、分类看板等三十三个带名单字段的数据类标上了不可变：它们建好后从不原地修改，改动都是复制出新对象。界面框架以前把带名单字段的类一律当成会变的，上层一刷新整行就跟着重跑；现在传进来的还是同一个或内容一样的对象时，整行可以直接跳过。名单内容、顺序和数字都不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "版本比较和日期标签这版动了什么？",
     "版本比较的解析缓存改存不装箱的整数数组，更新提示和排序的判定逐条不变。日期标签的年月日换算改打包进一个数、零分配，顺带修了非闰世纪年 3 月 1 日会被标成 2 月 29 日的毛病，真实日期标签不变。图片解码复用同一份解码选项，图标的修饰链记住不再每行重拼，长相不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "页面边距这版动了什么？",
     "三十八处页面列表的内边距和四十七处十距纵排原先每次刷新都现拼一份，数值明明全是写死的。这一版五种边距和十距纵排各只建一份共享值，八十五处调用点改用共享值，滚动条淡入淡出的动画规格也各建一份复用。边距、间距和动画时长一个数字都没改，页面长相和名单顺序不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "折叠展开和进度动画这版动了什么？",
     "全 App 的淡入淡出、展开收起过渡原先每次刷新都现建一份，参数明明全是默认值。这一版四种过渡各只建一份共享值，七十二处改用共享值；六处进度动画共用一份同参数的弹簧规格，首页骨架屏的脉冲规格也只建一份；三条滚动条的尺寸按密度算一次记住，不再每帧换算。动画时长、曲线、滚动条样子和页面长相都不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "按钮形状和卡片颜色这版动了什么？",
     "样子和颜色都没动。以前每个按钮、每张卡片每次刷新都要现拼一份形状和颜色说明，现在按当前主题记一份共用，列表滚动少做很多重复活。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "常用尺寸和边距这版动了什么？",
     "全 App 990 处写死常量的尺寸链（撑满宽度、固定高宽间隔、图标方尺寸、常用内边距）原先每次刷新都现拼一条。这一版每种常量只建一份共享值，全部调用点改用共享值，后面接的修饰照常叠加。每个尺寸数值都不改，页面间距、图标大小和卡片边距样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "记住状态和剩余尺寸边距这版动了什么？",
     "全 App 124 处记住状态的固定写法（初始关、初始空对象、初始 0、初始空串，含可保存和按 App 记的）改走共用工厂，每处仍是各自独立的状态、初始值和保存行为不变。另有剩余 56 处重复的尺寸边距链各只建一份共享值，全部调用点改用共享值。开关、输入和页面间距样子不变，滚动更省力。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "列表动画和尺寸链这版动了什么？",
     "全 App 35 处列表项的出现、消失和换位动画原先每次刷新都现建三份默认弹簧规格，这一版按官方默认参数各建一份共享规格，全部调用点改传共享规格，动画曲线和时长不变。剩余 22 处写死尺寸链（宽度/高度范围、撑满宽度加高度边距、圆形裁剪）每种只建一份共享值，14 处记住状态固定写法改走共用工厂，每处仍是各自独立的状态、恢复行为不变。页面样子不变，滚动更省力。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "文字粗细和裁剪背景这版动了什么？",
     "样子都没动。全 App 117 处文字原先同时传主题样式和粗细，界面每次刷新都把粗细合并进一份新样式；这一版按主题排版预先合并只建一份，字号、行高和粗细逐条不变。37 处裁剪和 24 处背景修饰改按形状和颜色缓存一份共享，圆角和背景色不变，滚动少做重复活。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "链式尺寸边距和卡片颜色这版动了什么？",
     "样子都没动。链式重复的尺寸边距修饰 99 处（26 种常量）原先每次刷新都现建修饰元素，这一版每种常量只建一份共享值再接上链，每个尺寸数值不变。剩余 13 处卡片颜色改走按主题配色缓存的共用入口，没传的颜色仍走官方默认值，卡片底色和字色逐条不变，滚动少做重复活。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "按钮芯片这些颜色这版动了什么？",
     "样子都没动。全 App 369 处按钮、芯片、开关、勾选框、单选钮、输入框和顶栏原先每次刷新都按当前主题现建一份默认颜色，这一版每种组件按主题只建一份缓存颜色，用的还是官方默认那套颜色，选中、禁用时的颜色也逐条不变，换主题会自动重建。滚动少做重复活。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "卡片按钮芯片的边框和阴影这版动了什么？",
     "全 App 187 处卡片、按钮和芯片以前每次重组都现建一份阴影高度对象，137 处芯片和描边按钮的边框也是现建。现在阴影高度各只建一份共用，边框按主题和启用/选中状态记一份，边框粗细颜色和阴影数值逐条不变，样子完全一样，滚动更省力。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "按钮内边距和底栏颜色这版动了什么？",
     "样子都没动。全 App 254 处按钮原先每次刷新都现算一份内边距，这一版只建一份共享，按钮高度和文字位置不变。底部导航 4 处常驻项的颜色改按主题只建一份缓存，选中样子不变。滚动少做重复活。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "外观",
     "芯片和图标按钮按下时形状会变了？",
     "这是官方 Material 3 的形状变形，按钮早就有了，这一版给全 App 56 处筛选/输入芯片和 28 处图标按钮也补上：按下或选中时圆角会顺滑地变一下，松开恢复。静止时的样子、颜色、边框和阴影都没动，名单和文字也一样。形状只建一份共享，滚动更省力。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "弹窗和进度条这版动了什么？",
     "样子都没动。全 App 28 处弹窗原先每次刷新都现读默认形状颜色、现建弹窗属性，这一版改成按主题只记一份共用，圆角底色不变。13 处进度条、8 处顶栏和底栏的默认颜色边距也一样收成一份，滚动少做重复活。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "最后一批写死尺寸这版动了什么？",
     "样子都没动。全 App 还剩 58 处写死的内边距、尺寸和撑满原先每次刷新都现建，这版全部改用共享的一份，包括每个列表卡片。间距和大小逐条不变，滚动少做重复活。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "主题颜色字形这版动了什么？",
     "样子都没动。全 App 624 处主题颜色、字号和圆角原先每处每次刷新都现读主题表，这一版改成按主题只记一份共用，颜色字号圆角逐条不变。主界面的内容边距也补上官方默认值，滚动少做重复活。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "离线目录这版瘦了多少？",
     "包内离线目录原先是整份拷贝，3130 个 App 时约 21MB，里面大半是 App 用不上的内部报表和字段。这一版只留 App 真正读的内容并压紧，降到约 6MB，安装包小约 0.76MB，断网打开解析也更快。目录条数和内容逐条不变，线上更新照常读完整版。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "这一版滚动为什么更顺？",
     "全 App 119 处横竖排的占位权重原先每次刷新都现建一份对象，77 处文字的字形和字重分开传、每次刷新现合并。这一版权重按数值只建一份全 App 共用，字重折进共享字形，排版占比和字号字重逐条不变，滚动时少做很多无用功。顺手删掉没人用的旧函数和 import，功能不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "列表滑动这版动了什么？",
     "全部列表的二百余处单项（标题、空状态、卡片）原先没标类型，和 App 行共用一个复用池，滑动时不同样子的格子互相顶替重画。这一版每处用自己的键标上类型，各归各的池，滑动更顺。关于页的版本历程表也改成只建一份。内容、顺序和样子逐条不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "目录与下载",
     "离线目录为什么又变小了？",
     "v10.67.0 起包内离线目录不再重复存解析器本来就有默认值的字段，网址共用前缀和常用权限名只存一份记号、打开时还原，条数和内容不变，断网首次打开更快。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "主题颜色字形这版又动了什么？",
     "上一轮把单行写的主题颜色、字形、圆角收成只记一份，多行写的约 391 处漏了，每次刷新仍逐处现读。这一版全部补走同一套共享入口，图标占位配色、信息标签边框和分享卡颜色也只记一份。颜色、字号、圆角和样子逐条不变，换主题照常自动切换。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "界面组合这版动了什么？",
     "八十余处界面原先每次刷新都把两个共享尺寸或边距现拼成一个组合（比如全宽加内边距），共享尺寸接圆角裁剪的也现拼。这一版每对预先拼好只建一份，裁剪组合按主题缓存，刷新和滑动时少做重复拼装。边距、高度、圆角和样子逐处不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "目录",
     "离线目录第三次瘦身瘦了什么？",
     "v10.70.0 把包内离线目录同步到 3130 个并第三次瘦身：截图、图标和来源网址里重复的包名只存记号、打开时还原，分类和许可证只存一份名单。目录内容和链接都不变，断网打开更快，安装包更小。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "这一版排序和星标数字有什么变化？",
     "v10.71.0 目录 3130 个不变。收藏、已装、订阅、下载队列、存储占用、许可证和更新列表的排序规则改成只记一份共享比较器，顺序逐条不变；一万以下的星标数字走同一个标签缓存；分享、导出和通知的大段文字预先留好位置。样子和文字都不变，只是少做重复活。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "这一版图标为什么更快？",
     "全 App 的图标只读一份共享，不再每次刷新现取；样子不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "目录",
     "离线目录第四次瘦身后内容会变吗？",
     "v10.73.0 把包内离线目录同步到 3130 个并第四次瘦身：大多数条目相同的健康分、来源只存一份默认值，常见作者只存一份名单，连号截图只存张数，版本历史改紧凑记法。目录内容、截图和链接都不变，断网打开更快，安装包更小。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "日历和数字状态共用后统计会变吗？",
     "v10.74.0 把流量与月份统计、自动更新时间窗、下载计划时段判断原先每次现建的日历改成每线程共用一份（每次使用前重新盖时区和时刻），计数、字号档位、截图缩放改用不装箱的数字状态，设置备份导出按名单预留位置。目录 3130 个不变，统计数字、时段判断和导出文字都不变，只是少做重复活。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "这一版页面为什么更顺？",
     "全 App 的数据都标成了只读，页面刷新时没变的内容直接跳过，不再逐项比对；样子和文字不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "目录",
     "为什么安装包又小了一点？",
     "离线目录第五次瘦身：安装包信息和来源改成数组、同一 App 的截图共用路径只存一份、常用权限名更多改成编号。目录内容、截图、历史和下载地址一个没变，断网打开照旧能看全。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "导出和备份为什么快了一点？",
     "这一版把收藏分组、保存搜索、订阅、月报等三十余处导出和保存改成按条数一次预留好位置，不再逐条塞进默认大小的数组反复扩容；导出的文字和以前逐字一样，条数多时更省内存。各页面的开关状态也统一走共享入口，初始状态和重置时机不变。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "性能",
     "名单和分组为什么打开快了一点？",
     "这一版把全 App 约一百九十处名单、集合和对照表改成按来源条数一次预留好位置，不再从默认小容量逐条塞入反复扩容；来源是整个目录时封顶预留，不白占内存。名单里装的条目、顺序和去重结果和以前逐条一样。",
-    "打开我的", V20Action.TAB_MY,
 ),    FaqItem(
     "目录",
     "这一版安装包为什么小了一点？",
     "很多 App 的安装包名、下载地址和日期本来就能从已有信息推出，这一版不再重复存，断网打开看到的目录和以前一模一样。",
+),    FaqItem(
+    "开始使用",
+    "这一版按钮、弹窗和进度条的样子变了吗？",
+    "没变。这一版只是把全 App 按钮、芯片、卡片、弹窗和进度条共用的那套颜色、形状、边距收进共享入口，几百处调用不再各写一份；每个按钮点下去做什么、弹窗写什么、进度条走多快，都和上一版一模一样，页面照旧能滑到底。",
     "打开我的", V20Action.TAB_MY,
 ),
 )
@@ -2738,8 +2502,7 @@ fun HelpCenterScreen(
                     modifier = SharedFillMaxWidth,
                     verticalArrangement = PageSpacedBy10,
                 ) {
-                    Button(
-                        colors = appButtonColors(),
+                    AppButton(
                         onClick = {
                             runV20Action(
                             V20Action.REOPEN_ONBOARDING, state,
@@ -2747,9 +2510,7 @@ fun HelpCenterScreen(
                             onCategoryDepth,
                         )
                         },
-                        shapes = appButtonShapes(),
-                        modifier = SharedFillMaxWidth, elevation = appButtonElevation(),
-                        contentPadding = SharedButtonContentPadding,
+                        modifier = SharedFillMaxWidth,
                     ) {
                         Icon(
                             IconMirroredMenuBook,
@@ -2758,8 +2519,7 @@ fun HelpCenterScreen(
                         Spacer(SharedWidth8)
                         Text("再看新手引导")
                     }
-                    OutlinedButton(
-                        colors = appOutlinedButtonColors(),
+                    AppOutlinedButton(
                         onClick = {
                             runV20Action(
                             V20Action.REFRESH_CATALOG, state,
@@ -2768,9 +2528,7 @@ fun HelpCenterScreen(
                         )
                         },
                         enabled = !state.refreshing,
-                        shapes = appButtonShapes(),
-                        modifier = SharedFillMaxWidth, border = appOutlinedButtonBorder(!state.refreshing),
-                        contentPadding = SharedButtonContentPadding,
+                        modifier = SharedFillMaxWidth, borderEnabled = !state.refreshing,
                     ) {
                         if (state.refreshing) {
                             LoadingIndicator(
@@ -2905,10 +2663,10 @@ fun HelpCenterScreen(
                 }
                 itemsIndexed(inGroup, key = { index, faq -> "faq-" + groupName + "-" + index + "-" + faq.question }, contentType = { _, _ -> "app" }) { _, faq ->
                     val open = faq.question in expanded
-                    Card(
+                    AppCard(
                         modifier = SharedFillMaxWidth,
                         shape = appLargeShape(),
-                        colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
+                        containerColor = appSurfaceContainerLowColor(),
                     ) {
                         Column(modifier = SharedPadding16) {
                             Row(
@@ -2970,8 +2728,7 @@ exit = SharedFadeExit,
                                         actionLabel != null
                                     ) {
                                         Spacer(SharedHeight10)
-                                        OutlinedButton(
-                                            colors = appOutlinedButtonColors(),
+                                        AppOutlinedButton(
                                             onClick = {
                                                 runV20Action(
                                                 action, state, onPage,
@@ -2979,8 +2736,6 @@ exit = SharedFadeExit,
                                                 onCategoryDepth,
                                             )
                                             },
-                                            shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
-                                            contentPadding = SharedButtonContentPadding,
                                         ) {
                                             Text(actionLabel)
                                             Spacer(SharedWidth6)
@@ -2998,15 +2753,12 @@ exit = SharedFadeExit,
             }
             if (browsingAll) {
                 item(key = "help-toggle-all", contentType = "help-toggle-all") {
-                    TextButton(
-                        colors = appTextButtonColors(),
+                    AppTextButton(
                         onClick = {
                             Haptics.tick()
                             showAllFaq = !showAllFaq
                         },
-                        shapes = appButtonShapes(),
                         modifier = SharedFillMaxWidth,
-                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
                             if (showAllFaq) {
@@ -3135,7 +2887,7 @@ private var extrasCache:
 private fun coverageExtrasCached(
     apps: List<CatalogApp>,
 ): Triple<IntArray, Pair<Int, Int>?, Pair<Int, Int>?> {
-    val day = System.currentTimeMillis() / 86_400_000L
+    val day = todayEpochDay()
     val cached = extrasCache
     if (cached != null && extrasApps === apps &&
         extrasDay == day
@@ -3269,13 +3021,10 @@ fun CatalogCoverageScreen(
                                 horizontalArrangement =
                                     PageSpacedBy10,
                             ) {
-                                OutlinedButton(
-                                    colors = appOutlinedButtonColors(),
+                                AppOutlinedButton(
                                     onClick = { state.refresh() },
                                     enabled = !state.refreshing,
-                                    shapes = appButtonShapes(),
-                                    modifier = sharedWeight(1f), border = appOutlinedButtonBorder(!state.refreshing),
-                                    contentPadding = SharedButtonContentPadding,
+                                    modifier = sharedWeight(1f), borderEnabled = !state.refreshing,
                                 ) {
                                     if (state.refreshing) {
                                         LoadingIndicator(
@@ -3292,17 +3041,14 @@ fun CatalogCoverageScreen(
                                         Text("刷新目录")
                                     }
                                 }
-                                OutlinedButton(
-                                    colors = appOutlinedButtonColors(),
+                                AppOutlinedButton(
                                     onClick = {
                                         sharePlainText(
                                             context, "分享目录覆盖报告",
                                             shareText,
                                         )
                                     },
-                                    shapes = appButtonShapes(),
-                                    modifier = sharedWeight(1f), border = appOutlinedButtonBorder(true),
-                                    contentPadding = SharedButtonContentPadding,
+                                    modifier = sharedWeight(1f),
                                 ) {
                                     Icon(
                                         IconShare,
@@ -3317,8 +3063,7 @@ fun CatalogCoverageScreen(
                                 horizontalArrangement =
                                     SpacedBy4,
                             ) {
-                                TextButton(
-                                    colors = appTextButtonColors(),
+                                AppTextButton(
                                     onClick = {
                                         feedback = if (tryCopyText(
                                                 clipboard, shareText,
@@ -3331,8 +3076,6 @@ fun CatalogCoverageScreen(
                                         }
                                         Haptics.tick()
                                     },
-                                    shapes = appButtonShapes(),
-                                    contentPadding = SharedButtonContentPadding,
                                 ) {
                                     Icon(
                                         IconContentCopy,
@@ -3341,8 +3084,7 @@ fun CatalogCoverageScreen(
                                     Spacer(SharedWidth8)
                                     Text("复制文本")
                                 }
-                                TextButton(
-                                    colors = appTextButtonColors(),
+                                AppTextButton(
                                     onClick = {
                                         feedback = if (tryCopyText(
                                                 clipboard,
@@ -3355,8 +3097,6 @@ fun CatalogCoverageScreen(
                                         }
                                         Haptics.tick()
                                     },
-                                    shapes = appButtonShapes(),
-                                    contentPadding = SharedButtonContentPadding,
                                 ) {
                                     Icon(
                                         IconContentCopy,
@@ -3675,11 +3415,11 @@ fun CatalogCoverageScreen(
                         key = { "gap-" + gapMetric.id + "-" + it.id },
                         contentType = { "gap" },
                     ) { app ->
-                        Card(
+                        AppCard(
                             onClick = { onApp(app) },
                             modifier = SharedFillMaxWidth,
                             shape = appLargeShape(),
-                            colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
+                            containerColor = appSurfaceContainerLowColor(),
                         ) {
                             Row(
                                 modifier = SharedFillMaxWidthPadding14,
@@ -3713,14 +3453,11 @@ fun CatalogCoverageScreen(
                     }
                     if (gapMetric.missingApps.size > 20) {
                         item(key = "coverage-gap-more", contentType = "coverage-gap-more") {
-                            TextButton(
-                                colors = appTextButtonColors(),
+                            AppTextButton(
                                 onClick = {
                                     showAllGaps = !showAllGaps
                                     Haptics.tick()
                                 },
-                                shapes = appButtonShapes(),
-                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Text(
                                     if (showAllGaps) {
@@ -3986,17 +3723,14 @@ fun FeatureListScreen(
                     modifier = SharedFillMaxWidth,
                     verticalArrangement = PageSpacedBy10,
                 ) {
-                    OutlinedButton(
-                        colors = appOutlinedButtonColors(),
+                    AppOutlinedButton(
                         onClick = {
                             sharePlainText(
                                 context, "分享全功能清单",
                                 FeatureChecklist.toShareText(),
                             )
                         },
-                        shapes = appButtonShapes(),
-                        modifier = SharedFillMaxWidth, border = appOutlinedButtonBorder(true),
-                        contentPadding = SharedButtonContentPadding,
+                        modifier = SharedFillMaxWidth,
                     ) {
                         Icon(
                             IconShare,
@@ -4005,8 +3739,7 @@ fun FeatureListScreen(
                         Spacer(SharedWidth8)
                         Text("分享清单")
                     }
-                    OutlinedButton(
-                        colors = appOutlinedButtonColors(),
+                    AppOutlinedButton(
                         onClick = {
                             feedback = if (tryCopyText(
                                     clipboard,
@@ -4020,9 +3753,7 @@ fun FeatureListScreen(
                             }
                             Haptics.tick()
                         },
-                        shapes = appButtonShapes(),
-                        modifier = SharedFillMaxWidth, border = appOutlinedButtonBorder(true),
-                        contentPadding = SharedButtonContentPadding,
+                        modifier = SharedFillMaxWidth,
                     ) {
                         Icon(
                             IconContentCopy,
@@ -4032,8 +3763,7 @@ fun FeatureListScreen(
                         Text("复制清单")
                     }
                 }
-                TextButton(
-                    colors = appTextButtonColors(),
+                AppTextButton(
                     onClick = {
                         feedback = if (tryCopyText(
                                 clipboard,
@@ -4046,8 +3776,6 @@ fun FeatureListScreen(
                         }
                         Haptics.tick()
                     },
-                    shapes = appButtonShapes(),
-                    contentPadding = SharedButtonContentPadding,
                 ) {
                     Icon(
                         IconContentCopy,
@@ -4194,15 +3922,12 @@ fun FeatureListScreen(
             }
             if (browsingAll) {
                 item(key = "features-toggle-all", contentType = "features-toggle-all") {
-                    TextButton(
-                        colors = appTextButtonColors(),
+                    AppTextButton(
                         onClick = {
                             Haptics.tick()
                             showAllFeatures = !showAllFeatures
                         },
-                        shapes = appButtonShapes(),
                         modifier = SharedFillMaxWidth,
-                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
                             if (showAllFeatures) {
@@ -4232,17 +3957,14 @@ fun FeatureListScreen(
                     color = appOnSurfaceVariantColor(),
                 )
                 Spacer(SharedHeight10)
-                OutlinedButton(
-                    colors = appOutlinedButtonColors(),
+                AppOutlinedButton(
                     onClick = {
                         runV20Action(
                             V20Action.COVERAGE, state, onPage,
                             onOpenTab, onCompare, onCategoryDepth,
                         )
                     },
-                    shapes = appButtonShapes(),
-                    modifier = SharedFillMaxWidth, border = appOutlinedButtonBorder(true),
-                    contentPadding = SharedButtonContentPadding,
+                    modifier = SharedFillMaxWidth,
                 ) {
                     Icon(
                         IconDataset,

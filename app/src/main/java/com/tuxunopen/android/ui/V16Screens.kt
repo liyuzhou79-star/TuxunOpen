@@ -16,18 +16,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.AlertDialogDefaults
-import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.getValue
@@ -43,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.data.AppHealthCheck
+import com.tuxunopen.android.data.todayEpochDay
 import com.tuxunopen.android.data.AppHealthEntry
 import com.tuxunopen.android.data.AppHealthSeverity
 import com.tuxunopen.android.data.AppRecommendation
@@ -118,23 +110,19 @@ private fun StatBar(label: String, valueText: String, fraction: Float) {
             )
         }
         Spacer(SharedHeight4)
-        LinearProgressIndicator(
+        AppLinearProgress(
             progress = { fraction.coerceInDirect(0f, 1f) },
             modifier = sharedThenClip(SharedFillMaxWidthHeight8, appExtraSmallShape()),
-                color = appLinearProgressColor(),
-                trackColor = appLinearProgressTrackColor(),
-                strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
-                gapSize = ProgressIndicatorDefaults.LinearIndicatorTrackGapSize,
         )
     }
 }
 
 @Composable
 private fun InfoCard(title: String, body: String) {
-    Card(
+    AppCard(
         modifier = SharedFillMaxWidth,
         shape = appExtraLargeShape(),
-        colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
+        containerColor = appSurfaceContainerLowColor(),
     ) {
         Column(modifier = SharedPadding18) {
             Text(
@@ -245,10 +233,10 @@ fun AppHealthScreen(
             verticalArrangement = PageSpacedBy10,
         ) {
             item(key = "health-score", contentType = "health-score") {
-                Card(
+                AppCard(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
-                    colors = appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
+                    containerColor = appPrimaryContainerColor(),
                 ) {
                     Column(modifier = SharedPadding18) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -284,15 +272,12 @@ fun AppHealthScreen(
                         )
                         Spacer(SharedHeight12)
                         Row(horizontalArrangement = PageSpacedBy10) {
-                            Button(
-                                colors = appButtonColors(),
+                            AppButton(
                                 onClick = {
                                     state.refreshInstalled()
                                     recheckTick++
                                     Haptics.tick()
                                 },
-                                shapes = appButtonShapes(), elevation = appButtonElevation(),
-                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
                                     IconRefresh,
@@ -301,8 +286,7 @@ fun AppHealthScreen(
                                 Spacer(SharedWidth8)
                                 Text("重新检查")
                             }
-                            OutlinedButton(
-                                colors = appOutlinedButtonColors(),
+                            AppOutlinedButton(
                                 onClick = {
                                     shareText(
                                         context,
@@ -311,8 +295,6 @@ fun AppHealthScreen(
                                     )
                                     Haptics.tick()
                                 },
-                                shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
-                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
                                     IconShare,
@@ -337,15 +319,13 @@ fun AppHealthScreen(
                         "没问题 ${report.healthyCount}",
                     )
                     labels.forEachIndexedDirect { index, label ->
-                        FilterChip(
-                            colors = appFilterChipColors(),
+                        AppFilterChip(
                             selected = filter == index,
                             onClick = {
                                 filter = index
                                 Haptics.tick()
                             },
-                            label = { Text(label) }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, filter == index),
-                            shapes = appFilterChipShapes(),
+                            label = { Text(label) }, border = appFilterChipBorder(true, filter == index),
                         )
                     }
                 }
@@ -378,14 +358,11 @@ fun AppHealthScreen(
             }
             if (shown.size > 15) {
                 item(key = "health-expand", contentType = "health-expand") {
-                    TextButton(
-                        colors = appTextButtonColors(),
+                    AppTextButton(
                         onClick = {
                             showAllHealth = !showAllHealth
                             Haptics.tick()
                         },
-                        shapes = appButtonShapes(),
-                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Text(
                             if (showAllHealth) {
@@ -408,11 +385,11 @@ private fun HealthEntryCard(
     entry: AppHealthEntry,
     onApp: (CatalogApp) -> Unit,
 ) {
-    Card(
+    AppCard(
         onClick = { onApp(entry.app) },
         modifier = SharedFillMaxWidth,
         shape = appExtraLargeShape(),
-        colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
+        containerColor = appSurfaceContainerLowColor(),
     ) {
         Column(modifier = SharedPadding16) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -512,11 +489,8 @@ private fun HealthEntryCard(
                 horizontalArrangement = PageSpacedBy10,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                OutlinedButton(
-                    colors = appOutlinedButtonColors(),
+                AppOutlinedButton(
                     onClick = { onApp(entry.app) },
-                    shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
-                    contentPadding = SharedButtonContentPadding,
                 ) { Text("看详情") }
                 InstallButton(
                     app = entry.app,
@@ -592,7 +566,7 @@ private fun recommendCached(
     state: StoreState,
     limit: Int,
 ): com.tuxunopen.android.data.RecommendationResult {
-    val day = System.currentTimeMillis() / 86_400_000L
+    val day = todayEpochDay()
     val cached = recommendCache[limit]
     if (cached != null &&
         cached.apps === state.apps &&
@@ -623,11 +597,11 @@ private fun RecommendCard(
     onApp: (CatalogApp) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(
+    AppCard(
         onClick = { onApp(rec.app) },
         modifier = modifier,
         shape = appExtraLargeShape(),
-        colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
+        containerColor = appSurfaceContainerLowColor(),
     ) {
         Column(modifier = SharedPadding16) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -733,14 +707,11 @@ fun SmartRecommendSection(
             Column(modifier = sharedWeight(1f)) {
                 SectionTitle("为你推荐")
             }
-            TextButton(
-                colors = appTextButtonColors(),
+            AppTextButton(
                 onClick = {
                     Haptics.tick()
                     onOpenAll()
                 },
-                shapes = appButtonShapes(),
-                contentPadding = SharedButtonContentPadding,
             ) { Text("查看全部") }
         }
         ScrollbarLazyRow(
@@ -815,14 +786,11 @@ fun SmartRecommendScreen(
             }
             if (shown.size > 15) {
                 item(key = "rec-expand", contentType = "rec-expand") {
-                    TextButton(
-                        colors = appTextButtonColors(),
+                    AppTextButton(
                         onClick = {
                             showAllRec = !showAllRec
                             Haptics.tick()
                         },
-                        shapes = appButtonShapes(),
-                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Text(
                             if (showAllRec) {
@@ -879,7 +847,7 @@ fun TrafficStatsScreen(
     }
 
     if (confirmClear) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { confirmClear = false },
             title = { Text("清掉流量记录？") },
             text = {
@@ -890,8 +858,7 @@ fun TrafficStatsScreen(
                 )
             },
             confirmButton = {
-                Button(
-                    colors = appButtonColors(),
+                AppButton(
                     onClick = {
                         DownloadTrafficStore.clear(context)
                         confirmClear = false
@@ -899,25 +866,13 @@ fun TrafficStatsScreen(
                         note = "流量记录已清掉，之后的新下载会重新开始记。"
                         Haptics.doubleClick()
                     },
-                    shapes = appButtonShapes(), elevation = appButtonElevation(),
-                    contentPadding = SharedButtonContentPadding,
                 ) { Text("清掉") }
             },
             dismissButton = {
-                TextButton(
-                    colors = appTextButtonColors(),
+                AppTextButton(
                     onClick = { confirmClear = false },
-                    shapes = appButtonShapes(),
-                    contentPadding = SharedButtonContentPadding,
                 ) { Text("取消") }
             },
-            shape = appAlertDialogShape(),
-            containerColor = appAlertDialogContainerColor(),
-            iconContentColor = appAlertDialogIconColor(),
-            titleContentColor = appAlertDialogTitleColor(),
-            textContentColor = appAlertDialogTextColor(),
-            tonalElevation = AlertDialogDefaults.TonalElevation,
-            properties = SharedDialogProperties,
         )
     }
 
@@ -929,10 +884,10 @@ fun TrafficStatsScreen(
             verticalArrangement = PageSpacedBy10,
         ) {
             item(key = "traffic-now", contentType = "traffic-now") {
-                Card(
+                AppCard(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
-                    colors = appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
+                    containerColor = appPrimaryContainerColor(),
                 ) {
                     Column(modifier = SharedPadding18) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1003,10 +958,10 @@ fun TrafficStatsScreen(
                 }
             }
             item(key = "traffic-network", contentType = "traffic-network") {
-                Card(
+                AppCard(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
-                    colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
+                    containerColor = appSurfaceContainerLowColor(),
                 ) {
                     Column(
                         modifier = SharedPadding18,
@@ -1043,11 +998,8 @@ fun TrafficStatsScreen(
                                 style = appBodySmallStyle(),
                                 color = appOnSurfaceVariantColor(),
                             )
-                            OutlinedButton(
-                                colors = appOutlinedButtonColors(),
+                            AppOutlinedButton(
                                 onClick = { confirmClear = true },
-                                shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
-                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
                                     IconDeleteSweep,
@@ -1061,10 +1013,10 @@ fun TrafficStatsScreen(
                 }
             }
             item(key = "traffic-days", contentType = "traffic-days") {
-                Card(
+                AppCard(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
-                    colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
+                    containerColor = appSurfaceContainerLowColor(),
                 ) {
                     Column(
                         modifier = SharedPadding18,
@@ -1106,11 +1058,11 @@ fun TrafficStatsScreen(
                 // and crash. Index joins the key.
                 itemsIndexed(shownByApp, key = { index, bucket -> "traffic-top-" + bucket.label + "-" + index }, contentType = { _, _ -> "app" }) { _, bucket ->
                     val app = byName[bucket.label]
-                    Card(
+                    AppCard(
                         onClick = { app?.letDirect(onApp) },
                         modifier = SharedFillMaxWidth,
                         shape = appExtraLargeShape(),
-                        colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
+                        containerColor = appSurfaceContainerLowColor(),
                     ) {
                         Row(
                             modifier = SharedPadding16,
@@ -1150,14 +1102,11 @@ fun TrafficStatsScreen(
             }
             if (stats.byApp.size > 15) {
                 item(key = "traffic-expand", contentType = "traffic-expand") {
-                    TextButton(
-                        colors = appTextButtonColors(),
+                    AppTextButton(
                         onClick = {
                             showAllTraffic = !showAllTraffic
                             Haptics.tick()
                         },
-                        shapes = appButtonShapes(),
-                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Text(
                             if (showAllTraffic) {
@@ -1171,10 +1120,10 @@ fun TrafficStatsScreen(
                 }
             }
             item(key = "traffic-export", contentType = "traffic-export") {
-                Card(
+                AppCard(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
-                    colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
+                    containerColor = appSurfaceContainerLowColor(),
                 ) {
                     Column(modifier = SharedPadding18) {
                         Text(
@@ -1197,8 +1146,7 @@ fun TrafficStatsScreen(
                             horizontalArrangement = PageSpacedBy10,
                             verticalArrangement = SpacedBy8,
                         ) {
-                            Button(
-                                colors = appButtonColors(),
+                            AppButton(
                                 onClick = {
                                     shareText(
                                         context,
@@ -1208,8 +1156,6 @@ fun TrafficStatsScreen(
                                     )
                                     Haptics.tick()
                                 },
-                                shapes = appButtonShapes(), elevation = appButtonElevation(),
-                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
                                     IconShare,
@@ -1218,8 +1164,7 @@ fun TrafficStatsScreen(
                                 Spacer(SharedWidth8)
                                 Text("分享文本")
                             }
-                            OutlinedButton(
-                                colors = appOutlinedButtonColors(),
+                            AppOutlinedButton(
                                 onClick = {
                                     note = if (tryCopyText(
                                             clipboard,
@@ -1234,8 +1179,6 @@ fun TrafficStatsScreen(
                                     }
                                     Haptics.doubleClick()
                                 },
-                                shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
-                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
                                     IconContentCopy,
@@ -1244,8 +1187,7 @@ fun TrafficStatsScreen(
                                 Spacer(SharedWidth8)
                                 Text("复制 JSON")
                             }
-                            OutlinedButton(
-                                colors = appOutlinedButtonColors(),
+                            AppOutlinedButton(
                                 onClick = {
                                     note = if (tryCopyText(
                                             clipboard,
@@ -1260,8 +1202,6 @@ fun TrafficStatsScreen(
                                     }
                                     Haptics.doubleClick()
                                 },
-                                shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
-                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
                                     IconContentCopy,
@@ -1337,7 +1277,7 @@ private fun categoryBoardCached(
     apps: List<CatalogApp>,
     category: String,
 ): CategoryBoard? {
-    val day = System.currentTimeMillis() / 86_400_000L
+    val day = todayEpochDay()
     if (depthApps !== apps || depthDay != day) {
         depthApps = apps
         depthDay = day
@@ -1402,8 +1342,7 @@ fun CategoryDepthScreen(
             verticalArrangement = SpacedBy8,
         ) {
             for (cat in present) {
-                FilterChip(
-                    colors = appFilterChipColors(),
+                AppFilterChip(
                     selected = selected == cat,
                     onClick = {
                         selected = cat
@@ -1414,8 +1353,7 @@ fun CategoryDepthScreen(
                             cat + " " +
                                 (categoryCounts[cat] ?: 0),
                         )
-                    }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, selected == cat),
-                    shapes = appFilterChipShapes(),
+                    }, border = appFilterChipBorder(true, selected == cat),
                 )
             }
         }
@@ -1473,10 +1411,10 @@ fun CategoryDepthScreen(
                 verticalArrangement = PageSpacedBy10,
             ) {
                 item(key = "depth-head-$cat", contentType = "depth-head-$cat") {
-                    Card(
+                    AppCard(
                         modifier = SharedFillMaxWidth,
                         shape = appExtraLargeShape(),
-                        colors = appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
+                        containerColor = appPrimaryContainerColor(),
                     ) {
                         Column(modifier = SharedPadding18) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1531,10 +1469,10 @@ fun CategoryDepthScreen(
                     }
                 }
                 item(key = "depth-trend-$cat", contentType = "depth-trend-$cat") {
-                    Card(
+                    AppCard(
                         modifier = SharedFillMaxWidth,
                         shape = appExtraLargeShape(),
-                        colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
+                        containerColor = appSurfaceContainerLowColor(),
                     ) {
                         Column(
                             modifier = SharedPadding18,

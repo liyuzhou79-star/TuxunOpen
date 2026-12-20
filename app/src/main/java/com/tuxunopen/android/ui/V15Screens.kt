@@ -17,22 +17,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.AlertDialogDefaults
-import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -333,19 +324,16 @@ fun BatchManageScreen(
                             verticalArrangement = SpacedBy8,
                         ) {
                             for (name in BATCH_FILTERS) {
-                                FilterChip(
-                                    colors = appFilterChipColors(),
+                                AppFilterChip(
                                     selected = filter == name,
                                     onClick = {
                                         filter = name
                                         Haptics.tick()
                                     },
-                                    label = { Text(name) }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, filter == name),
-                                    shapes = appFilterChipShapes(),
+                                    label = { Text(name) }, border = appFilterChipBorder(true, filter == name),
                                 )
                             }
-                            FilterChip(
-                                colors = appFilterChipColors(),
+                            AppFilterChip(
                                 selected = false,
                                 onClick = {
                                     state.selectBatchAll(
@@ -366,11 +354,9 @@ fun BatchManageScreen(
                                     feedback = "已全选当前" +
                                         "列表的 ${visible.size} 个。"
                                 },
-                                label = { Text("全选当前列表") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, false),
-                                shapes = appFilterChipShapes(),
+                                label = { Text("全选当前列表") }, border = appFilterChipBorder(true, false),
                             )
-                            FilterChip(
-                                colors = appFilterChipColors(),
+                            AppFilterChip(
                                 selected = false,
                                 onClick = {
                                     state.invertBatchSelection(
@@ -387,19 +373,16 @@ fun BatchManageScreen(
                                     )
                                     feedback = "已反选当前列表。"
                                 },
-                                label = { Text("反选") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, false),
-                                shapes = appFilterChipShapes(),
+                                label = { Text("反选") }, border = appFilterChipBorder(true, false),
                             )
                             if (selected.isNotEmptyDirect()) {
-                                FilterChip(
-                                    colors = appFilterChipColors(),
+                                AppFilterChip(
                                     selected = false,
                                     onClick = {
                                         state.clearBatchSelection()
                                         feedback = "勾选已清空。"
                                     },
-                                    label = { Text("清空勾选") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, false),
-                                    shapes = appFilterChipShapes(),
+                                    label = { Text("清空勾选") }, border = appFilterChipBorder(true, false),
                                 )
                             }
                         }
@@ -410,15 +393,12 @@ fun BatchManageScreen(
                             modifier = SharedFillMaxWidth,
                             verticalArrangement = SpacedBy8,
                         ) {
-                            Button(
-                                colors = appButtonColors(),
+                            AppButton(
                                 onClick = {
                                     showUpdateConfirm = true
                                 },
                                 enabled =
                                     selectedUpdatable.isNotEmptyDirect(),
-                                shapes = appButtonShapes(), elevation = appButtonElevation(),
-                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
                                     IconSystemUpdate,
@@ -430,14 +410,11 @@ fun BatchManageScreen(
                                         selectedUpdatable.size + "）",
                                 )
                             }
-                            OutlinedButton(
-                                colors = appOutlinedButtonColors(),
+                            AppOutlinedButton(
                                 onClick = {
                                     showUninstallConfirm = true
                                 },
-                                enabled = selected.isNotEmptyDirect(),
-                                shapes = appButtonShapes(), border = appOutlinedButtonBorder(selected.isNotEmptyDirect()),
-                                contentPadding = SharedButtonContentPadding,
+                                enabled = selected.isNotEmptyDirect(), borderEnabled = selected.isNotEmptyDirect(),
                             ) {
                                 Icon(
                                     IconDelete,
@@ -449,11 +426,8 @@ fun BatchManageScreen(
                                         selected.size + "）",
                                 )
                             }
-                            OutlinedButton(
-                                colors = appOutlinedButtonColors(),
+                            AppOutlinedButton(
                                 onClick = { showExport = true },
-                                shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
-                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
                                     IconShare,
@@ -520,15 +494,11 @@ exit = SharedFadeExit,
                                 animationSpec = SharedFloatSpring,
                                 label = "batch-progress",
                             )
-                            LinearProgressIndicator(
+                            AppLinearProgress(
                                 progress = { progress },
                                 modifier = SharedFillMaxWidthHeight8
                                     .then(sharedClipModifier(
                                         appExtraSmallShape())),
-                                            color = appLinearProgressColor(),
-                                            trackColor = appLinearProgressTrackColor(),
-                                            strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
-                                            gapSize = ProgressIndicatorDefaults.LinearIndicatorTrackGapSize,
                             )
                             for (id in operation.appIds) {
                                 val app = appsById[id]
@@ -640,15 +610,12 @@ exit = SharedFadeExit,
                                         Text("重试未完成的")
                                     }
                                 }
-                                OutlinedButton(
-                                    colors = appOutlinedButtonColors(),
+                                AppOutlinedButton(
                                     onClick = {
                                         state.clearBatchOperation()
                                         feedback =
                                             "操作记录已清除。"
                                     },
-                                    shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
-                                    contentPadding = SharedButtonContentPadding,
                                 ) { Text("清除记录") }
                             }
                         }
@@ -678,15 +645,11 @@ exit = SharedFadeExit,
                 val info = installedById[app]
                 val canUpdate = updatable(app)
                 val checked = app.id in state.batchSelection
-                Card(
+                AppCard(
                     onClick = { state.toggleBatchSelection(app) },
                     modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).then(SharedFillMaxWidth),
                     shape = appLargeShape(),
-                    colors = appCardColors(if (checked) {
-                            appSecondaryContainerColor()
-                        } else {
-                            appSurfaceContainerLowColor()
-                        }), elevation = appCardElevation(),
+                    containerColor = if (checked) { appSecondaryContainerColor() } else { appSurfaceContainerLowColor() },
                 ) {
                     Row(
                         modifier = SharedPaddingH14V12,
@@ -758,7 +721,7 @@ exit = SharedFadeExit,
                                 contentColor = appOnPrimaryContainerColor(),
                             ) { Text("有新版") }
                         }
-                        IconButton(colors = appIconButtonColors(), onClick = { onApp(app) }, shapes = appIconButtonShapes()) {
+                        AppIconButton( onClick = { onApp(app) }) {
                             Icon(
                                 IconInfo,
                                 contentDescription =
@@ -770,14 +733,11 @@ exit = SharedFadeExit,
             }
             if (visible.size > 15) {
                 item(key = "batch-expand", contentType = "batch-expand") {
-                    TextButton(
-                        colors = appTextButtonColors(),
+                    AppTextButton(
                         onClick = {
                             showAllBatch = !showAllBatch
                             Haptics.tick()
                         },
-                        shapes = appButtonShapes(),
-                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Text(
                             if (showAllBatch) {
@@ -808,7 +768,7 @@ exit = SharedFadeExit,
         }
         val totalBytes = batchConfirm.first
         val ignoredCount = batchConfirm.second
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showUpdateConfirm = false },
             title = {
                 Text(
@@ -839,8 +799,7 @@ exit = SharedFadeExit,
                 }
             },
             confirmButton = {
-                Button(
-                    colors = appButtonColors(),
+                AppButton(
                     onClick = {
                         showUpdateConfirm = false
                         state.startBatch(
@@ -866,30 +825,18 @@ exit = SharedFadeExit,
                             "看进度，下好逐个点安装。"
                         Haptics.doubleClick()
                     },
-                    shapes = appButtonShapes(), elevation = appButtonElevation(),
-                    contentPadding = SharedButtonContentPadding,
                 ) { Text("开始更新") }
             },
             dismissButton = {
-                TextButton(
-                    colors = appTextButtonColors(),
+                AppTextButton(
                     onClick = { showUpdateConfirm = false },
-                    shapes = appButtonShapes(),
-                    contentPadding = SharedButtonContentPadding,
                 ) { Text("取消") }
             },
-            shape = appAlertDialogShape(),
-            containerColor = appAlertDialogContainerColor(),
-            iconContentColor = appAlertDialogIconColor(),
-            titleContentColor = appAlertDialogTitleColor(),
-            textContentColor = appAlertDialogTextColor(),
-            tonalElevation = AlertDialogDefaults.TonalElevation,
-            properties = SharedDialogProperties,
         )
     }
 
     if (showUninstallConfirm) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showUninstallConfirm = false },
             title = { Text("批量卸载 ${selected.size} 个？") },
             text = {
@@ -917,8 +864,7 @@ exit = SharedFadeExit,
                 }
             },
             confirmButton = {
-                Button(
-                    colors = appButtonColors(),
+                AppButton(
                     onClick = {
                         showUninstallConfirm = false
                         state.startBatch(
@@ -959,25 +905,13 @@ exit = SharedFadeExit,
                             }
                         }
                     },
-                    shapes = appButtonShapes(), elevation = appButtonElevation(),
-                    contentPadding = SharedButtonContentPadding,
                 ) { Text("开始卸载") }
             },
             dismissButton = {
-                TextButton(
-                    colors = appTextButtonColors(),
+                AppTextButton(
                     onClick = { showUninstallConfirm = false },
-                    shapes = appButtonShapes(),
-                    contentPadding = SharedButtonContentPadding,
                 ) { Text("取消") }
             },
-            shape = appAlertDialogShape(),
-            containerColor = appAlertDialogContainerColor(),
-            iconContentColor = appAlertDialogIconColor(),
-            titleContentColor = appAlertDialogTitleColor(),
-            textContentColor = appAlertDialogTextColor(),
-            tonalElevation = AlertDialogDefaults.TonalElevation,
-            properties = SharedDialogProperties,
         )
     }
 
@@ -1001,7 +935,7 @@ exit = SharedFadeExit,
             installedById,
         )
         val summary = InstalledListExport.summarize(entries)
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showExport = false },
             title = { Text("导出已装清单") },
             text = {
@@ -1021,8 +955,7 @@ exit = SharedFadeExit,
                             "适合存档或换手机对照。",
                         style = appBodyMediumStyle(),
                     )
-                    Button(
-                        colors = appButtonColors(),
+                    AppButton(
                         onClick = {
                             val text = InstalledListExport
                                 .exportText(entries)
@@ -1070,12 +1003,9 @@ exit = SharedFadeExit,
                             }
                             showExport = false
                         },
-                        shapes = appButtonShapes(),
-                        modifier = SharedFillMaxWidth, elevation = appButtonElevation(),
-                        contentPadding = SharedButtonContentPadding,
+                        modifier = SharedFillMaxWidth,
                     ) { Text("分享文本清单") }
-                    OutlinedButton(
-                        colors = appOutlinedButtonColors(),
+                    AppOutlinedButton(
                         onClick = {
                             feedback = if (tryCopyText(
                                     clipboard,
@@ -1090,12 +1020,9 @@ exit = SharedFadeExit,
                             showExport = false
                             Haptics.tick()
                         },
-                        shapes = appButtonShapes(),
-                        modifier = SharedFillMaxWidth, border = appOutlinedButtonBorder(true),
-                        contentPadding = SharedButtonContentPadding,
+                        modifier = SharedFillMaxWidth,
                     ) { Text("复制文本清单") }
-                    OutlinedButton(
-                        colors = appOutlinedButtonColors(),
+                    AppOutlinedButton(
                         onClick = {
                             feedback = if (tryCopyText(
                                     clipboard,
@@ -1111,24 +1038,15 @@ exit = SharedFadeExit,
                             showExport = false
                             Haptics.tick()
                         },
-                        shapes = appButtonShapes(),
-                        modifier = SharedFillMaxWidth, border = appOutlinedButtonBorder(true),
-                        contentPadding = SharedButtonContentPadding,
+                        modifier = SharedFillMaxWidth,
                     ) { Text("复制 JSON 清单") }
                 }
             },
             confirmButton = {
-                TextButton(colors = appTextButtonColors(), onClick = { showExport = false }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
+                AppTextButton( onClick = { showExport = false }) {
                     Text("关闭")
                 }
             },
-            shape = appAlertDialogShape(),
-            containerColor = appAlertDialogContainerColor(),
-            iconContentColor = appAlertDialogIconColor(),
-            titleContentColor = appAlertDialogTitleColor(),
-            textContentColor = appAlertDialogTextColor(),
-            tonalElevation = AlertDialogDefaults.TonalElevation,
-            properties = SharedDialogProperties,
         )
     }
 }
@@ -1199,15 +1117,13 @@ fun NotificationCenterScreen(
                             modifier = SharedFillMaxWidth,
                             verticalArrangement = SpacedBy8,
                         ) {
-                            FilterChip(
-                                colors = appFilterChipColors(),
+                            AppFilterChip(
                                 selected = unreadOnly,
                                 onClick = {
                                     unreadOnly = !unreadOnly
                                     Haptics.tick()
                                 },
-                                label = { Text("只看未读") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, unreadOnly),
-                                shapes = appFilterChipShapes(),
+                                label = { Text("只看未读") }, border = appFilterChipBorder(true, unreadOnly),
                             )
                         }
                         if (all.isNotEmptyDirect()) {
@@ -1273,13 +1189,10 @@ fun NotificationCenterScreen(
                                         Text("清掉已读")
                                     }
                                 }
-                                OutlinedButton(
-                                    colors = appOutlinedButtonColors(),
+                                AppOutlinedButton(
                                     onClick = {
                                         showClearConfirm = true
                                     },
-                                    shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
-                                    contentPadding = SharedButtonContentPadding,
                                 ) {
                                     Icon(
                                         IconDelete,
@@ -1330,7 +1243,7 @@ exit = SharedFadeExit,
                 val app = entry.appId?.letDirect { id ->
                     appsById[id]
                 }
-                Card(
+                AppCard(
                     onClick = {
                         state.markInboxRead(entry)
                         if (app != null) {
@@ -1349,11 +1262,7 @@ exit = SharedFadeExit,
                     },
                     modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec).then(SharedFillMaxWidth),
                     shape = appLargeShape(),
-                    colors = appCardColors(if (entry.read) {
-                            appSurfaceContainerLowColor()
-                        } else {
-                            appPrimaryContainerColor()
-                        }), elevation = appCardElevation(),
+                    containerColor = if (entry.read) { appSurfaceContainerLowColor() } else { appPrimaryContainerColor() },
                 ) {
                     Row(
                         modifier = SharedPaddingH16V14,
@@ -1418,13 +1327,11 @@ exit = SharedFadeExit,
                                 color = appOnSurfaceVariantColor(),
                             )
                         }
-                        IconButton(
-                            colors = appIconButtonColors(),
+                        AppIconButton(
                             onClick = {
                                 state.deleteInbox(entry)
                                 feedback = "已删掉这条通知。"
                             },
-                            shapes = appIconButtonShapes(),
                         ) {
                             Icon(
                                 IconClose,
@@ -1437,14 +1344,11 @@ exit = SharedFadeExit,
             }
             if (visible.size > 15) {
                 item(key = "inbox-expand", contentType = "inbox-expand") {
-                    TextButton(
-                        colors = appTextButtonColors(),
+                    AppTextButton(
                         onClick = {
                             showAllInbox = !showAllInbox
                             Haptics.tick()
                         },
-                        shapes = appButtonShapes(),
-                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Text(
                             if (showAllInbox) {
@@ -1461,7 +1365,7 @@ exit = SharedFadeExit,
     }
 
     if (showClearConfirm) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showClearConfirm = false },
             title = { Text("清空全部通知？") },
             text = {
@@ -1472,32 +1376,19 @@ exit = SharedFadeExit,
                 )
             },
             confirmButton = {
-                Button(
-                    colors = appButtonColors(),
+                AppButton(
                     onClick = {
                         val removed = state.clearInbox()
                         feedback = "已清空 $removed 条通知。"
                         showClearConfirm = false
                     },
-                    shapes = appButtonShapes(), elevation = appButtonElevation(),
-                    contentPadding = SharedButtonContentPadding,
                 ) { Text("清空") }
             },
             dismissButton = {
-                TextButton(
-                    colors = appTextButtonColors(),
+                AppTextButton(
                     onClick = { showClearConfirm = false },
-                    shapes = appButtonShapes(),
-                    contentPadding = SharedButtonContentPadding,
                 ) { Text("取消") }
             },
-            shape = appAlertDialogShape(),
-            containerColor = appAlertDialogContainerColor(),
-            iconContentColor = appAlertDialogIconColor(),
-            titleContentColor = appAlertDialogTitleColor(),
-            textContentColor = appAlertDialogTextColor(),
-            tonalElevation = AlertDialogDefaults.TonalElevation,
-            properties = SharedDialogProperties,
         )
     }
 }
@@ -1571,14 +1462,12 @@ fun PreloadSettingsCard(state: StoreState) {
             verticalArrangement = SpacedBy8,
         ) {
             for (option in ImagePreloadPolicy.entries) {
-                FilterChip(
-                    colors = appFilterChipColors(),
+                AppFilterChip(
                     selected = policy == option,
                     onClick = {
                         state.updateImagePreloadPolicy(option)
                     },
-                    label = { Text(option.label) }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, policy == option),
-                    shapes = appFilterChipShapes(),
+                    label = { Text(option.label) }, border = appFilterChipBorder(true, policy == option),
                 )
             }
         }
@@ -1601,8 +1490,7 @@ fun PreloadSettingsCard(state: StoreState) {
             verticalArrangement = SpacedBy8,
         ) {
             for (count in imagePreloadCountPresets) {
-                FilterChip(
-                    colors = appFilterChipColors(),
+                AppFilterChip(
                     selected = settings.imagePreloadCount == count,
                     onClick = {
                         state.updateImagePreloadCount(count)
@@ -1615,8 +1503,7 @@ fun PreloadSettingsCard(state: StoreState) {
                                 "$count 张"
                             },
                         )
-                    }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, settings.imagePreloadCount == count),
-                    shapes = appFilterChipShapes(),
+                    }, border = appFilterChipBorder(true, settings.imagePreloadCount == count),
                 )
             }
         }
@@ -1677,13 +1564,9 @@ fun PreloadSettingsCard(state: StoreState) {
                 animationSpec = SharedFloatSpring,
                                 label = "preload-cache-share",
             )
-            LinearProgressIndicator(
+            AppLinearProgress(
                 progress = { share },
                 modifier = sharedThenClip(SharedFillMaxWidthHeight8, appExtraSmallShape()),
-                    color = appLinearProgressColor(),
-                    trackColor = appLinearProgressTrackColor(),
-                    strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
-                    gapSize = ProgressIndicatorDefaults.LinearIndicatorTrackGapSize,
             )
         }
         Spacer(SharedHeight10)
@@ -1692,12 +1575,9 @@ fun PreloadSettingsCard(state: StoreState) {
             modifier = SharedFillMaxWidth,
             verticalArrangement = SpacedBy8,
         ) {
-            Button(
-                colors = appButtonColors(),
+            AppButton(
                 onClick = { state.runPreloadNow() },
                 enabled = !state.preloadRunning,
-                shapes = appButtonShapes(), elevation = appButtonElevation(),
-                contentPadding = SharedButtonContentPadding,
             ) {
                 if (state.preloadRunning) {
                     LoadingIndicator(
@@ -1718,8 +1598,7 @@ fun PreloadSettingsCard(state: StoreState) {
                     },
                 )
             }
-            OutlinedButton(
-                colors = appOutlinedButtonColors(),
+            AppOutlinedButton(
                 onClick = {
                     val result =
                         StorageManager.cleanIcons(context)
@@ -1731,8 +1610,6 @@ fun PreloadSettingsCard(state: StoreState) {
                             "。之后滑到哪会重新拉到哪。",
                     )
                 },
-                shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
-                contentPadding = SharedButtonContentPadding,
             ) {
                 Icon(
                     IconDeleteSweep,

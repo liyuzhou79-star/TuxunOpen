@@ -1407,6 +1407,12 @@ internal fun <T> emptySetDirect(): Set<T> = emptySet()
 
 internal fun <K, V> emptyMapDirect(): Map<K, V> = emptyMap()
 
+// Perf (v10.80.0): the day-cache key division was
+// spelled out at twenty sites; one shared entry,
+// same value, same cache rollover moment.
+internal fun todayEpochDay(): Long =
+    System.currentTimeMillis() / 86_400_000L
+
 // Perf (v10.77.0): export/save arrays used to grow
 // a default JSONArray one put at a time; with the
 // source list in hand the backing list is presized
@@ -3904,7 +3910,7 @@ object CatalogRepository {
             // an already-poisoned local value no longer
             // blocks a sane fresh catalog.
             val todayDay =
-                System.currentTimeMillis() / 86_400_000L
+                todayEpochDay()
             val freshDay = catalogEpochDay(freshGen)
             val oldDay = catalogEpochDay(oldGen)
             if (freshGen.isNotBlankDirect() &&
@@ -5956,7 +5962,7 @@ object UpdateSubscriptionStore {
         // toMap was four passes; fill the map directly
         // (duplicate id still last-wins, order kept).
         val raw = prefs(context).getString("entries", "") ?: ""
-        val day = System.currentTimeMillis() / 86_400_000L
+        val day = todayEpochDay()
         val cached = entriesCache
         if (cached != null && cached.raw == raw &&
             cached.day == day
@@ -6594,7 +6600,7 @@ object CatalogSnapshotStore {
         // points in the same order.
         val raw = prefs(context)
             .getString("countSnapshots", "") ?: ""
-        val day = System.currentTimeMillis() / 86_400_000L
+        val day = todayEpochDay()
         val cached = countsCache
         if (cached != null && cached.raw == raw &&
             cached.day == day
@@ -6765,7 +6771,7 @@ object CatalogSnapshotStore {
         // (scan-capped at 1000) and trim per call, so
         // latestChange(limit=1) and the full history
         // share one parse. Same entries, same order.
-        val day = System.currentTimeMillis() / 86_400_000L
+        val day = todayEpochDay()
         val cached = historyCache
         if (cached != null && cached.raw == raw &&
             cached.day == day

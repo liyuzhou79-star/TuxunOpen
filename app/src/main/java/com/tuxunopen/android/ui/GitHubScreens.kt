@@ -11,15 +11,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -286,10 +283,10 @@ fun GitHubScreen(
             val currentDevice = device
             when {
                 currentDevice != null -> {
-                    Card(
+                    AppCard(
                         modifier = SharedFillMaxWidth,
                         shape = appExtraLargeShape(),
-                        colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
+                        containerColor = appSurfaceContainerLowColor(),
                     ) {
                         Column(
                             modifier = SharedPadding22,
@@ -310,23 +307,19 @@ fun GitHubScreen(
                                 color = appOnSurfaceColor(),
                             )
                             Spacer(SharedHeight16)
-                            Button(
-                                colors = appButtonColors(),
+                            AppButton(
                                 onClick = {
                                     Haptics.tick()
                                     context.safeOpenUrl(
                                         currentDevice.verificationUri,
                                     )
                                 },
-                                shapes = appButtonShapes(),
-                                modifier = SharedFillMaxWidth, elevation = appButtonElevation(),
-                                contentPadding = SharedButtonContentPadding,
+                                modifier = SharedFillMaxWidth,
                             ) {
                                 Text("打开 GitHub 输入页")
                             }
                             Spacer(SharedHeight8)
-                            OutlinedButton(
-                                colors = appOutlinedButtonColors(),
+                            AppOutlinedButton(
                                 onClick = {
                                     context.safeCopyText(
                                         clipboard,
@@ -334,9 +327,7 @@ fun GitHubScreen(
                                         "验证码已复制",
                                     )
                                 },
-                                shapes = appButtonShapes(),
-                                modifier = SharedFillMaxWidth, border = appOutlinedButtonBorder(true),
-                                contentPadding = SharedButtonContentPadding,
+                                modifier = SharedFillMaxWidth,
                             ) {
                                 Text("复制验证码")
                             }
@@ -366,10 +357,10 @@ fun GitHubScreen(
                     }
                 }
                 signedIn -> {
-                    Card(
+                    AppCard(
                         modifier = SharedFillMaxWidth,
                         shape = appExtraLargeShape(),
-                        colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
+                        containerColor = appSurfaceContainerLowColor(),
                     ) {
                         Row(
                             modifier = SharedPadding18,
@@ -403,11 +394,8 @@ fun GitHubScreen(
                             Spacer(SharedWidth10)
                             Text("正在拉你的星标名单…")
                         }
-                        shelf == null -> OutlinedButton(
-                            colors = appOutlinedButtonColors(),
+                        shelf == null -> AppOutlinedButton(
                             onClick = { loadStarred() },
-                            shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
-                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Text("重试拉星标名单")
                         }
@@ -467,18 +455,14 @@ fun GitHubScreen(
                             }
                         }
                     }
-                    OutlinedButton(
-                        colors = appOutlinedButtonColors(),
+                    AppOutlinedButton(
                         onClick = { loadStarred() },
                         enabled = !busy,
-                        shapes = appButtonShapes(),
-                        modifier = SharedFillMaxWidth, border = appOutlinedButtonBorder(!busy),
-                        contentPadding = SharedButtonContentPadding,
+                        modifier = SharedFillMaxWidth, borderEnabled = !busy,
                     ) {
                         Text("刷新星标名单")
                     }
-                    OutlinedButton(
-                        colors = appOutlinedButtonColors(),
+                    AppOutlinedButton(
                         onClick = {
                             GitHubAuth.clear(context)
                             signedIn = false
@@ -487,18 +471,16 @@ fun GitHubScreen(
                             unmatchedCount = 0
                             message = "已退出登录，本机令牌已删除"
                         },
-                        shapes = appButtonShapes(),
-                        modifier = SharedFillMaxWidth, border = appOutlinedButtonBorder(true),
-                        contentPadding = SharedButtonContentPadding,
+                        modifier = SharedFillMaxWidth,
                     ) {
                         Text("退出登录")
                     }
                 }
                 else -> {
-                    Card(
+                    AppCard(
                         modifier = SharedFillMaxWidth,
                         shape = appExtraLargeShape(),
-                        colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
+                        containerColor = appSurfaceContainerLowColor(),
                     ) {
                         Column(modifier = SharedPadding22) {
                             Text(
@@ -519,16 +501,13 @@ fun GitHubScreen(
                                 color = appOnSurfaceVariantColor(),
                             )
                             Spacer(SharedHeight18)
-                            Button(
-                                colors = appButtonColors(),
+                            AppButton(
                                 onClick = {
                                     Haptics.tick()
                                     startLogin()
                                 },
                                 enabled = !busy,
-                                shapes = appButtonShapes(),
-                                modifier = SharedFillMaxWidth, elevation = appButtonElevation(),
-                                contentPadding = SharedButtonContentPadding,
+                                modifier = SharedFillMaxWidth,
                             ) {
                                 Text("用 GitHub 登录")
                             }
@@ -624,8 +603,7 @@ fun GitHubStarButton(app: CatalogApp) {
     }
 
     Column {
-        OutlinedButton(
-            colors = appOutlinedButtonColors(),
+        AppOutlinedButton(
             onClick = {
                 Haptics.tick()
                 val token = GitHubAuth.token(context)
@@ -668,9 +646,7 @@ fun GitHubStarButton(app: CatalogApp) {
                 }
             },
             enabled = !busy,
-            shapes = appButtonShapes(),
-            modifier = SharedFillMaxWidthHeightInMin52, border = appOutlinedButtonBorder(!busy),
-            contentPadding = SharedButtonContentPadding,
+            modifier = SharedFillMaxWidthHeightInMin52, borderEnabled = !busy,
         ) {
             Icon(
                 if (starred == true) {
@@ -702,7 +678,7 @@ fun GitHubStarButton(app: CatalogApp) {
     }
 
     if (showLoginPrompt) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showLoginPrompt = false },
             title = { Text("先登录 GitHub") },
             text = {
@@ -720,13 +696,6 @@ fun GitHubStarButton(app: CatalogApp) {
                     Text("知道了")
                 }
             },
-            shape = appAlertDialogShape(),
-            containerColor = appAlertDialogContainerColor(),
-            iconContentColor = appAlertDialogIconColor(),
-            titleContentColor = appAlertDialogTitleColor(),
-            textContentColor = appAlertDialogTextColor(),
-            tonalElevation = AlertDialogDefaults.TonalElevation,
-            properties = SharedDialogProperties,
         )
     }
 }

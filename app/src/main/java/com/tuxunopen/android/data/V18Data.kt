@@ -476,7 +476,7 @@ object MonthlyStorageSnapshotStore {
     fun list(context: Context): List<MonthlyStorageSnapshot> {
         val raw = prefs(context).getString(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
-        val day = System.currentTimeMillis() / 86_400_000L
+        val day = todayEpochDay()
         val cached = snapshotsCache
         if (cached != null && cached.raw == raw &&
             cached.day == day

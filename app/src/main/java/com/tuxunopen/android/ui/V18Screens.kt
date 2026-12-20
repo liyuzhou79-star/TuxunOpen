@@ -18,14 +18,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -99,7 +93,7 @@ private fun ReportBar(label: String, bytes: Long, maxBytes: Long) {
             )
         }
         Spacer(SharedHeight4)
-        LinearProgressIndicator(
+        AppLinearProgress(
             progress = {
                 if (maxBytes <= 0L) {
                     0f
@@ -109,20 +103,16 @@ private fun ReportBar(label: String, bytes: Long, maxBytes: Long) {
                 }
             },
             modifier = sharedThenClip(SharedFillMaxWidthHeight6, appExtraSmallShape()),
-                color = appLinearProgressColor(),
-                trackColor = appLinearProgressTrackColor(),
-                strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
-                gapSize = ProgressIndicatorDefaults.LinearIndicatorTrackGapSize,
         )
     }
 }
 
 @Composable
 private fun ReportCard(content: @Composable () -> Unit) {
-    Card(
+    AppCard(
         modifier = SharedFillMaxWidth,
         shape = appExtraLargeShape(),
-        colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
+        containerColor = appSurfaceContainerLowColor(),
     ) {
         Column(modifier = SharedPadding18) { content() }
     }
@@ -275,8 +265,7 @@ fun MonthlyReportScreen(
                             SpacedBy8,
                     ) {
                         for (item in reports) {
-                            FilterChip(
-                                colors = appFilterChipColors(),
+                            AppFilterChip(
                                 selected =
                                     item.monthKey == report.monthKey,
                                 onClick = {
@@ -291,18 +280,17 @@ fun MonthlyReportScreen(
                                         contentDescription = null,
                                         modifier = SharedSize16,
                                     )
-                                }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, item.monthKey == report.monthKey),
-                                shapes = appFilterChipShapes(),
+                                }, border = appFilterChipBorder(true, item.monthKey == report.monthKey),
                             )
                         }
                     }
                 }
             }
             item(key = "month-summary", contentType = "month-summary") {
-                Card(
+                AppCard(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
-                    colors = appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
+                    containerColor = appPrimaryContainerColor(),
                 ) {
                     Column(modifier = SharedPadding18) {
                         Row(
@@ -735,14 +723,11 @@ fun MonthlyReportScreen(
             }
             if (entries.size > 15) {
                 item(key = "month-detail-expand", contentType = "month-detail-expand") {
-                    TextButton(
-                        colors = appTextButtonColors(),
+                    AppTextButton(
                         onClick = {
                             showAllEntries = !showAllEntries
                             Haptics.tick()
                         },
-                        shapes = appButtonShapes(),
-                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Text(
                             if (showAllEntries) {
@@ -775,8 +760,7 @@ fun MonthlyReportScreen(
                         horizontalArrangement =
                             PageSpacedBy10,
                     ) {
-                        Button(
-                            colors = appButtonColors(),
+                        AppButton(
                             onClick = {
                                 context.safeStartActivity(
                                     Intent.createChooser(
@@ -797,9 +781,7 @@ fun MonthlyReportScreen(
                                     ),
                                 )
                             },
-                            shapes = appButtonShapes(),
-                            modifier = sharedWeight(1f), elevation = appButtonElevation(),
-                            contentPadding = SharedButtonContentPadding,
+                            modifier = sharedWeight(1f),
                         ) {
                             Icon(
                                 IconShare,
@@ -809,8 +791,7 @@ fun MonthlyReportScreen(
                             Spacer(SharedWidth6)
                             Text("分享")
                         }
-                        OutlinedButton(
-                            colors = appOutlinedButtonColors(),
+                        AppOutlinedButton(
                             onClick = {
                                 note = if (tryCopyText(
                                         clipboard, exportText,
@@ -822,9 +803,7 @@ fun MonthlyReportScreen(
                                     "复制失败，文本太长或剪贴板忙，改用分享。"
                                 }
                             },
-                            shapes = appButtonShapes(),
-                            modifier = sharedWeight(1f), border = appOutlinedButtonBorder(true),
-                            contentPadding = SharedButtonContentPadding,
+                            modifier = sharedWeight(1f),
                         ) {
                             Icon(
                                 IconContentCopy,
@@ -841,17 +820,14 @@ fun MonthlyReportScreen(
                         horizontalArrangement =
                             PageSpacedBy10,
                     ) {
-                        OutlinedButton(
-                            colors = appOutlinedButtonColors(),
+                        AppOutlinedButton(
                             onClick = {
                                 pendingSave = exportText
                                 saveLauncher.launch(
                                     "月报-" + report.monthKey + ".txt",
                                 )
                             },
-                            shapes = appButtonShapes(),
-                            modifier = sharedWeight(1f), border = appOutlinedButtonBorder(true),
-                            contentPadding = SharedButtonContentPadding,
+                            modifier = sharedWeight(1f),
                         ) {
                             Icon(
                                 IconSave,
@@ -861,8 +837,7 @@ fun MonthlyReportScreen(
                             Spacer(SharedWidth6)
                             Text("存文本")
                         }
-                        OutlinedButton(
-                            colors = appOutlinedButtonColors(),
+                        AppOutlinedButton(
                             onClick = {
                                 pendingSave =
                                     MonthlyUsageReports
@@ -871,9 +846,7 @@ fun MonthlyReportScreen(
                                     "月报-" + report.monthKey + ".json",
                                 )
                             },
-                            shapes = appButtonShapes(),
-                            modifier = sharedWeight(1f), border = appOutlinedButtonBorder(true),
-                            contentPadding = SharedButtonContentPadding,
+                            modifier = sharedWeight(1f),
                         ) {
                             Icon(
                                 IconSave,
@@ -970,10 +943,10 @@ fun WidgetScreen(
                         color = appOnSurfaceVariantColor(),
                     )
                     Spacer(SharedHeight12)
-                    Card(
+                    AppCard(
                         modifier = SharedFillMaxWidth,
                         shape = appExtraLargeShape(),
-                        colors = appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
+                        containerColor = appPrimaryContainerColor(),
                     ) {
                         Column(
                             modifier = SharedPadding20,
@@ -1087,8 +1060,7 @@ fun WidgetScreen(
                     horizontalArrangement =
                         PageSpacedBy10,
                 ) {
-                    Button(
-                        colors = appButtonColors(),
+                    AppButton(
                         onClick = {
                             if (refreshing) {
                                 return@Button
@@ -1117,9 +1089,7 @@ fun WidgetScreen(
                             }
                         },
                         enabled = !refreshing,
-                        shapes = appButtonShapes(),
-                        modifier = sharedWeight(1f), elevation = appButtonElevation(),
-                        contentPadding = SharedButtonContentPadding,
+                        modifier = sharedWeight(1f),
                     ) {
                         Icon(
                             IconRefresh,
@@ -1135,8 +1105,7 @@ fun WidgetScreen(
                             },
                         )
                     }
-                    OutlinedButton(
-                        colors = appOutlinedButtonColors(),
+                    AppOutlinedButton(
                         onClick = {
                             val ok = try {
                                 android.appwidget
@@ -1168,9 +1137,7 @@ fun WidgetScreen(
                             tick++
                         },
                         enabled = pinSupported,
-                        shapes = appButtonShapes(),
-                        modifier = sharedWeight(1f), border = appOutlinedButtonBorder(pinSupported),
-                        contentPadding = SharedButtonContentPadding,
+                        modifier = sharedWeight(1f), borderEnabled = pinSupported,
                     ) {
                         Icon(
                             IconWidgets,

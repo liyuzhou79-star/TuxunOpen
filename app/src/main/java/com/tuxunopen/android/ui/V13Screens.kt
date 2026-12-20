@@ -15,19 +15,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.AlertDialogDefaults
-import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -215,12 +207,10 @@ fun StoragePolicyRows(state: StoreState) {
             verticalArrangement = SpacedBy8,
         ) {
             for (days in offlineRetentionDayPresets) {
-                FilterChip(
-                    colors = appFilterChipColors(),
+                AppFilterChip(
                     selected = state.settings.offlineRetentionDays == days,
                     onClick = { state.updateOfflineRetentionDays(days) },
-                    label = { Text(formatRetentionDays(days)) }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, state.settings.offlineRetentionDays == days),
-                    shapes = appFilterChipShapes(),
+                    label = { Text(formatRetentionDays(days)) }, border = appFilterChipBorder(true, state.settings.offlineRetentionDays == days),
                 )
             }
         }
@@ -342,10 +332,10 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                 .then(SharedPaddingH16V12),
             verticalArrangement = PageSpacedBy10,
         ) {
-            Card(
+            AppCard(
                 modifier = SharedFillMaxWidth,
                 shape = appExtraLargeShape(),
-                colors = appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
+                containerColor = appPrimaryContainerColor(),
             ) {
                 Column(modifier = SharedPadding18) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -376,12 +366,9 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                         color = appOnPrimaryContainerColor(),
                     )
                     Spacer(SharedHeight12)
-                    Button(
-                        colors = appButtonColors(),
+                    AppButton(
                         onClick = { confirm = "all" },
                         enabled = usage.cleanableBytes > 0,
-                        shapes = appButtonShapes(), elevation = appButtonElevation(),
-                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
                             IconCleaningServices,
@@ -436,7 +423,7 @@ exit = SharedFadeExit,
                             )
                         }
                         Spacer(SharedHeight6)
-                        LinearProgressIndicator(
+                        AppLinearProgress(
                             progress = {
                                 if (usage.totalBytes > 0) {
                                     (row.bytes.toFloat() /
@@ -447,10 +434,6 @@ exit = SharedFadeExit,
                                 }
                             },
                             modifier = SharedFillMaxWidthHeight6,
-                                color = appLinearProgressColor(),
-                                trackColor = appLinearProgressTrackColor(),
-                                strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
-                                gapSize = ProgressIndicatorDefaults.LinearIndicatorTrackGapSize,
                         )
                         if (row.cleanLabel != null) {
                             Row(
@@ -458,8 +441,7 @@ exit = SharedFadeExit,
                                 horizontalArrangement =
                                     Arrangement.End,
                             ) {
-                                TextButton(
-                                    colors = appTextButtonColors(),
+                                AppTextButton(
                                     onClick = {
                                         when (row.key) {
                                             "icons" -> report(
@@ -491,8 +473,6 @@ exit = SharedFadeExit,
                                     },
                                     enabled = row.bytes > 0 ||
                                         row.key == "records",
-                                    shapes = appButtonShapes(),
-                                    contentPadding = SharedButtonContentPadding,
                                 ) {
                                     Icon(
                                         IconDelete,
@@ -577,7 +557,7 @@ exit = SharedFadeExit,
                 "清理",
             )
         }
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { confirm = null },
             title = { Text(title) },
             text = {
@@ -587,8 +567,7 @@ exit = SharedFadeExit,
                 )
             },
             confirmButton = {
-                Button(
-                    colors = appButtonColors(),
+                AppButton(
                     onClick = {
                         when (confirmKind) {
                             "all" -> report(
@@ -623,22 +602,13 @@ exit = SharedFadeExit,
                         }
                         confirm = null
                     },
-                    shapes = appButtonShapes(), elevation = appButtonElevation(),
-                    contentPadding = SharedButtonContentPadding,
                 ) { Text(action) }
             },
             dismissButton = {
-                TextButton(colors = appTextButtonColors(), onClick = { confirm = null }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
+                AppTextButton( onClick = { confirm = null }) {
                     Text("取消")
                 }
             },
-            shape = appAlertDialogShape(),
-            containerColor = appAlertDialogContainerColor(),
-            iconContentColor = appAlertDialogIconColor(),
-            titleContentColor = appAlertDialogTitleColor(),
-            textContentColor = appAlertDialogTextColor(),
-            tonalElevation = AlertDialogDefaults.TonalElevation,
-            properties = SharedDialogProperties,
         )
     }
 }
@@ -725,15 +695,12 @@ fun ChangelogScreen(
                                 modifier = sharedWeight(1f),
                             )
                             if (active.isNotEmptyDirect()) {
-                                Button(
-                                    colors = appButtonColors(),
+                                AppButton(
                                     onClick = {
                                         active.forEachDirect {
                                             state.download(it)
                                         }
                                     },
-                                    shapes = appButtonShapes(), elevation = appButtonElevation(),
-                                    contentPadding = SharedButtonContentPadding,
                                 ) { Text("全部更新") }
                             }
                         }
@@ -741,7 +708,7 @@ fun ChangelogScreen(
                             horizontalArrangement =
                                 SpacedBy8,
                         ) {
-                            TextButton(colors = appTextButtonColors(), onClick = {
+                            AppTextButton( onClick = {
                                 // Perf (v6.66.0): map +
                                 // toSet copied twice;
                                 // fill the set directly.
@@ -754,11 +721,11 @@ fun ChangelogScreen(
                                     out
                                 }
                                 Haptics.tick()
-                            }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) { Text("全部展开") }
-                            TextButton(colors = appTextButtonColors(), onClick = {
+                            }) { Text("全部展开") }
+                            AppTextButton( onClick = {
                                 expanded = emptySetDirect()
                                 Haptics.tick()
-                            }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) { Text("全部收起") }
+                            }) { Text("全部收起") }
                         }
                     }
                 }
@@ -801,14 +768,14 @@ fun ChangelogScreen(
                                 color = appOnSurfaceVariantColor(),
                                 modifier = sharedWeight(1f),
                             )
-                            TextButton(colors = appTextButtonColors(), onClick = {
+                            AppTextButton( onClick = {
                                 expanded = if (isExpanded) {
                                     expanded - app.id
                                 } else {
                                     expanded + app.id
                                 }
                                 Haptics.tick()
-                            }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
+                            }) {
                                 Icon(
                                     if (isExpanded) {
                                         IconExpandLess
@@ -832,10 +799,10 @@ visible = isExpanded,
 enter = SharedFadeEnter,
 exit = SharedFadeExit,
 ) {
-                            Card(
+                            AppCard(
                                 modifier = SharedFillMaxWidthPaddingTop4,
                                 shape = appLargeShape(),
-                                colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
+                                containerColor = appSurfaceContainerLowColor(),
                             ) {
                                 Column(
                                     modifier = SharedPadding16,
@@ -864,9 +831,9 @@ exit = SharedFadeExit,
                                                 .shapes(), border = appOutlinedButtonBorder(true),
                                                 contentPadding = SharedButtonContentPadding,
                                         ) { Text("看详情") }
-                                        TextButton(colors = appTextButtonColors(), onClick = {
+                                        AppTextButton( onClick = {
                                             state.toggleIgnored(app)
-                                        }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
+                                        }) {
                                             Text(
                                                 if (ignored) {
                                                     "恢复提醒"
@@ -883,14 +850,11 @@ exit = SharedFadeExit,
                 }
                 if (updates.size > 15) {
                     item(key = "changelog-expand", contentType = "changelog-expand") {
-                        TextButton(
-                            colors = appTextButtonColors(),
+                        AppTextButton(
                             onClick = {
                                 showAllChangelog = !showAllChangelog
                                 Haptics.tick()
                             },
-                            shapes = appButtonShapes(),
-                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Text(
                                 if (showAllChangelog) {

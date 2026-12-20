@@ -142,7 +142,7 @@ object FavoriteGroups {
     private fun loadRaw(context: Context): List<FavoriteGroup> {
         val raw = prefs(context).getString(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
-        val day = System.currentTimeMillis() / 86_400_000L
+        val day = todayEpochDay()
         val cached = groupsCache
         if (cached != null && cached.raw == raw &&
             cached.day == day
@@ -1071,7 +1071,7 @@ object SavedSearches {
     private fun loadRaw(context: Context): List<SavedSearch> {
         val raw = prefs(context).getString(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
-        val day = System.currentTimeMillis() / 86_400_000L
+        val day = todayEpochDay()
         val cached = searchesCache
         if (cached != null && cached.raw == raw &&
             cached.day == day
@@ -1560,7 +1560,7 @@ object PersonalNotesStore {
     private fun loadRaw(context: Context): List<PersonalAppNote> {
         val raw = prefs(context).getString(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
-        val day = System.currentTimeMillis() / 86_400_000L
+        val day = todayEpochDay()
         val cached = notesCache
         if (cached != null && cached.raw == raw &&
             cached.day == day
@@ -2380,7 +2380,7 @@ object NotificationInboxStore {
     private fun loadRaw(context: Context): List<InboxEntry> {
         val raw = prefs(context).getString(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
-        val day = System.currentTimeMillis() / 86_400_000L
+        val day = todayEpochDay()
         val cached = inboxCache
         if (cached != null && cached.raw == raw &&
             cached.day == day
@@ -3343,7 +3343,7 @@ object BatchOperationStore {
     fun load(context: Context): BatchOperationState? {
         val raw = prefs(context).getString(KEY, "") ?: ""
         if (raw.isBlankDirect()) return null
-        val day = System.currentTimeMillis() / 86_400_000L
+        val day = todayEpochDay()
         val cached = loadCache
         if (cached != null && cached.raw == raw &&
             cached.day == day

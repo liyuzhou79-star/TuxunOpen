@@ -459,7 +459,7 @@ object CatalogSubscriptionStore {
     private fun loadRaw(context: Context): List<CatalogSubscription> {
         val raw = prefs(context).getString(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
-        val day = System.currentTimeMillis() / 86_400_000L
+        val day = todayEpochDay()
         val cached = subsCache
         if (cached != null && cached.raw == raw &&
             cached.day == day
@@ -1043,7 +1043,7 @@ private var samplesCache: SamplesCache? = null
 private fun loadRaw(context: Context): List<PerfSample> {
 val raw = prefs(context).getString(KEY, "")?: ""
 if (raw.isBlankDirect()) return emptyListDirect()
-val day = System.currentTimeMillis() / 86_400_000L
+val day = todayEpochDay()
 val cached = samplesCache
 if (cached != null && cached.raw == raw &&
 cached.day == day

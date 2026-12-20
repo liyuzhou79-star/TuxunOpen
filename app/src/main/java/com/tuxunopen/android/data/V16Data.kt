@@ -1467,7 +1467,7 @@ object DownloadTrafficStore {
     fun list(context: Context): List<DownloadTrafficEntry> {
         val raw = prefs(context).getString(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
-        val day = System.currentTimeMillis() / 86_400_000L
+        val day = todayEpochDay()
         val cached = trafficCache
         if (cached != null && cached.raw == raw &&
             cached.day == day

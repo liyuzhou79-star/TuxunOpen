@@ -161,6 +161,9 @@ import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Button
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonShapes
 import androidx.compose.material3.CardColors
@@ -1266,6 +1269,207 @@ internal fun appDividerColor(): Color =
 // default expression; padding values are identical.
 internal val SharedButtonContentPadding: PaddingValues =
     ButtonDefaults.contentPaddingFor(ButtonDefaults.MinHeight)
+
+// Perf (v10.80.0): the shared-spec argument sets
+// below used to be spelled out at every call site
+// (button colors/shapes/elevation/padding, chip
+// colors/shapes/elevation, card elevation, dialog
+// shape/colors/elevation/properties, progress
+// track/cap/gap). Each wrapper supplies the exact
+// same shared values once; call sites keep only
+// what actually differs. Same components, same
+// values, same look and behaviour everywhere.
+@Composable
+internal fun AppButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Button(
+        colors = appButtonColors(),
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        shapes = appButtonShapes(),
+        elevation = appButtonElevation(),
+        contentPadding = SharedButtonContentPadding,
+        content = content,
+    )
+}
+
+@Composable
+internal fun AppTextButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit,
+) {
+    TextButton(
+        colors = appTextButtonColors(),
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        shapes = appButtonShapes(),
+        contentPadding = SharedButtonContentPadding,
+        content = content,
+    )
+}
+
+@Composable
+internal fun AppOutlinedButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    borderEnabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit,
+) {
+    OutlinedButton(
+        colors = appOutlinedButtonColors(),
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        shapes = appButtonShapes(),
+        border = appOutlinedButtonBorder(borderEnabled),
+        contentPadding = SharedButtonContentPadding,
+        content = content,
+    )
+}
+
+@Composable
+internal fun AppFilterChip(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    leadingIcon: (@Composable () -> Unit)? = null,
+    border: BorderStroke? = null,
+) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = label,
+        modifier = modifier,
+        enabled = enabled,
+        leadingIcon = leadingIcon,
+        colors = appFilterChipColors(),
+        shapes = appFilterChipShapes(),
+        border = border,
+        elevation = appFilterChipElevation(),
+    )
+}
+
+@Composable
+internal fun AppCard(
+    modifier: Modifier = Modifier,
+    shape: Shape,
+    containerColor: Color,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Card(
+        modifier = modifier,
+        shape = shape,
+        colors = appCardColors(containerColor),
+        elevation = appCardElevation(),
+        content = content,
+    )
+}
+
+@Composable
+internal fun AppCard(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    shape: Shape,
+    containerColor: Color,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Card(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        shape = shape,
+        colors = appCardColors(containerColor),
+        elevation = appCardElevation(),
+        content = content,
+    )
+}
+
+@Composable
+internal fun AppIconButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    IconButton(
+        colors = appIconButtonColors(),
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        shapes = appIconButtonShapes(),
+        content = content,
+    )
+}
+
+@Composable
+internal fun AppAlertDialog(
+    onDismissRequest: () -> Unit,
+    confirmButton: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    dismissButton: (@Composable () -> Unit)? = null,
+    icon: (@Composable () -> Unit)? = null,
+    title: (@Composable () -> Unit)? = null,
+    text: (@Composable () -> Unit)? = null,
+) {
+    AlertDialog(
+        onDismissRequest = onDismissRequest,
+        confirmButton = confirmButton,
+        modifier = modifier,
+        dismissButton = dismissButton,
+        icon = icon,
+        title = title,
+        text = text,
+        shape = appAlertDialogShape(),
+        containerColor = appAlertDialogContainerColor(),
+        iconContentColor = appAlertDialogIconColor(),
+        titleContentColor = appAlertDialogTitleColor(),
+        textContentColor = appAlertDialogTextColor(),
+        tonalElevation = AlertDialogDefaults.TonalElevation,
+        properties = SharedDialogProperties,
+    )
+}
+
+@Composable
+internal fun AppLinearProgress(
+    progress: (() -> Float)? = null,
+    modifier: Modifier = Modifier,
+    color: Color? = null,
+) {
+    if (progress != null) {
+        LinearProgressIndicator(
+            progress = progress,
+            modifier = modifier,
+            color = color ?: appLinearProgressColor(),
+            trackColor = appLinearProgressTrackColor(),
+            strokeCap = ProgressIndicatorDefaults
+                .LinearStrokeCap,
+            gapSize = ProgressIndicatorDefaults
+                .LinearIndicatorTrackGapSize,
+        )
+    } else {
+        LinearProgressIndicator(
+            modifier = modifier,
+            color = color ?: appLinearProgressColor(),
+            trackColor = appLinearProgressTrackColor(),
+            strokeCap = ProgressIndicatorDefaults
+                .LinearStrokeCap,
+            gapSize = ProgressIndicatorDefaults
+                .LinearIndicatorTrackGapSize,
+        )
+    }
+}
 
 // Perf (v10.59.0): bottom-bar items that pass no
 // colors evaluated the Material3 Defaults factory at
@@ -3503,13 +3707,10 @@ fun InstallButton(
         if (com.tuxunopen.android.data.SettingsStore.offlineModeEnabled(context)) {
             // Offline mode (v1.2.0): do not jump out to the
             // browser either; say why the button is inert.
-            OutlinedButton(
-                colors = appOutlinedButtonColors(),
+            AppOutlinedButton(
                 onClick = {},
                 enabled = false,
-                shapes = appButtonShapes(),
-                modifier = modifier, border = appOutlinedButtonBorder(false),
-                contentPadding = SharedButtonContentPadding,
+                modifier = modifier, borderEnabled = false,
             ) {
                 Icon(IconOpenInNew, contentDescription = null)
                 Spacer(SharedWidth8)
@@ -3517,17 +3718,14 @@ fun InstallButton(
             }
             return
         }
-        OutlinedButton(
-            colors = appOutlinedButtonColors(),
+        AppOutlinedButton(
             onClick = {
                 context.safeOpenUrl(
                     app.sourceUrl
                         ?: app.sourceRepo?.letDirect { "https://github.com/$it" },
                 )
             },
-            shapes = appButtonShapes(),
-            modifier = modifier, border = appOutlinedButtonBorder(true),
-            contentPadding = SharedButtonContentPadding,
+            modifier = modifier,
         ) {
             Icon(IconOpenInNew, contentDescription = null)
             Spacer(SharedWidth8)
@@ -3552,11 +3750,8 @@ fun InstallButton(
         when (val state = download) {
             is DownloadState.Downloading -> {
                 Column(modifier = modifier) {
-                    Button(
-                        colors = appButtonColors(),
+                    AppButton(
                         onClick = onCancel,
-                        shapes = appButtonShapes(), elevation = appButtonElevation(),
-                        contentPadding = SharedButtonContentPadding,
                     ) {
                         LoadingIndicator(modifier = SharedSize18)
                         Spacer(SharedWidth8)
@@ -3570,13 +3765,9 @@ fun InstallButton(
                         )
                     }
                     Spacer(SharedHeight6)
-                    LinearProgressIndicator(
+                    AppLinearProgress(
                         progress = { state.percent / 100f },
                         modifier = sharedThenClip(SharedFillMaxWidthHeight6, appExtraSmallShape()),
-                            color = appLinearProgressColor(),
-                            trackColor = appLinearProgressTrackColor(),
-                            strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
-                            gapSize = ProgressIndicatorDefaults.LinearIndicatorTrackGapSize,
                     )
                     // Retry wiring: the downloader's plain-language
                     // note (or the attempt count) is shown, never
@@ -3597,12 +3788,9 @@ fun InstallButton(
                 }
             }
             DownloadState.Queued -> {
-                Button(
-                    colors = appButtonColors(),
+                AppButton(
                     onClick = onCancel,
-                    shapes = appButtonShapes(),
-                    modifier = modifier, elevation = appButtonElevation(),
-                    contentPadding = SharedButtonContentPadding,
+                    modifier = modifier,
                 ) {
                     LoadingIndicator(modifier = SharedSize18)
                     Spacer(SharedWidth8)
@@ -3610,13 +3798,10 @@ fun InstallButton(
                 }
             }
             DownloadState.Verifying -> {
-                Button(
-                    colors = appButtonColors(),
+                AppButton(
                     onClick = {},
                     enabled = false,
-                    shapes = appButtonShapes(),
-                    modifier = modifier, elevation = appButtonElevation(),
-                    contentPadding = SharedButtonContentPadding,
+                    modifier = modifier,
                 ) {
                     LoadingIndicator(modifier = SharedSize18)
                     Spacer(SharedWidth8)
@@ -3624,12 +3809,9 @@ fun InstallButton(
                 }
             }
             is DownloadState.ReadyToInstall -> {
-                Button(
-                    colors = appButtonColors(),
+                AppButton(
                     onClick = onInstall,
-                    shapes = appButtonShapes(),
-                    modifier = modifier, elevation = appButtonElevation(),
-                    contentPadding = SharedButtonContentPadding,
+                    modifier = modifier,
                 ) {
                     Icon(IconCheckCircle, contentDescription = null)
                     Spacer(SharedWidth8)
@@ -3637,12 +3819,9 @@ fun InstallButton(
                 }
             }
             is DownloadState.Failed -> {
-                OutlinedButton(
-                    colors = appOutlinedButtonColors(),
+                AppOutlinedButton(
                     onClick = onDownload,
-                    shapes = appButtonShapes(),
-                    modifier = modifier, border = appOutlinedButtonBorder(true),
-                    contentPadding = SharedButtonContentPadding,
+                    modifier = modifier,
                 ) {
                     Icon(IconRefresh, contentDescription = null)
                     Spacer(SharedWidth8)
@@ -3651,34 +3830,25 @@ fun InstallButton(
             }
             DownloadState.Idle -> {
                 when {
-                    installed == null -> Button(
-                        colors = appButtonColors(),
+                    installed == null -> AppButton(
                         onClick = onDownload,
-                        shapes = appButtonShapes(),
-                        modifier = modifier, elevation = appButtonElevation(),
-                        contentPadding = SharedButtonContentPadding,
+                        modifier = modifier,
                     ) {
                         Icon(IconDownload, contentDescription = null)
                         Spacer(SharedWidth8)
                         Text("安装")
                     }
-                    update -> Button(
-                        colors = appButtonColors(),
+                    update -> AppButton(
                         onClick = onDownload,
-                        shapes = appButtonShapes(),
-                        modifier = modifier, elevation = appButtonElevation(),
-                        contentPadding = SharedButtonContentPadding,
+                        modifier = modifier,
                     ) {
                         Icon(IconSystemUpdate, contentDescription = null)
                         Spacer(SharedWidth8)
                         Text("更新")
                     }
-                    else -> OutlinedButton(
-                        colors = appOutlinedButtonColors(),
+                    else -> AppOutlinedButton(
                         onClick = onOpen,
-                        shapes = appButtonShapes(),
-                        modifier = modifier, border = appOutlinedButtonBorder(true),
-                        contentPadding = SharedButtonContentPadding,
+                        modifier = modifier,
                     ) {
                         Icon(IconOpenInNew, contentDescription = null)
                         Spacer(SharedWidth8)
@@ -3733,7 +3903,7 @@ fun AppRow(
     }
     // 大换新第二波 (v6.90.0): extraLarge shape and a
     // step-up container for every catalog list.
-    Card(
+    AppCard(
         onClick = onClick,
         modifier = if (modifier === Modifier) {
             SharedFillMaxWidth
@@ -3741,7 +3911,7 @@ fun AppRow(
             modifier.then(SharedFillMaxWidth)
         },
         shape = appExtraLargeShape(),
-        colors = appCardColors(appSurfaceContainerColor()), elevation = appCardElevation(),
+        containerColor = appSurfaceContainerColor(),
     ) {
         // Button sits BELOW the text (device screenshot
         // 2026-12-19): a wide "前往官方 GitHub" button in the
@@ -3840,7 +4010,7 @@ fun AppRow(
                 }
             }
             if (onToggleCompare != null) {
-                IconButton(colors = appIconButtonColors(), onClick = onToggleCompare, shapes = appIconButtonShapes()) {
+                AppIconButton( onClick = onToggleCompare) {
                     Icon(
                         IconCompareArrows,
                         contentDescription = if (compareSelected) {
@@ -3921,7 +4091,7 @@ fun EmptyState(
         )
         if (actionLabel != null && onAction != null) {
             Spacer(SharedHeight18)
-            Button(colors = appButtonColors(), onClick = onAction, shapes = appButtonShapes(), elevation = appButtonElevation(), contentPadding = SharedButtonContentPadding) {
+            AppButton( onClick = onAction) {
                 Text(actionLabel)
             }
         }

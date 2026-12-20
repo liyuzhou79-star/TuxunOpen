@@ -17,18 +17,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -151,8 +144,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                 verticalArrangement = SpacedBy8,
             ) {
                 for (value in 1..5) {
-                    IconButton(
-                        colors = appIconButtonColors(),
+                    AppIconButton(
                         onClick = {
                             stars = if (stars == value) 0 else value
                             justSaved = false
@@ -168,7 +160,6 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                                     }
                             selected = stars >= value
                         },
-                        shapes = appIconButtonShapes(),
                     ) {
                         Icon(
                             if (stars >= value) {
@@ -230,23 +221,17 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                 horizontalArrangement = PageSpacedBy10,
                 verticalArrangement = SpacedBy8,
             ) {
-                Button(
-                    colors = appButtonColors(),
+                AppButton(
                     onClick = {
                         saveError =
                             state.saveRatingNote(app, stars, draft)
                         justSaved = saveError == null
                     },
                     enabled = dirty,
-                    shapes = appButtonShapes(), elevation = appButtonElevation(),
-                    contentPadding = SharedButtonContentPadding,
                 ) { Text("保存") }
                 if (saved != null) {
-                    OutlinedButton(
-                        colors = appOutlinedButtonColors(),
+                    AppOutlinedButton(
                         onClick = { confirmClear = true },
-                        shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
-                        contentPadding = SharedButtonContentPadding,
                     ) { Text("删掉") }
                 }
                 AnimatedContent(
@@ -281,7 +266,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
         }
     }
     if (confirmClear) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { confirmClear = false },
             title = { Text("删掉评分和笔记？") },
             text = {
@@ -291,8 +276,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                 )
             },
             confirmButton = {
-                TextButton(
-                    colors = appTextButtonColors(),
+                AppTextButton(
                     onClick = {
                         state.clearRatingNote(app.id)
                         stars = 0
@@ -300,22 +284,13 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                         justSaved = false
                         confirmClear = false
                     },
-                    shapes = appButtonShapes(),
-                    contentPadding = SharedButtonContentPadding,
                 ) { Text("删掉") }
             },
             dismissButton = {
-                TextButton(colors = appTextButtonColors(), onClick = { confirmClear = false }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
+                AppTextButton( onClick = { confirmClear = false }) {
                     Text("先留着")
                 }
             },
-            shape = appAlertDialogShape(),
-            containerColor = appAlertDialogContainerColor(),
-            iconContentColor = appAlertDialogIconColor(),
-            titleContentColor = appAlertDialogTitleColor(),
-            textContentColor = appAlertDialogTextColor(),
-            tonalElevation = AlertDialogDefaults.TonalElevation,
-            properties = SharedDialogProperties,
         )
     }
 }
@@ -376,10 +351,10 @@ fun RatingsScreen(
             verticalArrangement = PageSpacedBy10,
         ) {
             item(key = "summary", contentType = "summary") {
-                Card(
+                AppCard(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
-                    colors = appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
+                    containerColor = appPrimaryContainerColor(),
                 ) {
                     Column(modifier = SharedPadding18) {
                         Text(
@@ -424,12 +399,12 @@ fun RatingsScreen(
             }
             itemsIndexed(shownRatings, key = { index, entry -> "rating-" + entry.appId + "-" + index }, contentType = { _, _ -> "app" }) { _, entry ->
                 val app = appById[entry.appId]
-                Card(
+                AppCard(
                     onClick = { app?.letDirect(onApp) },
                     enabled = app != null,
                     modifier = SharedFillMaxWidth.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                     shape = appLargeShape(),
-                    colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
+                    containerColor = appSurfaceContainerLowColor(),
                 ) {
                     Row(
                         modifier = SharedFillMaxWidthPaddingH14V12,
@@ -486,11 +461,9 @@ fun RatingsScreen(
                                 )
                             }
                         }
-                        IconButton(
-                            colors = appIconButtonColors(),
+                        AppIconButton(
                             onClick = { deleteTarget = entry },
                             modifier = SharedSize48,
-                            shapes = appIconButtonShapes(),
                         ) {
                             Icon(
                                 IconDelete,
@@ -505,14 +478,11 @@ fun RatingsScreen(
             }
             if (sorted.size > 15) {
                 item(key = "ratings-toggle", contentType = "ratings-toggle") {
-                    TextButton(
-                        colors = appTextButtonColors(),
+                    AppTextButton(
                         onClick = {
                             ratingsExpanded = !ratingsExpanded
                             Haptics.tick()
                         },
-                        shapes = appButtonShapes(),
-                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
                             if (ratingsExpanded) {
@@ -540,35 +510,25 @@ fun RatingsScreen(
     val target = deleteTarget
     if (target != null) {
         val targetName = appById[target.appId]?.name ?: target.appId
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { deleteTarget = null },
             title = { Text("删掉评分和笔记？") },
             text = {
                 Text("「$targetName」的评分和笔记会被删掉，删了找不回来。")
             },
             confirmButton = {
-                TextButton(
-                    colors = appTextButtonColors(),
+                AppTextButton(
                     onClick = {
                         state.clearRatingNote(target.appId)
                         deleteTarget = null
                     },
-                    shapes = appButtonShapes(),
-                    contentPadding = SharedButtonContentPadding,
                 ) { Text("删掉") }
             },
             dismissButton = {
-                TextButton(colors = appTextButtonColors(), onClick = { deleteTarget = null }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
+                AppTextButton( onClick = { deleteTarget = null }) {
                     Text("先留着")
                 }
             },
-            shape = appAlertDialogShape(),
-            containerColor = appAlertDialogContainerColor(),
-            iconContentColor = appAlertDialogIconColor(),
-            titleContentColor = appAlertDialogTitleColor(),
-            textContentColor = appAlertDialogTextColor(),
-            tonalElevation = AlertDialogDefaults.TonalElevation,
-            properties = SharedDialogProperties,
         )
     }
 }
@@ -641,14 +601,11 @@ fun DownloadPlanCard(state: StoreState) {
                 style = appBodyMediumStyle(),
                 modifier = sharedWeight(1f),
             )
-            TextButton(
-                colors = appTextButtonColors(),
+            AppTextButton(
                 onClick = {
                     networkTick++
                     Haptics.tick()
                 },
-                shapes = appButtonShapes(),
-                contentPadding = SharedButtonContentPadding,
             ) { Text("重新检测") }
         }
         Spacer(SharedHeight6)
@@ -664,8 +621,7 @@ fun DownloadPlanCard(state: StoreState) {
             verticalArrangement = SpacedBy8,
         ) {
             for (mb in DownloadPlanStore.thresholdPresetsMb) {
-                FilterChip(
-                    colors = appFilterChipColors(),
+                AppFilterChip(
                     selected = plan.thresholdMb == mb,
                     enabled = plan.enabled,
                     onClick = {
@@ -675,8 +631,7 @@ fun DownloadPlanCard(state: StoreState) {
                     },
                     label = {
                         Text(if (mb <= 0) "全部下载" else "${mb}MB 以上")
-                    }, elevation = appFilterChipElevation(), border = appFilterChipBorder(plan.enabled, plan.thresholdMb == mb),
-                    shapes = appFilterChipShapes(),
+                    }, border = appFilterChipBorder(plan.enabled, plan.thresholdMb == mb),
                 )
             }
         }
@@ -726,8 +681,7 @@ fun DownloadPlanCard(state: StoreState) {
                 verticalArrangement = SpacedBy8,
             ) {
                 for (hour in 0..23) {
-                    FilterChip(
-                        colors = appFilterChipColors(),
+                    AppFilterChip(
                         selected = plan.startHour == hour,
                         enabled = plan.enabled,
                         onClick = {
@@ -735,8 +689,7 @@ fun DownloadPlanCard(state: StoreState) {
                                 plan.copy(startHour = hour),
                             )
                         },
-                        label = { Text("$hour 点") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(plan.enabled, plan.startHour == hour),
-                        shapes = appFilterChipShapes(),
+                        label = { Text("$hour 点") }, border = appFilterChipBorder(plan.enabled, plan.startHour == hour),
                     )
                 }
             }
@@ -752,8 +705,7 @@ fun DownloadPlanCard(state: StoreState) {
                 verticalArrangement = SpacedBy8,
             ) {
                 for (hour in 0..23) {
-                    FilterChip(
-                        colors = appFilterChipColors(),
+                    AppFilterChip(
                         selected = plan.endHour == hour,
                         enabled = plan.enabled,
                         onClick = {
@@ -761,8 +713,7 @@ fun DownloadPlanCard(state: StoreState) {
                                 plan.copy(endHour = hour),
                             )
                         },
-                        label = { Text("$hour 点") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(plan.enabled, plan.endHour == hour),
-                        shapes = appFilterChipShapes(),
+                        label = { Text("$hour 点") }, border = appFilterChipBorder(plan.enabled, plan.endHour == hour),
                     )
                 }
             }
@@ -798,11 +749,11 @@ private fun ChangeAppRow(
     badge: String,
     onApp: (CatalogApp) -> Unit,
 ) {
-    Card(
+    AppCard(
         onClick = { onApp(app) },
         modifier = SharedFillMaxWidth,
         shape = appLargeShape(),
-        colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
+        containerColor = appSurfaceContainerLowColor(),
     ) {
         Row(
             modifier = SharedFillMaxWidthPaddingH14V10,
@@ -870,10 +821,10 @@ fun CatalogChangesScreen(
             verticalArrangement = PageSpacedBy10,
         ) {
             item(key = "summary", contentType = "summary") {
-                Card(
+                AppCard(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
-                    colors = appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
+                    containerColor = appPrimaryContainerColor(),
                 ) {
                     Column(modifier = SharedPadding18) {
                         Text(
@@ -909,12 +860,9 @@ fun CatalogChangesScreen(
                             color = appOnPrimaryContainerColor(),
                         )
                         Spacer(SharedHeight10)
-                        Button(
-                            colors = appButtonColors(),
+                        AppButton(
                             onClick = { state.refresh() },
                             enabled = !state.refreshing,
-                            shapes = appButtonShapes(), elevation = appButtonElevation(),
-                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
                                 IconRefresh,
@@ -965,14 +913,11 @@ fun CatalogChangesScreen(
                 }
                 if (changelog.addedIds.size > 15) {
                     item(key = "chg-added-expand", contentType = "chg-added-expand") {
-                        TextButton(
-                            colors = appTextButtonColors(),
+                        AppTextButton(
                             onClick = {
                                 showAllAdded = !showAllAdded
                                 Haptics.tick()
                             },
-                            shapes = appButtonShapes(),
-                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Text(
                                 if (showAllAdded) {
@@ -1014,14 +959,11 @@ fun CatalogChangesScreen(
                 }
                 if (changelog.updatedIds.size > 15) {
                     item(key = "chg-updated-expand", contentType = "chg-updated-expand") {
-                        TextButton(
-                            colors = appTextButtonColors(),
+                        AppTextButton(
                             onClick = {
                                 showAllUpdated = !showAllUpdated
                                 Haptics.tick()
                             },
-                            shapes = appButtonShapes(),
-                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Text(
                                 if (showAllUpdated) {
@@ -1065,16 +1007,12 @@ fun CatalogChangesScreen(
                                     )
                                 }
                                 if (changelog.removedIds.size > 10) {
-                                    TextButton(
-                                        colors = appTextButtonColors(),
+                                    AppTextButton(
                                         onClick = {
                                             showAllRemoved =
                                                 !showAllRemoved
                                             Haptics.tick()
                                         },
-                                        shapes =
-                                            appButtonShapes(),
-                                            contentPadding = SharedButtonContentPadding,
                                     ) {
                                         Text(
                                             if (showAllRemoved) {
@@ -1104,11 +1042,8 @@ fun CatalogChangesScreen(
                         )
                     }
                     if (state.changeHistory.isNotEmptyDirect()) {
-                        TextButton(
-                            colors = appTextButtonColors(),
+                        AppTextButton(
                             onClick = { confirmClearHistory = true },
-                            shapes = appButtonShapes(),
-                            contentPadding = SharedButtonContentPadding,
                         ) { Text("清空历史") }
                     }
                 }
@@ -1144,10 +1079,10 @@ fun CatalogChangesScreen(
                     "-" + record.updatedIds.joinDirect(",") +
                     "-" + record.removedIds.joinDirect(",")
                 val expanded = expandedHistory == recordKey
-                Card(
+                AppCard(
                     modifier = SharedFillMaxWidth.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                     shape = appLargeShape(),
-                    colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
+                    containerColor = appSurfaceContainerLowColor(),
                 ) {
                     Column(modifier = SharedPadding16) {
                         Row(
@@ -1249,14 +1184,11 @@ fun CatalogChangesScreen(
             }
             if (state.changeHistory.size > 15) {
                 item(key = "chg-history-expand", contentType = "chg-history-expand") {
-                    TextButton(
-                        colors = appTextButtonColors(),
+                    AppTextButton(
                         onClick = {
                             showAllHistory = !showAllHistory
                             Haptics.tick()
                         },
-                        shapes = appButtonShapes(),
-                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Text(
                             if (showAllHistory) {
@@ -1367,7 +1299,7 @@ fun CatalogChangesScreen(
         }
     }
     if (confirmClearHistory) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { confirmClearHistory = false },
             title = { Text("清空变更历史？") },
             text = {
@@ -1377,31 +1309,18 @@ fun CatalogChangesScreen(
                 )
             },
             confirmButton = {
-                TextButton(
-                    colors = appTextButtonColors(),
+                AppTextButton(
                     onClick = {
                         state.clearChangeHistory()
                         confirmClearHistory = false
                     },
-                    shapes = appButtonShapes(),
-                    contentPadding = SharedButtonContentPadding,
                 ) { Text("清空") }
             },
             dismissButton = {
-                TextButton(
-                    colors = appTextButtonColors(),
+                AppTextButton(
                     onClick = { confirmClearHistory = false },
-                    shapes = appButtonShapes(),
-                    contentPadding = SharedButtonContentPadding,
                 ) { Text("先留着") }
             },
-            shape = appAlertDialogShape(),
-            containerColor = appAlertDialogContainerColor(),
-            iconContentColor = appAlertDialogIconColor(),
-            titleContentColor = appAlertDialogTitleColor(),
-            textContentColor = appAlertDialogTextColor(),
-            tonalElevation = AlertDialogDefaults.TonalElevation,
-            properties = SharedDialogProperties,
         )
     }
 }
@@ -1439,10 +1358,10 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
             verticalArrangement = PageSpacedBy10,
         ) {
             item(key = "intro", contentType = "intro") {
-                Card(
+                AppCard(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
-                    colors = appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
+                    containerColor = appPrimaryContainerColor(),
                 ) {
                     Column(modifier = SharedPadding18) {
                         Text(
@@ -1469,11 +1388,8 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                             )
                         }
                         Spacer(SharedHeight10)
-                        OutlinedButton(
-                            colors = appOutlinedButtonColors(),
+                        AppOutlinedButton(
                             onClick = { state.resetHomeLayout() },
-                            shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
-                            contentPadding = SharedButtonContentPadding,
                         ) { Text("恢复默认顺序和显示") }
                     }
                 }
@@ -1490,14 +1406,10 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                 val section = setting.section
                 val index = layout.indexOfDirect(setting)
                 val hidden = !setting.visible
-                Card(
+                AppCard(
                     modifier = SharedFillMaxWidth.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec),
                     shape = appLargeShape(),
-                    colors = appCardColors(if (hidden) {
-                            appSurfaceContainerLowestColor()
-                        } else {
-                            appSurfaceContainerLowColor()
-                        }), elevation = appCardElevation(),
+                    containerColor = if (hidden) { appSurfaceContainerLowestColor() } else { appSurfaceContainerLowColor() },
                 ) {
                     Row(
                         modifier = SharedFillMaxWidthPaddingH14V10,
@@ -1527,14 +1439,12 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                             )
                         }
                         Column {
-                            IconButton(
-                                colors = appIconButtonColors(),
+                            AppIconButton(
                                 onClick = {
                                     state.moveHomeSection(section, -1)
                                 },
                                 enabled = index > 0,
                                 modifier = SharedSize48,
-                                shapes = appIconButtonShapes(),
                             ) {
                                 Icon(
                                     IconKeyboardArrowUp,
@@ -1542,14 +1452,12 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                                         "把「${section.label}」往上移",
                                 )
                             }
-                            IconButton(
-                                colors = appIconButtonColors(),
+                            AppIconButton(
                                 onClick = {
                                     state.moveHomeSection(section, 1)
                                 },
                                 enabled = index < layout.lastIndex,
                                 modifier = SharedSize48,
-                                shapes = appIconButtonShapes(),
                             ) {
                                 Icon(
                                     IconKeyboardArrowDown,
@@ -1618,23 +1526,21 @@ fun AccessibilityFontCard(state: StoreState) {
             verticalArrangement = SpacedBy8,
         ) {
             for ((level, label) in FontScaleStore.labels.withIndex()) {
-                FilterChip(
-                    colors = appFilterChipColors(),
+                AppFilterChip(
                     selected = state.fontScaleLevel == level,
                     onClick = { state.updateFontScaleLevel(level) },
                     label = { Text(label) },
                     modifier = Modifier.semantics {
                         contentDescription = "字体大小 $label"
-                    }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, state.fontScaleLevel == level),
-                    shapes = appFilterChipShapes(),
+                    }, border = appFilterChipBorder(true, state.fontScaleLevel == level),
                 )
             }
         }
         Spacer(SharedHeight12)
-        Card(
+        AppCard(
             modifier = SharedFillMaxWidth,
             shape = appLargeShape(),
-            colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
+            containerColor = appSurfaceContainerLowColor(),
         ) {
             Column(
                 modifier = SharedPadding16,
@@ -1712,8 +1618,7 @@ fun DownloadRetryCard(state: StoreState) {
             verticalArrangement = SpacedBy8,
         ) {
             for (count in downloadRetryCountPresets) {
-                FilterChip(
-                    colors = appFilterChipColors(),
+                AppFilterChip(
                     selected = settings.downloadRetryCount == count,
                     onClick = {
                         state.updateDownloadRetry(
@@ -1723,8 +1628,7 @@ fun DownloadRetryCard(state: StoreState) {
                     },
                     label = {
                         Text(if (count == 0) "不自动重试" else "$count 次")
-                    }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, settings.downloadRetryCount == count),
-                    shapes = appFilterChipShapes(),
+                    }, border = appFilterChipBorder(true, settings.downloadRetryCount == count),
                 )
             }
         }
@@ -1741,8 +1645,7 @@ fun DownloadRetryCard(state: StoreState) {
             verticalArrangement = SpacedBy8,
         ) {
             for (seconds in downloadRetryBackoffSecondPresets) {
-                FilterChip(
-                    colors = appFilterChipColors(),
+                AppFilterChip(
                     selected =
                         settings.downloadRetryBackoffSeconds == seconds,
                     enabled = settings.downloadRetryCount > 0,
@@ -1752,8 +1655,7 @@ fun DownloadRetryCard(state: StoreState) {
                             seconds,
                         )
                     },
-                    label = { Text("$seconds 秒") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(settings.downloadRetryCount > 0, settings.downloadRetryBackoffSeconds == seconds),
-                    shapes = appFilterChipShapes(),
+                    label = { Text("$seconds 秒") }, border = appFilterChipBorder(settings.downloadRetryCount > 0, settings.downloadRetryBackoffSeconds == seconds),
                 )
             }
         }

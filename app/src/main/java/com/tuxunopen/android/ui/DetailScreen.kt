@@ -31,17 +31,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -55,6 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.todayEpochDay
 import com.tuxunopen.android.data.joinDirect
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.CatalogSubscriptionKind
@@ -181,7 +177,7 @@ fun DetailScreen(
                 )
             },
             navigationIcon = {
-                IconButton(colors = appIconButtonColors(), onClick = onBack, shapes = appIconButtonShapes()) {
+                AppIconButton( onClick = onBack) {
                     Icon(IconMirroredArrowBack, contentDescription = "返回")
                 }
             },
@@ -202,10 +198,10 @@ fun DetailScreen(
                         verticalArrangement =
                             SpacedBy14,
                     ) {
-                        Card(
+                        AppCard(
                             modifier = SharedFillMaxWidth,
                             shape = appExtraLargeShape(),
-                            colors = appCardColors(appSurfaceContainerColor()), elevation = appCardElevation(),
+                            containerColor = appSurfaceContainerColor(),
                         ) {
                             Column(
                                 modifier = SharedPadding22,
@@ -265,12 +261,10 @@ fun DetailScreen(
                                     verticalAlignment =
                                         Alignment.CenterVertically,
                                 ) {
-                                    IconButton(
-                                        colors = appIconButtonColors(),
+                                    AppIconButton(
                                         onClick = {
                                             state.toggleFavorite(app)
                                         },
-                                        shapes = appIconButtonShapes(),
                                     ) {
                                         Icon(
                                             if (app.id in
@@ -315,10 +309,10 @@ fun DetailScreen(
         ) {
             if (!wide) {
             // Hero: who this app is, at a glance.
-            Card(
+            AppCard(
                 modifier = SharedFillMaxWidth,
                 shape = appExtraLargeShape(),
-                colors = appCardColors(appSurfaceContainerColor()), elevation = appCardElevation(),
+                containerColor = appSurfaceContainerColor(),
             ) {
                 Column(modifier = SharedPadding22) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -360,7 +354,7 @@ fun DetailScreen(
                         Spacer(SharedWidth4)
                         val shareContext =
                             androidx.compose.ui.platform.LocalContext.current
-                        IconButton(colors = appIconButtonColors(), onClick = {
+                        AppIconButton( onClick = {
                             Haptics.tick()
                             shareContext.safeStartActivity(
                                 android.content.Intent.createChooser(
@@ -380,14 +374,14 @@ fun DetailScreen(
                                     "分享 ${app.name}",
                                 ),
                             )
-                        }, shapes = appIconButtonShapes()) {
+                        }) {
                             Icon(
                                 IconShare,
                                 contentDescription = "分享 ${app.name}",
                                 tint = appPrimaryColor(),
                             )
                         }
-                        IconButton(colors = appIconButtonColors(), onClick = { state.toggleFavorite(app) }, shapes = appIconButtonShapes()) {
+                        AppIconButton( onClick = { state.toggleFavorite(app) }) {
                             AnimatedContent(
                                 targetState = app.id in state.favorites,
                                 label = "favorite",
@@ -503,8 +497,7 @@ fun DetailScreen(
                 horizontalArrangement = SpacedBy8,
                 verticalArrangement = SpacedBy8,
             ) {
-                FilterChip(
-                    colors = appFilterChipColors(),
+                AppFilterChip(
                     selected = app.id in state.compareIds,
                     onClick = {
                         if (app.id in state.compareIds &&
@@ -527,21 +520,17 @@ fun DetailScreen(
                                 else -> "加入对比"
                             },
                         )
-                    }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, app.id in state.compareIds),
-                    shapes = appFilterChipShapes(),
+                    }, border = appFilterChipBorder(true, app.id in state.compareIds),
                 )
-                FilterChip(
-                    colors = appFilterChipColors(),
+                AppFilterChip(
                     selected = app.id in state.subscriptions,
                     onClick = {
                         state.toggleSubscription(app)
                         Haptics.tick()
                     },
-                    label = { Text("更新提醒") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, app.id in state.subscriptions),
-                    shapes = appFilterChipShapes(),
+                    label = { Text("更新提醒") }, border = appFilterChipBorder(true, app.id in state.subscriptions),
                 )
-                FilterChip(
-                    colors = appFilterChipColors(),
+                AppFilterChip(
                     selected = state.isCatalogSubscribed(
                         CatalogSubscriptionKind.AUTHOR, app.author,
                     ),
@@ -551,20 +540,17 @@ fun DetailScreen(
                         )
                         Haptics.tick()
                     },
-                    label = { Text("关注作者") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, state.isCatalogSubscribed(
+                    label = { Text("关注作者") }, border = appFilterChipBorder(true, state.isCatalogSubscribed(
                         CatalogSubscriptionKind.AUTHOR, app.author,
                     )),
-                    shapes = appFilterChipShapes(),
                 )
-                FilterChip(
-                    colors = appFilterChipColors(),
+                AppFilterChip(
                     selected = false,
                     onClick = {
                         showShareCard = true
                         Haptics.tick()
                     },
-                    label = { Text("分享卡片") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, false),
-                    shapes = appFilterChipShapes(),
+                    label = { Text("分享卡片") }, border = appFilterChipBorder(true, false),
                 )
             }
             if (showShareCard) {
@@ -589,13 +575,13 @@ fun DetailScreen(
                         contentType = { "shot" },
                     ) { index ->
                         val shot = app.screenshots[index]
-                        Card(
+                        AppCard(
                             onClick = {
                                 viewerIndex = index
                                 Haptics.tick()
                             },
                             shape = appExtraLargeShape(),
-                            colors = appCardColors(appSurfaceContainerColor()), elevation = appCardElevation(),
+                            containerColor = appSurfaceContainerColor(),
                         ) {
                             RemoteImage(
                                 url = shot,
@@ -626,10 +612,10 @@ fun DetailScreen(
             // space on 19 of 56 detail pages.
 
             // Source & license in plain words; technical details expandable.
-            Card(
+            AppCard(
                 modifier = SharedFillMaxWidth,
                 shape = appExtraLargeShape(),
-                colors = appCardColors(appSurfaceContainerColor()), elevation = appCardElevation(),
+                containerColor = appSurfaceContainerColor(),
             ) {
                 Column(modifier = SharedPadding18) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -718,7 +704,7 @@ fun DetailScreen(
                             )
                         }
                     }
-                    TextButton(colors = appTextButtonColors(), onClick = { techExpanded = !techExpanded }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
+                    AppTextButton( onClick = { techExpanded = !techExpanded }) {
                         Text(if (techExpanded) "收起技术细节" else "看技术细节")
                         Icon(
                             if (techExpanded) IconExpandLess
@@ -813,10 +799,10 @@ exit = SharedFadeExit,
 
             if (app.releaseNotes.isNotBlankDirect()) {
                 SectionTitle("更新说明")
-                Card(
+                AppCard(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
-                    colors = appCardColors(appSurfaceContainerLowColor()), elevation = appCardElevation(),
+                    containerColor = appSurfaceContainerLowColor(),
                 ) {
                     // Long notes fold (v4.2.0): up to ~1500 chars
                     // used to stretch the whole detail page.
@@ -838,14 +824,11 @@ exit = SharedFadeExit,
                             style = appBodyMediumStyle(),
                         )
                         if (notes.length > 600) {
-                            TextButton(
-                                colors = appTextButtonColors(),
+                            AppTextButton(
                                 onClick = {
                                     notesExpanded = !notesExpanded
                                     Haptics.tick()
                                 },
-                                shapes = appButtonShapes(),
-                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Text(
                                     if (notesExpanded) {
@@ -966,14 +949,11 @@ exit = SharedFadeExit,
                             }
                         }
                         if (olderHistory.size > 3) {
-                            TextButton(
-                                colors = appTextButtonColors(),
+                            AppTextButton(
                                 onClick = {
                                     historyExpanded =
                                         !historyExpanded
                                 },
-                                shapes = appButtonShapes(),
-                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
                                     if (historyExpanded) {
@@ -1000,14 +980,11 @@ exit = SharedFadeExit,
                             ?: app.sourceUrl
                         if (releasesUrl != null) {
                             Spacer(SharedHeight6)
-                            TextButton(
-                                colors = appTextButtonColors(),
+                            AppTextButton(
                                 onClick = {
                                     historyContext
                                         .safeOpenUrl(releasesUrl)
                                 },
-                                shapes = appButtonShapes(),
-                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
                                     IconOpenInNew,
@@ -1311,7 +1288,7 @@ private fun ScreenshotGallery(
                         .TextOverflow.Ellipsis,
                     modifier = sharedWeight(1f),
                 )
-                IconButton(colors = appIconButtonColors(), onClick = onDismiss, shapes = appIconButtonShapes()) {
+                AppIconButton( onClick = onDismiss) {
                     Icon(
                         IconClose,
                         contentDescription = "关闭截图",
@@ -1370,8 +1347,7 @@ private fun ScreenshotGallery(
                             SpacedBy16,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconButton(
-                            colors = appIconButtonColors(),
+                        AppIconButton(
                             onClick = {
                                 galleryScope.launch {
                                     pagerState.animateScrollToPage(
@@ -1381,7 +1357,6 @@ private fun ScreenshotGallery(
                                 }
                             },
                             enabled = pagerState.currentPage > 0,
-                            shapes = appIconButtonShapes(),
                         ) {
                             Icon(
                                 IconMirroredKeyboardArrowLeft,
@@ -1393,8 +1368,7 @@ private fun ScreenshotGallery(
                             style = appBodySmallStyle(),
                             color = appOnSurfaceVariantColor(),
                         )
-                        IconButton(
-                            colors = appIconButtonColors(),
+                        AppIconButton(
                             onClick = {
                                 galleryScope.launch {
                                     pagerState.animateScrollToPage(
@@ -1407,7 +1381,6 @@ private fun ScreenshotGallery(
                             },
                             enabled = pagerState.currentPage <
                                 screenshots.size - 1,
-                                shapes = appIconButtonShapes(),
                         ) {
                             Icon(
                                 IconMirroredKeyboardArrowRight,
@@ -1458,14 +1431,11 @@ private fun PermissionGroupRow(group: PermissionGroup) {
                 color = appOnSurfaceVariantColor(),
             )
             if (group.items.size > 6) {
-                TextButton(
-                    colors = appTextButtonColors(),
+                AppTextButton(
                     onClick = {
                         itemsExpanded = !itemsExpanded
                         Haptics.tick()
                     },
-                    shapes = appButtonShapes(),
-                    contentPadding = SharedButtonContentPadding,
                 ) {
                     Text(
                         if (itemsExpanded) {
@@ -1477,7 +1447,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
                 }
             }
         }
-        IconButton(colors = appIconButtonColors(), onClick = { show = true }, shapes = appIconButtonShapes()) {
+        AppIconButton( onClick = { show = true }) {
             Icon(
                 IconHelpOutline,
                 contentDescription = group.title + "权限是什么？",
@@ -1486,7 +1456,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
         }
     }
     if (show) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { show = false },
             title = { Text(group.title + "权限") },
             text = {
@@ -1500,17 +1470,10 @@ private fun PermissionGroupRow(group: PermissionGroup) {
                 }
             },
             confirmButton = {
-                TextButton(colors = appTextButtonColors(), onClick = { show = false }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
+                AppTextButton( onClick = { show = false }) {
                     Text("知道了")
                 }
             },
-            shape = appAlertDialogShape(),
-            containerColor = appAlertDialogContainerColor(),
-            iconContentColor = appAlertDialogIconColor(),
-            titleContentColor = appAlertDialogTitleColor(),
-            textContentColor = appAlertDialogTextColor(),
-            tonalElevation = AlertDialogDefaults.TonalElevation,
-            properties = SharedDialogProperties,
         )
     }
 }
@@ -1554,7 +1517,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
                 color = appOnSurfaceVariantColor(),
                 modifier = sharedWeight(1f),
             )
-            IconButton(colors = appIconButtonColors(), onClick = { show = true }, shapes = appIconButtonShapes()) {
+            AppIconButton( onClick = { show = true }) {
                 Icon(
                     IconHelpOutline,
                     contentDescription = label + "是什么？",
@@ -1570,7 +1533,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
         )
     }
     if (show) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { show = false },
             title = { Text(helpTitle) },
             text = {
@@ -1579,15 +1542,8 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
                 ) { Text(helpBody, style = appBodyMediumStyle()) }
             },
             confirmButton = {
-                TextButton(colors = appTextButtonColors(), onClick = { show = false }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) { Text("知道了") }
+                AppTextButton( onClick = { show = false }) { Text("知道了") }
             },
-            shape = appAlertDialogShape(),
-            containerColor = appAlertDialogContainerColor(),
-            iconContentColor = appAlertDialogIconColor(),
-            titleContentColor = appAlertDialogTitleColor(),
-            textContentColor = appAlertDialogTextColor(),
-            tonalElevation = AlertDialogDefaults.TonalElevation,
-            properties = SharedDialogProperties,
         )
     }
 }
@@ -1826,7 +1782,7 @@ private var shownHistoryCache: List<
 private fun detailDateChipCached(
     app: com.tuxunopen.android.data.CatalogApp,
 ): String {
-    val day = System.currentTimeMillis() / 86_400_000L
+    val day = todayEpochDay()
     val cached = dateChipCache
     if (cached != null && dateChipApp === app &&
         dateChipDay == day
