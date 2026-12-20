@@ -152,6 +152,42 @@ private fun ReportCard(content: @Composable () -> Unit) {
     }
 }
 
+// Perf (v10.16.0): each month's download detail
+// re-filtered the whole traffic log on every month
+// switch and page re-entry. One file-local cache
+// keyed by the traffic list's identity (a new
+// download record swaps it) plus the month serves
+// repeats. Same entries, same order. UI-thread only.
+private var monthEntriesSource:
+    List<com.tuxunopen.android.data
+        .DownloadTrafficEntry>? = null
+private val monthEntriesCache = HashMap<
+    String,
+    List<com.tuxunopen.android.data.DownloadTrafficEntry>,
+>()
+
+private fun monthEntriesCached(
+    context: android.content.Context,
+    monthKey: String,
+): List<com.tuxunopen.android.data.DownloadTrafficEntry> {
+    val traffic = DownloadTrafficStore.list(context)
+    if (monthEntriesSource !== traffic) {
+        monthEntriesSource = traffic
+        monthEntriesCache.clear()
+    }
+    val cached = monthEntriesCache[monthKey]
+    if (cached != null) return cached
+    val out = ArrayList<
+        com.tuxunopen.android.data.DownloadTrafficEntry>()
+    for (entry in traffic) {
+        if (monthKeyOf(entry.timeMillis) == monthKey) {
+            out.add(entry)
+        }
+    }
+    monthEntriesCache[monthKey] = out
+    return out
+}
+
 @Composable
 fun MonthlyReportScreen(
     state: StoreState,
@@ -197,18 +233,10 @@ fun MonthlyReportScreen(
     val report = reports.firstDirect { it.monthKey == selectedKey }
         ?: reports.firstDirect()
     val entries = remember(state.apps, report.monthKey) {
-        // Perf (v6.63.0): filter copied; collect directly.
-        val out = ArrayList<
-            com.tuxunopen.android.data
-                .DownloadTrafficEntry>()
-        for (entry in DownloadTrafficStore.list(context)) {
-            if (monthKeyOf(entry.timeMillis) ==
-                report.monthKey
-            ) {
-                out.add(entry)
-            }
-        }
-        out
+        // Perf (v10.16.0): file-local cache keyed by
+        // the traffic list identity; month switches
+        // and re-entries no longer re-filter the log.
+        monthEntriesCached(context, report.monthKey)
     }
     // Slim (v5.7.0): the whole month's download detail
     // listed in full and buried the export card below;

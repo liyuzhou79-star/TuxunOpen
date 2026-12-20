@@ -1177,38 +1177,11 @@ fun HomeScreen(
                 val homeHealthy = remember(
                     apps, state.installedTick, visibleSections,
                 ) {
-                    // Slim (v6.22.0): hidden by default; do
-                    // not scan installed state for it.
-                    if (com.tuxunopen.android.data.HomeSection
-                            .HEALTHY_PICKS !in visibleSections
-                    ) {
-                        return@remember emptyListDirect()
-                    }
-                    // Slim (v6.17.0): bounded top-5 by quality
-                    // in one pass, stable tie order as the
-                    // full sort had; same five apps.
-                    val top = ArrayList<CatalogApp>(5)
-                    for (app in apps) {
-                        if (app.healthScore < 90 ||
-                            app.quality < 70 ||
-                            state.installed(app) != null
-                        ) {
-                            continue
-                        }
-                        var pos = top.size
-                        while (pos > 0 &&
-                            top[pos - 1].quality < app.quality
-                        ) {
-                            pos--
-                        }
-                        if (pos < 5) {
-                            top.add(pos, app)
-                            if (top.size > 5) {
-                                top.removeAtDirect(top.lastIndex)
-                            }
-                        }
-                    }
-                    top
+                    // Perf (v10.16.0): central cache in
+                    // StoreState; tab/detail returns no
+                    // longer rescan the catalog. Same
+                    // five apps, hidden shelf unscanned.
+                    state.healthyPicks(visibleSections)
                 }
                 val homeActive = homeLists.active
                 val homeFresh = homeLists.fresh
@@ -3876,15 +3849,37 @@ fun BatchProgressCard(state: StoreState) {
                     if (active > 0) {
                         androidx.compose.material3.TextButton(
                             onClick = {
+                                // Perf (v10.16.0): the
+                                // few active ids resolve
+                                // through the central id
+                                // index instead of a
+                                // whole-catalog scan;
+                                // sorted by catalog
+                                // position so cancels
+                                // fire in the same order.
                                 val ids = HashSet<String>()
                                 for (item in downloading) {
                                     ids.add(item.first)
                                 }
                                 ids.addAll(queuedIds)
-                                for (app in state.apps) {
-                                    if (app.id in ids) {
-                                        state.cancelDownload(app)
+                                val byId = state.appsById()
+                                val index = state.appsIndex()
+                                val targets =
+                                    ArrayList<CatalogApp>()
+                                for (id in ids) {
+                                    val app = byId[id]
+                                    if (app != null) {
+                                        targets.add(app)
                                     }
+                                }
+                                targets.sortWithDirect(
+                                    compareBy {
+                                        index[it.id]
+                                            ?: Int.MAX_VALUE
+                                    },
+                                )
+                                for (app in targets) {
+                                    state.cancelDownload(app)
                                 }
                             },
                             shapes = ButtonDefaults.shapes(),

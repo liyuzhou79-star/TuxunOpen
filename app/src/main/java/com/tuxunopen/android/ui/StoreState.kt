@@ -1774,6 +1774,74 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         return total
     }
 
+    // Perf (v10.16.0): the home healthy-picks shelf
+    // rescanned the whole catalog (with an installed
+    // lookup per qualifying app) every time the home
+    // tab recomposed after a tab/detail return. One
+    // central cache keyed by catalog / installed
+    // tick / visible-sections identity serves it;
+    // a hidden shelf still never scans. Same five
+    // apps, same order (quality desc, catalog order
+    // on ties, exactly the old bounded insertion).
+    private var healthyApps: List<CatalogApp>? = null
+    private var healthyTick = -1
+    private var healthyVisible:
+        List<com.tuxunopen.android.data.HomeSection>? =
+        null
+    private var healthyCache: List<CatalogApp>? = null
+
+    fun healthyPicks(
+        visible: List<
+            com.tuxunopen.android.data.HomeSection>,
+    ): List<CatalogApp> {
+        val current = apps
+        val tick = installedTick
+        val cached = healthyCache
+        if (cached != null &&
+            healthyApps === current &&
+            healthyTick == tick &&
+            healthyVisible === visible
+        ) {
+            return cached
+        }
+        val top = if (
+            com.tuxunopen.android.data.HomeSection
+                .HEALTHY_PICKS !in visible
+        ) {
+            emptyListDirect()
+        } else {
+            val picks = ArrayList<CatalogApp>(5)
+            for (app in current) {
+                if (app.healthScore < 90 ||
+                    app.quality < 70 ||
+                    installed(app) != null
+                ) {
+                    continue
+                }
+                var pos = picks.size
+                while (pos > 0 &&
+                    picks[pos - 1].quality < app.quality
+                ) {
+                    pos--
+                }
+                if (pos < 5) {
+                    picks.add(pos, app)
+                    if (picks.size > 5) {
+                        picks.removeAtDirect(
+                            picks.lastIndex,
+                        )
+                    }
+                }
+            }
+            picks
+        }
+        healthyApps = current
+        healthyTick = tick
+        healthyVisible = visible
+        healthyCache = top
+        return top
+    }
+
     fun start() {
         scope.launch(Dispatchers.IO) {
             // Top-level guard (v2.7.0): a startup IO failure

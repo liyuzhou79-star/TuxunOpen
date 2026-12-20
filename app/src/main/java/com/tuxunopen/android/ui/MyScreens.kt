@@ -703,14 +703,35 @@ private fun MyRoot(
                     // Slim (v6.11.0): two catalog scans (the
                     // second with an installed lookup each);
                     // one pass now, lists unchanged.
+                    // Perf (v10.16.0): favorites resolve
+                    // through the central id index and
+                    // installed apps come from the
+                    // central pairs, both sorted back
+                    // into catalog order; the shared
+                    // text is byte-for-byte the same.
+                    val shareById = state.appsById()
+                    val shareIndex = state.appsIndex()
                     val favs = mutableListOfDirect<CatalogApp>()
-                    val installed = mutableListOfDirect<CatalogApp>()
-                    for (app in state.apps) {
-                        if (app.id in state.favorites) favs += app
-                        if (state.installed(app) != null) {
-                            installed += app
-                        }
+                    for (id in state.favorites) {
+                        val app = shareById[id]
+                        if (app != null) favs += app
                     }
+                    favs.sortWithDirect(
+                        compareBy {
+                            shareIndex[it.id]
+                                ?: Int.MAX_VALUE
+                        },
+                    )
+                    val installed = mutableListOfDirect<CatalogApp>()
+                    for (pair in state.installedPairs()) {
+                        installed += pair.first
+                    }
+                    installed.sortWithDirect(
+                        compareBy {
+                            shareIndex[it.id]
+                                ?: Int.MAX_VALUE
+                        },
+                    )
                     val text = buildStringDirect {
                         appendLine("我在 TuxunOpen 的开源 App 清单")
                         if (favs.isNotEmptyDirect()) {
@@ -2126,16 +2147,34 @@ private fun InstalledScreen(
         // collect once, sort in place (stable), then
         // one pass for list, total and update count.
         // Same order and numbers.
-        val rows = ArrayList<
-            Pair<
-                CatalogApp,
-                com.tuxunopen.android.data.InstalledInfo,
-            >,
-        >()
-        for (app in state.apps) {
-            state.installed(app)?.letDirect { rows.add(app to it) }
-        }
-        rows.sortByLongDescendingDirect { it.second.apkBytes }
+        // Perf (v10.16.0): derive from the central
+        // installed pairs instead of asking the system
+        // about all ~3000 catalog apps on every page
+        // entry. Size descending with catalog position
+        // breaking ties reproduces the old stable sort
+        // over catalog order exactly.
+        val rows = ArrayList(state.installedPairs())
+        val catalogIndex = state.appsIndex()
+        rows.sortWithDirect(
+            Comparator { a, b ->
+                if (a.second.apkBytes != b.second.apkBytes) {
+                    if (a.second.apkBytes >
+                        b.second.apkBytes
+                    ) {
+                        -1
+                    } else {
+                        1
+                    }
+                } else {
+                    (catalogIndex[a.first.id]
+                        ?: Int.MAX_VALUE)
+                        .compareTo(
+                            catalogIndex[b.first.id]
+                                ?: Int.MAX_VALUE,
+                        )
+                }
+            },
+        )
         val installedApps = ArrayList<CatalogApp>(rows.size)
         var totalBytes = 0L
         var updates = 0
@@ -2865,19 +2904,34 @@ private fun SettingsScreen(
                         val subscribed = remember(
                             state.apps, state.subscriptions,
                         ) {
-                            var count = 0
-                            val names = ArrayList<String>()
-                            for (app in state.apps) {
-                                if (app.id in
-                                    state.subscriptions
-                                ) {
-                                    count++
-                                    if (names.size < 5) {
-                                        names.add(app.name)
-                                    }
+                            // Perf (v10.16.0): the
+                            // subscribed ids resolve
+                            // through the central id
+                            // index, sorted back into
+                            // catalog order; same
+                            // count and first five.
+                            val byId = state.appsById()
+                            val index = state.appsIndex()
+                            val hits =
+                                ArrayList<CatalogApp>()
+                            for (id in state.subscriptions) {
+                                val app = byId[id]
+                                if (app != null) {
+                                    hits.add(app)
                                 }
                             }
-                            count to names
+                            hits.sortWithDirect(
+                                compareBy {
+                                    index[it.id]
+                                        ?: Int.MAX_VALUE
+                                },
+                            )
+                            val names = ArrayList<String>()
+                            for (app in hits) {
+                                if (names.size >= 5) break
+                                names.add(app.name)
+                            }
+                            hits.size to names
                         }
                         Text(
                             if (state.subscriptions.isEmptyDirect()) {
@@ -3482,6 +3536,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v10.16.0 · 3001" to "已装清单/分享清单/订阅名单查中央索引、首页健康精选与月报明细/分布展开切页不重算。",
                         "v10.15.0 · 3001" to "统计/健康页切页不重算、待更新名单缓存、下载队列查索引、离线包只数总数。",
                         "v10.14.0 · 3001" to "更新四名单中央缓存、体检/推荐复用已装名单、分类深度/订阅/收藏切页不重算。",
                         "v10.13.0 · 3001" to "对比查中央索引、分布/覆盖/收藏名单切页不重算、流量记录解析缓存。",
@@ -4783,18 +4838,16 @@ exit = androidx.compose.animation.fadeOut(),
                                                 favContext,
                                                 importText,
                                                 // Perf
-                                                // (v6.66.0): map +
-                                                // toSet copied
-                                                // twice; fill
-                                                // directly.
-                                                run {
-                                                    val out =
-                                                        HashSet<String>()
-                                                    for (app in state.apps) {
-                                                        out.add(app.id)
-                                                    }
-                                                    out
-                                                },
+                                                // (v10.16.0):
+                                                // the central
+                                                // id index's
+                                                // keys are
+                                                // exactly the
+                                                // valid ids;
+                                                // import only
+                                                // membership-
+                                                // tests them.
+                                                state.appsById().keys,
                                             )
                                         state.refreshFavoriteGroups()
                                         n

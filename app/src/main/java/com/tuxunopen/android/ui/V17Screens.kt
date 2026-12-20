@@ -1705,6 +1705,39 @@ private var vizQualitySlices: List<DistributionSlice>? =
 private var vizAgeSlices: List<DistributionSlice>? = null
 private var vizAgeDay = -1L
 
+// Perf (v10.16.0): expanding a distribution slice
+// filtered the whole catalog, and switching
+// dimension away and back (or re-entering the page)
+// filtered it again. One file-local cache keyed by
+// catalog identity + dimension + slice key serves
+// repeats; the activity dimension also expires
+// with the day. Same list, same order.
+private var vizSliceAppsSource: List<CatalogApp>? = null
+private var vizSliceAppsDay = -1L
+private val vizSliceAppsCache =
+    HashMap<String, List<CatalogApp>>()
+
+private fun vizSliceAppsCached(
+    apps: List<CatalogApp>,
+    dimension: Int,
+    slice: DistributionSlice,
+): List<CatalogApp> {
+    val day = System.currentTimeMillis() / 86_400_000L
+    if (vizSliceAppsSource !== apps ||
+        (dimension == 8 && vizSliceAppsDay != day)
+    ) {
+        vizSliceAppsSource = apps
+        vizSliceAppsDay = day
+        vizSliceAppsCache.clear()
+    }
+    val key = dimension.toString() + "|" + slice.key
+    val cached = vizSliceAppsCache[key]
+    if (cached != null) return cached
+    val list = appsForSlice(apps, dimension, slice)
+    vizSliceAppsCache[key] = list
+    return list
+}
+
 private fun vizStatsCached(
     apps: List<CatalogApp>,
 ): CatalogDistributionStats {
@@ -1800,7 +1833,7 @@ fun CatalogVizScreen(
         if (slice == null) {
             emptyListDirect()
         } else {
-            appsForSlice(apps, dimension, slice)
+            vizSliceAppsCached(apps, dimension, slice)
         }
     }
 
