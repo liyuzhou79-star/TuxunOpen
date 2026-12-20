@@ -2074,7 +2074,13 @@ object CatalogParser {
      * surrogate pair at the cut.
      */
     private fun capText(value: String, max: Int): String =
-        if (value.length <= max) {
+        if (value.isEmptyDirect()) {
+            // Slim (v10.42.0): one shared empty
+            // string instead of a fresh parsed ""
+            // per empty field per app (2580 empty
+            // release notes alone). Same value.
+            ""
+        } else if (value.length <= max) {
             value
         } else if (value[max - 1].isHighSurrogate()) {
             value.substring(0, max - 1)
@@ -2104,7 +2110,7 @@ object CatalogParser {
         val interned = HashMap<String, String>(8192)
         fun intern(value: String): String =
             if (value.isEmptyDirect()) {
-                value
+                ""
             } else {
                 interned.getOrPutDirect(value) { value }
             }
@@ -2170,9 +2176,14 @@ object CatalogParser {
             val license = intern(capText(
                 a.optString("license").trimDirect(), 200,
             ))
-            val version = capText(
+            // Slim (v10.42.0): versions repeat
+            // across apps (3001 apps, ~1392
+            // distinct); intern like category/
+            // license instead of one String per
+            // app. Capped at 200 above the table.
+            val version = intern(capText(
                 a.optString("version").trimDirect(), 200,
-            )
+            ))
             // Perf (v6.45.0): intro repeats description for
             // 244 of 342 apps and versionName repeats
             // version for 206; share one String object
@@ -2265,7 +2276,7 @@ object CatalogParser {
                     ) {
                         version
                     } else {
-                        versionNameRaw
+                        intern(versionNameRaw)
                     },
                     versionCode = optLongOrNull(
                         a, "versionCode",
@@ -2359,7 +2370,7 @@ object CatalogParser {
                         version,
                         publishedAtRaw,
                         releaseNotes,
-                    ),
+                    ) { intern(it) },
                     // Tolerate both plain strings and {"name": "..."}
                     // objects, whichever shape the crawler emits.
                     permissions = permissionList(
@@ -2383,10 +2394,15 @@ object CatalogParser {
                         a.optJSONArray("healthFlags"),
                         trim = true,
                         cap = 50,
-                    ),
+                    ) { intern(it) },
                 ),
             )
         }
+        // Slim (v10.42.0): hand back the presized
+        // spare slots (skipped duplicates/bad
+        // entries) instead of keeping them for
+        // the catalog's whole life.
+        apps.trimToSize()
         return Catalog(
             generatedAt = capText(
                 root.optString("generatedAt")
@@ -2398,11 +2414,32 @@ object CatalogParser {
         )
     }
 
+    /**
+     * Slim (v10.42.0): a parsed per-app list is
+     * read-only for the catalog's whole life, so
+     * don't keep a growable table per app: empty
+     * shares the empty list, one item is a
+     * singleton, and longer lists hand back the
+     * presized spare capacity (filtering/dedupe
+     * left holes). Items and order identical.
+     */
+    private fun <T> compactList(
+        out: ArrayList<T>,
+    ): List<T> = when (out.size) {
+        0 -> emptyListDirect()
+        1 -> java.util.Collections.singletonList(out[0])
+        else -> {
+            out.trimToSize()
+            out
+        }
+    }
+
     /** Non-blank strings of [arr], one pass, no intermediates. */
     private fun stringList(
         arr: JSONArray?,
         trim: Boolean,
         cap: Int = 200,
+        intern: (String) -> String = { it },
     ): List<String> {
         if (arr == null || arr.length() == 0) return emptyListDirect()
         val out = ArrayList<String>(minDirect(arr.length(), cap))
@@ -2414,9 +2451,11 @@ object CatalogParser {
             val value = capText(
                 if (trim) raw.trimDirect() else raw, 200,
             )
-            if (value.isNotBlankDirect()) out.add(value)
+            if (value.isNotBlankDirect()) {
+                out.add(intern(value))
+            }
         }
-        return out
+        return compactList(out)
     }
 
     /**
@@ -2444,7 +2483,7 @@ object CatalogParser {
             }
             if (value !in out) out.add(value)
         }
-        return out
+        return compactList(out)
     }
 
     private fun historyList(
@@ -2452,6 +2491,7 @@ object CatalogParser {
         topVersion: String,
         topPublishedAt: String,
         topNotes: String,
+        intern: (String) -> String = { it },
     ): List<HistoryEntry> {
         if (arr == null || arr.length() == 0) return emptyListDirect()
         // Capacity capped like the scan below (v6.39.0):
@@ -2476,10 +2516,14 @@ object CatalogParser {
                 HistoryEntry(
                     // Perf (v6.48.0): share the top-level
                     // String when equal (see parse()).
+                    // Slim (v10.42.0): history
+                    // versions repeat across apps
+                    // (9699 entries, ~3199 distinct);
+                    // intern the non-top ones too.
                     version = if (versionRaw == topVersion) {
                         topVersion
                     } else {
-                        versionRaw
+                        intern(versionRaw)
                     },
                     publishedAt = if (publishedRaw ==
                         topPublishedAt
@@ -2501,7 +2545,7 @@ object CatalogParser {
                 ),
             )
         }
-        return out
+        return compactList(out)
     }
 
     private fun permissionList(
@@ -2540,7 +2584,7 @@ object CatalogParser {
                 out.add(intern(name))
             }
         }
-        return out
+        return compactList(out)
     }
 }
 
