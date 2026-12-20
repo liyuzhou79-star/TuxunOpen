@@ -104,7 +104,7 @@ object GitHubAuth {
 
     fun token(context: Context): String? {
         val stored = context.cachedPrefs(PREFS)
-            .getString(KEY_TOKEN, null) ?: return null
+            .getStringDirect(KEY_TOKEN, null) ?: return null
         // Fail-safe (v9.4.0): a real sealed token
         // is a few hundred chars; an oversized
         // stored value is damage, not a token.
@@ -155,12 +155,12 @@ object GitHubAuth {
         val sealed = cipher.iv + cipher.doFinal(
             clean.toByteArray(Charsets.UTF_8),
         )
-        context.cachedPrefs(PREFS).edit()
-            .putString(
+        context.cachedPrefs(PREFS).editDirect()
+            .putStringDirect(
                 KEY_TOKEN,
                 Base64.encodeToString(sealed, Base64.NO_WRAP),
             )
-            .apply()
+            .applyDirect()
     }
 
     fun clear(context: Context) {
@@ -169,11 +169,11 @@ object GitHubAuth {
         // key object; the next sign-in re-fetches.
         cachedSecretKey = null
         cachedUserCache = null
-        context.cachedPrefs(PREFS).edit()
-            .remove(KEY_TOKEN)
-            .remove(KEY_LOGIN)
-            .remove(KEY_AVATAR)
-            .apply()
+        context.cachedPrefs(PREFS).editDirect()
+            .removeDirect(KEY_TOKEN)
+            .removeDirect(KEY_LOGIN)
+            .removeDirect(KEY_AVATAR)
+            .applyDirect()
     }
 
     // Fail-safe (v9.1.0): only https avatar URLs are
@@ -208,8 +208,8 @@ object GitHubAuth {
 
     fun cachedUser(context: Context): User? {
         val prefs = context.cachedPrefs(PREFS)
-        val loginRaw = prefs.getString(KEY_LOGIN, null)
-        val avatarRaw = prefs.getString(KEY_AVATAR, null)
+        val loginRaw = prefs.getStringDirect(KEY_LOGIN, null)
+        val avatarRaw = prefs.getStringDirect(KEY_AVATAR, null)
         val cached = cachedUserCache
         if (cached != null &&
             cached.loginRaw == loginRaw &&
@@ -235,10 +235,10 @@ object GitHubAuth {
     fun saveUser(context: Context, user: User) {
         val login = user.login.trimDirect()
         if (login.isBlankDirect()) return
-        context.cachedPrefs(PREFS).edit()
-            .putString(KEY_LOGIN, login.takeDirect(100))
-            .putString(KEY_AVATAR, httpsOrNull(user.avatarUrl))
-            .apply()
+        context.cachedPrefs(PREFS).editDirect()
+            .putStringDirect(KEY_LOGIN, login.takeDirect(100))
+            .putStringDirect(KEY_AVATAR, httpsOrNull(user.avatarUrl))
+            .applyDirect()
     }
 
     // Perf (v10.22.0): every token read/write
@@ -294,7 +294,7 @@ object GitHubAuth {
             token = null,
         )
         val json = jsonObjectDirect(body)
-        if (code != 200 || json.has("error")) {
+        if (code != 200 || json.hasDirect("error")) {
             throw HttpError(code)
         }
         // Fail-safe (v9.1.0): blank codes used to show
@@ -557,9 +557,9 @@ object GitHubAuth {
                 // count the starred shelf.
                 if (name != null &&
                     isValidFullName(name) &&
-                    seen.add(name)
+                    seen.addDirect(name)
                 ) {
-                    out.add(name)
+                    out.addDirect(name)
                     if (out.size >= 1000) return out
                 }
             }
@@ -659,7 +659,7 @@ object GitHubAuth {
                     if (n < 0) break
                     // Early stop (v10.38.0): same
                     // cap, judged before the write.
-                    if (out.size() + n > 2 * 1024 * 1024) {
+                    if (out.sizeDirect() + n > 2 * 1024 * 1024) {
                         throw java.io.IOException("response too large")
                     }
                     out.write(buf, 0, n)

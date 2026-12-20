@@ -5,6 +5,15 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.addDirect
+import com.tuxunopen.android.data.addAllDirect
+import com.tuxunopen.android.data.clearDirect
+import com.tuxunopen.android.data.deleteDirect
+import com.tuxunopen.android.data.hasDirect
+import com.tuxunopen.android.data.sizeDirect
+import com.tuxunopen.android.data.toIntDirect
+import com.tuxunopen.android.data.toFloatDirect
+
 import com.tuxunopen.android.data.putDirect
 import com.tuxunopen.android.data.lengthDirect
 import com.tuxunopen.android.data.toStringDirect
@@ -135,6 +144,7 @@ import com.tuxunopen.android.data.coerceAtMostDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.94.0 · 3340" to "精简性能：千余处名单增删、文字拼接、本地设置读写、目录读取与数字转换写法收进共享入口；目录与样子不变。",
     "v10.93.0 · 3240" to "精简性能：普通文字、只带修饰的列/盒子、居中盒子、整套规格按钮、底栏条目、带说明图标、角标与空白间隔收进共享入口，五百四十多处少重复规格；目录与样子不变。",
     "v10.92.0 · 3240" to "精简性能：两百七十多处主题取值、文字溢出与字重等剩余高频规格收进共享入口，离线目录同步最新；样子不变。",
     "v10.91.0 · 3240" to "精简性能：近千处数据写入、长度读取、转文字、构造、状态与协程写法收进共享入口；目录与样子不变。",
@@ -1699,7 +1709,7 @@ private fun OfflineScreen(
             is DownloadState.Downloading,
             DownloadState.Queued,
             DownloadState.Verifying,
-            -> activeIdSet.add(id)
+            -> activeIdSet.addDirect(id)
             else -> Unit
         }
     }
@@ -1896,7 +1906,7 @@ private fun OfflineScreen(
                                 }
                                 AppOutlinedButton(
                                     onClick = {
-                                        pkg.file.delete()
+                                        pkg.file.deleteDirect()
                                         note = "已删除 " +
                                             (pkg.app?.name
                                                 ?: pkg.file.name)
@@ -1965,7 +1975,7 @@ private fun OfflineScreen(
                             kept++
                         } else {
                             freed += pkg.sizeBytes
-                            pkg.file.delete()
+                            pkg.file.deleteDirect()
                         }
                     }
                     note = "已清理 " +
@@ -2189,7 +2199,7 @@ private fun DownloadQueueScreen(
         for ((id, download) in state.downloads) {
             if (download is DownloadState.Idle) continue
             val app = byId[id] ?: continue
-            rows.add(app to download)
+            rows.addDirect(app to download)
         }
         rows.sortWithDirect(
             queueEntryComparator(index),
@@ -2218,19 +2228,19 @@ private fun DownloadQueueScreen(
     for (entry in entries) {
         when (entry.second) {
             is DownloadState.Downloading -> {
-                active.add(entry); pausable++; downloadingCount++
+                active.addDirect(entry); pausable++; downloadingCount++
             }
             is DownloadState.Verifying -> {
-                active.add(entry); verifyingCount++
+                active.addDirect(entry); verifyingCount++
             }
             DownloadState.Queued -> {
-                active.add(entry); pausable++; queuedCount++
+                active.addDirect(entry); pausable++; queuedCount++
             }
             is DownloadState.ReadyToInstall -> {
-                finished.add(entry); readyCount++
+                finished.addDirect(entry); readyCount++
             }
             is DownloadState.Failed -> {
-                finished.add(entry); failedCount++
+                finished.addDirect(entry); failedCount++
             }
             else -> Unit
         }
@@ -2749,7 +2759,7 @@ private fun InstalledScreen(
         var totalBytes = 0L
         var updates = 0
         for ((app, info) in rows) {
-            installedApps.add(app)
+            installedApps.addDirect(app)
             totalBytes += info.apkBytes
             if (hasUpdate(app, info) &&
                 app.id !in state.ignoredUpdates
@@ -2839,7 +2849,7 @@ private fun InstalledScreen(
                                                         val out =
                                                             LinkedHashSet<String>(installed.size * 2)
                                                         for (app in installed) {
-                                                            out.add(
+                                                            out.addDirect(
                                                                 app.id,
                                                             )
                                                         }
@@ -2893,7 +2903,7 @@ private fun InstalledScreen(
                     val info = state.installed(app)
                     val bytes = info?.apkBytes ?: 0L
                     val share = if (total > 0) {
-                        bytes.toFloat() / total
+                        bytes.toFloatDirect() / total
                     } else {
                         0f
                     }
@@ -2965,7 +2975,7 @@ private fun InstalledScreen(
                                             .formatSize(bytes))
                                     AppSmallText(
                                         "占 " +
-                                            (share * 100).toInt() + "%",
+                                            (share * 100).toIntDirect() + "%",
                                         color = appOnSurfaceVariantColor(),
                                     )
                                 }
@@ -3041,7 +3051,7 @@ private fun InstalledScreen(
             // Perf (v6.63.0): filter copied; collect direct.
             val out = ArrayList<CatalogApp>(selectedIds.size)
             for (app in installed) {
-                if (app.id in selectedIds) out.add(app)
+                if (app.id in selectedIds) out.addDirect(app)
             }
             batchTargetsStore(installed, selectedIds, out)
             out
@@ -3395,7 +3405,7 @@ private fun SettingsScreen(
                             for (id in state.subscriptions) {
                                 val app = byId[id]
                                 if (app != null) {
-                                    hits.add(app)
+                                    hits.addDirect(app)
                                 }
                             }
                             hits.sortWithDirect(
@@ -3404,7 +3414,7 @@ private fun SettingsScreen(
                             val names = ArrayList<String>(5)
                             for (app in hits) {
                                 if (names.size >= 5) break
-                                names.add(app.name)
+                                names.addDirect(app.name)
                             }
                             hits.size to names
                         }
@@ -3898,7 +3908,7 @@ private fun AboutScreen(
                                         // (v10.38.0): same
                                         // cap, judged
                                         // before the write.
-                                        if (out.size() + n >
+                                        if (out.sizeDirect() + n >
                                             512 * 1024
                                         ) {
                                             throw java.io.IOException(
@@ -4218,7 +4228,7 @@ private fun favoritesRawCached(
     }
     val out = ArrayList<CatalogApp>(favorites.size)
     for (app in apps) {
-        if (app.id in favorites) out.add(app)
+        if (app.id in favorites) out.addDirect(app)
     }
     favRawApps = apps
     favRawFavorites = favorites
@@ -4375,7 +4385,7 @@ private fun FavoritesScreen(
                     "" -> state.groupOf(app) == null
                     else -> state.groupOf(app)?.id == filter
                 }
-                if (groupOk) out.add(app)
+                if (groupOk) out.addDirect(app)
             }
             out
         }
@@ -4599,7 +4609,7 @@ private fun FavoritesScreen(
                 if (state.installed(app) == null &&
                     !app.isExternal
                 ) {
-                    out.add(app)
+                    out.addDirect(app)
                 }
             }
             out
@@ -5295,7 +5305,7 @@ private fun parseFavoritesImport(
     val jsonIds = ArrayList<String>()
     for (captured in raw.importIdsDirect(maxParts = 10_000)) {
         val id = captured.trimDirect()
-        if (id.isNotEmptyDirect()) jsonIds.add(id)
+        if (id.isNotEmptyDirect()) jsonIds.addDirect(id)
     }
     val entries: List<String> = if (jsonIds.isNotEmptyDirect()) {
         jsonIds
@@ -5304,7 +5314,7 @@ private fun parseFavoritesImport(
         for (part in raw.splitImportDirect(maxParts = 10_000)) {
             val entry = part.trimDirect()
                 .trimCharsDirect('-', '·', '•', '"', '\'')
-            if (entry.isNotEmptyDirect()) out.add(entry)
+            if (entry.isNotEmptyDirect()) out.addDirect(entry)
         }
         out
     }
@@ -5313,10 +5323,10 @@ private fun parseFavoritesImport(
     var unknown = 0
     var distinctCount = 0
     for (entry in entries) {
-        if (!seen.add(entry)) continue
+        if (!seen.addDirect(entry)) continue
         distinctCount++
         val app = byId[entry] ?: byPackage[entry]
-        if (app != null) found.add(app.id) else unknown++
+        if (app != null) found.addDirect(app.id) else unknown++
     }
     return FavoritesImportResult(found, unknown, distinctCount)
 }
@@ -5348,7 +5358,7 @@ private fun <T> statsPiece(
     if (statsPieceApps !== apps || statsPieceDay != day) {
         statsPieceApps = apps
         statsPieceDay = day
-        statsPieces.clear()
+        statsPieces.clearDirect()
     }
     if (statsPieces.containsKey(slot)) {
         @Suppress("UNCHECKED_CAST")
@@ -5432,7 +5442,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                 else -> sizes[4]++
             }
             if (app.apkSize > 0) {
-                sizedSizes.add(app.apkSize)
+                sizedSizes.addDirect(app.apkSize)
                 sizedSum += app.apkSize
             }
         }
@@ -5554,7 +5564,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             val seenApps = HashSet<String>(records.size * 2)
                             for (record in records) {
                                 if (record.ok) ok++
-                                seenApps.add(record.appId)
+                                seenApps.addDirect(record.appId)
                                 val age = now - record.timeMillis
                                 if (age < 7L * 86_400_000L) {
                                     recent7++
@@ -5699,7 +5709,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                     14 * dayMs
                                 ) {
                                     counts[
-                                        (offset / dayMs).toInt()
+                                        (offset / dayMs).toIntDirect()
                                     ]++
                                 }
                             }
@@ -5712,7 +5722,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 for (back in 13 downTo 0) {
                                     val start =
                                         todayStart - back * dayMs
-                                    out.add(
+                                    out.addDirect(
                                         start to counts[13 - back],
                                     )
                                 }
@@ -5728,7 +5738,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 .horizontalScrollWithScrollbar()) {
                             for ((dayStart, count) in perDay) {
                                 val frac =
-                                    count.toFloat() / maxPerDay
+                                    count.toFloatDirect() / maxPerDay
                                 val animated by animateFloatDirect(
                                     targetValue = frac,
                                     animationSpec = SharedFloatSpring,
@@ -5902,7 +5912,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         AppRowSpaced10Bottom(modifier = SharedFillMaxWidth
                                 .horizontalScrollWithScrollbar()) {
                             for (point in points) {
-                                val frac = point.total.toFloat() /
+                                val frac = point.total.toFloatDirect() /
                                     maxTotal
                                 val animated by animateFloatDirect(
                                     targetValue = frac,
@@ -6021,12 +6031,12 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         for (app in apps) {
                             val key = app.licenseName
                             if (key !in counts) {
-                                order.add(key)
+                                order.addDirect(key)
                                 reps[key] = ArrayList(3)
                             }
                             counts[key] = (counts[key] ?: 0) + 1
                             val names = reps.getValue(key)
-                            if (names.size < 3) names.add(app.name)
+                            if (names.size < 3) names.addDirect(app.name)
                         }
                         // Perf (v6.61.0): map +
                         // sortedByDescending copied the
@@ -6036,7 +6046,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             order.size,
                         )
                         for (key in order) {
-                            groups.add(
+                            groups.addDirect(
                                 GroupSummary(
                                     label = key,
                                     count = counts.getValue(key),
@@ -6136,14 +6146,14 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             if (app.author.isBlankDirect()) continue
                             val key = app.author
                             if (key !in counts) {
-                                order.add(key)
+                                order.addDirect(key)
                                 reps[key] = ArrayList(3)
                             }
                             counts[key] = (counts[key] ?: 0) + 1
                             starSums[key] = (starSums[key] ?: 0L) +
                                 (app.stars ?: 0L)
                             val names = reps.getValue(key)
-                            if (names.size < 3) names.add(app.name)
+                            if (names.size < 3) names.addDirect(app.name)
                         }
                         // Perf (v6.61.0): map + sortedWith
                         // copied the ranking; build once,
@@ -6152,7 +6162,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             order.size,
                         )
                         for (key in order) {
-                            groups.add(
+                            groups.addDirect(
                                 GroupSummary(
                                     label = key,
                                     count = counts.getValue(key),
@@ -6353,7 +6363,7 @@ internal fun licenseFamily(spdx: String): String {
 
 @Composable
 private fun StatRow(label: String, count: Int, total: Int) {
-    val fraction = if (total > 0) count.toFloat() / total else 0f
+    val fraction = if (total > 0) count.toFloatDirect() / total else 0f
     val animatedFraction by animateFloatDirect(
         targetValue = fraction,
         animationSpec = SharedFloatSpring,
@@ -6369,7 +6379,7 @@ private fun StatRow(label: String, count: Int, total: Int) {
             )
             SpacerW10()
             AppBodySemiBoldText(
-                "$count 个 · ${(fraction * 100).toInt()}%",
+                "$count 个 · ${(fraction * 100).toIntDirect()}%",
             )
         }
         SpacerH4()
@@ -6408,7 +6418,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
         val presentSet = HashSet(present)
         val rest = ArrayList<String>(KNOWN_SPDX.size)
         for (spdx in KNOWN_SPDX) {
-            if (spdx !in presentSet) rest.add(spdx)
+            if (spdx !in presentSet) rest.addDirect(spdx)
         }
         rest
     }
@@ -6418,8 +6428,8 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
             val all = ArrayList<String>(
                 present.size + others.size,
             )
-            all.addAll(present)
-            all.addAll(others)
+            all.addAllDirect(present)
+            all.addAllDirect(others)
             all
         } else {
             present
@@ -7004,7 +7014,7 @@ private fun applySettingsBackup(
     if (settings != null) {
         val cur = state.settings
         fun bool(key: String, fallback: Boolean): Boolean =
-            if (settings.has(key)) settings.optBooleanDirect(key, fallback)
+            if (settings.hasDirect(key)) settings.optBooleanDirect(key, fallback)
             else fallback
         state.updateSettings(
             cur.copy(
@@ -7014,14 +7024,14 @@ private fun applySettingsBackup(
                 saveLog = bool("saveLog", cur.saveLog),
                 haptics = bool("haptics", cur.haptics),
                 dynamicColor = bool("dynamicColor", cur.dynamicColor),
-                themeMode = if (settings.has("themeMode")) {
+                themeMode = if (settings.hasDirect("themeMode")) {
                     settings.optIntDirect("themeMode", cur.themeMode)
                         .coerceInDirect(0, 2)
                 } else {
                     cur.themeMode
                 },
                 downloadConcurrency =
-                    if (settings.has("downloadConcurrency")) {
+                    if (settings.hasDirect("downloadConcurrency")) {
                         settings.optIntDirect(
                             "downloadConcurrency",
                             cur.downloadConcurrency,
@@ -7031,7 +7041,7 @@ private fun applySettingsBackup(
                     },
                 offlineMode = bool("offlineMode", cur.offlineMode),
                 downloadSpeedLimitKbps =
-                    if (settings.has("downloadSpeedLimitKbps")) {
+                    if (settings.hasDirect("downloadSpeedLimitKbps")) {
                         settings.optIntDirect(
                             "downloadSpeedLimitKbps",
                             cur.downloadSpeedLimitKbps,
@@ -7039,7 +7049,7 @@ private fun applySettingsBackup(
                     } else {
                         cur.downloadSpeedLimitKbps
                     },
-                catalogSource = if (settings.has("catalogSource")) {
+                catalogSource = if (settings.hasDirect("catalogSource")) {
                     com.tuxunopen.android.data.CatalogSource
                         .fromId(settings.optStringDirect("catalogSource"))
                         .id
@@ -7051,7 +7061,7 @@ private fun applySettingsBackup(
                     cur.autoCleanAfterDownload,
                 ),
                 offlineRetentionDays =
-                    if (settings.has("offlineRetentionDays")) {
+                    if (settings.hasDirect("offlineRetentionDays")) {
                         settings.optIntDirect(
                             "offlineRetentionDays",
                             cur.offlineRetentionDays,
@@ -7060,7 +7070,7 @@ private fun applySettingsBackup(
                         cur.offlineRetentionDays
                     },
                 downloadRetryCount =
-                    if (settings.has("downloadRetryCount")) {
+                    if (settings.hasDirect("downloadRetryCount")) {
                         settings.optIntDirect(
                             "downloadRetryCount",
                             cur.downloadRetryCount,
@@ -7069,7 +7079,7 @@ private fun applySettingsBackup(
                         cur.downloadRetryCount
                     },
                 downloadRetryBackoffSeconds =
-                    if (settings.has("downloadRetryBackoffSeconds")) {
+                    if (settings.hasDirect("downloadRetryBackoffSeconds")) {
                         settings.optIntDirect(
                             "downloadRetryBackoffSeconds",
                             cur.downloadRetryBackoffSeconds,
@@ -7078,7 +7088,7 @@ private fun applySettingsBackup(
                         cur.downloadRetryBackoffSeconds
                     },
                 imagePreloadPolicy =
-                    if (settings.has("imagePreloadPolicy")) {
+                    if (settings.hasDirect("imagePreloadPolicy")) {
                         com.tuxunopen.android.data
                             .ImagePreloadPolicy.fromId(
                                 settings.optStringDirect(
@@ -7089,7 +7099,7 @@ private fun applySettingsBackup(
                         cur.imagePreloadPolicy
                     },
                 imagePreloadCount =
-                    if (settings.has("imagePreloadCount")) {
+                    if (settings.hasDirect("imagePreloadCount")) {
                         settings.optIntDirect(
                             "imagePreloadCount",
                             cur.imagePreloadCount,
@@ -7106,22 +7116,22 @@ private fun applySettingsBackup(
                 ),
             ),
         )
-        if (settings.has("fontScaleLevel")) {
+        if (settings.hasDirect("fontScaleLevel")) {
             state.updateFontScaleLevel(
                 settings.optIntDirect("fontScaleLevel", 0).coerceInDirect(0, 4),
             )
         }
-        if (settings.has("autoInstall")) {
+        if (settings.hasDirect("autoInstall")) {
             state.updateAutoInstall(
                 settings.optBooleanDirect("autoInstall", false),
             )
         }
-        if (settings.has("amoledDark")) {
+        if (settings.hasDirect("amoledDark")) {
             state.updateAmoledDark(
                 settings.optBooleanDirect("amoledDark", false),
             )
         }
-        if (settings.has("updateNotify")) {
+        if (settings.hasDirect("updateNotify")) {
             state.updateUpdateNotify(
                 settings.optBooleanDirect("updateNotify", true),
             )
@@ -7151,7 +7161,7 @@ private fun applySettingsBackup(
             .coerceInDirect(0, 20_000)
         for (i in 0 until favScan) {
             val id = favorites.optStringDirect(i)
-            if (id in known) ids.add(id)
+            if (id in known) ids.addDirect(id)
         }
         if (ids.isNotEmptyDirect()) {
             addedFavorites = state.importFavorites(ids)
@@ -7179,7 +7189,7 @@ private fun applySettingsBackup(
                 .coerceInDirect(0, 100)
             val tagList = ArrayList<String>(tagScan)
             for (i in 0 until tagScan) {
-                tagList.add(arr.optStringDirect(i))
+                tagList.addDirect(arr.optStringDirect(i))
             }
             incoming[id] = tagList
         }
@@ -7197,7 +7207,7 @@ private fun applySettingsBackup(
             .coerceInDirect(0, 10_000)
         for (i in 0 until ignoredScan) {
             val id = ignored.optStringDirect(i)
-            if (id.isNotBlankDirect()) ids.add(id)
+            if (id.isNotBlankDirect()) ids.addDirect(id)
         }
         if (ids.isNotEmptyDirect()) {
             state.setIgnored(state.ignoredUpdates + ids)
@@ -7213,7 +7223,7 @@ private fun applySettingsBackup(
             .coerceInDirect(0, 10_000)
         for (i in 0 until subScan) {
             val id = subscriptions.optStringDirect(i)
-            if (id.isNotBlankDirect()) ids.add(id)
+            if (id.isNotBlankDirect()) ids.addDirect(id)
         }
         if (ids.isNotEmptyDirect() &&
             state.mergeSubscriptions(ids) > 0
@@ -7310,7 +7320,7 @@ private fun applySettingsBackup(
             .coerceInDirect(0, 10_000)
         for (i in 0 until batchScan) {
             val id = batchSelection.optStringDirect(i)
-            if (id.isNotBlankDirect()) ids.add(id)
+            if (id.isNotBlankDirect()) ids.addDirect(id)
         }
         if (ids.isNotEmptyDirect()) {
             val before = state.batchSelection.size

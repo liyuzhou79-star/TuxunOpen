@@ -6,6 +6,12 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.addDirect
+import com.tuxunopen.android.data.addAllDirect
+import com.tuxunopen.android.data.toIntDirect
+import com.tuxunopen.android.data.toLongDirect
+import com.tuxunopen.android.data.toFloatDirect
+
 import com.tuxunopen.android.data.mutableStateDirect
 import com.tuxunopen.android.data.launchDirect
 
@@ -125,7 +131,7 @@ fun pinCuratedFirst(
     // ties keep catalog order (stable sort).
     if (category == "全部") {
         val all = ArrayList<CatalogApp>(apps.size)
-        all.addAll(apps)
+        all.addAllDirect(apps)
         all.sortByDescendingDirect { it.publishedAt ?: "" }
         return all
     }
@@ -140,12 +146,12 @@ fun pinCuratedFirst(
             continue
         }
         if (app.origin == "curated") {
-            curated.add(app)
+            curated.addDirect(app)
         } else {
-            rest.add(app)
+            rest.addDirect(app)
         }
     }
-    curated.addAll(rest)
+    curated.addAllDirect(rest)
     return curated
 }
 
@@ -241,13 +247,13 @@ fun rememberTopBarVisible(listState: LazyListState): Boolean {
         // into one Long instead. Same thresholds,
         // same show/hide behaviour.
         snapshotFlow {
-            (listState.firstVisibleItemIndex.toLong()
+            (listState.firstVisibleItemIndex.toLongDirect()
                 shl 32) or
                 (listState.firstVisibleItemScrollOffset
-                    .toLong() and 0xFFFFFFFFL)
+                    .toLongDirect() and 0xFFFFFFFFL)
         }.collect { packed ->
-            val index = (packed shr 32).toInt()
-            val offset = packed.toInt()
+            val index = (packed shr 32).toIntDirect()
+            val offset = packed.toIntDirect()
             visible = when {
                 index == 0 && offset <= 24 -> true
                 index > prevIndex -> false
@@ -390,7 +396,7 @@ fun orderedCategories(
         // categories; collect directly. Same chips.
         val out = ArrayList<String>(CATEGORIES.size)
         for (name in CATEGORIES) {
-            if ((counts[name] ?: 0) > 0) out.add(name)
+            if ((counts[name] ?: 0) > 0) out.addDirect(name)
         }
         out
     }
@@ -402,7 +408,7 @@ fun orderedCategories(
     val unknownPairs = ArrayList<Pair<String, Int>>(counts.size)
     for ((name, count) in counts) {
         if (name !in CATEGORIES && count > 0) {
-            unknownPairs.add(name to count)
+            unknownPairs.addDirect(name to count)
         }
     }
     unknownPairs.sortWithDirect(
@@ -411,8 +417,8 @@ fun orderedCategories(
     val out = ArrayList<String>(
         known.size + unknownPairs.size,
     )
-    out.addAll(known)
-    for (pair in unknownPairs) out.add(pair.first)
+    out.addAllDirect(known)
+    for (pair in unknownPairs) out.addDirect(pair.first)
     return out
 }
 
@@ -738,7 +744,7 @@ fun HomeScreen(
                                 pos--
                             }
                             if (pos < limit) {
-                                top.add(pos, app)
+                                top.addDirect(pos, app)
                                 if (top.size > limit) {
                                     top.removeAtDirect(top.lastIndex)
                                 }
@@ -765,7 +771,7 @@ fun HomeScreen(
                                 pos--
                             }
                             if (pos < limit) {
-                                top.add(pos, item)
+                                top.addDirect(pos, item)
                                 if (top.size > limit) {
                                     top.removeAtDirect(top.lastIndex)
                                 }
@@ -855,7 +861,7 @@ fun HomeScreen(
                         if (needById) byId[app.id] = app
                         if (app.isExternal) {
                             externalCount++
-                            if (external.size < 5) external.add(app)
+                            if (external.size < 5) external.addDirect(app)
                         } else {
                             val preloadStars = app.stars ?: 0L
                             var preloadPos = preloadTop.size
@@ -866,7 +872,7 @@ fun HomeScreen(
                                 preloadPos--
                             }
                             if (preloadPos < 12) {
-                                preloadTop.add(preloadPos, app)
+                                preloadTop.addDirect(preloadPos, app)
                                 if (preloadTop.size > 12) {
                                     preloadTop.removeAtDirect(
                                         preloadTop.lastIndex,
@@ -874,29 +880,29 @@ fun HomeScreen(
                                 }
                             }
                             if (needPicks && app.featured) {
-                                featuredApps.add(app)
+                                featuredApps.addDirect(app)
                             }
                             if (app.origin == "curated" &&
                                 showCurated
                             ) {
-                                curated.add(app)
+                                curated.addDirect(app)
                             }
                             if (app.origin == "auto" &&
                                 newAuto.size < 5 &&
                                 showAutoNew
                             ) {
-                                newAuto.add(app)
+                                newAuto.addDirect(app)
                             }
                         }
                         if (showPopular && isPopularApp(app)
-                        ) popular.add(app)
+                        ) popular.addDirect(app)
                         if (showShotRich && isScreenshotRich(app)
-                        ) shotRich.add(app)
+                        ) shotRich.addDirect(app)
                         if (showDescRich && isDescriptionRich(app)
-                        ) descRich.add(app)
+                        ) descRich.addDirect(app)
                         if (showProfileComplete && isProfileComplete(app)
                         ) {
-                            profileComplete.add(app)
+                            profileComplete.addDirect(app)
                         }
                         if (showActive
                         ) {
@@ -905,26 +911,26 @@ fun HomeScreen(
                                     app, homeNow,
                                 )
                             if (score >= 70) {
-                                active.add(app to score)
+                                active.addDirect(app to score)
                             }
                         }
                         if (showFresh && isFreshThisWeek(
                                 app.publishedAt, homeNow,
                             )
                         ) {
-                            fresh.add(app)
+                            fresh.addDirect(app)
                         }
                         if (showLight && isPermissionLight(app)
                         ) {
-                            light.add(app)
+                            light.addDirect(app)
                         }
                         if (showPermissive && isPermissiveLicense(app)
                         ) {
-                            permissive.add(app)
+                            permissive.addDirect(app)
                         }
                         if (showSmallApps && isSmallApp(app)
                         ) {
-                            smallApps.add(app)
+                            smallApps.addDirect(app)
                         }
                         if (needCategories) {
                             // Perf (v8.9.0): buckets hold
@@ -934,7 +940,7 @@ fun HomeScreen(
                             // empty on every home pass.
                             byCategory.getOrPutDirect(app.category) {
                                 ArrayList(256)
-                            }.add(app)
+                            }.addDirect(app)
                         }
                     }
                     // Slim (v6.18.0): featured picks were a
@@ -969,10 +975,10 @@ fun HomeScreen(
                         >()
                         for (category in CATEGORIES) {
                             if (category == "全部") {
-                                groups.add(category to apps)
+                                groups.addDirect(category to apps)
                             } else {
                                 byCategory[category]?.letDirect {
-                                    groups.add(category to it)
+                                    groups.addDirect(category to it)
                                 }
                             }
                         }
@@ -981,13 +987,13 @@ fun HomeScreen(
                         >()
                         for ((name, list) in byCategory) {
                             if (name !in CATEGORIES) {
-                                unknown.add(name to list)
+                                unknown.addDirect(name to list)
                             }
                         }
                         unknown.sortByIntDescendingDirect {
                             it.second.size
                         }
-                        groups.addAll(unknown)
+                        groups.addAllDirect(unknown)
                         groups
                     }
                     HomeLists(
@@ -1000,7 +1006,7 @@ fun HomeScreen(
                             )
                             for (app in preloadTop) {
                                 val url = app.iconUrl
-                                if (url != null) out.add(url)
+                                if (url != null) out.addDirect(url)
                             }
                             out
                         },
@@ -1027,7 +1033,7 @@ fun HomeScreen(
                                     if (!app.isExternal &&
                                         !app.stale
                                     ) {
-                                        fresh.add(app)
+                                        fresh.addDirect(app)
                                     }
                                 }
                                 topBounded(fresh, 8) { a, b ->
@@ -1060,7 +1066,7 @@ fun HomeScreen(
                                 categoryGroups.size,
                             )
                             for (group in categoryGroups) {
-                                out.add(group.first)
+                                out.addDirect(group.first)
                             }
                             out
                         },
@@ -1077,7 +1083,7 @@ fun HomeScreen(
                                 active, 5,
                             ) { a, b -> a.second > b.second }
                             for (pair in top) {
-                                out.add(pair.first)
+                                out.addDirect(pair.first)
                             }
                             out
                         },
@@ -1094,7 +1100,7 @@ fun HomeScreen(
                             val out = ArrayList<CatalogApp>(5)
                             for (app in picks) {
                                 if (out.size >= 5) break
-                                out.add(app)
+                                out.addDirect(app)
                             }
                             out
                         } else {
@@ -1152,7 +1158,7 @@ fun HomeScreen(
                     val out = ArrayList<CatalogApp>(5)
                     for (id in state.recentlyViewed) {
                         val app = byId[id] ?: continue
-                        out.add(app)
+                        out.addDirect(app)
                         if (out.size >= 5) break
                     }
                     homeRecentStore(
@@ -1185,8 +1191,8 @@ fun HomeScreen(
                     for (entry in state.newlyAddedLog) {
                         val app = byId[entry.appId]
                             ?: continue
-                        if (!seen.add(app.id)) continue
-                        out.add(entry to app)
+                        if (!seen.addDirect(app.id)) continue
+                        out.addDirect(entry to app)
                         if (out.size >= 5) break
                     }
                     homeNewlyStore(
@@ -1722,7 +1728,7 @@ fun HomeScreen(
                             HomeSection.TODAY_PICK to {
                     if (featuredPool.isNotEmptyDirect()) {
                         val day = (todayEpochDay())
-                            .toInt()
+                            .toIntDirect()
                         val featured = featuredPool[
                             ((day % featuredPool.size) + featuredPool.size) %
                                 featuredPool.size
@@ -2377,14 +2383,14 @@ fun CategoryScreen(
         for (category in orderedCategories(
             categoryCounts, true,
         )) {
-            pairs.add(
+            pairs.addDirect(
                 category to
                     (categoryCounts[category] ?: 0),
             )
         }
         pairs.sortByIntDescendingDirect { it.second }
         val out = ArrayList<String>(pairs.size)
-        for (pair in pairs) out.add(pair.first)
+        for (pair in pairs) out.addDirect(pair.first)
         orderedCatsStore(categoryCounts, out)
         out
         }
@@ -2526,7 +2532,7 @@ fun categoryFeatured(apps: List<CatalogApp>): List<CatalogApp> {
             pos--
         }
         if (pos < 8) {
-            top.add(pos, app)
+            top.addDirect(pos, app)
             if (top.size > 8) {
                 top.removeAtDirect(top.lastIndex)
             }
@@ -3187,7 +3193,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 val out = ArrayList<CatalogApp>(30)
                 for (app in results) {
                     if (out.size >= 30) break
-                    out.add(app)
+                    out.addDirect(app)
                 }
                 shownResultsStore(results, out)
                 out
@@ -3387,14 +3393,14 @@ fun BatchProgressCard(state: StoreState) {
     for ((id, download) in state.downloads) {
         when (download) {
             is DownloadState.Downloading -> {
-                downloading.add(id to download)
+                downloading.addDirect(id to download)
                 doneBytes += download.doneBytes
                 downloadingTotalBytes += maxDirect(
                     download.totalBytes, download.doneBytes,
                 )
                 speed += download.bytesPerSecond
             }
-            DownloadState.Queued -> queuedIds.add(id)
+            DownloadState.Queued -> queuedIds.addDirect(id)
             DownloadState.Verifying -> verifying++
             is DownloadState.ReadyToInstall -> ready++
             else -> Unit
@@ -3413,7 +3419,7 @@ fun BatchProgressCard(state: StoreState) {
             val seen = HashSet<String>(queuedIds.size * 2)
             var total = 0L
             for (id in queuedIds) {
-                if (!seen.add(id)) continue
+                if (!seen.addDirect(id)) continue
                 val app = byId[id] ?: continue
                 total += app.apkSize
             }
@@ -3424,7 +3430,7 @@ fun BatchProgressCard(state: StoreState) {
     if (active == 0 && ready == 0) return
     val totalBytes = downloadingTotalBytes + queuedBytes
     val fraction = if (totalBytes > 0) {
-        (doneBytes.toFloat() / totalBytes).coerceInDirect(0f, 1f)
+        (doneBytes.toFloatDirect() / totalBytes).coerceInDirect(0f, 1f)
     } else {
         0f
     }
@@ -3550,9 +3556,9 @@ fun BatchProgressCard(state: StoreState) {
                                 // fire in the same order.
                                 val ids = HashSet<String>(downloading.size * 2)
                                 for (item in downloading) {
-                                    ids.add(item.first)
+                                    ids.addDirect(item.first)
                                 }
-                                ids.addAll(queuedIds)
+                                ids.addAllDirect(queuedIds)
                                 val byId = state.appsById()
                                 val index = state.appsIndex()
                                 val targets =
@@ -3560,7 +3566,7 @@ fun BatchProgressCard(state: StoreState) {
                                 for (id in ids) {
                                     val app = byId[id]
                                     if (app != null) {
-                                        targets.add(app)
+                                        targets.addDirect(app)
                                     }
                                 }
                                 targets.sortWithDirect(
@@ -3584,7 +3590,7 @@ fun BatchProgressCard(state: StoreState) {
                     .then(sharedClipModifier(appExtraSmallShape())),
             )
             Text(
-                text = "总进度 ${(fraction * 100).toInt()}%",
+                text = "总进度 ${(fraction * 100).toIntDirect()}%",
                 style = appLabelMediumStyle(),
                 color = appOnPrimaryContainerColor(),
                 modifier = SharedPaddingTop6,
@@ -3689,7 +3695,7 @@ fun UpdatesScreen(
                 val out = ArrayList<CatalogApp>(10)
                 for (app in ignored) {
                     if (out.size >= 10) break
-                    out.add(app)
+                    out.addDirect(app)
                 }
                 shownIgnoredStore(ignored, out)
                 out
@@ -3708,7 +3714,7 @@ fun UpdatesScreen(
                 val out = ArrayList<CatalogApp>(10)
                 for (app in upToDate) {
                     if (out.size >= 10) break
-                    out.add(app)
+                    out.addDirect(app)
                 }
                 shownUpToDateStore(upToDate, out)
                 out
@@ -3731,9 +3737,9 @@ fun UpdatesScreen(
                 val external = ArrayList<CatalogApp>(updates.size)
                 for (app in updates) {
                     if (app.isExternal) {
-                        external.add(app)
+                        external.addDirect(app)
                     } else {
-                        inStore.add(app)
+                        inStore.addDirect(app)
                     }
                 }
                 val built = inStore to external
@@ -3768,7 +3774,7 @@ fun UpdatesScreen(
                 val out = ArrayList<CatalogApp>(15)
                 for (app in shownUpdates) {
                     if (out.size >= 15) break
-                    out.add(app)
+                    out.addDirect(app)
                 }
                 visibleUpdatesStore(shownUpdates, out)
                 out
@@ -3889,7 +3895,7 @@ fun UpdatesScreen(
                                                                     String>()
                                                             for (app in
                                                                 updates) {
-                                                                ids.add(
+                                                                ids.addDirect(
                                                                     app.id,
                                                                 )
                                                             }

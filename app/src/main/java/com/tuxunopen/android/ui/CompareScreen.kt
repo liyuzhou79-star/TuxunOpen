@@ -5,6 +5,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.addDirect
+import com.tuxunopen.android.data.appendDirect
+
 import com.tuxunopen.android.data.toStringDirect
 import com.tuxunopen.android.data.stringBuilderDirect
 import androidx.compose.runtime.Immutable
@@ -127,7 +130,7 @@ private fun compareCandidatesCached(
                 val out = ArrayList<CatalogApp>(20)
                 for (app in apps) {
                     if (out.size >= 20) break
-                    out.add(app)
+                    out.addDirect(app)
                 }
                 out to apps.size
             }
@@ -151,7 +154,7 @@ private fun compareCandidatesCached(
                 ) {
                     total++
                     if (expanded || out.size < 20) {
-                        out.add(app)
+                        out.addDirect(app)
                     }
                 }
             }
@@ -357,10 +360,10 @@ private fun compareRows(
     // pass. Same rows, same order.
     val compared = compareApps(a, b)
     val rows = ArrayList<CompareRow>(compared.rows.size + 2)
-    rows.add(CompareRow("一句话介绍", a.intro, b.intro))
+    rows.addDirect(CompareRow("一句话介绍", a.intro, b.intro))
     for (row in compared.rows) {
         if (row.key == "name") continue
-        rows.add(
+        rows.addDirect(
             CompareRow(
                 label = row.label,
                 left = row.left,
@@ -369,7 +372,7 @@ private fun compareRows(
             ),
         )
     }
-    rows.add(
+    rows.addDirect(
         CompareRow("你手机里", installedText(a), installedText(b)),
     )
     return rows
@@ -961,7 +964,7 @@ private fun comparePickedCached(
     val out = ArrayList<CatalogApp>(2)
     for (id in state.compareIds) {
         val app = byId[id]
-        if (app != null) out.add(app)
+        if (app != null) out.addDirect(app)
     }
     pickedAppsSource = state.apps
     pickedIdsSource = state.compareIds
@@ -1005,9 +1008,9 @@ private fun comparePlainNamesCached(
     for (group in groupPermissions(raw)) {
         for (name in group.items) {
             if (sb.isNotEmptyDirect()) {
-                sb.append("、")
+                sb.appendDirect("、")
             }
-            sb.append(name)
+            sb.appendDirect(name)
         }
     }
     val built = sb.toStringDirect().ifBlankDirect { "无" }

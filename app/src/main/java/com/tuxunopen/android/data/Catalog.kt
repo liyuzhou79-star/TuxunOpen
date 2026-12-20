@@ -52,7 +52,7 @@ private class SafePrefs(
         key: String?,
         defValue: String?,
     ): String? = try {
-        delegate.getString(key, defValue)
+        delegate.getStringDirect(key, defValue)
     } catch (_: ClassCastException) {
         defValue
     }
@@ -61,14 +61,14 @@ private class SafePrefs(
         key: String?,
         defValues: MutableSet<String>?,
     ): MutableSet<String>? = try {
-        delegate.getStringSet(key, defValues)
+        delegate.getStringSetDirect(key, defValues)
     } catch (_: ClassCastException) {
         defValues
     }
 
     override fun getInt(key: String?, defValue: Int): Int =
         try {
-            delegate.getInt(key, defValue)
+            delegate.getIntDirect(key, defValue)
         } catch (_: ClassCastException) {
             defValue
         }
@@ -77,7 +77,7 @@ private class SafePrefs(
         key: String?,
         defValue: Long,
     ): Long = try {
-        delegate.getLong(key, defValue)
+        delegate.getLongDirect(key, defValue)
     } catch (_: ClassCastException) {
         defValue
     }
@@ -86,7 +86,7 @@ private class SafePrefs(
         key: String?,
         defValue: Float,
     ): Float = try {
-        delegate.getFloat(key, defValue)
+        delegate.getFloatDirect(key, defValue)
     } catch (_: ClassCastException) {
         defValue
     }
@@ -95,7 +95,7 @@ private class SafePrefs(
         key: String?,
         defValue: Boolean,
     ): Boolean = try {
-        delegate.getBoolean(key, defValue)
+        delegate.getBooleanDirect(key, defValue)
     } catch (_: ClassCastException) {
         defValue
     }
@@ -150,9 +150,9 @@ internal fun ByteArray.hexString(
     val digits = if (upper) HEX_UPPER else HEX_LOWER
     val sb = stringBuilderDirect(size * (2 + separator.length))
     for (index in indices) {
-        if (index > 0) sb.append(separator)
-        val v = this[index].toInt() and 0xFF
-        sb.append(digits[v ushr 4]).append(digits[v and 0x0F])
+        if (index > 0) sb.appendDirect(separator)
+        val v = this[index].toIntDirect() and 0xFF
+        sb.appendDirect(digits[v ushr 4]).appendDirect(digits[v and 0x0F])
     }
     return sb.toStringDirect()
 }
@@ -186,9 +186,9 @@ internal fun Iterable<String>.joinDirect(
     }
     var first = true
     for (part in this) {
-        if (!first) sb.append(separator)
+        if (!first) sb.appendDirect(separator)
         first = false
-        sb.append(part)
+        sb.appendDirect(part)
     }
     return sb.toStringDirect()
 }
@@ -200,9 +200,9 @@ internal inline fun <T> Iterable<T>.joinDirect(
     val sb = stringBuilderDirect()
     var first = true
     for (item in this) {
-        if (!first) sb.append(separator)
+        if (!first) sb.appendDirect(separator)
         first = false
-        sb.append(transform(item))
+        sb.appendDirect(transform(item))
     }
     return sb.toStringDirect()
 }
@@ -215,7 +215,7 @@ internal fun Iterable<String>.sortedJoinDirect(
     } else {
         ArrayList<String>()
     }
-    for (part in this) copy.add(part)
+    for (part in this) copy.addDirect(part)
     copy.sortDirect()
     return copy.joinDirect(separator)
 }
@@ -224,7 +224,7 @@ internal fun <T> List<T>.takeDirect(n: Int): List<T> {
     if (n <= 0) return emptyListDirect()
     if (n >= size) return ArrayList(this)
     val out = ArrayList<T>(n)
-    for (index in 0 until n) out.add(this[index])
+    for (index in 0 until n) out.addDirect(this[index])
     return out
 }
 
@@ -253,7 +253,7 @@ internal fun <T> List<T>.takeCachedDirect(n: Int): List<T> {
         }
         val built = takeDirect(n)
         if (takeSliceCache.size >= 96) {
-            takeSliceCache.clear()
+            takeSliceCache.clearDirect()
         }
         takeSliceCache[this] = Triple(n, size, built)
         return built
@@ -266,7 +266,7 @@ internal fun <T> List<T>.dropDirect(n: Int): List<T> {
     if (n <= 0) return ArrayList(this)
     if (n >= size) return emptyListDirect()
     val out = ArrayList<T>(size - n)
-    for (index in n until size) out.add(this[index])
+    for (index in n until size) out.addDirect(this[index])
     return out
 }
 
@@ -274,7 +274,7 @@ internal fun <T> Collection<T>.toSetDirect(): Set<T> {
     // Perf (v7.4.0): size alone rehashed near the
     // end (0.75 load factor); presize past it.
     val out = LinkedHashSet<T>(size * 2)
-    for (item in this) out.add(item)
+    for (item in this) out.addDirect(item)
     return out
 }
 
@@ -305,7 +305,7 @@ internal fun <T> List<T>.takeLastDirect(n: Int): List<T> {
     if (n <= 0) return emptyListDirect()
     if (n >= size) return ArrayList(this)
     val out = ArrayList<T>(n)
-    for (index in size - n until size) out.add(this[index])
+    for (index in size - n until size) out.addDirect(this[index])
     return out
 }
 
@@ -328,7 +328,7 @@ internal fun <T> List<T>.dropLastDirect(n: Int): List<T> {
     if (n <= 0) return ArrayList(this)
     if (n >= size) return emptyListDirect()
     val out = ArrayList<T>(size - n)
-    for (index in 0 until size - n) out.add(this[index])
+    for (index in 0 until size - n) out.addDirect(this[index])
     return out
 }
 
@@ -338,7 +338,7 @@ internal fun <T : Comparable<T>> Iterable<T>.sortedDirect(): List<T> {
     } else {
         ArrayList<T>()
     }
-    for (item in this) copy.add(item)
+    for (item in this) copy.addDirect(item)
     copy.sortDirect()
     return copy
 }
@@ -476,7 +476,7 @@ internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByKeyDirect(
 ) {
     if (size < 2) return
     val keys = ArrayList<R>(size)
-    for (item in this) keys.add(selector(item))
+    for (item in this) keys.addDirect(selector(item))
     mergeSortByIndexDirect(descending) { a, b ->
         keys[a].compareTo(keys[b])
     }
@@ -591,12 +591,12 @@ internal fun String.collapseWhitespaceDirect(): String {
         if (space) {
             if (out == null) {
                 out = stringBuilderDirect(length)
-                out.append(this, 0, index)
+                out.appendDirect(this, 0, index)
             }
-            if (!inRun) out.append(' ')
+            if (!inRun) out.appendDirect(' ')
             inRun = true
         } else {
-            out?.append(ch)
+            out?.appendDirect(ch)
             inRun = false
         }
     }
@@ -627,13 +627,13 @@ internal fun String.replaceFileUnsafeDirect(repl: Char): String {
         val ok = ch in 'A'..'Z' || ch in 'a'..'z' ||
             ch in '0'..'9' || ch == '.' || ch == '_' || ch == '-'
         if (ok) {
-            out?.append(ch)
+            out?.appendDirect(ch)
         } else {
             if (out == null) {
                 out = stringBuilderDirect(length)
-                out.append(this, 0, index)
+                out.appendDirect(this, 0, index)
             }
-            out.append(repl)
+            out.appendDirect(repl)
         }
     }
     return out?.toStringDirect() ?: this
@@ -655,12 +655,12 @@ internal fun String.replaceCompareUnsafeDirect(): String {
         if (unsafe) {
             if (out == null) {
                 out = stringBuilderDirect(length)
-                out.append(this, 0, index)
+                out.appendDirect(this, 0, index)
             }
-            if (!inRun) out.append('-')
+            if (!inRun) out.appendDirect('-')
             inRun = true
         } else {
-            out?.append(ch)
+            out?.appendDirect(ch)
             inRun = false
         }
     }
@@ -1173,7 +1173,7 @@ internal fun String.toIntOrNullDirect(): Int? {
     if (value < Int.MIN_VALUE || value > Int.MAX_VALUE) {
         return null
     }
-    return value.toInt()
+    return value.toIntDirect()
 }
 
 internal fun String.repeatDirect(n: Int): String {
@@ -1181,7 +1181,7 @@ internal fun String.repeatDirect(n: Int): String {
     if (n == 0 || isEmpty()) return ""
     if (n == 1) return this
     val out = stringBuilderDirect(length * n)
-    for (i in 0 until n) out.append(this)
+    for (i in 0 until n) out.appendDirect(this)
     return out.toStringDirect()
 }
 
@@ -1191,8 +1191,8 @@ internal fun String.padStartDirect(
 ): String {
     if (length <= this.length) return this
     val out = stringBuilderDirect(length)
-    for (i in 0 until length - this.length) out.append(padChar)
-    out.append(this)
+    for (i in 0 until length - this.length) out.appendDirect(padChar)
+    out.appendDirect(this)
     return out.toStringDirect()
 }
 
@@ -1343,7 +1343,7 @@ internal fun String.linesDirect(): List<String> {
     while (index < length) {
         val ch = this[index]
         if (ch == '\n' || ch == '\r') {
-            out.add(substring(start, index))
+            out.addDirect(substring(start, index))
             if (ch == '\r' && index + 1 < length &&
                 this[index + 1] == '\n'
             ) {
@@ -1355,7 +1355,7 @@ internal fun String.linesDirect(): List<String> {
             index++
         }
     }
-    out.add(substring(start))
+    out.addDirect(substring(start))
     return out
 }
 
@@ -1432,7 +1432,7 @@ internal fun <T> MutableList<T>.clearRangeDirect(
     // Perf (v8.3.0): one subList clear instead of
     // a removeAt per tail entry; same result.
     if (fromIndex >= toIndex) return
-    subList(fromIndex, toIndex).clear()
+    subList(fromIndex, toIndex).clearDirect()
 }
 
 internal fun <T> List<T>.subListDirect(
@@ -1441,7 +1441,7 @@ internal fun <T> List<T>.subListDirect(
 ): List<T> {
     val out = ArrayList<T>(toIndex - fromIndex)
     for (index in fromIndex until toIndex) {
-        out.add(this[index])
+        out.addDirect(this[index])
     }
     return out
 }
@@ -1493,7 +1493,7 @@ internal inline fun <T> jsonArrayOfDirect(
         return arr
     }
     val out = ArrayList<Any?>(items.size)
-    for (item in items) out.add(convert(item))
+    for (item in items) out.addDirect(convert(item))
     return jsonArrayDirect(out)
 }
 
@@ -1501,7 +1501,7 @@ internal fun <T> mutableListOfDirect(
     vararg elements: T,
 ): MutableList<T> {
     val out = ArrayList<T>(elements.size)
-    for (element in elements) out.add(element)
+    for (element in elements) out.addDirect(element)
     return out
 }
 
@@ -1511,7 +1511,7 @@ internal fun <T> mutableSetOfDirect(
     // Perf (v6.87.0): presized by element count;
     // contents/order/dedup unchanged.
     val out = LinkedHashSet<T>(elements.size * 2)
-    for (element in elements) out.add(element)
+    for (element in elements) out.addDirect(element)
     return out
 }
 
@@ -1530,7 +1530,7 @@ internal fun <T> listOfDirect(vararg elements: T): List<T> =
 internal fun <T> setOfDirect(vararg elements: T): Set<T> {
     if (elements.isEmptyDirect()) return emptySetDirect()
     val out = LinkedHashSet<T>(elements.size * 2)
-    for (element in elements) out.add(element)
+    for (element in elements) out.addDirect(element)
     return out
 }
 
@@ -1620,10 +1620,10 @@ internal fun String.splitDirect(sep: String): List<String> {
     while (true) {
         val hit = indexOf(sep, start)
         if (hit < 0) break
-        out.add(substring(start, hit))
+        out.addDirect(substring(start, hit))
         start = hit + sep.length
     }
-    out.add(substring(start))
+    out.addDirect(substring(start))
     return out
 }
 
@@ -1635,11 +1635,11 @@ internal fun String.splitDirect(sep: Char): List<String> {
     var start = 0
     for (index in indices) {
         if (this[index] == sep) {
-            out.add(substring(start, index))
+            out.addDirect(substring(start, index))
             start = index + 1
         }
     }
-    out.add(substring(start))
+    out.addDirect(substring(start))
     return out
 }
 
@@ -1668,11 +1668,11 @@ internal fun String.splitCharsDirect(
             // giant paste first. Under the cap
             // the parts are identical.
             if (out.size >= maxParts) return out
-            out.add(substring(start, index))
+            out.addDirect(substring(start, index))
             start = index + 1
         }
     }
-    if (out.size < maxParts) out.add(substring(start))
+    if (out.size < maxParts) out.addDirect(substring(start))
     return out
 }
 
@@ -1693,7 +1693,7 @@ internal fun String.splitTagDirect(): List<String> {
             ch == ' ' || ch == '\t' || ch == '\n' ||
             ch == '\u000B' || ch == '\u000C' || ch == '\r'
         if (sep) {
-            out.add(substring(start, index))
+            out.addDirect(substring(start, index))
             while (index < length) {
                 val c = this[index]
                 val s = c == ',' || c == '，' || c == '、' ||
@@ -1708,7 +1708,7 @@ internal fun String.splitTagDirect(): List<String> {
             index++
         }
     }
-    out.add(substring(start))
+    out.addDirect(substring(start))
     return out
 }
 
@@ -1734,7 +1734,7 @@ internal fun String.splitImportDirect(
             // Fail-safe (v10.40.0): early stop at
             // the part cap, as splitCharsDirect.
             if (out.size >= maxParts) return out
-            out.add(substring(start, index))
+            out.addDirect(substring(start, index))
             while (index < length) {
                 val c = this[index]
                 val s = c == ',' || c == ';' || c == '，' ||
@@ -1749,7 +1749,7 @@ internal fun String.splitImportDirect(
             index++
         }
     }
-    if (out.size < maxParts) out.add(substring(start))
+    if (out.size < maxParts) out.addDirect(substring(start))
     return out
 }
 
@@ -1803,7 +1803,7 @@ internal fun String.importIdsDirect(
             // Fail-safe (v10.40.0): early stop at
             // the capture cap, as splitCharsDirect.
             if (out.size >= maxParts) return out
-            out.add(captured)
+            out.addDirect(captured)
             from = end
         } else {
             from = at + 1
@@ -1825,12 +1825,12 @@ internal fun String.stripMdLinksDirect(): String {
         val close = indexOf(')', mid + 2)
         if (close < 0) break
         if (out == null) out = stringBuilderDirect(length)
-        out.append(this, from, open)
-        out.append(this, open + 1, mid)
+        out.appendDirect(this, from, open)
+        out.appendDirect(this, open + 1, mid)
         from = close + 1
     }
     if (out == null) return this
-    out.append(this, from, length)
+    out.appendDirect(this, from, length)
     return out.toStringDirect()
 }
 
@@ -1865,12 +1865,12 @@ internal fun String.replaceDirect(
         val hit = indexOf(old, from)
         if (hit < 0) break
         if (out == null) out = stringBuilderDirect(length)
-        out.append(this, from, hit)
-        out.append(new)
+        out.appendDirect(this, from, hit)
+        out.appendDirect(new)
         from = hit + old.length
     }
     if (out == null) return this
-    out.append(this, from, length)
+    out.appendDirect(this, from, length)
     return out.toStringDirect()
 }
 
@@ -2124,10 +2124,10 @@ object CatalogParser {
     ): Boolean {
         var k = key
         repeatDirect(2) {
-            if (a.has(k) && !a.isNull(k)) {
-                return when (val v = a.opt(k)) {
+            if (a.hasDirect(k) && !a.isNullDirect(k)) {
+                return when (val v = a.optDirect(k)) {
                     is Boolean -> v
-                    is Number -> v.toInt() != 0
+                    is Number -> v.toIntDirect() != 0
                     is String -> when (v.trimDirect().lowercaseRootDirect()) {
                         "true", "yes", "1" -> true
                         "false", "no", "0", "" -> false
@@ -2266,7 +2266,7 @@ object CatalogParser {
     // format back to the exact ISO string (civil
     // from days, UTC); out-of-range reads as blank.
     private fun epochIso(value: Any?): String? {
-        val sec = (value as? Number)?.toLong() ?: return null
+        val sec = (value as? Number)?.toLongDirect() ?: return null
         if (sec < 0L || sec > 4102444799L) return null
         val days = sec / 86400L
         val rem = sec % 86400L
@@ -2386,7 +2386,7 @@ object CatalogParser {
         // Long.MAX) from a hostile mirror must not
         // poison sorting/display; real maxima are
         // versionCode 2.03B, stars 104918, forks 11035.
-        (a.opt(key) as? Number)?.toLong()
+        (a.optDirect(key) as? Number)?.toLongDirect()
             ?.takeIfDirect { it >= 0L }
             ?.coerceAtMostDirect(max)
 
@@ -2466,7 +2466,7 @@ object CatalogParser {
                     minDirect(dict.lengthDirect(), 512),
                 )
                 for (j in 0 until minDirect(dict.lengthDirect(), 512)) {
-                    out.add(capText(dict.optStringDirect(j), 200))
+                    out.addDirect(capText(dict.optStringDirect(j), 200))
                 }
                 out
             } ?: emptyListDirect()
@@ -2497,8 +2497,8 @@ object CatalogParser {
         val defaults = root.optJSONObjectDirect("defaults")
         val healthDefault =
             if (defaults != null &&
-                defaults.has("healthScore") &&
-                !defaults.isNull("healthScore")
+                defaults.hasDirect("healthScore") &&
+                !defaults.isNullDirect("healthScore")
             ) {
                 defaults.optIntDirect("healthScore", -1)
                     .coerceInDirect(-1, 100)
@@ -2506,7 +2506,7 @@ object CatalogParser {
                 -1
             }
         val originDefault: Any? =
-            defaults?.opt("origin")
+            defaults?.optDirect("origin")
         val sourceDefault = capText(
             (defaults?.optStringDirect("source") ?: "")
                 .trimDirect(),
@@ -2520,9 +2520,9 @@ object CatalogParser {
             a: JSONObject,
             key: String,
             dict: List<String>,
-        ): String = when (val v = a.opt(key)) {
+        ): String = when (val v = a.optDirect(key)) {
             is Number -> {
-                val index = v.toInt()
+                val index = v.toIntDirect()
                 if (index in dict.indices) dict[index] else ""
             }
             is String -> v
@@ -2559,7 +2559,7 @@ object CatalogParser {
             val sourceTypeRaw = source?.optStringDirect("type")
                 ?: if (sourceArr != null) {
                     if (sourceArr.lengthDirect() > 0 &&
-                        !sourceArr.isNull(0)
+                        !sourceArr.isNullDirect(0)
                     ) {
                         sourceArr.optStringDirect(0)
                     } else {
@@ -2568,9 +2568,9 @@ object CatalogParser {
                 } else {
                     null
                 }
-                ?: (a.opt("source") as? String)
-                ?: if (a.has("source") &&
-                    !a.isNull("source")
+                ?: (a.optDirect("source") as? String)
+                ?: if (a.hasDirect("source") &&
+                    !a.isNullDirect("source")
                 ) {
                     ""
                 } else {
@@ -2579,7 +2579,7 @@ object CatalogParser {
             val sourceRepoRaw = source?.optStringDirect("repo")
                 ?: if (sourceArr != null &&
                     sourceArr.lengthDirect() > 1 &&
-                    !sourceArr.isNull(1)
+                    !sourceArr.isNullDirect(1)
                 ) {
                     sourceArr.optStringDirect(1)
                 } else {
@@ -2592,7 +2592,7 @@ object CatalogParser {
             // source.repo so every entry survives; first
             // occurrence keeps the original id.
             var entryId = rawId
-            if (!seenIds.add(entryId)) {
+            if (!seenIds.addDirect(entryId)) {
                 val repoSlug = buildStringDirect {
                     for (ch in capText(
                         sourceRepoRaw ?: "",
@@ -2616,7 +2616,7 @@ object CatalogParser {
                     rawId + "-" + repoSlug
                 }
                 var suffix = 2
-                while (!seenIds.add(entryId)) {
+                while (!seenIds.addDirect(entryId)) {
                     entryId = rawId + "-" + repoSlug + "-" + suffix
                     suffix++
                 }
@@ -2635,7 +2635,7 @@ object CatalogParser {
             fun apkArrStr(index: Int): String? =
                 if (apkArr != null &&
                     index < apkArr.lengthDirect() &&
-                    !apkArr.isNull(index)
+                    !apkArr.isNullDirect(index)
                 ) {
                     apkArr.optStringDirect(index)
                 } else {
@@ -2646,7 +2646,7 @@ object CatalogParser {
             // below from packageName+versionCode.
             val apkDerived = apkArr != null &&
                 apkArr.lengthDirect() == 1 &&
-                apkArr.opt(0) is Number
+                apkArr.optDirect(0) is Number
             val apkNameRaw = if (apkDerived) {
                 ""
             } else {
@@ -2658,7 +2658,7 @@ object CatalogParser {
                     apkArr.optLongDirect(0)
                 } else if (apkArr != null &&
                     apkArr.lengthDirect() > 1 &&
-                    !apkArr.isNull(1)
+                    !apkArr.isNullDirect(1)
                 ) {
                     apkArr.optLongDirect(1)
                 } else {
@@ -2693,8 +2693,8 @@ object CatalogParser {
             // Slim (v10.79.0): versionName 1 means
             // "v" + version; strings read as before.
             val versionNameRaw = capText(
-                (if ((a.opt("versionName") as? Number)
-                        ?.toInt() == 1 &&
+                (if ((a.optDirect("versionName") as? Number)
+                        ?.toIntDirect() == 1 &&
                     version.isNotEmptyDirect()
                 ) {
                     "v" + version
@@ -2717,8 +2717,8 @@ object CatalogParser {
             // back to the exact ISO string; a number
             // out of range reads as blank, not digits.
             val publishedAtRaw =
-                if (a.opt("publishedAt") is Number) {
-                    epochIso(a.opt("publishedAt")) ?: ""
+                if (a.optDirect("publishedAt") is Number) {
+                    epochIso(a.optDirect("publishedAt")) ?: ""
                 } else {
                     capText(
                         a.optStringDirect("publishedAt")
@@ -2737,7 +2737,7 @@ object CatalogParser {
             )
             val versionCodeRaw = optLongOrNull(
                 a, "versionCode",
-                Int.MAX_VALUE.toLong(),
+                Int.MAX_VALUE.toLongDirect(),
             )
             // Slim (v10.79.0): re-derive the F-Droid
             // apk name/url only for an fdroid entry
@@ -2780,7 +2780,7 @@ object CatalogParser {
                 }
                 else -> apkUrlRaw
             }
-            apps.add(
+            apps.addDirect(
                 CatalogApp(
                     id = entryId,
                     name = capText(
@@ -2817,13 +2817,13 @@ object CatalogParser {
                     license = license,
                     iconUrl = capText(
                         expandPkgUrl(
-                            (when (val iv = a.opt("iconUrl")) {
+                            (when (val iv = a.optDirect("iconUrl")) {
                                 // Slim (v10.81.0): index
                                 // into iconDict; out of
                                 // range reads blank, never
                                 // a guessed address.
                                 is Number -> {
-                                    val index = iv.toInt()
+                                    val index = iv.toIntDirect()
                                     if (index in
                                         iconDict.indices
                                     ) {
@@ -2857,13 +2857,13 @@ object CatalogParser {
                     sourceUrl = capText(
                         expandPkgUrl(
                             (when (val sv =
-                                a.opt("sourceUrl")) {
+                                a.optDirect("sourceUrl")) {
                                 // Slim (v10.81.0): 1 is the
                                 // F-Droid package-page
                                 // marker "~/s/"; any other
                                 // number reads blank.
                                 is Number ->
-                                    if (sv.toInt() == 1) {
+                                    if (sv.toIntDirect() == 1) {
                                         "~/s/"
                                     } else {
                                         ""
@@ -2921,15 +2921,15 @@ object CatalogParser {
                     origin = intern(
                         capText(
                             (when (val ov =
-                                if (a.has("origin") &&
-                                    !a.isNull("origin")
+                                if (a.hasDirect("origin") &&
+                                    !a.isNullDirect("origin")
                                 ) {
-                                    a.opt("origin")
+                                    a.optDirect("origin")
                                 } else {
                                     originDefault
                                 }) {
                                 is Number ->
-                                    if (ov.toInt() == 1) {
+                                    if (ov.toIntDirect() == 1) {
                                         "auto"
                                     } else {
                                         ""
@@ -2990,7 +2990,7 @@ object CatalogParser {
                     // is a card-tap OOM vector.
                     screenshots =
                         when (val shots =
-                            a.opt("screenshots")) {
+                            a.optDirect("screenshots")) {
                             // Slim (v10.73.0): sequential
                             // F-Droid shots stored as a
                             // count; expansion rebuilds
@@ -2998,19 +2998,19 @@ object CatalogParser {
                             // passes the same package /
                             // https checks, cap 12.
                             is Number -> if (
-                                shots.toInt() < 0
+                                shots.toIntDirect() < 0
                             ) {
                                 // Slim (v10.81.0):
                                 // negative count is the
                                 // sequential .jpg form.
                                 screenshotCountList(
-                                    -shots.toInt(),
+                                    -shots.toIntDirect(),
                                     packageName,
                                     ".jpg",
                                 )
                             } else {
                                 screenshotCountList(
-                                    shots.toInt(),
+                                    shots.toIntDirect(),
                                     packageName,
                                 )
                             }
@@ -3043,15 +3043,15 @@ object CatalogParser {
                         permDict,
                         packageName,
                     ) { intern(it) },
-                    quality = if (a.has("quality") && !a.isNull("quality")) {
+                    quality = if (a.hasDirect("quality") && !a.isNullDirect("quality")) {
                         a.optIntDirect("quality", -1).coerceInDirect(-1, 100)
                     } else {
                         -1
                     },
                     featured = optFlag(a, "featured", "isFeatured", false),
                     stale = optFlag(a, "stale", "isStale", false),
-                    healthScore = if (a.has("healthScore") &&
-                        !a.isNull("healthScore")
+                    healthScore = if (a.hasDirect("healthScore") &&
+                        !a.isNullDirect("healthScore")
                     ) {
                         a.optIntDirect("healthScore", -1).coerceInDirect(-1, 100)
                     } else {
@@ -3119,7 +3119,7 @@ object CatalogParser {
                 if (trim) raw.trimDirect() else raw, 200,
             )
             if (value.isNotBlankDirect()) {
-                out.add(intern(value))
+                out.addDirect(intern(value))
             }
         }
         return compactList(out)
@@ -3158,7 +3158,7 @@ object CatalogParser {
             ) {
                 continue
             }
-            if (value !in out) out.add(value)
+            if (value !in out) out.addDirect(value)
         }
         return compactList(out)
     }
@@ -3195,7 +3195,7 @@ object CatalogParser {
             ) {
                 continue
             }
-            if (value !in out) out.add(value)
+            if (value !in out) out.addDirect(value)
         }
         return compactList(out)
     }
@@ -3220,7 +3220,7 @@ object CatalogParser {
             ) {
                 continue
             }
-            if (value !in out) out.add(value)
+            if (value !in out) out.addDirect(value)
         }
         return compactList(out)
     }
@@ -3262,7 +3262,7 @@ object CatalogParser {
                 null
             }
             val hNum = if (h == null && hArr == null) {
-                arr.opt(i) as? Number
+                arr.optDirect(i) as? Number
             } else {
                 null
             }
@@ -3281,20 +3281,20 @@ object CatalogParser {
             var hasNotes = false
             var sizeSlot: Long? = null
             if (hNum != null) {
-                sizeSlot = hNum.toLong()
+                sizeSlot = hNum.toLongDirect()
             } else if (h != null) {
                 versionSlot = h.optStringDirect("version")
-                hasDate = h.has("publishedAt")
-                dateSlot = if (h.isNull("publishedAt")) {
+                hasDate = h.hasDirect("publishedAt")
+                dateSlot = if (h.isNullDirect("publishedAt")) {
                     null
                 } else {
-                    h.opt("publishedAt")
+                    h.optDirect("publishedAt")
                 }
-                hasNotes = h.has("notes")
-                notesSlot = if (h.isNull("notes")) {
+                hasNotes = h.hasDirect("notes")
+                notesSlot = if (h.isNullDirect("notes")) {
                     null
                 } else {
-                    h.opt("notes")
+                    h.optDirect("notes")
                 }
                 // Slim (v10.70.0): fallback flattens
                 // history apk {"size":n} to apkSize;
@@ -3306,9 +3306,9 @@ object CatalogParser {
             } else if (hArr != null) {
                 fun slot(index: Int): Any? =
                     if (index < hArr.lengthDirect() &&
-                        !hArr.isNull(index)
+                        !hArr.isNullDirect(index)
                     ) {
-                        hArr.opt(index)
+                        hArr.optDirect(index)
                     } else {
                         null
                     }
@@ -3326,21 +3326,21 @@ object CatalogParser {
                     // notes moved up (v10.81.0).
                     s1 is String ||
                         (s1 is Number &&
-                            s1.toLong() < 0L) -> {
+                            s1.toLongDirect() < 0L) -> {
                         notesSlot = s1
                         hasNotes = true
                         sizeSlot = (s2 as? Number)
-                            ?.toLong()
+                            ?.toLongDirect()
                     }
                     // [v, date, size]: the notes slot
                     // was dropped; a string or negative
                     // third slot is the old notes form.
                     hArr.lengthDirect() == 3 &&
                         s2 is Number &&
-                        s2.toLong() >= 0L -> {
+                        s2.toLongDirect() >= 0L -> {
                         dateSlot = s1
                         hasDate = s1 != null
-                        sizeSlot = s2.toLong()
+                        sizeSlot = s2.toLongDirect()
                     }
                     else -> {
                         dateSlot = s1
@@ -3348,7 +3348,7 @@ object CatalogParser {
                         notesSlot = s2
                         hasNotes = s2 != null
                         sizeSlot = (s3 as? Number)
-                            ?.toLong()
+                            ?.toLongDirect()
                     }
                 }
             }
@@ -3377,18 +3377,18 @@ object CatalogParser {
             val notesRaw = when {
                 i == 0 && !hasNotes -> topNotes
                 notesSlot is Number &&
-                    notesSlot.toLong() < 0L -> {
+                    notesSlot.toLongDirect() < 0L -> {
                     // Slim (v10.81.0): negative length
                     // of the top-level release notes
                     // truncated with an ellipsis; out
                     // of range reads blank, never a
                     // guessed text.
-                    val len = -notesSlot.toLong()
+                    val len = -notesSlot.toLongDirect()
                     if (len in 2L..20000L &&
                         topNotes.length >= len - 1
                     ) {
                         topNotes.substringDirect(
-                            0, (len - 1).toInt(),
+                            0, (len - 1).toIntDirect(),
                         ) + "…"
                     } else {
                         ""
@@ -3399,7 +3399,7 @@ object CatalogParser {
                         ?.toStringDirect()
                     ?: ""
             }
-            out.add(
+            out.addDirect(
                 HistoryEntry(
                     // Perf (v6.48.0): share the top-level
                     // String when equal (see parse()).
@@ -3450,7 +3450,7 @@ object CatalogParser {
             minDirect(arr.lengthDirect(), 200) * 2,
         )
         for (i in 0 until minDirect(arr.lengthDirect(), 200)) {
-            val raw = when (val entry = arr.opt(i)) {
+            val raw = when (val entry = arr.optDirect(i)) {
                 // Slim (v10.81.0): "@/<suffix>" is a
                 // permission under this entry's own
                 // package name; rebuilt only for a safe
@@ -3490,7 +3490,7 @@ object CatalogParser {
                 // (v10.81.0): -1 is this entry's dynamic-
                 // receiver permission.
                 is Number -> {
-                    val index = entry.toInt()
+                    val index = entry.toIntDirect()
                     when {
                         index == -1 ->
                             if (isSafePackageName(
@@ -3524,8 +3524,8 @@ object CatalogParser {
             // only ~484 distinct names; intern like
             // category/author/license so apps share one
             // String per name instead of one per entry.
-            if (name.isNotBlankDirect() && seen.add(name)) {
-                out.add(intern(name))
+            if (name.isNotBlankDirect() && seen.addDirect(name)) {
+                out.addDirect(intern(name))
             }
         }
         return compactList(out)
@@ -3675,7 +3675,7 @@ object CatalogRepository {
                 tmp.copyTo(target, overwrite = true)
             }
         } finally {
-            tmp.delete()
+            tmp.deleteDirect()
         }
     }
 
@@ -3708,9 +3708,9 @@ object CatalogRepository {
     fun clearCatalogCacheFiles(context: Context): Long {
         var freed = 0L
         val files = ArrayList<File>(8)
-        files.add(cacheGzFile(context))
-        files.add(cacheFile(context))
-        files.add(cacheMetaFile(context))
+        files.addDirect(cacheGzFile(context))
+        files.addDirect(cacheFile(context))
+        files.addDirect(cacheMetaFile(context))
         context.filesDir.listFiles()?.letDirect { listed ->
             for (f in listed) {
                 if ((f.name.startsWithDirect(
@@ -3719,13 +3719,13 @@ object CatalogRepository {
                         "catalog-cache.meta.",
                     )) && f.name.endsWithDirect(".tmp")
                 ) {
-                    files.add(f)
+                    files.addDirect(f)
                 }
             }
         }
         for (f in files) {
             val size = f.lengthDirect()
-            if (f.delete()) freed += size
+            if (f.deleteDirect()) freed += size
         }
         synchronized(memoLock) {
             cacheMemo = null
@@ -3764,7 +3764,7 @@ object CatalogRepository {
                 // an over-cap catalog never parks
                 // one more 64KB in memory. Exactly
                 // at the cap still reads, as before.
-                if (out.size() + n > MAX_CATALOG_BYTES) {
+                if (out.sizeDirect() + n > MAX_CATALOG_BYTES) {
                     throw java.io.IOException(
                         "目录文件超过 64MB 上限，已拒绝",
                     )
@@ -3789,16 +3789,16 @@ object CatalogRepository {
                 // Gzipped catalog inflates roughly 4x.
                 (file.lengthDirect() * 4)
                     .coerceAtMostDirect(
-                        MAX_CATALOG_BYTES.toLong(),
-                    ).toInt(),
+                        MAX_CATALOG_BYTES.toLongDirect(),
+                    ).toIntDirect(),
             )
         } else {
             readBounded(
                 file.inputStream().buffered(64 * 1024),
                 file.lengthDirect()
                     .coerceAtMostDirect(
-                        MAX_CATALOG_BYTES.toLong(),
-                    ).toInt(),
+                        MAX_CATALOG_BYTES.toLongDirect(),
+                    ).toIntDirect(),
             )
         }
 
@@ -3845,9 +3845,9 @@ object CatalogRepository {
                 tmp.copyTo(target, overwrite = true)
             }
         } finally {
-            tmp.delete()
+            tmp.deleteDirect()
         }
-        cacheFile(context).delete()
+        cacheFile(context).deleteDirect()
     }
 
     private fun catalogPrefs(context: Context) =
@@ -3862,7 +3862,7 @@ object CatalogRepository {
      * null when no fetch has succeeded yet (or before v1.3.0).
      */
     fun lastSuccessfulSource(context: Context): CatalogSource? {
-        val id = catalogPrefs(context).getString("lastSource", null)
+        val id = catalogPrefs(context).getStringDirect("lastSource", null)
             ?: return null
         // Perf (v6.66.0): firstOrNull lambda pass;
         // scan directly to the hit.
@@ -3874,7 +3874,7 @@ object CatalogRepository {
 
     /** True when the last successful fetch fell back from a mirror. */
     fun lastFetchFellBack(context: Context): Boolean =
-        catalogPrefs(context).getBoolean("lastFellBack", false)
+        catalogPrefs(context).getBooleanDirect("lastFellBack", false)
 
     /** Bundled fallback shipped inside the APK: offline never white-screens. */
     // Parsed-catalog memo (v2.1.0 startup): loadLocal is hit by
@@ -4020,10 +4020,10 @@ object CatalogRepository {
         // ETags are per source, and the 304 shortcut is only honest
         // when the cache on disk is the one this source produced.
         val etagKey = "etag-${source.id}"
-        val etag = prefs.getString(etagKey, null)
+        val etag = prefs.getStringDirect(etagKey, null)
             ?: if (source == CatalogSource.OFFICIAL) {
                 // Pre-v1.3.0 installs stored the official ETag bare.
-                prefs.getString("etag", null)
+                prefs.getStringDirect("etag", null)
             } else {
                 null
             }
@@ -4109,10 +4109,10 @@ object CatalogRepository {
                 if (cached != null && cacheIsFromSource) {
                     val now = nowMillisDirect()
                     writeCacheMeta(context, now)
-                    prefs.edit()
-                        .putString("lastSource", source.id)
-                        .putBoolean("lastFellBack", fellBack)
-                        .apply()
+                    prefs.editDirect()
+                        .putStringDirect("lastSource", source.id)
+                        .putBooleanDirect("lastFellBack", fellBack)
+                        .applyDirect()
                     AppLog.log(context, "目录没变，沿用缓存（${source.label}）")
                     // Perf (v6.17.0): change-history snapshot
                     // is recorded by the caller after publish,
@@ -4142,13 +4142,13 @@ object CatalogRepository {
                     // Inflates roughly 10x for this catalog.
                     (conn.contentLengthLong * 12)
                         .coerceAtMostDirect(
-                            MAX_CATALOG_BYTES.toLong(),
-                        ).toInt()
+                            MAX_CATALOG_BYTES.toLongDirect(),
+                        ).toIntDirect()
                 } else {
                     conn.contentLengthLong
                         .coerceAtMostDirect(
-                            MAX_CATALOG_BYTES.toLong(),
-                        ).toInt()
+                            MAX_CATALOG_BYTES.toLongDirect(),
+                        ).toIntDirect()
                 },
             )
             // A mirror answering 200 with an error page fails here,
@@ -4217,7 +4217,7 @@ object CatalogRepository {
             primeCacheMemo(context, catalog)
             val now = nowMillisDirect()
             writeCacheMeta(context, now)
-            prefs.edit().applyDirect {
+            prefs.editDirect().applyDirect {
                 // ETag cap (v9.8.0): a hostile mirror
                 // must not park a megabyte header in
                 // prefs and echo it back every refresh.
@@ -4226,7 +4226,7 @@ object CatalogRepository {
                     ?.letDirect { putString(etagKey, it) }
                 putString("lastSource", source.id)
                 putBoolean("lastFellBack", fellBack)
-            }.apply()
+            }.applyDirect()
             AppLog.log(
                 context,
                 "目录刷新成功：${catalog.apps.size} 个 App（${source.label}）",
@@ -4554,73 +4554,73 @@ object SettingsStore {
         // Backward compatible: installs from before the three-step
         // font size only have the largeFont switch; true means step 1.
         val fontScale = if (p.contains("fontScale")) {
-            p.getInt("fontScale", 0).coerceInDirect(0, 2)
-        } else if (p.getBoolean("largeFont", false)) {
+            p.getIntDirect("fontScale", 0).coerceInDirect(0, 2)
+        } else if (p.getBooleanDirect("largeFont", false)) {
             1
         } else {
             0
         }
         val loaded = StoreSettings(
-            autoRefresh = p.getBoolean("autoRefresh", true),
-            wifiOnly = p.getBoolean("wifiOnly", false),
-            notifyDone = p.getBoolean("notifyDone", true),
-            saveLog = p.getBoolean("saveLog", true),
-            haptics = p.getBoolean("haptics", true),
-            dynamicColor = p.getBoolean("dynamicColor", true),
+            autoRefresh = p.getBooleanDirect("autoRefresh", true),
+            wifiOnly = p.getBooleanDirect("wifiOnly", false),
+            notifyDone = p.getBooleanDirect("notifyDone", true),
+            saveLog = p.getBooleanDirect("saveLog", true),
+            haptics = p.getBooleanDirect("haptics", true),
+            dynamicColor = p.getBooleanDirect("dynamicColor", true),
             largeFont = fontScale > 0,
             // Clamp (v9.4.0): only 0/1/2 exist
             // (system/light/dark); a damaged value
             // left no chip selected.
-            themeMode = p.getInt("themeMode", 0)
+            themeMode = p.getIntDirect("themeMode", 0)
                 .coerceInDirect(0, 2),
-            downloadConcurrency = p.getInt("downloadConcurrency", 2)
+            downloadConcurrency = p.getIntDirect("downloadConcurrency", 2)
                 .coerceInDirect(1, 3),
             fontScale = fontScale,
             // Backward compat: v0.8 stored autoInstall in the
             // "tuxunopen-ui" prefs; read it from there until the
             // settings prefs carry their own value.
             autoInstall = if (p.contains("autoInstall")) {
-                p.getBoolean("autoInstall", false)
+                p.getBooleanDirect("autoInstall", false)
             } else {
                 context.cachedPrefs("tuxunopen-ui")
-                    .getBoolean("autoInstall", false)
+                    .getBooleanDirect("autoInstall", false)
             },
-            notifyUpdates = p.getBoolean("notifyUpdates", true),
-            downloadSpeedLimitKbps = p.getInt("downloadSpeedLimitKbps", 0)
+            notifyUpdates = p.getBooleanDirect("notifyUpdates", true),
+            downloadSpeedLimitKbps = p.getIntDirect("downloadSpeedLimitKbps", 0)
                 .coerceInDirect(0, 1_000_000),
-            offlineMode = p.getBoolean("offlineMode", false),
+            offlineMode = p.getBooleanDirect("offlineMode", false),
             catalogSource = CatalogSource.fromId(
-                p.getString("catalogSource", null),
+                p.getStringDirect("catalogSource", null),
             ).id,
             autoCleanAfterDownload =
-                p.getBoolean("autoCleanAfterDownload", false),
+                p.getBooleanDirect("autoCleanAfterDownload", false),
             offlineRetentionDays =
-                p.getInt("offlineRetentionDays", 7)
+                p.getIntDirect("offlineRetentionDays", 7)
                     .coerceInDirect(0, 3650),
             downloadRetryCount =
-                p.getInt("downloadRetryCount", 2).coerceInDirect(0, 5),
+                p.getIntDirect("downloadRetryCount", 2).coerceInDirect(0, 5),
             downloadRetryBackoffSeconds =
-                p.getInt("downloadRetryBackoffSeconds", 1)
+                p.getIntDirect("downloadRetryBackoffSeconds", 1)
                     .coerceInDirect(1, 30),
             imagePreloadPolicy = ImagePreloadPolicy.fromId(
-                p.getString("imagePreloadPolicy", null),
+                p.getStringDirect("imagePreloadPolicy", null),
             ).id,
             imagePreloadCount =
-                p.getInt("imagePreloadCount", 60).coerceInDirect(0, 1000),
+                p.getIntDirect("imagePreloadCount", 60).coerceInDirect(0, 1000),
             preloadScreenshots =
-                p.getBoolean("preloadScreenshots", false),
+                p.getBooleanDirect("preloadScreenshots", false),
             notifyCatalogChanges =
-                p.getBoolean("notifyCatalogChanges", true),
+                p.getBooleanDirect("notifyCatalogChanges", true),
             autoUpdateEnabled =
-                p.getBoolean("autoUpdateEnabled", false),
+                p.getBooleanDirect("autoUpdateEnabled", false),
             autoUpdateWindowStartHour =
-                p.getInt("autoUpdateWindowStartHour", 2).coerceInDirect(0, 23),
+                p.getIntDirect("autoUpdateWindowStartHour", 2).coerceInDirect(0, 23),
             autoUpdateWindowEndHour =
-                p.getInt("autoUpdateWindowEndHour", 6).coerceInDirect(0, 23),
+                p.getIntDirect("autoUpdateWindowEndHour", 6).coerceInDirect(0, 23),
             autoUpdateChargingOnly =
-                p.getBoolean("autoUpdateChargingOnly", false),
+                p.getBooleanDirect("autoUpdateChargingOnly", false),
             autoUpdateWifiOnly =
-                p.getBoolean("autoUpdateWifiOnly", true),
+                p.getBooleanDirect("autoUpdateWifiOnly", true),
         )
         cachedSettings = loaded
         return loaded
@@ -4630,7 +4630,7 @@ object SettingsStore {
     fun downloadSpeedLimitKbps(context: Context): Int =
         cachedSettings?.downloadSpeedLimitKbps ?: (
         context.cachedPrefs(PREFS)
-            .getInt("downloadSpeedLimitKbps", 0)
+            .getIntDirect("downloadSpeedLimitKbps", 0)
             .coerceInDirect(0, 1_000_000)
         )
 
@@ -4638,21 +4638,21 @@ object SettingsStore {
     fun saveLogEnabled(context: Context): Boolean =
         cachedSettings?.saveLog ?: (
         context.cachedPrefs(PREFS)
-            .getBoolean("saveLog", true)
+            .getBooleanDirect("saveLog", true)
         )
 
     /** Live update-notify switch without loading all settings. */
     fun notifyUpdatesEnabled(context: Context): Boolean =
         cachedSettings?.notifyUpdates ?: (
         context.cachedPrefs(PREFS)
-            .getBoolean("notifyUpdates", true)
+            .getBooleanDirect("notifyUpdates", true)
         )
 
     /** Live offline-mode flag without loading all settings. */
     fun offlineModeEnabled(context: Context): Boolean =
         cachedSettings?.offlineMode ?: (
         context.cachedPrefs(PREFS)
-            .getBoolean("offlineMode", false)
+            .getBooleanDirect("offlineMode", false)
         )
 
     /** Live catalog source without loading all settings. */
@@ -4660,42 +4660,42 @@ object SettingsStore {
         cachedSettings?.catalogSourceOption
             ?: CatalogSource.fromId(
                 context.cachedPrefs(PREFS)
-                    .getString("catalogSource", null),
+                    .getStringDirect("catalogSource", null),
             )
 
     /** Live auto-clean switch without loading all settings. */
     fun autoCleanAfterDownload(context: Context): Boolean =
         cachedSettings?.autoCleanAfterDownload ?: (
         context.cachedPrefs(PREFS)
-            .getBoolean("autoCleanAfterDownload", false)
+            .getBooleanDirect("autoCleanAfterDownload", false)
         )
 
     /** Live Wi-Fi-only flag without loading all settings. */
     fun wifiOnlyEnabled(context: Context): Boolean =
         cachedSettings?.wifiOnly ?: (
         context.cachedPrefs(PREFS)
-            .getBoolean("wifiOnly", false)
+            .getBooleanDirect("wifiOnly", false)
         )
 
     /** Live auto-retry count (0 = manual only) without loading all. */
     fun downloadRetryCount(context: Context): Int =
         cachedSettings?.downloadRetryCount ?: (
         context.cachedPrefs(PREFS)
-            .getInt("downloadRetryCount", 2).coerceInDirect(0, 5)
+            .getIntDirect("downloadRetryCount", 2).coerceInDirect(0, 5)
         )
 
     /** Live first-retry wait in seconds without loading all. */
     fun downloadRetryBackoffSeconds(context: Context): Int =
         cachedSettings?.downloadRetryBackoffSeconds ?: (
         context.cachedPrefs(PREFS)
-            .getInt("downloadRetryBackoffSeconds", 1).coerceInDirect(1, 30)
+            .getIntDirect("downloadRetryBackoffSeconds", 1).coerceInDirect(1, 30)
         )
 
     /** Live retention days (0 = keep forever) without loading all. */
     fun offlineRetentionDays(context: Context): Int =
         cachedSettings?.offlineRetentionDays ?: (
         context.cachedPrefs(PREFS)
-            .getInt("offlineRetentionDays", 7)
+            .getIntDirect("offlineRetentionDays", 7)
             .coerceInDirect(0, 3650)
         )
 
@@ -4704,49 +4704,49 @@ object SettingsStore {
         cachedSettings?.imagePreloadPolicyOption
             ?: ImagePreloadPolicy.fromId(
                 context.cachedPrefs(PREFS)
-                    .getString("imagePreloadPolicy", null),
+                    .getStringDirect("imagePreloadPolicy", null),
             )
 
     /** Live images-per-pass cap (0 = none) without loading all. */
     fun imagePreloadCount(context: Context): Int =
         cachedSettings?.imagePreloadCount ?: (
         context.cachedPrefs(PREFS)
-            .getInt("imagePreloadCount", 60).coerceInDirect(0, 1000)
+            .getIntDirect("imagePreloadCount", 60).coerceInDirect(0, 1000)
         )
 
     /** Live screenshot-preload switch without loading all settings. */
     fun preloadScreenshots(context: Context): Boolean =
         cachedSettings?.preloadScreenshots ?: (
         context.cachedPrefs(PREFS)
-            .getBoolean("preloadScreenshots", false)
+            .getBooleanDirect("preloadScreenshots", false)
         )
 
     /** Live catalog-change inbox switch without loading all. */
     fun notifyCatalogChanges(context: Context): Boolean =
         cachedSettings?.notifyCatalogChanges ?: (
         context.cachedPrefs(PREFS)
-            .getBoolean("notifyCatalogChanges", true)
+            .getBooleanDirect("notifyCatalogChanges", true)
         )
 
     /** Live auto-update switch without loading all settings. */
     fun autoUpdateEnabled(context: Context): Boolean =
         cachedSettings?.autoUpdateEnabled ?: (
         context.cachedPrefs(PREFS)
-            .getBoolean("autoUpdateEnabled", false)
+            .getBooleanDirect("autoUpdateEnabled", false)
         )
 
     /** Live auto-update charging-only flag without loading all. */
     fun autoUpdateChargingOnly(context: Context): Boolean =
         cachedSettings?.autoUpdateChargingOnly ?: (
         context.cachedPrefs(PREFS)
-            .getBoolean("autoUpdateChargingOnly", false)
+            .getBooleanDirect("autoUpdateChargingOnly", false)
         )
 
     /** Live auto-update Wi-Fi-only flag without loading all. */
     fun autoUpdateWifiOnly(context: Context): Boolean =
         cachedSettings?.autoUpdateWifiOnly ?: (
         context.cachedPrefs(PREFS)
-            .getBoolean("autoUpdateWifiOnly", true)
+            .getBooleanDirect("autoUpdateWifiOnly", true)
         )
 
     fun save(context: Context, s: StoreSettings) {
@@ -4758,66 +4758,66 @@ object SettingsStore {
             s.largeFont -> 1
             else -> 0
         }
-        context.cachedPrefs(PREFS).edit()
-            .putBoolean("autoRefresh", s.autoRefresh)
-            .putBoolean("wifiOnly", s.wifiOnly)
-            .putBoolean("notifyDone", s.notifyDone)
-            .putBoolean("saveLog", s.saveLog)
-            .putBoolean("haptics", s.haptics)
-            .putBoolean("dynamicColor", s.dynamicColor)
-            .putBoolean("largeFont", fontScale > 0)
-            .putInt("themeMode", s.themeMode.coerceInDirect(0, 2))
-            .putInt("downloadConcurrency", s.downloadConcurrency.coerceInDirect(1, 3))
-            .putInt("fontScale", fontScale)
-            .putBoolean("autoInstall", s.autoInstall)
-            .putBoolean("notifyUpdates", s.notifyUpdates)
-            .putInt(
+        context.cachedPrefs(PREFS).editDirect()
+            .putBooleanDirect("autoRefresh", s.autoRefresh)
+            .putBooleanDirect("wifiOnly", s.wifiOnly)
+            .putBooleanDirect("notifyDone", s.notifyDone)
+            .putBooleanDirect("saveLog", s.saveLog)
+            .putBooleanDirect("haptics", s.haptics)
+            .putBooleanDirect("dynamicColor", s.dynamicColor)
+            .putBooleanDirect("largeFont", fontScale > 0)
+            .putIntDirect("themeMode", s.themeMode.coerceInDirect(0, 2))
+            .putIntDirect("downloadConcurrency", s.downloadConcurrency.coerceInDirect(1, 3))
+            .putIntDirect("fontScale", fontScale)
+            .putBooleanDirect("autoInstall", s.autoInstall)
+            .putBooleanDirect("notifyUpdates", s.notifyUpdates)
+            .putIntDirect(
                 "downloadSpeedLimitKbps",
                 s.downloadSpeedLimitKbps.coerceInDirect(0, 1_000_000),
             )
-            .putBoolean("offlineMode", s.offlineMode)
+            .putBooleanDirect("offlineMode", s.offlineMode)
             // Normalized on write: an unknown id can never persist.
-            .putString("catalogSource", s.catalogSourceOption.id)
-            .putBoolean(
+            .putStringDirect("catalogSource", s.catalogSourceOption.id)
+            .putBooleanDirect(
                 "autoCleanAfterDownload", s.autoCleanAfterDownload,
             )
-            .putInt(
+            .putIntDirect(
                 "offlineRetentionDays",
                 s.offlineRetentionDays.coerceInDirect(0, 3650),
             )
-            .putInt(
+            .putIntDirect(
                 "downloadRetryCount",
                 s.downloadRetryCount.coerceInDirect(0, 5),
             )
-            .putInt(
+            .putIntDirect(
                 "downloadRetryBackoffSeconds",
                 s.downloadRetryBackoffSeconds.coerceInDirect(1, 30),
             )
             // Normalized on write: an unknown id can never persist.
-            .putString(
+            .putStringDirect(
                 "imagePreloadPolicy", s.imagePreloadPolicyOption.id,
             )
-            .putInt(
+            .putIntDirect(
                 "imagePreloadCount",
                 s.imagePreloadCount.coerceInDirect(0, 1000),
             )
-            .putBoolean("preloadScreenshots", s.preloadScreenshots)
-            .putBoolean(
+            .putBooleanDirect("preloadScreenshots", s.preloadScreenshots)
+            .putBooleanDirect(
                 "notifyCatalogChanges", s.notifyCatalogChanges,
             )
-            .putBoolean("autoUpdateEnabled", s.autoUpdateEnabled)
+            .putBooleanDirect("autoUpdateEnabled", s.autoUpdateEnabled)
             // Normalized on write: hours always persist as 0..23.
-            .putInt("autoUpdateWindowStartHour", s.autoUpdateWindowStart)
-            .putInt("autoUpdateWindowEndHour", s.autoUpdateWindowEnd)
-            .putBoolean(
+            .putIntDirect("autoUpdateWindowStartHour", s.autoUpdateWindowStart)
+            .putIntDirect("autoUpdateWindowEndHour", s.autoUpdateWindowEnd)
+            .putBooleanDirect(
                 "autoUpdateChargingOnly", s.autoUpdateChargingOnly,
             )
-            .putBoolean("autoUpdateWifiOnly", s.autoUpdateWifiOnly)
-            .apply()
+            .putBooleanDirect("autoUpdateWifiOnly", s.autoUpdateWifiOnly)
+            .applyDirect()
         // Mirror autoInstall to the v0.8 UI prefs file so any reader
         // still on UiPrefsStore sees the same value.
         context.cachedPrefs("tuxunopen-ui")
-            .edit().putBoolean("autoInstall", s.autoInstall).apply()
+            .editDirect().putBooleanDirect("autoInstall", s.autoInstall).applyDirect()
         // Perf (v10.23.0): refresh the cache with
         // exactly what load() would read back
         // after this save (same clamps and
@@ -4912,7 +4912,7 @@ object AppLog {
     private fun readTailText(f: File, maxBytes: Int): String {
         val length = f.lengthDirect()
         val start = if (length > maxBytes) length - maxBytes else 0L
-        val size = (length - start).toInt()
+        val size = (length - start).toIntDirect()
         if (size <= 0) return ""
         val bytes = ByteArray(size)
         java.io.RandomAccessFile(f, "r").use { raf ->
@@ -4959,7 +4959,7 @@ object AppLog {
         // bound check and resurrect a partial log.
         synchronized(logLock) {
             try {
-                file(context).delete()
+                file(context).deleteDirect()
             } catch (_: Exception) {
             }
         }
@@ -5028,7 +5028,7 @@ object AppLog {
 
     fun clearLastCrash(context: Context) {
         try {
-            crashFile(context).delete()
+            crashFile(context).deleteDirect()
         } catch (_: Exception) {
         }
     }
@@ -5067,7 +5067,7 @@ object InstalledApps {
             pkg.longVersionCode
         } else {
             @Suppress("DEPRECATION")
-            pkg.versionCode.toLong()
+            pkg.versionCode.toLongDirect()
         }
         val cert = signingCertSha256(pkg)
         val apkBytes = apkBytesOf(pkg.applicationInfo?.sourceDir)
@@ -5078,7 +5078,7 @@ object InstalledApps {
             pkg.requestedPermissions ?: emptyArray()
         val perms = ArrayList<String>(rawPerms.size)
         for (perm in rawPerms) {
-            perms.add(perm.removePrefixDirect("android.permission."))
+            perms.addDirect(perm.removePrefixDirect("android.permission."))
         }
         perms.sortDirect()
         return InstalledInfo(pkg.versionName, code, cert, apkBytes, perms)
@@ -5105,7 +5105,7 @@ object InstalledApps {
             pkg.longVersionCode
         } else {
             @Suppress("DEPRECATION")
-            pkg.versionCode.toLong()
+            pkg.versionCode.toLongDirect()
         }
         return InstalledInfo(pkg.versionName, code, null)
     }
@@ -5176,7 +5176,7 @@ object InstalledApps {
         val names = HashSet<String>()
         for (raw in pkg.requestedPermissions ?: emptyArray()) {
             val name = raw.removePrefixDirect("android.permission.")
-            if (name.isNotBlankDirect()) names.add(name)
+            if (name.isNotBlankDirect()) names.addDirect(name)
         }
         return ArrayList(names).applyDirect { sort() }
     }
@@ -5257,7 +5257,7 @@ fun compareVersions(a: String, b: String): Int {
                 if (count == out.size) {
                     out = out.copyOf(out.size * 2)
                 }
-                out[count] = value.toInt()
+                out[count] = value.toIntDirect()
                 count++
             }
         }
@@ -5332,7 +5332,7 @@ fun compareVersions(a: String, b: String): Int {
         versionParseCache[v]?.letDirect { return it }
         val parsed = parse(v)
         if (versionParseCache.size > 4096) {
-            versionParseCache.clear()
+            versionParseCache.clearDirect()
         }
         versionParseCache[v] = parsed
         return parsed
@@ -5363,7 +5363,7 @@ fun compareVersions(a: String, b: String): Int {
 fun formatFixed(value: Double, decimals: Int): String {
     val scale = if (decimals == 1) 10L else 1L
     val scaled =
-        kotlin.math.floor(value * scale + 0.5).toLong()
+        kotlin.math.floor(value * scale + 0.5).toLongDirect()
     return if (decimals == 1) {
         "${scaled / 10}.${scaled % 10}"
     } else {
@@ -5399,11 +5399,11 @@ private val percentLabelCache =
 
 fun formatPercentLabel(percent: Double): String {
     val scaled =
-        kotlin.math.floor(percent * 10.0 + 0.5).toLong()
+        kotlin.math.floor(percent * 10.0 + 0.5).toLongDirect()
     percentLabelCache[scaled]?.letDirect { return it }
     val label = formatFixed(percent, 1) + "%"
     if (percentLabelCache.size > 2048) {
-        percentLabelCache.clear()
+        percentLabelCache.clearDirect()
     }
     percentLabelCache[scaled] = label
     return label
@@ -5429,7 +5429,7 @@ fun formatSize(bytes: Long): String {
     else if (mb >= 1) "${formatFixed(mb, 1)} MB"
     else "${formatFixed(bytes / 1024.0, 0)} KB"
     if (formatSizeCache.size > 4096) {
-        formatSizeCache.clear()
+        formatSizeCache.clearDirect()
     }
     formatSizeCache[bytes] = label
     return label
@@ -5492,7 +5492,7 @@ fun formatDate(iso: String?): String {
     val label = iso.substringBeforeDirect('T')
         .ifBlankDirect { iso }
     if (formatDateCache.size > 4096) {
-        formatDateCache.clear()
+        formatDateCache.clearDirect()
     }
     formatDateCache[iso] = label
     return label
@@ -5514,9 +5514,9 @@ fun formatAge(iso: String?): String {
     return when {
         days <= 0L -> "今天更新"
         days == 1L -> "昨天更新"
-        days < 30 -> ageDayLabels[(days - 2).toInt()]
-        days < 365 -> ageMonthLabels[(days / 30 - 1).toInt()]
-        days < 365L * 31 -> ageYearLabels[(days / 365 - 1).toInt()]
+        days < 30 -> ageDayLabels[(days - 2).toIntDirect()]
+        days < 365 -> ageMonthLabels[(days / 30 - 1).toIntDirect()]
+        days < 365L * 31 -> ageYearLabels[(days / 365 - 1).toIntDirect()]
         else -> "${days / 365} 年前更新"
     }
 }
@@ -5569,7 +5569,7 @@ private fun minuteLabel(
     if (minuteLabelZone != zone) {
         synchronized(minuteLabelCache) {
             if (minuteLabelZone != zone) {
-                minuteLabelCache.clear()
+                minuteLabelCache.clearDirect()
                 minuteLabelZone = zone
             }
         }
@@ -5578,7 +5578,7 @@ private fun minuteLabel(
     minuteLabelCache[key]?.letDirect { return it }
     val label = format.get().format(Date(millis))
     if (minuteLabelCache.size > 2048) {
-        minuteLabelCache.clear()
+        minuteLabelCache.clearDirect()
     }
     minuteLabelCache[key] = label
     return label
@@ -5616,7 +5616,7 @@ fun formatStars(stars: Long): String {
         "${formatFixed(stars / 10_000.0, 1)}万"
     }
     if (formatStarsCache.size > 4096) {
-        formatStarsCache.clear()
+        formatStarsCache.clearDirect()
     }
     formatStarsCache[stars] = label
     return label
@@ -5640,12 +5640,12 @@ object FavoritesStore {
     // set callers must not mutate.
     fun load(context: Context): Set<String> {
         val raw = context.cachedPrefs(PREFS)
-            .getStringSet("ids", emptySetDirect())
+            .getStringSetDirect("ids", emptySetDirect())
             ?: return emptySetDirect()
         val out = LinkedHashSet<String>(raw.size * 2)
         for (id in raw) {
             if (id.length in 1..200) {
-                out.add(id)
+                out.addDirect(id)
                 if (out.size >= MAX_FAVORITES) break
             }
         }
@@ -5656,12 +5656,12 @@ object FavoritesStore {
         val clean = LinkedHashSet<String>(ids.size * 2)
         for (id in ids) {
             if (id.length in 1..200) {
-                clean.add(id)
+                clean.addDirect(id)
                 if (clean.size >= MAX_FAVORITES) break
             }
         }
-        context.cachedPrefs(PREFS).edit()
-            .putStringSet("ids", clean).apply()
+        context.cachedPrefs(PREFS).editDirect()
+            .putStringSetDirect("ids", clean).applyDirect()
     }
 
     /**
@@ -5811,7 +5811,7 @@ object FavoritesStore {
         }
         val ids = LinkedHashSet<String>(array.lengthDirect() * 2)
         for (i in 0 until array.lengthDirect()) {
-            val entry = array.opt(i)
+            val entry = array.optDirect(i)
             val id = when (entry) {
                 is String -> entry.trimDirect()
                 is JSONObject -> entry.optStringDirect("id").trimDirect()
@@ -5828,7 +5828,7 @@ object FavoritesStore {
                         id.takeDirect(40),
                 )
             }
-            ids.add(id)
+            ids.addDirect(id)
         }
         return ArrayList(ids)
     }
@@ -5857,7 +5857,7 @@ object FavoritesStore {
         val parsed = ArrayList<String>()
         for (id in parseImportIds(text)) {
             if (validIds == null || id in validIds) {
-                parsed.add(id)
+                parsed.addDirect(id)
             }
         }
         val groups = parseImportGroups(text)
@@ -5882,10 +5882,10 @@ object FavoritesStore {
                         if (validIds == null ||
                             id in validIds
                         ) {
-                            ids.add(id)
+                            ids.addDirect(id)
                         }
                     }
-                    cleaned.add(group.copy(appIds = ids))
+                    cleaned.addDirect(group.copy(appIds = ids))
                 }
                 val kept = FavoriteGroups.replaceAll(
                     context, cleaned,
@@ -5896,7 +5896,7 @@ object FavoritesStore {
                 // build the set directly. Same members.
                 val members = LinkedHashSet<String>(kept.size * 2)
                 for (group in kept) {
-                    for (id in group.appIds) members.add(id)
+                    for (id in group.appIds) members.addDirect(id)
                 }
                 if (members.isNotEmptyDirect()) {
                     save(context, load(context) + members)
@@ -5962,7 +5962,7 @@ object SearchHistoryStore {
         val out = ArrayList<String>(12)
         val raw = context
             .cachedPrefs(PREFS)
-            .getString("queries", "") ?: ""
+            .getStringDirect("queries", "") ?: ""
         if (raw.isEmptyDirect()) return out
         val cached = loadCache
         if (cached != null && cached.raw == raw) {
@@ -5974,7 +5974,7 @@ object SearchHistoryStore {
             if (q.isNotBlankDirect() &&
                 q.length <= 200 && q !in out
             ) {
-                out.add(q)
+                out.addDirect(q)
             }
             out.size < 12
         }
@@ -6002,20 +6002,20 @@ object SearchHistoryStore {
         // three lists; collect once, stop at the cap.
         // Same newest-first 12.
         val next = ArrayList<String>(12)
-        next.add(q)
+        next.addDirect(q)
         for (old in load(context)) {
             if (old != q) {
-                next.add(old)
+                next.addDirect(old)
                 if (next.size >= 12) break
             }
         }
-        context.cachedPrefs(PREFS).edit()
-            .putString("queries", next.joinDirect("\n")).apply()
+        context.cachedPrefs(PREFS).editDirect()
+            .putStringDirect("queries", next.joinDirect("\n")).applyDirect()
         return next
     }
     fun clear(context: Context) {
-        context.cachedPrefs(PREFS).edit()
-            .remove("queries").apply()
+        context.cachedPrefs(PREFS).editDirect()
+            .removeDirect("queries").applyDirect()
     }
     /** Replace the whole history (backup import); newest first, capped. */
     fun replace(context: Context, queries: List<String>): List<String> {
@@ -6038,13 +6038,13 @@ object SearchHistoryStore {
                     },
                 )
             }
-            if (clean.isNotEmptyDirect() && seen.add(clean)) {
-                next.add(clean)
+            if (clean.isNotEmptyDirect() && seen.addDirect(clean)) {
+                next.addDirect(clean)
                 if (next.size >= 12) break
             }
         }
-        context.cachedPrefs(PREFS).edit()
-            .putString("queries", next.joinDirect("\n")).apply()
+        context.cachedPrefs(PREFS).editDirect()
+            .putStringDirect("queries", next.joinDirect("\n")).applyDirect()
         return next
     }
     fun remove(context: Context, query: String): List<String> {
@@ -6052,10 +6052,10 @@ object SearchHistoryStore {
         // collect directly. Same stored history.
         val next = ArrayList<String>()
         for (item in load(context)) {
-            if (item != query) next.add(item)
+            if (item != query) next.addDirect(item)
         }
-        context.cachedPrefs(PREFS).edit()
-            .putString("queries", next.joinDirect("\n")).apply()
+        context.cachedPrefs(PREFS).editDirect()
+            .putStringDirect("queries", next.joinDirect("\n")).applyDirect()
         return next
     }
 }
@@ -6079,7 +6079,7 @@ object RecentlyViewedStore {
         val out = ArrayList<String>()
         val raw = context
             .cachedPrefs(PREFS)
-            .getString("ids", "") ?: ""
+            .getStringDirect("ids", "") ?: ""
         if (raw.isEmptyDirect()) return out
         val cached = listCache
         if (cached != null && cached.raw == raw) {
@@ -6092,7 +6092,7 @@ object RecentlyViewedStore {
             if (id.isNotBlankDirect() &&
                 id.length <= 200 && id !in out
             ) {
-                out.add(id)
+                out.addDirect(id)
             }
             out.size < 10
         }
@@ -6106,20 +6106,20 @@ object RecentlyViewedStore {
         }
         // Perf (v6.51.0): one pass, cap-stopped, as above.
         val next = ArrayList<String>(10)
-        next.add(id)
+        next.addDirect(id)
         for (old in list(context)) {
             if (old != id) {
-                next.add(old)
+                next.addDirect(old)
                 if (next.size >= 10) break
             }
         }
         context.cachedPrefs(PREFS)
-            .edit().putString("ids", next.joinDirect(",")).apply()
+            .editDirect().putStringDirect("ids", next.joinDirect(",")).applyDirect()
         return next
     }
     fun clear(context: Context) {
         context.cachedPrefs(PREFS)
-            .edit().remove("ids").apply()
+            .editDirect().removeDirect("ids").applyDirect()
     }
     /** Replace the whole list (backup import); newest first, capped. */
     fun replace(context: Context, ids: List<String>): List<String> {
@@ -6130,14 +6130,14 @@ object RecentlyViewedStore {
         for (id in ids) {
             val clean = id.trimDirect()
             if (clean.isNotEmptyDirect() &&
-                clean.length <= 200 && seen.add(clean)
+                clean.length <= 200 && seen.addDirect(clean)
             ) {
-                next.add(clean)
+                next.addDirect(clean)
                 if (next.size >= 10) break
             }
         }
         context.cachedPrefs(PREFS)
-            .edit().putString("ids", next.joinDirect(",")).apply()
+            .editDirect().putStringDirect("ids", next.joinDirect(",")).applyDirect()
         return next
     }
 }
@@ -6164,7 +6164,7 @@ object IgnoredUpdatesStore {
         val out = LinkedHashSet<String>()
         val raw = context
             .cachedPrefs(PREFS)
-            .getString("ids", "") ?: ""
+            .getStringDirect("ids", "") ?: ""
         if (raw.isEmptyDirect()) return out
         val cached = listCache
         if (cached != null && cached.raw == raw) {
@@ -6176,7 +6176,7 @@ object IgnoredUpdatesStore {
             if (id.isNotBlankDirect() &&
                 id.length <= 200
             ) {
-                out.add(id)
+                out.addDirect(id)
             }
             true
         }
@@ -6191,22 +6191,22 @@ object IgnoredUpdatesStore {
             if (id.isNotBlankDirect() &&
                 id.length <= 200
             ) {
-                clean.add(id)
+                clean.addDirect(id)
                 if (clean.size >= 10000) break
             }
         }
         context.cachedPrefs(PREFS)
-            .edit().putString("ids", clean.joinDirect(","))
-            .apply()
+            .editDirect().putStringDirect("ids", clean.joinDirect(","))
+            .applyDirect()
     }
     fun toggle(context: Context, id: String): Set<String> {
         if (id.isBlankDirect() || id.length > 200) {
             return list(context)
         }
         val cur = LinkedHashSet(list(context))
-        if (!cur.add(id)) cur.remove(id)
+        if (!cur.addDirect(id)) cur.removeDirect(id)
         context.cachedPrefs(PREFS)
-            .edit().putString("ids", cur.joinDirect(",")).apply()
+            .editDirect().putStringDirect("ids", cur.joinDirect(",")).applyDirect()
         return cur
     }
 }
@@ -6242,7 +6242,7 @@ object UpdateSubscriptionStore {
         // Perf (v6.55.0): split + filter + mapNotNull +
         // toMap was four passes; fill the map directly
         // (duplicate id still last-wins, order kept).
-        val raw = prefs(context).getString("entries", "") ?: ""
+        val raw = prefs(context).getStringDirect("entries", "") ?: ""
         val day = todayEpochDay()
         val cached = entriesCache
         if (cached != null && cached.raw == raw &&
@@ -6286,7 +6286,7 @@ object UpdateSubscriptionStore {
         // collect and sort in place. Same stored text.
         val sorted = ArrayList(entries.entries)
         sorted.sortByDirect { it.key }
-        prefs(context).edit().putString(
+        prefs(context).editDirect().putStringDirect(
             "entries",
             // Perf (v6.66.0): joinToString lambda
             // pass; build directly. Same text.
@@ -6300,7 +6300,7 @@ object UpdateSubscriptionStore {
                     append(entry.value)
                 }
             },
-        ).apply()
+        ).applyDirect()
     }
 
     /** Subscribe; re-subscribing keeps the original timestamp. */
@@ -6391,7 +6391,7 @@ object UpdateSubscriptionStore {
     }
 
     fun clear(context: Context) {
-        prefs(context).edit().remove("entries").apply()
+        prefs(context).editDirect().removeDirect("entries").applyDirect()
     }
 
     /**
@@ -6463,8 +6463,8 @@ fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
         else -> -1
     }
     val qualityBetter = higherWins(
-        left.quality.takeIfDirect { it >= 0 }?.toLong(),
-        right.quality.takeIfDirect { it >= 0 }?.toLong(),
+        left.quality.takeIfDirect { it >= 0 }?.toLongDirect(),
+        right.quality.takeIfDirect { it >= 0 }?.toLongDirect(),
     )
     // Day-granular winner via the shared parser: an invalid
     // date is unknown (no winner), never string-compared.
@@ -6615,7 +6615,7 @@ private fun comparePerms(
     val other = if (which == 1) left else right
     for (perm in source) {
         val inOther = perm in other
-        if (inOther == (which == 2)) out.add(perm)
+        if (inOther == (which == 2)) out.addDirect(perm)
     }
     out.sortDirect()
     return out
@@ -6634,7 +6634,7 @@ fun licenseFullName(spdx: String): String {
     licenseFullNameCache[spdx]?.letDirect { return it }
     val label = licenseFullNameRaw(spdx)
     if (licenseFullNameCache.size > 256) {
-        licenseFullNameCache.clear()
+        licenseFullNameCache.clearDirect()
     }
     licenseFullNameCache[spdx] = label
     return label
@@ -6723,9 +6723,9 @@ data class CatalogChangeEntry(
     /** One plain-language line, e.g. "新收录 2 个，更新 5 个". */
     fun summary(): String {
         val parts = ArrayList<String>(3)
-        if (addedIds.isNotEmptyDirect()) parts.add("新收录 ${addedIds.size} 个")
-        if (updatedIds.isNotEmptyDirect()) parts.add("更新 ${updatedIds.size} 个")
-        if (removedIds.isNotEmptyDirect()) parts.add("下架 ${removedIds.size} 个")
+        if (addedIds.isNotEmptyDirect()) parts.addDirect("新收录 ${addedIds.size} 个")
+        if (updatedIds.isNotEmptyDirect()) parts.addDirect("更新 ${updatedIds.size} 个")
+        if (removedIds.isNotEmptyDirect()) parts.addDirect("下架 ${removedIds.size} 个")
         return if (parts.isEmptyDirect()) "目录没有变化" else parts.joinDirect("，")
     }
 }
@@ -6824,7 +6824,7 @@ object CatalogSnapshotStore {
     fun lastSeenIds(context: Context): Set<String> {
         // Perf (v6.54.0): split + filter + toSet was
         // three passes; fill the set directly.
-        val raw = prefs(context).getString("lastSeenIds", "") ?: ""
+        val raw = prefs(context).getStringDirect("lastSeenIds", "") ?: ""
         val cached = lastSeenIdsCache
         if (cached != null && cached.raw == raw) {
             return cached.ids
@@ -6844,7 +6844,7 @@ object CatalogSnapshotStore {
             if (id.isNotBlankDirect() &&
                 id.length <= 200
             ) {
-                out.add(id)
+                out.addDirect(id)
             }
             true
         }
@@ -6860,7 +6860,7 @@ object CatalogSnapshotStore {
         // Perf (v6.54.0): one pass, dedupe inline;
         // the distinct guard above still holds.
         val raw = prefs(context)
-            .getString("lastNewlyAddedIds", "") ?: ""
+            .getStringDirect("lastNewlyAddedIds", "") ?: ""
         val cached = lastNewIdsCache
         if (cached != null && cached.raw == raw) {
             return cached.ids
@@ -6869,9 +6869,9 @@ object CatalogSnapshotStore {
         val out = ArrayList<String>()
         raw.scanSegmentsDirect('\n', 10000) { id ->
             if (id.isNotBlankDirect() &&
-                id.length <= 200 && seen.add(id)
+                id.length <= 200 && seen.addDirect(id)
             ) {
-                out.add(id)
+                out.addDirect(id)
             }
             true
         }
@@ -6884,7 +6884,7 @@ object CatalogSnapshotStore {
         // Perf (v6.55.0): one pass, as above; same
         // points in the same order.
         val raw = prefs(context)
-            .getString("countSnapshots", "") ?: ""
+            .getStringDirect("countSnapshots", "") ?: ""
         val day = todayEpochDay()
         val cached = countsCache
         if (cached != null && cached.raw == raw &&
@@ -6911,7 +6911,7 @@ object CatalogSnapshotStore {
                         date in 1..futureCap &&
                         count in 0..1_000_000
                     ) {
-                        out.add(
+                        out.addDirect(
                             CatalogCountSnapshot(
                                 date, count,
                             ),
@@ -6932,7 +6932,7 @@ object CatalogSnapshotStore {
 
     /** Release signatures from the last recorded catalog, by id. */
     fun lastSeenReleases(context: Context): Map<String, String> {
-        val raw = prefs(context).getString("lastSeenReleases", "") ?: ""
+        val raw = prefs(context).getStringDirect("lastSeenReleases", "") ?: ""
         if (raw.isBlankDirect()) return emptyMapDirect()
         val cached = releasesCache
         if (cached != null && cached.raw == raw) {
@@ -6977,7 +6977,7 @@ object CatalogSnapshotStore {
 
     /** Catalog timestamp of the last recorded snapshot, if stated. */
     fun lastSeenGeneratedAt(context: Context): String? =
-        prefs(context).getString("lastSeenGeneratedAt", null)
+        prefs(context).getStringDirect("lastSeenGeneratedAt", null)
             ?.takeIfDirect { it.length <= 64 }
             ?.ifBlankOrNullDirect()
 
@@ -7007,9 +7007,9 @@ object CatalogSnapshotStore {
             for (i in 0 until scan) {
                 val id = arr.optStringDirect(i).trimDirect()
                 if (id.length in 1..128 &&
-                    isValidIdDirect(id) && seen.add(id)
+                    isValidIdDirect(id) && seen.addDirect(id)
                 ) {
-                    out.add(id)
+                    out.addDirect(id)
                 }
             }
             return out
@@ -7050,7 +7050,7 @@ object CatalogSnapshotStore {
         context: Context,
         limit: Int = MAX_HISTORY,
     ): List<CatalogChangeEntry> {
-        val raw = prefs(context).getString("changeHistory", "") ?: ""
+        val raw = prefs(context).getStringDirect("changeHistory", "") ?: ""
         if (raw.isBlankDirect() || limit <= 0) return emptyListDirect()
         // Perf (v10.20.0): cache the full sorted list
         // (scan-capped at 1000) and trim per call, so
@@ -7076,7 +7076,7 @@ object CatalogSnapshotStore {
             for (i in 0 until scan) {
                 val entry = arr.optJSONObjectDirect(i)
                     ?.letDirect { entryFromJson(it) }
-                if (entry != null) list.add(entry)
+                if (entry != null) list.addDirect(entry)
             }
             list.sortByLongDescendingDirect { it.timeMillis }
             list
@@ -7093,7 +7093,7 @@ object CatalogSnapshotStore {
     ): List<CatalogChangeEntry> {
         if (entries.size <= limit) return entries
         val out = ArrayList<CatalogChangeEntry>(limit)
-        for (i in 0 until limit) out.add(entries[i])
+        for (i in 0 until limit) out.addDirect(entries[i])
         return out
     }
 
@@ -7107,7 +7107,7 @@ object CatalogSnapshotStore {
      * instead of treating everything as newly arrived.
      */
     fun clearHistory(context: Context) {
-        prefs(context).edit().remove("changeHistory").apply()
+        prefs(context).editDirect().removeDirect("changeHistory").applyDirect()
     }
 
     /** History as a JSON array, for backup export. */
@@ -7128,7 +7128,7 @@ object CatalogSnapshotStore {
         for (i in 0 until scan) {
             val obj = arr.optJSONObjectDirect(i) ?: continue
             val entry = entryFromJson(obj) ?: continue
-            out.add(entry)
+            out.addDirect(entry)
         }
         return out
     }
@@ -7153,13 +7153,13 @@ object CatalogSnapshotStore {
         // was three passes; build the known set and
         // collect the fresh entries directly.
         val known = HashSet<String>(current.size * 2)
-        for (entry in current) known.add(key(entry))
+        for (entry in current) known.addDirect(key(entry))
         val fresh = ArrayList<CatalogChangeEntry>(imported.size)
         var scanned = 0
         for (entry in imported) {
             if (++scanned > 1000) break
-            if (!entry.isEmpty && known.add(key(entry))) {
-                fresh.add(entry)
+            if (!entry.isEmpty && known.addDirect(key(entry))) {
+                fresh.addDirect(entry)
             }
         }
         if (fresh.isEmptyDirect()) return 0
@@ -7170,16 +7170,16 @@ object CatalogSnapshotStore {
         val merged = ArrayList<CatalogChangeEntry>(
             fresh.size + current.size,
         )
-        merged.addAll(fresh)
-        merged.addAll(current)
+        merged.addAllDirect(fresh)
+        merged.addAllDirect(current)
         merged.sortByLongDescendingDirect { it.timeMillis }
         if (merged.size > MAX_HISTORY) {
             merged.clearRangeDirect(MAX_HISTORY, merged.size)
         }
         val arr = jsonArrayOfDirect(merged) { entryToJson(it) }
-        prefs(context).edit()
-            .putString("changeHistory", arr.toStringDirect())
-            .apply()
+        prefs(context).editDirect()
+            .putStringDirect("changeHistory", arr.toStringDirect())
+            .applyDirect()
         // Perf (v6.65.0): count{} lambda pass; count
         // directly. Same kept number.
         var kept = 0
@@ -7204,9 +7204,9 @@ object CatalogSnapshotStore {
         for (app in catalog.apps) {
             val id = app.id
             if (id.isNotBlankDirect() && id !in previous &&
-                seen.add(id)
+                seen.addDirect(id)
             ) {
-                out.add(id)
+                out.addDirect(id)
             }
         }
         return out
@@ -7244,8 +7244,8 @@ object CatalogSnapshotStore {
         )
         for (app in catalog.apps) {
             val id = app.id
-            if (id.isBlankDirect() || !current.add(id)) continue
-            currentIds.add(id)
+            if (id.isBlankDirect() || !current.addDirect(id)) continue
+            currentIds.addDirect(id)
             currentReleases[id] = catalogReleaseSignature(app)
         }
         val isFirst = previous.isEmptyDirect()
@@ -7264,14 +7264,14 @@ object CatalogSnapshotStore {
             val checkUpdated = previousReleases.isNotEmptyDirect()
             for (id in currentIds) {
                 if (id !in previous) {
-                    newlyAdded.add(id)
+                    newlyAdded.addDirect(id)
                 }
                 if (checkUpdated) {
                     val before = previousReleases[id]
                     if (before != null &&
                         before != currentReleases[id]
                     ) {
-                        updated.add(id)
+                        updated.addDirect(id)
                     }
                 }
             }
@@ -7279,7 +7279,7 @@ object CatalogSnapshotStore {
         val removed = ArrayList<String>(previous.size)
         if (!isFirst) {
             for (id in previous) {
-                if (id !in current) removed.add(id)
+                if (id !in current) removed.addDirect(id)
             }
             removed.sortDirect()
         }
@@ -7292,7 +7292,7 @@ object CatalogSnapshotStore {
             snapshots[snapshots.lastIndex] =
                 CatalogCountSnapshot(nowMillis, catalog.apps.size)
         } else {
-            snapshots.add(CatalogCountSnapshot(nowMillis, catalog.apps.size))
+            snapshots.addDirect(CatalogCountSnapshot(nowMillis, catalog.apps.size))
         }
         val releasesJson = jsonObjectDirect()
         for ((id, signature) in currentReleases) {
@@ -7327,14 +7327,14 @@ object CatalogSnapshotStore {
                 latest.updatedIds == candidate.updatedIds
             if (duplicate) null else candidate
         }
-        val editor = prefs(context).edit()
-            .putString("lastSeenIds", currentIds.joinDirect("\n"))
-            .putString("lastSeenReleases", releasesJson.toStringDirect())
-            .putString(
+        val editor = prefs(context).editDirect()
+            .putStringDirect("lastSeenIds", currentIds.joinDirect("\n"))
+            .putStringDirect("lastSeenReleases", releasesJson.toStringDirect())
+            .putStringDirect(
                 "lastSeenGeneratedAt",
                 catalog.generatedAt.ifBlankOrNullDirect(),
             )
-            .putString(
+            .putStringDirect(
                 "countSnapshots",
                 // Perf (v6.61.0): trim in place instead
                 // of takeLast copying. Same stored text.
@@ -7359,23 +7359,23 @@ object CatalogSnapshotStore {
                 },
             )
         if (newlyAdded.isNotEmptyDirect()) {
-            editor.putString(
+            editor.putStringDirect(
                 "lastNewlyAddedIds", newlyAdded.joinDirect("\n"),
-            ).putLong("lastNewlyAddedAt", nowMillis)
+            ).putLongDirect("lastNewlyAddedAt", nowMillis)
         }
         if (historyEntry != null) {
             // Perf (v6.61.0): collect capped directly
             // instead of concat + take copies.
             val entries = ArrayList<CatalogChangeEntry>()
-            entries.add(historyEntry)
+            entries.addDirect(historyEntry)
             for (old in history(context)) {
                 if (entries.size >= MAX_HISTORY) break
-                entries.add(old)
+                entries.addDirect(old)
             }
             val arr = jsonArrayOfDirect(entries) { entryToJson(it) }
-            editor.putString("changeHistory", arr.toStringDirect())
+            editor.putStringDirect("changeHistory", arr.toStringDirect())
         }
-        editor.apply()
+        editor.applyDirect()
         return CatalogDiff(
             newlyAddedIds = newlyAdded,
             removedIds = removed,
@@ -7388,7 +7388,7 @@ object CatalogSnapshotStore {
     }
 
     fun clear(context: Context) {
-        prefs(context).edit().clear().apply()
+        prefs(context).editDirect().clearDirect().applyDirect()
     }
 }
 
@@ -7596,9 +7596,9 @@ object SettingsBackup {
             if (id.length in 1..128 &&
                 isValidIdDirect(id) &&
                 (validIds == null || id in validIds) &&
-                seen.add(id)
+                seen.addDirect(id)
             ) {
-                out.add(id)
+                out.addDirect(id)
             }
         }
         return out
@@ -7615,7 +7615,7 @@ object SettingsBackup {
             )
             for (i in 0 until it.lengthDirect()) {
                 if (out.size >= 100) break
-                out.add(it.optStringDirect(i).takeDirect(200))
+                out.addDirect(it.optStringDirect(i).takeDirect(200))
             }
             out
         }
@@ -7717,7 +7717,7 @@ object SettingsBackup {
                 val appId = o.optStringDirect("appId").trimDirect()
                     .takeDirect(128)
                 if (appId.isBlankDirect()) continue
-                out.add(
+                out.addDirect(
                     DownloadRecord(
                         appId = appId,
                         appName = o.optStringDirect("appName")
@@ -7750,17 +7750,17 @@ object SettingsBackup {
         if (settingsObj != null) {
             val cur = SettingsStore.load(context)
             fun bool(key: String, fallback: Boolean): Boolean =
-                if (settingsObj.has(key)) {
+                if (settingsObj.hasDirect(key)) {
                     settingsObj.optBooleanDirect(key, fallback)
                 } else {
                     fallback
                 }
             val fontScale = when {
-                settingsObj.has("fontScale") ->
+                settingsObj.hasDirect("fontScale") ->
                     settingsObj.optIntDirect("fontScale", cur.fontScale)
-                settingsObj.has("fontScaleLevel") ->
+                settingsObj.hasDirect("fontScaleLevel") ->
                     settingsObj.optIntDirect("fontScaleLevel", cur.fontScale)
-                settingsObj.has("largeFont") ->
+                settingsObj.hasDirect("largeFont") ->
                     if (settingsObj.optBooleanDirect("largeFont")) 1 else 0
                 else -> cur.fontScale
             }.coerceInDirect(0, 2)
@@ -7774,14 +7774,14 @@ object SettingsBackup {
                     haptics = bool("haptics", cur.haptics),
                     dynamicColor = bool("dynamicColor", cur.dynamicColor),
                     largeFont = fontScale > 0,
-                    themeMode = if (settingsObj.has("themeMode")) {
+                    themeMode = if (settingsObj.hasDirect("themeMode")) {
                         settingsObj.optIntDirect("themeMode", cur.themeMode)
                             .coerceInDirect(0, 2)
                     } else {
                         cur.themeMode
                     },
                     downloadConcurrency =
-                        if (settingsObj.has("downloadConcurrency")) {
+                        if (settingsObj.hasDirect("downloadConcurrency")) {
                             settingsObj.optIntDirect(
                                 "downloadConcurrency",
                                 cur.downloadConcurrency,
@@ -7793,7 +7793,7 @@ object SettingsBackup {
                     autoInstall = bool("autoInstall", cur.autoInstall),
                     notifyUpdates = bool("notifyUpdates", cur.notifyUpdates),
                     downloadSpeedLimitKbps =
-                        if (settingsObj.has("downloadSpeedLimitKbps")) {
+                        if (settingsObj.hasDirect("downloadSpeedLimitKbps")) {
                             settingsObj.optIntDirect(
                                 "downloadSpeedLimitKbps",
                                 cur.downloadSpeedLimitKbps,
@@ -7804,7 +7804,7 @@ object SettingsBackup {
                     offlineMode = bool("offlineMode", cur.offlineMode),
                     // Unknown/future source ids keep the current
                     // pick instead of failing the whole import.
-                    catalogSource = if (settingsObj.has("catalogSource")) {
+                    catalogSource = if (settingsObj.hasDirect("catalogSource")) {
                         val wanted = settingsObj
                             .optStringDirect("catalogSource")
                         // Perf (v6.66.0): any{} +
@@ -7837,7 +7837,7 @@ object SettingsBackup {
                         cur.autoCleanAfterDownload,
                     ),
                     offlineRetentionDays =
-                        if (settingsObj.has("offlineRetentionDays")) {
+                        if (settingsObj.hasDirect("offlineRetentionDays")) {
                             settingsObj.optIntDirect(
                                 "offlineRetentionDays",
                                 cur.offlineRetentionDays,
@@ -7846,7 +7846,7 @@ object SettingsBackup {
                             cur.offlineRetentionDays
                         },
                     downloadRetryCount =
-                        if (settingsObj.has("downloadRetryCount")) {
+                        if (settingsObj.hasDirect("downloadRetryCount")) {
                             settingsObj.optIntDirect(
                                 "downloadRetryCount",
                                 cur.downloadRetryCount,
@@ -7855,7 +7855,7 @@ object SettingsBackup {
                             cur.downloadRetryCount
                         },
                     downloadRetryBackoffSeconds =
-                        if (settingsObj.has(
+                        if (settingsObj.hasDirect(
                                 "downloadRetryBackoffSeconds",
                             )
                         ) {
@@ -7869,7 +7869,7 @@ object SettingsBackup {
                     // Unknown/future policy ids keep the current
                     // pick instead of failing the whole import.
                     imagePreloadPolicy =
-                        if (settingsObj.has("imagePreloadPolicy")) {
+                        if (settingsObj.hasDirect("imagePreloadPolicy")) {
                             val wanted = settingsObj
                                 .optStringDirect("imagePreloadPolicy")
                             if (runDirect {
@@ -7897,7 +7897,7 @@ object SettingsBackup {
                             cur.imagePreloadPolicy
                         },
                     imagePreloadCount =
-                        if (settingsObj.has("imagePreloadCount")) {
+                        if (settingsObj.hasDirect("imagePreloadCount")) {
                             settingsObj.optIntDirect(
                                 "imagePreloadCount",
                                 cur.imagePreloadCount,
@@ -7916,7 +7916,7 @@ object SettingsBackup {
                         "autoUpdateEnabled", cur.autoUpdateEnabled,
                     ),
                     autoUpdateWindowStartHour =
-                        if (settingsObj.has(
+                        if (settingsObj.hasDirect(
                                 "autoUpdateWindowStartHour",
                             )
                         ) {
@@ -7928,7 +7928,7 @@ object SettingsBackup {
                             cur.autoUpdateWindowStartHour
                         },
                     autoUpdateWindowEndHour =
-                        if (settingsObj.has("autoUpdateWindowEndHour")) {
+                        if (settingsObj.hasDirect("autoUpdateWindowEndHour")) {
                             settingsObj.optIntDirect(
                                 "autoUpdateWindowEndHour",
                                 cur.autoUpdateWindowEndHour,
@@ -8056,7 +8056,7 @@ fun List<CatalogApp>.featuredApps(): List<CatalogApp> {
     // so; presize past the default growth steps.
     val list = ArrayList<CatalogApp>(16)
     for (app in this) {
-        if (app.featured) list.add(app)
+        if (app.featured) list.addDirect(app)
     }
     list.sortWithDirect(catalogQualityComparator)
     return list
@@ -8079,7 +8079,7 @@ fun List<CatalogApp>.featuredOrTop(limit: Int = 8): List<CatalogApp> {
     } else {
         val list = ArrayList<CatalogApp>()
         for (app in this) {
-            if (!app.stale) list.add(app)
+            if (!app.stale) list.addDirect(app)
         }
         list.sortWithDirect(catalogQualityComparator)
         list
@@ -8147,7 +8147,7 @@ object CatalogChangelogParser {
     }
 
     fun parse(root: JSONObject): CatalogChangelog? {
-        val node = root.opt("changelog")
+        val node = root.optDirect("changelog")
         val added = LinkedHashSet<String>()
         val removed = LinkedHashSet<String>()
         val updated = LinkedHashSet<String>()
@@ -8197,9 +8197,9 @@ object CatalogChangelogParser {
             // share it. Same keys, same order.
             fun changelogKeys(keys: List<String>): List<String> {
                 val all = ArrayList<String>(keys.size * 2)
-                all.addAll(keys)
+                all.addAllDirect(keys)
                 for (key in keys) {
-                    all.add(
+                    all.addDirect(
                         "changelog" +
                             if (key.isEmptyDirect()) {
                                 key
@@ -8227,7 +8227,7 @@ object CatalogChangelogParser {
                 addedKeys, removedKeys, updatedKeys,
             )) {
                 for (key in keys) {
-                    if (root.has(key)) {
+                    if (root.hasDirect(key)) {
                         anyKey = true
                         break
                     }
@@ -8270,7 +8270,7 @@ object CatalogChangelogParser {
             val scan = arr.lengthDirect()
                 .coerceAtMostDirect(10000)
             for (i in 0 until scan) {
-                val id = when (val entry = arr.opt(i)) {
+                val id = when (val entry = arr.optDirect(i)) {
                     is String -> entry.trimDirect().ifBlankOrNullDirect()
                     is JSONObject -> entryId(entry)
                     else -> null
@@ -8360,7 +8360,7 @@ fun catalogChangelogBetween(
     // collect removed ids and sort in place. Same list.
     val removedIds = ArrayList<String>(before.keys.size)
     for (id in before.keys) {
-        if (id !in after) removedIds.add(id)
+        if (id !in after) removedIds.addDirect(id)
     }
     removedIds.sortDirect()
     return CatalogChangelog(
@@ -8421,7 +8421,7 @@ data class CatalogSearchFilter(
         // passes; fill the set directly.
         val out = LinkedHashSet<String>(sources.size * 2)
         for (source in sources) {
-            normalizeSource(source)?.letDirect { out.add(it) }
+            normalizeSource(source)?.letDirect { out.addDirect(it) }
         }
         out
     }
@@ -8429,7 +8429,7 @@ data class CatalogSearchFilter(
         val out = ArrayList<String>(licenses.size)
         for (license in licenses) {
             val trimmed = license.trimDirect()
-            if (trimmed.isNotEmptyDirect()) out.add(trimmed)
+            if (trimmed.isNotEmptyDirect()) out.addDirect(trimmed)
         }
         out
     }
@@ -8594,7 +8594,7 @@ object SearchMatch {
     private fun normalizedName(name: String): String {
         nameNormCache[name]?.letDirect { return it }
         val result = normalize(name)
-        if (nameNormCache.size > 16384) nameNormCache.clear()
+        if (nameNormCache.size > 16384) nameNormCache.clearDirect()
         nameNormCache[name] = result
         return result
     }
@@ -8605,7 +8605,7 @@ object SearchMatch {
         compactTextCache[text]?.letDirect { return it }
         val result = compact(text)
         if (compactTextCache.size > 16384) {
-            compactTextCache.clear()
+            compactTextCache.clearDirect()
         }
         compactTextCache[text] = result
         return result
@@ -8748,7 +8748,7 @@ object SearchMatch {
                 val lowered = text.lowercaseDirect()
                 val sb = stringBuilderDirect(lowered.length)
                 for (ch in lowered) {
-                    if (ch.isLetterOrDigit()) sb.append(ch)
+                    if (ch.isLetterOrDigit()) sb.appendDirect(ch)
                 }
                 return sb.toStringDirect()
             }
@@ -8779,7 +8779,7 @@ object SearchMatch {
                 }
             }
             if (exoticTextCache.size > 16384) {
-                exoticTextCache.clear()
+                exoticTextCache.clearDirect()
             }
             exoticTextCache[text] = found
             found
@@ -8817,14 +8817,14 @@ object SearchMatch {
                 ch.isWhitespace() || ch == '-' || ch == '_' ||
                     ch == '.' || ch == '/' -> wordStart = true
                 ch.code in 0x4E00..0x9FFF -> {
-                    pinyinInitial(ch)?.letDirect { out.append(it) }
+                    pinyinInitial(ch)?.letDirect { out.appendDirect(it) }
                     wordStart = true
                 }
                 ch.isLetterOrDigit() -> {
                     // Word start, or an uppercase hump/acronym
                     // letter ("TuxunOpen" -> t,o; "TX" -> t,x).
                     if (wordStart || ch.isUpperCase()) {
-                        out.append(ch.lowercaseChar())
+                        out.appendDirect(ch.lowercaseChar())
                     }
                     wordStart = false
                 }
@@ -8832,7 +8832,7 @@ object SearchMatch {
             }
         }
         val result = out.toStringDirect()
-        if (initialsCache.size > 16384) initialsCache.clear()
+        if (initialsCache.size > 16384) initialsCache.clearDirect()
         initialsCache[text] = result
         return result
     }
@@ -8856,14 +8856,14 @@ object SearchMatch {
                     val sb = stringBuilderDirect(text.length)
                     for (ch in text) {
                         if (ch.code !in 0x4E00..0x9FFF) {
-                            sb.append(ch)
+                            sb.appendDirect(ch)
                         }
                     }
                     sb.toStringDirect()
                 },
             )
         }
-        if (pinyinCache.size > 16384) pinyinCache.clear()
+        if (pinyinCache.size > 16384) pinyinCache.clearDirect()
         pinyinCache[text] = result
         return result
     }
@@ -9049,7 +9049,7 @@ object SearchMatch {
                     }
                 }
             }
-            out.add(PreparedWord(word, qc, latin))
+            out.addDirect(PreparedWord(word, qc, latin))
         }
         return out
     }
@@ -9101,7 +9101,7 @@ object SearchMatch {
                         }
                     }
                     if (nonAsciiNameCache.size > 16384) {
-                        nonAsciiNameCache.clear()
+                        nonAsciiNameCache.clearDirect()
                     }
                     nonAsciiNameCache[app.name] = found
                     found
@@ -9209,7 +9209,7 @@ object SearchMatch {
                 } else {
                     part
                 }
-                if (word !in out) out.add(word)
+                if (word !in out) out.addDirect(word)
             }
         }
         return out
@@ -9282,7 +9282,7 @@ object SearchMatch {
                     )
                 }
                 hitScores[hits.size] = s
-                hits.add(app)
+                hits.addDirect(app)
             }
         }
         // Perf (v6.96.0): the chained comparator
@@ -9316,7 +9316,7 @@ object SearchMatch {
             minDirect(limit, hits.size).coerceAtLeastDirect(0),
         )
         for (i in 0 until minDirect(limit, hits.size)) {
-            out.add(hits[i])
+            out.addDirect(hits[i])
         }
         return out
     }
@@ -9380,7 +9380,7 @@ object SearchMatch {
                     pos--
                 }
                 if (pos < limit) {
-                    near.add(pos, app)
+                    near.addDirect(pos, app)
                     var shift = minDirect(
                         near.size - 1, limit - 1,
                     )
@@ -9398,7 +9398,7 @@ object SearchMatch {
         }
         val out = ArrayList<CatalogApp>(near.size)
         for (i in 0 until near.size) {
-            out.add(near[i])
+            out.addDirect(near[i])
         }
         return out
     }
@@ -9626,3 +9626,194 @@ internal suspend fun <T> withNonCancellableDirect(
 // v10.92.0 shared entry: random id source, unchanged.
 internal fun randomUuidDirect(): java.util.UUID =
     java.util.UUID.randomUUID()
+
+// v10.94.0 shared entries: collection, text-builder,
+// preferences, JSON-read and numeric-conversion
+// spellings written once. Each forwards to the exact
+// call it replaced; values, order and text unchanged.
+internal fun <T> MutableCollection<T>.addDirect(
+    element: T,
+): Boolean = add(element)
+
+internal fun <T> MutableList<T>.addDirect(
+    index: Int,
+    element: T,
+) {
+    add(index, element)
+}
+
+internal fun java.util.Calendar.addDirect(
+    field: Int,
+    amount: Int,
+) {
+    add(field, amount)
+}
+
+internal fun <T> MutableCollection<T>.addAllDirect(
+    elements: Collection<T>,
+): Boolean = addAll(elements)
+
+internal fun <T> MutableCollection<T>.clearDirect() {
+    clear()
+}
+
+internal fun <K, V> MutableMap<K, V>.clearDirect() {
+    clear()
+}
+
+internal fun StringBuilder.appendDirect(
+    value: Any?,
+): StringBuilder = append(value)
+
+internal fun StringBuilder.appendDirect(
+    value: CharSequence?,
+    start: Int,
+    end: Int,
+): StringBuilder = append(value, start, end)
+
+internal fun SharedPreferences.editDirect(
+): SharedPreferences.Editor = edit()
+
+internal fun SharedPreferences.Editor.applyDirect() {
+    apply()
+}
+
+internal fun SharedPreferences.Editor.putStringDirect(
+    key: String,
+    value: String?,
+): SharedPreferences.Editor = putString(key, value)
+
+internal fun SharedPreferences.Editor.putStringSetDirect(
+    key: String,
+    values: Set<String>?,
+): SharedPreferences.Editor = putStringSet(key, values)
+
+internal fun SharedPreferences.Editor.putBooleanDirect(
+    key: String,
+    value: Boolean,
+): SharedPreferences.Editor = putBoolean(key, value)
+
+internal fun SharedPreferences.Editor.putIntDirect(
+    key: String,
+    value: Int,
+): SharedPreferences.Editor = putInt(key, value)
+
+internal fun SharedPreferences.Editor.putLongDirect(
+    key: String,
+    value: Long,
+): SharedPreferences.Editor = putLong(key, value)
+
+internal fun SharedPreferences.Editor.putFloatDirect(
+    key: String,
+    value: Float,
+): SharedPreferences.Editor = putFloat(key, value)
+
+internal fun SharedPreferences.getStringDirect(
+    key: String,
+    defValue: String?,
+): String? = getString(key, defValue)
+
+internal fun SharedPreferences.getStringSetDirect(
+    key: String,
+    defValues: Set<String>?,
+): Set<String>? = getStringSet(key, defValues)
+
+internal fun SharedPreferences.getBooleanDirect(
+    key: String,
+    defValue: Boolean,
+): Boolean = getBoolean(key, defValue)
+
+internal fun SharedPreferences.getIntDirect(
+    key: String,
+    defValue: Int,
+): Int = getInt(key, defValue)
+
+internal fun SharedPreferences.getLongDirect(
+    key: String,
+    defValue: Long,
+): Long = getLong(key, defValue)
+
+internal fun SharedPreferences.getFloatDirect(
+    key: String,
+    defValue: Float,
+): Float = getFloat(key, defValue)
+
+internal fun <T> MutableCollection<T>.removeDirect(
+    element: T,
+): Boolean = remove(element)
+
+internal fun <K, V> MutableMap<K, V>.removeDirect(
+    key: K,
+): V? = remove(key)
+
+internal fun <K, V> java.util.concurrent.ConcurrentHashMap<K, V>.removeDirect(
+    key: K,
+    value: V,
+): Boolean = remove(key, value)
+
+internal fun SharedPreferences.Editor.removeDirect(
+    key: String,
+): SharedPreferences.Editor = remove(key)
+
+internal fun JSONObject.removeDirect(
+    name: String,
+): Any? = remove(name)
+
+internal fun File.deleteDirect(): Boolean = delete()
+
+internal fun JSONObject.hasDirect(
+    name: String,
+): Boolean = has(name)
+
+internal fun JSONObject.isNullDirect(
+    name: String,
+): Boolean = isNull(name)
+
+internal fun JSONArray.isNullDirect(
+    index: Int,
+): Boolean = isNull(index)
+
+internal fun JSONObject.optDirect(
+    name: String,
+): Any? = opt(name)
+
+internal fun JSONArray.optDirect(
+    index: Int,
+): Any? = opt(index)
+
+internal fun java.io.ByteArrayOutputStream.sizeDirect(
+): Int = size()
+
+internal fun Number.toIntDirect(): Int = toInt()
+
+internal fun Number.toLongDirect(): Long = toLong()
+
+internal fun Number.toFloatDirect(): Float = toFloat()
+
+internal fun Number.toDoubleDirect(): Double = toDouble()
+
+internal fun ULong.toIntDirect(): Int = toInt()
+
+internal fun ULong.toLongDirect(): Long = toLong()
+
+internal fun ULong.toFloatDirect(): Float = toFloat()
+
+internal fun ULong.toDoubleDirect(): Double = toDouble()
+
+internal fun UInt.toIntDirect(): Int = toInt()
+
+internal fun UInt.toLongDirect(): Long = toLong()
+
+internal fun UInt.toFloatDirect(): Float = toFloat()
+
+internal fun UInt.toDoubleDirect(): Double = toDouble()
+
+internal fun String.toIntDirect(): Int = toInt()
+
+internal fun String.toLongDirect(): Long = toLong()
+
+internal fun String.toFloatDirect(): Float = toFloat()
+
+internal fun String.toDoubleDirect(): Double = toDouble()
+
+internal fun Char.toIntDirect(): Int = code

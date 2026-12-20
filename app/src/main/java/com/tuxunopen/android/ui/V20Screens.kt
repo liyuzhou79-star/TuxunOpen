@@ -6,6 +6,10 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.addDirect
+import com.tuxunopen.android.data.toIntDirect
+import com.tuxunopen.android.data.toFloatDirect
+
 import com.tuxunopen.android.data.nowMillisDirect
 
 import androidx.compose.runtime.Immutable
@@ -252,13 +256,13 @@ private fun V20Bar(
     val fraction = if (total <= 0) {
         0f
     } else {
-        (count.toFloat() / total.toFloat()).coerceInDirect(0f, 1f)
+        (count.toFloatDirect() / total.toFloatDirect()).coerceInDirect(0f, 1f)
     }
     AppColumn(
         modifier = SharedFillMaxWidth
         .semantics(mergeDescendants = true) {
             contentDescription = label + "，" + count + " / " + total +
-            "，约 " + (fraction * 100).toInt() + "%" +
+            "，约 " + (fraction * 100).toIntDirect() + "%" +
             if (note.isNullOrBlankDirect()) "" else "。" + note
         }
         .then(SharedPaddingVertical6),
@@ -270,7 +274,7 @@ private fun V20Bar(
             )
             SpacerW10()
             AppBodySemiBoldText(
-                valueLabel ?: "$count / $total · ${(fraction * 100).toInt()}%",
+                valueLabel ?: "$count / $total · ${(fraction * 100).toIntDirect()}%",
                 color = appPrimaryColor(),
             )
         }
@@ -2451,6 +2455,11 @@ null, null, ),
     "这一版为什么说普通文字和排版更轻一点？",
     "全 App 五百四十多处普通文字、只带修饰的列与盒子、居中盒子、整套规格的按钮、底栏条目、带说明图标、角标和空白间隔，共用规格收进共享入口，每处不再重复写同一份规格；文字、间距、对齐、颜色和样子与以前逐条一样。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版为什么说名单和设置读写更轻一点？",
+    "全 App 千余处重复写的名单增删清空、文字拼接、本地设置读写、目录数据读取和数字转换收进共享入口，每处不再重复写同一份写法；名单顺序、设置值、目录内容和样子与以前逐条一样。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2502,9 +2511,9 @@ fun HelpCenterScreen(
                 (q.isEmptyDirect() ||
                     faq.searchHaystack.containsDirect(q)))
             ) continue
-            shownList.add(faq)
+            shownList.addDirect(faq)
             grouped.getOrPutDirect(faq.group) { ArrayList() }
-                .add(faq)
+                .addDirect(faq)
         }
         val builtPair = shownList to grouped
         helpShownStore(query, group, builtPair)
@@ -3621,7 +3630,7 @@ fun FeatureListScreen(
             FeatureGroup.entries.size,
         )
         for (group in FeatureGroup.entries) {
-            out.add(group.label)
+            out.addDirect(group.label)
         }
         out
     }
@@ -3641,7 +3650,7 @@ fun FeatureListScreen(
             if (group == null ||
                 item.group.label == group
             ) {
-                shownOut.add(item)
+                shownOut.addDirect(item)
             }
         }
         // Perf (v6.65.0): groupBy lambda pass; bucket
@@ -3654,7 +3663,7 @@ fun FeatureListScreen(
         for (item in shownOut) {
             groupedOut.getOrPutDirect(item.group) {
                 ArrayList()
-            }.add(item)
+            }.addDirect(item)
         }
         val built = shownOut to groupedOut
         featureShownStore(query, group, built)
@@ -4045,7 +4054,7 @@ private var helpGroupsCache: List<String>? = null
 private fun helpGroupsCached(): List<String> {
     helpGroupsCache?.letDirect { return it }
     val seen = LinkedHashSet<String>((HELP_FAQS.size * 2).coerceAtMostDirect(512))
-    for (faq in HELP_FAQS) seen.add(faq.group)
+    for (faq in HELP_FAQS) seen.addDirect(faq.group)
     val built = ArrayList(seen)
     helpGroupsCache = built
     return built
@@ -4097,7 +4106,7 @@ private fun coverageLabelsCached(
     }
     val out = ArrayList<String>(metrics.size)
     for (metric in metrics) {
-        out.add(metric.label)
+        out.addDirect(metric.label)
     }
     coverageLabelsMetrics = metrics
     coverageLabelsCache = out

@@ -5,6 +5,10 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.addDirect
+import com.tuxunopen.android.data.clearDirect
+import com.tuxunopen.android.data.toFloatDirect
+
 import com.tuxunopen.android.data.toStringDirect
 import com.tuxunopen.android.data.mutableStateDirect
 
@@ -176,12 +180,12 @@ private fun favoriteAppsCached(
     val rows = ArrayList<Pair<String, CatalogApp>>(apps.size.coerceAtMostDirect(512))
     for (app in apps) {
         if (app.id in favorites) {
-            rows.add(app.name.lowercaseDirect() to app)
+            rows.addDirect(app.name.lowercaseDirect() to app)
         }
     }
     rows.sortByDirect { it.first }
     val sorted = ArrayList<CatalogApp>(rows.size)
-    for (row in rows) sorted.add(row.second)
+    for (row in rows) sorted.addDirect(row.second)
     favShareApps = apps
     favShareFavorites = favorites
     favShareCache = sorted
@@ -237,9 +241,9 @@ fun FavoritesShareScreen(
             if (item.status ==
                 FavoriteImportItemStatus.NEW
             ) {
-                newItems.add(item)
+                newItems.addDirect(item)
             } else {
-                otherItems.add(item)
+                otherItems.addDirect(item)
             }
         }
         val builtPartition = newItems to otherItems
@@ -410,7 +414,7 @@ fun FavoritesShareScreen(
                                                     favoriteApps.size,
                                                 )
                                             for (app in favoriteApps) {
-                                                out.add(app.id)
+                                                out.addDirect(app.id)
                                             }
                                             out
                                         },
@@ -682,7 +686,7 @@ fun FavoritesShareScreen(
                                                     newItems.size * 2,
                                                 )
                                             for (item in newItems) {
-                                                out.add(item.appId)
+                                                out.addDirect(item.appId)
                                             }
                                             out
                                         }
@@ -1285,11 +1289,11 @@ private fun appsForSlice(
                 slice.key
             else -> ageBucketLabel(app) == slice.key
         }
-        if (ok) rows.add(app.name.lowercaseDirect() to app)
+        if (ok) rows.addDirect(app.name.lowercaseDirect() to app)
     }
     rows.sortByDirect { it.first }
     val sorted = ArrayList<CatalogApp>(rows.size)
-    for (row in rows) sorted.add(row.second)
+    for (row in rows) sorted.addDirect(row.second)
     return sorted
 }
 
@@ -1377,7 +1381,7 @@ private fun localSlices(
     for (label in labelsInOrder) {
         val count = counts[label] ?: continue
         val bytes = byteSums[label] ?: 0L
-        out.add(
+        out.addDirect(
             DistributionSlice(
                 key = label,
                 label = label,
@@ -1444,7 +1448,7 @@ private fun VizSliceCard(
                     if (maxCount <= 0) {
                         0f
                     } else {
-                        slice.count.toFloat() / maxCount.toFloat()
+                        slice.count.toFloatDirect() / maxCount.toFloatDirect()
                     }
                 },
                 modifier = sharedThenClip(SharedFillMaxWidthHeight8, appExtraSmallShape()),
@@ -1549,7 +1553,7 @@ private fun vizSliceAppsCached(
     ) {
         vizSliceAppsSource = apps
         vizSliceAppsDay = day
-        vizSliceAppsCache.clear()
+        vizSliceAppsCache.clearDirect()
     }
     val key = dimension.toStringDirect() + "|" + slice.key
     val cached = vizSliceAppsCache[key]

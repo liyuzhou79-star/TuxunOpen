@@ -6,6 +6,12 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.addDirect
+import com.tuxunopen.android.data.clearDirect
+import com.tuxunopen.android.data.appendDirect
+import com.tuxunopen.android.data.removeDirect
+import com.tuxunopen.android.data.toDoubleDirect
+
 import com.tuxunopen.android.data.toStringDirect
 import com.tuxunopen.android.data.stringBuilderDirect
 import com.tuxunopen.android.data.mutableStateDirect
@@ -104,7 +110,7 @@ private object DetailRelatedCache {
     >? {
         if (source !== apps) {
             source = apps
-            entries.clear()
+            entries.clearDirect()
             return null
         }
         return entries[id]
@@ -120,11 +126,11 @@ private object DetailRelatedCache {
     ) {
         if (source !== apps) {
             source = apps
-            entries.clear()
+            entries.clearDirect()
         }
         entries[id] = value
         while (entries.size > 8) {
-            entries.remove(entries.keys.first())
+            entries.removeDirect(entries.keys.first())
         }
     }
 }
@@ -810,8 +816,8 @@ fun DetailScreen(
                     if (entry.version.trimDirect().removePrefixDirect("v")
                             .removePrefixDirect("V") == current
                     ) continue
-                    older.add(entry)
-                    notes.add(
+                    older.addDirect(entry)
+                    notes.addDirect(
                         if (entry.notes.isBlankDirect() ||
                             app.releaseNotes.containsDirect(
                                 entry.notes.takeDirect(80),
@@ -966,7 +972,7 @@ fun DetailScreen(
                         rel.author == app.author
                     ) {
                         if (sameAuthor.size < 4) {
-                            sameAuthor.add(rel)
+                            sameAuthor.addDirect(rel)
                         }
                         continue
                     }
@@ -990,7 +996,7 @@ fun DetailScreen(
                     }
                     if (app.apkSize > 0 && rel.apkSize > 0) {
                         val ratio = maxDirect(app.apkSize, rel.apkSize)
-                            .toDouble() /
+                            .toDoubleDirect() /
                             minDirect(app.apkSize, rel.apkSize)
                         when {
                             ratio <= 1.5 -> {
@@ -1018,7 +1024,7 @@ fun DetailScreen(
                             pos--
                         }
                         if (pos < 4) {
-                            scored.add(pos, rel to score)
+                            scored.addDirect(pos, rel to score)
                             if (scored.size > 4) {
                                 scored.removeAtDirect(
                                     scored.lastIndex,
@@ -1586,8 +1592,8 @@ fun cleanReleaseNotes(raw: String): String {
             .replaceDirect("**", "").replaceDirect("`", "")
             .stripMdBulletDirect()
         if (cleaned.isBlankDirect()) continue
-        if (kept > 0) out.append('\n')
-        out.append(cleaned)
+        if (kept > 0) out.appendDirect('\n')
+        out.appendDirect(cleaned)
         kept++
         if (kept >= 60) break
     }
@@ -1735,7 +1741,7 @@ private fun detailShownHistoryCached(
         com.tuxunopen.android.data.HistoryEntry>()
     for (entry in olderHistory) {
         if (out.size >= 3) break
-        out.add(entry)
+        out.addDirect(entry)
     }
     shownHistorySource = olderHistory
     shownHistoryCache = out

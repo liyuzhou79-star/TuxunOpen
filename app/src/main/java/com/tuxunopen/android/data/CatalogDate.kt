@@ -71,7 +71,7 @@ fun catalogEpochDay(raw: String?): Long? {
         }
     }
     if (catalogEpochDayCache.size > 4096) {
-        catalogEpochDayCache.clear()
+        catalogEpochDayCache.clearDirect()
     }
     val cached = catalogEpochDayCache.getOrPutDirect(key) {
         parseCatalogEpochDay(key) ?: Long.MIN_VALUE
@@ -104,7 +104,7 @@ fun parseCatalogDateMillis(raw: String?): Long? {
     if (localMidnightZone != zoneId) {
         synchronized(localMidnightCache) {
             if (localMidnightZone != zoneId) {
-                localMidnightCache.clear()
+                localMidnightCache.clearDirect()
                 localMidnightZone = zoneId
             }
         }
@@ -112,7 +112,7 @@ fun parseCatalogDateMillis(raw: String?): Long? {
     localMidnightCache[epochDay]?.letDirect { return it }
     val built = localMidnightOf(epochDay)
     if (localMidnightCache.size > 4096) {
-        localMidnightCache.clear()
+        localMidnightCache.clearDirect()
     }
     localMidnightCache[epochDay] = built
     return built
@@ -126,10 +126,10 @@ private fun localMidnightOf(epochDay: Long): Long {
     // landed the result an hour off. Re-read the
     // offset at the first estimate and correct once.
     val zone = TimeZone.getDefault()
-    val offset = zone.getOffset(utcMidnight).toLong()
+    val offset = zone.getOffset(utcMidnight).toLongDirect()
     var localMidnight = utcMidnight - offset
     val offsetAtLocal = zone.getOffset(localMidnight)
-        .toLong()
+        .toLongDirect()
     if (offsetAtLocal != offset) {
         localMidnight = utcMidnight - offsetAtLocal
     }
@@ -201,7 +201,7 @@ private val catalogMonthLabelCache =
 
 private fun localEpochDay(millis: Long): Long {
     val offset = TimeZone.getDefault()
-        .getOffset(millis).toLong()
+        .getOffset(millis).toLongDirect()
     return Math.floorDiv(millis + offset, 86_400_000L)
 }
 
@@ -235,8 +235,8 @@ fun formatCatalogDay(millis: Long): String {
     catalogDayLabelCache[epochDay]?.letDirect { return it }
     val packed = civilPacked(epochDay)
     val year = packed shr 9
-    val month = ((packed shr 5) and 0xFL).toInt()
-    val day = (packed and 0x1FL).toInt()
+    val month = ((packed shr 5) and 0xFL).toIntDirect()
+    val day = (packed and 0x1FL).toIntDirect()
     if (year !in 0L..9999L) {
         val cal = labelCalendar()
         cal.timeInMillis = millis
@@ -250,7 +250,7 @@ fun formatCatalogDay(millis: Long): String {
     val label = year.toStringDirect().padStartDirect(4, '0') +
         "-" + pad2(month) + "-" + pad2(day)
     if (catalogDayLabelCache.size > 2048) {
-        catalogDayLabelCache.clear()
+        catalogDayLabelCache.clearDirect()
     }
     catalogDayLabelCache[epochDay] = label
     return label
@@ -261,7 +261,7 @@ fun formatCatalogMonth(millis: Long): String {
     val epochDay = localEpochDay(millis)
     val packed = civilPacked(epochDay)
     val year = packed shr 9
-    val month = ((packed shr 5) and 0xFL).toInt()
+    val month = ((packed shr 5) and 0xFL).toIntDirect()
     if (year !in 0L..9999L) {
         val cal = labelCalendar()
         cal.timeInMillis = millis
@@ -276,7 +276,7 @@ fun formatCatalogMonth(millis: Long): String {
     val label = year.toStringDirect().padStartDirect(4, '0') +
         "-" + pad2(month)
     if (catalogMonthLabelCache.size > 512) {
-        catalogMonthLabelCache.clear()
+        catalogMonthLabelCache.clearDirect()
     }
     catalogMonthLabelCache[key] = label
     return label

@@ -131,9 +131,9 @@ data class CatalogSubscriptionAlert(
     /** One plain-language line, e.g. "分类「游戏」新收录 2 个". */
     fun summary(): String {
         val parts = ArrayList<String>()
-        if (newApps.isNotEmptyDirect()) parts.add("新收录 ${newApps.size} 个")
+        if (newApps.isNotEmptyDirect()) parts.addDirect("新收录 ${newApps.size} 个")
         if (updatedApps.isNotEmptyDirect()) {
-            parts.add("更新 ${updatedApps.size} 个")
+            parts.addDirect("更新 ${updatedApps.size} 个")
         }
         return if (parts.isEmptyDirect()) {
             "${subscription.displayLabel}没有变化"
@@ -152,11 +152,11 @@ data class CatalogSubscriptionAlert(
         var total = 0
         for (app in newApps) {
             total++
-            if (shown.size < cap) shown.add(app.name)
+            if (shown.size < cap) shown.addDirect(app.name)
         }
         for (app in updatedApps) {
             total++
-            if (shown.size < cap) shown.add(app.name)
+            if (shown.size < cap) shown.addDirect(app.name)
         }
         if (total == 0) return ""
         val rest = total - shown.size
@@ -207,8 +207,8 @@ object CatalogSubscriptionAlerts {
             (diff.newlyAddedIds.size +
                 diff.updatedIds.size) * 2,
         )
-        wanted.addAll(diff.newlyAddedIds)
-        wanted.addAll(diff.updatedIds)
+        wanted.addAllDirect(diff.newlyAddedIds)
+        wanted.addAllDirect(diff.updatedIds)
         val byId = HashMap<String, CatalogApp>(
             wanted.size * 2,
         )
@@ -236,23 +236,23 @@ object CatalogSubscriptionAlerts {
         }
         val added = ArrayList<CatalogApp>(diff.newlyAddedIds.size)
         for (id in diff.newlyAddedIds) {
-            byId[id]?.letDirect { added.add(it) }
+            byId[id]?.letDirect { added.addDirect(it) }
         }
         val updated = ArrayList<CatalogApp>(diff.updatedIds.size)
         for (id in diff.updatedIds) {
-            byId[id]?.letDirect { updated.add(it) }
+            byId[id]?.letDirect { updated.addDirect(it) }
         }
         if (added.isEmptyDirect() && updated.isEmptyDirect()) return emptyListDirect()
         val alerts = ArrayList<CatalogSubscriptionAlert>(subscriptions.size)
         for (sub in subscriptions) {
             val newApps = ArrayList<CatalogApp>(added.size)
             for (app in added) {
-                if (sub.matches(app)) newApps.add(app)
+                if (sub.matches(app)) newApps.addDirect(app)
             }
             val updatedApps = ArrayList<CatalogApp>(updated.size)
             if (sub.notifyUpdates) {
                 for (app in updated) {
-                    if (sub.matches(app)) updatedApps.add(app)
+                    if (sub.matches(app)) updatedApps.addDirect(app)
                 }
             }
             val alert = CatalogSubscriptionAlert(
@@ -260,7 +260,7 @@ object CatalogSubscriptionAlerts {
                 newApps = newApps,
                 updatedApps = updatedApps,
             )
-            if (!alert.isEmpty) alerts.add(alert)
+            if (!alert.isEmpty) alerts.addDirect(alert)
         }
         return alerts
     }
@@ -310,10 +310,10 @@ object CatalogSubscriptionAlerts {
             // copied both lists per alert; walk them
             // in place. Same apps, same order.
             for (app in alert.newApps) {
-                if (seen.add(app.id)) result.add(app)
+                if (seen.addDirect(app.id)) result.addDirect(app)
             }
             for (app in alert.updatedApps) {
-                if (seen.add(app.id)) result.add(app)
+                if (seen.addDirect(app.id)) result.addDirect(app)
             }
         }
         return result
@@ -331,8 +331,8 @@ object CatalogSubscriptionAlerts {
             updatedCount += alert.updatedApps.size
         }
         val parts = ArrayList<String>()
-        if (newCount > 0) parts.add("$newCount 个新应用")
-        if (updatedCount > 0) parts.add("$updatedCount 个更新")
+        if (newCount > 0) parts.addDirect("$newCount 个新应用")
+        if (updatedCount > 0) parts.addDirect("$updatedCount 个更新")
         return "你订阅的分类和作者有${parts.joinDirect("、")}"
     }
 }
@@ -457,7 +457,7 @@ object CatalogSubscriptionStore {
     private var subsCache: SubsCache? = null
 
     private fun loadRaw(context: Context): List<CatalogSubscription> {
-        val raw = prefs(context).getString(KEY, "") ?: ""
+        val raw = prefs(context).getStringDirect(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
         val day = todayEpochDay()
         val cached = subsCache
@@ -483,11 +483,11 @@ object CatalogSubscriptionStore {
     ) {
         val capped = deduped(subs)
         if (capped.isEmptyDirect()) {
-            prefs(context).edit().remove(KEY).apply()
+            prefs(context).editDirect().removeDirect(KEY).applyDirect()
             return
         }
         val arr = jsonArrayOfDirect(capped) { subscriptionToJson(it) }
-        prefs(context).edit().putString(KEY, arr.toStringDirect()).apply()
+        prefs(context).editDirect().putStringDirect(KEY, arr.toStringDirect()).applyDirect()
     }
 
     /** All subscriptions, categories first, then authors, A-Z. */
@@ -501,7 +501,7 @@ object CatalogSubscriptionStore {
         // Perf (v6.61.0): collect directly.
         val out = ArrayList<CatalogSubscription>()
         for (sub in loadRaw(context)) {
-            if (sub.kind == kind) out.add(sub)
+            if (sub.kind == kind) out.addDirect(sub)
         }
         return out
     }
@@ -556,9 +556,9 @@ object CatalogSubscriptionStore {
         // store twice; collect directly, stored last.
         val next = ArrayList<CatalogSubscription>(cur.size)
         for (entry in cur) {
-            if (entry.key != stored.key) next.add(entry)
+            if (entry.key != stored.key) next.addDirect(entry)
         }
-        next.add(stored)
+        next.addDirect(stored)
         persist(context, next)
         return get(context, kind, clean)
     }
@@ -575,7 +575,7 @@ object CatalogSubscriptionStore {
         val next = ArrayList<CatalogSubscription>(cur.size)
         var found = false
         for (entry in cur) {
-            if (entry.key == key) found = true else next.add(entry)
+            if (entry.key == key) found = true else next.addDirect(entry)
         }
         if (!found) return false
         persist(context, next)
@@ -611,9 +611,9 @@ object CatalogSubscriptionStore {
             runDirect {
                 val kept = ArrayList<CatalogSubscription>()
                 for (sub in loadRaw(context)) {
-                    if (sub.key != updated.key) kept.add(sub)
+                    if (sub.key != updated.key) kept.addDirect(sub)
                 }
-                kept.add(updated)
+                kept.addDirect(updated)
                 kept
             },
         )
@@ -621,7 +621,7 @@ object CatalogSubscriptionStore {
     }
 
     fun clear(context: Context) {
-        prefs(context).edit().remove(KEY).apply()
+        prefs(context).editDirect().removeDirect(KEY).applyDirect()
     }
 
     /**
@@ -644,8 +644,8 @@ object CatalogSubscriptionStore {
         val alertedKeys = HashSet<String>(alerts.size * 2)
         for (alert in alerts) {
             if (!alert.isEmpty) {
-                real.add(alert)
-                alertedKeys.add(alert.subscription.key)
+                real.addDirect(alert)
+                alertedKeys.addDirect(alert.subscription.key)
             }
         }
         if (real.isEmptyDirect()) return 0
@@ -654,8 +654,8 @@ object CatalogSubscriptionStore {
             val ids = ArrayList<String>(
                 alert.newApps.size + alert.updatedApps.size,
             )
-            for (app in alert.newApps) ids.add(app.id)
-            for (app in alert.updatedApps) ids.add(app.id)
+            for (app in alert.newApps) ids.addDirect(app.id)
+            for (app in alert.updatedApps) ids.addDirect(app.id)
             ids.sortDirect()
             val entry = NotificationInboxStore.add(
                 context = context,
@@ -676,7 +676,7 @@ object CatalogSubscriptionStore {
         // instead of map-copying the whole list.
         val stamped = ArrayList<CatalogSubscription>()
         for (sub in loadRaw(context)) {
-            stamped.add(
+            stamped.addDirect(
                 if (sub.key in alertedKeys) {
                     sub.copy(lastAlertAtMillis = nowMillis)
                 } else {
@@ -701,7 +701,7 @@ object CatalogSubscriptionStore {
         val parsed = ArrayList<CatalogSubscription>()
         for (i in 0 until minDirect(arr.lengthDirect(), MAX_IMPORT)) {
             val obj = arr.optJSONObjectDirect(i) ?: continue
-            subscriptionFromJson(obj)?.letDirect { parsed.add(it) }
+            subscriptionFromJson(obj)?.letDirect { parsed.addDirect(it) }
         }
         return deduped(parsed)
     }
@@ -723,10 +723,10 @@ object CatalogSubscriptionStore {
         val before = HashSet<String>()
         val merged = ArrayList<CatalogSubscription>()
         for (entry in loadRaw(context)) {
-            before.add(entry.key)
-            merged.add(entry)
+            before.addDirect(entry.key)
+            merged.addDirect(entry)
         }
-        merged.addAll(imported)
+        merged.addAllDirect(imported)
         persist(context, merged)
         var fresh = 0
         for (entry in loadRaw(context)) {
@@ -812,9 +812,9 @@ val ok: Boolean = true,
 /** "目录本地加载 128 ms（缓存，46 个应用）" */
 fun summaryLine(): String {
 val parts = ArrayList<String>()
-if (detail.isNotBlankDirect()) parts.add(detail)
-if (appCount >= 0) parts.add("$appCount 个应用")
-if (!ok) parts.add("失败")
+if (detail.isNotBlankDirect()) parts.addDirect(detail)
+if (appCount >= 0) parts.addDirect("$appCount 个应用")
+if (!ok) parts.addDirect("失败")
 return "${kind.label} ${formatPerfMillis(durationMillis)}" +
 if (parts.isEmptyDirect()) {
 ""
@@ -834,7 +834,7 @@ fun formatPerfMillis(millis: Long): String {
     formatPerfMillisCache[millis]?.letDirect { return it }
     val label = formatPerfMillisRaw(millis)
     if (formatPerfMillisCache.size > 2048) {
-        formatPerfMillisCache.clear()
+        formatPerfMillisCache.clearDirect()
     }
     formatPerfMillisCache[millis] = label
     return label
@@ -1041,7 +1041,7 @@ val entries: List<PerfSample>,
 private var samplesCache: SamplesCache? = null
 
 private fun loadRaw(context: Context): List<PerfSample> {
-val raw = prefs(context).getString(KEY, "")?: ""
+val raw = prefs(context).getStringDirect(KEY, "")?: ""
 if (raw.isBlankDirect()) return emptyListDirect()
 val day = todayEpochDay()
 val cached = samplesCache
@@ -1062,7 +1062,7 @@ val list = ArrayList<PerfSample>()
 for (i in 0 until minDirect(arr.lengthDirect(), 1000)) {
 val sample = arr.optJSONObjectDirect(i)
 ?.letDirect { sampleFromJson(it)}
-if (sample != null) list.add(sample)
+if (sample != null) list.addDirect(sample)
 }
 list.sortByLongDescendingDirect { it.timeMillis}
 if (list.size > MAX_SAMPLES) {
@@ -1085,11 +1085,11 @@ if (capped.size > MAX_SAMPLES) {
 capped.clearRangeDirect(MAX_SAMPLES, capped.size)
 }
 if (capped.isEmptyDirect()) {
-prefs(context).edit().remove(KEY).apply()
+prefs(context).editDirect().removeDirect(KEY).applyDirect()
 return
 }
 val arr = jsonArrayOfDirect(capped) { sampleToJson(it) }
-prefs(context).edit().putString(KEY, arr.toStringDirect()).apply()
+prefs(context).editDirect().putStringDirect(KEY, arr.toStringDirect()).applyDirect()
 }
 
 /**
@@ -1133,7 +1133,7 @@ if (limit <= 0) return emptyListDirect()
 val out = ArrayList<PerfSample>()
 for (sample in loadRaw(context)) {
 if (kind != null && sample.kind != kind) continue
-out.add(sample)
+out.addDirect(sample)
 if (out.size >= limit) break
 }
 return out
@@ -1148,7 +1148,7 @@ kind: PerfEventKind,
 ): PerfSample? = list(context, kind, limit = 1).firstDirectOrNull()
 
 fun clear(context: Context) {
-prefs(context).edit().remove(KEY).apply()
+prefs(context).editDirect().removeDirect(KEY).applyDirect()
 }
 
 /**
@@ -1188,7 +1188,7 @@ ok = ok,
 }
 
 private fun percentile(sortedAsc: List<Long>, fraction: Double): Long {
-val rank = ceil(fraction * sortedAsc.size).toInt()
+val rank = ceil(fraction * sortedAsc.size).toIntDirect()
 .coerceInDirect(1, sortedAsc.size)
 return sortedAsc[rank - 1]
 }
@@ -1205,15 +1205,15 @@ samples: List<PerfSample>,
 // average by index. Same summary numbers.
 val mine = ArrayList<PerfSample>(samples.size)
 for (sample in samples) {
-if (sample.kind == kind) mine.add(sample)
+if (sample.kind == kind) mine.addDirect(sample)
 }
 mine.sortByLongDescendingDirect { it.timeMillis}
 val okSamples = ArrayList<PerfSample>(mine.size)
 val durations = ArrayList<Long>(mine.size)
 for (sample in mine) {
 if (sample.ok) {
-okSamples.add(sample)
-durations.add(sample.durationMillis)
+okSamples.addDirect(sample)
+durations.addDirect(sample.durationMillis)
 }
 }
 durations.sortDirect()
@@ -1233,7 +1233,7 @@ earlierSum += okSamples[i].durationMillis
 val earlierAvg = earlierSum / earlierSize
 if (earlierAvg > 0) {
 ((recentAvg - earlierAvg) / earlierAvg * 100)
-.toInt()
+.toIntDirect()
 } else {
 null
 }
@@ -1252,7 +1252,7 @@ null
 // Same accumulation order as average().
 var sum = 0.0
 for (value in durations) sum += value
-(sum / durations.size).toLong()
+(sum / durations.size).toLongDirect()
 },
 medianMillis = durations.takeIfDirect { it.isNotEmptyDirect()}
 ?.letDirect { percentile(it, 0.5)},
@@ -1276,7 +1276,7 @@ val samples = loadRaw(context)
 // the summaries directly. Same list.
 val out = ArrayList<PerfKindSummary>(PerfEventKind.entries.size)
 for (kind in PerfEventKind.entries) {
-out.add(summarize(kind, samples))
+out.addDirect(summarize(kind, samples))
 }
 return out
 }
@@ -1294,7 +1294,7 @@ generatedAtMillis = nowMillis,
 summaries = runDirect {
 val out = ArrayList<PerfKindSummary>(PerfEventKind.entries.size)
 for (kind in PerfEventKind.entries) {
-out.add(summarize(kind, samples))
+out.addDirect(summarize(kind, samples))
 }
 out
 },
@@ -1423,7 +1423,7 @@ sb.appendLineDirect(
 sb.appendLineDirect("在 TuxunOpen 图寻开源商店里可以直接下载。")
 }
 officialUrl?.letDirect { sb.appendLineDirect("官方链接：$it")}
-sb.append(footer)
+sb.appendDirect(footer)
 return sb.toStringDirect()
 }
 
@@ -1442,7 +1442,7 @@ sb.appendLineDirect("- ${fact.label}：${fact.value}")
 personalLine?.letDirect { sb.appendLineDirect("- $it")}
 officialUrl?.letDirect { sb.appendLineDirect("- 官方链接：$it")}
 sb.appendLineDirect()
-sb.append(footer)
+sb.appendDirect(footer)
 return sb.toStringDirect()
 }
 
@@ -1491,11 +1491,11 @@ app.sourceUrl?.takeIfDirect { it.isNotBlankDirect()}
 
 private fun badges(app: CatalogApp): List<String> {
 val result = ArrayList<String>()
-result.add(app.sourceLabel)
-if (app.isExternal) result.add("官方外链")
-if (app.featured) result.add("精选")
-if (app.origin == "auto") result.add("自动发现")
-if (app.stale) result.add("可能停更")
+result.addDirect(app.sourceLabel)
+if (app.isExternal) result.addDirect("官方外链")
+if (app.featured) result.addDirect("精选")
+if (app.origin == "auto") result.addDirect("自动发现")
+if (app.stale) result.addDirect("可能停更")
 return result
 }
 
@@ -1506,15 +1506,15 @@ installed: InstalledInfo?,
 val result = ArrayList<ShareCardFact>()
 val version = app.versionName.ifBlankDirect { app.version}
 if (version.isNotBlankDirect()) {
-result.add(ShareCardFact("版本", version))
+result.addDirect(ShareCardFact("版本", version))
 }
 if (app.apkSize > 0) {
-result.add(
+result.addDirect(
 ShareCardFact("安装包", formatSize(app.apkSize)),
 )
 }
 if (!app.publishedAt.isNullOrBlankDirect()) {
-result.add(
+result.addDirect(
 ShareCardFact(
 "更新",
 "${formatAge(app.publishedAt)}" +
@@ -1531,15 +1531,15 @@ app.licenseName.isNotBlankDirect() -> app.licenseName
 else -> app.license
 }
 if (license.isNotBlankDirect()) {
-result.add(ShareCardFact("许可证", license))
+result.addDirect(ShareCardFact("许可证", license))
 }
 app.stars?.letDirect {
-result.add(ShareCardFact("GitHub 星标", formatStars(it)))
+result.addDirect(ShareCardFact("GitHub 星标", formatStars(it)))
 }
 if (app.quality >= 0) {
 // Quality is record completeness, and the card says
 // so instead of dressing it up as an app rating.
-result.add(
+result.addDirect(
 ShareCardFact(
 "资料完整度",
 "${app.quality} 分（看资料齐不齐）",
@@ -1547,10 +1547,10 @@ ShareCardFact(
 )
 }
 if (app.packageName.isNotBlankDirect()) {
-result.add(ShareCardFact("包名", app.packageName))
+result.addDirect(ShareCardFact("包名", app.packageName))
 }
 installed?.versionName?.takeIfDirect { it.isNotBlankDirect()}?.letDirect {
-result.add(ShareCardFact("我装的版本", it))
+result.addDirect(ShareCardFact("我装的版本", it))
 }
 return result
 }
@@ -1577,13 +1577,13 @@ val note = PersonalNotesStore.get(context, app.id)
 if (note.isEmpty) return null
 val parts = ArrayList<String>()
 if (note.hasRating) {
-parts.add(
+parts.addDirect(
 "我的评分：${ratingStars(note.rating)}" +
 "（${personalRatingLabel(note.rating)}）",
 )
 }
 if (note.hasNote) {
-parts.add("我的笔记：${note.note.trimDirect().takeDirect(120)}")
+parts.addDirect("我的笔记：${note.note.trimDirect().takeDirect(120)}")
 }
 return parts.joinDirect(" · ").ifBlankOrNullDirect()
 }

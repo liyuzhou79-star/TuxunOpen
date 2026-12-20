@@ -6,6 +6,14 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.clearDirect
+import com.tuxunopen.android.data.removeDirect
+import com.tuxunopen.android.data.deleteDirect
+import com.tuxunopen.android.data.sizeDirect
+import com.tuxunopen.android.data.toIntDirect
+import com.tuxunopen.android.data.toLongDirect
+import com.tuxunopen.android.data.toFloatDirect
+
 import com.tuxunopen.android.data.lengthDirect
 import com.tuxunopen.android.data.toStringDirect
 import com.tuxunopen.android.data.mutableStateDirect
@@ -304,8 +312,8 @@ import com.tuxunopen.android.data.substringDirect
 private val imageMemoryCache =
     object : android.util.LruCache<String, ImageBitmap>(24 * 1024 * 1024) {
         override fun sizeOf(key: String, value: ImageBitmap): Int =
-            (value.width.toLong() * value.height.toLong() * 4L)
-                .coerceInDirect(1L, Int.MAX_VALUE.toLong()).toInt()
+            (value.width.toLongDirect() * value.height.toLongDirect() * 4L)
+                .coerceInDirect(1L, Int.MAX_VALUE.toLongDirect()).toIntDirect()
     }
 
 /** One in-flight load per cache key; concurrent callers queue. */
@@ -336,7 +344,7 @@ private val imageFailureUntil =
 
 private fun markImageFailed(url: String) {
     if (imageFailureUntil.size > 1024) {
-        imageFailureUntil.clear()
+        imageFailureUntil.clearDirect()
     }
     // Monotonic (v10.31.0): the 3-minute
     // failure window used the wall clock, so
@@ -354,7 +362,7 @@ private fun imageRecentlyFailed(url: String): Boolean {
     if (android.os.SystemClock.elapsedRealtime() <
         until
     ) return true
-    imageFailureUntil.remove(url, until)
+    imageFailureUntil.removeDirect(url, until)
     return false
 }
 
@@ -388,7 +396,7 @@ private fun imageDiskKey(url: String): String {
     val key = SHA256.get()
         .digest(url.toByteArray(Charsets.UTF_8)).hexString()
     if (imageDiskKeyCache.size > 8192) {
-        imageDiskKeyCache.clear()
+        imageDiskKeyCache.clearDirect()
     }
     imageDiskKeyCache[url] = key
     return key
@@ -440,8 +448,8 @@ private fun decodeSampled(
     }
     // Total-pixel cap as a second belt: ~1MP per image.
     while (sample <= 32768 &&
-        (bounds.outWidth / sample).toLong() *
-        (bounds.outHeight / sample).toLong() > 1_048_576L
+        (bounds.outWidth / sample).toLongDirect() *
+        (bounds.outHeight / sample).toLongDirect() > 1_048_576L
     ) {
         sample *= 2
     }
@@ -510,7 +518,7 @@ suspend fun loadImageCached(
         synchronized(imageLoadMutexes) {
             gate.refs--
             if (gate.refs <= 0) {
-                imageLoadMutexes.remove(cacheKey, gate)
+                imageLoadMutexes.removeDirect(cacheKey, gate)
             }
         }
     }
@@ -620,7 +628,7 @@ private suspend fun loadImageFromDiskOrNetwork(
                     // 16MB cap enforced while reading.
                     val hint = conn.contentLengthLong
                         .coerceInDirect(64L * 1024, 16L * 1024 * 1024)
-                        .toInt()
+                        .toIntDirect()
                     val out = java.io.ByteArrayOutputStream(hint)
                     val buf = com.tuxunopen.android.data
                         .ioBuffer()
@@ -629,7 +637,7 @@ private suspend fun loadImageFromDiskOrNetwork(
                         if (n < 0) break
                         // Early stop (v10.38.0): same
                         // cap, judged before the write.
-                        if (out.size() + n >
+                        if (out.sizeDirect() + n >
                             16 * 1024 * 1024
                         ) {
                             return@use null
@@ -682,7 +690,7 @@ private suspend fun loadImageFromDiskOrNetwork(
                         tmpFile.copyTo(file, overwrite = true)
                     }
                 } finally {
-                    tmpFile.delete()
+                    tmpFile.deleteDirect()
                 }
                 decoded
             } else {
@@ -876,7 +884,7 @@ private fun cachedThemeColor(
     val scheme = appColorScheme()
     if (cachedTokenScheme !== scheme) {
         cachedTokenScheme = scheme
-        cachedTokenColors.clear()
+        cachedTokenColors.clearDirect()
     }
     val cached = cachedTokenColors[key]
     if (cached != null) return cached
@@ -894,7 +902,7 @@ private fun cachedThemeStyle(
     val typography = appTypography()
     if (cachedTokenTypography !== typography) {
         cachedTokenTypography = typography
-        cachedTokenStyles.clear()
+        cachedTokenStyles.clearDirect()
     }
     val cached = cachedTokenStyles[key]
     if (cached != null) return cached
@@ -911,7 +919,7 @@ private fun cachedThemeShape(
     val shapes = appShapes()
     if (cachedTokenShapes !== shapes) {
         cachedTokenShapes = shapes
-        cachedTokenShapesByName.clear()
+        cachedTokenShapesByName.clearDirect()
     }
     val cached = cachedTokenShapesByName[key]
     if (cached != null) return cached
@@ -1997,7 +2005,7 @@ private fun <T : Any> sharedDefault(
     val scheme = appColorScheme()
     if (cachedSharedDefaultsScheme !== scheme) {
         cachedSharedDefaultsScheme = scheme
-        cachedSharedDefaults.clear()
+        cachedSharedDefaults.clearDirect()
     }
     val cached = cachedSharedDefaults[key]
     if (cached != null) {
@@ -2261,16 +2269,16 @@ internal fun appCardColors(
     val scheme = appColorScheme()
     if (cachedCardColors2For !== scheme) {
         cachedCardColors2For = scheme
-        cachedCardColors2.clear()
+        cachedCardColors2.clearDirect()
     }
     val inner = cachedCardColors2[
-        containerColor.value.toLong()
+        containerColor.value.toLongDirect()
     ] ?: HashMap<Long, CardColors>().alsoDirect {
         cachedCardColors2[
-            containerColor.value.toLong()
+            containerColor.value.toLongDirect()
         ] = it
     }
-    val key = contentColor.value.toLong()
+    val key = contentColor.value.toLongDirect()
     val cached = inner[key]
     if (cached != null) return cached
     val fresh = CardDefaults.cardColors(
@@ -2278,9 +2286,9 @@ internal fun appCardColors(
         contentColor = contentColor,
     )
     if (cachedCardColors2.size >= 32) {
-        cachedCardColors2.clear()
+        cachedCardColors2.clearDirect()
         cachedCardColors2[
-            containerColor.value.toLong()
+            containerColor.value.toLongDirect()
         ] = HashMap<Long, CardColors>().alsoDirect {
             it[key] = fresh
         }
@@ -2304,23 +2312,23 @@ internal fun appCardColors(
     val scheme = appColorScheme()
     if (cachedCardColors3For !== scheme) {
         cachedCardColors3For = scheme
-        cachedCardColors3.clear()
+        cachedCardColors3.clearDirect()
     }
     val mid = cachedCardColors3[
-        containerColor.value.toLong()
+        containerColor.value.toLongDirect()
     ] ?: HashMap<
         Long, HashMap<Long, CardColors>,
         >().alsoDirect {
         cachedCardColors3[
-            containerColor.value.toLong()
+            containerColor.value.toLongDirect()
         ] = it
     }
     val inner = mid[
-        disabledContainerColor.value.toLong()
+        disabledContainerColor.value.toLongDirect()
     ] ?: HashMap<Long, CardColors>().alsoDirect {
-        mid[disabledContainerColor.value.toLong()] = it
+        mid[disabledContainerColor.value.toLongDirect()] = it
     }
-    val key = disabledContentColor.value.toLong()
+    val key = disabledContentColor.value.toLongDirect()
     val cached = inner[key]
     if (cached != null) return cached
     val fresh = CardDefaults.cardColors(
@@ -2330,22 +2338,22 @@ internal fun appCardColors(
         disabledContentColor = disabledContentColor,
     )
     if (cachedCardColors3.size >= 32) {
-        cachedCardColors3.clear()
+        cachedCardColors3.clearDirect()
     }
     val midAfter = cachedCardColors3[
-        containerColor.value.toLong()
+        containerColor.value.toLongDirect()
     ] ?: HashMap<
         Long, HashMap<Long, CardColors>,
         >().alsoDirect {
         cachedCardColors3[
-            containerColor.value.toLong()
+            containerColor.value.toLongDirect()
         ] = it
     }
     val innerAfter = midAfter[
-        disabledContainerColor.value.toLong()
+        disabledContainerColor.value.toLongDirect()
     ] ?: HashMap<Long, CardColors>().alsoDirect {
         midAfter[
-            disabledContainerColor.value.toLong()
+            disabledContainerColor.value.toLongDirect()
         ] = it
     }
     innerAfter[key] = fresh
@@ -2371,7 +2379,7 @@ internal fun sharedTextStyle(
     val typography = appTypography()
     if (cachedTextStylesFor !== typography) {
         cachedTextStylesFor = typography
-        cachedTextStyles.clear()
+        cachedTextStyles.clearDirect()
     }
     val key = slot * 1000 + weight.weight
     val cached = cachedTextStyles[key]
@@ -2396,7 +2404,7 @@ internal fun sharedTextStyle(
     }
     val fresh = base.copy(fontWeight = weight)
     if (cachedTextStyles.size >= 32) {
-        cachedTextStyles.clear()
+        cachedTextStyles.clearDirect()
     }
     cachedTextStyles[key] = fresh
     return fresh
@@ -2419,7 +2427,7 @@ internal fun RowScope.sharedWeight(weight: Float): Modifier {
     if (cached != null) return cached
     val fresh = Modifier.weight(weight)
     if (cachedWeightModifiers.size >= 8) {
-        cachedWeightModifiers.clear()
+        cachedWeightModifiers.clearDirect()
     }
     cachedWeightModifiers[key] = fresh
     return fresh
@@ -2431,7 +2439,7 @@ internal fun ColumnScope.sharedWeight(weight: Float): Modifier {
     if (cached != null) return cached
     val fresh = Modifier.weight(weight)
     if (cachedWeightModifiers.size >= 8) {
-        cachedWeightModifiers.clear()
+        cachedWeightModifiers.clearDirect()
     }
     cachedWeightModifiers[key] = fresh
     return fresh
@@ -2452,7 +2460,7 @@ internal fun sharedClipModifier(shape: Shape): Modifier {
     if (cached != null) return cached
     val fresh = Modifier.clip(shape)
     if (cachedClipModifiers.size >= 16) {
-        cachedClipModifiers.clear()
+        cachedClipModifiers.clearDirect()
     }
     cachedClipModifiers[shape] = fresh
     return fresh
@@ -2476,7 +2484,7 @@ internal fun sharedThenClip(
     if (cached != null) return cached
     val fresh = base.then(sharedClipModifier(shape))
     if (cachedThenClipModifiers.size >= 32) {
-        cachedThenClipModifiers.clear()
+        cachedThenClipModifiers.clearDirect()
     }
     cachedThenClipModifiers[key] = fresh
     return fresh
@@ -2488,12 +2496,12 @@ private val cachedBackgroundModifiers =
 internal fun sharedBackgroundModifier(
     color: Color,
 ): Modifier {
-    val key = color.value.toLong()
+    val key = color.value.toLongDirect()
     val cached = cachedBackgroundModifiers[key]
     if (cached != null) return cached
     val fresh = Modifier.background(color)
     if (cachedBackgroundModifiers.size >= 64) {
-        cachedBackgroundModifiers.clear()
+        cachedBackgroundModifiers.clearDirect()
     }
     cachedBackgroundModifiers[key] = fresh
     return fresh
@@ -3828,7 +3836,7 @@ private fun cachedChipShapes(
     val shapes = appShapes()
     if (cachedChipShapesFor !== shapes) {
         cachedChipShapesFor = shapes
-        cachedChipShapes.clear()
+        cachedChipShapes.clearDirect()
     }
     val hit = cachedChipShapes[key]
     if (hit != null) return hit
@@ -3962,13 +3970,13 @@ private fun <T : Any> cachedBorder(
     val scheme = appColorScheme()
     if (cachedBorderScheme !== scheme) {
         cachedBorderScheme = scheme
-        cachedBorders.clear()
+        cachedBorders.clearDirect()
     }
     @Suppress("UNCHECKED_CAST")
     val hit = cachedBorders[key] as T?
     if (hit != null) return hit
     val fresh = build()
-    if (cachedBorders.size >= 32) cachedBorders.clear()
+    if (cachedBorders.size >= 32) cachedBorders.clearDirect()
     cachedBorders[key] = fresh
     return fresh
 }
@@ -4055,15 +4063,15 @@ internal fun appCardColors(containerColor: Color): CardColors {
     val scheme = appColorScheme()
     if (cachedCardColorsFor !== scheme) {
         cachedCardColorsFor = scheme
-        cachedCardColors.clear()
+        cachedCardColors.clearDirect()
     }
-    val key = containerColor.value.toLong()
+    val key = containerColor.value.toLongDirect()
     val cached = cachedCardColors[key]
     if (cached != null) return cached
     val fresh = CardDefaults.cardColors(
         containerColor = containerColor,
     )
-    if (cachedCardColors.size >= 32) cachedCardColors.clear()
+    if (cachedCardColors.size >= 32) cachedCardColors.clearDirect()
     cachedCardColors[key] = fresh
     return fresh
 }
@@ -4164,7 +4172,7 @@ fun Modifier.verticalScrollbar(
         val corner = thumbMetrics[3]
         val thumbHeight = (viewport * viewport / (viewport + max))
             .coerceInDirect(minDirect(minThumb, viewport), viewport)
-        var fraction = state.value.toFloat() / max.toFloat()
+        var fraction = state.value.toFloatDirect() / max.toFloatDirect()
         if (reverseScrolling) fraction = 1f - fraction
         val thumbY = (viewport - thumbHeight) *
             fraction.coerceInDirect(0f, 1f)
@@ -4215,7 +4223,7 @@ fun Modifier.horizontalScrollbar(
         val corner = thumbMetrics[3]
         val thumbWidth = (viewport * viewport / (viewport + max))
             .coerceInDirect(minDirect(minThumb, viewport), viewport)
-        var fraction = state.value.toFloat() / max.toFloat()
+        var fraction = state.value.toFloatDirect() / max.toFloatDirect()
         if (reverseScrolling) fraction = 1f - fraction
         val thumbX = (viewport - thumbWidth) *
             fraction.coerceInDirect(0f, 1f)
@@ -4269,7 +4277,7 @@ private fun Modifier.lazyScrollbar(
         // every scroll draw; add directly.
         var visibleBytes = 0
         for (item in visible) visibleBytes += item.size
-        val avgItem = visibleBytes.toFloat() / visible.size
+        val avgItem = visibleBytes.toFloatDirect() / visible.size
         if (avgItem <= 0f) return@drawWithContent
         val estimatedContent = avgItem * total
         if (estimatedContent <= track) return@drawWithContent

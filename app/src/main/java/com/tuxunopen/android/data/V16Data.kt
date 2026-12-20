@@ -475,7 +475,7 @@ object AppHealthCheck {
                 sizes[sizeCount] = app.apkSize
                 sizeCount++
                 if (app.category !in categories) {
-                    categories.add(app.category)
+                    categories.addDirect(app.category)
                 }
             }
         }
@@ -502,7 +502,7 @@ object AppHealthCheck {
         val entries = ArrayList<AppHealthEntry>(apps.size.coerceAtMostDirect(512))
         for (app in apps) {
             val info = installed[app.id] ?: continue
-            entries.add(
+            entries.addDirect(
                 checkOne(
                     app = app,
                     info = info,
@@ -547,7 +547,7 @@ object AppHealthCheck {
                 ageDays >= HEALTH_UPDATE_OVERDUE_DAYS
             if (overdue) {
                 score -= 25
-                issues.add(
+                issues.addDirect(
                     AppHealthIssue(
                         kind = AppHealthIssueKind.UPDATE_OVERDUE,
                         severity = AppHealthSeverity.URGENT,
@@ -561,7 +561,7 @@ object AppHealthCheck {
                 )
             } else {
                 score -= 12
-                issues.add(
+                issues.addDirect(
                     AppHealthIssue(
                         kind = AppHealthIssueKind.UPDATE_AVAILABLE,
                         severity = AppHealthSeverity.ATTENTION,
@@ -577,7 +577,7 @@ object AppHealthCheck {
         // 停更: crawler stale flag, or no release for a long time.
         if (app.stale) {
             score -= 18
-            issues.add(
+            issues.addDirect(
                 AppHealthIssue(
                     kind = AppHealthIssueKind.SOURCE_STALE,
                     severity = AppHealthSeverity.ATTENTION,
@@ -591,7 +591,7 @@ object AppHealthCheck {
             ageDays >= HEALTH_LONG_UNUPDATED_DAYS
         ) {
             score -= 10
-            issues.add(
+            issues.addDirect(
                 AppHealthIssue(
                     kind = AppHealthIssueKind.LONG_UNUPDATED,
                     severity = AppHealthSeverity.NOTICE,
@@ -612,15 +612,15 @@ object AppHealthCheck {
         val seenRisk = HashSet<String>(info.permissions.size * 2)
         for (permission in info.permissions) {
             if (permission in healthHighRiskPermissions &&
-                seenRisk.add(permission)
+                seenRisk.addDirect(permission)
             ) {
-                highRisk.add(permission)
+                highRisk.addDirect(permission)
             }
         }
         highRisk.sortDirect()
         if (highRisk.isNotEmptyDirect()) {
             score -= minDirect(24, 6 + highRisk.size * 4)
-            issues.add(
+            issues.addDirect(
                 AppHealthIssue(
                     kind = AppHealthIssueKind.HIGH_RISK_PERMISSIONS,
                     severity = if (highRisk.size >= 3) {
@@ -638,7 +638,7 @@ object AppHealthCheck {
         }
         if (info.permissions.size >= HEALTH_MANY_PERMISSIONS) {
             score -= 6
-            issues.add(
+            issues.addDirect(
                 AppHealthIssue(
                     kind = AppHealthIssueKind.MANY_PERMISSIONS,
                     severity = AppHealthSeverity.NOTICE,
@@ -653,10 +653,10 @@ object AppHealthCheck {
         // 体积异常: against the category median and the catalog size.
         val installedBytes = info.apkBytes
         if (installedBytes > 0 && medianBytes > 0) {
-            val ratio = installedBytes.toDouble() / medianBytes
+            val ratio = installedBytes.toDoubleDirect() / medianBytes
             if (ratio >= 6.0 && installedBytes >= 50L * 1024 * 1024) {
                 score -= 12
-                issues.add(
+                issues.addDirect(
                     AppHealthIssue(
                         kind = AppHealthIssueKind.OVERSIZED,
                         severity = AppHealthSeverity.ATTENTION,
@@ -672,7 +672,7 @@ object AppHealthCheck {
                 installedBytes >= 50L * 1024 * 1024
             ) {
                 score -= 6
-                issues.add(
+                issues.addDirect(
                     AppHealthIssue(
                         kind = AppHealthIssueKind.OVERSIZED,
                         severity = AppHealthSeverity.NOTICE,
@@ -686,10 +686,10 @@ object AppHealthCheck {
             }
         }
         if (installedBytes > 0 && app.apkSize > 0) {
-            val sizeRatio = installedBytes.toDouble() / app.apkSize
+            val sizeRatio = installedBytes.toDoubleDirect() / app.apkSize
             if (sizeRatio >= 2.0 || sizeRatio <= 0.4) {
                 score -= 4
-                issues.add(
+                issues.addDirect(
                     AppHealthIssue(
                         kind = AppHealthIssueKind.SIZE_MISMATCH,
                         severity = AppHealthSeverity.NOTICE,
@@ -706,7 +706,7 @@ object AppHealthCheck {
         // 目录质量分: only when the crawler actually scored it.
         if (app.quality in 0..39) {
             score -= 8
-            issues.add(
+            issues.addDirect(
                 AppHealthIssue(
                     kind = AppHealthIssueKind.LOW_QUALITY,
                     severity = AppHealthSeverity.NOTICE,
@@ -861,10 +861,10 @@ object LocalRecommendationEngine {
                 signals.installedIds.size +
                 signals.recentlyViewedIds.size) * 2,
         )
-        wanted.addAll(signals.favoriteIds)
-        wanted.addAll(signals.ratings.keys)
-        wanted.addAll(signals.installedIds)
-        wanted.addAll(signals.recentlyViewedIds)
+        wanted.addAllDirect(signals.favoriteIds)
+        wanted.addAllDirect(signals.ratings.keys)
+        wanted.addAllDirect(signals.installedIds)
+        wanted.addAllDirect(signals.recentlyViewedIds)
         val byId = LinkedHashMap<String, CatalogApp>(
             wanted.size * 2,
         )
@@ -938,7 +938,7 @@ object LocalRecommendationEngine {
         for (id in signals.recentlyViewedIds) {
             val category = byId[id]?.category
             if (category != null) {
-                recentCategories.add(category)
+                recentCategories.addDirect(category)
             }
         }
 
@@ -959,10 +959,10 @@ object LocalRecommendationEngine {
                 val inst = categoryInstalled[app.category] ?: 0
                 val high = categoryHighRated[app.category] ?: 0
                 val parts = ArrayList<String>()
-                if (favs > 0) parts.add("收藏了 $favs 个")
-                if (high > 0) parts.add("给 $high 个打了高分")
-                if (inst > 0) parts.add("装了 $inst 个")
-                reasons.add(
+                if (favs > 0) parts.addDirect("收藏了 $favs 个")
+                if (high > 0) parts.addDirect("给 $high 个打了高分")
+                if (inst > 0) parts.addDirect("装了 $inst 个")
+                reasons.addDirect(
                     RecommendationReason(
                         kind = when {
                             favs > 0 ->
@@ -984,7 +984,7 @@ object LocalRecommendationEngine {
             val authWeight = authorWeight[app.author] ?: 0
             if (authWeight > 0) {
                 score += authWeight
-                reasons.add(
+                reasons.addDirect(
                     RecommendationReason(
                         kind = RecommendationReasonKind.SAME_AUTHOR,
                         text = "和你喜欢的应用是同一个作者" +
@@ -999,7 +999,7 @@ object LocalRecommendationEngine {
             val licWeight = licenseWeight[app.license] ?: 0
             if (licWeight > 0 && app.license.isNotBlankDirect()) {
                 score += licWeight
-                reasons.add(
+                reasons.addDirect(
                     RecommendationReason(
                         kind = RecommendationReasonKind.SAME_LICENSE,
                         text = "和你收藏的应用同为 ${app.license} 许可证",
@@ -1010,7 +1010,7 @@ object LocalRecommendationEngine {
 
             if (app.category in recentCategories && catWeight == 0) {
                 score += 5
-                reasons.add(
+                reasons.addDirect(
                     RecommendationReason(
                         kind = RecommendationReasonKind
                             .RECENTLY_VIEWED_CATEGORY,
@@ -1024,7 +1024,7 @@ object LocalRecommendationEngine {
             // and taste ties break toward better-maintained apps.
             if (app.featured) {
                 score += 12
-                reasons.add(
+                reasons.addDirect(
                     RecommendationReason(
                         RecommendationReasonKind.FEATURED,
                         "商店精选推荐",
@@ -1034,7 +1034,7 @@ object LocalRecommendationEngine {
             }
             if (app.quality >= 80) {
                 score += 10
-                reasons.add(
+                reasons.addDirect(
                     RecommendationReason(
                         RecommendationReasonKind.HIGH_QUALITY,
                         "目录质量分 ${app.quality}，资料和维护都靠谱",
@@ -1049,7 +1049,7 @@ object LocalRecommendationEngine {
             val activity = catalogActivityScore(app, nowMillis)
             score += activity / 5
             if (activity >= 70) {
-                reasons.add(
+                reasons.addDirect(
                     RecommendationReason(
                         RecommendationReasonKind.ACTIVE,
                         "更新活跃，最近还在发新版",
@@ -1060,7 +1060,7 @@ object LocalRecommendationEngine {
             val stars = app.stars ?: 0L
             if (stars >= 10_000) {
                 score += 6
-                reasons.add(
+                reasons.addDirect(
                     RecommendationReason(
                         RecommendationReasonKind.POPULAR,
                         "在 GitHub 有 ${formatStars(stars)} 星，很多人用",
@@ -1074,7 +1074,7 @@ object LocalRecommendationEngine {
             if (app.isExternal) score -= 4
 
             if (reasons.isEmptyDirect()) {
-                reasons.add(
+                reasons.addDirect(
                     RecommendationReason(
                         RecommendationReasonKind.COLD_START,
                         if (profile.isColdStart) {
@@ -1087,7 +1087,7 @@ object LocalRecommendationEngine {
                 )
             }
             reasons.sortByIntDescendingDirect { it.weight }
-            scored.add(AppRecommendation(app, score, reasons))
+            scored.addDirect(AppRecommendation(app, score, reasons))
         }
 
         // Perf (v6.61.0): scored is already our own
@@ -1106,16 +1106,16 @@ object LocalRecommendationEngine {
             val used = perCategory[item.app.category] ?: 0
             if (used >= perCategoryCap) continue
             perCategory[item.app.category] = used + 1
-            picked.add(item)
+            picked.addDirect(item)
         }
         if (picked.size < limit) {
             // Perf (v6.61.0): build the id set
             // directly, no intermediate list.
             val pickedIds = HashSet<String>(picked.size)
-            for (item in picked) pickedIds.add(item.app.id)
+            for (item in picked) pickedIds.addDirect(item.app.id)
             for (item in ranked) {
                 if (picked.size >= limit) break
-                if (item.app.id !in pickedIds) picked.add(item)
+                if (item.app.id !in pickedIds) picked.addDirect(item)
             }
         }
         return RecommendationResult(picked, profile)
@@ -1172,7 +1172,7 @@ object LocalRecommendationEngine {
             val pairs = ArrayList<Pair<String, Int>>(
                 scores.size,
             )
-            for ((key, value) in scores) pairs.add(key to value)
+            for ((key, value) in scores) pairs.addDirect(key to value)
             pairs.sortWithDirect(tail)
             return pairs
         }
@@ -1298,7 +1298,7 @@ fun downloadTrafficStats(
     val cal = sharedCalendar()
     for (offset in dayBuckets - 1 downTo 0) {
         cal.timeInMillis = nowMillis
-        cal.add(Calendar.DAY_OF_YEAR, -offset)
+        cal.addDirect(Calendar.DAY_OF_YEAR, -offset)
         val label = formatCatalogDay(cal.timeInMillis)
         byDayMap[label] = TrafficBucket(label, 0L, 0)
     }
@@ -1377,7 +1377,7 @@ fun downloadTrafficStats(
     for (kind in TrafficNetworkKind.entries) {
         val count = networkCounts[kind.ordinal]
         if (count > 0) {
-            byNetwork.add(
+            byNetwork.addDirect(
                 TrafficBucket(
                     label = kind.label,
                     bytes = networkBytes[kind.ordinal],
@@ -1465,7 +1465,7 @@ object DownloadTrafficStore {
     private var trafficCache: TrafficCache? = null
 
     fun list(context: Context): List<DownloadTrafficEntry> {
-        val raw = prefs(context).getString(KEY, "") ?: ""
+        val raw = prefs(context).getStringDirect(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
         val day = todayEpochDay()
         val cached = trafficCache
@@ -1488,10 +1488,10 @@ object DownloadTrafficStore {
         // Perf (v6.67.0): listOf + plus + take copied
         // twice; collect capped directly. Same entries.
         val out = ArrayList<DownloadTrafficEntry>()
-        out.add(entry)
+        out.addDirect(entry)
         for (old in list(context)) {
             if (out.size >= MAX_ENTRIES) break
-            out.add(old)
+            out.addDirect(old)
         }
         persist(context, out)
     }
@@ -1523,7 +1523,7 @@ object DownloadTrafficStore {
     }
 
     fun clear(context: Context) {
-        prefs(context).edit().remove(KEY).apply()
+        prefs(context).editDirect().removeDirect(KEY).applyDirect()
     }
 
     fun stats(
@@ -1570,7 +1570,7 @@ object DownloadTrafficStore {
             return
         }
         val arr = jsonArrayOfDirect(entries) { entryToJson(it) }
-        prefs(context).edit().putString(KEY, arr.toStringDirect()).apply()
+        prefs(context).editDirect().putStringDirect(KEY, arr.toStringDirect()).applyDirect()
     }
 
     fun exportJsonArray(context: Context): JSONArray {
@@ -1595,7 +1595,7 @@ object DownloadTrafficStore {
             if (appId.isBlankDirect() || bytes <= 0 ||
                 time <= 0 || time > maxTime
             ) continue
-            result.add(
+            result.addDirect(
                 DownloadTrafficEntry(
                     appId = appId.takeDirect(128),
                     appName = obj.optStringDirect("appName").takeDirect(200),
@@ -1631,10 +1631,10 @@ object DownloadTrafficStore {
         // copied three times; fill the seen set and
         // collect the fresh entries directly.
         val seen = LinkedHashSet<String>(current.size * 2)
-        for (entry in current) seen.add(key(entry))
+        for (entry in current) seen.addDirect(key(entry))
         val fresh = ArrayList<DownloadTrafficEntry>(imported.size)
         for (entry in imported) {
-            if (seen.add(key(entry))) fresh.add(entry)
+            if (seen.addDirect(key(entry))) fresh.addDirect(entry)
         }
         if (fresh.isEmptyDirect()) return 0
         // Perf (v6.60.0): one collect + in-place stable
@@ -1642,8 +1642,8 @@ object DownloadTrafficStore {
         val merged = ArrayList<DownloadTrafficEntry>(
             fresh.size + current.size,
         )
-        merged.addAll(fresh)
-        merged.addAll(current)
+        merged.addAllDirect(fresh)
+        merged.addAllDirect(current)
         merged.sortByLongDescendingDirect { it.timeMillis }
         if (merged.size > MAX_ENTRIES) {
             merged.clearRangeDirect(MAX_ENTRIES, merged.size)
@@ -1854,7 +1854,7 @@ private fun rankingEntries(
     val rows = ArrayList<CategoryRankingEntry>(apps.size)
     for (index in apps.indices) {
         val app = apps[index]
-        rows.add(
+        rows.addDirect(
             CategoryRankingEntry(
                 rank = index + 1,
                 app = app,
@@ -1901,7 +1901,7 @@ private fun categoryTrend(
     val cal = sharedCalendar()
     for (offset in months - 1 downTo 0) {
         cal.timeInMillis = nowMillis
-        cal.add(Calendar.MONTH, -offset)
+        cal.addDirect(Calendar.MONTH, -offset)
         buckets[formatCatalogMonth(cal.timeInMillis)] = 0
     }
     for (app in apps) {
@@ -1944,8 +1944,8 @@ private fun categoryTrend(
                 buckets.size,
             )
             for ((month, count) in buckets) {
-                months.add(
-                    TrafficBucket(month, count.toLong(), count),
+                months.addDirect(
+                    TrafficBucket(month, count.toLongDirect(), count),
                 )
             }
             months
@@ -1973,7 +1973,7 @@ fun categoryBoard(
         // collect directly. Same apps, same order.
         val out = ArrayList<CatalogApp>(apps.size.coerceAtMostDirect(512))
         for (app in apps) {
-            if (app.category == category) out.add(app)
+            if (app.category == category) out.addDirect(app)
         }
         out
     }
@@ -1989,7 +1989,7 @@ fun categoryBoard(
     var externalCount = 0
     var newestPublishedAt: String? = null
     for (app in group) {
-        if (app.quality >= 0) scored.add(app)
+        if (app.quality >= 0) scored.addDirect(app)
         totalBytes += app.apkSize.coerceAtLeastDirect(0L)
         if (app.stale) staleCount++
         if (app.featured) featuredCount++
@@ -2075,7 +2075,7 @@ fun categoryBoard(
             runDirect {
                 val board = ArrayList<CatalogApp>(group.size)
                 for (app in group) {
-                    if ((app.stars ?: 0L) > 0) board.add(app)
+                    if ((app.stars ?: 0L) > 0) board.addDirect(app)
                 }
                 board.sortWithDirect(
                     starsBoardComparator,
@@ -2085,14 +2085,14 @@ fun categoryBoard(
                 }
                 board
             },
-            scoreOf = { (it.stars ?: 0L).coerceAtMostDirect(Int.MAX_VALUE.toLong()).toInt() },
+            scoreOf = { (it.stars ?: 0L).coerceAtMostDirect(Int.MAX_VALUE.toLongDirect()).toIntDirect() },
             labelOf = { "${formatStars(it.stars ?: 0L)} 星" },
         ),
         smallestBoard = rankingEntries(
             runDirect {
                 val board = ArrayList<CatalogApp>(group.size)
                 for (app in group) {
-                    if (app.apkSize > 0) board.add(app)
+                    if (app.apkSize > 0) board.addDirect(app)
                 }
                 board.sortWithDirect(
                     smallestBoardComparator,
@@ -2103,8 +2103,8 @@ fun categoryBoard(
                 board
             },
             scoreOf = {
-                (it.apkSize / 1024L).coerceAtMostDirect(Int.MAX_VALUE.toLong())
-                    .toInt()
+                (it.apkSize / 1024L).coerceAtMostDirect(Int.MAX_VALUE.toLongDirect())
+                    .toIntDirect()
             },
             labelOf = { formatSize(it.apkSize) },
         ),

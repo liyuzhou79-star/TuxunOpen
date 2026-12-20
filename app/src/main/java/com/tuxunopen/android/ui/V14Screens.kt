@@ -5,6 +5,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.toIntDirect
+import com.tuxunopen.android.data.toDoubleDirect
+
 import com.tuxunopen.android.data.toStringDirect
 import com.tuxunopen.android.data.mutableStateDirect
 
@@ -347,7 +350,7 @@ fun RatingsScreen(
                                 "平均 " +
                                     formatFixed(
                                         ratingSummary.third
-                                            .toDouble() / ratedCount,
+                                            .toDoubleDirect() / ratedCount,
                                         1,
                                     ) +
                                     " 星。评分和笔记只存在这台手机上。"
@@ -1394,9 +1397,9 @@ fun AccessibilityFontCard(state: StoreState) {
                     "整个商店的字一起变大，立即生效。" +
                         "现在是「${FontScaleStore.labels[state.fontScaleLevel]}」" +
                         "（商店内放大到 " +
-                        "${(factor * 100).toInt()}%），" +
+                        "${(factor * 100).toIntDirect()}%），" +
                         "叠加在系统字体（约 " +
-                        "${(systemScale * 100).toInt()}%）之上。",
+                        "${(systemScale * 100).toIntDirect()}%）之上。",
                     color = appOnSurfaceVariantColor(),
                 )
             }

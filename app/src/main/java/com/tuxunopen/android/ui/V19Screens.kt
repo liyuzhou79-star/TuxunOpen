@@ -6,6 +6,12 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.addDirect
+import com.tuxunopen.android.data.clearDirect
+import com.tuxunopen.android.data.toIntDirect
+import com.tuxunopen.android.data.toLongDirect
+import com.tuxunopen.android.data.toFloatDirect
+
 import com.tuxunopen.android.data.toStringDirect
 import com.tuxunopen.android.data.fileDirect
 import com.tuxunopen.android.data.mutableStateDirect
@@ -161,7 +167,7 @@ private fun singleAppsCached(
     // subscription set; presize to it, no growth.
     val out = ArrayList<CatalogApp>(subscriptions.size)
     for (app in apps) {
-        if (app.id in subscriptions) out.add(app)
+        if (app.id in subscriptions) out.addDirect(app)
     }
     subSingleApps = apps
     subSingleSubs = subscriptions
@@ -197,9 +203,9 @@ private fun subIndexCached(
     for (app in apps) {
         counts[app.category] =
             (counts[app.category] ?: 0) + 1
-        seenCategories.add(app.category)
+        seenCategories.addDirect(app.category)
         byAuthor.getOrPutDirect(app.author) { ArrayList() }
-            .add(app)
+            .addDirect(app)
     }
     // Perf (v10.34.0): a handful of categories;
     // presized so neither table rehashes.
@@ -209,16 +215,16 @@ private fun subIndexCached(
         if (category.isBlankDirect() || category == "全部") {
             continue
         }
-        if (seenCategoryList.add(category)) {
-            categoryList.add(category)
+        if (seenCategoryList.addDirect(category)) {
+            categoryList.addDirect(category)
         }
     }
     for (category in seenCategories) {
         if (category.isBlankDirect() || category == "全部") {
             continue
         }
-        if (seenCategoryList.add(category)) {
-            categoryList.add(category)
+        if (seenCategoryList.addDirect(category)) {
+            categoryList.addDirect(category)
         }
     }
     val authorList =
@@ -227,7 +233,7 @@ private fun subIndexCached(
         )
     for ((author, authorApps) in byAuthor) {
         if (author.isBlankDirect()) continue
-        authorList.add(
+        authorList.addDirect(
             Triple(
                 author, authorApps,
                 author.lowercaseDirect(),
@@ -253,13 +259,13 @@ private fun subMatchingCached(
 ): List<CatalogApp> {
     if (subMatchApps !== apps) {
         subMatchApps = apps
-        subMatchCache.clear()
+        subMatchCache.clearDirect()
     }
     val cached = subMatchCache[sub.key]
     if (cached != null) return cached
     val out = ArrayList<CatalogApp>(16)
     for (app in apps) {
-        if (sub.matches(app)) out.add(app)
+        if (sub.matches(app)) out.addDirect(app)
     }
     subMatchCache[sub.key] = out
     return out
@@ -292,9 +298,9 @@ fun SubscriptionManageScreen(
         for (sub in subs) {
             when (sub.kind) {
                 CatalogSubscriptionKind.CATEGORY ->
-                    byCategory.add(sub)
+                    byCategory.addDirect(sub)
                 CatalogSubscriptionKind.AUTHOR ->
-                    byAuthor.add(sub)
+                    byAuthor.addDirect(sub)
             }
         }
         val builtPartition = byCategory to byAuthor
@@ -314,7 +320,7 @@ fun SubscriptionManageScreen(
         // the checked set directly. Same values.
         val out = HashSet<String>(categorySubs.size * 2)
         for (sub in categorySubs) {
-            out.add(sub.value.lowercaseDirect())
+            out.addDirect(sub.value.lowercaseDirect())
         }
         checkedCatsStore(categorySubs, out)
         out
@@ -325,7 +331,7 @@ fun SubscriptionManageScreen(
         checkedAuthorsCached(authorSubs) ?: runDirect {
         val out = HashSet<String>(authorSubs.size * 2)
         for (sub in authorSubs) {
-            out.add(sub.value.lowercaseDirect())
+            out.addDirect(sub.value.lowercaseDirect())
         }
         checkedAuthorsStore(authorSubs, out)
         out
@@ -370,7 +376,7 @@ fun SubscriptionManageScreen(
                         needle, ignoreCase = true,
                     )
                 ) {
-                    out.add(author)
+                    out.addDirect(author)
                 }
             }
             out
@@ -999,7 +1005,7 @@ private fun SubscriptionRow(
                         val out = ArrayList<CatalogApp>(12)
                         for (app in matching) {
                             if (out.size >= 12) break
-                            out.add(app)
+                            out.addDirect(app)
                         }
                         out
                     }
@@ -1104,7 +1110,7 @@ private fun readMemorySnapshot(context: Context): MemorySnapshot {
         deviceAvailBytes = info.availMem,
         deviceTotalBytes = info.totalMem,
         lowMemory = info.lowMemory,
-        processPssKb = debugInfo.totalPss.toLong(),
+        processPssKb = debugInfo.totalPss.toLongDirect(),
     )
 }
 
@@ -1188,7 +1194,7 @@ private fun PerfKindCard(summary: PerfKindSummary) {
                     label = "中位耗时（参考线 " +
                         formatPerfMillis(kind.referenceMillis) + "）",
                     valueText = formatPerfMillis(median),
-                    fraction = median.toFloat() /
+                    fraction = median.toFloatDirect() /
                         (kind.referenceMillis * 2f),
                     over = median > kind.referenceMillis,
                 )
@@ -1427,8 +1433,8 @@ fun PerformanceScreen(
                             " / 上限 " +
                             formatSize(memory.heapMaxBytes),
                         fraction = if (memory.heapMaxBytes > 0) {
-                            memory.heapUsedBytes.toFloat() /
-                                memory.heapMaxBytes.toFloat()
+                            memory.heapUsedBytes.toFloatDirect() /
+                                memory.heapMaxBytes.toFloatDirect()
                         } else {
                             0f
                         },
@@ -1444,8 +1450,8 @@ fun PerformanceScreen(
                         ) + " / 共 " +
                             formatSize(memory.deviceTotalBytes),
                         fraction = if (memory.deviceTotalBytes > 0) {
-                            memory.deviceAvailBytes.toFloat() /
-                                memory.deviceTotalBytes.toFloat()
+                            memory.deviceAvailBytes.toFloatDirect() /
+                                memory.deviceTotalBytes.toFloatDirect()
                         } else {
                             0f
                         },
@@ -1470,8 +1476,8 @@ fun PerformanceScreen(
                             label = "目录图标已缓存",
                             valueText = "${coverage.first} / " +
                                 "${coverage.second} 个",
-                            fraction = coverage.first.toFloat() /
-                                coverage.second.toFloat(),
+                            fraction = coverage.first.toFloatDirect() /
+                                coverage.second.toFloatDirect(),
                         )
                         SpacerH6()
                         AppBodyText(
@@ -1891,11 +1897,11 @@ private fun drawRoundedBitmap(
     canvas.clipPath(path)
     // Center-crop the source into dest.
     val scale = maxDirect(
-        dest.width() / bitmap.width.toFloat(),
-        dest.height() / bitmap.height.toFloat(),
+        dest.width() / bitmap.width.toFloatDirect(),
+        dest.height() / bitmap.height.toFloatDirect(),
     )
-    val srcW = (dest.width() / scale).toInt().coerceInDirect(1, bitmap.width)
-    val srcH = (dest.height() / scale).toInt().coerceInDirect(1, bitmap.height)
+    val srcW = (dest.width() / scale).toIntDirect().coerceInDirect(1, bitmap.width)
+    val srcH = (dest.height() / scale).toIntDirect().coerceInDirect(1, bitmap.height)
     val srcX = ((bitmap.width - srcW) / 2).coerceAtLeastDirect(0)
     val srcY = ((bitmap.height - srcH) / 2).coerceAtLeastDirect(0)
     canvas.drawBitmap(
@@ -1922,7 +1928,7 @@ private fun renderShareCardBitmap(
 ): Bitmap {
     val width = 1080
     val margin = 72f
-    val contentWidth = (width - margin * 2).toInt()
+    val contentWidth = (width - margin * 2).toIntDirect()
     val titlePaint = textPaint(64f, colors.onHeader, bold = true)
     val authorPaint = textPaint(40f, colors.onHeader)
     val badgePaint = textPaint(34f, colors.onBadge, bold = true)
@@ -1934,7 +1940,7 @@ private fun renderShareCardBitmap(
     val linkPaint = textPaint(32f, colors.primary)
 
     val iconSize = 200f
-    val titleWidth = (contentWidth - iconSize - 36).toInt()
+    val titleWidth = (contentWidth - iconSize - 36).toIntDirect()
     val titleLayout = wrappedLayout(
         card.title, titlePaint, titleWidth, 2,
     )
@@ -1979,7 +1985,7 @@ private fun renderShareCardBitmap(
         val layout = wrappedLayout(
             fact.value, factValuePaint, 600, 2,
         )
-        factLayouts.add(layout)
+        factLayouts.addDirect(layout)
         factsHeight += maxDirect(58f, layout.height + 14f)
     }
     val linkLayout =
@@ -2003,7 +2009,7 @@ private fun renderShareCardBitmap(
             (if (screenshotHeight > 0) screenshotHeight + 36f else 0f) +
             (if (personalHeight > 0) personalHeight + 36f else 0f) +
             factsHeight + 36f + linkHeight + footerHeight + margin
-        ).toInt().coerceInDirect(900, 4200)
+        ).toIntDirect().coerceInDirect(900, 4200)
 
     val bitmap = Bitmap.createBitmap(
         width, totalHeight, Bitmap.Config.ARGB_8888,
@@ -2015,7 +2021,7 @@ private fun renderShareCardBitmap(
         color = colors.header
     }
     canvas.drawRoundRect(
-        RectF(0f, -80f, width.toFloat(), headerHeight),
+        RectF(0f, -80f, width.toFloatDirect(), headerHeight),
         64f, 64f, headerPaint,
     )
     // Icon, or an honest letter tile when there is none.
@@ -2062,7 +2068,7 @@ private fun renderShareCardBitmap(
         ).toStringDirect()
         val textWidth = badgePaint.measureText(badgeText)
         val pillWidth = (textWidth + 44f)
-            .coerceInDirect(0f, contentWidth.toFloat())
+            .coerceInDirect(0f, contentWidth.toFloatDirect())
         if (badgeX + pillWidth > width - margin &&
             badgeX > margin
         ) {
@@ -2103,7 +2109,7 @@ private fun renderShareCardBitmap(
         y += screenshotHeight + 36f
     }
     if (!card.personalLine.isNullOrBlankDirect()) {
-        val boxHeight = personalHeight.toFloat()
+        val boxHeight = personalHeight.toFloatDirect()
         val boxPaint = Paint(Paint.ANTI_ALIAS_FLAG).applyDirect {
             color = colors.personalBox
         }
@@ -2662,7 +2668,7 @@ private fun recentHitsCached(
                 ArrayList<CatalogSubscription>(subs.size)
             for (sub in subs) {
                 if (entry.timeMillis > sub.createdAtMillis) {
-                    eligible.add(sub)
+                    eligible.addDirect(sub)
                 }
             }
             if (eligible.isEmptyDirect()) continue
@@ -2672,8 +2678,8 @@ private fun recentHitsCached(
             for (app in CatalogSubscriptionAlerts
                 .allAlertedApps(alerts)) {
                 if (hits.size >= 20) break
-                if (seen.add(app.id)) {
-                    hits.add(app to entry.timeMillis)
+                if (seen.addDirect(app.id)) {
+                    hits.addDirect(app to entry.timeMillis)
                 }
             }
             if (hits.size >= 20) break
@@ -2712,7 +2718,7 @@ private fun shownAuthorsCached(
         Triple<String, List<CatalogApp>, String>>(12)
     for (author in matchedAuthors) {
         if (out.size >= 12) break
-        out.add(author)
+        out.addDirect(author)
     }
     shownAuthorsSource = matchedAuthors
     shownAuthorsCache = out

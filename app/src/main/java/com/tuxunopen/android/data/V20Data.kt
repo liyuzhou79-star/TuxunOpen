@@ -1092,7 +1092,7 @@ object FeatureChecklist {
                 .FeatureChecklistItem>>()
             for (item in items) {
                 out.getOrPutDirect(item.group) { ArrayList() }
-                    .add(item)
+                    .addDirect(item)
             }
             out
         }
@@ -1185,7 +1185,7 @@ object FeatureChecklist {
             com.tuxunopen.android.data
                 .FeatureChecklistItem>()
         for (item in pool) {
-            if (item.matchesPrepared(q)) out.add(item)
+            if (item.matchesPrepared(q)) out.addDirect(item)
         }
         return out
     }
@@ -1387,7 +1387,7 @@ data class CoverageMetric(
         get() = if (applicableCount <= 0) {
             0f
         } else {
-            (coveredCount.toFloat() / applicableCount.toFloat())
+            (coveredCount.toFloatDirect() / applicableCount.toFloatDirect())
                 .coerceInDirect(0f, 1f)
         }
 }
@@ -1508,7 +1508,7 @@ data class CatalogCoverageReport(
                 }
             }
             if (count == 0) return -1
-            return (sum / count).toInt().coerceInDirect(0, 100)
+            return (sum / count).toIntDirect().coerceInDirect(0, 100)
         }
 
     /**
@@ -1530,7 +1530,7 @@ data class CatalogCoverageReport(
                 }
             }
             if (count == 0) return -1
-            return (sum / count).toInt().coerceInDirect(0, 100)
+            return (sum / count).toIntDirect().coerceInDirect(0, 100)
         }
 
     /** Core metrics with gaps, worst coverage first. */
@@ -1543,7 +1543,7 @@ data class CatalogCoverageReport(
                 if (metric.isCore &&
                     metric.applicableCount > 0
                 ) {
-                    core.add(metric)
+                    core.addDirect(metric)
                 }
             }
             core.sortByDoubleDirect { it.percent }
@@ -1557,25 +1557,25 @@ data class CatalogCoverageReport(
     fun summaryLine(): String {
         if (isEmpty) return "目录是空的，还没有可报告的收录。"
         val sb = stringBuilderDirect()
-        sb.append(
+        sb.appendDirect(
             "目录共 $totalCount 个 App、$categoryCount 个分类、" +
             "$authorCount 位作者、$licenseCount 种许可证；" +
             "商店内可下 $inStoreCount 个，官方外链 $externalCount 个。",
         )
         if (completenessScore >= 0) {
-            sb.append("核心资料齐全度 $completenessScore 分（满分 100）。")
+            sb.appendDirect("核心资料齐全度 $completenessScore 分（满分 100）。")
         }
         val weakest = weakestCoreMetrics.firstDirect {
             !it.isComplete
         }
         if (weakest != null) {
-            sb.append(
+            sb.appendDirect(
                 "最缺的是「${weakest.label}」" +
                 "（${weakest.countLabel}）。",
             )
         }
         if (duplicateGroups.isNotEmptyDirect()) {
-            sb.append(
+            sb.appendDirect(
                 "另有 ${duplicateGroups.size} 组重复条目要修。",
             )
         }
@@ -1771,7 +1771,7 @@ data class CatalogCoverageReport(
         val gaps = ArrayList<CoverageMetric>(metrics.size)
         for (metric in metrics) {
             if (metric.missingApps.isNotEmptyDirect()) {
-                gaps.add(metric)
+                gaps.addDirect(metric)
             }
         }
         if (gaps.isNotEmptyDirect() && gapLimit > 0) {
@@ -1887,11 +1887,11 @@ object CatalogCoverageReports {
         val inStore = ArrayList<CatalogApp>(apps.size)
         val github = ArrayList<CatalogApp>(apps.size.coerceAtMostDirect(512))
         for (app in apps) {
-            if (!app.isExternal) inStore.add(app)
+            if (!app.isExternal) inStore.addDirect(app)
             if (app.sourceType.trimDirect()
                     .equalsIgnoreCaseDirect("github", ignoreCase = true)
             ) {
-                github.add(app)
+                github.addDirect(app)
             }
         }
         fun metric(
@@ -1912,7 +1912,7 @@ object CatalogCoverageReports {
                 ArrayList<Pair<String, CatalogApp>>(applicable.size)
             for (app in applicable) {
                 if (!covered(app)) {
-                    missingPairs.add(
+                    missingPairs.addDirect(
                         app.name.lowercaseRootDirect() to app,
                     )
                 }
@@ -1924,7 +1924,7 @@ object CatalogCoverageReports {
                 missingPairs.size,
             )
             for (pair in missingPairs) {
-                missing.add(pair.second)
+                missing.addDirect(pair.second)
             }
             return CoverageMetric(
                 id = id,
@@ -2052,7 +2052,7 @@ object CatalogCoverageReports {
                 if (key.isEmptyDirect()) continue
                 val group = dupes[key]
                 if (group != null) {
-                    group.add(app)
+                    group.addDirect(app)
                 } else {
                     val seen = first[key]
                     if (seen == null) {
@@ -2068,7 +2068,7 @@ object CatalogCoverageReports {
                 dupes.size,
             )
             for ((key, group) in dupes) {
-                groups.add(
+                groups.addDirect(
                     CatalogDuplicateGroup(kind, key, group),
                 )
             }
@@ -2103,14 +2103,14 @@ object CatalogCoverageReports {
         var historyEntryTotal = 0
         for (app in apps) {
             val category = app.category.trimDirect()
-            if (category.isNotEmptyDirect()) categories.add(category)
+            if (category.isNotEmptyDirect()) categories.addDirect(category)
             val author = app.author.trimDirect().lowercaseRootDirect()
-            if (author.isNotEmptyDirect()) authors.add(author)
+            if (author.isNotEmptyDirect()) authors.addDirect(author)
             val license = app.license.trimDirect()
             if (license.isNotEmptyDirect() &&
                 !license.equalsIgnoreCaseDirect("NOASSERTION", ignoreCase = true)
             ) {
-                licenses.add(license)
+                licenses.addDirect(license)
             }
             // Blank origin = curated (the parser's default);
             // an unknown origin counts as neither, honestly.

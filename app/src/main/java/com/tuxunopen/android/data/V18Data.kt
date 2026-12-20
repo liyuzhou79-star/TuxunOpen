@@ -376,7 +376,7 @@ fun monthLabel(monthKey: String): String {
     monthLabelCache[monthKey]?.letDirect { return it }
     val label = monthLabelRaw(monthKey)
     if (monthLabelCache.size > 128) {
-        monthLabelCache.clear()
+        monthLabelCache.clearDirect()
     }
     monthLabelCache[monthKey] = label
     return label
@@ -474,7 +474,7 @@ object MonthlyStorageSnapshotStore {
 
     /** All snapshots, newest month first. */
     fun list(context: Context): List<MonthlyStorageSnapshot> {
-        val raw = prefs(context).getString(KEY, "") ?: ""
+        val raw = prefs(context).getStringDirect(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
         val day = todayEpochDay()
         val cached = snapshotsCache
@@ -520,10 +520,10 @@ object MonthlyStorageSnapshotStore {
         // sort in place (stable, new sample first
         // on ties as before), trim. Same months.
         val next = ArrayList<MonthlyStorageSnapshot>()
-        next.add(snapshot)
+        next.addDirect(snapshot)
         for (old in list(context)) {
             if (old.monthKey != snapshot.monthKey) {
-                next.add(old)
+                next.addDirect(old)
             }
         }
         next.sortByDescendingDirect { it.monthKey }
@@ -535,7 +535,7 @@ object MonthlyStorageSnapshotStore {
     }
 
     fun clear(context: Context) {
-        prefs(context).edit().remove(KEY).apply()
+        prefs(context).editDirect().removeDirect(KEY).applyDirect()
     }
 
     private fun snapshotToJson(
@@ -567,7 +567,7 @@ object MonthlyStorageSnapshotStore {
             return
         }
         val arr = jsonArrayOfDirect(snapshots) { snapshotToJson(it) }
-        prefs(context).edit().putString(KEY, arr.toStringDirect()).apply()
+        prefs(context).editDirect().putStringDirect(KEY, arr.toStringDirect()).applyDirect()
     }
 
     fun exportJsonArray(context: Context): JSONArray {
@@ -830,34 +830,34 @@ data class MonthlyUsageReport(
     val summary: String
         get() {
             val sb = stringBuilderDirect()
-            sb.append(label)
-            if (isCurrentMonth) sb.append("（还没过完）")
+            sb.appendDirect(label)
+            if (isCurrentMonth) sb.appendDirect("（还没过完）")
             if (trafficCount == 0) {
-                sb.append("没有下载流量记录")
+                sb.appendDirect("没有下载流量记录")
             } else {
-                sb.append(
+                sb.appendDirect(
                     "一共下载了 $trafficCount 次、" +
                         formatTrafficSize(trafficBytes),
                 )
-                sb.append(deltaText(trafficDeltaBytes))
-                sb.append(
+                sb.appendDirect(deltaText(trafficDeltaBytes))
+                sb.appendDirect(
                     "（Wi-Fi ${formatTrafficSize(wifiBytes)}，" +
                         "移动数据 " +
                         "${formatTrafficSize(mobileBytes)}）",
                 )
             }
-            sb.append("。")
+            sb.appendDirect("。")
             val storage = storageBytes
             if (storage != null) {
-                sb.append(
+                sb.appendDirect(
                     "商店占了 ${formatTrafficSize(storage)}" +
                         deltaText(storageDeltaBytes) + "。",
                 )
             } else {
-                sb.append("这个月没留存储快照，占多少没法回看。")
+                sb.appendDirect("这个月没留存储快照，占多少没法回看。")
             }
             if (trafficCount > 0) {
-                sb.append(DownloadTrafficStore.ESTIMATE_NOTICE)
+                sb.appendDirect(DownloadTrafficStore.ESTIMATE_NOTICE)
             }
             return sb.toStringDirect()
         }
@@ -886,7 +886,7 @@ object MonthlyUsageReports {
         val cal = sharedCalendar()
         cal.timeInMillis = nowMillis
         cal.set(Calendar.DAY_OF_MONTH, 1)
-        cal.add(Calendar.MONTH, -monthsAgo.coerceAtLeastDirect(0))
+        cal.addDirect(Calendar.MONTH, -monthsAgo.coerceAtLeastDirect(0))
         return monthKeyOf(cal.timeInMillis)
     }
 
@@ -911,10 +911,10 @@ object MonthlyUsageReports {
         val cal = sharedCalendar()
         cal.timeInMillis = start
         val daysInMonth = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
-        cal.add(Calendar.MONTH, 1)
+        cal.addDirect(Calendar.MONTH, 1)
         val end = cal.timeInMillis
         cal.timeInMillis = start
-        cal.add(Calendar.MONTH, -1)
+        cal.addDirect(Calendar.MONTH, -1)
         val prevStart = cal.timeInMillis
         val prevKey = monthKeyOf(prevStart)
 
@@ -1005,7 +1005,7 @@ object MonthlyUsageReports {
         )
         var activeDayCount = 0
         for (bucket in byDayMap.values) {
-            byDayList.add(bucket)
+            byDayList.addDirect(bucket)
             if (bucket.count > 0) activeDayCount++
         }
         return MonthlyUsageReport(
@@ -1036,7 +1036,7 @@ object MonthlyUsageReports {
                 for (kind in TrafficNetworkKind.entries) {
                     val count = networkCounts[kind.ordinal]
                     if (count > 0) {
-                        buckets.add(
+                        buckets.addDirect(
                             TrafficBucket(
                                 label = kind.label,
                                 bytes = networkBytes[
@@ -1128,7 +1128,7 @@ object MonthlyUsageReports {
         // the month reports directly. Same months.
         val out = ArrayList<MonthlyUsageReport>(count)
         for (ago in 0 until count) {
-            out.add(
+            out.addDirect(
                 report(
                     monthKey = monthKeyMonthsAgo(
                         ago, nowMillis,
@@ -1497,7 +1497,7 @@ object WidgetSnapshotStore {
 
     /** The stored snapshot, or null when never built/corrupt. */
     fun load(context: Context): WidgetSnapshot? {
-        val raw = prefs(context).getString(KEY, "") ?: ""
+        val raw = prefs(context).getStringDirect(KEY, "") ?: ""
         if (raw.isBlankDirect()) return null
         val cached = loadCache
         if (cached != null && cached.raw == raw) {
@@ -1513,13 +1513,13 @@ object WidgetSnapshotStore {
     }
 
     fun save(context: Context, snapshot: WidgetSnapshot) {
-        prefs(context).edit()
-            .putString(KEY, toJson(snapshot).toStringDirect())
-            .apply()
+        prefs(context).editDirect()
+            .putStringDirect(KEY, toJson(snapshot).toStringDirect())
+            .applyDirect()
     }
 
     fun clear(context: Context) {
-        prefs(context).edit().remove(KEY).apply()
+        prefs(context).editDirect().removeDirect(KEY).applyDirect()
     }
 
     fun toJson(snapshot: WidgetSnapshot): JSONObject {
@@ -1585,7 +1585,7 @@ object WidgetSnapshotStore {
                 val obj = updatesArr.optJSONObjectDirect(i) ?: continue
                 val appId = obj.optStringDirect("appId").trimDirect()
                 if (appId.isBlankDirect()) continue
-                updates.add(
+                updates.addDirect(
                     WidgetUpdateItem(
                         appId = appId.takeDirect(128),
                         name = obj.optStringDirect("name").takeDirect(200),
@@ -1614,7 +1614,7 @@ object WidgetSnapshotStore {
                 val obj = recArr.optJSONObjectDirect(i) ?: continue
                 val appId = obj.optStringDirect("appId").trimDirect()
                 if (appId.isBlankDirect()) continue
-                recommendations.add(
+                recommendations.addDirect(
                     WidgetRecommendedItem(
                         appId = appId.takeDirect(128),
                         name = obj.optStringDirect("name").takeDirect(200),
@@ -1704,7 +1704,7 @@ object WidgetDataProvider {
             when {
                 app.isExternal -> externalCount++
                 app.id in ignoredIds -> ignoredCount++
-                else -> waiting.add(app to info)
+                else -> waiting.addDirect(app to info)
             }
         }
         // Perf (v6.61.0): waiting is our own list;
@@ -1744,7 +1744,7 @@ object WidgetDataProvider {
                 val cap = updateLimit.coerceAtLeastDirect(0)
                 for ((app, info) in waiting) {
                     if (rows.size >= cap) break
-                    rows.add(
+                    rows.addDirect(
                         WidgetUpdateItem(
                         appId = app.id,
                         name = app.name,
@@ -1767,7 +1767,7 @@ object WidgetDataProvider {
                 val cap = recommendationLimit.coerceAtLeastDirect(0)
                 for (item in recommendations) {
                     if (rows.size >= cap) break
-                    rows.add(
+                    rows.addDirect(
                         WidgetRecommendedItem(
                         appId = item.app.id,
                         name = item.app.name,

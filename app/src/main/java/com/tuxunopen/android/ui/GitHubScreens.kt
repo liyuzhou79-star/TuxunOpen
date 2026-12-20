@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.addDirect
+
 import com.tuxunopen.android.data.mutableStateDirect
 import com.tuxunopen.android.data.launchDirect
 import com.tuxunopen.android.data.withIoDirect
@@ -128,7 +130,7 @@ fun GitHubScreen(
                     for (repo in repos) {
                         val app = byRepo[repo]
                         if (app != null) {
-                            matched.add(app)
+                            matched.addDirect(app)
                         } else {
                             unmatched++
                         }

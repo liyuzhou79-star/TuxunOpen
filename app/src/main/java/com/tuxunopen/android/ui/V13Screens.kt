@@ -5,6 +5,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.addDirect
+import com.tuxunopen.android.data.toFloatDirect
+
 import androidx.compose.runtime.Immutable
 import com.tuxunopen.android.data.alsoDirect
 import androidx.compose.foundation.clickable
@@ -379,8 +382,8 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                         AppLinearProgress(
                             progress = {
                                 if (usage.totalBytes > 0) {
-                                    (row.bytes.toFloat() /
-                                        usage.totalBytes.toFloat())
+                                    (row.bytes.toFloatDirect() /
+                                        usage.totalBytes.toFloatDirect())
                                         .coerceInDirect(0f, 1f)
                                 } else {
                                     0f
@@ -653,7 +656,7 @@ fun ChangelogScreen(
                                     val out =
                                         LinkedHashSet<String>(updates.size * 2)
                                     for (app in updates) {
-                                        out.add(app.id)
+                                        out.addDirect(app.id)
                                     }
                                     out
                                 }
@@ -817,7 +820,7 @@ private fun changelogActiveCached(
     var bytes = 0L
     for (app in updates) {
         if (app.id !in ignored) {
-            list.add(app)
+            list.addDirect(app)
             bytes += app.apkSize
         }
     }

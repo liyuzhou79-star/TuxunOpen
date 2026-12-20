@@ -5,6 +5,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.addDirect
+import com.tuxunopen.android.data.toFloatDirect
+
 import com.tuxunopen.android.data.mutableStateDirect
 
 import android.content.Intent
@@ -126,7 +129,7 @@ fun BatchManageScreen(
         val out = ArrayList<CatalogApp>(
             installedPairs.size,
         )
-        for (pair in installedPairs) out.add(pair.first)
+        for (pair in installedPairs) out.addDirect(pair.first)
         batchInstalledAppsStore(installedPairs, out)
         out
         }
@@ -156,7 +159,7 @@ fun BatchManageScreen(
         val ids = HashSet<String>(installedById.size * 2)
         for ((app, info) in installedById) {
             if (!app.isExternal && hasUpdate(app, info)) {
-                ids.add(app.id)
+                ids.addDirect(app.id)
             }
         }
         batchUpdatableStore(installedById, ids)
@@ -184,10 +187,10 @@ fun BatchManageScreen(
                 "已最新" -> !canUpdate
                 else -> true
             }
-            if (shown) visible.add(app)
+            if (shown) visible.addDirect(app)
             if (app.id in state.batchSelection) {
-                selected.add(app)
-                if (canUpdate) selectedUpdatable.add(app)
+                selected.addDirect(app)
+                if (canUpdate) selectedUpdatable.addDirect(app)
             }
         }
         val builtLists =
@@ -212,7 +215,7 @@ fun BatchManageScreen(
         val installedIds =
             LinkedHashSet<String>(installedApps.size * 2)
         for (app in installedApps) {
-            installedIds.add(app.id)
+            installedIds.addDirect(app.id)
         }
         val pruned = BatchSelectionStore.prune(
             context, installedIds,
@@ -321,7 +324,7 @@ fun BatchManageScreen(
                                                     visible.size,
                                                 )
                                             for (app in visible) {
-                                                out.add(app.id)
+                                                out.addDirect(app.id)
                                             }
                                             out
                                         },
@@ -341,7 +344,7 @@ fun BatchManageScreen(
                                                     visible.size,
                                                 )
                                             for (app in visible) {
-                                                out.add(app.id)
+                                                out.addDirect(app.id)
                                             }
                                             out
                                         },
@@ -522,7 +525,7 @@ fun BatchManageScreen(
                                                     if (app != null &&
                                                         updatable(app)
                                                     ) {
-                                                        out.add(app)
+                                                        out.addDirect(app)
                                                     }
                                                 }
                                                 out
@@ -748,7 +751,7 @@ fun BatchManageScreen(
                                     selectedUpdatable.size,
                                 )
                                 for (app in selectedUpdatable) {
-                                    out.add(app.id)
+                                    out.addDirect(app.id)
                                 }
                                 out
                             },
@@ -810,7 +813,7 @@ fun BatchManageScreen(
                                     selected.size,
                                 )
                                 for (app in selected) {
-                                    out.add(app.id)
+                                    out.addDirect(app.id)
                                 }
                                 out
                             },
@@ -900,7 +903,7 @@ fun BatchManageScreen(
                                             entries.size,
                                         )
                                     for (entry in entries) {
-                                        out.add(entry.appId)
+                                        out.addDirect(entry.appId)
                                     }
                                     out
                                 },
@@ -1428,7 +1431,7 @@ fun PreloadSettingsCard(state: StoreState) {
         if (totalIcons > 0) {
             SpacerH6()
             val share by animateFloatDirect(
-                targetValue = cachedIcons.toFloat() / totalIcons,
+                targetValue = cachedIcons.toFloatDirect() / totalIcons,
                 animationSpec = SharedFloatSpring,
                                 label = "preload-cache-share",
             )
@@ -1521,7 +1524,7 @@ private fun inboxCached(
             com.tuxunopen.android.data.InboxEntry>()
         for (entry in all) {
             if (!entry.read) {
-                out.add(entry)
+                out.addDirect(entry)
                 unread++
             }
         }

@@ -97,7 +97,7 @@ object DownloadRecords {
 
     fun list(context: Context): List<DownloadRecord> {
         val raw = context.cachedPrefs(PREFS)
-            .getString(KEY, "") ?: ""
+            .getStringDirect(KEY, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
         val cached = recordsCache
         if (cached != null && cached.raw == raw) {
@@ -114,7 +114,7 @@ object DownloadRecords {
             if (row.isBlankDirect()) continue
             val p = row.splitDirect(SEP)
             if (p.size < 6) continue
-            out.add(
+            out.addDirect(
                 DownloadRecord(
                     appId = p[0],
                     appName = p[1],
@@ -133,7 +133,7 @@ object DownloadRecords {
 
     fun clear(context: Context) {
         context.cachedPrefs(PREFS)
-            .edit().remove(KEY).apply()
+            .editDirect().removeDirect(KEY).applyDirect()
     }
 
     /** Replace the whole history (backup import); newest first, capped. */
@@ -150,9 +150,9 @@ object DownloadRecords {
         // Perf (v6.51.0): plus + take copied the whole
         // history twice; collect once, stop at 50.
         val next = ArrayList<DownloadRecord>(50)
-        next.add(record)
+        next.addDirect(record)
         for (old in list(context)) {
-            next.add(old)
+            next.addDirect(old)
             if (next.size >= 50) break
         }
         persist(context, next)
@@ -164,7 +164,7 @@ object DownloadRecords {
      */
     fun delete(context: Context, record: DownloadRecord): Boolean {
         val rows = ArrayList(list(context))
-        if (!rows.remove(record)) return false
+        if (!rows.removeDirect(record)) return false
         persist(context, rows)
         return true
     }
@@ -202,7 +202,7 @@ object DownloadRecords {
             ).joinDirect(SEP)
         }
         context.cachedPrefs(PREFS)
-            .edit().putString(KEY, raw).apply()
+            .editDirect().putStringDirect(KEY, raw).applyDirect()
     }
 }
 
@@ -506,7 +506,7 @@ object StorageManager {
         var deleted = 0
         for (file in files) {
             val size = file.lengthDirect()
-            if (file.delete()) {
+            if (file.deleteDirect()) {
                 freed += size
                 deleted++
             }
@@ -524,7 +524,7 @@ object StorageManager {
         action: (File) -> Unit,
     ) {
         val stack = ArrayList<File>(16)
-        stack.add(root)
+        stack.addDirect(root)
         while (stack.isNotEmptyDirect()) {
             val dir = stack.removeAt(stack.size - 1)
             val children = dir.listFiles() ?: continue
@@ -534,7 +534,7 @@ object StorageManager {
                             child.toPath(),
                         )
                     ) {
-                        stack.add(child)
+                        stack.addDirect(child)
                     }
                 } else if (child.isFile) {
                     action(child)
@@ -547,7 +547,7 @@ object StorageManager {
         // Perf (v6.65.0): filter + toList copied the
         // walk; collect the files directly.
         val files = ArrayList<File>()
-        walkFilesDirect(dir) { file -> files.add(file) }
+        walkFilesDirect(dir) { file -> files.addDirect(file) }
         return deleteFiles(files)
     }
 
@@ -641,7 +641,7 @@ object StorageManager {
         val file = fileDirect(context.filesDir, "tuxunopen.log")
         val size = fileBytes(file)
         return StorageCleanResult(
-            logBytesFreed = if (size > 0 && file.delete()) size else 0L,
+            logBytesFreed = if (size > 0 && file.deleteDirect()) size else 0L,
         )
     }
 
@@ -672,10 +672,10 @@ object StorageManager {
                         !file.name.endsWithDirect(".apk") &&
                         !file.name.endsWithDirect(".apk.part")
                     ) {
-                        targets.add(file)
+                        targets.addDirect(file)
                     }
                 }
-                else -> targets.add(file)
+                else -> targets.addDirect(file)
             }
         }
         val (freed, _) = deleteFiles(targets)
@@ -756,7 +756,7 @@ object StorageManager {
     ): StorageCleanResult {
         val days = SettingsStore.offlineRetentionDays(context)
         if (days <= 0) return StorageCleanResult()
-        val cutoff = nowMillis - days.toLong() * 24 * 3600 * 1000
+        val cutoff = nowMillis - days.toLongDirect() * 24 * 3600 * 1000
         val keepPath = keep?.canonicalPath
         var offlineFreed = 0L
         var offlineDeleted = 0
@@ -862,7 +862,7 @@ object StorageCleaner {
         action: (File) -> Unit,
     ) {
         val stack = ArrayList<File>(16)
-        stack.add(root)
+        stack.addDirect(root)
         while (stack.isNotEmptyDirect()) {
             val dir = stack.removeAt(stack.size - 1)
             val children = dir.listFiles() ?: continue
@@ -872,7 +872,7 @@ object StorageCleaner {
                             child.toPath(),
                         )
                     ) {
-                        stack.add(child)
+                        stack.addDirect(child)
                     }
                 } else if (child.isFile) {
                     action(child)
@@ -904,7 +904,7 @@ object StorageCleaner {
                 // failed delete used to inflate the
                 // "cleaned" number the user was shown.
                 val size = file.lengthDirect()
-                if (file.delete()) freed += size
+                if (file.deleteDirect()) freed += size
             }
         }
         return freed
@@ -1186,7 +1186,7 @@ object Downloader {
     }
 
     private fun percentOf(done: Long, total: Long): Int =
-        if (total > 0) (done * 100 / total).toInt().coerceInDirect(0, 100) else 0
+        if (total > 0) (done * 100 / total).toIntDirect().coerceInDirect(0, 100) else 0
 
     /** Transient trouble worth an auto-retry: IO errors, 408/429, 5xx. */
     private fun isTransient(e: Exception): Boolean = when (e) {
@@ -1196,7 +1196,7 @@ object Downloader {
         else -> false
     }
 
-    fun cancel(appId: String) { cancelledIds.add(appId) }
+    fun cancel(appId: String) { cancelledIds.addDirect(appId) }
     fun isCancelled(appId: String): Boolean = appId in cancelledIds
 
     private fun downloadDir(context: Context): File =
@@ -1286,7 +1286,7 @@ object Downloader {
         var transferredBytes = 0L
         activeDownloads.incrementAndGet()
         try {
-            cancelledIds.remove(app.id)
+            cancelledIds.removeDirect(app.id)
             // Transient network trouble retries per the user's retry
             // policy. The .part file survives between tries (and
             // after a final failure), so each retry resumes with a
@@ -1491,7 +1491,7 @@ object Downloader {
             onState(DownloadState.Verifying)
             val problem = verify(context, app, target)
             if (problem != null) {
-                target.delete()
+                target.deleteDirect()
                 return fail(
                     context, app, problem, onState,
                     transferredBytes = transferredBytes,
@@ -1520,8 +1520,8 @@ object Downloader {
             return ready
         } catch (e: java.util.concurrent.CancellationException) {
             // Explicit cancel: the partial file goes away with it.
-            part.delete()
-            target.delete()
+            part.deleteDirect()
+            target.deleteDirect()
             AppLog.log(context, "已取消下载：${app.name}")
             DownloadRecords.add(
                 context,
@@ -1636,7 +1636,7 @@ object Downloader {
             val existing = if (restartClean) 0L else tmp.lengthDirect()
             if (expectedTotal > 0 && existing > expectedTotal) {
                 // Kept bytes cannot belong to this APK; start over.
-                tmp.delete()
+                tmp.deleteDirect()
                 restartClean = true
                 continue
             }
@@ -1710,7 +1710,7 @@ object Downloader {
                 }
                 if (code == 416 && existing > 0) {
                     // Server cannot serve from our offset: clean restart.
-                    tmp.delete()
+                    tmp.deleteDirect()
                     restartClean = true
                     continue
                 }
@@ -1748,7 +1748,7 @@ object Downloader {
                                 "服务器续传响应异常",
                             )
                         }
-                        tmp.delete()
+                        tmp.deleteDirect()
                         restartClean = true
                         continue
                     }
@@ -1756,7 +1756,7 @@ object Downloader {
                         if (restartClean) {
                             throw IOException("服务器续传响应异常")
                         }
-                        tmp.delete()
+                        tmp.deleteDirect()
                         restartClean = true
                         continue
                     }
@@ -1805,8 +1805,8 @@ object Downloader {
                             val want = if (limit > 0) {
                                 (limit / (2L * maxDirect(
                                     1, activeDownloads.get(),
-                                ))).coerceInDirect(4096L, buffer.size.toLong())
-                                    .toInt()
+                                ))).coerceInDirect(4096L, buffer.size.toLongDirect())
+                                    .toIntDirect()
                             } else {
                                 buffer.size
                             }
@@ -1823,7 +1823,7 @@ object Downloader {
                             if (nextDone >
                                 8L * 1024 * 1024 * 1024
                             ) {
-                                tmp.delete()
+                                tmp.deleteDirect()
                                 throw IllegalStateException(
                                     "服务器发来的数据大得" +
                                         "不像安装包，已拦下" +
@@ -1835,7 +1835,7 @@ object Downloader {
                             if (expectedTotal > 0 &&
                                 nextDone > expectedTotal
                             ) {
-                                tmp.delete()
+                                tmp.deleteDirect()
                                 throw IllegalStateException(
                                     "服务器发来的数据比目录里" +
                                         "的安装包还大，已拦下" +
@@ -1871,10 +1871,10 @@ object Downloader {
                 if (total > 0 && done > total) {
                     throw IOException("下载数据对不上，多收了字节")
                 }
-                target.delete()
+                target.deleteDirect()
                 if (!tmp.renameTo(target)) {
                     tmp.copyTo(target, overwrite = true)
-                    tmp.delete()
+                    tmp.deleteDirect()
                 }
                 return
             } finally {
@@ -1956,7 +1956,7 @@ object Downloader {
                 archive.longVersionCode
             } else {
                 @Suppress("DEPRECATION")
-                archive.versionCode.toLong()
+                archive.versionCode.toLongDirect()
             }
         if (installed != null &&
             archiveCode < installed.versionCode
@@ -2162,7 +2162,7 @@ object OfflinePackages {
         // per cache file (catalog is ~1000 apps now).
         val knownIds = HashSet<String>(catalog.size * 2)
         for (app in catalog) {
-            if (app.id.isNotBlankDirect()) knownIds.add(app.id)
+            if (app.id.isNotBlankDirect()) knownIds.addDirect(app.id)
         }
         val out = ArrayList<CachedApk>(files.size)
         for (file in files) {
@@ -2177,7 +2177,7 @@ object OfflinePackages {
             val baseName = name
                 .removeSuffixDirect(".part").removeSuffixDirect(".apk")
             val (appId, version) = parseName(baseName, knownIds)
-            out.add(
+            out.addDirect(
                 CachedApk(
                     file = file,
                     appId = appId,
@@ -2281,7 +2281,7 @@ object OfflinePackages {
             val dir = downloadDir(context).canonicalFile
             val target = file.canonicalFile
             if (target.parentFile != dir) return false
-            target.delete()
+            target.deleteDirect()
         } catch (_: Exception) {
             false
         }
@@ -2432,8 +2432,8 @@ object IconPreloader {
         for (app in apps) {
             val url = app.iconUrl ?: continue
             val name = cacheName(url)
-            all.add(name)
-            if (!url.isBlankDirect()) nonBlank.add(name)
+            all.addDirect(name)
+            if (!url.isBlankDirect()) nonBlank.addDirect(name)
         }
         val built = IconNameCache(apps, all, nonBlank)
         iconNameCache = built
@@ -2453,7 +2453,7 @@ object IconPreloader {
         if (files.isEmptyDirect()) return 0
         val names = HashSet<String>(files.size * 2)
         for (file in files) {
-            if (file.lengthDirect() > 0) names.add(file.name)
+            if (file.lengthDirect() > 0) names.addDirect(file.name)
         }
         val cacheNames = iconCacheNames(apps)
         val wanted = if (countBlankUrls) {
@@ -2569,8 +2569,8 @@ object IconPreloader {
         fun offer(url: String?): Boolean {
             if (urls.size >= limit) return false
             val clean = url?.trimDirect().orEmptyDirect()
-            if (clean.isEmptyDirect() || !seen.add(clean)) return true
-            if (!isCached(context, clean)) urls.add(clean)
+            if (clean.isEmptyDirect() || !seen.addDirect(clean)) return true
+            if (!isCached(context, clean)) urls.addDirect(clean)
             return urls.size < limit
         }
         for (app in ordered) {
@@ -2661,7 +2661,7 @@ object IconPreloader {
                 // header cannot force a huge allocation.
                 val hint = conn.contentLengthLong
                     .coerceInDirect(16L * 1024, MAX_ICON_BYTES)
-                    .toInt()
+                    .toIntDirect()
                 val out = java.io.ByteArrayOutputStream(hint)
                 val buffer = ioBuffer()
                 while (true) {
@@ -2670,7 +2670,7 @@ object IconPreloader {
                     if (read < 0) break
                     // Early stop (v10.38.0): same
                     // cap, judged before the write.
-                    if (out.size() + read > MAX_ICON_BYTES) {
+                    if (out.sizeDirect() + read > MAX_ICON_BYTES) {
                         return false
                     }
                     out.write(buffer, 0, read)
@@ -2696,7 +2696,7 @@ object IconPreloader {
                     tmp.copyTo(target, overwrite = true)
                 }
             } finally {
-                tmp.delete()
+                tmp.deleteDirect()
             }
             return true
         } catch (_: Exception) {
@@ -2735,17 +2735,17 @@ object IconPreloader {
             for (url in urls) {
                 if (downloaded >= maxCount) break
                 val clean = url.trimDirect()
-                if (clean.isEmptyDirect() || !seen.add(clean)) continue
+                if (clean.isEmptyDirect() || !seen.addDirect(clean)) continue
                 if (isCached(context, clean)) continue
                 if (!force && clean in failedUrls) continue
                 if (downloadOne(context, clean)) {
                     downloaded++
-                    failedUrls.remove(clean)
+                    failedUrls.removeDirect(clean)
                 } else if (!isCached(context, clean)) {
                     if (failedUrls.size > 4096) {
-                        failedUrls.clear()
+                        failedUrls.clearDirect()
                     }
-                    failedUrls.add(clean)
+                    failedUrls.addDirect(clean)
                 }
             }
             downloaded
@@ -2826,7 +2826,7 @@ data class DownloadQueueSnapshot(
     /** Whole-queue percent, 0..100; 0 when no sizes are known. */
     val percent: Int
         get() = if (totalBytes > 0) {
-            (doneBytes * 100 / totalBytes).toInt().coerceInDirect(0, 100)
+            (doneBytes * 100 / totalBytes).toIntDirect().coerceInDirect(0, 100)
         } else {
             0
         }

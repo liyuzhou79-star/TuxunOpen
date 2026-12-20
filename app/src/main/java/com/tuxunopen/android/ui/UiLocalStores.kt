@@ -1,5 +1,17 @@
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.addDirect
+import com.tuxunopen.android.data.appendDirect
+import com.tuxunopen.android.data.editDirect
+import com.tuxunopen.android.data.putStringDirect
+import com.tuxunopen.android.data.putBooleanDirect
+import com.tuxunopen.android.data.putIntDirect
+import com.tuxunopen.android.data.getStringDirect
+import com.tuxunopen.android.data.getBooleanDirect
+import com.tuxunopen.android.data.getIntDirect
+import com.tuxunopen.android.data.toIntDirect
+import com.tuxunopen.android.data.toLongDirect
+
 import com.tuxunopen.android.data.putDirect
 import com.tuxunopen.android.data.lengthDirect
 import com.tuxunopen.android.data.toStringDirect
@@ -92,7 +104,7 @@ object FontScaleStore {
         cachedLevel?.letDirect { return it }
         val p = context.cachedPrefs(PREFS)
         if (!p.contains(KEY)) return if (legacyLargeFont) 1 else 0
-        val level = p.getInt(KEY, 0).coerceInDirect(0, 4)
+        val level = p.getIntDirect(KEY, 0).coerceInDirect(0, 4)
         cachedLevel = level
         return level
     }
@@ -100,9 +112,9 @@ object FontScaleStore {
     fun save(context: Context, level: Int) {
         val clamped = level.coerceInDirect(0, 4)
         cachedLevel = clamped
-        context.cachedPrefs(PREFS).edit()
-            .putInt(KEY, clamped)
-            .apply()
+        context.cachedPrefs(PREFS).editDirect()
+            .putIntDirect(KEY, clamped)
+            .applyDirect()
     }
 }
 
@@ -182,7 +194,7 @@ object CatalogSnapshotStore {
     ): Pair<List<NewlyAddedEntry>, List<SnapshotPoint>> {
         if (apps.isEmptyDirect()) return log(context) to points(context)
         val p = context.cachedPrefs(PREFS)
-        val knownRaw = p.getString(KEY_IDS, null)
+        val knownRaw = p.getStringDirect(KEY_IDS, null)
         // Perf (v6.55.0): split + filter + toSet was
         // three passes; fill the set directly.
         val cachedKnown = knownCache
@@ -213,7 +225,7 @@ object CatalogSnapshotStore {
                 val end = if (hit < 0) knownRaw.length else hit
                 if (end > start && end - start <= 200) {
                     val id = knownRaw.substringDirect(start, end)
-                    if (id.isNotBlankDirect()) out.add(id)
+                    if (id.isNotBlankDirect()) out.addDirect(id)
                 }
                 if (hit < 0) break
                 start = hit + 1
@@ -233,7 +245,7 @@ object CatalogSnapshotStore {
             .replaceDirect(ROW, " ")
             .replaceDirect("\n", " ")
             .replaceDirect("\r", " ")
-        val editor = p.edit()
+        val editor = p.editDirect()
         // Perf (v10.18.0): recording a refresh used
         // to sweep the whole catalog three times
         // (new-arrival rows, the known-id text, the
@@ -256,9 +268,9 @@ object CatalogSnapshotStore {
         var firstId = true
         for (app in apps) {
             val flatId = flat(app.id)
-            if (!firstId) idsText.append("\n")
+            if (!firstId) idsText.appendDirect("\n")
             firstId = false
-            idsText.append(flatId)
+            idsText.appendDirect(flatId)
             if (app.origin == "curated") curatedCount++
             if (app.isExternal) {
                 externalCount++
@@ -268,7 +280,7 @@ object CatalogSnapshotStore {
             if (trackNew && rows.size < 80 &&
                 flatId !in known
             ) {
-                rows.add(
+                rows.addDirect(
                     "$now$SEP$flatId$SEP" + flat(app.name),
                 )
             }
@@ -276,16 +288,16 @@ object CatalogSnapshotStore {
         if (rows.isNotEmptyDirect()) {
             if (rows.size < 80) {
                 for (entry in log(context)) {
-                    rows.add(
+                    rows.addDirect(
                         "${entry.timeMillis}$SEP" +
                             "${entry.appId}$SEP${entry.appName}",
                     )
                     if (rows.size >= 80) break
                 }
             }
-            editor.putString(KEY_LOG, rows.joinDirect(ROW))
+            editor.putStringDirect(KEY_LOG, rows.joinDirect(ROW))
         }
-        editor.putString(KEY_IDS, idsText.toStringDirect())
+        editor.putStringDirect(KEY_IDS, idsText.toStringDirect())
         val point = SnapshotPoint(
             timeMillis = now,
             total = apps.size,
@@ -303,20 +315,20 @@ object CatalogSnapshotStore {
             sameDay -> existing.dropLastDirect(1) + point
             else -> existing + point
         }.takeLastDirect(60)
-        editor.putString(
+        editor.putStringDirect(
             KEY_POINTS,
             updated.joinDirect(ROW) {
                 "${it.timeMillis},${it.total},${it.curated}," +
                     "${it.auto},${it.external}"
             },
         )
-        editor.apply()
+        editor.applyDirect()
         return log(context) to updated
     }
 
     fun log(context: Context): List<NewlyAddedEntry> {
         val raw = context.cachedPrefs(PREFS)
-            .getString(KEY_LOG, "") ?: ""
+            .getStringDirect(KEY_LOG, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
         val cached = logCache
         if (cached != null && cached.raw == raw) {
@@ -341,7 +353,7 @@ object CatalogSnapshotStore {
             if (parts.size >= 3) {
                 val time = parts[0].toLongOrNullDirect()
                 if (time != null && time >= 0L) {
-                    out.add(
+                    out.addDirect(
                         NewlyAddedEntry(
                             time,
                             parts[1].takeDirect(200),
@@ -359,7 +371,7 @@ object CatalogSnapshotStore {
 
     fun points(context: Context): List<SnapshotPoint> {
         val raw = context.cachedPrefs(PREFS)
-            .getString(KEY_POINTS, "") ?: ""
+            .getStringDirect(KEY_POINTS, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
         val cached = pointsCache
         if (cached != null && cached.raw == raw) {
@@ -401,9 +413,9 @@ object CatalogSnapshotStore {
                 continue
             }
             fun countAt(i: Int): Int = n[i]
-                .coerceInDirect(0L, Int.MAX_VALUE.toLong())
-                .toInt()
-            out.add(
+                .coerceInDirect(0L, Int.MAX_VALUE.toLongDirect())
+                .toIntDirect()
+            out.addDirect(
                 SnapshotPoint(
                     n[0], countAt(1), countAt(2),
                     countAt(3), countAt(4),
@@ -525,7 +537,7 @@ object OfflinePackages {
             if (app == null) {
                 version = base.substringAfterLastDirect("-", "")
             }
-            out.add(
+            out.addDirect(
                 OfflinePackage(
                     file = file,
                     app = app,
@@ -676,10 +688,10 @@ fun groupPermissions(raw: List<String>): List<PermissionGroup> {
     val grouped =
         HashMap<String, ArrayList<String>>(16)
     for (name in raw) {
-        if (seen.add(name)) {
+        if (seen.addDirect(name)) {
             grouped.getOrPutDirect(permissionBucket(name)) {
                 ArrayList()
-            }.add(name)
+            }.addDirect(name)
         }
     }
     // Perf (v6.57.0): mapNotNull + map + sorted was
@@ -690,10 +702,10 @@ fun groupPermissions(raw: List<String>): List<PermissionGroup> {
         val names = grouped[title] ?: continue
         val items = ArrayList<String>(names.size)
         for (name in names) {
-            items.add(PERMISSION_PLAIN[name] ?: name)
+            items.addDirect(PERMISSION_PLAIN[name] ?: name)
         }
         items.sortDirect()
-        groups.add(
+        groups.addDirect(
             PermissionGroup(
                 title = title,
                 explanation =
@@ -721,12 +733,12 @@ object UiPrefsStore {
 
     fun autoInstall(context: Context): Boolean =
         context.cachedPrefs(PREFS)
-            .getBoolean(KEY_AUTO_INSTALL, false)
+            .getBooleanDirect(KEY_AUTO_INSTALL, false)
 
     fun saveAutoInstall(context: Context, value: Boolean) {
-        context.cachedPrefs(PREFS).edit()
-            .putBoolean(KEY_AUTO_INSTALL, value)
-            .apply()
+        context.cachedPrefs(PREFS).editDirect()
+            .putBooleanDirect(KEY_AUTO_INSTALL, value)
+            .applyDirect()
     }
 
     // Perf (v10.26.0): these three switches are
@@ -749,16 +761,16 @@ object UiPrefsStore {
     fun amoledDark(context: Context): Boolean {
         cachedAmoledDark?.letDirect { return it }
         val value = context.cachedPrefs(PREFS)
-            .getBoolean(KEY_AMOLED, false)
+            .getBooleanDirect(KEY_AMOLED, false)
         cachedAmoledDark = value
         return value
     }
 
     fun saveAmoledDark(context: Context, value: Boolean) {
         cachedAmoledDark = value
-        context.cachedPrefs(PREFS).edit()
-            .putBoolean(KEY_AMOLED, value)
-            .apply()
+        context.cachedPrefs(PREFS).editDirect()
+            .putBooleanDirect(KEY_AMOLED, value)
+            .applyDirect()
     }
 
     /** Update-available notification (v0.9.0, UI-local pref).
@@ -767,16 +779,16 @@ object UiPrefsStore {
     fun updateNotify(context: Context): Boolean {
         cachedUpdateNotify?.letDirect { return it }
         val value = context.cachedPrefs(PREFS)
-            .getBoolean(KEY_UPDATE_NOTIFY, true)
+            .getBooleanDirect(KEY_UPDATE_NOTIFY, true)
         cachedUpdateNotify = value
         return value
     }
 
     fun saveUpdateNotify(context: Context, value: Boolean) {
         cachedUpdateNotify = value
-        context.cachedPrefs(PREFS).edit()
-            .putBoolean(KEY_UPDATE_NOTIFY, value)
-            .apply()
+        context.cachedPrefs(PREFS).editDirect()
+            .putBooleanDirect(KEY_UPDATE_NOTIFY, value)
+            .applyDirect()
     }
 
     // Perf (v10.20.0): raw parse cache, same shape
@@ -796,7 +808,7 @@ object UiPrefsStore {
         // Perf (v6.55.0): one pass, as above.
         val raw = context
             .cachedPrefs(PREFS)
-            .getString(KEY_NOTIFIED_UPDATES, "") ?: return emptySetDirect()
+            .getStringDirect(KEY_NOTIFIED_UPDATES, "") ?: return emptySetDirect()
         val cached = notifiedCache
         if (cached != null && cached.raw == raw) {
             return cached.keys
@@ -813,7 +825,7 @@ object UiPrefsStore {
             val end = if (hit < 0) raw.length else hit
             if (end > start && end - start <= 512) {
                 val key = raw.substringDirect(start, end)
-                if (key.isNotBlankDirect()) out.add(key)
+                if (key.isNotBlankDirect()) out.addDirect(key)
             }
             if (hit < 0) break
             start = hit + 1
@@ -828,8 +840,8 @@ object UiPrefsStore {
     fun onboardingDone(context: Context): Boolean {
         cachedOnboardingDone?.letDirect { return it }
         val prefs = context.cachedPrefs(PREFS)
-        val value = prefs.getBoolean(KEY_ONBOARDING_DONE, false) ||
-            prefs.getBoolean("welcomeSeen", false)
+        val value = prefs.getBooleanDirect(KEY_ONBOARDING_DONE, false) ||
+            prefs.getBooleanDirect("welcomeSeen", false)
         cachedOnboardingDone = value
         return value
     }
@@ -843,7 +855,7 @@ object UiPrefsStore {
         // before.
         cachedOnboardingDone = if (value) true else null
         context.cachedPrefs(PREFS)
-            .edit().putBoolean(KEY_ONBOARDING_DONE, value).apply()
+            .editDirect().putBooleanDirect(KEY_ONBOARDING_DONE, value).applyDirect()
     }
 
     fun saveNotifiedUpdates(context: Context, keys: Set<String>) {
@@ -871,9 +883,9 @@ object UiPrefsStore {
                 written++
             }
         }
-        context.cachedPrefs(PREFS).edit()
-            .putString(KEY_NOTIFIED_UPDATES, text)
-            .apply()
+        context.cachedPrefs(PREFS).editDirect()
+            .putStringDirect(KEY_NOTIFIED_UPDATES, text)
+            .applyDirect()
     }
 }
 
@@ -1009,7 +1021,7 @@ object SubscriptionNotifier {
             ArrayList<com.tuxunopen.android.data
                 .CatalogSubscriptionAlert>()
         for (alert in alerts) {
-            if (!alert.isEmpty) real.add(alert)
+            if (!alert.isEmpty) real.addDirect(alert)
         }
         if (real.isEmptyDirect()) return
         try {
@@ -1110,8 +1122,8 @@ object FavoriteTagsStore {
         val seen = HashSet<String>(16)
         for (raw in tags) {
             val tag = raw.trimDirect().takeDirect(MAX_TAG_LENGTH)
-            if (tag.isEmptyDirect() || !seen.add(tag)) continue
-            out.add(tag)
+            if (tag.isEmptyDirect() || !seen.addDirect(tag)) continue
+            out.addDirect(tag)
             if (out.size >= MAX_TAGS_PER_APP) break
         }
         return out
@@ -1130,7 +1142,7 @@ object FavoriteTagsStore {
 
     fun load(context: Context): Map<String, List<String>> {
         val raw = context.cachedPrefs(PREFS)
-            .getString(KEY, null) ?: return emptyMapDirect()
+            .getStringDirect(KEY, null) ?: return emptyMapDirect()
         val cached = tagsCache
         if (cached != null && cached.raw == raw) {
             return cached.entries
@@ -1158,7 +1170,7 @@ object FavoriteTagsStore {
                     ArrayList<String>(MAX_TAGS_PER_APP)
                 val scan = minDirect(arr.lengthDirect(), 100)
                 for (i in 0 until scan) {
-                    rawTags.add(arr.optStringDirect(i))
+                    rawTags.addDirect(arr.optStringDirect(i))
                 }
                 val tags = clean(rawTags)
                 if (tags.isNotEmptyDirect()) out[id] = tags
@@ -1184,9 +1196,9 @@ object FavoriteTagsStore {
             root.putDirect(id, jsonArrayDirect(cleaned))
             written++
         }
-        context.cachedPrefs(PREFS).edit()
-            .putString(KEY, root.toStringDirect())
-            .apply()
+        context.cachedPrefs(PREFS).editDirect()
+            .putStringDirect(KEY, root.toStringDirect())
+            .applyDirect()
     }
 }
 
@@ -1218,7 +1230,7 @@ object V12Prefs {
         // two. Same ids in the same order.
         val raw = context
             .cachedPrefs(PREFS)
-            .getString(KEY_COMPARE_IDS, "") ?: return emptyListDirect()
+            .getStringDirect(KEY_COMPARE_IDS, "") ?: return emptyListDirect()
         val cached = compareCache
         if (cached != null && cached.raw == raw) {
             return cached.ids
@@ -1235,7 +1247,7 @@ object V12Prefs {
             if (end > start && end - start <= 200) {
                 val id = raw.substringDirect(start, end)
                 if (id.isNotBlankDirect() && id !in out) {
-                    out.add(id)
+                    out.addDirect(id)
                 }
             }
             if (hit < 0) break
@@ -1252,12 +1264,12 @@ object V12Prefs {
         val out = ArrayList<String>(2)
         for (id in ids) {
             if (id in out) continue
-            out.add(id)
+            out.addDirect(id)
             if (out.size >= 2) break
         }
-        context.cachedPrefs(PREFS).edit()
-            .putString(KEY_COMPARE_IDS, out.joinDirect("\n"))
-            .apply()
+        context.cachedPrefs(PREFS).editDirect()
+            .putStringDirect(KEY_COMPARE_IDS, out.joinDirect("\n"))
+            .applyDirect()
     }
 }
 
@@ -1299,7 +1311,7 @@ data class DownloadPlan(
 
     fun isBig(apkSizeBytes: Long): Boolean =
         thresholdMb <= 0 || apkSizeBytes <= 0 ||
-            apkSizeBytes >= thresholdMb.toLong() * 1024L * 1024L
+            apkSizeBytes >= thresholdMb.toLongDirect() * 1024L * 1024L
 
     /**
      * Plain-language reason this download must wait, or null when
@@ -1354,12 +1366,12 @@ object DownloadPlanStore {
         cachedPlan?.letDirect { return it }
         val p = context.cachedPrefs(PREFS)
         val plan = DownloadPlan(
-            enabled = p.getBoolean(KEY_ENABLED, false),
-            thresholdMb = p.getInt(KEY_THRESHOLD, 50)
+            enabled = p.getBooleanDirect(KEY_ENABLED, false),
+            thresholdMb = p.getIntDirect(KEY_THRESHOLD, 50)
                 .coerceInDirect(0, 10_000),
-            windowEnabled = p.getBoolean(KEY_WINDOW, false),
-            startHour = p.getInt(KEY_START, 0).coerceInDirect(0, 23),
-            endHour = p.getInt(KEY_END, 7).coerceInDirect(0, 23),
+            windowEnabled = p.getBooleanDirect(KEY_WINDOW, false),
+            startHour = p.getIntDirect(KEY_START, 0).coerceInDirect(0, 23),
+            endHour = p.getIntDirect(KEY_END, 7).coerceInDirect(0, 23),
         )
         cachedPlan = plan
         return plan
@@ -1373,13 +1385,13 @@ object DownloadPlanStore {
             endHour = plan.endHour.coerceInDirect(0, 23),
         )
         cachedPlan = clamped
-        context.cachedPrefs(PREFS).edit()
-            .putBoolean(KEY_ENABLED, clamped.enabled)
-            .putInt(KEY_THRESHOLD, clamped.thresholdMb)
-            .putBoolean(KEY_WINDOW, clamped.windowEnabled)
-            .putInt(KEY_START, clamped.startHour)
-            .putInt(KEY_END, clamped.endHour)
-            .apply()
+        context.cachedPrefs(PREFS).editDirect()
+            .putBooleanDirect(KEY_ENABLED, clamped.enabled)
+            .putIntDirect(KEY_THRESHOLD, clamped.thresholdMb)
+            .putBooleanDirect(KEY_WINDOW, clamped.windowEnabled)
+            .putIntDirect(KEY_START, clamped.startHour)
+            .putIntDirect(KEY_END, clamped.endHour)
+            .applyDirect()
     }
 }
 

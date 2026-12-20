@@ -1,5 +1,9 @@
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.addDirect
+import com.tuxunopen.android.data.clearDirect
+import com.tuxunopen.android.data.removeDirect
+
 import com.tuxunopen.android.data.fileDirect
 import com.tuxunopen.android.data.mutableStateDirect
 import com.tuxunopen.android.data.launchDirect
@@ -391,7 +395,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             if (entry.timeMillis > sub.createdAtMillis &&
                 entry.timeMillis > sub.lastAlertAtMillis
             ) {
-                eligible.add(sub)
+                eligible.addDirect(sub)
             }
         }
         if (eligible.isEmptyDirect()) return
@@ -594,7 +598,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             val union = FavoriteTagsStore.clean(
                 (merged[id] ?: emptyListDirect()) + tags,
             )
-            if (union.isEmptyDirect()) merged.remove(id) else merged[id] = union
+            if (union.isEmptyDirect()) merged.removeDirect(id) else merged[id] = union
         }
         favoriteTags = merged
         FavoriteTagsStore.save(context, favoriteTags)
@@ -756,7 +760,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     context, app.packageName,
                 )?.letDirect { hasUpdate(app, it) } == true
             ) {
-                out.add(app)
+                out.addDirect(app)
             }
         }
         pendingCache = PendingCache(
@@ -854,7 +858,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 com.tuxunopen.android.data.HomeSection,
             >()
             for (entry in homeLayout) {
-                if (entry.visible) out.add(entry.section)
+                if (entry.visible) out.addDirect(entry.section)
             }
             out
         }
@@ -1372,7 +1376,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         }
         Downloader.cancel(app.id)
         downloadTokens[app.id] = ++nextDownloadToken
-        downloadJobs.remove(app.id)?.cancel()
+        downloadJobs.removeDirect(app.id)?.cancel()
         downloads[app.id] = DownloadState.Idle
         Haptics.tick()
     }
@@ -1628,7 +1632,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 pos--
             }
             if (pos < 5) {
-                top.add(pos, app)
+                top.addDirect(pos, app)
                 if (top.size > 5) {
                     top.removeAtDirect(top.lastIndex)
                 }
@@ -1652,8 +1656,8 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val current = apps
         if (categoryGroupSource !== current) {
             categoryGroupSource = current
-            categoryGroupCache.clear()
-            categoryFeaturedCache.clear()
+            categoryGroupCache.clearDirect()
+            categoryFeaturedCache.clearDirect()
         }
         val cached = categoryGroupCache[category]
         if (cached != null) return cached
@@ -1698,7 +1702,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         >()
         for (app in current) {
             val info = installed(app) ?: continue
-            keyed.add(
+            keyed.addDirect(
                 app.name.lowercaseDirect() to (app to info),
             )
         }
@@ -1707,7 +1711,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             ArrayList<Pair<CatalogApp, InstalledInfo>>(
                 keyed.size,
             )
-        for (entry in keyed) pairs.add(entry.second)
+        for (entry in keyed) pairs.addDirect(entry.second)
         installedPairsApps = current
         installedPairsTick = tick
         installedPairsCache = pairs
@@ -1738,7 +1742,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         for (app in current) {
             val info = installedVersion(app)
             if (info != null && hasUpdate(app, info)) {
-                list.add(app)
+                list.addDirect(app)
             }
         }
         list.sortWithDirect(
@@ -1787,15 +1791,15 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val upToDate = ArrayList<CatalogApp>(64)
         for (app in current) {
             val info = installedVersion(app) ?: continue
-            installedApps.add(app)
+            installedApps.addDirect(app)
             if (hasUpdate(app, info)) {
                 if (app.id in ignoredSet) {
-                    ignored.add(app)
+                    ignored.addDirect(app)
                 } else {
-                    updates.add(app)
+                    updates.addDirect(app)
                 }
             } else {
-                upToDate.add(app)
+                upToDate.addDirect(app)
             }
         }
         val built = listOfDirect(
@@ -1852,14 +1856,14 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         val current = apps
         if (categorySliceSource !== current) {
             categorySliceSource = current
-            categorySliceCache.clear()
+            categorySliceCache.clearDirect()
         }
         val cached = categorySliceCache[category]
         if (cached != null) return cached
         val out = ArrayList<CatalogApp>(256)
         for (app in current) {
             if (app.category == category) {
-                out.add(app)
+                out.addDirect(app)
             }
         }
         categorySliceCache[category] = out
@@ -1917,7 +1921,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     pos--
                 }
                 if (pos < 5) {
-                    picks.add(pos, app)
+                    picks.addDirect(pos, app)
                     if (picks.size > 5) {
                         picks.removeAtDirect(
                             picks.lastIndex,
@@ -2121,7 +2125,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                         fresh.catalog.apps.size * 2,
                     )
                     for (app in fresh.catalog.apps) {
-                        freshIds.add(app.id)
+                        freshIds.addDirect(app.id)
                         val old = oldVersions[app.id]
                         if (old == null) {
                             added++
@@ -2299,7 +2303,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             val info = InstalledApps.versionInfo(
                 context, app.packageName,
             ) ?: continue
-            if (hasUpdate(app, info)) updates.add(app to info)
+            if (hasUpdate(app, info)) updates.addDirect(app to info)
         }
         // Perf (v6.57.0): keys map + toSet, then fresh
         // filter rebuilt every key again. One pass
@@ -2312,8 +2316,8 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         )
         for (update in updates) {
             val key = update.first.id + "@" + update.first.version
-            keys.add(key)
-            if (key !in already) fresh.add(update)
+            keys.addDirect(key)
+            if (key !in already) fresh.addDirect(update)
         }
         UiPrefsStore.saveNotifiedUpdates(context, keys)
         if (fresh.isNotEmptyDirect()) {
@@ -2321,7 +2325,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             // collect directly. Same apps, same order.
             val freshApps =
                 ArrayList<CatalogApp>(fresh.size)
-            for (pair in fresh) freshApps.add(pair.first)
+            for (pair in fresh) freshApps.addDirect(pair.first)
             UpdateNotifier.notifyUpdates(
                 context, freshApps,
             )
@@ -2425,7 +2429,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             return null
         }
         if (installedCacheTick != installedTick) {
-            installedCache.clear()
+            installedCache.clearDirect()
             installedCacheTick = installedTick
         }
         if (app.packageName in installedCache) {
@@ -2445,7 +2449,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             return null
         }
         if (installedCacheTick != installedTick) {
-            installedCache.clear()
+            installedCache.clearDirect()
             installedCacheTick = installedTick
         }
         // Perf (v10.5.0): getOrPutDirect treats a
@@ -2523,7 +2527,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             // us, hand it on so the queue never stalls or leaks.
             val wasGranted = withNonCancellableDirect {
                 gateMutex.withLock {
-                    gateWaiters.remove(waiter)
+                    gateWaiters.removeDirect(waiter)
                     waiter.granted
                 }
             }
@@ -2743,7 +2747,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             } finally {
                 withNonCancellableDirect { releaseDownloadSlot() }
                 if (downloadJobs[app.id] === coroutineContext[Job]) {
-                    downloadJobs.remove(app.id)
+                    downloadJobs.removeDirect(app.id)
                 }
             }
         }

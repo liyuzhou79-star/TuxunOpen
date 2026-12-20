@@ -293,10 +293,10 @@ object AutoUpdatePolicy {
             return "没开，有新版时你自己点更新。"
         }
         val parts = ArrayList<String>()
-        parts.add(windowLabel(settings))
-        if (settings.autoUpdateChargingOnly) parts.add("仅充电")
-        if (settings.autoUpdateWifiOnly) parts.add("仅 Wi-Fi")
-        if (parts.size == 1) parts.add("不挑充电和网络")
+        parts.addDirect(windowLabel(settings))
+        if (settings.autoUpdateChargingOnly) parts.addDirect("仅充电")
+        if (settings.autoUpdateWifiOnly) parts.addDirect("仅 Wi-Fi")
+        if (parts.size == 1) parts.addDirect("不挑充电和网络")
         return parts.joinDirect(" · ")
     }
 
@@ -320,7 +320,7 @@ object AutoUpdatePolicy {
         if (wait == 0) return null
         cal.set(Calendar.SECOND, 0)
         cal.set(Calendar.MILLISECOND, 0)
-        cal.add(Calendar.MINUTE, wait)
+        cal.addDirect(Calendar.MINUTE, wait)
         return cal.timeInMillis
     }
 
@@ -337,17 +337,17 @@ object AutoUpdatePolicy {
     ): AutoUpdateDecision {
         val reasons = ArrayList<AutoUpdateBlockReason>()
         if (!settings.autoUpdateEnabled) {
-            reasons.add(AutoUpdateBlockReason.DISABLED)
+            reasons.addDirect(AutoUpdateBlockReason.DISABLED)
         }
         if (conditions.offlineMode) {
-            reasons.add(AutoUpdateBlockReason.OFFLINE_MODE)
+            reasons.addDirect(AutoUpdateBlockReason.OFFLINE_MODE)
         } else if (!conditions.isOnline) {
-            reasons.add(AutoUpdateBlockReason.NO_NETWORK)
+            reasons.addDirect(AutoUpdateBlockReason.NO_NETWORK)
         } else if (settings.autoUpdateWifiOnly && !conditions.isWifi) {
-            reasons.add(AutoUpdateBlockReason.NOT_WIFI)
+            reasons.addDirect(AutoUpdateBlockReason.NOT_WIFI)
         }
         if (settings.autoUpdateChargingOnly && !conditions.isCharging) {
-            reasons.add(AutoUpdateBlockReason.NOT_CHARGING)
+            reasons.addDirect(AutoUpdateBlockReason.NOT_CHARGING)
         }
         if (!isWithinWindow(
                 settings.autoUpdateWindowStart,
@@ -355,7 +355,7 @@ object AutoUpdatePolicy {
                 conditions.minuteOfDay,
             )
         ) {
-            reasons.add(AutoUpdateBlockReason.OUTSIDE_WINDOW)
+            reasons.addDirect(AutoUpdateBlockReason.OUTSIDE_WINDOW)
         }
         return AutoUpdateDecision(
             allowed = reasons.isEmptyDirect(),
@@ -558,7 +558,7 @@ get() {
 val out = ArrayList<String>(items.size)
 for (item in items) {
 if (item.status == FavoriteImportItemStatus.NEW) {
-out.add(item.appId)
+out.addDirect(item.appId)
 }
 }
 return out
@@ -569,16 +569,16 @@ val summary: String
 get() {
 if (isEmpty) return "这份收藏是空的。"
 val parts = ArrayList<String>()
-parts.add("共 $totalCount 个")
-if (newCount > 0) parts.add("将新增 $newCount 个")
+parts.addDirect("共 $totalCount 个")
+if (newCount > 0) parts.addDirect("将新增 $newCount 个")
 if (alreadyCount > 0) {
-parts.add("$alreadyCount 个已经收藏了")
+parts.addDirect("$alreadyCount 个已经收藏了")
 }
 if (unknownCount > 0) {
-parts.add("$unknownCount 个目录里没有、会跳过")
+parts.addDirect("$unknownCount 个目录里没有、会跳过")
 }
 if (groups.isNotEmptyDirect()) {
-parts.add("${groups.size} 个分组")
+parts.addDirect("${groups.size} 个分组")
 }
 return parts.joinDirect("，") + "。"
 }
@@ -601,7 +601,7 @@ val replace: Boolean,
 val summary: String
 get() {
 val parts = ArrayList<String>()
-parts.add(
+parts.addDirect(
 if (replace) {
 "已用这份收藏替换，新增 $addedCount 个"
 } else {
@@ -609,14 +609,14 @@ if (replace) {
 },
 )
 if (alreadyCount > 0) {
-parts.add("$alreadyCount 个本来就有")
+parts.addDirect("$alreadyCount 个本来就有")
 }
 if (skippedUnknownCount > 0) {
-parts.add("$skippedUnknownCount 个目录里没有已跳过")
+parts.addDirect("$skippedUnknownCount 个目录里没有已跳过")
 }
-if (groupsAdded > 0) parts.add("新建 $groupsAdded 个分组")
+if (groupsAdded > 0) parts.addDirect("新建 $groupsAdded 个分组")
 if (groupsMerged > 0) {
-parts.add("$groupsMerged 个分组合并进同名分组")
+parts.addDirect("$groupsMerged 个分组合并进同名分组")
 }
 return parts.joinDirect("，") +
 "。现在一共 $totalFavoritesAfter 个收藏。"
@@ -660,12 +660,12 @@ fun compactCode(ids: Collection<String>): String {
     for (raw in ids) {
         val id = raw.trimDirect()
         if (id.length in 1..128 &&
-            isValidIdDirect(id) && seen.add(id)
+            isValidIdDirect(id) && seen.addDirect(id)
         ) {
             if (out.length > COMPACT_PREFIX.length) {
-                out.append(',')
+                out.appendDirect(',')
             }
-            out.append(id)
+            out.appendDirect(id)
         }
     }
     return out.toStringDirect()
@@ -702,8 +702,8 @@ val idSet = LinkedHashSet<String>(ids.size * 2)
 for (raw in ids) {
 val id = raw.trimDirect()
 if (id.length in 1..128 && isValidIdDirect(id) &&
-idSet.add(id)) {
-cleanIds.add(id)
+idSet.addDirect(id)) {
+cleanIds.addDirect(id)
 }
 }
 // Perf (v10.21.0): only the shared ids are
@@ -730,7 +730,7 @@ val groupsArray = jsonArrayOfDirect(groups) { group ->
 // collect directly. Same members.
 val members = runDirect {
 val out = ArrayList<String>(group.appIds.size)
-for (id in group.appIds) if (id in idSet) out.add(id)
+for (id in group.appIds) if (id in idSet) out.addDirect(id)
 out
 }
 groupToJson(group.copy(appIds = members))
@@ -788,8 +788,8 @@ val idSet = LinkedHashSet<String>(ids.size * 2)
 for (raw in ids) {
 val id = raw.trimDirect()
 if (id.length in 1..128 && isValidIdDirect(id) &&
-idSet.add(id)) {
-cleanIds.add(id)
+idSet.addDirect(id)) {
+cleanIds.addDirect(id)
 }
 }
 // Perf (v10.21.0): only the shared ids are
@@ -821,11 +821,11 @@ for (group in groups) {
 // collect directly. Same members.
 val members = runDirect {
 val out = ArrayList<String>(group.appIds.size)
-for (id in group.appIds) if (id in idSet) out.add(id)
+for (id in group.appIds) if (id in idSet) out.addDirect(id)
 out
 }
 if (members.isEmptyDirect()) continue
-grouped.addAll(members)
+grouped.addAllDirect(members)
 sb.appendLineDirect()
 sb.appendLineDirect("「${group.name}」${members.size} 个")
 for (id in members) sb.appendLineDirect(line(id))
@@ -835,7 +835,7 @@ for (id in members) sb.appendLineDirect(line(id))
 // already holds exactly the grouped members.
 val ungrouped = runDirect {
 val out = ArrayList<String>(cleanIds.size)
-for (id in cleanIds) if (id !in grouped) out.add(id)
+for (id in cleanIds) if (id !in grouped) out.addDirect(id)
 out
 }
 if (ungrouped.isNotEmptyDirect()) {
@@ -850,7 +850,7 @@ sb.appendLineDirect("短码（只含名单，粘贴到收藏分享页也能导�
 sb.appendLineDirect(compactCode(cleanIds))
 sb.appendLineDirect()
 sb.appendLineDirect(SHARE_DATA_MARKER)
-sb.append(
+sb.appendDirect(
 exportCollectionJson(
 ids = cleanIds,
 groups = groups,
@@ -899,7 +899,7 @@ val memberIds = FavoriteGroups.appIdsInGroup(context, groupId)
 // Perf (v6.64.0): filter copied the member ids;
 // collect directly. Same ids, same order.
 val memberList = ArrayList<String>(group.appIds.size)
-for (id in group.appIds) if (id in memberIds) memberList.add(id)
+for (id in group.appIds) if (id in memberIds) memberList.addDirect(id)
 return shareText(
 ids = memberList,
 groups = listOfDirect(group),
@@ -957,8 +957,8 @@ val out = ArrayList<String>()
 for (part in tail.splitCharsDirect(',', ' ', '\n', '\t', ';', maxParts = 10_000)) {
 val id = part.trimDirect()
 if (id.length in 1..128 && isValidIdDirect(id) &&
-seen.add(id)) {
-out.add(id)
+seen.addDirect(id)) {
+out.addDirect(id)
 if (out.size >= MAX_IMPORT) break
 }
 }
@@ -976,7 +976,7 @@ entries = runDirect {
 // Perf (v6.64.0): map copied the entries;
 // build directly. Same entries.
 val out = ArrayList<Pair<String, String?>>(ids.size)
-for (id in ids) out.add(id to null)
+for (id in ids) out.addDirect(id to null)
 out
 },
 groups = emptyListDirect(),
@@ -1071,7 +1071,7 @@ throw IllegalArgumentException(
 }
 val seen = LinkedHashMap<String, String?>()
 for (i in 0 until array.lengthDirect()) {
-val entry = array.opt(i)
+val entry = array.optDirect(i)
 val id: String
 val name: String?
 when (entry) {
@@ -1101,7 +1101,7 @@ if (id!in seen) seen[id] = name
 // Perf (v6.64.0): map copied the entries;
 // build directly. Same entries, same order.
 val out = ArrayList<Pair<String, String?>>(seen.entries.size)
-for (entry in seen.entries) out.add(entry.key to entry.value)
+for (entry in seen.entries) out.addDirect(entry.key to entry.value)
 return out
 }
 
@@ -1127,9 +1127,9 @@ val parsed = parseRaw(text)
 // whole catalog (later duplicate wins). Same
 // preview items and statuses.
 val wanted = HashSet<String>(parsed.entries.size * 2)
-for ((id, _) in parsed.entries) wanted.add(id)
+for ((id, _) in parsed.entries) wanted.addDirect(id)
 for (group in parsed.groups) {
-for (id in group.appIds) wanted.add(id)
+for (id in group.appIds) wanted.addDirect(id)
 }
 val byId = HashMap<String, CatalogApp>(
 wanted.size * 2,
@@ -1184,17 +1184,17 @@ inCatalog = inCatalog,
 status = status,
 groupName = groupOf[id],
 )
-items.add(item)
+items.addDirect(item)
 itemById[id] = item
 }
 val localNames = HashSet<String>(currentGroupNames.size * 2)
-for (name in currentGroupNames) localNames.add(name.lowercaseDirect())
+for (name in currentGroupNames) localNames.addDirect(name.lowercaseDirect())
 val groupPreviews = ArrayList<FavoriteImportGroupPreview>(parsed.groups.size)
 for (group in parsed.groups) {
 val members = ArrayList<FavoriteImportPreviewItem>(group.appIds.size)
 for (id in group.appIds) {
 if (groupOf[id] == group.name) {
-itemById[id]?.letDirect { members.add(it) }
+itemById[id]?.letDirect { members.addDirect(it) }
 }
 }
 // Slim (v6.9.0): three count passes over the members;
@@ -1209,7 +1209,7 @@ FavoriteImportItemStatus.ALREADY_FAVORITE -> alreadyMembers++
 FavoriteImportItemStatus.UNKNOWN_IN_CATALOG -> unknownMembers++
 }
 }
-groupPreviews.add(
+groupPreviews.addDirect(
 FavoriteImportGroupPreview(
 name = group.name,
 memberCount = members.size,
@@ -1245,7 +1245,7 @@ currentGroupNames = runDirect {
 // collect directly. Same names.
 val out = HashSet<String>()
 for (group in FavoriteGroups.list(context)) {
-out.add(group.name)
+out.addDirect(group.name)
 }
 out
 },
@@ -1286,7 +1286,7 @@ for (item in preview.items) {
 if (selectedIds == null || item.appId in selectedIds) {
 selectedCount++
 if (item.inCatalog != false) {
-importableIds.add(item.appId)
+importableIds.addDirect(item.appId)
 }
 }
 }
@@ -1304,7 +1304,7 @@ val validIds = if (catalog.isEmptyDirect()) {
 null
 } else {
 val out = HashSet<String>(catalog.size * 2)
-for (app in catalog) out.add(app.id)
+for (app in catalog) out.addDirect(app.id)
 out
 }
 // Groups follow the selection: members filtered to what
@@ -1317,10 +1317,10 @@ val groups = ArrayList<FavoriteGroup>(parsed.groups.size)
 for (group in parsed.groups) {
 val members = ArrayList<String>(group.appIds.size)
 for (id in group.appIds) {
-if (id in importableIds) members.add(id)
+if (id in importableIds) members.addDirect(id)
 }
 if (members.isNotEmptyDirect() || selectedIds == null) {
-groups.add(group.copy(appIds = members))
+groups.addDirect(group.copy(appIds = members))
 }
 }
 val before = FavoritesStore.load(context)
@@ -1338,7 +1338,7 @@ val members = HashSet<String>(kept.size * 2)
 var keptMembers = 0
 for (group in kept) {
 keptMembers += group.appIds.size
-members.addAll(group.appIds)
+members.addAllDirect(group.appIds)
 }
 groupMembersAdded = keptMembers
 if (members.isNotEmptyDirect()) {
@@ -1431,7 +1431,7 @@ fun List<DistributionSlice>.foldOtherSlices(
     for (index in indices) {
         val slice = this[index]
         if (index < cap - 1) {
-            head.add(slice)
+            head.addDirect(slice)
         } else {
             tailSize++
             tailCount += slice.count
@@ -1439,7 +1439,7 @@ fun List<DistributionSlice>.foldOtherSlices(
             tailPercent += slice.percent
         }
     }
-    head.add(DistributionSlice(
+    head.addDirect(DistributionSlice(
         key = "other",
         label = otherLabel,
         subLabel = "$tailSize 类合并",
@@ -1527,33 +1527,33 @@ data class CatalogDistributionStats(
         get() {
             if (isEmpty) return "目录是空的，还没有可统计的 App。"
             val sb = stringBuilderDirect()
-            sb.append("目录共 $totalCount 个 App")
+            sb.appendDirect("目录共 $totalCount 个 App")
             topLicense?.letDirect {
-                sb.append("，许可证以 ${it.label} 最多")
-                sb.append("（${it.count} 个，${it.percentLabel}）")
+                sb.appendDirect("，许可证以 ${it.label} 最多")
+                sb.appendDirect("（${it.count} 个，${it.percentLabel}）")
             }
             topSource?.letDirect {
-                sb.append("，来源以 ${it.label} 为主")
-                sb.append("（${it.count} 个）")
+                sb.appendDirect("，来源以 ${it.label} 为主")
+                sb.appendDirect("（${it.count} 个）")
             }
-            sb.append("。")
+            sb.appendDirect("。")
             if (knownSizeCount > 0) {
-                sb.append(
+                sb.appendDirect(
                     "已知体积的 $knownSizeCount 个合计 " +
                         "${formatSize(totalKnownBytes)}，" +
                         "中位数 ${formatSize(medianSizeBytes)}，" +
                         "平均 ${formatSize(averageSizeBytes)}",
                 )
                 largestApp?.letDirect {
-                    sb.append(
+                    sb.appendDirect(
                         "，最大的是 ${it.name}" +
                             "（${formatSize(it.apkSize)}）",
                     )
                 }
-                sb.append("。")
+                sb.appendDirect("。")
             }
             if (unknownSizeCount > 0) {
-                sb.append(
+                sb.appendDirect(
                     "另有 $unknownSizeCount 个没标注体积" +
                         "（多为官方外链），不计入体积统计。",
                 )
@@ -1622,7 +1622,7 @@ private fun distributionSlices(
     for (app in apps) {
         val key = keyOf(app)
         if (key !in counts) {
-            order.add(key)
+            order.addDirect(key)
             firsts[key] = app
         }
         counts[key] = (counts[key] ?: 0) + 1
@@ -1636,7 +1636,7 @@ private fun distributionSlices(
         val count = counts.getValue(key)
         val bytes = byteSums.getValue(key)
         val (label, subLabel) = labelOf(key, firsts.getValue(key))
-        slices.add(
+        slices.addDirect(
             DistributionSlice(
                 key = key,
                 label = label,
@@ -1681,7 +1681,7 @@ fun catalogDistributionStats(
     var largestApp: CatalogApp? = null
     for (app in apps) {
         if (app.apkSize > 0) {
-            knownSizes.add(app.apkSize)
+            knownSizes.addDirect(app.apkSize)
             totalKnownBytes += app.apkSize
             if (smallestApp == null ||
                 app.apkSize < smallestApp.apkSize
@@ -1788,7 +1788,7 @@ fun catalogDistributionStats(
         val bucket = catalogSizeBuckets[index]
         val count = bucketCounts[index]
         val bytes = bucketBytes[index]
-        bySizeBucket.add(DistributionSlice(
+        bySizeBucket.addDirect(DistributionSlice(
             key = bucket.key,
             label = bucket.label,
             count = count,

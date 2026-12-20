@@ -5,6 +5,10 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.addDirect
+import com.tuxunopen.android.data.clearDirect
+import com.tuxunopen.android.data.toFloatDirect
+
 import com.tuxunopen.android.data.toStringDirect
 import com.tuxunopen.android.data.mutableStateDirect
 
@@ -193,7 +197,7 @@ fun AppHealthScreen(
             )
             for (entry in report.entries) {
                 if (entry.isHealthy == (filter == 2)) {
-                    out.add(entry)
+                    out.addDirect(entry)
                 }
             }
             out
@@ -492,7 +496,7 @@ private fun recommendationSignals(state: StoreState): RecommendationSignals {
     val installedIds =
         LinkedHashSet<String>(installedPairs.size * 2)
     for ((app, _) in installedPairs) {
-        installedIds.add(app.id)
+        installedIds.addDirect(app.id)
     }
     return RecommendationSignals(
         favoriteIds = state.favorites,
@@ -931,7 +935,7 @@ fun TrafficStatsScreen(
                                     bucket.label,
                                     formatTrafficSize(bucket.bytes) +
                                         " · ${bucket.count} 次",
-                                    bucket.bytes.toFloat() / peak,
+                                    bucket.bytes.toFloatDirect() / peak,
                                 )
                             }
                             AppSmallText(
@@ -976,7 +980,7 @@ fun TrafficStatsScreen(
                                 StatBar(
                                     bucket.label.substringDirect(5),
                                     formatTrafficSize(bucket.bytes),
-                                    bucket.bytes.toFloat() / peak,
+                                    bucket.bytes.toFloatDirect() / peak,
                                 )
                             }
                         }
@@ -1202,7 +1206,7 @@ private fun categoryBoardCached(
     if (depthApps !== apps || depthDay != day) {
         depthApps = apps
         depthDay = day
-        depthBoards.clear()
+        depthBoards.clearDirect()
     }
     if (depthBoards.containsKey(category)) {
         return depthBoards[category]
@@ -1421,7 +1425,7 @@ fun CategoryDepthScreen(
                                 StatBar(
                                     bucket.label,
                                     bucket.count.toStringDirect() + " 次发版",
-                                    bucket.count.toFloat() / peak,
+                                    bucket.count.toFloatDirect() / peak,
                                 )
                             }
                         }

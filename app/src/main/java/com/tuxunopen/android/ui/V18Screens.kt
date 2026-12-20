@@ -6,6 +6,10 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.addDirect
+import com.tuxunopen.android.data.clearDirect
+import com.tuxunopen.android.data.toFloatDirect
+
 import com.tuxunopen.android.data.mutableStateDirect
 import com.tuxunopen.android.data.launchDirect
 import com.tuxunopen.android.data.withIoDirect
@@ -87,7 +91,7 @@ private fun ReportBar(label: String, bytes: Long, maxBytes: Long) {
                 if (maxBytes <= 0L) {
                     0f
                 } else {
-                    (bytes.toFloat() / maxBytes.toFloat())
+                    (bytes.toFloatDirect() / maxBytes.toFloatDirect())
                         .coerceInDirect(0f, 1f)
                 }
             },
@@ -128,7 +132,7 @@ private fun monthEntriesCached(
     val traffic = DownloadTrafficStore.list(context)
     if (monthEntriesSource !== traffic) {
         monthEntriesSource = traffic
-        monthEntriesCache.clear()
+        monthEntriesCache.clearDirect()
     }
     val cached = monthEntriesCache[monthKey]
     if (cached != null) return cached
@@ -136,7 +140,7 @@ private fun monthEntriesCached(
         com.tuxunopen.android.data.DownloadTrafficEntry>()
     for (entry in traffic) {
         if (monthKeyOf(entry.timeMillis) == monthKey) {
-            out.add(entry)
+            out.addDirect(entry)
         }
     }
     monthEntriesCache[monthKey] = out
@@ -914,7 +918,7 @@ fun WidgetScreen(
                                     for (item in
                                         snapshot.updates) {
                                         if (out.size >= 3) break
-                                        out.add(
+                                        out.addDirect(
                                             "↑ " + item.name +
                                                 "  " +
                                                 item.subLabel,
@@ -924,7 +928,7 @@ fun WidgetScreen(
                                     for (item in snapshot
                                         .recommendations) {
                                         if (out.size >= 3) break
-                                        out.add(
+                                        out.addDirect(
                                             "★ " + item.name +
                                                 "  " +
                                                 item.subLabel,
@@ -1270,7 +1274,7 @@ private fun monthLiveSlicesCached(
     var maxBytes = 0L
     for (slice in storageSlices(live)) {
         if (slice.bytes > 0L) {
-            kept.add(slice)
+            kept.addDirect(slice)
             if (slice.bytes > maxBytes) {
                 maxBytes = slice.bytes
             }
@@ -1309,7 +1313,7 @@ private fun monthSnapshotRowsCached(
         "日志" to snapshot.logBytes,
     )) {
         if (row.second > 0L) {
-            rows.add(row)
+            rows.addDirect(row)
             if (row.second > maxBytes) {
                 maxBytes = row.second
             }
