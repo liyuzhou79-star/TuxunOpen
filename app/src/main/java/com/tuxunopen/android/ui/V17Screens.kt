@@ -46,6 +46,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.ProgressIndicatorDefaults
+import androidx.compose.material3.DividerDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -1031,6 +1034,13 @@ fun FavoritesShareScreen(
                     Text("取消")
                 }
             },
+            shape = appAlertDialogShape(),
+            containerColor = appAlertDialogContainerColor(),
+            iconContentColor = appAlertDialogIconColor(),
+            titleContentColor = appAlertDialogTitleColor(),
+            textContentColor = appAlertDialogTextColor(),
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+            properties = SharedDialogProperties,
         )
     }
 }
@@ -1661,6 +1671,10 @@ private fun VizSliceCard(
                 },
                 modifier = SharedFillMaxWidthHeight8
                     .then(sharedClipModifier(MaterialTheme.shapes.extraSmall)),
+                    color = appLinearProgressColor(),
+                    trackColor = appLinearProgressTrackColor(),
+                    strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
+                    gapSize = ProgressIndicatorDefaults.LinearIndicatorTrackGapSize,
             )
             Spacer(SharedHeight6)
             Text(
@@ -1673,7 +1687,7 @@ private fun VizSliceCard(
         }
         if (expanded) {
             Spacer(SharedHeight8)
-            HorizontalDivider()
+            HorizontalDivider(thickness = DividerDefaults.Thickness, color = appDividerColor())
             if (apps.isEmptyDirect()) {
                 Text(
                     "这一组是合并出来的「其他」，细项在完整分布里。",

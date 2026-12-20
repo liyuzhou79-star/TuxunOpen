@@ -115,6 +115,7 @@ fun CompareScreen(
                     )
                 }
             },
+            windowInsets = appTopAppBarWindowInsets(),
         )
         if (picked.size < 2) {
             ComparePicker(state, picked)

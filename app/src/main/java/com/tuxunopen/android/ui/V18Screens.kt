@@ -39,6 +39,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -126,6 +127,10 @@ private fun ReportBar(label: String, bytes: Long, maxBytes: Long) {
             modifier = SharedFillMaxWidth
                 .then(SharedHeight6)
                 .then(sharedClipModifier(MaterialTheme.shapes.extraSmall)),
+                color = appLinearProgressColor(),
+                trackColor = appLinearProgressTrackColor(),
+                strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
+                gapSize = ProgressIndicatorDefaults.LinearIndicatorTrackGapSize,
         )
     }
 }

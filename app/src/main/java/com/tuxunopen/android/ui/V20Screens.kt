@@ -92,6 +92,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -374,6 +375,10 @@ private fun V20Bar(
         LinearProgressIndicator(
             progress = { fraction },
             modifier = SharedFillMaxWidth.then(SharedHeight6),
+            color = appLinearProgressColor(),
+            trackColor = appLinearProgressTrackColor(),
+            strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
+            gapSize = ProgressIndicatorDefaults.LinearIndicatorTrackGapSize,
         )
         if (!note.isNullOrBlankDirect()) {
             Spacer(Modifier.height(3.dp))
@@ -2615,6 +2620,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "外观",
     "芯片和图标按钮按下时形状会变了？",
     "这是官方 Material 3 的形状变形，按钮早就有了，这一版给全 App 56 处筛选/输入芯片和 28 处图标按钮也补上：按下或选中时圆角会顺滑地变一下，松开恢复。静止时的样子、颜色、边框和阴影都没动，名单和文字也一样。形状只建一份共享，滚动更省力。",
+    "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "弹窗和进度条这版动了什么？",
+    "样子都没动。全 App 28 处弹窗原先每次刷新都现读默认形状颜色、现建弹窗属性，这一版改成按主题只记一份共用，圆角底色不变。13 处进度条、8 处顶栏和底栏的默认颜色边距也一样收成一份，滚动少做重复活。",
     "打开我的", V20Action.TAB_MY,
 ),
 )

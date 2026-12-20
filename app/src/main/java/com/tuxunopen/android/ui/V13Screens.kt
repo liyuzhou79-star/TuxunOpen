@@ -40,6 +40,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -474,6 +476,10 @@ exit = SharedFadeExit,
                             },
                             modifier = SharedFillMaxWidth
                                 .then(SharedHeight6),
+                                color = appLinearProgressColor(),
+                                trackColor = appLinearProgressTrackColor(),
+                                strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
+                                gapSize = ProgressIndicatorDefaults.LinearIndicatorTrackGapSize,
                         )
                         if (row.cleanLabel != null) {
                             Row(
@@ -655,6 +661,13 @@ exit = SharedFadeExit,
                     Text("取消")
                 }
             },
+            shape = appAlertDialogShape(),
+            containerColor = appAlertDialogContainerColor(),
+            iconContentColor = appAlertDialogIconColor(),
+            titleContentColor = appAlertDialogTitleColor(),
+            textContentColor = appAlertDialogTextColor(),
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+            properties = SharedDialogProperties,
         )
     }
 }

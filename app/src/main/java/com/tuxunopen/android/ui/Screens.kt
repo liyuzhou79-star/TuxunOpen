@@ -79,6 +79,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
@@ -659,6 +661,7 @@ fun HomeScreen(
                 }
             },
             scrollBehavior = scrollBehavior,
+            windowInsets = appTopAppBarWindowInsets(),
         )
         PullToRefreshBox(
             isRefreshing = state.refreshing,
@@ -2591,6 +2594,7 @@ fun CategoryScreen(
         TopAppBar(
             colors = appTopAppBarColors(),
             title = { Text("分类", fontWeight = FontWeight.Bold) },
+            windowInsets = appTopAppBarWindowInsets(),
         )
         // FlowRow (v2.3.0): all categories visible, wrapping
         // instead of hiding off the right edge.
@@ -3019,6 +3023,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         TopAppBar(
             colors = appTopAppBarColors(),
             title = { Text("搜索", fontWeight = FontWeight.Bold) },
+            windowInsets = appTopAppBarWindowInsets(),
         )
         OutlinedTextField(
             colors = appOutlinedTextFieldColors(),
@@ -3332,6 +3337,13 @@ exit = SharedFadeExit,
                         Text("取消")
                     }
                 },
+                shape = appAlertDialogShape(),
+                containerColor = appAlertDialogContainerColor(),
+                iconContentColor = appAlertDialogIconColor(),
+                titleContentColor = appAlertDialogTitleColor(),
+                textContentColor = appAlertDialogTextColor(),
+                tonalElevation = AlertDialogDefaults.TonalElevation,
+                properties = SharedDialogProperties,
             )
         }
         if (showSavedManager) {
@@ -3430,6 +3442,13 @@ exit = SharedFadeExit,
                         Text("完成")
                     }
                 },
+                shape = appAlertDialogShape(),
+                containerColor = appAlertDialogContainerColor(),
+                iconContentColor = appAlertDialogIconColor(),
+                titleContentColor = appAlertDialogTitleColor(),
+                textContentColor = appAlertDialogTextColor(),
+                tonalElevation = AlertDialogDefaults.TonalElevation,
+                properties = SharedDialogProperties,
             )
         }
         // v6.19.0: every toggle/bucket/license/source filter
@@ -3973,6 +3992,10 @@ fun BatchProgressCard(state: StoreState) {
                 progress = { fraction },
                 modifier = SharedFillMaxWidth.height(10.dp)
                     .then(sharedClipModifier(MaterialTheme.shapes.extraSmall)),
+                    color = appLinearProgressColor(),
+                    trackColor = appLinearProgressTrackColor(),
+                    strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
+                    gapSize = ProgressIndicatorDefaults.LinearIndicatorTrackGapSize,
             )
             Text(
                 text = "总进度 ${(fraction * 100).toInt()}%",
@@ -4003,6 +4026,7 @@ fun UpdatesScreen(
                     Icon(Icons.Filled.Refresh, contentDescription = "重新检测")
                 }
             },
+            windowInsets = appTopAppBarWindowInsets(),
         )
         // Reading installedTick makes this recompose after installs.
         @Suppress("UNUSED_EXPRESSION")

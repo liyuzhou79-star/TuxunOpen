@@ -105,6 +105,8 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Switch
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -356,7 +358,7 @@ private fun MyRoot(
     onApp: (CatalogApp) -> Unit = {},
 ) {
     Column(modifier = SharedFillMaxSize) {
-        TopAppBar(colors = appTopAppBarColors(), title = { Text("我的", fontWeight = FontWeight.Bold) })
+        TopAppBar(colors = appTopAppBarColors(), title = { Text("我的", fontWeight = FontWeight.Bold) }, windowInsets = appTopAppBarWindowInsets())
         Column(
             modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
@@ -920,6 +922,7 @@ fun SubTopBar(title: String, onBack: () -> Unit) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
             }
         },
+        windowInsets = appTopAppBarWindowInsets(),
     )
 }
 
@@ -1288,6 +1291,13 @@ private fun OfflineScreen(
                     Text("先不")
                 }
             },
+            shape = appAlertDialogShape(),
+            containerColor = appAlertDialogContainerColor(),
+            iconContentColor = appAlertDialogIconColor(),
+            titleContentColor = appAlertDialogTitleColor(),
+            textContentColor = appAlertDialogTextColor(),
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+            properties = SharedDialogProperties,
         )
     }
 }
@@ -1806,6 +1816,10 @@ private fun DownloadQueueScreen(
                                             .then(sharedClipModifier(
                                                 MaterialTheme.shapes
                                                     .extraSmall)),
+                                                    color = appLinearProgressColor(),
+                                                    trackColor = appLinearProgressTrackColor(),
+                                                    strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
+                                                    gapSize = ProgressIndicatorDefaults.LinearIndicatorTrackGapSize,
                                     )
                                 }
                                 DownloadState.Queued,
@@ -1817,6 +1831,10 @@ private fun DownloadQueueScreen(
                                             .then(sharedClipModifier(
                                                 MaterialTheme.shapes
                                                     .extraSmall)),
+                                                    color = appLinearProgressColor(),
+                                                    trackColor = appLinearProgressTrackColor(),
+                                                    strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
+                                                    gapSize = ProgressIndicatorDefaults.LinearIndicatorTrackGapSize,
                                     )
                                 }
                                 else -> Unit
@@ -2489,6 +2507,10 @@ private fun InstalledScreen(
                                 modifier = SharedFillMaxWidth
                                     .then(SharedHeight8)
                                     .then(sharedClipModifier(MaterialTheme.shapes.extraSmall)),
+                                    color = appLinearProgressColor(),
+                                    trackColor = appLinearProgressTrackColor(),
+                                    strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
+                                    gapSize = ProgressIndicatorDefaults.LinearIndicatorTrackGapSize,
                             )
                             if (!selecting) {
                             Spacer(SharedHeight12)
@@ -2636,6 +2658,13 @@ private fun InstalledScreen(
                     contentPadding = SharedButtonContentPadding,
                 ) { Text("取消") }
             },
+            shape = appAlertDialogShape(),
+            containerColor = appAlertDialogContainerColor(),
+            iconContentColor = appAlertDialogIconColor(),
+            titleContentColor = appAlertDialogTitleColor(),
+            textContentColor = appAlertDialogTextColor(),
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+            properties = SharedDialogProperties,
         )
     }
     uninstallTarget?.letDirect { app ->
@@ -2682,6 +2711,13 @@ private fun InstalledScreen(
                     Text("取消")
                 }
             },
+            shape = appAlertDialogShape(),
+            containerColor = appAlertDialogContainerColor(),
+            iconContentColor = appAlertDialogIconColor(),
+            titleContentColor = appAlertDialogTitleColor(),
+            textContentColor = appAlertDialogTextColor(),
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+            properties = SharedDialogProperties,
         )
     }
 }
@@ -3379,6 +3415,13 @@ exit = SharedFadeExit,
                     Text("取消")
                 }
             },
+            shape = appAlertDialogShape(),
+            containerColor = appAlertDialogContainerColor(),
+            iconContentColor = appAlertDialogIconColor(),
+            titleContentColor = appAlertDialogTitleColor(),
+            textContentColor = appAlertDialogTextColor(),
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+            properties = SharedDialogProperties,
         )
     }
 }
@@ -3590,6 +3633,7 @@ appCardColors(MaterialTheme.colorScheme
             GroupCard {
                 Column(modifier = SharedPadding18) {
                     val history = listOfDirect(
+                        "v10.61.0 · 3130" to "弹窗、进度条、顶栏与底栏默认参数只建一份共享。",
                         "v10.60.0 · 3130" to "芯片与图标按钮补上官方形状变形，漏网默认颜色与形状补齐。",
                         "v10.59.0 · 3130" to "按钮内边距只建一份共享，底栏颜色按主题缓存。",
                         "v10.58.0 · 3121" to "卡片、按钮、芯片的默认阴影高度与边框只建一份共享。",
@@ -5055,6 +5099,13 @@ exit = SharedFadeExit,
                         Text("取消")
                     }
                 },
+                shape = appAlertDialogShape(),
+                containerColor = appAlertDialogContainerColor(),
+                iconContentColor = appAlertDialogIconColor(),
+                titleContentColor = appAlertDialogTitleColor(),
+                textContentColor = appAlertDialogTextColor(),
+                tonalElevation = AlertDialogDefaults.TonalElevation,
+                properties = SharedDialogProperties,
             )
         }
         // Slim (v6.6.0): this filter with an installed()
@@ -5304,6 +5355,13 @@ exit = SharedFadeExit,
                         renameGroupTarget = null
                     }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) { Text("取消") }
                 },
+                shape = appAlertDialogShape(),
+                containerColor = appAlertDialogContainerColor(),
+                iconContentColor = appAlertDialogIconColor(),
+                titleContentColor = appAlertDialogTitleColor(),
+                textContentColor = appAlertDialogTextColor(),
+                tonalElevation = AlertDialogDefaults.TonalElevation,
+                properties = SharedDialogProperties,
             )
         }
         deleteGroupTarget?.letDirect { target ->
@@ -5339,6 +5397,13 @@ exit = SharedFadeExit,
                         Text("取消")
                     }
                 },
+                shape = appAlertDialogShape(),
+                containerColor = appAlertDialogContainerColor(),
+                iconContentColor = appAlertDialogIconColor(),
+                titleContentColor = appAlertDialogTitleColor(),
+                textContentColor = appAlertDialogTextColor(),
+                tonalElevation = AlertDialogDefaults.TonalElevation,
+                properties = SharedDialogProperties,
             )
         }
         moveGroupApp?.letDirect { moveApp ->
@@ -5455,6 +5520,13 @@ exit = SharedFadeExit,
                         Text("取消")
                     }
                 },
+                shape = appAlertDialogShape(),
+                containerColor = appAlertDialogContainerColor(),
+                iconContentColor = appAlertDialogIconColor(),
+                titleContentColor = appAlertDialogTitleColor(),
+                textContentColor = appAlertDialogTextColor(),
+                tonalElevation = AlertDialogDefaults.TonalElevation,
+                properties = SharedDialogProperties,
             )
         }
         if (favoritesRaw.isNotEmptyDirect()) {
@@ -5639,6 +5711,13 @@ exit = SharedFadeExit,
                         Text("取消")
                     }
                 },
+                shape = appAlertDialogShape(),
+                containerColor = appAlertDialogContainerColor(),
+                iconContentColor = appAlertDialogIconColor(),
+                titleContentColor = appAlertDialogTitleColor(),
+                textContentColor = appAlertDialogTextColor(),
+                tonalElevation = AlertDialogDefaults.TonalElevation,
+                properties = SharedDialogProperties,
             )
         }
         AnimatedContent(
@@ -7600,6 +7679,13 @@ exit = SharedFadeExit,
                     Text("取消")
                 }
             },
+            shape = appAlertDialogShape(),
+            containerColor = appAlertDialogContainerColor(),
+            iconContentColor = appAlertDialogIconColor(),
+            titleContentColor = appAlertDialogTitleColor(),
+            textContentColor = appAlertDialogTextColor(),
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+            properties = SharedDialogProperties,
         )
     }
 }

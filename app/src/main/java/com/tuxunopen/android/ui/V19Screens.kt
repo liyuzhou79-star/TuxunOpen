@@ -73,6 +73,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -987,6 +989,13 @@ fun SubscriptionManageScreen(
                     Text("取消")
                 }
             },
+            shape = appAlertDialogShape(),
+            containerColor = appAlertDialogContainerColor(),
+            iconContentColor = appAlertDialogIconColor(),
+            titleContentColor = appAlertDialogTitleColor(),
+            textContentColor = appAlertDialogTextColor(),
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+            properties = SharedDialogProperties,
         )
     }
 }
@@ -1293,6 +1302,9 @@ private fun PerfBar(
             } else {
                 MaterialTheme.colorScheme.primary
             },
+            trackColor = appLinearProgressTrackColor(),
+            strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
+            gapSize = ProgressIndicatorDefaults.LinearIndicatorTrackGapSize,
         )
     }
 }
@@ -2049,6 +2061,13 @@ fun PerformanceScreen(
                     Text("取消")
                 }
             },
+            shape = appAlertDialogShape(),
+            containerColor = appAlertDialogContainerColor(),
+            iconContentColor = appAlertDialogIconColor(),
+            titleContentColor = appAlertDialogTitleColor(),
+            textContentColor = appAlertDialogTextColor(),
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+            properties = SharedDialogProperties,
         )
     }
     if (confirmCleanIcons) {
@@ -2082,6 +2101,13 @@ fun PerformanceScreen(
                     Text("取消")
                 }
             },
+            shape = appAlertDialogShape(),
+            containerColor = appAlertDialogContainerColor(),
+            iconContentColor = appAlertDialogIconColor(),
+            titleContentColor = appAlertDialogTitleColor(),
+            textContentColor = appAlertDialogTextColor(),
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+            properties = SharedDialogProperties,
         )
     }
 }
@@ -2557,7 +2583,7 @@ fun ShareCardDialog(
         busy = false
     }
 
-    Dialog(onDismissRequest = onDismiss) {
+    Dialog(onDismissRequest = onDismiss, properties = SharedDialogProperties) {
         Card(
             modifier = SharedFillMaxWidthHeightInMax760,
             shape = MaterialTheme.shapes.extraLarge,

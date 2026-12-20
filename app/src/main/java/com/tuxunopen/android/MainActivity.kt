@@ -35,6 +35,7 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -67,6 +68,11 @@ import com.tuxunopen.android.ui.UpdatesScreen
 import com.tuxunopen.android.ui.appButtonShapes
 import com.tuxunopen.android.ui.appTextButtonColors
 import com.tuxunopen.android.ui.appNavigationBarItemColors
+import com.tuxunopen.android.ui.appNavigationBarContainerColor
+import com.tuxunopen.android.ui.appNavigationBarContentColor
+import com.tuxunopen.android.ui.appNavigationBarWindowInsets
+import com.tuxunopen.android.ui.appScaffoldContainerColor
+import com.tuxunopen.android.ui.appScaffoldContentColor
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.takeIfDirect
@@ -448,11 +454,22 @@ private fun StoreRoot(shortcut: String? = null) {
             OnboardingScreen { state.finishOnboarding() }
         } else {
         Scaffold(
+            containerColor = appScaffoldContainerColor(),
+            contentColor = appScaffoldContentColor(),
             bottomBar = {
                 if (detailApp == null && !searching && !comparing &&
                     !depthOpen && !recommendOpen
                 ) {
-                    NavigationBar {
+                    NavigationBar(
+                        containerColor =
+                            appNavigationBarContainerColor(),
+                        contentColor =
+                            appNavigationBarContentColor(),
+                        tonalElevation =
+                            NavigationBarDefaults.Elevation,
+                        windowInsets =
+                            appNavigationBarWindowInsets(),
+                    ) {
                         NavigationBarItem(
                             selected = tab == Tab.HOME,
                             onClick = {

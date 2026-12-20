@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -750,6 +751,13 @@ fun GitHubStarButton(app: CatalogApp) {
                     Text("知道了")
                 }
             },
+            shape = appAlertDialogShape(),
+            containerColor = appAlertDialogContainerColor(),
+            iconContentColor = appAlertDialogIconColor(),
+            titleContentColor = appAlertDialogTitleColor(),
+            textContentColor = appAlertDialogTextColor(),
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+            properties = SharedDialogProperties,
         )
     }
 }

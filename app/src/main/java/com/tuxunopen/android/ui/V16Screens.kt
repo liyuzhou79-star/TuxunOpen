@@ -47,6 +47,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.getValue
@@ -141,6 +143,10 @@ private fun StatBar(label: String, valueText: String, fraction: Float) {
             progress = { fraction.coerceInDirect(0f, 1f) },
             modifier = SharedFillMaxWidthHeight8
                 .then(sharedClipModifier(MaterialTheme.shapes.extraSmall)),
+                color = appLinearProgressColor(),
+                trackColor = appLinearProgressTrackColor(),
+                strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
+                gapSize = ProgressIndicatorDefaults.LinearIndicatorTrackGapSize,
         )
     }
 }
@@ -934,6 +940,13 @@ fun TrafficStatsScreen(
                     contentPadding = SharedButtonContentPadding,
                 ) { Text("取消") }
             },
+            shape = appAlertDialogShape(),
+            containerColor = appAlertDialogContainerColor(),
+            iconContentColor = appAlertDialogIconColor(),
+            titleContentColor = appAlertDialogTitleColor(),
+            textContentColor = appAlertDialogTextColor(),
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+            properties = SharedDialogProperties,
         )
     }
 

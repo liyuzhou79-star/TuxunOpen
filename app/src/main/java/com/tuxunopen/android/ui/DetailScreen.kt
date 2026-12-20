@@ -64,6 +64,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -211,6 +212,7 @@ fun DetailScreen(
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
                 }
             },
+            windowInsets = appTopAppBarWindowInsets(),
         )
         // Landscape / wide two-pane (v1.1.0): summary + install
         // pinned left, details scroll right. Portrait keeps the
@@ -1565,6 +1567,13 @@ private fun PermissionGroupRow(group: PermissionGroup) {
                     Text("知道了")
                 }
             },
+            shape = appAlertDialogShape(),
+            containerColor = appAlertDialogContainerColor(),
+            iconContentColor = appAlertDialogIconColor(),
+            titleContentColor = appAlertDialogTitleColor(),
+            textContentColor = appAlertDialogTextColor(),
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+            properties = SharedDialogProperties,
         )
     }
 }
@@ -1635,6 +1644,13 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
             confirmButton = {
                 TextButton(colors = appTextButtonColors(), onClick = { show = false }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) { Text("知道了") }
             },
+            shape = appAlertDialogShape(),
+            containerColor = appAlertDialogContainerColor(),
+            iconContentColor = appAlertDialogIconColor(),
+            titleContentColor = appAlertDialogTitleColor(),
+            textContentColor = appAlertDialogTextColor(),
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+            properties = SharedDialogProperties,
         )
     }
 }

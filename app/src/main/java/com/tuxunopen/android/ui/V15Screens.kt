@@ -51,6 +51,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -563,6 +565,10 @@ exit = SharedFadeExit,
                                     .then(sharedClipModifier(
                                         MaterialTheme.shapes
                                             .extraSmall)),
+                                            color = appLinearProgressColor(),
+                                            trackColor = appLinearProgressTrackColor(),
+                                            strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
+                                            gapSize = ProgressIndicatorDefaults.LinearIndicatorTrackGapSize,
                             )
                             for (id in operation.appIds) {
                                 val app = appsById[id]
@@ -939,6 +945,13 @@ exit = SharedFadeExit,
                     contentPadding = SharedButtonContentPadding,
                 ) { Text("取消") }
             },
+            shape = appAlertDialogShape(),
+            containerColor = appAlertDialogContainerColor(),
+            iconContentColor = appAlertDialogIconColor(),
+            titleContentColor = appAlertDialogTitleColor(),
+            textContentColor = appAlertDialogTextColor(),
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+            properties = SharedDialogProperties,
         )
     }
 
@@ -1025,6 +1038,13 @@ exit = SharedFadeExit,
                     contentPadding = SharedButtonContentPadding,
                 ) { Text("取消") }
             },
+            shape = appAlertDialogShape(),
+            containerColor = appAlertDialogContainerColor(),
+            iconContentColor = appAlertDialogIconColor(),
+            titleContentColor = appAlertDialogTitleColor(),
+            textContentColor = appAlertDialogTextColor(),
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+            properties = SharedDialogProperties,
         )
     }
 
@@ -1169,6 +1189,13 @@ exit = SharedFadeExit,
                     Text("关闭")
                 }
             },
+            shape = appAlertDialogShape(),
+            containerColor = appAlertDialogContainerColor(),
+            iconContentColor = appAlertDialogIconColor(),
+            titleContentColor = appAlertDialogTitleColor(),
+            textContentColor = appAlertDialogTextColor(),
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+            properties = SharedDialogProperties,
         )
     }
 }
@@ -1549,6 +1576,13 @@ exit = SharedFadeExit,
                     contentPadding = SharedButtonContentPadding,
                 ) { Text("取消") }
             },
+            shape = appAlertDialogShape(),
+            containerColor = appAlertDialogContainerColor(),
+            iconContentColor = appAlertDialogIconColor(),
+            titleContentColor = appAlertDialogTitleColor(),
+            textContentColor = appAlertDialogTextColor(),
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+            properties = SharedDialogProperties,
         )
     }
 }
@@ -1735,6 +1769,10 @@ fun PreloadSettingsCard(state: StoreState) {
                 modifier = SharedFillMaxWidth
                     .then(SharedHeight8)
                     .then(sharedClipModifier(MaterialTheme.shapes.extraSmall)),
+                    color = appLinearProgressColor(),
+                    trackColor = appLinearProgressTrackColor(),
+                    strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
+                    gapSize = ProgressIndicatorDefaults.LinearIndicatorTrackGapSize,
             )
         }
         Spacer(SharedHeight10)

@@ -111,6 +111,13 @@ import androidx.compose.material3.NavigationBarItemColors
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.ChipShapes
 import androidx.compose.material3.IconButtonShapes
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.DividerDefaults
+import androidx.compose.material3.NavigationBarDefaults
+import androidx.compose.material3.ProgressIndicatorDefaults
+import androidx.compose.material3.contentColorFor
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -731,6 +738,119 @@ internal val RowContentPadding2 = PaddingValues(
 )
 internal val ZeroContentPadding = PaddingValues(0.dp)
 internal val PageSpacedBy10 = Arrangement.spacedBy(10.dp)
+
+// Perf (v10.61.0): dialog / progress / top-bar /
+// bottom-bar / scaffold / divider sites passed no
+// shape, colors or window insets, so the Material3
+// Defaults getters ran at every site on every
+// recomposition and each AlertDialog built a fresh
+// DialogProperties. Pass the exact same Defaults
+// output cached once per color-scheme identity
+// (dialog shape per shape-table identity, insets
+// wrappers read live insets values) and one shared
+// DialogProperties; every value is identical, only
+// object identity is stable. A scheme or shape
+// change rebuilds the cached value.
+internal val SharedDialogProperties: DialogProperties =
+    DialogProperties()
+
+private var cachedAlertDialogShapeFor:
+    androidx.compose.material3.Shapes? = null
+private var cachedAlertDialogShape: Shape? = null
+
+@Composable
+internal fun appAlertDialogShape(): Shape {
+    val shapes = MaterialTheme.shapes
+    val cached = cachedAlertDialogShape
+    if (cached != null && cachedAlertDialogShapeFor === shapes) {
+        return cached
+    }
+    val fresh = AlertDialogDefaults.shape
+    cachedAlertDialogShapeFor = shapes
+    cachedAlertDialogShape = fresh
+    return fresh
+}
+
+@Composable
+internal fun appAlertDialogContainerColor(): Color =
+    sharedDefault("alertDialogContainerColor") {
+        AlertDialogDefaults.containerColor
+    }
+
+@Composable
+internal fun appAlertDialogIconColor(): Color =
+    sharedDefault("alertDialogIconColor") {
+        AlertDialogDefaults.iconContentColor
+    }
+
+@Composable
+internal fun appAlertDialogTitleColor(): Color =
+    sharedDefault("alertDialogTitleColor") {
+        AlertDialogDefaults.titleContentColor
+    }
+
+@Composable
+internal fun appAlertDialogTextColor(): Color =
+    sharedDefault("alertDialogTextColor") {
+        AlertDialogDefaults.textContentColor
+    }
+
+@Composable
+internal fun appLinearProgressColor(): Color =
+    sharedDefault("linearProgressColor") {
+        ProgressIndicatorDefaults.linearColor
+    }
+
+@Composable
+internal fun appLinearProgressTrackColor(): Color =
+    sharedDefault("linearProgressTrackColor") {
+        ProgressIndicatorDefaults.linearTrackColor
+    }
+
+@Composable
+internal fun appTopAppBarWindowInsets(): WindowInsets =
+    sharedDefault("topAppBarWindowInsets") {
+        TopAppBarDefaults.windowInsets
+    }
+
+@Composable
+internal fun appNavigationBarContainerColor(): Color =
+    sharedDefault("navigationBarContainerColor") {
+        NavigationBarDefaults.containerColor
+    }
+
+@Composable
+internal fun appNavigationBarContentColor(): Color =
+    sharedDefault("navigationBarContentColor") {
+        contentColorFor(
+            NavigationBarDefaults.containerColor)
+    }
+
+@Composable
+internal fun appNavigationBarWindowInsets(): WindowInsets =
+    sharedDefault("navigationBarWindowInsets") {
+        NavigationBarDefaults.windowInsets
+    }
+
+@Composable
+internal fun appScaffoldContainerColor(): Color =
+    sharedDefault("scaffoldContainerColor") {
+        MaterialTheme.colorScheme.background
+    }
+
+@Composable
+internal fun appScaffoldContentColor(): Color =
+    sharedDefault("scaffoldContentColor") {
+        contentColorFor(
+            MaterialTheme.colorScheme.background)
+    }
+
+@Composable
+internal fun appDividerColor(): Color =
+    sharedDefault("dividerColor") {
+        DividerDefaults.color
+    }
+
 
 // Perf (v10.59.0): expressive button sites that pass
 // shapes but no contentPadding evaluated
@@ -2609,6 +2729,10 @@ fun InstallButton(
                         modifier = SharedFillMaxWidth
                             .then(SharedHeight6)
                             .then(sharedClipModifier(MaterialTheme.shapes.extraSmall)),
+                            color = appLinearProgressColor(),
+                            trackColor = appLinearProgressTrackColor(),
+                            strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
+                            gapSize = ProgressIndicatorDefaults.LinearIndicatorTrackGapSize,
                     )
                     // Retry wiring: the downloader's plain-language
                     // note (or the attempt count) is shown, never
