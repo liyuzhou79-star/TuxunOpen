@@ -1702,7 +1702,7 @@ private val catalogSubscriptionComparator:
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-internal fun perfSampleDirect(
+internal fun perfSampleEntry(
     kind: PerfEventKind,
     durationMillis: Long,
     timeMillis: Long = 0L,
@@ -1711,15 +1711,15 @@ internal fun perfSampleDirect(
     ok: Boolean = true,
 ): PerfSample = PerfSample(kind = kind, durationMillis = durationMillis, timeMillis = timeMillis, detail = detail, appCount = appCount, ok = ok)
 
-internal fun shareCardFactDirect(
+internal fun shareCardFactEntry(
     label: String,
     value: String,
 ): ShareCardFact = ShareCardFact(label = label, value = value)
 
-internal fun normalizeSubscriptionValueDirect(value: String): String =
+internal fun normalizeSubscriptionValueEntry(value: String): String =
     normalizeSubscriptionValue(value = value)
 
-internal fun formatPerfMillisDirect(millis: Long): String =
+internal fun formatPerfMillisEntry(millis: Long): String =
     formatPerfMillis(millis = millis)
 
 // v10.107.0 shared entries: StoreState,
@@ -1814,24 +1814,3 @@ internal fun CatalogSubscriptionStore.mergeImportedCatalogSubscriptionStoreEntry
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal fun formatPerfMillisEntry(millis: Long): String =
-    formatPerfMillisDirect(millis = millis)
-
-internal fun normalizeSubscriptionValueEntry(value: String): String =
-    normalizeSubscriptionValueDirect(value = value)
-
-internal fun perfSampleEntry(
-    kind: PerfEventKind,
-    durationMillis: Long,
-    timeMillis: Long = 0L,
-    detail: String = "",
-    appCount: Int = -1,
-    ok: Boolean = true,
-): PerfSample =
-    perfSampleDirect(kind = kind, durationMillis = durationMillis, timeMillis = timeMillis, detail = detail, appCount = appCount, ok = ok)
-
-internal fun shareCardFactEntry(
-    label: String,
-    value: String,
-): ShareCardFact =
-    shareCardFactDirect(label = label, value = value)

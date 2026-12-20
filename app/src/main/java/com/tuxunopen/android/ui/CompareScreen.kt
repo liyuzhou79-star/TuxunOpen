@@ -34,7 +34,6 @@ import com.tuxunopen.android.data.stringBuilderEntry
 import androidx.compose.runtime.Immutable
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.items
@@ -43,13 +42,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
 import com.tuxunopen.android.data.CatalogApp
-import com.tuxunopen.android.data.DownloadState
-import com.tuxunopen.android.data.formatSize
-import com.tuxunopen.android.data.formatStars
 import com.tuxunopen.android.data.compareApps
-import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.replaceCompareUnsafeEntry
 import com.tuxunopen.android.data.trimEntry
 import com.tuxunopen.android.data.isNotBlankEntry
@@ -1044,7 +1038,7 @@ private fun comparePlainNamesCached(
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-private fun compareRowDirect(
+private fun compareRowEntry(
     label: String,
     left: String,
     right: String,
@@ -1071,10 +1065,3 @@ private fun comparePickedCachedEntry(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-private fun compareRowEntry(
-    label: String,
-    left: String,
-    right: String,
-    winner: Int = 0,
-): CompareRow =
-    compareRowDirect(label = label, left = left, right = right, winner = winner)

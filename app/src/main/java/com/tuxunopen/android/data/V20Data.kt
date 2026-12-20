@@ -1420,7 +1420,7 @@ data class CatalogFreshnessBuckets(
             olderThan365 + unknownDate
 
     /** (label, count) rows in page order, for bar rendering. */
-    fun rows(): List<Pair<String, Int>> = listOfDirect(
+    fun rows(): List<Pair<String, Int>> = listOfEntry(
         "近 30 天有新版" to fresh30,
         "31–90 天前更新" to days31To90,
         "91–365 天前更新" to days91To365,
@@ -2202,7 +2202,7 @@ object CatalogCoverageReports {
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-internal fun featureChecklistItemDirect(
+internal fun featureChecklistItemEntry(
     id: String,
     group: FeatureGroup,
     title: String,
@@ -2214,7 +2214,7 @@ internal fun featureChecklistItemDirect(
     action: FeatureAction? = null,
 ): FeatureChecklistItem = FeatureChecklistItem(id = id, group = group, title = title, description = description, entry = entry, sinceVersion = sinceVersion, note = note, iconId = iconId, action = action)
 
-internal fun catalogFreshnessBucketsDirect(
+internal fun catalogFreshnessBucketsEntry(
     fresh30: Int,
     days31To90: Int,
     days91To365: Int,
@@ -2265,24 +2265,3 @@ internal fun CatalogCoverageReports.buildCatalogCoverageReportsEntry(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal fun catalogFreshnessBucketsEntry(
-    fresh30: Int,
-    days31To90: Int,
-    days91To365: Int,
-    olderThan365: Int,
-    unknownDate: Int,
-): CatalogFreshnessBuckets =
-    catalogFreshnessBucketsDirect(fresh30 = fresh30, days31To90 = days31To90, days91To365 = days91To365, olderThan365 = olderThan365, unknownDate = unknownDate)
-
-internal fun featureChecklistItemEntry(
-    id: String,
-    group: FeatureGroup,
-    title: String,
-    description: String,
-    entry: String,
-    sinceVersion: String,
-    note: String = "",
-    iconId: String = "checklist",
-    action: FeatureAction? = null,
-): FeatureChecklistItem =
-    featureChecklistItemDirect(id = id, group = group, title = title, description = description, entry = entry, sinceVersion = sinceVersion, note = note, iconId = iconId, action = action)

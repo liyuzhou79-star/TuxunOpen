@@ -31,10 +31,7 @@ import com.tuxunopen.android.data.toFloatEntry
 
 import androidx.compose.runtime.Immutable
 import com.tuxunopen.android.data.alsoEntry
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -42,12 +39,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.CatalogRepository
-import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.StorageCleanResult
 import com.tuxunopen.android.data.StorageManager
-import com.tuxunopen.android.data.formatDate
-import com.tuxunopen.android.data.formatRetentionDays
-import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.offlineRetentionDayPresets
 import com.tuxunopen.android.data.takeCachedEntry
 import com.tuxunopen.android.data.isBlankEntry
@@ -886,7 +879,7 @@ private fun storageRowsStore(
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-private fun storageRowSpecDirect(
+private fun storageRowSpecEntry(
     key: String,
     icon: ImageVector,
     title: String,
@@ -902,12 +895,3 @@ private fun storageRowSpecDirect(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-private fun storageRowSpecEntry(
-    key: String,
-    icon: ImageVector,
-    title: String,
-    detail: String,
-    bytes: Long,
-    cleanLabel: String?,
-): StorageRowSpec =
-    storageRowSpecDirect(key = key, icon = icon, title = title, detail = detail, bytes = bytes, cleanLabel = cleanLabel)

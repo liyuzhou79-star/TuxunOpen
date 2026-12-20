@@ -355,15 +355,7 @@ import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.USER_AGENT
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.InstalledInfo
-import com.tuxunopen.android.data.formatAge
-import com.tuxunopen.android.data.formatSize
-import com.tuxunopen.android.data.formatStars
-import com.tuxunopen.android.data.hasUpdate
-import com.tuxunopen.android.data.hexString
-import com.tuxunopen.android.data.publishedAgeDays
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.IdentityHashMap
 import java.net.HttpURLConnection
@@ -382,7 +374,6 @@ import com.tuxunopen.android.data.maxEntry
 import com.tuxunopen.android.data.orEmptyEntry
 import com.tuxunopen.android.data.letEntry
 import com.tuxunopen.android.data.applyEntry
-import com.tuxunopen.android.data.isSafeHttpsAuthority
 import com.tuxunopen.android.data.endsWithEntry
 import com.tuxunopen.android.data.alsoEntry
 import com.tuxunopen.android.data.emptySetEntry
@@ -5569,13 +5560,13 @@ internal val SharedWidthIn64To96PaddingHorizontal4: Modifier =
 // inline form, so state, effect keys, animation
 // curves and values are unchanged at every site.
 @Composable
-internal fun <T> rememberDirect(
+internal fun <T> rememberEntry(
     vararg keys: Any?,
     calculation: () -> T,
 ): T = remember(*keys, calculation = calculation)
 
 @Composable
-internal fun launchedEffectDirect(
+internal fun launchedEffectEntry(
     vararg keys: Any?,
     block: suspend kotlinx.coroutines.CoroutineScope.() -> Unit,
 ) {
@@ -5663,21 +5654,21 @@ internal val SharedContentScaleFit =
 internal val SharedToastLengthShort: Int =
     android.widget.Toast.LENGTH_SHORT
 
-internal fun toastMakeTextDirect(
+internal fun toastMakeTextEntry(
     context: android.content.Context,
     text: CharSequence,
     duration: Int,
 ): android.widget.Toast =
     android.widget.Toast.makeText(context, text, duration)
 
-internal fun sendIntentDirect(): android.content.Intent =
+internal fun sendIntentEntry(): android.content.Intent =
     intentEntry(SharedIntentActionSend)
 
-internal fun uriParseDirect(uriString: String): android.net.Uri =
+internal fun uriParseEntry(uriString: String): android.net.Uri =
     android.net.Uri.parse(uriString)
 
 @Composable
-internal fun animateFloatDirect(
+internal fun animateFloatEntry(
     targetValue: Float,
     animationSpec:
         androidx.compose.animation.core.AnimationSpec<Float>,
@@ -5690,7 +5681,7 @@ internal fun animateFloatDirect(
     )
 
 @Composable
-internal fun rememberLazyListStateDirect():
+internal fun rememberLazyListStateEntry():
     androidx.compose.foundation.lazy.LazyListState =
     androidx.compose.foundation.lazy.rememberLazyListState()
 
@@ -5809,11 +5800,11 @@ internal fun AppSpacer(modifier: Modifier) {
 // v10.96.0 shared entries: navigation enum constants
 // and haptic ticks written once; exact same values
 // and calls as the sites they replaced.
-internal fun hapticsTickDirect() {
+internal fun hapticsTickEntry() {
     Haptics.tickHapticsEntry()
 }
 
-internal fun hapticsDoubleClickDirect() {
+internal fun hapticsDoubleClickEntry() {
     Haptics.doubleClickHapticsEntry()
 }
 
@@ -5978,39 +5969,39 @@ internal val SharedV20ActionWidget: V20Action = V20Action.WIDGET
 // Each forwards to the exact call it replaced with
 // the same parameter names and defaults; sizes,
 // roles, order and text unchanged.
-internal fun Modifier.thenDirect(
+internal fun Modifier.thenEntry(
     other: Modifier,
 ): Modifier = then(other)
 
-internal fun Modifier.paddingDirect(
+internal fun Modifier.paddingEntry(
     all: androidx.compose.ui.unit.Dp,
 ): Modifier = padding(all)
 
-internal fun Modifier.paddingDirect(
+internal fun Modifier.paddingEntry(
     horizontal: androidx.compose.ui.unit.Dp = 0.dp,
     vertical: androidx.compose.ui.unit.Dp = 0.dp,
 ): Modifier = padding(horizontal, vertical)
 
-internal fun Modifier.paddingDirect(
+internal fun Modifier.paddingEntry(
     start: androidx.compose.ui.unit.Dp = 0.dp,
     top: androidx.compose.ui.unit.Dp = 0.dp,
     end: androidx.compose.ui.unit.Dp = 0.dp,
     bottom: androidx.compose.ui.unit.Dp = 0.dp,
 ): Modifier = padding(start, top, end, bottom)
 
-internal fun Modifier.paddingDirect(
+internal fun Modifier.paddingEntry(
     paddingValues: PaddingValues,
 ): Modifier = padding(paddingValues)
 
-internal fun Modifier.heightDirect(
+internal fun Modifier.heightEntry(
     height: androidx.compose.ui.unit.Dp,
 ): Modifier = height(height)
 
-internal fun Modifier.widthDirect(
+internal fun Modifier.widthEntry(
     width: androidx.compose.ui.unit.Dp,
 ): Modifier = width(width)
 
-internal fun Modifier.clickableDirect(
+internal fun Modifier.clickableEntry(
     enabled: Boolean = true,
     onClickLabel: String? = null,
     role: androidx.compose.ui.semantics.Role? = null,
@@ -6026,26 +6017,26 @@ internal fun Modifier.clickableDirect(
 // widthIn/fillMax*, Spacer/Column/Row/Box and color
 // spellings written once. Values and layout are
 // exactly what each replaced spelling produced.
-internal fun Modifier.sizeDirect(size: Dp): Modifier = size(size)
+internal fun Modifier.sizeEntry(size: Dp): Modifier = size(size)
 
-internal fun Modifier.sizeDirect(
+internal fun Modifier.sizeEntry(
     width: Dp,
     height: Dp,
 ): Modifier = size(width, height)
 
-internal fun Modifier.sizeDirect(size: DpSize): Modifier = size(size)
+internal fun Modifier.sizeEntry(size: DpSize): Modifier = size(size)
 
 @Composable
-internal fun AppSpacerDirect(modifier: Modifier = Modifier) {
+internal fun AppSpacerEntry(modifier: Modifier = Modifier) {
     Spacer(modifier)
 }
 
-internal fun colorDirect(value: Long): Color = Color(value)
+internal fun colorEntry(value: Long): Color = Color(value)
 
 internal val SharedColorUnspecified: Color = Color.Unspecified
 
 @Composable
-internal fun AppColumnDirect(
+internal fun AppColumnAllEntry(
     modifier: Modifier = Modifier,
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
@@ -6055,7 +6046,7 @@ internal fun AppColumnDirect(
 }
 
 @Composable
-internal fun AppRowDirect(
+internal fun AppRowEntry(
     modifier: Modifier = Modifier,
     horizontalArrangement: Arrangement.Horizontal = Arrangement.Start,
     verticalAlignment: Alignment.Vertical = Alignment.Top,
@@ -6065,7 +6056,7 @@ internal fun AppRowDirect(
 }
 
 @Composable
-internal fun AppBoxDirect(
+internal fun AppBoxAllEntry(
     modifier: Modifier = Modifier,
     contentAlignment: Alignment = Alignment.TopStart,
     propagateMinConstraints: Boolean = false,
@@ -6074,25 +6065,25 @@ internal fun AppBoxDirect(
     Box(modifier, contentAlignment, propagateMinConstraints, content)
 }
 
-internal fun Modifier.semanticsDirect(
+internal fun Modifier.semanticsEntry(
     mergeDescendants: Boolean = false,
     properties: SemanticsPropertyReceiver.() -> Unit,
 ): Modifier = semantics(mergeDescendants, properties)
 
-internal fun Modifier.widthInDirect(
+internal fun Modifier.widthInEntry(
     min: Dp = Dp.Unspecified,
     max: Dp = Dp.Unspecified,
 ): Modifier = widthIn(min, max)
 
-internal fun Modifier.fillMaxWidthDirect(
+internal fun Modifier.fillMaxWidthEntry(
     fraction: Float = 1f,
 ): Modifier = fillMaxWidth(fraction)
 
-internal fun Modifier.fillMaxSizeDirect(
+internal fun Modifier.fillMaxSizeEntry(
     fraction: Float = 1f,
 ): Modifier = fillMaxSize(fraction)
 
-internal fun Modifier.fillMaxHeightDirect(
+internal fun Modifier.fillMaxHeightEntry(
     fraction: Float = 1f,
 ): Modifier = fillMaxHeight(fraction)
 
@@ -6103,12 +6094,12 @@ internal fun Modifier.fillMaxHeightDirect(
 // call it replaced with the same parameter names and
 // defaults; order, sizes and text unchanged.
 @Composable
-internal fun SectionTitleDirect(text: String) {
+internal fun SectionTitleEntry(text: String) {
     SectionTitle(text)
 }
 
 @Composable
-internal fun MenuRowDirect(
+internal fun MenuRowEntry(
     icon: ImageVector,
     title: String,
     subtitle: String,
@@ -6118,7 +6109,7 @@ internal fun MenuRowDirect(
 }
 
 @Composable
-internal fun EmptyStateDirect(
+internal fun EmptyStateEntry(
     icon: ImageVector,
     title: String,
     subtitle: String,
@@ -6129,7 +6120,7 @@ internal fun EmptyStateDirect(
 }
 
 @Composable
-internal fun SubTopBarDirect(
+internal fun SubTopBarEntry(
     title: String,
     onBack: () -> Unit,
 ) {
@@ -6137,7 +6128,7 @@ internal fun SubTopBarDirect(
 }
 
 @Composable
-internal fun SwitchRowDirect(
+internal fun SwitchRowEntry(
     icon: ImageVector,
     title: String,
     subtitle: String,
@@ -6148,7 +6139,7 @@ internal fun SwitchRowDirect(
 }
 
 @Composable
-internal fun AppRowDirect(
+internal fun AppRowEntry(
     app: com.tuxunopen.android.data.CatalogApp,
     installed: com.tuxunopen.android.data.InstalledInfo?,
     download: com.tuxunopen.android.data.DownloadState,
@@ -6181,7 +6172,7 @@ internal fun AppRowDirect(
 }
 
 @Composable
-internal fun <S> AnimatedContentDirect(
+internal fun <S> AnimatedContentEntry(
     targetState: S,
     modifier: Modifier = Modifier,
     transitionSpec: AnimatedContentTransitionScope<S>.() -> ContentTransform = {
@@ -6204,7 +6195,7 @@ internal fun <S> AnimatedContentDirect(
 }
 
 @Composable
-internal fun <T : Any> rememberSaveableDirect(
+internal fun <T : Any> rememberSaveableEntry(
     vararg inputs: Any?,
     saver: Saver<T, out Any> = autoSaver(),
     key: String? = null,
@@ -6217,7 +6208,7 @@ internal fun <T : Any> rememberSaveableDirect(
 )
 
 @Composable
-internal fun <T> rememberSaveableDirect(
+internal fun <T> rememberSaveableEntry(
     vararg inputs: Any?,
     stateSaver: Saver<T, out Any>,
     key: String? = null,
@@ -6230,7 +6221,7 @@ internal fun <T> rememberSaveableDirect(
 )
 
 @Composable
-internal fun CardDirect(
+internal fun CardEntry(
     modifier: Modifier = Modifier,
     shape: Shape = CardDefaults.shape,
     colors: CardColors = CardDefaults.cardColors(),
@@ -6249,7 +6240,7 @@ internal fun CardDirect(
 }
 
 @Composable
-internal fun CardDirect(
+internal fun CardEntry(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -6274,7 +6265,7 @@ internal fun CardDirect(
 }
 
 @Composable
-internal fun BadgeDirect(
+internal fun BadgeEntry(
     modifier: Modifier = Modifier,
     containerColor: Color = BadgeDefaults.containerColor,
     contentColor: Color? = null,
@@ -6297,7 +6288,7 @@ internal fun BadgeDirect(
 }
 
 @Composable
-internal fun TextButtonDirect(
+internal fun TextButtonEntry(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -6324,7 +6315,7 @@ internal fun TextButtonDirect(
 }
 
 @Composable
-internal fun IconDirect(
+internal fun IconEntry(
     imageVector: ImageVector,
     contentDescription: String?,
     modifier: Modifier = Modifier,
@@ -6344,7 +6335,7 @@ internal fun IconDirect(
 // and layout are exactly what each replaced
 // spelling produced.
 
-internal fun LazyListScope.itemDirect(
+internal fun LazyListScope.itemEntry(
     key: Any? = null,
     contentType: Any? = null,
     content: @Composable LazyItemScope.() -> Unit,
@@ -6352,7 +6343,7 @@ internal fun LazyListScope.itemDirect(
     item(key, contentType, content)
 }
 
-internal fun <T> LazyListScope.itemsDirect(
+internal fun <T> LazyListScope.itemsEntry(
     list: List<T>,
     key: ((item: T) -> Any)? = null,
     contentType: ((item: T) -> Any?)? = null,
@@ -6361,7 +6352,7 @@ internal fun <T> LazyListScope.itemsDirect(
     items(list, key, contentType ?: { null }, itemContent)
 }
 
-internal fun LazyListScope.itemsDirect(
+internal fun LazyListScope.itemsEntry(
     count: Int,
     key: ((index: Int) -> Any)? = null,
     contentType: ((index: Int) -> Any?)? = null,
@@ -6370,7 +6361,7 @@ internal fun LazyListScope.itemsDirect(
     items(count, key, contentType ?: { null }, itemContent)
 }
 
-internal fun <T> LazyListScope.itemsIndexedDirect(
+internal fun <T> LazyListScope.itemsIndexedEntry(
     list: List<T>,
     key: ((index: Int, item: T) -> Any)? = null,
     contentType: ((index: Int, item: T) -> Any?)? = null,
@@ -6385,7 +6376,7 @@ internal fun <T> LazyListScope.itemsIndexedDirect(
 }
 
 @Composable
-internal fun AppTextDirect(
+internal fun AppTextEntry(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
@@ -6424,7 +6415,7 @@ internal fun AppTextDirect(
 }
 
 @Composable
-internal fun AppTextDirect(
+internal fun AppTextEntry(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
@@ -6474,32 +6465,32 @@ internal fun appDensity(): androidx.compose.ui.unit.Density =
 @Composable
 internal fun appContentColor(): Color = LocalContentColor.current
 
-internal fun Modifier.backgroundDirect(
+internal fun Modifier.backgroundEntry(
     color: Color,
     shape: Shape =
         androidx.compose.ui.graphics.RectangleShape,
 ): Modifier = background(color, shape)
 
-internal fun Modifier.backgroundDirect(
+internal fun Modifier.backgroundEntry(
     brush: androidx.compose.ui.graphics.Brush,
     shape: Shape =
         androidx.compose.ui.graphics.RectangleShape,
     alpha: Float = 1f,
 ): Modifier = background(brush, shape, alpha)
 
-internal fun Modifier.heightInDirect(
+internal fun Modifier.heightInEntry(
     min: Dp = Dp.Unspecified,
     max: Dp = Dp.Unspecified,
 ): Modifier = heightIn(min, max)
 
-internal fun Modifier.clipDirect(shape: Shape): Modifier = clip(shape)
+internal fun Modifier.clipEntry(shape: Shape): Modifier = clip(shape)
 
-internal fun Modifier.aspectRatioDirect(
+internal fun Modifier.aspectRatioEntry(
     ratio: Float,
     matchHeightConstraintsFirst: Boolean = false,
 ): Modifier = aspectRatio(ratio, matchHeightConstraintsFirst)
 
-internal fun Modifier.toggleableDirect(
+internal fun Modifier.toggleableEntry(
     value: Boolean,
     enabled: Boolean = true,
     role: androidx.compose.ui.semantics.Role? = null,
@@ -6509,7 +6500,7 @@ internal fun Modifier.toggleableDirect(
     onValueChange = onValueChange,
 )
 
-internal fun Modifier.verticalScrollDirect(
+internal fun Modifier.verticalScrollEntry(
     state: ScrollState,
     enabled: Boolean = true,
     flingBehavior: FlingBehavior? = null,
@@ -6520,7 +6511,7 @@ internal fun Modifier.verticalScrollDirect(
     reverseScrolling = reverseScrolling,
 )
 
-internal fun Modifier.horizontalScrollDirect(
+internal fun Modifier.horizontalScrollEntry(
     state: ScrollState,
     enabled: Boolean = true,
     flingBehavior: FlingBehavior? = null,
@@ -6531,7 +6522,7 @@ internal fun Modifier.horizontalScrollDirect(
     reverseScrolling = reverseScrolling,
 )
 
-internal fun Modifier.nestedScrollDirect(
+internal fun Modifier.nestedScrollEntry(
     connection:
         androidx.compose.ui.input.nestedscroll.NestedScrollConnection,
     dispatcher:
@@ -6541,7 +6532,7 @@ internal fun Modifier.nestedScrollDirect(
 ): Modifier = nestedScroll(connection, dispatcher)
 
 @Composable
-internal fun AppFlowRowDirect(
+internal fun AppFlowRowEntry(
     modifier: Modifier = Modifier,
     horizontalArrangement: Arrangement.Horizontal = Arrangement.Start,
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
@@ -6557,15 +6548,15 @@ internal fun AppFlowRowDirect(
     )
 }
 
-internal fun roundedCornerShapeDirect(
+internal fun roundedCornerShapeEntry(
     size: Dp,
 ): RoundedCornerShape = RoundedCornerShape(size)
 
-internal fun roundedCornerShapeDirect(
+internal fun roundedCornerShapeEntry(
     percent: Int,
 ): RoundedCornerShape = RoundedCornerShape(percent)
 
-internal fun roundedCornerShapeDirect(
+internal fun roundedCornerShapeEntry(
     topStart: Dp,
     topEnd: Dp,
     bottomEnd: Dp,
@@ -6574,38 +6565,38 @@ internal fun roundedCornerShapeDirect(
     topStart, topEnd, bottomEnd, bottomStart,
 )
 
-internal fun paddingValuesDirect(all: Dp): PaddingValues =
+internal fun paddingValuesEntry(all: Dp): PaddingValues =
     PaddingValues(all)
 
-internal fun paddingValuesDirect(
+internal fun paddingValuesEntry(
     horizontal: Dp = 0.dpEntry(),
     vertical: Dp = 0.dpEntry(),
 ): PaddingValues = PaddingValues(horizontal, vertical)
 
-internal fun paddingValuesDirect(
+internal fun paddingValuesEntry(
     start: Dp = 0.dpEntry(),
     top: Dp = 0.dpEntry(),
     end: Dp = 0.dpEntry(),
     bottom: Dp = 0.dpEntry(),
 ): PaddingValues = PaddingValues(start, top, end, bottom)
 
-internal fun offsetDirect(x: Float, y: Float): Offset = Offset(x, y)
+internal fun offsetEntry(x: Float, y: Float): Offset = Offset(x, y)
 
 internal val SharedOffsetZero: Offset = Offset.Zero
 
-internal fun spacedByDirect(
+internal fun spacedByEntry(
     space: Dp,
 ): Arrangement.HorizontalOrVertical = Arrangement.spacedBy(space)
 
-internal fun Color.toArgbDirect(): Int = toArgb()
+internal fun Color.toArgbEntry(): Int = toArgb()
 
-internal fun paintDirect(flags: Int): android.graphics.Paint =
+internal fun paintEntry(flags: Int): android.graphics.Paint =
     android.graphics.Paint(flags)
 
-internal fun paintDirect(): android.graphics.Paint =
+internal fun paintEntry(): android.graphics.Paint =
     android.graphics.Paint()
 
-internal fun rectFDirect(
+internal fun rectFEntry(
     left: Float,
     top: Float,
     right: Float,
@@ -6614,11 +6605,11 @@ internal fun rectFDirect(
     left, top, right, bottom,
 )
 
-internal fun rectFDirect(): android.graphics.RectF =
+internal fun rectFEntry(): android.graphics.RectF =
     android.graphics.RectF()
 
 @Composable
-internal fun AppButtonDirect(
+internal fun AppButtonAllEntry(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -6648,7 +6639,7 @@ internal fun AppButtonDirect(
 }
 
 @Composable
-internal fun AppTextButtonDirect(
+internal fun AppTextButtonAllEntry(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -6678,7 +6669,7 @@ internal fun AppTextButtonDirect(
 }
 
 @Composable
-internal fun AppOutlinedButtonDirect(
+internal fun AppOutlinedButtonAllEntry(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -7853,494 +7844,10 @@ appBackgroundColor()
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-@Composable
-internal fun <S> AnimatedContentEntry(
-    targetState: S,
-    modifier: Modifier = Modifier,
-    transitionSpec: AnimatedContentTransitionScope<S>.() -> ContentTransform = {
-        fadeIn() togetherWith fadeOut()
-    },
-    contentAlignment: Alignment = Alignment.TopStart,
-    contentKey: (targetState: S) -> Any? = { it },
-    label: String = "AnimatedContent",
-    content: @Composable AnimatedContentScope.(targetState: S) -> Unit,
-) =
-    AnimatedContentDirect(targetState = targetState, modifier = modifier, transitionSpec = transitionSpec, contentAlignment = contentAlignment, contentKey = contentKey, label = label, content = content)
-
-@Composable
-internal fun AppFlowRowEntry(
-    modifier: Modifier = Modifier,
-    horizontalArrangement: Arrangement.Horizontal = Arrangement.Start,
-    verticalArrangement: Arrangement.Vertical = Arrangement.Top,
-    maxItemsInEachRow: Int = Int.MAX_VALUE,
-    content: @Composable FlowRowScope.() -> Unit,
-) =
-    AppFlowRowDirect(modifier = modifier, horizontalArrangement = horizontalArrangement, verticalArrangement = verticalArrangement, maxItemsInEachRow = maxItemsInEachRow, content = content)
-
-@Composable
-internal fun AppRowEntry(
-    modifier: Modifier = Modifier,
-    horizontalArrangement: Arrangement.Horizontal = Arrangement.Start,
-    verticalAlignment: Alignment.Vertical = Alignment.Top,
-    content: @Composable RowScope.() -> Unit = {},
-) =
-    AppRowDirect(modifier = modifier, horizontalArrangement = horizontalArrangement, verticalAlignment = verticalAlignment, content = content)
-
-@Composable
-internal fun AppRowEntry(
-    app: com.tuxunopen.android.data.CatalogApp,
-    installed: com.tuxunopen.android.data.InstalledInfo?,
-    download: com.tuxunopen.android.data.DownloadState,
-    favorite: Boolean = false,
-    pinned: Boolean = false,
-    compareSelected: Boolean = false,
-    onToggleCompare: (() -> Unit)? = null,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-    onDownload: () -> Unit,
-    onInstall: () -> Unit,
-    onOpen: () -> Unit,
-    onCancel: () -> Unit = {},
-) =
-    AppRowDirect(app = app, installed = installed, download = download, favorite = favorite, pinned = pinned, compareSelected = compareSelected, onToggleCompare = onToggleCompare, modifier = modifier, onClick = onClick, onDownload = onDownload, onInstall = onInstall, onOpen = onOpen, onCancel = onCancel)
-
-@Composable
-internal fun AppSpacerEntry(modifier: Modifier = Modifier) =
-    AppSpacerDirect(modifier = modifier)
-
-@Composable
-internal fun AppTextEntry(
-    text: String,
-    modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
-    fontSize: androidx.compose.ui.unit.TextUnit =
-        androidx.compose.ui.unit.TextUnit.Unspecified,
-    fontStyle: androidx.compose.ui.text.font.FontStyle? = null,
-    fontWeight: FontWeight? = null,
-    fontFamily: androidx.compose.ui.text.font.FontFamily? = null,
-    letterSpacing: androidx.compose.ui.unit.TextUnit =
-        androidx.compose.ui.unit.TextUnit.Unspecified,
-    textDecoration: androidx.compose.ui.text.style.TextDecoration? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    lineHeight: androidx.compose.ui.unit.TextUnit =
-        androidx.compose.ui.unit.TextUnit.Unspecified,
-    overflow: TextOverflow = TextOverflow.Clip,
-    softWrap: Boolean = true,
-    maxLines: Int = Int.MAX_VALUE,
-    minLines: Int = 1,
-    onTextLayout: (
-        androidx.compose.ui.text.TextLayoutResult,
-    ) -> Unit = {},
-    style: TextStyle =
-        androidx.compose.material3.LocalTextStyle.current,
-) =
-    AppTextDirect(text = text, modifier = modifier, color = color, fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing, textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap, maxLines = maxLines, minLines = minLines, onTextLayout = onTextLayout, style = style)
-
-@Composable
-internal fun AppTextEntry(
-    text: androidx.compose.ui.text.AnnotatedString,
-    modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
-    fontSize: androidx.compose.ui.unit.TextUnit =
-        androidx.compose.ui.unit.TextUnit.Unspecified,
-    fontStyle: androidx.compose.ui.text.font.FontStyle? = null,
-    fontWeight: FontWeight? = null,
-    fontFamily: androidx.compose.ui.text.font.FontFamily? = null,
-    letterSpacing: androidx.compose.ui.unit.TextUnit =
-        androidx.compose.ui.unit.TextUnit.Unspecified,
-    textDecoration: androidx.compose.ui.text.style.TextDecoration? = null,
-    textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    lineHeight: androidx.compose.ui.unit.TextUnit =
-        androidx.compose.ui.unit.TextUnit.Unspecified,
-    overflow: TextOverflow = TextOverflow.Clip,
-    softWrap: Boolean = true,
-    maxLines: Int = Int.MAX_VALUE,
-    minLines: Int = 1,
-    onTextLayout: (
-        androidx.compose.ui.text.TextLayoutResult,
-    ) -> Unit = {},
-    style: TextStyle =
-        androidx.compose.material3.LocalTextStyle.current,
-) =
-    AppTextDirect(text = text, modifier = modifier, color = color, fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing, textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap, maxLines = maxLines, minLines = minLines, onTextLayout = onTextLayout, style = style)
-
-@Composable
-internal fun BadgeEntry(
-    modifier: Modifier = Modifier,
-    containerColor: Color = BadgeDefaults.containerColor,
-    contentColor: Color? = null,
-    content: @Composable RowScope.() -> Unit = {},
-) =
-    BadgeDirect(modifier = modifier, containerColor = containerColor, contentColor = contentColor, content = content)
-
-@Composable
-internal fun CardEntry(
-    modifier: Modifier = Modifier,
-    shape: Shape = CardDefaults.shape,
-    colors: CardColors = CardDefaults.cardColors(),
-    elevation: CardElevation = CardDefaults.cardElevation(),
-    border: BorderStroke? = null,
-    content: @Composable ColumnScope.() -> Unit,
-) =
-    CardDirect(modifier = modifier, shape = shape, colors = colors, elevation = elevation, border = border, content = content)
-
-@Composable
-internal fun CardEntry(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    shape: Shape = CardDefaults.shape,
-    colors: CardColors = CardDefaults.cardColors(),
-    elevation: CardElevation = CardDefaults.cardElevation(),
-    border: BorderStroke? = null,
-    interactionSource: MutableInteractionSource? = null,
-    content: @Composable ColumnScope.() -> Unit,
-) =
-    CardDirect(onClick = onClick, modifier = modifier, enabled = enabled, shape = shape, colors = colors, elevation = elevation, border = border, interactionSource = interactionSource, content = content)
-
-@Composable
-internal fun EmptyStateEntry(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    actionLabel: String? = null,
-    onAction: (() -> Unit)? = null,
-) =
-    EmptyStateDirect(icon = icon, title = title, subtitle = subtitle, actionLabel = actionLabel, onAction = onAction)
-
-@Composable
-internal fun IconEntry(
-    imageVector: ImageVector,
-    contentDescription: String?,
-    modifier: Modifier = Modifier,
-    tint: Color = appContentColor(),
-) =
-    IconDirect(imageVector = imageVector, contentDescription = contentDescription, modifier = modifier, tint = tint)
-
-@Composable
-internal fun MenuRowEntry(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    onClick: () -> Unit,
-) =
-    MenuRowDirect(icon = icon, title = title, subtitle = subtitle, onClick = onClick)
-
-@Composable
-internal fun SectionTitleEntry(text: String) =
-    SectionTitleDirect(text = text)
-
-@Composable
-internal fun SubTopBarEntry(
-    title: String,
-    onBack: () -> Unit,
-) =
-    SubTopBarDirect(title = title, onBack = onBack)
-
-@Composable
-internal fun SwitchRowEntry(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) =
-    SwitchRowDirect(icon = icon, title = title, subtitle = subtitle, checked = checked, onCheckedChange = onCheckedChange)
-
-@Composable
-internal fun TextButtonEntry(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    shapes: ButtonShapes,
-    colors: ButtonColors = ButtonDefaults.textButtonColors(),
-    elevation: ButtonElevation? = null,
-    border: BorderStroke? = null,
-    contentPadding: PaddingValues = ButtonDefaults.TextButtonContentPadding,
-    interactionSource: MutableInteractionSource? = null,
-    content: @Composable RowScope.() -> Unit,
-) =
-    TextButtonDirect(onClick = onClick, modifier = modifier, enabled = enabled, shapes = shapes, colors = colors, elevation = elevation, border = border, contentPadding = contentPadding, interactionSource = interactionSource, content = content)
-
-@Composable
-internal fun animateFloatEntry(
-    targetValue: Float,
-    animationSpec:
-        androidx.compose.animation.core.AnimationSpec<Float>,
-    label: String,
-): androidx.compose.runtime.State<Float> =
-    animateFloatDirect(targetValue = targetValue, animationSpec = animationSpec, label = label)
-
-internal fun Modifier.backgroundEntry(
-    color: Color,
-    shape: Shape =
-        androidx.compose.ui.graphics.RectangleShape,
-): Modifier =
-    this.backgroundDirect(color = color, shape = shape)
-
-internal fun Modifier.backgroundEntry(
-    brush: androidx.compose.ui.graphics.Brush,
-    shape: Shape =
-        androidx.compose.ui.graphics.RectangleShape,
-    alpha: Float = 1f,
-): Modifier =
-    this.backgroundDirect(brush = brush, shape = shape, alpha = alpha)
-
-internal fun Modifier.clickableEntry(
-    enabled: Boolean = true,
-    onClickLabel: String? = null,
-    role: androidx.compose.ui.semantics.Role? = null,
-    onClick: () -> Unit,
-): Modifier =
-    this.clickableDirect(enabled = enabled, onClickLabel = onClickLabel, role = role, onClick = onClick)
-
-internal fun Modifier.clipEntry(shape: Shape): Modifier =
-    this.clipDirect(shape = shape)
-
-internal fun colorEntry(value: Long): Color =
-    colorDirect(value = value)
-
-internal fun Modifier.fillMaxSizeEntry(
-    fraction: Float = 1f,
-): Modifier =
-    this.fillMaxSizeDirect(fraction = fraction)
-
-internal fun Modifier.fillMaxWidthEntry(
-    fraction: Float = 1f,
-): Modifier =
-    this.fillMaxWidthDirect(fraction = fraction)
-
-internal fun hapticsDoubleClickEntry() =
-    hapticsDoubleClickDirect()
-
-internal fun hapticsTickEntry() =
-    hapticsTickDirect()
-
-internal fun Modifier.heightEntry(
-    height: androidx.compose.ui.unit.Dp,
-): Modifier =
-    this.heightDirect(height = height)
-
-internal fun Modifier.heightInEntry(
-    min: Dp = Dp.Unspecified,
-    max: Dp = Dp.Unspecified,
-): Modifier =
-    this.heightInDirect(min = min, max = max)
-
-internal fun LazyListScope.itemEntry(
-    key: Any? = null,
-    contentType: Any? = null,
-    content: @Composable LazyItemScope.() -> Unit,
-) =
-    this.itemDirect(key = key, contentType = contentType, content = content)
-
-internal fun <T> LazyListScope.itemsEntry(
-    list: List<T>,
-    key: ((item: T) -> Any)? = null,
-    contentType: ((item: T) -> Any?)? = null,
-    itemContent: @Composable LazyItemScope.(item: T) -> Unit,
-) =
-    this.itemsDirect(list = list, key = key, contentType = contentType, itemContent = itemContent)
-
-internal fun LazyListScope.itemsEntry(
-    count: Int,
-    key: ((index: Int) -> Any)? = null,
-    contentType: ((index: Int) -> Any?)? = null,
-    itemContent: @Composable LazyItemScope.(index: Int) -> Unit,
-) =
-    this.itemsDirect(count = count, key = key, contentType = contentType, itemContent = itemContent)
-
-internal fun <T> LazyListScope.itemsIndexedEntry(
-    list: List<T>,
-    key: ((index: Int, item: T) -> Any)? = null,
-    contentType: ((index: Int, item: T) -> Any?)? = null,
-    itemContent: @Composable LazyItemScope.(
-        index: Int,
-        item: T,
-    ) -> Unit,
-) =
-    this.itemsIndexedDirect(list = list, key = key, contentType = contentType, itemContent = itemContent)
-
-@Composable
-internal fun launchedEffectEntry(
-    vararg keys: Any?,
-    block: suspend kotlinx.coroutines.CoroutineScope.() -> Unit,
-) =
-    launchedEffectDirect(*keys, block = block)
-
-internal fun offsetEntry(x: Float, y: Float): Offset =
-    offsetDirect(x = x, y = y)
-
-internal fun Modifier.paddingEntry(
-    all: androidx.compose.ui.unit.Dp,
-): Modifier =
-    this.paddingDirect(all = all)
-
-internal fun Modifier.paddingEntry(
-    horizontal: androidx.compose.ui.unit.Dp = 0.dp,
-    vertical: androidx.compose.ui.unit.Dp = 0.dp,
-): Modifier =
-    this.paddingDirect(horizontal = horizontal, vertical = vertical)
-
-internal fun Modifier.paddingEntry(
-    start: androidx.compose.ui.unit.Dp = 0.dp,
-    top: androidx.compose.ui.unit.Dp = 0.dp,
-    end: androidx.compose.ui.unit.Dp = 0.dp,
-    bottom: androidx.compose.ui.unit.Dp = 0.dp,
-): Modifier =
-    this.paddingDirect(start = start, top = top, end = end, bottom = bottom)
-
-internal fun Modifier.paddingEntry(
-    paddingValues: PaddingValues,
-): Modifier =
-    this.paddingDirect(paddingValues = paddingValues)
-
-internal fun paddingValuesEntry(all: Dp): PaddingValues =
-    paddingValuesDirect(all = all)
-
-internal fun paddingValuesEntry(
-    horizontal: Dp = 0.dpEntry(),
-    vertical: Dp = 0.dpEntry(),
-): PaddingValues =
-    paddingValuesDirect(horizontal = horizontal, vertical = vertical)
-
-internal fun paddingValuesEntry(
-    start: Dp = 0.dpEntry(),
-    top: Dp = 0.dpEntry(),
-    end: Dp = 0.dpEntry(),
-    bottom: Dp = 0.dpEntry(),
-): PaddingValues =
-    paddingValuesDirect(start = start, top = top, end = end, bottom = bottom)
-
-internal fun paintEntry(flags: Int): android.graphics.Paint =
-    paintDirect(flags = flags)
-
-internal fun paintEntry(): android.graphics.Paint =
-    paintDirect()
-
-internal fun rectFEntry(
-    left: Float,
-    top: Float,
-    right: Float,
-    bottom: Float,
-): android.graphics.RectF =
-    rectFDirect(left = left, top = top, right = right, bottom = bottom)
-
-internal fun rectFEntry(): android.graphics.RectF =
-    rectFDirect()
-
-@Composable
-internal fun <T> rememberEntry(
-    vararg keys: Any?,
-    calculation: () -> T,
-): T =
-    rememberDirect(*keys, calculation = calculation)
-
-@Composable
-internal fun rememberLazyListStateEntry(): androidx.compose.foundation.lazy.LazyListState =
-    rememberLazyListStateDirect()
-
-@Composable
-internal fun <T : Any> rememberSaveableEntry(
-    vararg inputs: Any?,
-    saver: Saver<T, out Any> = autoSaver(),
-    key: String? = null,
-    init: () -> T,
-): T =
-    rememberSaveableDirect(*inputs, saver = saver, key = key, init = init)
-
-@Composable
-internal fun <T> rememberSaveableEntry(
-    vararg inputs: Any?,
-    stateSaver: Saver<T, out Any>,
-    key: String? = null,
-    init: () -> MutableState<T>,
-): MutableState<T> =
-    rememberSaveableDirect(*inputs, stateSaver = stateSaver, key = key, init = init)
-
-internal fun roundedCornerShapeEntry(
-    size: Dp,
-): RoundedCornerShape =
-    roundedCornerShapeDirect(size = size)
-
-internal fun roundedCornerShapeEntry(
-    percent: Int,
-): RoundedCornerShape =
-    roundedCornerShapeDirect(percent = percent)
-
-internal fun roundedCornerShapeEntry(
-    topStart: Dp,
-    topEnd: Dp,
-    bottomEnd: Dp,
-    bottomStart: Dp,
-): RoundedCornerShape =
-    roundedCornerShapeDirect(topStart = topStart, topEnd = topEnd, bottomEnd = bottomEnd, bottomStart = bottomStart)
-
-internal fun Modifier.semanticsEntry(
-    mergeDescendants: Boolean = false,
-    properties: SemanticsPropertyReceiver.() -> Unit,
-): Modifier =
-    this.semanticsDirect(mergeDescendants = mergeDescendants, properties = properties)
-
-internal fun sendIntentEntry(): android.content.Intent =
-    sendIntentDirect()
-
-internal fun spacedByEntry(
-    space: Dp,
-): Arrangement.HorizontalOrVertical =
-    spacedByDirect(space = space)
-
-internal fun Color.toArgbEntry(): Int =
-    this.toArgbDirect()
-
-internal fun toastMakeTextEntry(
-    context: android.content.Context,
-    text: CharSequence,
-    duration: Int,
-): android.widget.Toast =
-    toastMakeTextDirect(context = context, text = text, duration = duration)
-
-internal fun Modifier.toggleableEntry(
-    value: Boolean,
-    enabled: Boolean = true,
-    role: androidx.compose.ui.semantics.Role? = null,
-    onValueChange: (Boolean) -> Unit,
-): Modifier =
-    this.toggleableDirect(value = value, enabled = enabled, role = role, onValueChange = onValueChange)
-
-internal fun uriParseEntry(uriString: String): android.net.Uri =
-    uriParseDirect(uriString = uriString)
-
-internal fun Modifier.widthEntry(
-    width: androidx.compose.ui.unit.Dp,
-): Modifier =
-    this.widthDirect(width = width)
-
-internal fun Modifier.widthInEntry(
-    min: Dp = Dp.Unspecified,
-    max: Dp = Dp.Unspecified,
-): Modifier =
-    this.widthInDirect(min = min, max = max)
-
 // v10.111.0 shared entries: Modifier size/then
 // spellings written once. Each forwards to the
 // exact Direct spelling it replaced; sizes,
 // order and layout unchanged.
-internal fun Modifier.sizeEntry(size: Dp): Modifier =
-    sizeDirect(size)
-
-internal fun Modifier.sizeEntry(
-    width: Dp,
-    height: Dp,
-): Modifier = sizeDirect(width, height)
-
-internal fun Modifier.sizeEntry(size: DpSize): Modifier =
-    sizeDirect(size)
-
-internal fun Modifier.thenEntry(
-    other: Modifier,
-): Modifier = thenDirect(other)
-
 // v10.113.0 shared entries: remaining
 // direct spellings written once.
 // written once. Signatures extracted
@@ -8349,43 +7856,6 @@ internal fun Modifier.thenEntry(
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-internal fun Modifier.aspectRatioEntry(
-    ratio: Float,
-    matchHeightConstraintsFirst: Boolean = false,
-): Modifier =
-    this.aspectRatioDirect(ratio = ratio, matchHeightConstraintsFirst = matchHeightConstraintsFirst)
-
-internal fun Modifier.fillMaxHeightEntry(
-    fraction: Float = 1f,
-): Modifier =
-    this.fillMaxHeightDirect(fraction = fraction)
-
-internal fun Modifier.horizontalScrollEntry(
-    state: ScrollState,
-    enabled: Boolean = true,
-    flingBehavior: FlingBehavior? = null,
-    reverseScrolling: Boolean = false,
-): Modifier =
-    this.horizontalScrollDirect(state = state, enabled = enabled, flingBehavior = flingBehavior, reverseScrolling = reverseScrolling)
-
-internal fun Modifier.nestedScrollEntry(
-    connection:
-        androidx.compose.ui.input.nestedscroll.NestedScrollConnection,
-    dispatcher:
-        androidx.compose.ui.input.nestedscroll.NestedScrollDispatcher =
-        androidx.compose.ui.input.nestedscroll
-            .NestedScrollDispatcher(),
-): Modifier =
-    this.nestedScrollDirect(connection = connection, dispatcher = dispatcher)
-
-internal fun Modifier.verticalScrollEntry(
-    state: ScrollState,
-    enabled: Boolean = true,
-    flingBehavior: FlingBehavior? = null,
-    reverseScrolling: Boolean = false,
-): Modifier =
-    this.verticalScrollDirect(state = state, enabled = enabled, flingBehavior = flingBehavior, reverseScrolling = reverseScrolling)
-
 // v10.114.0 shared entries: full-parameter
 // AppColumn/AppBox/AppButton family spellings
 // written once. Signatures copied verbatim
@@ -8393,123 +7863,6 @@ internal fun Modifier.verticalScrollEntry(
 // trailing content lambda kept); each forwards
 // named arguments to the exact original. Same
 // values, same look and behaviour.
-@Composable
-internal fun AppColumnAllEntry(
-    modifier: Modifier = Modifier,
-    verticalArrangement: Arrangement.Vertical = Arrangement.Top,
-    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
-    content: @Composable ColumnScope.() -> Unit = {},
-) {
-    AppColumnDirect(
-        modifier = modifier,
-        verticalArrangement = verticalArrangement,
-        horizontalAlignment = horizontalAlignment,
-        content = content,
-    )
-}
-
-@Composable
-internal fun AppBoxAllEntry(
-    modifier: Modifier = Modifier,
-    contentAlignment: Alignment = Alignment.TopStart,
-    propagateMinConstraints: Boolean = false,
-    content: @Composable BoxScope.() -> Unit = {},
-) {
-    AppBoxDirect(
-        modifier = modifier,
-        contentAlignment = contentAlignment,
-        propagateMinConstraints = propagateMinConstraints,
-        content = content,
-    )
-}
-
-@Composable
-internal fun AppButtonAllEntry(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    shapes: ButtonShapes? = null,
-    colors: ButtonColors? = null,
-    elevation: ButtonElevation? = null,
-    border: BorderStroke? = null,
-    contentPadding: PaddingValues? = null,
-    interactionSource:
-        androidx.compose.foundation.interaction
-            .MutableInteractionSource? = null,
-    content: @Composable RowScope.() -> Unit,
-) {
-    AppButtonDirect(
-        onClick = onClick,
-        modifier = modifier,
-        enabled = enabled,
-        shapes = shapes,
-        colors = colors,
-        elevation = elevation,
-        border = border,
-        contentPadding = contentPadding,
-        interactionSource = interactionSource,
-        content = content,
-    )
-}
-
-@Composable
-internal fun AppOutlinedButtonAllEntry(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    shapes: ButtonShapes? = null,
-    colors: ButtonColors? = null,
-    elevation: ButtonElevation? = null,
-    border: BorderStroke? = null,
-    contentPadding: PaddingValues? = null,
-    interactionSource:
-        androidx.compose.foundation.interaction
-            .MutableInteractionSource? = null,
-    content: @Composable RowScope.() -> Unit,
-) {
-    AppOutlinedButtonDirect(
-        onClick = onClick,
-        modifier = modifier,
-        enabled = enabled,
-        shapes = shapes,
-        colors = colors,
-        elevation = elevation,
-        border = border,
-        contentPadding = contentPadding,
-        interactionSource = interactionSource,
-        content = content,
-    )
-}
-
-@Composable
-internal fun AppTextButtonAllEntry(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    shapes: ButtonShapes? = null,
-    colors: ButtonColors? = null,
-    elevation: ButtonElevation? = null,
-    border: BorderStroke? = null,
-    contentPadding: PaddingValues? = null,
-    interactionSource:
-        androidx.compose.foundation.interaction
-            .MutableInteractionSource? = null,
-    content: @Composable RowScope.() -> Unit,
-) {
-    AppTextButtonDirect(
-        onClick = onClick,
-        modifier = modifier,
-        enabled = enabled,
-        shapes = shapes,
-        colors = colors,
-        elevation = elevation,
-        border = border,
-        contentPadding = contentPadding,
-        interactionSource = interactionSource,
-        content = content,
-    )
-}
-
 // v10.115.0 shared entries: bare Column { }
 // Row { } spellings written once. The
 // ColumnScope/RowScope content receiver is

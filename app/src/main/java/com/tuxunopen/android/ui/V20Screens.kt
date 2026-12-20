@@ -39,16 +39,12 @@ import com.tuxunopen.android.data.nowMillisEntry
 import androidx.compose.runtime.Immutable
 import android.content.Context
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.contentDescription
 import com.tuxunopen.android.data.CatalogApp
-import com.tuxunopen.android.data.todayEpochDay
 import com.tuxunopen.android.data.firstEntry
 import com.tuxunopen.android.data.CatalogCoverageReport
 import com.tuxunopen.android.data.CoverageMetric
@@ -57,9 +53,6 @@ import com.tuxunopen.android.data.FeatureAction
 import com.tuxunopen.android.data.FeatureChecklist
 import com.tuxunopen.android.data.FeatureGroup
 import com.tuxunopen.android.data.foldOtherSlices
-import com.tuxunopen.android.data.formatDate
-import com.tuxunopen.android.data.formatDateTime
-import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.takeCachedEntry
 import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.trimEntry
@@ -2581,6 +2574,11 @@ null, null, ),
     "性能",
     "这一版为什么说内部转发写法少了一整层？",
     "以前五百多对内部写法都是先转一手再干活，这一版把多余的一层转发整层去掉、直接干活，裸列行写法也收齐；包内离线目录同步到最新并做第十一轮瘦身，名单内容、顺序、数字和样子与以前逐条一样。",
+    "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版内部转发写法和离线目录又瘦了多少？",
+    "五百多对双生内部写法的多余转发层整层去掉、直接干活，全参数列盒按钮的转发层也去掉，一百多条没用上的导入清掉；包内离线目录同步到最新并做第十二轮瘦身，上一轮短写说明的还原也补齐，名单内容、顺序、数字和样子与以前逐条一样。",
     "打开我的", V20Action.TAB_MY,
 ),
 )

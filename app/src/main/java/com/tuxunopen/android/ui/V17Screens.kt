@@ -40,7 +40,6 @@ import com.tuxunopen.android.data.mutableStateEntry
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.DividerDefaults
 import androidx.compose.runtime.Composable
@@ -48,14 +47,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.contentDescription
 import com.tuxunopen.android.data.AutoUpdatePolicy
-import com.tuxunopen.android.data.todayEpochDay
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.firstEntry
 import com.tuxunopen.android.data.DistributionSlice
-import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.FavoriteImportItemStatus
 import com.tuxunopen.android.data.FavoriteImportPreview
 import com.tuxunopen.android.data.FavoriteImportPreviewItem
@@ -64,9 +60,6 @@ import com.tuxunopen.android.data.autoUpdateWindowPresets
 import com.tuxunopen.android.data.CatalogDistributionStats
 import com.tuxunopen.android.data.catalogDistributionStats
 import com.tuxunopen.android.data.foldOtherSlices
-import com.tuxunopen.android.data.formatDateTime
-import com.tuxunopen.android.data.formatSize
-import com.tuxunopen.android.data.publishedAgeDays
 import com.tuxunopen.android.data.takeCachedEntry
 import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.joinEntry
@@ -1978,7 +1971,7 @@ private fun favShareShownCached(
 // values, same look and behaviour.
 
 @Composable
-private fun CompactAppRowDirect(
+private fun CompactAppRowEntry(
     app: CatalogApp,
     trailing: String,
     onApp: (CatalogApp) -> Unit,
@@ -2026,10 +2019,3 @@ private fun vizStatsCachedEntry(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-@Composable
-private fun CompactAppRowEntry(
-    app: CatalogApp,
-    trailing: String,
-    onApp: (CatalogApp) -> Unit,
-) =
-    CompactAppRowDirect(app = app, trailing = trailing, onApp = onApp)

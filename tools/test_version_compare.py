@@ -106,7 +106,7 @@ def main():
         return 1
     src = (ROOT / "app/src/main/java/com/tuxunopen/android"
            "/data/Catalog.kt").read_text()
-    for marker in ("prereleaseRank", "substringBeforeDirect('+')",
+    for marker in ("prereleaseRank", "substringBeforeEntry('+')",
                    '"nightly", "dev", "snapshot" -> 0'):
         if marker not in src:
             print("Catalog.kt missing compareVersions marker:", marker)

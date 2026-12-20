@@ -2174,7 +2174,7 @@ private val smallestBoardComparator: Comparator<CatalogApp> =
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-internal fun appHealthIssueDirect(
+internal fun appHealthIssueEntry(
     kind: AppHealthIssueKind,
     severity: AppHealthSeverity,
     title: String,
@@ -2182,18 +2182,18 @@ internal fun appHealthIssueDirect(
     actionLabel: String,
 ): AppHealthIssue = AppHealthIssue(kind = kind, severity = severity, title = title, detail = detail, actionLabel = actionLabel)
 
-internal fun recommendationReasonDirect(
+internal fun recommendationReasonEntry(
     kind: RecommendationReasonKind,
     text: String,
     weight: Int,
 ): RecommendationReason = RecommendationReason(kind = kind, text = text, weight = weight)
 
-internal fun recommendationResultDirect(
+internal fun recommendationResultEntry(
     items: List<AppRecommendation>,
     profile: TasteProfile,
 ): RecommendationResult = RecommendationResult(items = items, profile = profile)
 
-internal fun downloadTrafficEntryDirect(
+internal fun downloadTrafficEntryEntry(
     appId: String,
     appName: String,
     version: String,
@@ -2203,19 +2203,19 @@ internal fun downloadTrafficEntryDirect(
     ok: Boolean,
 ): DownloadTrafficEntry = DownloadTrafficEntry(appId = appId, appName = appName, version = version, timeMillis = timeMillis, bytes = bytes, networkKind = networkKind, ok = ok)
 
-internal fun trafficBucketDirect(
+internal fun trafficBucketEntry(
     label: String,
     bytes: Long,
     count: Int,
 ): TrafficBucket = TrafficBucket(label = label, bytes = bytes, count = count)
 
-internal fun publishedAgeDaysDirect(
+internal fun publishedAgeDaysEntry(
     iso: String?,
     nowMillis: Long = nowMillisEntry(),
 ): Long? =
     publishedAgeDays(iso = iso, nowMillis = nowMillis)
 
-private fun rankingEntriesDirect(
+private fun rankingEntriesEntry(
     apps: List<CatalogApp>,
     scoreOf: (CatalogApp) -> Int,
     labelOf: (CatalogApp) -> String,
@@ -2293,55 +2293,3 @@ medianPositive(values = values, count = count)
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal fun appHealthIssueEntry(
-    kind: AppHealthIssueKind,
-    severity: AppHealthSeverity,
-    title: String,
-    detail: String,
-    actionLabel: String,
-): AppHealthIssue =
-    appHealthIssueDirect(kind = kind, severity = severity, title = title, detail = detail, actionLabel = actionLabel)
-
-internal fun downloadTrafficEntryEntry(
-    appId: String,
-    appName: String,
-    version: String,
-    timeMillis: Long,
-    bytes: Long,
-    networkKind: TrafficNetworkKind,
-    ok: Boolean,
-): DownloadTrafficEntry =
-    downloadTrafficEntryDirect(appId = appId, appName = appName, version = version, timeMillis = timeMillis, bytes = bytes, networkKind = networkKind, ok = ok)
-
-internal fun publishedAgeDaysEntry(
-    iso: String?,
-    nowMillis: Long = nowMillisEntry(),
-): Long? =
-    publishedAgeDaysDirect(iso = iso, nowMillis = nowMillis)
-
-private fun rankingEntriesEntry(
-    apps: List<CatalogApp>,
-    scoreOf: (CatalogApp) -> Int,
-    labelOf: (CatalogApp) -> String,
-): List<CategoryRankingEntry> =
-    rankingEntriesDirect(apps = apps, scoreOf = scoreOf, labelOf = labelOf)
-
-internal fun recommendationReasonEntry(
-    kind: RecommendationReasonKind,
-    text: String,
-    weight: Int,
-): RecommendationReason =
-    recommendationReasonDirect(kind = kind, text = text, weight = weight)
-
-internal fun recommendationResultEntry(
-    items: List<AppRecommendation>,
-    profile: TasteProfile,
-): RecommendationResult =
-    recommendationResultDirect(items = items, profile = profile)
-
-internal fun trafficBucketEntry(
-    label: String,
-    bytes: Long,
-    count: Int,
-): TrafficBucket =
-    trafficBucketDirect(label = label, bytes = bytes, count = count)

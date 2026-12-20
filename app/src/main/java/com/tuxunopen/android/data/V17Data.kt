@@ -1881,7 +1881,7 @@ private val distributionSliceComparator:
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-internal fun autoUpdateWindowPresetDirect(
+internal fun autoUpdateWindowPresetEntry(
     id: String,
     label: String,
     startHour: Int,
@@ -1889,7 +1889,7 @@ internal fun autoUpdateWindowPresetDirect(
     description: String,
 ): AutoUpdateWindowPreset = AutoUpdateWindowPreset(id = id, label = label, startHour = startHour, endHour = endHour, description = description)
 
-internal fun distributionSliceDirect(
+internal fun distributionSliceEntry(
     key: String,
     label: String,
     subLabel: String = "",
@@ -1899,14 +1899,14 @@ internal fun distributionSliceDirect(
     averageBytes: Long,
 ): DistributionSlice = DistributionSlice(key = key, label = label, subLabel = subLabel, count = count, percent = percent, totalBytes = totalBytes, averageBytes = averageBytes)
 
-internal fun sizeBucketDefinitionDirect(
+internal fun sizeBucketDefinitionEntry(
     key: String,
     label: String,
     minBytes: Long,
     maxBytesExclusive: Long?,
 ): SizeBucketDefinition = SizeBucketDefinition(key = key, label = label, minBytes = minBytes, maxBytesExclusive = maxBytesExclusive)
 
-private fun percentileOfDirect(sorted: List<Long>, percent: Int): Long =
+private fun percentileOfEntry(sorted: List<Long>, percent: Int): Long =
     percentileOf(sorted = sorted, percent = percent)
 
 // v10.107.0 shared entries: StoreState,
@@ -1939,33 +1939,3 @@ internal fun AutoUpdatePolicy.evaluateNowAutoUpdatePolicyEntry(
 // exact original. Same values, same look
 // and behaviour everywhere.
 
-internal fun autoUpdateWindowPresetEntry(
-    id: String,
-    label: String,
-    startHour: Int,
-    endHour: Int,
-    description: String,
-): AutoUpdateWindowPreset =
-    autoUpdateWindowPresetDirect(id = id, label = label, startHour = startHour, endHour = endHour, description = description)
-
-internal fun distributionSliceEntry(
-    key: String,
-    label: String,
-    subLabel: String = "",
-    count: Int,
-    percent: Double,
-    totalBytes: Long,
-    averageBytes: Long,
-): DistributionSlice =
-    distributionSliceDirect(key = key, label = label, subLabel = subLabel, count = count, percent = percent, totalBytes = totalBytes, averageBytes = averageBytes)
-
-private fun percentileOfEntry(sorted: List<Long>, percent: Int): Long =
-    percentileOfDirect(sorted = sorted, percent = percent)
-
-internal fun sizeBucketDefinitionEntry(
-    key: String,
-    label: String,
-    minBytes: Long,
-    maxBytesExclusive: Long?,
-): SizeBucketDefinition =
-    sizeBucketDefinitionDirect(key = key, label = label, minBytes = minBytes, maxBytesExclusive = maxBytesExclusive)
