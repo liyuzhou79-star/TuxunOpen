@@ -1429,7 +1429,16 @@ data class WidgetSnapshot(
     fun isStale(
         nowMillis: Long = System.currentTimeMillis(),
         maxAgeMillis: Long = DEFAULT_MAX_AGE_MILLIS,
-    ): Boolean = ageMillis(nowMillis) > maxAgeMillis
+    ): Boolean =
+        // Future guard (v10.31.0): a snapshot
+        // stamped far in the future (bad
+        // restore, clock moved) had age 0
+        // forever and never rebuilt. Past the
+        // same two-day allowance as other
+        // stored times it counts as stale.
+        generatedAtMillis - nowMillis >
+            172_800_000L ||
+            ageMillis(nowMillis) > maxAgeMillis
 
     companion object {
         const val DEFAULT_MAX_AGE_MILLIS: Long = 6L * 60 * 60 * 1000
@@ -1554,6 +1563,12 @@ object WidgetSnapshotStore {
         if (root == null) return null
         val generatedAt = root.optLong("generatedAtMillis")
         if (generatedAt <= 0) return null
+        // Future clamp (v10.31.0): see
+        // isStale; a far-future stamp is a
+        // corrupt snapshot, rebuild instead.
+        if (generatedAt > System.currentTimeMillis() +
+            172_800_000L
+        ) return null
         val updates = ArrayList<WidgetUpdateItem>()
         val updatesArr = root.optJSONArray("updates")
         if (updatesArr != null) {
@@ -1617,7 +1632,11 @@ object WidgetSnapshotStore {
                 .coerceInDirect(0, 1_000_000),
             catalogFetchedAtMillis =
                 root.optLong("catalogFetchedAtMillis")
-                    .coerceAtLeastDirect(0L),
+                    .coerceInDirect(
+                        0L,
+                        System.currentTimeMillis() +
+                            172_800_000L,
+                    ),
             catalogOriginLabel =
                 root.optString("catalogOriginLabel").takeDirect(100),
             installedCount = root.optInt("installedCount")
@@ -1843,12 +1862,22 @@ object WidgetDataProvider {
      * installs/updates finish, and when favorites change;
      * returns the snapshot that was stored.
      */
+    // Serialize (v10.31.0): refresh, widget
+    // broadcast, installer return and the
+    // widget page could all rebuild at once -
+    // several whole-catalog scans in parallel
+    // and an older snapshot saving after a
+    // newer one. Callers are all off the main
+    // thread; queueing keeps the last caller
+    // reading the newest local catalog.
+    private val refreshLock = Any()
+
     fun refreshAndStore(
         context: Context,
         updateLimit: Int = 5,
         recommendationLimit: Int = 3,
         nowMillis: Long = System.currentTimeMillis(),
-    ): WidgetSnapshot {
+    ): WidgetSnapshot = synchronized(refreshLock) {
         val snapshot = snapshotFromLocalCatalog(
             context = context,
             updateLimit = updateLimit,
@@ -1856,7 +1885,7 @@ object WidgetDataProvider {
             nowMillis = nowMillis,
         )
         WidgetSnapshotStore.save(context, snapshot)
-        return snapshot
+        snapshot
     }
 
     /**

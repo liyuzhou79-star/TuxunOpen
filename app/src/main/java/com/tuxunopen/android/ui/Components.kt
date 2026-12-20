@@ -169,13 +169,22 @@ private fun markImageFailed(url: String) {
     if (imageFailureUntil.size > 1024) {
         imageFailureUntil.clear()
     }
+    // Monotonic (v10.31.0): the 3-minute
+    // failure window used the wall clock, so
+    // moving the system time could revive a
+    // dead image at once or park it for
+    // hours. elapsedRealtime only moves
+    // forward; same 3 minutes.
     imageFailureUntil[url] =
-        System.currentTimeMillis() + 180_000L
+        android.os.SystemClock.elapsedRealtime() +
+            180_000L
 }
 
 private fun imageRecentlyFailed(url: String): Boolean {
     val until = imageFailureUntil[url] ?: return false
-    if (System.currentTimeMillis() < until) return true
+    if (android.os.SystemClock.elapsedRealtime() <
+        until
+    ) return true
     imageFailureUntil.remove(url, until)
     return false
 }
@@ -432,6 +441,22 @@ private suspend fun loadImageFromDiskOrNetwork(
                     markImageFailed(url)
                     return@withContext null
                 }
+                // Decode first (v10.31.0): the
+                // bytes used to land in the disk
+                // cache before decoding, so an
+                // undecodable image poisoned the
+                // cache and every later open paid
+                // a doomed decode before refetch.
+                // Only a bitmap that decoded is
+                // cached; a bad image is just a
+                // remembered failure, as before.
+                val decoded = decodeSampled(
+                    bytes, null, maxDimensionPx,
+                )
+                if (decoded == null) {
+                    markImageFailed(url)
+                    return@withContext null
+                }
                 if (!dir.exists()) dir.mkdirs()
                 // Atomic-ish write (v9.8.0): beside
                 // then rename, so a killed load never
@@ -453,10 +478,6 @@ private suspend fun loadImageFromDiskOrNetwork(
                     tmpFile.copyTo(file, overwrite = true)
                     tmpFile.delete()
                 }
-                val decoded = decodeSampled(
-                    bytes, null, maxDimensionPx,
-                )
-                if (decoded == null) markImageFailed(url)
                 decoded
             } else {
                 markImageFailed(url)

@@ -1981,14 +1981,24 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             if (settings.autoRefresh && !offlineMode) refresh(silent = true)
     }
 
-    private var lastRefreshMillis = 0L
+    // Monotonic (v10.31.0): the 30-minute
+    // auto-refresh quiet period used the wall
+    // clock, so moving the system time back
+    // could suppress refreshes for hours (or
+    // forward, refresh every resume). -1 =
+    // never refreshed this process, so a
+    // just-booted phone still refreshes.
+    private var lastRefreshElapsed = -1L
 
     /** On resume: pull the newest catalog if auto-refresh is on and the
      *  last pull is over 30 minutes old, so newly crawled apps/versions
      *  appear without updating the store app itself. */
     fun refreshIfStale() {
         if (!settings.autoRefresh || offlineMode) return
-        if (System.currentTimeMillis() - lastRefreshMillis < 30 * 60_000) return
+        if (lastRefreshElapsed >= 0 &&
+            android.os.SystemClock.elapsedRealtime() -
+            lastRefreshElapsed < 30 * 60_000
+        ) return
         refresh(silent = true)
     }
 
@@ -2045,8 +2055,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 // Success stamp (v9.0.0): only a fetch
                 // that actually landed starts the
                 // 30-minute auto-refresh quiet period.
-                lastRefreshMillis =
-                    System.currentTimeMillis()
+                lastRefreshElapsed =
+                    android.os.SystemClock
+                        .elapsedRealtime()
                 val unchanged = oldCatalog != null &&
                     oldCatalog.generatedAt.isNotBlankDirect() &&
                     oldCatalog.generatedAt ==

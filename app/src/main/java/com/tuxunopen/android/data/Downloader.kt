@@ -1157,7 +1157,11 @@ object Downloader {
         onPaused: () -> Unit,
     ): Long {
         if (!isPausedAll) return 0L
-        val since = System.currentTimeMillis()
+        // Monotonic (v10.31.0): paused time
+        // feeds the speed math; the wall clock
+        // could make it negative or huge when
+        // the system time moves mid-pause.
+        val since = System.nanoTime()
         onPaused()
         while (isPausedAll) {
             if (isCancelled(appId)) {
@@ -1173,7 +1177,7 @@ object Downloader {
         if (isCancelled(appId)) {
             throw java.util.concurrent.CancellationException("cancelled")
         }
-        return System.currentTimeMillis() - since
+        return (System.nanoTime() - since) / 1_000_000L
     }
 
     private fun percentOf(done: Long, total: Long): Int =
@@ -1343,7 +1347,10 @@ object Downloader {
                         },
                     ),
                 )
-                val startedAt = System.currentTimeMillis()
+                // Monotonic (v10.31.0): speed
+                // elapsed below; wall-clock jumps
+                // mid-download faked the speed.
+                val startedAt = System.nanoTime()
                 var pausedMillis = 0L
                 var attemptSeenBytes = 0L
                 try {
@@ -1381,8 +1388,9 @@ object Downloader {
                                 ),
                             )
                         }
-                        val elapsed = (System.currentTimeMillis() -
-                            startedAt - pausedMillis).coerceAtLeastDirect(1L)
+                        val elapsed = ((System.nanoTime() -
+                            startedAt) / 1_000_000L -
+                            pausedMillis).coerceAtLeastDirect(1L)
                         // Speed counts only bytes fetched in this try, so
                         // resumed bytes never fake a huge instant speed.
                         val speed = sessionBytes * 1000L / elapsed
@@ -1719,11 +1727,13 @@ object Downloader {
                         // chunk sizes are unchanged.
                         var cachedLimit = speedLimitBytesPerSecond()
                         var cachedLimitAt =
-                            System.currentTimeMillis()
+                            System.nanoTime()
                         while (true) {
                             val limitNow =
-                                System.currentTimeMillis()
-                            if (limitNow - cachedLimitAt >= 250L) {
+                                System.nanoTime()
+                            if (limitNow - cachedLimitAt >=
+                                250_000_000L
+                            ) {
                                 cachedLimit =
                                     speedLimitBytesPerSecond()
                                 cachedLimitAt = limitNow

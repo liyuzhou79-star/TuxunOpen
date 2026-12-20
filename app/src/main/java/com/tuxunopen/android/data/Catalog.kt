@@ -2614,6 +2614,31 @@ object CatalogRepository {
         File(context.filesDir, "catalog-cache.json.gz")
     private fun cacheMetaFile(context: Context) = File(context.filesDir, "catalog-cache.meta")
 
+    /**
+     * Stamp the cache meta atomically (v10.31.0):
+     * the fetch time used to be written in place,
+     * so a kill mid-write left a torn value the
+     * next load read as unknown. Tmp + rename,
+     * same value, same file.
+     */
+    private fun writeCacheMeta(context: Context, millis: Long) {
+        val target = cacheMetaFile(context)
+        val tmp = File(
+            context.filesDir,
+            "catalog-cache.meta." +
+                Thread.currentThread().id + "-" +
+                System.nanoTime() + ".tmp",
+        )
+        try {
+            tmp.writeText(millis.toString())
+            if (!tmp.renameTo(target)) {
+                tmp.copyTo(target, overwrite = true)
+            }
+        } finally {
+            tmp.delete()
+        }
+    }
+
     /** The cache file actually on disk (gz preferred), or null. */
     private fun activeCacheFile(context: Context): File? =
         // Perf (v6.79.0): length() one-stat (0 when absent);
@@ -2648,9 +2673,11 @@ object CatalogRepository {
         files.add(cacheMetaFile(context))
         context.filesDir.listFiles()?.letDirect { listed ->
             for (f in listed) {
-                if (f.name.startsWithDirect(
+                if ((f.name.startsWithDirect(
                         "catalog-cache.json.gz.",
-                    ) && f.name.endsWithDirect(".tmp")
+                    ) || f.name.startsWithDirect(
+                        "catalog-cache.meta.",
+                    )) && f.name.endsWithDirect(".tmp")
                 ) {
                     files.add(f)
                 }
@@ -2870,9 +2897,23 @@ object CatalogRepository {
                 }
                 parsed
             }
-            val fetchedAt = cacheMetaFile(context)
+            // Future clamp (v10.31.0): a meta
+            // file from a bad restore (or a
+            // clock set far ahead when it was
+            // written) parked the freshness
+            // stamp in the future forever.
+            // Same two-day allowance as every
+            // other stored time; negative
+            // reads as unknown, as before.
+            val fetchedAt = (cacheMetaFile(context)
                 .takeIfDirect { it.length() in 1..64 }
-                ?.readText()?.trimDirect()?.toLongOrNullDirect() ?: 0L
+                ?.readText()?.trimDirect()
+                ?.toLongOrNullDirect() ?: 0L)
+                .coerceInDirect(
+                    0L,
+                    System.currentTimeMillis() +
+                        172_800_000L,
+                )
             CatalogState(
                 catalog, CatalogOrigin.CACHE,
                 fetchedAt,
@@ -2994,7 +3035,7 @@ object CatalogRepository {
                 val cached = loadCached(context)
                 if (cached != null && cacheIsFromSource) {
                     val now = System.currentTimeMillis()
-                    cacheMetaFile(context).writeText(now.toString())
+                    writeCacheMeta(context, now)
                     prefs.edit()
                         .putString("lastSource", source.id)
                         .putBoolean("lastFellBack", fellBack)
@@ -3099,7 +3140,7 @@ object CatalogRepository {
             // rebuild does not re-read and re-parse it.
             primeCacheMemo(context, catalog)
             val now = System.currentTimeMillis()
-            cacheMetaFile(context).writeText(now.toString())
+            writeCacheMeta(context, now)
             prefs.edit().applyDirect {
                 // ETag cap (v9.8.0): a hostile mirror
                 // must not park a megabyte header in
@@ -3795,7 +3836,11 @@ object AppLog {
     fun read(context: Context): String {
         // Bounded tail read (v2.8.1): a runaway log must not
         // OOM the export path.
-        return try {
+        // Lock (v10.31.0): read shared no lock
+        // with append/truncate/clear, so an
+        // export landing during the over-budget
+        // tail rewrite could read a torn log.
+        return synchronized(logLock) { try {
             val f = file(context)
             val length = f.length()
             if (length == 0L) {
@@ -3816,7 +3861,7 @@ object AppLog {
             }
         } catch (_: Exception) {
             "（日志读取失败）"
-        }
+        } }
     }
 
     fun clear(context: Context) {
