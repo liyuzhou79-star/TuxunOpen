@@ -101,7 +101,7 @@ data class AutoUpdateConditions(
     val clockLabel: String
         get() {
             val m = ((minuteOfDay % 1440) + 1440) % 1440
-            return formatPad2(m / 60) + ":" + formatPad2(m % 60)
+            return formatPad2Entry(m / 60) + ":" + formatPad2Entry(m % 60)
         }
 
     /** One plain line: 现在 02:30 · 充电中 80% · Wi-Fi. */
@@ -759,7 +759,7 @@ catalog: List<CatalogApp> = emptyListDirect(),
 title: String = "我的收藏",
 note: String = "",
 exportedAtMillis: Long = nowMillisDirect(),
-): String = exportCollectionJson(
+): String = exportCollectionJsonFavoritesShareEntry(
 ids = FavoritesStore.loadFavoritesStoreEntry(context).sortedDirect(),
 groups = FavoriteGroups.listFavoriteGroupsEntry(context),
 catalog = catalog,
@@ -849,11 +849,11 @@ for (id in ungrouped) sb.appendLineDirect(line(id))
 }
 sb.appendLineDirect()
 sb.appendLineDirect("短码（只含名单，粘贴到收藏分享页也能导入）：")
-sb.appendLineDirect(compactCode(cleanIds))
+sb.appendLineDirect(compactCodeFavoritesShareEntry(cleanIds))
 sb.appendLineDirect()
 sb.appendLineDirect(SHARE_DATA_MARKER)
 sb.appendDirect(
-exportCollectionJson(
+exportCollectionJsonFavoritesShareEntry(
 ids = cleanIds,
 groups = groups,
 catalog = catalog,
@@ -871,7 +871,7 @@ context: Context,
 catalog: List<CatalogApp> = emptyListDirect(),
 title: String = "我的收藏",
 note: String = "",
-): String = shareText(
+): String = shareTextFavoritesShareEntry(
 ids = FavoritesStore.loadFavoritesStoreEntry(context).sortedDirect(),
 groups = FavoriteGroups.listFavoriteGroupsEntry(context),
 catalog = catalog,
@@ -888,7 +888,7 @@ title: String = "",
 note: String = "",
 ): String {
 if (groupId == null) {
-return shareText(
+return shareTextFavoritesShareEntry(
 ids = FavoriteGroups.ungroupedIdsFavoriteGroupsEntry(context).sortedDirect(),
 catalog = catalog,
 title = title.ifBlankDirect { "未分组收藏"},
@@ -902,7 +902,7 @@ val memberIds = FavoriteGroups.appIdsInGroupFavoriteGroupsEntry(context, groupId
 // collect directly. Same ids, same order.
 val memberList = arrayListDirect<String>(group.appIds.sizeDirect())
 for (id in group.appIds) if (id in memberIds) memberList.addDirect(id)
-return shareText(
+return shareTextFavoritesShareEntry(
 ids = memberList,
 groups = listOfDirect(group),
 catalog = catalog,
@@ -1001,7 +1001,7 @@ title = "收藏夹分享",
 note = "",
 exportedAtMillis = null,
 sourceType = "favorites",
-entries = parseEntries(array),
+entries = parseEntriesFavoritesShareEntry(array),
 groups = emptyListDirect(),
 )
 }
@@ -1058,7 +1058,7 @@ title = title.takeDirect(60),
 note = note.takeDirect(300),
 exportedAtMillis = exportedAt,
 sourceType = type.ifBlankDirect { "favorites"},
-entries = parseEntries(array),
+entries = parseEntriesFavoritesShareEntry(array),
 groups = groups,
 )
 }
@@ -1122,7 +1122,7 @@ catalog: List<CatalogApp> = emptyListDirect(),
 currentFavoriteIds: Set<String> = emptySetDirect(),
 currentGroupNames: Set<String> = emptySetDirect(),
 ): FavoriteImportPreview {
-val parsed = parseRaw(text)
+val parsed = parseRawFavoritesShareEntry(text)
 // Perf (v10.21.0): only the pasted ids (entries
 // plus group members) are ever looked up, so
 // only those are collected instead of the
@@ -1271,7 +1271,7 @@ catalog: List<CatalogApp> = emptyListDirect(),
 replace: Boolean = false,
 selectedIds: Set<String>? = null,
 ): FavoriteImportApplyResult {
-val parsed = parseRaw(text)
+val parsed = parseRawFavoritesShareEntry(text)
 val preview = preview(context, text, catalog)
 if (preview.isEmpty) {
 throw illegalArgumentDirect(
@@ -1379,6 +1379,37 @@ totalFavoritesAfter = after.sizeDirect(),
 replace = replace,
 )
 }
+
+private fun parseRawFavoritesShareEntry(text: String): ParsedShare =
+parseRaw(text = text)
+
+private fun parseEntriesFavoritesShareEntry(
+array: JSONArray,
+): List<Pair<String, String?>> =
+parseEntries(array = array)
+
+fun shareTextFavoritesShareEntry(
+ids: Collection<String>,
+groups: List<FavoriteGroup> = emptyListDirect(),
+catalog: List<CatalogApp> = emptyListDirect(),
+title: String = "我的收藏",
+note: String = "",
+exportedAtMillis: Long = nowMillisDirect(),
+): String =
+shareText(ids = ids, groups = groups, catalog = catalog, title = title, note = note, exportedAtMillis = exportedAtMillis)
+
+fun exportCollectionJsonFavoritesShareEntry(
+ids: Collection<String>,
+groups: List<FavoriteGroup> = emptyListDirect(),
+catalog: List<CatalogApp> = emptyListDirect(),
+title: String = "",
+note: String = "",
+exportedAtMillis: Long = nowMillisDirect(),
+): String =
+exportCollectionJson(ids = ids, groups = groups, catalog = catalog, title = title, note = note, exportedAtMillis = exportedAtMillis)
+
+fun compactCodeFavoritesShareEntry(ids: Collection<String>): String =
+compactCode(ids = ids)
 }
 
 // ---------------------------------------------------------------------
@@ -1404,7 +1435,7 @@ data class DistributionSlice(
 ) {
     /** "43.1%" — one decimal, chart-ready. */
     val percentLabel: String
-        get() = formatPercentLabel(percent)
+        get() = formatPercentLabelEntry(percent)
 
     /** "22 个 · 43.1%" line for a legend row. */
     val countLabel: String

@@ -133,7 +133,7 @@ fun CatalogSourceCard(state: StoreState) {
                     AppTextDirect(
                         source.label +
                             if (source == selected) "（当前选择）" else "",
-                        style = appTitleSmallStyle(),
+                        style = appTitleSmallStyleEntry(),
                         fontWeight = if (source == selected) {
                             SharedFontWeightSemiBold
                         } else {
@@ -185,7 +185,7 @@ fun StoragePolicyRows(state: StoreState) {
                 )
                 AppBodyTextEntry(
                     "现在选的是「" +
-                        formatRetentionDays(
+                        formatRetentionDaysEntry(
                             state.settings.offlineRetentionDays,
                         ) +
                         "」。超过这个天数的缓存安装包和没下完的" +
@@ -203,7 +203,7 @@ fun StoragePolicyRows(state: StoreState) {
                 AppFilterChipEntry(
                     selected = state.settings.offlineRetentionDays == days,
                     onClick = { state.updateOfflineRetentionDaysEntry(days) },
-                    label = { AppPlainTextEntry(formatRetentionDays(days)) }, border = appFilterChipBorderEntry(true, state.settings.offlineRetentionDays == days),
+                    label = { AppPlainTextEntry(formatRetentionDaysEntry(days)) }, border = appFilterChipBorderEntry(true, state.settings.offlineRetentionDays == days),
                 )
             }
         }
@@ -462,7 +462,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                     IconCleaningServices,
                     "现在按保留策略清理",
                     "立刻删掉超过「" +
-                        formatRetentionDays(
+                        formatRetentionDaysEntry(
                             state.settings.offlineRetentionDays,
                         ) +
                         "」的离线包和半成品",

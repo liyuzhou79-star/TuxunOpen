@@ -82,20 +82,20 @@ object Haptics {
             val effect = predefinedCache[id]
                 ?: VibrationEffect.createPredefined(id)
                     .alsoDirect { predefinedCache[id] = it }
-            vibrate(effect)
+            vibrateHapticsEntry(effect)
         } catch (_: Exception) {
-            vibrate(VibrationEffect.createOneShot(fallbackMs, amplitude()))
+            vibrateHapticsEntry(VibrationEffect.createOneShot(fallbackMs, amplitudeHapticsEntry()))
         }
     }
 
     /** 点按：CLICK */
-    fun click() = predefined(VibrationEffect.EFFECT_CLICK, 20)
+    fun click() = predefinedHapticsEntry(VibrationEffect.EFFECT_CLICK, 20)
 
     /** 双击 / 成功：DOUBLE_CLICK */
-    fun doubleClick() = predefined(VibrationEffect.EFFECT_DOUBLE_CLICK, 40)
+    fun doubleClick() = predefinedHapticsEntry(VibrationEffect.EFFECT_DOUBLE_CLICK, 40)
 
     /** 轻滴答：TICK（滑块步进、开关切换） */
-    fun tick() = predefined(VibrationEffect.EFFECT_TICK, 12)
+    fun tick() = predefinedHapticsEntry(VibrationEffect.EFFECT_TICK, 12)
 
     /** 波形震动：pattern 为 [震, 停, 震, 停…] 毫秒序列，repeat = -1 不重复 */
     fun waveform(pattern: LongArray, repeat: Int = -1) {
@@ -110,10 +110,10 @@ object Haptics {
             if (timing < 0) return
         }
         val amps = intArrayDirect(pattern.sizeDirect()) { i ->
-            if (i % 2 == 0) amplitude() else 0
+            if (i % 2 == 0) amplitudeHapticsEntry() else 0
         }
         try {
-            vibrate(
+            vibrateHapticsEntry(
                 VibrationEffect.createWaveform(
                     pattern, amps, repeat,
                 ),
@@ -125,10 +125,10 @@ object Haptics {
     /** 失败：短-长两段 */
     fun error() {
         if (!enabled) return
-        val amp = amplitude()
+        val amp = amplitudeHapticsEntry()
         val cached = errorCache
         if (cached != null && errorCacheAmp == amp) {
-            vibrate(cached)
+            vibrateHapticsEntry(cached)
             return
         }
         val pattern = longArrayOf(0, 60, 80, 160)
@@ -140,8 +140,17 @@ object Haptics {
         )
         errorCacheAmp = amp
         errorCache = effect
-        vibrate(effect)
+        vibrateHapticsEntry(effect)
     }
+
+private fun vibrateHapticsEntry(effect: VibrationEffect) =
+vibrate(effect = effect)
+
+private fun predefinedHapticsEntry(id: Int, fallbackMs: Long) =
+predefined(id = id, fallbackMs = fallbackMs)
+
+private fun amplitudeHapticsEntry(): Int =
+amplitude()
 }
 
 // v10.107.0 shared entries: StoreState,

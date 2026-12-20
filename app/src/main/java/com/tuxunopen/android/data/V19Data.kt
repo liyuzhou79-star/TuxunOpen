@@ -273,7 +273,7 @@ object CatalogSubscriptionAlerts {
     ): List<CatalogSubscriptionAlert> = detect(
         subscriptions,
         apps,
-        entryDiff(entry),
+        entryDiffCatalogSubscriptionAlertsEntry(entry),
     )
 
     /** Entry detection with a ready id index (v10.11.0). */
@@ -284,7 +284,7 @@ object CatalogSubscriptionAlerts {
     ): List<CatalogSubscriptionAlert> = detect(
         subscriptions,
         byId,
-        entryDiff(entry),
+        entryDiffCatalogSubscriptionAlertsEntry(entry),
     )
 
     private fun entryDiff(
@@ -335,6 +335,11 @@ object CatalogSubscriptionAlerts {
         if (updatedCount > 0) parts.addDirect("$updatedCount 个更新")
         return "你订阅的分类和作者有${parts.joinDirect("、")}"
     }
+
+private fun entryDiffCatalogSubscriptionAlertsEntry(
+        entry: CatalogChangeEntry,
+    ): CatalogDiff =
+entryDiff(entry = entry)
 }
 
 /**
@@ -373,7 +378,7 @@ object CatalogSubscriptionStore {
         val kind = CatalogSubscriptionKind.fromId(
             obj.optStringDirect("kind"),
         ) ?: return null
-        val value = cleanValue(obj.optStringDirect("value"))
+        val value = cleanValueCatalogSubscriptionStoreEntry(obj.optStringDirect("value"))
         if (value.isEmptyDirect()) return null
         return CatalogSubscription(
             kind = kind,
@@ -481,18 +486,18 @@ object CatalogSubscriptionStore {
         context: Context,
         subs: List<CatalogSubscription>,
     ) {
-        val capped = deduped(subs)
+        val capped = dedupedCatalogSubscriptionStoreEntry(subs)
         if (capped.isEmptyDirect()) {
-            prefs(context).editDirect().removeDirect(KEY).applyDirect()
+            prefsCatalogSubscriptionStoreEntry(context).editDirect().removeDirect(KEY).applyDirect()
             return
         }
-        val arr = jsonArrayOfDirect(capped) { subscriptionToJson(it) }
-        prefs(context).editDirect().putStringDirect(KEY, arr.toStringDirect()).applyDirect()
+        val arr = jsonArrayOfDirect(capped) { subscriptionToJsonCatalogSubscriptionStoreEntry(it) }
+        prefsCatalogSubscriptionStoreEntry(context).editDirect().putStringDirect(KEY, arr.toStringDirect()).applyDirect()
     }
 
     /** All subscriptions, categories first, then authors, A-Z. */
     fun list(context: Context): List<CatalogSubscription> =
-        loadRaw(context)
+        loadRawCatalogSubscriptionStoreEntry(context)
 
     fun list(
         context: Context,
@@ -500,13 +505,13 @@ object CatalogSubscriptionStore {
     ): List<CatalogSubscription> {
         // Perf (v6.61.0): collect directly.
         val out = arrayListDirect<CatalogSubscription>()
-        for (sub in loadRaw(context)) {
+        for (sub in loadRawCatalogSubscriptionStoreEntry(context)) {
             if (sub.kind == kind) out.addDirect(sub)
         }
         return out
     }
 
-    fun count(context: Context): Int = loadRaw(context).sizeDirect()
+    fun count(context: Context): Int = loadRawCatalogSubscriptionStoreEntry(context).sizeDirect()
 
     fun get(
         context: Context,
@@ -514,14 +519,14 @@ object CatalogSubscriptionStore {
         value: String,
     ): CatalogSubscription? {
         val key = "${kind.id}:${normalizeSubscriptionValueDirect(value)}"
-        return loadRaw(context).firstDirect { it.key == key }
+        return loadRawCatalogSubscriptionStoreEntry(context).firstDirect { it.key == key }
     }
 
     fun isSubscribed(
         context: Context,
         kind: CatalogSubscriptionKind,
         value: String,
-    ): Boolean = get(context, kind, value) != null
+    ): Boolean = getCatalogSubscriptionStoreEntry(context, kind, value) != null
 
     /**
      * Subscribe; re-subscribing keeps the original creation time
@@ -535,9 +540,9 @@ object CatalogSubscriptionStore {
         notifyUpdates: Boolean = false,
         nowMillis: Long = nowMillisDirect(),
     ): CatalogSubscription? {
-        val clean = cleanValue(value)
+        val clean = cleanValueCatalogSubscriptionStoreEntry(value)
         if (clean.isEmptyDirect()) return null
-        val cur = loadRaw(context)
+        val cur = loadRawCatalogSubscriptionStoreEntry(context)
         val existing = cur.firstDirect {
             it.key == "${kind.id}:${normalizeSubscriptionValueDirect(clean)}"
         }
@@ -559,8 +564,8 @@ object CatalogSubscriptionStore {
             if (entry.key != stored.key) next.addDirect(entry)
         }
         next.addDirect(stored)
-        persist(context, next)
-        return get(context, kind, clean)
+        persistCatalogSubscriptionStoreEntry(context, next)
+        return getCatalogSubscriptionStoreEntry(context, kind, clean)
     }
 
     fun unsubscribe(
@@ -569,7 +574,7 @@ object CatalogSubscriptionStore {
         value: String,
     ): Boolean {
         val key = "${kind.id}:${normalizeSubscriptionValueDirect(value)}"
-        val cur = loadRaw(context)
+        val cur = loadRawCatalogSubscriptionStoreEntry(context)
         // Perf (v6.64.0): none{} + filter walked the
         // store twice; one pass collects and flags.
         val next = arrayListDirect<CatalogSubscription>(cur.sizeDirect())
@@ -578,7 +583,7 @@ object CatalogSubscriptionStore {
             if (entry.key == key) found = true else next.addDirect(entry)
         }
         if (!found) return false
-        persist(context, next)
+        persistCatalogSubscriptionStoreEntry(context, next)
         return true
     }
 
@@ -602,26 +607,26 @@ object CatalogSubscriptionStore {
         value: String,
         notifyUpdates: Boolean,
     ): CatalogSubscription? {
-        val existing = get(context, kind, value) ?: return null
+        val existing = getCatalogSubscriptionStoreEntry(context, kind, value) ?: return null
         val updated = existing.copy(notifyUpdates = notifyUpdates)
-        persist(
+        persistCatalogSubscriptionStoreEntry(
             context,
             // Perf (v6.61.0): collect + append directly
             // instead of filter + concat copies.
             runDirect {
                 val kept = arrayListDirect<CatalogSubscription>()
-                for (sub in loadRaw(context)) {
+                for (sub in loadRawCatalogSubscriptionStoreEntry(context)) {
                     if (sub.key != updated.key) kept.addDirect(sub)
                 }
                 kept.addDirect(updated)
                 kept
             },
         )
-        return get(context, kind, value)
+        return getCatalogSubscriptionStoreEntry(context, kind, value)
     }
 
     fun clear(context: Context) {
-        prefs(context).editDirect().removeDirect(KEY).applyDirect()
+        prefsCatalogSubscriptionStoreEntry(context).editDirect().removeDirect(KEY).applyDirect()
     }
 
     /**
@@ -675,7 +680,7 @@ object CatalogSubscriptionStore {
         // Perf (v6.61.0): stamp alerted subs directly
         // instead of map-copying the whole list.
         val stamped = arrayListDirect<CatalogSubscription>()
-        for (sub in loadRaw(context)) {
+        for (sub in loadRawCatalogSubscriptionStoreEntry(context)) {
             stamped.addDirect(
                 if (sub.key in alertedKeys) {
                     sub.copy(lastAlertAtMillis = nowMillis)
@@ -684,12 +689,12 @@ object CatalogSubscriptionStore {
                 },
             )
         }
-        persist(context, stamped)
+        persistCatalogSubscriptionStoreEntry(context, stamped)
         return written
     }
 
     fun exportJsonArray(context: Context): JSONArray {
-        val arr = jsonArrayOfDirect(list(context)) { subscriptionToJson(it) }
+        val arr = jsonArrayOfDirect(list(context)) { subscriptionToJsonCatalogSubscriptionStoreEntry(it) }
         return arr
     }
 
@@ -703,7 +708,7 @@ object CatalogSubscriptionStore {
             val obj = arr.optJSONObjectDirect(i) ?: continue
             subscriptionFromJson(obj)?.letDirect { parsed.addDirect(it) }
         }
-        return deduped(parsed)
+        return dedupedCatalogSubscriptionStoreEntry(parsed)
     }
 
     /**
@@ -722,18 +727,50 @@ object CatalogSubscriptionStore {
         // directly. Same merge, same return.
         val before = hashSetDirect<String>()
         val merged = arrayListDirect<CatalogSubscription>()
-        for (entry in loadRaw(context)) {
+        for (entry in loadRawCatalogSubscriptionStoreEntry(context)) {
             before.addDirect(entry.key)
             merged.addDirect(entry)
         }
         merged.addAllDirect(imported)
-        persist(context, merged)
+        persistCatalogSubscriptionStoreEntry(context, merged)
         var fresh = 0
-        for (entry in loadRaw(context)) {
+        for (entry in loadRawCatalogSubscriptionStoreEntry(context)) {
             if (entry.key !in before) fresh++
         }
         return fresh
     }
+
+private fun subscriptionToJsonCatalogSubscriptionStoreEntry(
+        sub: CatalogSubscription,
+    ): JSONObject =
+subscriptionToJson(sub = sub)
+
+private fun prefsCatalogSubscriptionStoreEntry(context: Context) =
+prefs(context = context)
+
+private fun persistCatalogSubscriptionStoreEntry(
+        context: Context,
+        subs: List<CatalogSubscription>,
+    ) =
+persist(context = context, subs = subs)
+
+private fun loadRawCatalogSubscriptionStoreEntry(context: Context): List<CatalogSubscription> =
+loadRaw(context = context)
+
+private fun dedupedCatalogSubscriptionStoreEntry(
+        subs: List<CatalogSubscription>,
+    ): List<CatalogSubscription> =
+deduped(subs = subs)
+
+private fun cleanValueCatalogSubscriptionStoreEntry(value: String): String =
+cleanValue(value = value)
+
+fun getCatalogSubscriptionStoreEntry(
+        context: Context,
+        kind: CatalogSubscriptionKind,
+        value: String,
+    ): CatalogSubscription? =
+get(context = context, kind = kind, value = value)
 }
 
 // ---------------------------------------------------------------------
@@ -1085,11 +1122,11 @@ if (capped.sizeDirect() > MAX_SAMPLES) {
 capped.clearRangeDirect(MAX_SAMPLES, capped.sizeDirect())
 }
 if (capped.isEmptyDirect()) {
-prefs(context).editDirect().removeDirect(KEY).applyDirect()
+prefsPerfAuditStoreEntry(context).editDirect().removeDirect(KEY).applyDirect()
 return
 }
 val arr = jsonArrayOfDirect(capped) { sampleToJson(it) }
-prefs(context).editDirect().putStringDirect(KEY, arr.toStringDirect()).applyDirect()
+prefsPerfAuditStoreEntry(context).editDirect().putStringDirect(KEY, arr.toStringDirect()).applyDirect()
 }
 
 /**
@@ -1115,7 +1152,7 @@ appCount = appCount.coerceInDirect(-1, 1_000_000),
 ok = ok,
 )
 return try {
-persist(context, listOfDirect(sample) + loadRaw(context))
+persist(context, listOfDirect(sample) + loadRawPerfAuditStoreEntry(context))
 sample
 } catch (_: Exception) {
 null
@@ -1131,7 +1168,7 @@ limit: Int = MAX_SAMPLES,
 if (limit <= 0) return emptyListDirect()
 // Perf (v6.61.0): one pass, stop at the limit.
 val out = arrayListDirect<PerfSample>()
-for (sample in loadRaw(context)) {
+for (sample in loadRawPerfAuditStoreEntry(context)) {
 if (kind != null && sample.kind != kind) continue
 out.addDirect(sample)
 if (out.sizeDirect() >= limit) break
@@ -1148,7 +1185,7 @@ kind: PerfEventKind,
 ): PerfSample? = list(context, kind, limit = 1).firstDirectOrNull()
 
 fun clear(context: Context) {
-prefs(context).editDirect().removeDirect(KEY).applyDirect()
+prefsPerfAuditStoreEntry(context).editDirect().removeDirect(KEY).applyDirect()
 }
 
 /**
@@ -1174,7 +1211,7 @@ return block()
 ok = false
 throw e
 } finally {
-record(
+recordPerfAuditStoreEntry(
 context = context,
 kind = kind,
 durationMillis =
@@ -1255,9 +1292,9 @@ for (value in durations) sum += value
 (sum / durations.sizeDirect()).toLongDirect()
 },
 medianMillis = durations.takeIfDirect { it.isNotEmptyDirect()}
-?.letDirect { percentile(it, 0.5)},
+?.letDirect { percentilePerfAuditStoreEntry(it, 0.5)},
 p95Millis = durations.takeIfDirect { it.isNotEmptyDirect()}
-?.letDirect { percentile(it, 0.95)},
+?.letDirect { percentilePerfAuditStoreEntry(it, 0.95)},
 minMillis = durations.firstDirectOrNull(),
 maxMillis = durations.lastDirectOrNull(),
 trendPercent = trend,
@@ -1267,16 +1304,16 @@ trendPercent = trend,
 fun summary(
 context: Context,
 kind: PerfEventKind,
-): PerfKindSummary = summarize(kind, loadRaw(context))
+): PerfKindSummary = summarizePerfAuditStoreEntry(kind, loadRawPerfAuditStoreEntry(context))
 
 /** Every kind's summary (empty kinds included, honestly). */
 fun summaries(context: Context): List<PerfKindSummary> {
-val samples = loadRaw(context)
+val samples = loadRawPerfAuditStoreEntry(context)
 // Perf (v6.66.0): map lambda pass; collect
 // the summaries directly. Same list.
 val out = arrayListDirect<PerfKindSummary>(PerfEventKind.entries.sizeDirect())
 for (kind in PerfEventKind.entries) {
-out.addDirect(summarize(kind, samples))
+out.addDirect(summarizePerfAuditStoreEntry(kind, samples))
 }
 return out
 }
@@ -1286,7 +1323,7 @@ context: Context,
 recentLimit: Int = 10,
 nowMillis: Long = nowMillisDirect(),
 ): PerfAuditReport {
-val samples = loadRaw(context)
+val samples = loadRawPerfAuditStoreEntry(context)
 return PerfAuditReport(
 generatedAtMillis = nowMillis,
 // Perf (v6.66.0): map lambda pass; collect
@@ -1294,13 +1331,39 @@ generatedAtMillis = nowMillis,
 summaries = runDirect {
 val out = arrayListDirect<PerfKindSummary>(PerfEventKind.entries.sizeDirect())
 for (kind in PerfEventKind.entries) {
-out.addDirect(summarize(kind, samples))
+out.addDirect(summarizePerfAuditStoreEntry(kind, samples))
 }
 out
 },
 recentSamples = samples.takeDirect(recentLimit.coerceAtLeastDirect(0)),
 )
 }
+
+private fun prefsPerfAuditStoreEntry(context: Context) =
+prefs(context = context)
+
+private fun percentilePerfAuditStoreEntry(sortedAsc: List<Long>, fraction: Double): Long =
+percentile(sortedAsc = sortedAsc, fraction = fraction)
+
+private fun loadRawPerfAuditStoreEntry(context: Context): List<PerfSample> =
+loadRaw(context = context)
+
+fun summarizePerfAuditStoreEntry(
+kind: PerfEventKind,
+samples: List<PerfSample>,
+): PerfKindSummary =
+summarize(kind = kind, samples = samples)
+
+fun recordPerfAuditStoreEntry(
+context: Context,
+kind: PerfEventKind,
+durationMillis: Long,
+detail: String = "",
+appCount: Int = -1,
+ok: Boolean = true,
+nowMillis: Long = nowMillisDirect(),
+): PerfSample? =
+record(context = context, kind = kind, durationMillis = durationMillis, detail = detail, appCount = appCount, ok = ok, nowMillis = nowMillis)
 }
 
 /**
@@ -1346,7 +1409,7 @@ detail: String = "冷启动（进程标记到首帧）",
 val elapsed = elapsedSinceStartMillis()
 if (elapsed < 0 || recorded) return null
 recorded = true
-return PerfAuditStore.record(
+return PerfAuditStore.recordPerfAuditStoreEntry(
 context = context,
 kind = SharedPerfEventKindAppStart,
 durationMillis = elapsed,

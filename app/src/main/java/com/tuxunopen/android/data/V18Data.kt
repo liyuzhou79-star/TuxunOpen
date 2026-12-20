@@ -68,7 +68,7 @@ return left to right
 
 /** One plain verdict line, same wording as the compare page. */
 fun verdict(comparison: AppComparison): String {
-val (leftWins, rightWins) = winCounts(comparison)
+val (leftWins, rightWins) = winCountsAppCompareExportEntry(comparison)
 val left = comparison.left.name
 val right = comparison.right.name
 return when {
@@ -303,7 +303,7 @@ includeInstalled: Boolean = false,
 exportedAtMillis: Long = nowMillisDirect(),
 ): String {
 val comparison = compareAppsDirect(left, right)
-val (leftWins, rightWins) = winCounts(comparison)
+val (leftWins, rightWins) = winCountsAppCompareExportEntry(comparison)
 val rows = jsonArrayOfDirect(comparison.rows) { row ->
 jsonObjectDirect()
 .putDirect("key", row.key)
@@ -322,8 +322,8 @@ val root = jsonObjectDirect()
 .putDirect("verdict", verdict(comparison))
 .putDirect("leftWins", leftWins)
 .putDirect("rightWins", rightWins)
-.putDirect("left", appJson(left))
-.putDirect("right", appJson(right))
+.putDirect("left", appJsonAppCompareExportEntry(left))
+.putDirect("right", appJsonAppCompareExportEntry(right))
 .putDirect("rows", rows)
 .putDirect(
 "permissions",
@@ -347,16 +347,28 @@ root.putDirect(
 jsonObjectDirect()
 .putDirect(
 "left",
-installedText(left, installedLeft),
+installedTextAppCompareExportEntry(left, installedLeft),
 )
 .putDirect(
 "right",
-installedText(right, installedRight),
+installedTextAppCompareExportEntry(right, installedRight),
 ),
 )
 }
 return root.toString(2)
 }
+
+private fun installedTextAppCompareExportEntry(
+app: CatalogApp,
+installed: InstalledInfo?,
+): String =
+installedText(app = app, installed = installed)
+
+private fun appJsonAppCompareExportEntry(app: CatalogApp): JSONObject =
+appJson(app = app)
+
+fun winCountsAppCompareExportEntry(comparison: AppComparison): Pair<Int, Int> =
+winCounts(comparison = comparison)
 }
 
 // ---------------------------------------------------------------------
@@ -364,7 +376,7 @@ return root.toString(2)
 // ---------------------------------------------------------------------
 
 /** "2026-12" key for the calendar month containing [millis]. */
-fun monthKeyOf(millis: Long): String = formatCatalogMonth(millis)
+fun monthKeyOf(millis: Long): String = formatCatalogMonthEntry(millis)
 
 // Perf (v10.36.0): month names repeat across report
 // rows and recompositions; remember each once
@@ -531,12 +543,12 @@ object MonthlyStorageSnapshotStore {
         if (next.sizeDirect() > MAX_MONTHS) {
             next.clearRangeDirect(MAX_MONTHS, next.sizeDirect())
         }
-        persist(context, next)
+        persistMonthlyStorageSnapshotStoreEntry(context, next)
         return snapshot
     }
 
     fun clear(context: Context) {
-        prefs(context).editDirect().removeDirect(KEY).applyDirect()
+        prefsMonthlyStorageSnapshotStoreEntry(context).editDirect().removeDirect(KEY).applyDirect()
     }
 
     private fun snapshotToJson(
@@ -567,12 +579,12 @@ object MonthlyStorageSnapshotStore {
             clear(context)
             return
         }
-        val arr = jsonArrayOfDirect(snapshots) { snapshotToJson(it) }
-        prefs(context).editDirect().putStringDirect(KEY, arr.toStringDirect()).applyDirect()
+        val arr = jsonArrayOfDirect(snapshots) { snapshotToJsonMonthlyStorageSnapshotStoreEntry(it) }
+        prefsMonthlyStorageSnapshotStoreEntry(context).editDirect().putStringDirect(KEY, arr.toStringDirect()).applyDirect()
     }
 
     fun exportJsonArray(context: Context): JSONArray {
-        val arr = jsonArrayOfDirect(list(context)) { snapshotToJson(it) }
+        val arr = jsonArrayOfDirect(list(context)) { snapshotToJsonMonthlyStorageSnapshotStoreEntry(it) }
         return arr
     }
 
@@ -672,9 +684,23 @@ object MonthlyStorageSnapshotStore {
         if (months.sizeDirect() > MAX_MONTHS) {
             months.clearRangeDirect(MAX_MONTHS, months.sizeDirect())
         }
-        persist(context, months)
+        persistMonthlyStorageSnapshotStoreEntry(context, months)
         return changed
     }
+
+private fun snapshotToJsonMonthlyStorageSnapshotStoreEntry(
+        snapshot: MonthlyStorageSnapshot,
+    ): JSONObject =
+snapshotToJson(snapshot = snapshot)
+
+private fun prefsMonthlyStorageSnapshotStoreEntry(context: Context) =
+prefs(context = context)
+
+private fun persistMonthlyStorageSnapshotStoreEntry(
+        context: Context,
+        snapshots: List<MonthlyStorageSnapshot>,
+    ) =
+persist(context = context, snapshots = snapshots)
 }
 
 /** One slice of a storage breakdown, chart-ready. */
@@ -688,7 +714,7 @@ data class StorageSlice(
     val percent: Double,
 ) {
     val percentLabel: String
-        get() = formatPercentLabel(percent)
+        get() = formatPercentLabelEntry(percent)
 }
 
 /** Itemized slices of a live [StorageUsage], biggest first. */
@@ -877,7 +903,7 @@ object MonthlyUsageReports {
         // Same strict parser as every other catalog date
         // (CatalogDate.kt): "2026-12" -> local midnight on
         // the 1st, anything malformed -> null.
-        parseCatalogDateMillis(monthKey.trimDirect() + "-01")
+        parseCatalogDateMillisEntry(monthKey.trimDirect() + "-01")
 
     /** Month key [monthsAgo] months before [nowMillis]'s month. */
     fun monthKeyMonthsAgo(
@@ -921,7 +947,7 @@ object MonthlyUsageReports {
 
         val byDayMap = linkedHashMapDirect<String, TrafficBucket>()
         for (day in 1..daysInMonth) {
-            val label = monthKey + "-" + formatPad2(day)
+            val label = monthKey + "-" + formatPad2Entry(day)
             byDayMap[label] = trafficBucketDirect(label, 0L, 0)
         }
         // Perf (v6.42.0): traffic used to be filtered twice
@@ -1098,7 +1124,7 @@ object MonthlyUsageReports {
             context, nowMillis, live,
         )
         return report(
-            monthKey = monthKeyMonthsAgo(monthsAgo, nowMillis),
+            monthKey = monthKeyMonthsAgoMonthlyUsageReportsEntry(monthsAgo, nowMillis),
             traffic = DownloadTrafficStore.listDownloadTrafficStoreEntry(context),
             downloadRecords = DownloadRecords.listDownloadRecordsEntry(context),
             snapshots = MonthlyStorageSnapshotStore.listMonthlyStorageSnapshotStoreEntry(context),
@@ -1131,7 +1157,7 @@ object MonthlyUsageReports {
         for (ago in 0 until count) {
             out.addDirect(
                 report(
-                    monthKey = monthKeyMonthsAgo(
+                    monthKey = monthKeyMonthsAgoMonthlyUsageReportsEntry(
                         ago, nowMillis,
                     ),
                     traffic = traffic,
@@ -1202,7 +1228,7 @@ object MonthlyUsageReports {
                         "，一键能清 " +
                         formatTrafficSizeEntry(live.cleanableBytes),
                 )
-                for (slice in storageSlices(live)) {
+                for (slice in storageSlicesEntry(live)) {
                     if (slice.bytes <= 0) continue
                     sb.appendLineDirect(
                         "  ${slice.label}：" +
@@ -1252,7 +1278,7 @@ object MonthlyUsageReports {
         report.liveStorage?.letDirect { live ->
             storage.putDirect("liveTotalBytes", live.totalBytes)
             storage.putDirect("cleanableBytes", live.cleanableBytes)
-            val slices = jsonArrayOfDirect(storageSlices(live)) { slice ->
+            val slices = jsonArrayOfDirect(storageSlicesEntry(live)) { slice ->
                     jsonObjectDirect()
                         .putDirect("key", slice.key)
                         .putDirect("label", slice.label)
@@ -1333,6 +1359,12 @@ object MonthlyUsageReports {
             .putDirect("storage", storage)
             .toString(2)
     }
+
+fun monthKeyMonthsAgoMonthlyUsageReportsEntry(
+        monthsAgo: Int,
+        nowMillis: Long = nowMillisDirect(),
+    ): String =
+monthKeyMonthsAgo(monthsAgo = monthsAgo, nowMillis = nowMillis)
 }
 
 // ---------------------------------------------------------------------
@@ -1466,7 +1498,12 @@ data class WidgetSnapshot(
             generatedAtMillis = nowMillis,
             catalogCount = 0,
         )
-    }
+    
+fun emptyWidgetSnapshotEntry(
+            nowMillis: Long = nowMillisDirect(),
+        ): WidgetSnapshot =
+empty(nowMillis = nowMillis)
+}
 }
 
 /**
@@ -1514,13 +1551,13 @@ object WidgetSnapshotStore {
     }
 
     fun save(context: Context, snapshot: WidgetSnapshot) {
-        prefs(context).editDirect()
+        prefsWidgetSnapshotStoreEntry(context).editDirect()
             .putStringDirect(KEY, toJson(snapshot).toStringDirect())
             .applyDirect()
     }
 
     fun clear(context: Context) {
-        prefs(context).editDirect().removeDirect(KEY).applyDirect()
+        prefsWidgetSnapshotStoreEntry(context).editDirect().removeDirect(KEY).applyDirect()
     }
 
     fun toJson(snapshot: WidgetSnapshot): JSONObject {
@@ -1664,6 +1701,9 @@ object WidgetSnapshotStore {
             recommendations = recommendations,
         )
     }
+
+private fun prefsWidgetSnapshotStoreEntry(context: Context) =
+prefs(context = context)
 }
 
 /**
@@ -2053,3 +2093,6 @@ internal fun WidgetDataProvider.currentWidgetDataProviderEntry(
         nowMillis: Long = nowMillisDirect(),
     ): WidgetSnapshot =
     current(context = context, maxAgeMillis = maxAgeMillis, nowMillis = nowMillis)
+
+internal fun storageSlicesEntry(usage: StorageUsage): List<StorageSlice> =
+storageSlices(usage = usage)

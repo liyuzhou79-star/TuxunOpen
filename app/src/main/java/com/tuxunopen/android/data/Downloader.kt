@@ -74,7 +74,7 @@ object DownloadRecords {
      * with the list on corrupt/oversized prefs.
      */
     fun count(context: Context): Int =
-        list(context).sizeDirect()
+        listIdleEntry(context).sizeDirect()
 
     // Perf (v10.18.0): every read re-parsed the
     // stored text (records page, traffic page,
@@ -142,7 +142,7 @@ object DownloadRecords {
         records: List<DownloadRecord>,
     ): List<DownloadRecord> {
         val next = records.takeDirect(50)
-        persist(context, next)
+        persistIdleEntry(context, next)
         return next
     }
 
@@ -151,11 +151,11 @@ object DownloadRecords {
         // history twice; collect once, stop at 50.
         val next = arrayListDirect<DownloadRecord>(50)
         next.addDirect(record)
-        for (old in list(context)) {
+        for (old in listIdleEntry(context)) {
             next.addDirect(old)
             if (next.sizeDirect() >= 50) break
         }
-        persist(context, next)
+        persistIdleEntry(context, next)
     }
 
     /**
@@ -163,9 +163,9 @@ object DownloadRecords {
      * the other copy). Returns false when it was already gone.
      */
     fun delete(context: Context, record: DownloadRecord): Boolean {
-        val rows = arrayListDirect(list(context))
+        val rows = arrayListDirect(listIdleEntry(context))
         if (!rows.removeDirect(record)) return false
-        persist(context, rows)
+        persistIdleEntry(context, rows)
         return true
     }
 
@@ -204,6 +204,12 @@ object DownloadRecords {
         context.cachedPrefsEntry(PREFS)
             .editDirect().putStringDirect(KEY, raw).applyDirect()
     }
+
+private fun persistIdleEntry(context: Context, rows: List<DownloadRecord>) =
+persist(context = context, rows = rows)
+
+fun listIdleEntry(context: Context): List<DownloadRecord> =
+list(context = context)
 }
 
 object NetworkCheck {
@@ -238,12 +244,12 @@ object NetworkCheck {
     }
 
     fun isOnline(context: Context): Boolean =
-        capabilities(context)?.hasCapability(
+        capabilitiesNetworkCheckEntry(context)?.hasCapability(
             NetworkCapabilities.NET_CAPABILITY_INTERNET,
         ) == true
 
     fun isWifi(context: Context): Boolean {
-        val caps = capabilities(context) ?: return false
+        val caps = capabilitiesNetworkCheckEntry(context) ?: return false
         return caps.hasTransportDirect(SharedTransportWifi) ||
             caps.hasTransportDirect(SharedTransportEthernet)
     }
@@ -258,7 +264,7 @@ object NetworkCheck {
      * and [isWifi].
      */
     fun snapshot(context: Context): Pair<Boolean, Boolean> {
-        val caps = capabilities(context)
+        val caps = capabilitiesNetworkCheckEntry(context)
             ?: return false to false
         return caps.hasCapability(
             NetworkCapabilities.NET_CAPABILITY_INTERNET,
@@ -268,6 +274,11 @@ object NetworkCheck {
             SharedTransportEthernet,
         ))
     }
+
+private fun capabilitiesNetworkCheckEntry(
+        context: Context,
+    ): NetworkCapabilities? =
+capabilities(context = context)
 }
 
 /**
@@ -394,7 +405,7 @@ object StorageManager {
         // record files directly. Same bytes.
         var total = 0L
         for (name in PREFS_NAMES) {
-            total += fileBytes(fileDirect(dir, "$name.xml"))
+            total += fileBytesStorageManagerEntry(fileDirect(dir, "$name.xml"))
         }
         return total
     }
@@ -494,7 +505,7 @@ object StorageManager {
             partialBytes = partialBytes,
             partialCount = partialCount,
             catalogCacheBytes = CatalogRepository.catalogCacheBytesCatalogRepositoryEntry(context),
-            logBytes = fileBytes(fileDirect(context.filesDir, "tuxunopen.log")),
+            logBytes = fileBytesStorageManagerEntry(fileDirect(context.filesDir, "tuxunopen.log")),
             recordsBytes = recordsBytes(context),
             downloadRecordCount = DownloadRecords.countDownloadRecordsEntry(context),
             otherCacheBytes = otherCache,
@@ -548,7 +559,7 @@ object StorageManager {
         // walk; collect the files directly.
         val files = arrayListDirect<File>()
         walkFilesDirect(dir) { file -> files.addDirect(file) }
-        return deleteFiles(files)
+        return deleteFilesStorageManagerEntry(files)
     }
 
     /** Delete the icon cache; icons re-download on demand. */
@@ -561,7 +572,7 @@ object StorageManager {
     fun cleanOfflinePackages(
         context: Context,
         keep: File? = null,
-    ): StorageCleanResult = cleanOfflinePackages(
+    ): StorageCleanResult = cleanOfflinePackagesStorageManagerEntry(
         context, keep, OfflinePackages.list(context),
     )
 
@@ -639,7 +650,7 @@ object StorageManager {
 
     fun cleanLog(context: Context): StorageCleanResult {
         val file = fileDirect(context.filesDir, "tuxunopen.log")
-        val size = fileBytes(file)
+        val size = fileBytesStorageManagerEntry(file)
         return storageCleanResultDirect(
             logBytesFreed = if (size > 0 && file.deleteDirect()) size else 0L,
         )
@@ -678,7 +689,7 @@ object StorageManager {
                 else -> targets.addDirect(file)
             }
         }
-        val (freed, _) = deleteFiles(targets)
+        val (freed, _) = deleteFilesStorageManagerEntry(targets)
         return storageCleanResultDirect(otherCacheBytesFreed = freed)
     }
 
@@ -712,7 +723,7 @@ object StorageManager {
         // Perf (v6.46.0): one listing, shared by both
         // package sweeps (see the private overloads).
         val listed = OfflinePackages.list(context)
-        result += cleanOfflinePackages(
+        result += cleanOfflinePackagesStorageManagerEntry(
             context, keepPackage, listed,
         ) + cleanPartials(context, listed) +
             cleanLog(context)
@@ -846,6 +857,25 @@ object StorageManager {
         }
         return result
     }
+
+private fun fileBytesStorageManagerEntry(file: File): Long =
+fileBytes(file = file)
+
+private fun deleteFilesStorageManagerEntry(files: List<File>): Pair<Long, Int> =
+deleteFiles(files = files)
+
+fun cleanOfflinePackagesStorageManagerEntry(
+        context: Context,
+        keep: File? = null,
+    ): StorageCleanResult =
+cleanOfflinePackages(context = context, keep = keep)
+
+private fun cleanOfflinePackagesStorageManagerEntry(
+        context: Context,
+        keep: File?,
+        listed: List<CachedApk>,
+    ): StorageCleanResult =
+cleanOfflinePackages(context = context, keep = keep, listed = listed)
 }
 
 /**
@@ -1228,7 +1258,7 @@ object Downloader {
     ): DownloadState {
         val settings = SettingsStore.loadSettingsStoreEntry(context)
         if (settings.offlineMode) {
-            return fail(
+            return failDownloaderEntry(
                 context, app,
                 "离线模式已开启，不能下载。关掉离线模式后再下，" +
                     "已下载的安装包在离线包里还能装。",
@@ -1240,10 +1270,10 @@ object Downloader {
         val (onlineNow, wifiNow) =
             NetworkCheck.snapshotNetworkCheckEntry(context)
         if (!onlineNow) {
-            return fail(context, app, "现在没网，连上网再下载。", onState)
+            return failDownloaderEntry(context, app, "现在没网，连上网再下载。", onState)
         }
         if (settings.wifiOnly && !wifiNow) {
-            return fail(
+            return failDownloaderEntry(
                 context, app,
                 "你开了「仅 Wi-Fi 下载」，现在不是 Wi-Fi。连上 Wi-Fi，或去设置里关掉这个开关。",
                 onState,
@@ -1268,7 +1298,7 @@ object Downloader {
                 SharedLongMaxValue
             }
             if (usable < needed) {
-                return fail(
+                return failDownloaderEntry(
                     context, app,
                     "手机剩余空间不够：这个安装包还要约 " +
                         formatSizeEntry(needed) + "，现在只剩约 " +
@@ -1303,7 +1333,7 @@ object Downloader {
                     val keptPaused = part.lengthDirect()
                     onState(
                         downloadDownloadingDirect(
-                            percentOf(keptPaused, app.apkSize), keptPaused,
+                            percentOfDownloaderEntry(keptPaused, app.apkSize), keptPaused,
                             app.apkSize,
                             bytesPerSecond = 0L,
                             attempt = attempt,
@@ -1342,7 +1372,7 @@ object Downloader {
                 val kept = part.lengthDirect()
                 onState(
                     downloadDownloadingDirect(
-                        percentOf(kept, app.apkSize), kept, app.apkSize,
+                        percentOfDownloaderEntry(kept, app.apkSize), kept, app.apkSize,
                         bytesPerSecond = 0L,
                         attempt = attempt,
                         note = if (attempt > 1) {
@@ -1403,14 +1433,14 @@ object Downloader {
                         pausedMillis += awaitResumeBlocking(app.id) {
                             onState(
                                 downloadDownloadingDirect(
-                                    percentOf(done, total), done, total,
+                                    percentOfDownloaderEntry(done, total), done, total,
                                     bytesPerSecond = 0L,
                                     attempt = attempt,
                                     note = "已全部暂停，点继续恢复下载",
                                 ),
                             )
                         }
-                        val percent = percentOf(done, total)
+                        val percent = percentOfDownloaderEntry(done, total)
                         val nowMs =
                             nanoTimeDirect() / 1_000_000L
                         val finished =
@@ -1462,7 +1492,7 @@ object Downloader {
                     val keptNow = part.lengthDirect()
                     onState(
                         downloadDownloadingDirect(
-                            percentOf(keptNow, app.apkSize), keptNow,
+                            percentOfDownloaderEntry(keptNow, app.apkSize), keptNow,
                             app.apkSize,
                             bytesPerSecond = 0L,
                             attempt = attempt + 1,
@@ -1492,7 +1522,7 @@ object Downloader {
             val problem = verify(context, app, target)
             if (problem != null) {
                 target.deleteDirect()
-                return fail(
+                return failDownloaderEntry(
                     context, app, problem, onState,
                     transferredBytes = transferredBytes,
                 )
@@ -1546,7 +1576,7 @@ object Downloader {
             } else {
                 "下载失败：${e.messageDirect() ?: "网络出错"}。检查网络后点重试。"
             }
-            return fail(
+            return failDownloaderEntry(
                 context, app, reason, onState,
                 transferredBytes = transferredBytes,
             )
@@ -2073,6 +2103,18 @@ object Downloader {
             AppLog.logAppLogEntry(context, "下载完成提醒发送失败：${e.messageDirect()}")
         }
     }
+
+private fun percentOfDownloaderEntry(done: Long, total: Long): Int =
+percentOf(done = done, total = total)
+
+private fun failDownloaderEntry(
+        context: Context,
+        app: CatalogApp,
+        reason: String,
+        onState: (DownloadState) -> Unit,
+        transferredBytes: Long = 0L,
+    ): DownloadState =
+fail(context = context, app = app, reason = reason, onState = onState, transferredBytes = transferredBytes)
 }
 
 /**
@@ -2338,7 +2380,7 @@ object IconPreloader {
     }
 
     fun cacheDir(context: Context): File =
-        iconsDir(context).applyDirect {
+        iconsDirIconPreloaderEntry(context).applyDirect {
             // mkdirs() stats every path segment; this is called
             // per icon lookup, so only pay it when missing.
             if (!exists()) mkdirs()
@@ -2373,14 +2415,14 @@ object IconPreloader {
 
     /** Cache file for [url]; the one shared naming rule, see above. */
     fun cacheFile(context: Context, url: String): File =
-        fileDirect(cacheDir(context), cacheName(url))
+        fileDirect(cacheDir(context), cacheNameIconPreloaderEntry(url))
 
     fun isCached(context: Context, url: String): Boolean {
         // Perf (v6.77.0): this runs per list row / preload
         // candidate; do not stat-or-create the icons dir
         // (cacheFile does) just to answer a read question,
         // and length() alone covers missing-or-empty.
-        val file = fileDirect(iconsDir(context), cacheName(url))
+        val file = fileDirect(iconsDirIconPreloaderEntry(context), cacheNameIconPreloaderEntry(url))
         return file.lengthDirect() > 0
     }
 
@@ -2445,7 +2487,7 @@ object IconPreloader {
         apps: List<CatalogApp>,
         countBlankUrls: Boolean,
     ): Int {
-        val files = iconsDir(context)
+        val files = iconsDirIconPreloaderEntry(context)
             .listFilesDirect() ?: return 0
         // Perf (v10.29.0): an empty icons dir used
         // to still build the whole catalog name
@@ -2570,7 +2612,7 @@ object IconPreloader {
             if (urls.sizeDirect() >= limit) return false
             val clean = url?.trimDirect().orEmptyDirect()
             if (clean.isEmptyDirect() || !seen.addDirect(clean)) return true
-            if (!isCached(context, clean)) urls.addDirect(clean)
+            if (!isCachedIconPreloaderEntry(context, clean)) urls.addDirect(clean)
             return urls.sizeDirect() < limit
         }
         for (app in ordered) {
@@ -2726,7 +2768,7 @@ object IconPreloader {
         if (SettingsStore.offlineModeEnabledSettingsStoreEntry(context)) {
             return@withLock 0
         }
-        if (!force && !shouldPreload(context)) {
+        if (!force && !shouldPreloadIconPreloaderEntry(context)) {
             return@withLock 0
         }
         withIoDirect {
@@ -2736,12 +2778,12 @@ object IconPreloader {
                 if (downloaded >= maxCount) break
                 val clean = url.trimDirect()
                 if (clean.isEmptyDirect() || !seen.addDirect(clean)) continue
-                if (isCached(context, clean)) continue
+                if (isCachedIconPreloaderEntry(context, clean)) continue
                 if (!force && clean in failedUrls) continue
                 if (downloadOne(context, clean)) {
                     downloaded++
                     failedUrls.removeDirect(clean)
-                } else if (!isCached(context, clean)) {
+                } else if (!isCachedIconPreloaderEntry(context, clean)) {
                     if (failedUrls.sizeDirect() > 4096) {
                         failedUrls.clearDirect()
                     }
@@ -2762,7 +2804,7 @@ object IconPreloader {
         context: Context,
         apps: List<CatalogApp>,
     ): Int {
-        if (!shouldPreload(context)) return 0
+        if (!shouldPreloadIconPreloaderEntry(context)) return 0
         val urls = preloadUrls(context, apps)
         if (urls.isEmptyDirect()) return 0
         return preload(
@@ -2771,6 +2813,18 @@ object IconPreloader {
             maxCount = SettingsStore.imagePreloadCountSettingsStoreEntry(context),
         )
     }
+
+private fun iconsDirIconPreloaderEntry(context: Context): File =
+iconsDir(context = context)
+
+private fun cacheNameIconPreloaderEntry(url: String): String =
+cacheName(url = url)
+
+fun shouldPreloadIconPreloaderEntry(context: Context): Boolean =
+shouldPreload(context = context)
+
+fun isCachedIconPreloaderEntry(context: Context, url: String): Boolean =
+isCached(context = context, url = url)
 }
 
 /**

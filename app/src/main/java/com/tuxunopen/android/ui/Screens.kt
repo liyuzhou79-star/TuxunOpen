@@ -1176,7 +1176,7 @@ fun HomeScreen(
                 val preloadUrls = homeLists.preloadUrls
                 launchedEffectDirect(preloadUrls) {
                     for (url in preloadUrls) {
-                        loadImageCached(preloadContext, url)
+                        loadImageCachedEntry(preloadContext, url)
                     }
                 }
                 val featuredPool = homeLists.featuredPool

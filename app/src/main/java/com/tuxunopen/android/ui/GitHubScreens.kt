@@ -549,12 +549,12 @@ private fun GitHubAvatar(url: String?) {
     // while the effect re-checks the same cache.
     var bitmap by rememberDirect(url) {
         mutableStateDirect<androidx.compose.ui.graphics.ImageBitmap?>(
-            if (url == null) null else peekImageCache(url, 256),
+            if (url == null) null else peekImageCacheEntry(url, 256),
         )
     }
     launchedEffectDirect(url) {
         if (url != null) {
-            bitmap = loadImageCached(context, url, maxDimensionPx = 256)
+            bitmap = loadImageCachedEntry(context, url, maxDimensionPx = 256)
         }
     }
     val bmp = bitmap

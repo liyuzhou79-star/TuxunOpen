@@ -61,7 +61,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
         } catch (e: Exception) {
             null
         }
-        val snapshot = stored ?: WidgetSnapshot.empty()
+        val snapshot = stored ?: WidgetSnapshot.emptyWidgetSnapshotEntry()
         // Fail-safe (v10.6.0): the same views were
         // rebuilt per widget id, and one bad id
         // aborted the rest; build once and guard
@@ -109,7 +109,7 @@ class StoreWidgetProvider : AppWidgetProvider() {
                     // how old it is.
                 }
                 try {
-                    refreshAll(appContext)
+                    refreshAllStoreWidgetProviderEntry(appContext)
                 } finally {
                     pending.finish()
                 }
@@ -253,7 +253,10 @@ class StoreWidgetProvider : AppWidgetProvider() {
             } catch (e: Exception) {
                 // Old snapshot stays; timestamp shows its age.
             }
-            refreshAll(context)
+            refreshAllStoreWidgetProviderEntry(context)
         }
-    }
+    
+fun refreshAllStoreWidgetProviderEntry(context: Context) =
+refreshAll(context = context)
+}
 }

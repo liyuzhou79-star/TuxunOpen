@@ -865,7 +865,7 @@ fun WidgetScreen(
     tick
     val snapshot = rememberDirect(state.apps, tick) {
         WidgetSnapshotStore.loadWidgetSnapshotStoreEntry(context)
-            ?: WidgetSnapshot.empty()
+            ?: WidgetSnapshot.emptyWidgetSnapshotEntry()
     }
     // Slim (v6.13.0): id index remembered; each list row
     // used to scan the whole catalog to find its app.
@@ -1294,7 +1294,7 @@ private fun monthLiveSlicesCached(
     val kept = ArrayList<
         com.tuxunopen.android.data.StorageSlice>(8)
     var maxBytes = 0L
-    for (slice in storageSlices(live)) {
+    for (slice in storageSlicesEntry(live)) {
         if (slice.bytes > 0L) {
             kept.addDirect(slice)
             if (slice.bytes > maxBytes) {

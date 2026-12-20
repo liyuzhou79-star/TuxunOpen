@@ -882,7 +882,7 @@ data class SavedSearch(
         category?.trimDirect()?.takeIfDirect { it.isNotEmptyDirect() }?.letDirect { parts.addDirect(it) }
         for (source in filter.sources.sortedDirect()) {
             parts.addDirect(
-                when (CatalogSearchFilter.normalizeSource(source)) {
+                when (CatalogSearchFilter.normalizeSourceCatalogSearchFilterEntry(source)) {
                     "github" -> "GitHub"
                     "fdroid" -> "F-Droid"
                     "tor" -> "Tor 官方"
@@ -929,7 +929,7 @@ object SavedSearches {
         // directly, one pass each. Same conditions.
         val sources = linkedHashSetDirect<String>(filter.sources.sizeDirect() * 2)
         for (source in filter.sources) {
-            CatalogSearchFilter.normalizeSource(source)
+            CatalogSearchFilter.normalizeSourceCatalogSearchFilterEntry(source)
                 ?.letDirect { sources.addDirect(it) }
         }
         val licenses = linkedHashSetDirect<String>(filter.licenses.sizeDirect() * 2)
@@ -959,7 +959,7 @@ object SavedSearches {
             a.category?.trimDirect().orEmptyDirect()
                 .equalsIgnoreCaseDirect(b.category?.trimDirect().orEmptyDirect(), ignoreCase = true) &&
             a.sort?.trimDirect().orEmptyDirect() == b.sort?.trimDirect().orEmptyDirect() &&
-            normalizeFilter(a.filter) == normalizeFilter(b.filter)
+            normalizeFilterSavedSearchesEntry(a.filter) == normalizeFilterSavedSearchesEntry(b.filter)
 
     private fun searchToJson(search: SavedSearch): JSONObject {
         val filter = jsonObjectDirect()
@@ -1001,10 +1001,10 @@ object SavedSearches {
         val id = obj.optStringDirect("id").trimDirect()
         if (id.isBlankDirect()) return null
         val filterObj = obj.optJSONObjectDirect("filter")
-        val filter = normalizeFilter(
+        val filter = normalizeFilterSavedSearchesEntry(
             catalogSearchFilterDirect(
-                sources = stringSet(filterObj?.optJSONArrayDirect("sources")),
-                licenses = stringSet(filterObj?.optJSONArrayDirect("licenses")),
+                sources = stringSetSavedSearchesEntry(filterObj?.optJSONArrayDirect("sources")),
+                licenses = stringSetSavedSearchesEntry(filterObj?.optJSONArrayDirect("licenses")),
                 minSizeBytes = if (filterObj != null &&
                     filterObj.hasDirect("minSizeBytes") &&
                     !filterObj.isNullDirect("minSizeBytes")
@@ -1101,8 +1101,8 @@ object SavedSearches {
     }
 
     private fun persist(context: Context, searches: List<SavedSearch>) {
-        val arr = jsonArrayOfDirect(searches) { searchToJson(it) }
-        prefs(context).editDirect().putStringDirect(KEY, arr.toStringDirect()).applyDirect()
+        val arr = jsonArrayOfDirect(searches) { searchToJsonSavedSearchesEntry(it) }
+        prefsSavedSearchesEntry(context).editDirect().putStringDirect(KEY, arr.toStringDirect()).applyDirect()
     }
 
     /**
@@ -1111,7 +1111,7 @@ object SavedSearches {
      */
     fun list(context: Context): List<SavedSearch> {
         // Perf (v6.61.0): one copy, sorted in place.
-        val list = arrayListDirect(loadRaw(context))
+        val list = arrayListDirect(loadRawSavedSearchesEntry(context))
         list.sortWithDirect(
             savedSearchComparator,
         )
@@ -1130,7 +1130,7 @@ object SavedSearches {
     }
 
     fun get(context: Context, id: String): SavedSearch? =
-        loadRaw(context).firstDirect { it.id == id }
+        loadRawSavedSearchesEntry(context).firstDirect { it.id == id }
 
     /**
      * Save a condition. A blank [name] gets the condition summary.
@@ -1154,7 +1154,7 @@ object SavedSearches {
             id = "",
             name = name.trimDirect().takeDirect(MAX_NAME),
             query = query.trimDirect().takeDirect(MAX_QUERY),
-            filter = normalizeFilter(filter),
+            filter = normalizeFilterSavedSearchesEntry(filter),
             favoritesOnly = favoritesOnly,
             category = category?.trimDirect()?.takeIfDirect { it.isNotEmptyDirect() },
             sort = sort?.trimDirect()?.takeIfDirect { it.isNotEmptyDirect() },
@@ -1166,8 +1166,8 @@ object SavedSearches {
                     "先输入关键词或选几个筛选再保存。",
             )
         }
-        val searches = loadRaw(context)
-        val existing = searches.firstDirect { sameCondition(it, draft) }
+        val searches = loadRawSavedSearchesEntry(context)
+        val existing = searches.firstDirect { sameConditionSavedSearchesEntry(it, draft) }
         if (existing != null) {
             val updated = existing.copy(
                 name = draft.name.ifBlankDirect { existing.name },
@@ -1182,7 +1182,7 @@ object SavedSearches {
                     if (search.id == existing.id) updated else search,
                 )
             }
-            persist(context, next)
+            persistSavedSearchesEntry(context, next)
             return updated
         }
         if (searches.sizeDirect() >= MAX_SAVED) {
@@ -1196,7 +1196,7 @@ object SavedSearches {
             createdAtMillis = nowMillis,
             updatedAtMillis = nowMillis,
         )
-        persist(context, searches + created)
+        persistSavedSearchesEntry(context, searches + created)
         return created
     }
 
@@ -1215,13 +1215,13 @@ object SavedSearches {
         pinned: Boolean? = null,
         nowMillis: Long = nowMillisDirect(),
     ): SavedSearch? {
-        val searches = loadRaw(context)
+        val searches = loadRawSavedSearchesEntry(context)
         val current = searches.firstDirect { it.id == id } ?: return null
         val updated = current.copy(
             name = name?.trimDirect()?.takeDirect(MAX_NAME)
                 ?.takeIfDirect { it.isNotEmptyDirect() } ?: current.name,
             query = query?.trimDirect()?.takeDirect(MAX_QUERY) ?: current.query,
-            filter = filter?.letDirect { normalizeFilter(it) } ?: current.filter,
+            filter = filter?.letDirect { normalizeFilterSavedSearchesEntry(it) } ?: current.filter,
             favoritesOnly = favoritesOnly ?: current.favoritesOnly,
             category = when {
                 clearCategory -> null
@@ -1248,7 +1248,7 @@ object SavedSearches {
         for (search in searches) {
             next.addDirect(if (search.id == id) updated else search)
         }
-        persist(context, next)
+        persistSavedSearchesEntry(context, next)
         return updated
     }
 
@@ -1256,14 +1256,14 @@ object SavedSearches {
         if (name.isBlankDirect()) {
             throw illegalArgumentDirect("名字不能为空。")
         }
-        return update(context, id, name = name)
+        return updateSavedSearchesEntry(context, id, name = name)
     }
 
     fun setPinned(
         context: Context,
         id: String,
         pinned: Boolean,
-    ): SavedSearch? = update(context, id, pinned = pinned)
+    ): SavedSearch? = updateSavedSearchesEntry(context, id, pinned = pinned)
 
     /** Flip pinned; returns the new pinned state, null when gone. */
     fun togglePin(context: Context, id: String): Boolean? {
@@ -1281,7 +1281,7 @@ object SavedSearches {
         id: String,
         nowMillis: Long = nowMillisDirect(),
     ): SavedSearch? {
-        val searches = loadRaw(context)
+        val searches = loadRawSavedSearchesEntry(context)
         val current = searches.firstDirect { it.id == id } ?: return null
         val updated = current.copy(
             useCount = current.useCount + 1,
@@ -1293,12 +1293,12 @@ object SavedSearches {
         for (search in searches) {
             next.addDirect(if (search.id == id) updated else search)
         }
-        persist(context, next)
+        persistSavedSearchesEntry(context, next)
         return updated
     }
 
     fun delete(context: Context, id: String): Boolean {
-        val searches = loadRaw(context)
+        val searches = loadRawSavedSearchesEntry(context)
         // Perf (v6.64.0): filter copied the searches;
         // collect directly. Same remainder.
         val next = arrayListDirect<SavedSearch>(searches.sizeDirect())
@@ -1306,12 +1306,12 @@ object SavedSearches {
             if (search.id != id) next.addDirect(search)
         }
         if (next.sizeDirect() == searches.sizeDirect()) return false
-        persist(context, next)
+        persistSavedSearchesEntry(context, next)
         return true
     }
 
     fun clear(context: Context) {
-        prefs(context).editDirect().removeDirect(KEY).applyDirect()
+        prefsSavedSearchesEntry(context).editDirect().removeDirect(KEY).applyDirect()
     }
 
     /** Replace all saved searches (backup restore). */
@@ -1319,8 +1319,8 @@ object SavedSearches {
         context: Context,
         searches: List<SavedSearch>,
     ): List<SavedSearch> {
-        val clean = normalizeImported(searches)
-        persist(context, clean)
+        val clean = normalizeImportedSavedSearchesEntry(searches)
+        persistSavedSearchesEntry(context, clean)
         return list(context)
     }
 
@@ -1333,13 +1333,13 @@ object SavedSearches {
         context: Context,
         imported: List<SavedSearch>,
     ): Int {
-        val incoming = normalizeImported(imported)
+        val incoming = normalizeImportedSavedSearchesEntry(imported)
         if (incoming.isEmptyDirect()) return 0
-        val searches = arrayListDirect(loadRaw(context))
+        val searches = arrayListDirect(loadRawSavedSearchesEntry(context))
         var added = 0
         for (search in incoming) {
             val index = searches.indexOfFirstDirect {
-                sameCondition(it, search)
+                sameConditionSavedSearchesEntry(it, search)
             }
             if (index >= 0) {
                 val current = searches[index]
@@ -1374,7 +1374,7 @@ object SavedSearches {
                 added++
             }
         }
-        persist(context, searches)
+        persistSavedSearchesEntry(context, searches)
         return added
     }
 
@@ -1389,7 +1389,7 @@ object SavedSearches {
                 },
                 name = search.name.trimDirect().takeDirect(MAX_NAME),
                 query = search.query.trimDirect().takeDirect(MAX_QUERY),
-                filter = normalizeFilter(search.filter),
+                filter = normalizeFilterSavedSearchesEntry(search.filter),
                 category = search.category?.trimDirect()
                     ?.takeIfDirect { it.isNotEmptyDirect() },
                 sort = search.sort?.trimDirect()?.takeIfDirect { it.isNotEmptyDirect() },
@@ -1400,7 +1400,7 @@ object SavedSearches {
             // scan directly to the hit.
             var duplicate = false
             for (existing in result) {
-                if (sameCondition(existing, clean)) {
+                if (sameConditionSavedSearchesEntry(existing, clean)) {
                     duplicate = true
                     break
                 }
@@ -1419,7 +1419,7 @@ object SavedSearches {
 
     /** Saved searches as a JSON array, for backup export. */
     fun exportJsonArray(context: Context): JSONArray {
-        val arr = jsonArrayOfDirect(list(context)) { searchToJson(it) }
+        val arr = jsonArrayOfDirect(list(context)) { searchToJsonSavedSearchesEntry(it) }
         return arr
     }
 
@@ -1439,6 +1439,50 @@ object SavedSearches {
         }
         return out
     }
+
+private fun stringSetSavedSearchesEntry(arr: JSONArray?): Set<String> =
+stringSet(arr = arr)
+
+private fun searchToJsonSavedSearchesEntry(search: SavedSearch): JSONObject =
+searchToJson(search = search)
+
+private fun sameConditionSavedSearchesEntry(a: SavedSearch, b: SavedSearch): Boolean =
+sameCondition(a = a, b = b)
+
+private fun prefsSavedSearchesEntry(context: Context) =
+prefs(context = context)
+
+private fun persistSavedSearchesEntry(context: Context, searches: List<SavedSearch>) =
+persist(context = context, searches = searches)
+
+private fun normalizeImportedSavedSearchesEntry(
+        searches: List<SavedSearch>,
+    ): List<SavedSearch> =
+normalizeImported(searches = searches)
+
+private fun normalizeFilterSavedSearchesEntry(
+        filter: CatalogSearchFilter,
+    ): CatalogSearchFilter =
+normalizeFilter(filter = filter)
+
+private fun loadRawSavedSearchesEntry(context: Context): List<SavedSearch> =
+loadRaw(context = context)
+
+fun updateSavedSearchesEntry(
+        context: Context,
+        id: String,
+        name: String? = null,
+        query: String? = null,
+        filter: CatalogSearchFilter? = null,
+        favoritesOnly: Boolean? = null,
+        category: String? = null,
+        clearCategory: Boolean = false,
+        sort: String? = null,
+        clearSort: Boolean = false,
+        pinned: Boolean? = null,
+        nowMillis: Long = nowMillisDirect(),
+    ): SavedSearch? =
+update(context = context, id = id, name = name, query = query, filter = filter, favoritesOnly = favoritesOnly, category = category, clearCategory = clearCategory, sort = sort, clearSort = clearSort, pinned = pinned, nowMillis = nowMillis)
 }
 
 /**
@@ -1536,7 +1580,7 @@ object PersonalNotesStore {
         val entry = personalAppNoteDirect(
             appId = appId,
             rating = obj.optIntDirect("rating", 0).coerceInDirect(0, 5),
-            note = cleanNote(obj.optStringDirect("note")),
+            note = cleanNotePersonalNotesStoreEntry(obj.optStringDirect("note")),
             createdAtMillis = obj.optLongDirect("createdAtMillis")
                 .coerceInDirect(0L, nowMillisDirect() + 172_800_000L),
             updatedAtMillis = obj.optLongDirect("updatedAtMillis")
@@ -1596,9 +1640,9 @@ object PersonalNotesStore {
     private fun persist(context: Context, entries: List<PersonalAppNote>) {
         val arr = jsonArrayDirect()
         for (entry in entries.takeDirect(MAX_ENTRIES)) {
-            if (!entry.isEmpty) arr.putDirect(noteToJson(entry))
+            if (!entry.isEmpty) arr.putDirect(noteToJsonPersonalNotesStoreEntry(entry))
         }
-        prefs(context).editDirect().putStringDirect(KEY, arr.toStringDirect()).applyDirect()
+        prefsPersonalNotesStoreEntry(context).editDirect().putStringDirect(KEY, arr.toStringDirect()).applyDirect()
     }
 
     private fun sorted(
@@ -1614,19 +1658,19 @@ object PersonalNotesStore {
 
     /** Every stored entry, most recently edited first. */
     fun list(context: Context): List<PersonalAppNote> =
-        sorted(loadRaw(context))
+        sorted(loadRawPersonalNotesStoreEntry(context))
 
     /** The entry for [appId], or null when never rated/noted. */
     fun get(context: Context, appId: String): PersonalAppNote? =
-        loadRaw(context).firstDirect { it.appId == appId.trimDirect() }
+        loadRawPersonalNotesStoreEntry(context).firstDirect { it.appId == appId.trimDirect() }
 
-    fun count(context: Context): Int = loadRaw(context).sizeDirect()
+    fun count(context: Context): Int = loadRawPersonalNotesStoreEntry(context).sizeDirect()
 
     fun ratedCount(context: Context): Int {
         // Perf (v6.64.0): count{} lambda pass; count
         // in place. Same number.
         var rated = 0
-        for (entry in loadRaw(context)) {
+        for (entry in loadRawPersonalNotesStoreEntry(context)) {
             if (entry.hasRating) rated++
         }
         return rated
@@ -1644,13 +1688,13 @@ object PersonalNotesStore {
         nowMillis: Long = nowMillisDirect(),
     ): PersonalAppNote? {
         val cleanId = checkAppId(appId)
-        val entries = arrayListDirect(loadRaw(context))
+        val entries = arrayListDirect(loadRawPersonalNotesStoreEntry(context))
         val index = entries.indexOfFirstDirect { it.appId == cleanId }
         val current = entries.getOrNullDirect(index)
         val next = personalAppNoteDirect(
             appId = cleanId,
             rating = cleanRating(rating),
-            note = cleanNote(note),
+            note = cleanNotePersonalNotesStoreEntry(note),
             createdAtMillis = current?.createdAtMillis
                 ?.takeIfDirect { it > 0 } ?: nowMillis,
             updatedAtMillis = nowMillis,
@@ -1658,7 +1702,7 @@ object PersonalNotesStore {
         if (next.isEmpty) {
             if (index >= 0) {
                 entries.removeAtDirect(index)
-                persist(context, entries)
+                persistPersonalNotesStoreEntry(context, entries)
             }
             return null
         }
@@ -1670,14 +1714,14 @@ object PersonalNotesStore {
             }
             entries.addDirect(next)
         }
-        persist(context, entries)
+        persistPersonalNotesStoreEntry(context, entries)
         return next
     }
 
     /** Delete one entry outright; true when something was removed. */
     fun remove(context: Context, appId: String): Boolean {
         val cleanId = appId.trimDirect()
-        val entries = loadRaw(context)
+        val entries = loadRawPersonalNotesStoreEntry(context)
         // Perf (v6.64.0): filter copied the entries;
         // collect directly. Same remainder.
         val next = arrayListDirect<PersonalAppNote>(entries.sizeDirect())
@@ -1685,17 +1729,17 @@ object PersonalNotesStore {
             if (entry.appId != cleanId) next.addDirect(entry)
         }
         if (next.sizeDirect() == entries.sizeDirect()) return false
-        persist(context, next)
+        persistPersonalNotesStoreEntry(context, next)
         return true
     }
 
     fun clear(context: Context) {
-        prefs(context).editDirect().clearDirect().applyDirect()
+        prefsPersonalNotesStoreEntry(context).editDirect().clearDirect().applyDirect()
     }
 
     /** Drop entries for apps the catalog no longer knows. */
     fun prune(context: Context, validIds: Set<String>): Int {
-        val entries = loadRaw(context)
+        val entries = loadRawPersonalNotesStoreEntry(context)
         // Perf (v6.64.0): filter copied the entries;
         // collect directly. Same remainder.
         val next = arrayListDirect<PersonalAppNote>(entries.sizeDirect())
@@ -1703,7 +1747,7 @@ object PersonalNotesStore {
             if (entry.appId in validIds) next.addDirect(entry)
         }
         val dropped = entries.sizeDirect() - next.sizeDirect()
-        if (dropped > 0) persist(context, next)
+        if (dropped > 0) persistPersonalNotesStoreEntry(context, next)
         return dropped
     }
 
@@ -1717,7 +1761,7 @@ object PersonalNotesStore {
             val clean = entry.copy(
                 appId = entry.appId.trimDirect(),
                 rating = entry.rating.coerceInDirect(0, 5),
-                note = cleanNote(entry.note),
+                note = cleanNotePersonalNotesStoreEntry(entry.note),
             )
             if (!clean.isEmpty &&
                 clean.appId.lengthDirect() in 1..128 &&
@@ -1727,7 +1771,7 @@ object PersonalNotesStore {
                 next.addDirect(clean)
             }
         }
-        persist(context, next)
+        persistPersonalNotesStoreEntry(context, next)
     }
 
     /**
@@ -1741,7 +1785,7 @@ object PersonalNotesStore {
         imported: List<PersonalAppNote>,
         validIds: Set<String>? = null,
     ): PersonalNoteImportResult {
-        val entries = arrayListDirect(loadRaw(context))
+        val entries = arrayListDirect(loadRawPersonalNotesStoreEntry(context))
         var added = 0
         var updated = 0
         val seen = hashSetDirect<String>(imported.sizeDirect() * 2)
@@ -1749,7 +1793,7 @@ object PersonalNotesStore {
             val incoming = raw.copy(
                 appId = raw.appId.trimDirect(),
                 rating = raw.rating.coerceInDirect(0, 5),
-                note = cleanNote(raw.note),
+                note = cleanNotePersonalNotesStoreEntry(raw.note),
             )
             if (incoming.isEmpty ||
                 incoming.appId.lengthDirect() !in 1..128 ||
@@ -1779,13 +1823,13 @@ object PersonalNotesStore {
                 updated++
             }
         }
-        if (added > 0 || updated > 0) persist(context, entries)
+        if (added > 0 || updated > 0) persistPersonalNotesStoreEntry(context, entries)
         return PersonalNoteImportResult(added = added, updated = updated)
     }
 
     /** Entries as a JSON array, for backup export. */
     fun exportJsonArray(context: Context): JSONArray {
-        val arr = jsonArrayOfDirect(list(context)) { noteToJson(it) }
+        val arr = jsonArrayOfDirect(list(context)) { noteToJsonPersonalNotesStoreEntry(it) }
         return arr
     }
 
@@ -1809,6 +1853,21 @@ object PersonalNotesStore {
         }
         return out
     }
+
+private fun prefsPersonalNotesStoreEntry(context: Context) =
+prefs(context = context)
+
+private fun persistPersonalNotesStoreEntry(context: Context, entries: List<PersonalAppNote>) =
+persist(context = context, entries = entries)
+
+private fun noteToJsonPersonalNotesStoreEntry(entry: PersonalAppNote): JSONObject =
+noteToJson(entry = entry)
+
+private fun loadRawPersonalNotesStoreEntry(context: Context): List<PersonalAppNote> =
+loadRaw(context = context)
+
+private fun cleanNotePersonalNotesStoreEntry(note: String): String =
+cleanNote(note = note)
 }
 
 /**
@@ -1955,7 +2014,10 @@ enum class HomeSection(
             FEATURED_CARDS, RECENTLY_UPDATED, POPULAR,
             CATEGORY_GRID,
         )
-    }
+    
+fun fromIdHomeSectionEntry(id: String?): HomeSection? =
+fromId(id = id)
+}
 }
 
 /** Where one home section sits and whether it shows. */
@@ -2056,7 +2118,7 @@ object HomeSectionsStore {
                 if (out.sizeDirect() >= HomeSection.entries.sizeDirect()) break
                 val obj = arr.optJSONObjectDirect(i) ?: continue
                 val section =
-                    HomeSection.fromId(obj.optStringDirect("id"))
+                    HomeSection.fromIdHomeSectionEntry(obj.optStringDirect("id"))
                         ?: continue
                 if (!seen.addDirect(section)) continue
                 out.addDirect(homeSectionSettingDirect(
@@ -2076,8 +2138,8 @@ object HomeSectionsStore {
         context: Context,
         settings: List<HomeSectionSetting>,
     ) {
-        val arr = jsonArrayOfDirect(normalizeHomeSections(settings)) { settingToJson(it) }
-        prefs(context).editDirect().putStringDirect(KEY, arr.toStringDirect()).applyDirect()
+        val arr = jsonArrayOfDirect(normalizeHomeSectionsEntry(settings)) { settingToJsonHomeSectionsStoreEntry(it) }
+        prefsHomeSectionsStoreEntry(context).editDirect().putStringDirect(KEY, arr.toStringDirect()).applyDirect()
     }
 
     /**
@@ -2088,15 +2150,15 @@ object HomeSectionsStore {
      * 排首页区块. Runs once, then the user's own toggles rule.
      */
     fun load(context: Context): List<HomeSectionSetting> {
-        val p = prefs(context)
+        val p = prefsHomeSectionsStoreEntry(context)
         if (!p.getBooleanDirect(KEY_SLIM_V34, false)) {
-            val stored = loadStored(context)
+            val stored = loadStoredHomeSectionsStoreEntry(context)
             // Perf (v6.64.0): associateBy + map +
             // mapIndexed copied the layout three
             // times; index and build directly, sort
             // orders stamped as rows are added.
             val bySection = hashMapDirect<HomeSection, HomeSectionSetting>((HomeSection.defaultOrder.sizeDirect() * 2).coerceAtMostDirect(512))
-            for (setting in normalizeHomeSections(stored)) {
+            for (setting in normalizeHomeSectionsEntry(stored)) {
                 bySection[setting.section] = setting
             }
             val migrated = arrayListDirect<HomeSectionSetting>(HomeSection.defaultOrder.sizeDirect())
@@ -2110,25 +2172,25 @@ object HomeSectionsStore {
                     ),
                 )
             }
-            persist(context, migrated)
+            persistHomeSectionsStoreEntry(context, migrated)
             p.editDirect().putBooleanDirect(KEY_SLIM_V34, true).applyDirect()
             return migrated
         }
-        return normalizeHomeSections(loadStored(context))
+        return normalizeHomeSectionsEntry(loadStoredHomeSectionsStoreEntry(context))
     }
 
     fun visibleCount(context: Context): Int {
         // Perf (v6.64.0): count{} lambda pass; count
         // in place. Same number.
         var visible = 0
-        for (setting in load(context)) {
+        for (setting in loadHomeSectionsStoreEntry(context)) {
             if (setting.visible) visible++
         }
         return visible
     }
 
     fun save(context: Context, settings: List<HomeSectionSetting>) {
-        persist(context, settings)
+        persistHomeSectionsStoreEntry(context, settings)
     }
 
     /** Show/hide one section; order is untouched. */
@@ -2140,7 +2202,7 @@ object HomeSectionsStore {
         // Perf (v6.64.0): map copied the layout;
         // build directly with the toggle swapped in.
         val next = arrayListDirect<HomeSectionSetting>()
-        for (setting in load(context)) {
+        for (setting in loadHomeSectionsStoreEntry(context)) {
             next.addDirect(
                 if (setting.section == section) {
                     setting.copy(visible = visible)
@@ -2149,8 +2211,8 @@ object HomeSectionsStore {
                 },
             )
         }
-        persist(context, next)
-        return load(context)
+        persistHomeSectionsStoreEntry(context, next)
+        return loadHomeSectionsStoreEntry(context)
     }
 
     /**
@@ -2163,15 +2225,15 @@ object HomeSectionsStore {
         section: HomeSection,
         delta: Int,
     ): List<HomeSectionSetting> {
-        val current = arrayListDirect(load(context))
+        val current = arrayListDirect(loadHomeSectionsStoreEntry(context))
         val from = current.indexOfFirstDirect { it.section == section }
         if (from < 0 || delta == 0) return current
         val to = (from + delta).coerceInDirect(0, current.lastIndexDirect())
         if (to == from) return current
         val moved = current.removeAtDirect(from)
         current.addDirect(to, moved)
-        persist(context, current)
-        return load(context)
+        persistHomeSectionsStoreEntry(context, current)
+        return loadHomeSectionsStoreEntry(context)
     }
 
     /**
@@ -2183,7 +2245,7 @@ object HomeSectionsStore {
         context: Context,
         orderedIds: List<String>,
     ): List<HomeSectionSetting> {
-        val current = load(context)
+        val current = loadHomeSectionsStoreEntry(context)
         // Perf (v6.64.0): associateBy lambda pass;
         // fill the index directly. Same index.
         val bySection = hashMapDirect<HomeSection, HomeSectionSetting>((current.sizeDirect() * 2).coerceAtMostDirect(512))
@@ -2191,7 +2253,7 @@ object HomeSectionsStore {
         val seen = hashSetDirect<HomeSection>(orderedIds.sizeDirect() * 2)
         val next = arrayListDirect<HomeSectionSetting>(orderedIds.sizeDirect())
         for (id in orderedIds) {
-            val section = HomeSection.fromId(id) ?: continue
+            val section = HomeSection.fromIdHomeSectionEntry(id) ?: continue
             if (seen.addDirect(section)) {
                 bySection[section]?.letDirect { next.addDirect(it) }
             }
@@ -2199,19 +2261,19 @@ object HomeSectionsStore {
         for (setting in current) {
             if (seen.addDirect(setting.section)) next.addDirect(setting)
         }
-        persist(context, next)
-        return load(context)
+        persistHomeSectionsStoreEntry(context, next)
+        return loadHomeSectionsStoreEntry(context)
     }
 
     /** Back to the factory slim home (four sections). */
     fun reset(context: Context) {
-        prefs(context).editDirect().clearDirect()
+        prefsHomeSectionsStoreEntry(context).editDirect().clearDirect()
             .putBooleanDirect(KEY_SLIM_V34, true).applyDirect()
     }
 
     /** Layout as a JSON array, for backup export. */
     fun exportJsonArray(context: Context): JSONArray {
-        val arr = jsonArrayOfDirect(load(context)) { settingToJson(it) }
+        val arr = jsonArrayOfDirect(loadHomeSectionsStoreEntry(context)) { settingToJsonHomeSectionsStoreEntry(it) }
         return arr
     }
 
@@ -2229,7 +2291,7 @@ object HomeSectionsStore {
         for (i in 0 until minDirect(arr.lengthDirect(), 10_000)) {
             if (out.sizeDirect() >= HomeSection.entries.sizeDirect()) break
             val obj = arr.optJSONObjectDirect(i) ?: continue
-            val section = HomeSection.fromId(obj.optStringDirect("id"))
+            val section = HomeSection.fromIdHomeSectionEntry(obj.optStringDirect("id"))
                 ?: continue
             if (!seen.addDirect(section)) continue
             out.addDirect(homeSectionSettingDirect(
@@ -2250,9 +2312,27 @@ object HomeSectionsStore {
         imported: List<HomeSectionSetting>,
     ): Boolean {
         if (imported.isEmptyDirect()) return false
-        persist(context, imported)
+        persistHomeSectionsStoreEntry(context, imported)
         return true
     }
+
+private fun settingToJsonHomeSectionsStoreEntry(setting: HomeSectionSetting): JSONObject =
+settingToJson(setting = setting)
+
+private fun prefsHomeSectionsStoreEntry(context: Context) =
+prefs(context = context)
+
+private fun persistHomeSectionsStoreEntry(
+        context: Context,
+        settings: List<HomeSectionSetting>,
+    ) =
+persist(context = context, settings = settings)
+
+private fun loadStoredHomeSectionsStoreEntry(context: Context): List<HomeSectionSetting> =
+loadStored(context = context)
+
+fun loadHomeSectionsStoreEntry(context: Context): List<HomeSectionSetting> =
+load(context = context)
 }
 
 /** What one notification-inbox entry is about. */
@@ -2428,11 +2508,11 @@ object NotificationInboxStore {
             capped.clearRangeDirect(MAX_ENTRIES, capped.sizeDirect())
         }
         if (capped.isEmptyDirect()) {
-            prefs(context).editDirect().removeDirect(KEY).applyDirect()
+            prefsNotificationInboxStoreEntry(context).editDirect().removeDirect(KEY).applyDirect()
             return
         }
-        val arr = jsonArrayOfDirect(capped) { entryToJson(it) }
-        prefs(context).editDirect().putStringDirect(KEY, arr.toStringDirect()).applyDirect()
+        val arr = jsonArrayOfDirect(capped) { entryToJsonNotificationInboxStoreEntry(it) }
+        prefsNotificationInboxStoreEntry(context).editDirect().putStringDirect(KEY, arr.toStringDirect()).applyDirect()
     }
 
     /** Entries newest first, optionally one kind / unread only. */
@@ -2446,7 +2526,7 @@ object NotificationInboxStore {
         // Perf (v6.61.0): two filters + take built
         // three lists; one pass, stop at the limit.
         val out = arrayListDirect<InboxEntry>()
-        for (entry in loadRaw(context)) {
+        for (entry in loadRawNotificationInboxStoreEntry(context)) {
             if (kind != null && entry.kind != kind) continue
             if (unreadOnly && entry.read) continue
             out.addDirect(entry)
@@ -2459,7 +2539,7 @@ object NotificationInboxStore {
         list(context, kind).sizeDirect()
 
     fun summary(context: Context): InboxSummary {
-        val entries = loadRaw(context)
+        val entries = loadRawNotificationInboxStoreEntry(context)
         // Perf (v6.61.0): unread plus one count pass
         // per kind rescanned the inbox; one pass
         // counts everything. Same summary.
@@ -2482,7 +2562,7 @@ object NotificationInboxStore {
     }
 
     fun get(context: Context, id: String): InboxEntry? =
-        loadRaw(context).firstDirect { it.id == id }
+        loadRawNotificationInboxStoreEntry(context).firstDirect { it.id == id }
 
     /**
      * Record one entry and return what is stored. See the store
@@ -2504,7 +2584,7 @@ object NotificationInboxStore {
         val cleanAppId = appId?.trimDirect()
             ?.takeIfDirect { it.lengthDirect() in 1..128 && isValidIdDirect(it) }
         val key = dedupeKey.trimDirect().takeDirect(200)
-        val entries = arrayListDirect(loadRaw(context))
+        val entries = arrayListDirect(loadRawNotificationInboxStoreEntry(context))
         val existing = if (key.isBlankDirect()) {
             null
         } else {
@@ -2526,7 +2606,7 @@ object NotificationInboxStore {
             )
             entries.removeDirect(existing)
             entries.addDirect(0, updated)
-            persist(context, entries)
+            persistNotificationInboxStoreEntry(context, entries)
             return updated
         }
         val entry = inboxEntryDirect(
@@ -2540,7 +2620,7 @@ object NotificationInboxStore {
             dedupeKey = key,
         )
         entries.addDirect(0, entry)
-        persist(context, entries)
+        persistNotificationInboxStoreEntry(context, entries)
         return entry
     }
 
@@ -2648,7 +2728,7 @@ object NotificationInboxStore {
         id: String,
         read: Boolean = true,
     ): Boolean {
-        val entries = loadRaw(context)
+        val entries = loadRawNotificationInboxStoreEntry(context)
         // Perf (v6.64.0): none{} + map walked the
         // inbox twice; one pass swaps and flags.
         val next = arrayListDirect<InboxEntry>(entries.sizeDirect())
@@ -2662,7 +2742,7 @@ object NotificationInboxStore {
             }
         }
         if (!found) return false
-        persist(context, next)
+        persistNotificationInboxStoreEntry(context, next)
         return true
     }
 
@@ -2674,7 +2754,7 @@ object NotificationInboxStore {
         context: Context,
         kind: InboxKind? = null,
     ): Int {
-        val entries = loadRaw(context)
+        val entries = loadRawNotificationInboxStoreEntry(context)
         // Perf (v6.64.0): count{} + map walked the
         // inbox twice; one pass counts the flips and
         // builds the next list. Same flips.
@@ -2689,13 +2769,13 @@ object NotificationInboxStore {
             }
         }
         if (flipped == 0) return 0
-        persist(context, next)
+        persistNotificationInboxStoreEntry(context, next)
         return flipped
     }
 
     /** Delete one entry; false when it was already gone. */
     fun delete(context: Context, id: String): Boolean {
-        val entries = loadRaw(context)
+        val entries = loadRawNotificationInboxStoreEntry(context)
         // Perf (v6.64.0): filter copied the inbox;
         // collect directly. Same remainder.
         val next = arrayListDirect<InboxEntry>(entries.sizeDirect())
@@ -2703,26 +2783,26 @@ object NotificationInboxStore {
             if (entry.id != id) next.addDirect(entry)
         }
         if (next.sizeDirect() == entries.sizeDirect()) return false
-        persist(context, next)
+        persistNotificationInboxStoreEntry(context, next)
         return true
     }
 
     /** Delete read entries (keep unread); returns how many went. */
     fun clearRead(context: Context): Int {
-        val entries = loadRaw(context)
+        val entries = loadRawNotificationInboxStoreEntry(context)
         // Perf (v6.64.0): filter copied the inbox;
         // collect directly. Same remainder.
         val next = arrayListDirect<InboxEntry>(entries.sizeDirect())
         for (entry in entries) {
             if (!entry.read) next.addDirect(entry)
         }
-        persist(context, next)
+        persistNotificationInboxStoreEntry(context, next)
         return entries.sizeDirect() - next.sizeDirect()
     }
 
     /** Delete everything, or one kind; returns how many went. */
     fun clear(context: Context, kind: InboxKind? = null): Int {
-        val entries = loadRaw(context)
+        val entries = loadRawNotificationInboxStoreEntry(context)
         // Perf (v6.64.0): filter copied the inbox;
         // collect directly. Same remainder.
         val next = arrayListDirect<InboxEntry>(entries.sizeDirect())
@@ -2731,13 +2811,13 @@ object NotificationInboxStore {
                 if (entry.kind != kind) next.addDirect(entry)
             }
         }
-        persist(context, next)
+        persistNotificationInboxStoreEntry(context, next)
         return entries.sizeDirect() - next.sizeDirect()
     }
 
     /** Entries as a JSON array, for backup export. */
     fun exportJsonArray(context: Context): JSONArray {
-        val arr = jsonArrayOfDirect(loadRaw(context)) { entryToJson(it) }
+        val arr = jsonArrayOfDirect(loadRawNotificationInboxStoreEntry(context)) { entryToJsonNotificationInboxStoreEntry(it) }
         return arr
     }
 
@@ -2769,7 +2849,7 @@ object NotificationInboxStore {
         imported: List<InboxEntry>,
     ): Int {
         if (imported.isEmptyDirect()) return 0
-        val entries = arrayListDirect(loadRaw(context))
+        val entries = arrayListDirect(loadRawNotificationInboxStoreEntry(context))
         var added = 0
         for (incoming in imported) {
             val index = entries.indexOfFirstDirect { local ->
@@ -2796,9 +2876,21 @@ object NotificationInboxStore {
                 )
             }
         }
-        persist(context, entries)
+        persistNotificationInboxStoreEntry(context, entries)
         return added
     }
+
+private fun prefsNotificationInboxStoreEntry(context: Context) =
+prefs(context = context)
+
+private fun persistNotificationInboxStoreEntry(context: Context, entries: List<InboxEntry>) =
+persist(context = context, entries = entries)
+
+private fun loadRawNotificationInboxStoreEntry(context: Context): List<InboxEntry> =
+loadRaw(context = context)
+
+private fun entryToJsonNotificationInboxStoreEntry(entry: InboxEntry): JSONObject =
+entryToJson(entry = entry)
 }
 
 /**
@@ -3198,11 +3290,11 @@ object BatchSelectionStore {
     }
 
     fun save(context: Context, ids: Set<String>) {
-        val cleaned = clean(ids)
+        val cleaned = cleanBatchSelectionStoreEntry(ids)
         if (cleaned.isEmptyDirect()) {
-            prefs(context).editDirect().removeDirect(KEY).applyDirect()
+            prefsBatchSelectionStoreEntry(context).editDirect().removeDirect(KEY).applyDirect()
         } else {
-            prefs(context).editDirect()
+            prefsBatchSelectionStoreEntry(context).editDirect()
                 .putStringDirect(KEY, cleaned.sortedJoinDirect("\n"))
                 .applyDirect()
         }
@@ -3213,7 +3305,7 @@ object BatchSelectionStore {
         val current = linkedHashSetDirect(load(context))
         val id = appId.trimDirect()
         if (id in current) current.removeDirect(id) else current.addDirect(id)
-        val next = clean(current)
+        val next = cleanBatchSelectionStoreEntry(current)
         save(context, next)
         return next
     }
@@ -3223,7 +3315,7 @@ object BatchSelectionStore {
         context: Context,
         ids: Collection<String>,
     ): Set<String> {
-        val next = clean(load(context) + ids)
+        val next = cleanBatchSelectionStoreEntry(load(context) + ids)
         save(context, next)
         return next
     }
@@ -3234,16 +3326,16 @@ object BatchSelectionStore {
         ids: Collection<String>,
     ): Set<String> {
         val current = linkedHashSetDirect(load(context))
-        for (id in clean(ids)) {
+        for (id in cleanBatchSelectionStoreEntry(ids)) {
             if (id in current) current.removeDirect(id) else current.addDirect(id)
         }
-        val next = clean(current)
+        val next = cleanBatchSelectionStoreEntry(current)
         save(context, next)
         return next
     }
 
     fun clear(context: Context) {
-        prefs(context).editDirect().removeDirect(KEY).applyDirect()
+        prefsBatchSelectionStoreEntry(context).editDirect().removeDirect(KEY).applyDirect()
     }
 
     /** Drop selected ids the catalog no longer knows. */
@@ -3253,6 +3345,12 @@ object BatchSelectionStore {
         save(context, next)
         return current.sizeDirect() - next.sizeDirect()
     }
+
+private fun prefsBatchSelectionStoreEntry(context: Context) =
+prefs(context = context)
+
+private fun cleanBatchSelectionStoreEntry(ids: Collection<String>): Set<String> =
+clean(ids = ids)
 }
 
 /**
@@ -3360,8 +3458,8 @@ object BatchOperationStore {
     }
 
     fun save(context: Context, state: BatchOperationState) {
-        prefs(context).editDirect()
-            .putStringDirect(KEY, stateToJson(state).toStringDirect())
+        prefsBatchOperationStoreEntry(context).editDirect()
+            .putStringDirect(KEY, stateToJsonBatchOperationStoreEntry(state).toStringDirect())
             .applyDirect()
     }
 
@@ -3391,7 +3489,7 @@ object BatchOperationStore {
             updatedAtMillis = nowMillis,
             note = note.trimDirect().takeDirect(200),
         )
-        save(context, state)
+        saveBatchOperationStoreEntry(context, state)
         return state
     }
 
@@ -3411,7 +3509,7 @@ object BatchOperationStore {
             statuses = current.statuses + (appId to status),
             updatedAtMillis = nowMillis,
         )
-        save(context, next)
+        saveBatchOperationStoreEntry(context, next)
         return next
     }
 
@@ -3427,17 +3525,17 @@ object BatchOperationStore {
             },
             updatedAtMillis = nowMillis,
         )
-        save(context, next)
+        saveBatchOperationStoreEntry(context, next)
         return next
     }
 
     fun clear(context: Context) {
-        prefs(context).editDirect().removeDirect(KEY).applyDirect()
+        prefsBatchOperationStoreEntry(context).editDirect().removeDirect(KEY).applyDirect()
     }
 
     /** State as a JSON object for backup export; null = none. */
     fun exportJsonObject(context: Context): JSONObject? =
-        load(context)?.letDirect { stateToJson(it) }
+        load(context)?.letDirect { stateToJsonBatchOperationStoreEntry(it) }
 
     /** Parse a backup's batch-operation object. */
     fun parseJsonObject(obj: JSONObject?): BatchOperationState? =
@@ -3457,9 +3555,18 @@ object BatchOperationStore {
         ) {
             return false
         }
-        save(context, imported)
+        saveBatchOperationStoreEntry(context, imported)
         return true
     }
+
+private fun stateToJsonBatchOperationStoreEntry(state: BatchOperationState): JSONObject =
+stateToJson(state = state)
+
+private fun prefsBatchOperationStoreEntry(context: Context) =
+prefs(context = context)
+
+fun saveBatchOperationStoreEntry(context: Context, state: BatchOperationState) =
+save(context = context, state = state)
 }
 
 // Perf (v10.46.0): static comparator built
@@ -3840,3 +3947,8 @@ internal fun BatchOperationStore.mergeImportedBatchOperationStoreEntry(
         imported: BatchOperationState,
     ): Boolean =
     mergeImported(context = context, imported = imported)
+
+internal fun normalizeHomeSectionsEntry(
+    stored: List<HomeSectionSetting>,
+): List<HomeSectionSetting> =
+normalizeHomeSections(stored = stored)

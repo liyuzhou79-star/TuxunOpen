@@ -1119,7 +1119,7 @@ object FeatureChecklist {
         val out = LinkedHashMap<
             FeatureGroup, List<FeatureChecklistItem>>()
         for (group in FeatureGroup.entries) {
-            out[group] = byGroup(group)
+            out[group] = byGroupFeatureChecklistEntry(group)
         }
         return out
     }
@@ -1174,7 +1174,7 @@ object FeatureChecklist {
         query: String,
         group: FeatureGroup?,
     ): List<FeatureChecklistItem> {
-        val pool = if (group == null) items else byGroup(group)
+        val pool = if (group == null) items else byGroupFeatureChecklistEntry(group)
         // Perf (v10.8.0): trim+lowercase the query
         // once here instead of once per item inside
         // matches(). Blank still returns the pool.
@@ -1225,9 +1225,9 @@ object FeatureChecklist {
                     "（v$versionLabel）"
                 },
         )
-        sb.appendLineDirect(summaryLine())
+        sb.appendLineDirect(summaryLineFeatureChecklistEntry())
         for (group in FeatureGroup.entries) {
-            val groupItems = byGroup(group)
+            val groupItems = byGroupFeatureChecklistEntry(group)
             if (groupItems.isEmptyDirect()) continue
             sb.appendLineDirect()
             sb.appendLineDirect("「${group.label}」${group.description}")
@@ -1269,9 +1269,9 @@ object FeatureChecklist {
                 },
         )
         sb.appendLineDirect()
-        sb.appendLineDirect(summaryLine())
+        sb.appendLineDirect(summaryLineFeatureChecklistEntry())
         for (group in FeatureGroup.entries) {
-            val groupItems = byGroup(group)
+            val groupItems = byGroupFeatureChecklistEntry(group)
             if (groupItems.isEmptyDirect()) continue
             sb.appendLineDirect()
             sb.appendLineDirect("## ${group.label}")
@@ -1298,7 +1298,7 @@ object FeatureChecklist {
         val groupsArr = jsonArrayOfDirect(
             FeatureGroup.entries,
         ) { group ->
-            val itemsArr = jsonArrayOfDirect(byGroup(group)) { item ->
+            val itemsArr = jsonArrayOfDirect(byGroupFeatureChecklistEntry(group)) { item ->
                     jsonObjectDirect()
                         .putDirect("id", item.id)
                         .putDirect("title", item.title)
@@ -1324,6 +1324,12 @@ object FeatureChecklist {
             .putDirect("totalCount", totalCount)
             .putDirect("groups", groupsArr)
     }
+
+fun summaryLineFeatureChecklistEntry(): String =
+summaryLine()
+
+fun byGroupFeatureChecklistEntry(group: FeatureGroup): List<FeatureChecklistItem> =
+byGroup(group = group)
 }
 
 // ---------------------------------------------------------------------
@@ -1369,7 +1375,7 @@ data class CoverageMetric(
         get() = if (percent < 0) {
             "不适用"
         } else {
-            formatPercentLabel(percent)
+            formatPercentLabelEntry(percent)
         }
 
     /** "46 / 51 个 · 90.2%" row line. */

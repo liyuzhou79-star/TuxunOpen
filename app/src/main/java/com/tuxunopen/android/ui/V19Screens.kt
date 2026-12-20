@@ -2296,13 +2296,13 @@ fun ShareCardDialog(
             val (icon, shot) = coroutineScope {
                 val iconJob = async {
                     card.iconUrl?.letDirect { url ->
-                        loadImageCached(context, url)
+                        loadImageCachedEntry(context, url)
                             ?.asAndroidBitmap()
                     }
                 }
                 val shotJob = async {
                     card.screenshotUrl?.letDirect { url ->
-                        loadImageCached(context, url)
+                        loadImageCachedEntry(context, url)
                             ?.asAndroidBitmap()
                     }
                 }

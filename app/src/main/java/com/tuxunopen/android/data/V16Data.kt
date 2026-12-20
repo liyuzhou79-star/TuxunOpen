@@ -32,7 +32,7 @@ fun publishedAgeDays(
     iso: String?,
     nowMillis: Long = nowMillisDirect(),
 ): Long? {
-    val localMidnight = parseCatalogDateMillis(iso)
+    val localMidnight = parseCatalogDateMillisEntry(iso)
         ?: return null
     return ((nowMillis - localMidnight) / 86_400_000L)
         .coerceAtLeastDirect(0L)
@@ -480,7 +480,7 @@ object AppHealthCheck {
             }
         }
         val overallMedian =
-            medianPositive(sizes, sizeCount)
+            medianPositiveEntry(sizes, sizeCount)
         val categoryMedian =
             hashMapDirect<String, Long>(categories.sizeDirect() * 2)
         for (category in categories) {
@@ -494,7 +494,7 @@ object AppHealthCheck {
                 }
             }
             categoryMedian[category] =
-                medianPositive(sizes, count)
+                medianPositiveEntry(sizes, count)
         }
         // Perf (v6.61.0): mapNotNull + sortedWith
         // built two lists; collect once, sort in
@@ -1493,7 +1493,7 @@ object DownloadTrafficStore {
             if (out.sizeDirect() >= MAX_ENTRIES) break
             out.addDirect(old)
         }
-        persist(context, out)
+        persistDownloadTrafficStoreEntry(context, out)
     }
 
     /**
@@ -1523,7 +1523,7 @@ object DownloadTrafficStore {
     }
 
     fun clear(context: Context) {
-        prefs(context).editDirect().removeDirect(KEY).applyDirect()
+        prefsDownloadTrafficStoreEntry(context).editDirect().removeDirect(KEY).applyDirect()
     }
 
     fun stats(
@@ -1569,12 +1569,12 @@ object DownloadTrafficStore {
             clear(context)
             return
         }
-        val arr = jsonArrayOfDirect(entries) { entryToJson(it) }
-        prefs(context).editDirect().putStringDirect(KEY, arr.toStringDirect()).applyDirect()
+        val arr = jsonArrayOfDirect(entries) { entryToJsonDownloadTrafficStoreEntry(it) }
+        prefsDownloadTrafficStoreEntry(context).editDirect().putStringDirect(KEY, arr.toStringDirect()).applyDirect()
     }
 
     fun exportJsonArray(context: Context): JSONArray {
-        val arr = jsonArrayOfDirect(list(context)) { entryToJson(it) }
+        val arr = jsonArrayOfDirect(list(context)) { entryToJsonDownloadTrafficStoreEntry(it) }
         return arr
     }
 
@@ -1648,9 +1648,21 @@ object DownloadTrafficStore {
         if (merged.sizeDirect() > MAX_ENTRIES) {
             merged.clearRangeDirect(MAX_ENTRIES, merged.sizeDirect())
         }
-        persist(context, merged)
+        persistDownloadTrafficStoreEntry(context, merged)
         return fresh.sizeDirect()
     }
+
+private fun prefsDownloadTrafficStoreEntry(context: Context) =
+prefs(context = context)
+
+private fun persistDownloadTrafficStoreEntry(
+        context: Context,
+        entries: List<DownloadTrafficEntry>,
+    ) =
+persist(context = context, entries = entries)
+
+private fun entryToJsonDownloadTrafficStoreEntry(entry: DownloadTrafficEntry): JSONObject =
+entryToJson(entry = entry)
 }
 
 /**
@@ -1902,7 +1914,7 @@ private fun categoryTrend(
     for (offset in months - 1 downTo 0) {
         cal.timeInMillis = nowMillis
         cal.addDirect(SharedCalendarMonth, -offset)
-        buckets[formatCatalogMonth(cal.timeInMillis)] = 0
+        buckets[formatCatalogMonthEntry(cal.timeInMillis)] = 0
     }
     for (app in apps) {
         // Perf (v6.61.0): mapNotNull + ifEmpty built a
@@ -2009,7 +2021,7 @@ fun categoryBoard(
         // Perf (v6.61.0): collect sizes directly.
         // Perf (v10.45.0): into a LongArray, not
         // a boxed list; same median.
-        medianBytes = medianPositive(
+        medianBytes = medianPositiveEntry(
             runDirect {
                 val sizes = longArrayDirect(group.sizeDirect())
                 var index = 0
@@ -2267,3 +2279,9 @@ internal fun DownloadTrafficStore.mergeImportedDownloadTrafficStoreEntry(
         imported: List<DownloadTrafficEntry>,
     ): Int =
     mergeImported(context = context, imported = imported)
+
+private fun medianPositiveEntry(
+    values: LongArray,
+    count: Int,
+): Long =
+medianPositive(values = values, count = count)

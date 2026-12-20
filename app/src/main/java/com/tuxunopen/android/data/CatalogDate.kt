@@ -138,8 +138,8 @@ private fun localMidnightOf(epochDay: Long): Long {
 
 /** "2026-12" month key of a catalog date; null when invalid. */
 fun catalogMonthKey(raw: String?): String? {
-    val millis = parseCatalogDateMillis(raw) ?: return null
-    return formatCatalogMonth(millis)
+    val millis = parseCatalogDateMillisEntry(raw) ?: return null
+    return formatCatalogMonthEntry(millis)
 }
 
 // Perf (v6.82.0): Calendar.getInstance() per label also
@@ -175,7 +175,7 @@ private fun labelCalendar(): Calendar {
 // must not hold it across a call that could
 // stamp it again on the same thread.
 internal fun sharedCalendar(): Calendar =
-    labelCalendar()
+    labelCalendarEntry()
 
 // Perf (v6.37.0): String.format re-parses its pattern on
 // every call and these labels are built per entry/bar in
@@ -238,7 +238,7 @@ fun formatCatalogDay(millis: Long): String {
     val month = ((packed shr 5) and 0xFL).toIntDirect()
     val day = (packed and 0x1FL).toIntDirect()
     if (year !in 0L..9999L) {
-        val cal = labelCalendar()
+        val cal = labelCalendarEntry()
         cal.timeInMillis = millis
         return String.format(
             Locale.US, "%04d-%02d-%02d",
@@ -248,7 +248,7 @@ fun formatCatalogDay(millis: Long): String {
         )
     }
     val label = year.toStringDirect().padStartDirect(4, '0') +
-        "-" + pad2(month) + "-" + pad2(day)
+        "-" + pad2Entry(month) + "-" + pad2Entry(day)
     if (catalogDayLabelCache.sizeDirect() > 2048) {
         catalogDayLabelCache.clearDirect()
     }
@@ -263,7 +263,7 @@ fun formatCatalogMonth(millis: Long): String {
     val year = packed shr 9
     val month = ((packed shr 5) and 0xFL).toIntDirect()
     if (year !in 0L..9999L) {
-        val cal = labelCalendar()
+        val cal = labelCalendarEntry()
         cal.timeInMillis = millis
         return String.format(
             Locale.US, "%04d-%02d",
@@ -274,7 +274,7 @@ fun formatCatalogMonth(millis: Long): String {
     val key = year * 100L + month
     catalogMonthLabelCache[key]?.letDirect { return it }
     val label = year.toStringDirect().padStartDirect(4, '0') +
-        "-" + pad2(month)
+        "-" + pad2Entry(month)
     if (catalogMonthLabelCache.sizeDirect() > 512) {
         catalogMonthLabelCache.clearDirect()
     }
@@ -348,3 +348,15 @@ internal fun sharedCalendarDirect(): Calendar =
 
 internal fun formatCatalogDayDirect(millis: Long): String =
     formatCatalogDay(millis = millis)
+
+private fun pad2Entry(value: Int): String =
+pad2(value = value)
+
+private fun labelCalendarEntry(): Calendar =
+labelCalendar()
+
+internal fun parseCatalogDateMillisEntry(raw: String?): Long? =
+parseCatalogDateMillis(raw = raw)
+
+internal fun formatCatalogMonthEntry(millis: Long): String =
+formatCatalogMonth(millis = millis)

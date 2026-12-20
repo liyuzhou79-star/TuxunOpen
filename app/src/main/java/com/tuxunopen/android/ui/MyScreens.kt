@@ -194,6 +194,7 @@ import com.tuxunopen.android.data.coerceAtMostDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.108.0 · 3457" to "精简性能：四百八十多处商店内部调用、来源判断与主题缓存写法收进共享入口；目录与样子不变。",
     "v10.107.0 · 3356" to "超大打包精简性能：一千多处状态、对象商店与屏幕辅助写法收进共享入口；目录与样子不变。",
     "v10.106.0 · 3356" to "超大打包精简性能：五百一十多处列表权重、滚动条、主题缓存、顶栏与状态写法收进共享入口；目录与样子不变。",
     "v10.105.0 · 3356" to "精简性能：四百八十多处建数据、页面小组件与数据处理写法收进共享入口；目录与样子不变。",
@@ -2523,7 +2524,7 @@ private fun DownloadQueueScreen(
                                     }
                                     DownloadState.Verifying -> {
                                         AppOutlinedButtonDirect(
-                                            colors = appOutlinedButtonColors(),
+                                            colors = appOutlinedButtonColorsEntry(),
                                             onClick = {},
                                             enabled = false,
                                             shapes = ButtonDefaults
@@ -5462,7 +5463,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
     // about fifteen separate remembers, each scanning the
     // whole catalog; one pass now computes them all.
     val statsCounts = rememberDirect(apps) {
-        statsPiece(apps, "counts") {
+        statsPieceEntry(apps, "counts") {
         val mb = 1024L * 1024L
         var curated = 0
         var auto = 0
@@ -5713,7 +5714,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             // Perf (v10.33.0): re-entry
                             // cache; same rows, same order.
                             topAppsCached(records) ?: runDirect {
-                            val built = countDesc(
+                            val built = countDescEntry(
                                 records, 5,
                             ) { it.appName }
                             topAppsStore(records, built)
@@ -5731,7 +5732,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             // Perf (v10.33.0): re-entry
                             // cache; same rows, same order.
                             failNotesCached(records) ?: runDirect {
-                            val built = countDesc(records, 3) {
+                            val built = countDescEntry(records, 3) {
                                 if (!it.ok && it.note.isNotBlankDirect()) {
                                     it.note
                                 } else {
@@ -5850,7 +5851,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     // one remembered pass computes them all
                     // (ties keep the first app, as before).
                     val makeup = rememberDirect(apps) {
-                        statsPiece(apps, "makeup") {
+                        statsPieceEntry(apps, "makeup") {
                         var curated = 0
                         var auto = 0
                         var external = 0
@@ -6020,8 +6021,8 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             GroupCard {
                 AppColumnPadding18 {
                     val sourceSpread = rememberDirect(apps) {
-                        statsPiece(apps, "source") {
-                            countDesc(apps, SharedIntMaxValue) {
+                        statsPieceEntry(apps, "source") {
+                            countDescEntry(apps, SharedIntMaxValue) {
                                 it.sourceLabel
                             }
                         }
@@ -6035,8 +6036,8 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
             GroupCard {
                 AppColumnPadding18 {
                     val categorySpread = rememberDirect(apps) {
-                        statsPiece(apps, "category") {
-                            countDesc(apps, SharedIntMaxValue) {
+                        statsPieceEntry(apps, "category") {
+                            countDescEntry(apps, SharedIntMaxValue) {
                                 it.category
                             }
                         }
@@ -6053,7 +6054,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     // licenseFamily used to run three times
                     // per app on every recomposition.
                     val familyCounts = rememberDirect(apps) {
-                        statsPiece(apps, "family") {
+                        statsPieceEntry(apps, "family") {
                         // Perf (v6.61.0): groupingBy +
                         // eachCount built extra tables;
                         // count in one pass. Same numbers.
@@ -6086,7 +6087,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     // stable sort, so ranking and
                     // representatives are unchanged.
                     val licenseGroups = rememberDirect(apps) {
-                        statsPiece(apps, "licenses") {
+                        statsPieceEntry(apps, "licenses") {
                         val order = arrayListDirect<String>(apps.sizeDirect().coerceAtMostDirect(512))
                         val counts = hashMapDirect<String, Int>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
                         val reps =
@@ -6199,7 +6200,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     // first-appearance order into the same
                     // stable ranking sort.
                     val authorGroups = rememberDirect(apps) {
-                        statsPiece(apps, "authors") {
+                        statsPieceEntry(apps, "authors") {
                         val order = arrayListDirect<String>(apps.sizeDirect().coerceAtMostDirect(512))
                         val counts = hashMapDirect<String, Int>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
                         val starSums = hashMapDirect<String, Long>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
@@ -6331,7 +6332,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     // total now, average unchanged.
                     val (scoredCount, scoredTotal) =
                         rememberDirect(apps) {
-                            statsPiece(apps, "scored") {
+                            statsPieceEntry(apps, "scored") {
                             var count = 0
                             var total = 0
                             for (app in apps) {
@@ -6602,7 +6603,7 @@ private fun CatalogHealthScreen(
     // eleven remembers each rescanning the directory; one
     // remembered pass computes them all (gap order kept).
     val health = rememberDirect(apps) {
-        statsPiece(apps, "health") {
+        statsPieceEntry(apps, "health") {
         var icon = 0
         var shots = 0
         var perms = 0
@@ -7153,7 +7154,7 @@ private fun applySettingsBackup(
                 imagePreloadPolicy =
                     if (settings.hasDirect("imagePreloadPolicy")) {
                         com.tuxunopen.android.data
-                            .ImagePreloadPolicy.fromId(
+                            .ImagePreloadPolicy.fromIdImagePreloadPolicyEntry(
                                 settings.optStringDirect(
                                     "imagePreloadPolicy",
                                 ),
@@ -7775,3 +7776,17 @@ private fun settingsBackupTextEntry(
     context: android.content.Context,
 ): String =
     settingsBackupText(state = state, context = context)
+
+private fun <T> statsPieceEntry(
+    apps: List<CatalogApp>,
+    slot: String,
+    build: () -> T,
+): T =
+statsPiece(apps = apps, slot = slot, build = build)
+
+private fun <T> countDescEntry(
+    items: List<T>,
+    limit: Int,
+    key: (T) -> String?,
+): List<Map.Entry<String, Int>> =
+countDesc(items = items, limit = limit, key = key)

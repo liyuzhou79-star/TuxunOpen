@@ -942,7 +942,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     /** Home section layout (v1.4.0, data store): complete
      *  ordered layout, hidden sections included. */
     var homeLayout by mutableStateDirect(
-        com.tuxunopen.android.data.HomeSectionsStore.load(context),
+        com.tuxunopen.android.data.HomeSectionsStore.loadHomeSectionsStoreEntry(context),
     )
         private set
 
@@ -965,7 +965,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     fun refreshHomeLayout() {
         homeLayout =
-            com.tuxunopen.android.data.HomeSectionsStore.load(context)
+            com.tuxunopen.android.data.HomeSectionsStore.loadHomeSectionsStoreEntry(context)
     }
 
     fun moveHomeSection(

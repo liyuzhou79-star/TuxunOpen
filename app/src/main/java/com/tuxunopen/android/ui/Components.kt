@@ -813,7 +813,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
     ) {
         mutableStateDirect(
             app.iconUrl?.letDirect {
-                peekImageCache(it, maxDimensionPx)
+                peekImageCacheEntry(it, maxDimensionPx)
             },
         )
     }
@@ -821,7 +821,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
     launchedEffectDirect(app.iconUrl, maxDimensionPx) {
         if (bitmap != null) return@launchedEffectDirect
         val url = app.iconUrl ?: return@launchedEffectDirect
-        bitmap = loadImageCached(iconContext, url, maxDimensionPx = maxDimensionPx)
+        bitmap = loadImageCachedEntry(iconContext, url, maxDimensionPx = maxDimensionPx)
     }
     val shape = appLargeShapeEntry()
     val bmp = bitmap
@@ -1291,81 +1291,81 @@ internal fun appAlertDialogShape(): Shape {
 
 @Composable
 internal fun appAlertDialogContainerColor(): Color =
-    sharedDefault("alertDialogContainerColor") {
+    sharedDefaultEntry("alertDialogContainerColor") {
         AlertDialogDefaults.containerColor
     }
 
 @Composable
 internal fun appAlertDialogIconColor(): Color =
-    sharedDefault("alertDialogIconColor") {
+    sharedDefaultEntry("alertDialogIconColor") {
         AlertDialogDefaults.iconContentColor
     }
 
 @Composable
 internal fun appAlertDialogTitleColor(): Color =
-    sharedDefault("alertDialogTitleColor") {
+    sharedDefaultEntry("alertDialogTitleColor") {
         AlertDialogDefaults.titleContentColor
     }
 
 @Composable
 internal fun appAlertDialogTextColor(): Color =
-    sharedDefault("alertDialogTextColor") {
+    sharedDefaultEntry("alertDialogTextColor") {
         AlertDialogDefaults.textContentColor
     }
 
 @Composable
 internal fun appLinearProgressColor(): Color =
-    sharedDefault("linearProgressColor") {
+    sharedDefaultEntry("linearProgressColor") {
         ProgressIndicatorDefaults.linearColor
     }
 
 @Composable
 internal fun appLinearProgressTrackColor(): Color =
-    sharedDefault("linearProgressTrackColor") {
+    sharedDefaultEntry("linearProgressTrackColor") {
         ProgressIndicatorDefaults.linearTrackColor
     }
 
 @Composable
 internal fun appTopAppBarWindowInsets(): WindowInsets =
-    sharedDefault("topAppBarWindowInsets") {
+    sharedDefaultEntry("topAppBarWindowInsets") {
         TopAppBarDefaults.windowInsets
     }
 
 @Composable
 internal fun appNavigationBarContainerColor(): Color =
-    sharedDefault("navigationBarContainerColor") {
+    sharedDefaultEntry("navigationBarContainerColor") {
         NavigationBarDefaults.containerColor
     }
 
 @Composable
 internal fun appNavigationBarContentColor(): Color =
-    sharedDefault("navigationBarContentColor") {
+    sharedDefaultEntry("navigationBarContentColor") {
         contentColorFor(
             NavigationBarDefaults.containerColor)
     }
 
 @Composable
 internal fun appNavigationBarWindowInsets(): WindowInsets =
-    sharedDefault("navigationBarWindowInsets") {
+    sharedDefaultEntry("navigationBarWindowInsets") {
         NavigationBarDefaults.windowInsets
     }
 
 @Composable
 internal fun appScaffoldContainerColor(): Color =
-    sharedDefault("scaffoldContainerColor") {
-        appBackgroundColor()
+    sharedDefaultEntry("scaffoldContainerColor") {
+        appBackgroundColorEntry()
     }
 
 @Composable
 internal fun appScaffoldContentColor(): Color =
-    sharedDefault("scaffoldContentColor") {
+    sharedDefaultEntry("scaffoldContentColor") {
         contentColorFor(
-            appBackgroundColor())
+            appBackgroundColorEntry())
     }
 
 @Composable
 internal fun appDividerColor(): Color =
-    sharedDefault("dividerColor") {
+    sharedDefaultEntry("dividerColor") {
         DividerDefaults.color
     }
 
@@ -1434,7 +1434,7 @@ internal fun AppOutlinedButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     AppOutlinedButtonDirect(
-        colors = appOutlinedButtonColors(),
+        colors = appOutlinedButtonColorsEntry(),
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
@@ -2109,7 +2109,7 @@ private fun <T : Any> sharedDefault(
 @Composable
 internal fun appNavigationBarItemColors():
     NavigationBarItemColors =
-    sharedDefault("navigationBarItemColors") {
+    sharedDefaultEntry("navigationBarItemColors") {
         NavigationBarItemDefaults.colors()
     }
 
@@ -3583,7 +3583,7 @@ internal fun AppTitleSmallText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = appTitleSmallStyle(),
+        style = appTitleSmallStyleEntry(),
     )
 }
 @Composable
@@ -3602,7 +3602,7 @@ internal fun AppTitleSmallText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = appTitleSmallStyle(),
+        style = appTitleSmallStyleEntry(),
     )
 }
 @Composable
@@ -4072,40 +4072,40 @@ private fun <T : Any> cachedBorder(
 
 @Composable
 internal fun appCardElevation(): CardElevation =
-    cachedBorder("cardElevation") {
+    cachedBorderEntry("cardElevation") {
         CardDefaults.cardElevation()
     }
 
 @Composable
 internal fun appButtonElevation(): ButtonElevation =
-    cachedBorder("buttonElevation") {
+    cachedBorderEntry("buttonElevation") {
         ButtonDefaults.buttonElevation()
     }
 
 @Composable
 internal fun appFilterChipElevation():
     SelectableChipElevation =
-    cachedBorder("filterElevation") {
+    cachedBorderEntry("filterElevation") {
         FilterChipDefaults.filterChipElevation()
     }
 
 @Composable
 internal fun appAssistChipElevation(): ChipElevation =
-    cachedBorder("assistElevation") {
+    cachedBorderEntry("assistElevation") {
         AssistChipDefaults.assistChipElevation()
     }
 
 @Composable
 internal fun appInputChipElevation():
     SelectableChipElevation =
-    cachedBorder("inputElevation") {
+    cachedBorderEntry("inputElevation") {
         InputChipDefaults.inputChipElevation()
     }
 
 @Composable
 internal fun appOutlinedButtonBorder(
     enabled: Boolean,
-): BorderStroke = cachedBorder("outlined:$enabled") {
+): BorderStroke = cachedBorderEntry("outlined:$enabled") {
     ButtonDefaults.outlinedButtonBorder(enabled)
 }
 
@@ -4114,14 +4114,14 @@ internal fun appFilterChipBorder(
     enabled: Boolean,
     selected: Boolean,
 ): BorderStroke =
-    cachedBorder("filter:$enabled:$selected") {
+    cachedBorderEntry("filter:$enabled:$selected") {
         FilterChipDefaults.filterChipBorder(enabled, selected)
     }
 
 @Composable
 internal fun appAssistChipBorder(
     enabled: Boolean,
-): BorderStroke = cachedBorder("assist:$enabled") {
+): BorderStroke = cachedBorderEntry("assist:$enabled") {
     AssistChipDefaults.assistChipBorder(enabled)
 }
 
@@ -4130,7 +4130,7 @@ internal fun appInputChipBorder(
     enabled: Boolean,
     selected: Boolean,
 ): BorderStroke =
-    cachedBorder("input:$enabled:$selected") {
+    cachedBorderEntry("input:$enabled:$selected") {
         InputChipDefaults.inputChipBorder(enabled, selected)
     }
 
@@ -4140,7 +4140,7 @@ internal fun appInputChipBorder(
 // button borders above. Same 1.dp outline.
 @Composable
 internal fun appInfoChipBorder(): BorderStroke =
-    cachedBorder("infoChip") {
+    cachedBorderEntry("infoChip") {
         BorderStroke(1.dpDirect(), appOutlineVariantColor())
     }
 
@@ -4228,7 +4228,7 @@ fun Modifier.verticalScrollbar(
     reverseScrolling: Boolean = false,
 ): Modifier {
     val color = appOnSurfaceVariantColorEntry()
-    val alpha = rememberScrollbarAlpha()
+    val alpha = rememberScrollbarAlphaEntry()
     // Perf (v10.50.0): thumb dp sizes were
     // converted to px on every draw frame;
     // convert once per density instead.
@@ -4281,7 +4281,7 @@ fun Modifier.horizontalScrollbar(
     reverseScrolling: Boolean = false,
 ): Modifier {
     val color = appOnSurfaceVariantColorEntry()
-    val alpha = rememberScrollbarAlpha()
+    val alpha = rememberScrollbarAlphaEntry()
     // Perf (v10.50.0): thumb dp sizes were
     // converted to px on every draw frame;
     // convert once per density instead.
@@ -4337,7 +4337,7 @@ private fun Modifier.lazyScrollbar(
     vertical: Boolean,
 ): Modifier {
     val color = appOnSurfaceVariantColorEntry()
-    val alpha = rememberScrollbarAlpha()
+    val alpha = rememberScrollbarAlphaEntry()
     // Perf (v10.50.0): thumb dp sizes were
     // converted to px on every draw frame;
     // convert once per density instead.
@@ -5487,14 +5487,14 @@ fun RemoteImage(
     // Perf (v6.30.0): memory-cache hit shows at once, no
     // placeholder flash when scrolling back (see AppIcon).
     var bitmap by rememberDirect(url) {
-        mutableStateDirect(peekImageCache(url, 512))
+        mutableStateDirect(peekImageCacheEntry(url, 512))
     }
     val imgContext = appContextEntry()
     launchedEffectDirect(url) {
         if (bitmap != null) return@launchedEffectDirect
         // Thumbnails never need 1024px; 512 halves peak
         // bitmap memory on screenshot-heavy detail pages.
-        bitmap = loadImageCached(imgContext, url, maxDimensionPx = 512)
+        bitmap = loadImageCachedEntry(imgContext, url, maxDimensionPx = 512)
     }
     val bmp = bitmap
     if (bmp != null) {
@@ -5761,7 +5761,7 @@ internal fun AppOutlinedButtonFull(
     content: @Composable RowScope.() -> Unit,
 ) {
     AppOutlinedButtonDirect(
-        colors = appOutlinedButtonColors(),
+        colors = appOutlinedButtonColorsEntry(),
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
@@ -7802,3 +7802,46 @@ internal fun isStaleEntry(
     nowMillis: Long = nowMillisDirect(),
 ): Boolean =
     isStale(app = app, nowMillis = nowMillis)
+
+internal suspend fun loadImageCachedEntry(
+    context: android.content.Context,
+    url: String,
+    maxDimensionPx: Int = 1024,
+): ImageBitmap? =
+loadImageCached(context = context, url = url, maxDimensionPx = maxDimensionPx)
+
+internal fun peekImageCacheEntry(
+    url: String,
+    maxDimensionPx: Int,
+): ImageBitmap? =
+peekImageCache(url = url, maxDimensionPx = maxDimensionPx)
+
+@Composable
+private fun <T : Any> sharedDefaultEntry(
+    key: String,
+    build: @Composable () -> T,
+): T =
+sharedDefault(key = key, build = build)
+
+@Composable
+private fun <T : Any> cachedBorderEntry(
+    key: String,
+    build: @Composable () -> T,
+): T =
+cachedBorder(key = key, build = build)
+
+@Composable
+internal fun rememberScrollbarAlphaEntry() =
+rememberScrollbarAlpha()
+
+@Composable
+internal fun appTitleSmallStyleEntry(): androidx.compose.ui.text.TextStyle =
+appTitleSmallStyle()
+
+@Composable
+internal fun appOutlinedButtonColorsEntry(): ButtonColors =
+appOutlinedButtonColors()
+
+@Composable
+internal fun appBackgroundColorEntry(): Color =
+appBackgroundColor()

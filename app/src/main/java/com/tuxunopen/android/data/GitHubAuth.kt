@@ -238,7 +238,7 @@ object GitHubAuth {
         if (login.isBlankDirect()) return
         context.cachedPrefsEntry(PREFS).editDirect()
             .putStringDirect(KEY_LOGIN, login.takeDirect(100))
-            .putStringDirect(KEY_AVATAR, httpsOrNull(user.avatarUrl))
+            .putStringDirect(KEY_AVATAR, httpsOrNullGitHubAuthEntry(user.avatarUrl))
             .applyDirect()
     }
 
@@ -424,7 +424,7 @@ object GitHubAuth {
         if (login.isBlankDirect()) throw HttpError(code)
         return User(
             login = login.takeDirect(100),
-            avatarUrl = httpsOrNull(
+            avatarUrl = httpsOrNullGitHubAuthEntry(
                 json.optStringDirect("avatar_url"),
             ),
         )
@@ -476,17 +476,17 @@ object GitHubAuth {
             return false
         }
         if (name.indexOfDirect('/', slash + 1) >= 0) return false
-        return isValidOwner(
+        return isValidOwnerGitHubAuthEntry(
             name.substringDirect(0, slash),
-        ) && isValidRepoName(
+        ) && isValidRepoNameGitHubAuthEntry(
             name.substringDirect(slash + 1),
         )
     }
 
     /** True starred, false not, throws HttpError otherwise. */
     fun isStarred(token: String, owner: String, repo: String): Boolean {
-        if (!isValidOwner(owner) ||
-            !isValidRepoName(repo)
+        if (!isValidOwnerGitHubAuthEntry(owner) ||
+            !isValidRepoNameGitHubAuthEntry(repo)
         ) {
             throw HttpError(422)
         }
@@ -505,8 +505,8 @@ object GitHubAuth {
     fun setStarred(
         token: String, owner: String, repo: String, starred: Boolean,
     ) {
-        if (!isValidOwner(owner) ||
-            !isValidRepoName(repo)
+        if (!isValidOwnerGitHubAuthEntry(owner) ||
+            !isValidRepoNameGitHubAuthEntry(repo)
         ) {
             throw HttpError(422)
         }
@@ -557,7 +557,7 @@ object GitHubAuth {
                 // a repo; duplicates would double-
                 // count the starred shelf.
                 if (name != null &&
-                    isValidFullName(name) &&
+                    isValidFullNameGitHubAuthEntry(name) &&
                     seen.addDirect(name)
                 ) {
                     out.addDirect(name)
@@ -596,7 +596,7 @@ object GitHubAuth {
         // v9.1.0: strict owner/repo shape (see
         // isValidOwner); anything else gets no star
         // button instead of a spliced API path.
-        return if (isValidFullName(repo)) repo else null
+        return if (isValidFullNameGitHubAuthEntry(repo)) repo else null
     }
 
     // ---- plumbing ----
@@ -672,6 +672,18 @@ object GitHubAuth {
             conn.disconnectDirect()
         }
     }
+
+private fun isValidRepoNameGitHubAuthEntry(repo: String): Boolean =
+isValidRepoName(repo = repo)
+
+private fun isValidOwnerGitHubAuthEntry(owner: String): Boolean =
+isValidOwner(owner = owner)
+
+private fun isValidFullNameGitHubAuthEntry(name: String): Boolean =
+isValidFullName(name = name)
+
+private fun httpsOrNullGitHubAuthEntry(url: String?): String? =
+httpsOrNull(url = url)
 }
 
 // v10.107.0 shared entries: StoreState,

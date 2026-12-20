@@ -427,7 +427,7 @@ fun FavoritesShareScreen(
                         onClick = {
                             val copiedCode = tryCopyTextEntry(
                                 clipboard,
-                                FavoritesShare.compactCode(
+                                FavoritesShare.compactCodeFavoritesShareEntry(
                                         // Perf (v6.66.0):
                                         // map copied; collect
                                         // ids directly.

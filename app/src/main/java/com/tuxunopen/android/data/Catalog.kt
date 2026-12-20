@@ -3712,7 +3712,10 @@ enum class CatalogSource(
             }
             return OFFICIAL
         }
-    }
+    
+fun fromIdCatalogSourceEntry(id: String?): CatalogSource =
+fromId(id = id)
+}
 }
 
 @Immutable
@@ -3768,7 +3771,7 @@ object CatalogRepository {
      * same value, same file.
      */
     private fun writeCacheMeta(context: Context, millis: Long) {
-        val target = cacheMetaFile(context)
+        val target = cacheMetaFileCatalogRepositoryEntry(context)
         val tmp = fileDirect(
             context.filesDir,
             "catalog-cache.meta." +
@@ -3790,11 +3793,11 @@ object CatalogRepository {
         // Perf (v6.79.0): length() one-stat (0 when absent);
         // an empty cache file no longer shadows the bundled
         // catalog only to fail parsing.
-        cacheGzFile(context).takeIfDirect { it.lengthDirect() > 0 }
-            ?: cacheFile(context).takeIfDirect { it.lengthDirect() > 0 }
+        cacheGzFileCatalogRepositoryEntry(context).takeIfDirect { it.lengthDirect() > 0 }
+            ?: cacheFileCatalogRepositoryEntry(context).takeIfDirect { it.lengthDirect() > 0 }
 
     fun hasCatalogCache(context: Context): Boolean =
-        activeCacheFile(context) != null
+        activeCacheFileCatalogRepositoryEntry(context) != null
 
     /** Bytes the catalog cache occupies, gz + legacy + meta. */
     fun catalogCacheBytes(context: Context): Long {
@@ -3802,8 +3805,8 @@ object CatalogRepository {
         // just to add three lengths; add directly.
         var total = 0L
         for (file in arrayOfDirect(
-            cacheGzFile(context), cacheFile(context),
-            cacheMetaFile(context),
+            cacheGzFileCatalogRepositoryEntry(context), cacheFileCatalogRepositoryEntry(context),
+            cacheMetaFileCatalogRepositoryEntry(context),
         )) {
             total += file.lengthDirect()
         }
@@ -3814,9 +3817,9 @@ object CatalogRepository {
     fun clearCatalogCacheFiles(context: Context): Long {
         var freed = 0L
         val files = arrayListDirect<File>(8)
-        files.addDirect(cacheGzFile(context))
-        files.addDirect(cacheFile(context))
-        files.addDirect(cacheMetaFile(context))
+        files.addDirect(cacheGzFileCatalogRepositoryEntry(context))
+        files.addDirect(cacheFileCatalogRepositoryEntry(context))
+        files.addDirect(cacheMetaFileCatalogRepositoryEntry(context))
         context.filesDir.listFilesDirect()?.letDirect { listed ->
             for (f in listed) {
                 if ((f.name.startsWithDirect(
@@ -3883,7 +3886,7 @@ object CatalogRepository {
 
     private fun readCacheText(file: File): String =
         if (file.name.endsWithDirect(".gz")) {
-            readBounded(
+            readBoundedCatalogRepositoryEntry(
                 // Perf (v10.44.0): gzip defaults to
                 // a 512B buffer; a ~20MB catalog
                 // through it is tens of thousands
@@ -3899,7 +3902,7 @@ object CatalogRepository {
                     ).toIntDirect(),
             )
         } else {
-            readBounded(
+            readBoundedCatalogRepositoryEntry(
                 file.inputStream().bufferedDirect(64 * 1024),
                 file.lengthDirect()
                     .coerceAtMostDirect(
@@ -3929,7 +3932,7 @@ object CatalogRepository {
         context: Context,
         text: String,
     ) {
-        val target = cacheGzFile(context)
+        val target = cacheGzFileCatalogRepositoryEntry(context)
         val tmp = fileDirect(
             context.filesDir,
             "catalog-cache.json.gz." +
@@ -3953,7 +3956,7 @@ object CatalogRepository {
         } finally {
             tmp.deleteDirect()
         }
-        cacheFile(context).deleteDirect()
+        cacheFileCatalogRepositoryEntry(context).deleteDirect()
     }
 
     private fun catalogPrefs(context: Context) =
@@ -3968,7 +3971,7 @@ object CatalogRepository {
      * null when no fetch has succeeded yet (or before v1.3.0).
      */
     fun lastSuccessfulSource(context: Context): CatalogSource? {
-        val id = catalogPrefs(context).getStringDirect("lastSource", null)
+        val id = catalogPrefsCatalogRepositoryEntry(context).getStringDirect("lastSource", null)
             ?: return null
         // Perf (v6.66.0): firstOrNull lambda pass;
         // scan directly to the hit.
@@ -3980,7 +3983,7 @@ object CatalogRepository {
 
     /** True when the last successful fetch fell back from a mirror. */
     fun lastFetchFellBack(context: Context): Boolean =
-        catalogPrefs(context).getBooleanDirect("lastFellBack", false)
+        catalogPrefsCatalogRepositoryEntry(context).getBooleanDirect("lastFellBack", false)
 
     /** Bundled fallback shipped inside the APK: offline never white-screens. */
     // Parsed-catalog memo (v2.1.0 startup): loadLocal is hit by
@@ -4003,7 +4006,7 @@ object CatalogRepository {
     private fun primeCacheMemo(context: Context, catalog: Catalog) {
         synchronizedDirect(memoLock) {
             cacheMemo = catalog
-            cacheMemoStamp = activeCacheFile(context)?.letDirect { cacheStamp(it) }
+            cacheMemoStamp = activeCacheFileCatalogRepositoryEntry(context)?.letDirect { cacheStampCatalogRepositoryEntry(it) }
         }
     }
 
@@ -4018,7 +4021,7 @@ object CatalogRepository {
             // about five times on every cold
             // start. Presize past today's size;
             // readBounded still enforces the cap.
-            val text = readBounded(
+            val text = readBoundedCatalogRepositoryEntry(
                 context.assets.open("catalog-fallback.json"),
                 24 * 1024 * 1024,
             )
@@ -4032,28 +4035,28 @@ object CatalogRepository {
     }
 
     fun loadCached(context: Context): CatalogState? {
-        val f = activeCacheFile(context) ?: return null
+        val f = activeCacheFileCatalogRepositoryEntry(context) ?: return null
         return try {
-            val stamp = cacheStamp(f)
+            val stamp = cacheStampCatalogRepositoryEntry(f)
             val catalog = synchronizedDirect(memoLock) {
                 cacheMemo?.takeIfDirect { cacheMemoStamp == stamp }
             } ?: runDirect {
-                val text = readCacheText(f)
+                val text = readCacheTextCatalogRepositoryEntry(f)
                 val parsed = CatalogParser.parseCatalogParserEntry(text)
                 // One-time migration: a legacy plain cache that
                 // parsed fine is rewritten gzipped (~76% smaller)
                 // and the plain file removed. Failure here must
                 // never fail the load — the plain file stays.
                 if (!f.name.endsWithDirect(".gz")) {
-                    runCatching { writeCacheText(context, text) }
+                    runCatching { writeCacheTextCatalogRepositoryEntry(context, text) }
                 }
                 synchronizedDirect(memoLock) {
                     // Memoize against whatever file is active now
                     // (the migrated .gz, or the untouched plain).
-                    val active = activeCacheFile(context)
+                    val active = activeCacheFileCatalogRepositoryEntry(context)
                     if (active != null) {
                         cacheMemo = parsed
-                        cacheMemoStamp = cacheStamp(active)
+                        cacheMemoStamp = cacheStampCatalogRepositoryEntry(active)
                     }
                 }
                 parsed
@@ -4066,7 +4069,7 @@ object CatalogRepository {
             // Same two-day allowance as every
             // other stored time; negative
             // reads as unknown, as before.
-            val fetchedAt = (cacheMetaFile(context)
+            val fetchedAt = (cacheMetaFileCatalogRepositoryEntry(context)
                 .takeIfDirect { it.lengthDirect() in 1..64 }
                 ?.readTextDirect()?.trimDirect()
                 ?.toLongOrNullDirect() ?: 0L)
@@ -4078,24 +4081,24 @@ object CatalogRepository {
             catalogStateDirect(
                 catalog, SharedCatalogOriginCache,
                 fetchedAt,
-                source = lastSuccessfulSource(context),
-                sourceFellBack = lastFetchFellBack(context),
+                source = lastSuccessfulSourceCatalogRepositoryEntry(context),
+                sourceFellBack = lastFetchFellBackCatalogRepositoryEntry(context),
             )
         } catch (e: Exception) {
             AppLog.logAppLogEntry(context, "缓存目录读取失败：${e.messageDirect()}")
             // Corrupt .gz must not shadow a good legacy plain
             // cache forever (v2.7.0): try the plain file once.
             if (f.name.endsWithDirect(".gz")) {
-                val plain = cacheFile(context)
+                val plain = cacheFileCatalogRepositoryEntry(context)
                 if (plain.lengthDirect() > 0) {
                     try {
                         val parsed = CatalogParser.parseCatalogParserEntry(
-                            readCacheText(plain),
+                            readCacheTextCatalogRepositoryEntry(plain),
                         )
                         return catalogStateDirect(
                             parsed, SharedCatalogOriginCache, 0L,
-                            source = lastSuccessfulSource(context),
-                            sourceFellBack = lastFetchFellBack(context),
+                            source = lastSuccessfulSourceCatalogRepositoryEntry(context),
+                            sourceFellBack = lastFetchFellBackCatalogRepositoryEntry(context),
                         )
                     } catch (_: Exception) {
                     }
@@ -4107,8 +4110,8 @@ object CatalogRepository {
 
     /** Best available catalog right now without touching the network. */
     fun loadLocal(context: Context): CatalogState =
-        loadCached(context)
-            ?: CatalogState(loadBundled(context), SharedCatalogOriginBundled, 0L)
+        loadCachedCatalogRepositoryEntry(context)
+            ?: CatalogState(loadBundledCatalogRepositoryEntry(context), SharedCatalogOriginBundled, 0L)
 
     /**
      * One fetch attempt against [source]. On success the catalog is
@@ -4122,7 +4125,7 @@ object CatalogRepository {
         source: CatalogSource,
         fellBack: Boolean,
     ): CatalogState {
-        val prefs = catalogPrefs(context)
+        val prefs = catalogPrefsCatalogRepositoryEntry(context)
         // ETags are per source, and the 304 shortcut is only honest
         // when the cache on disk is the one this source produced.
         val etagKey = "etag-${source.id}"
@@ -4135,7 +4138,7 @@ object CatalogRepository {
             }
         // Perf (v10.41.0): last successful source
         // was read from prefs twice here.
-        val lastSource = lastSuccessfulSource(context)
+        val lastSource = lastSuccessfulSourceCatalogRepositoryEntry(context)
         val cacheIsFromSource =
             lastSource == source ||
                 (source == SharedCatalogSourceOfficial &&
@@ -4211,10 +4214,10 @@ object CatalogRepository {
         try {
             if (code == 304) {
                 // Catalog unchanged: reuse cache, save the traffic.
-                val cached = loadCached(context)
+                val cached = loadCachedCatalogRepositoryEntry(context)
                 if (cached != null && cacheIsFromSource) {
                     val now = nowMillisDirect()
-                    writeCacheMeta(context, now)
+                    writeCacheMetaCatalogRepositoryEntry(context, now)
                     prefs.editDirect()
                         .putStringDirect("lastSource", source.id)
                         .putBooleanDirect("lastFellBack", fellBack)
@@ -4235,7 +4238,7 @@ object CatalogRepository {
             }
             val gzipped = conn.contentEncoding
                 ?.containsDirect("gzip", ignoreCase = true) == true
-            val text = readBounded(
+            val text = readBoundedCatalogRepositoryEntry(
                 if (gzipped) {
                     GZIPInputStream(
                         conn.inputStreamDirect().bufferedDirect(64 * 1024),
@@ -4272,8 +4275,8 @@ object CatalogRepository {
             // is a fetch failure, so mirrors fall
             // back to official and an official
             // failure keeps the old catalog on screen.
-            val existing = loadCached(context)?.catalog
-                ?: loadBundled(context)
+            val existing = loadCachedCatalogRepositoryEntry(context)?.catalog
+                ?: loadBundledCatalogRepositoryEntry(context)
             if (existing.apps.sizeDirect() >= 100 &&
                 catalog.apps.sizeDirect() * 2 < existing.apps.sizeDirect()
             ) {
@@ -4316,13 +4319,13 @@ object CatalogRepository {
                         "已不用它覆盖",
                 )
             }
-            writeCacheText(context, text)
+            writeCacheTextCatalogRepositoryEntry(context, text)
             // The parse we just did IS the new cache file's
             // parse; memoize it so the next loadLocal / widget
             // rebuild does not re-read and re-parse it.
             primeCacheMemo(context, catalog)
             val now = nowMillisDirect()
-            writeCacheMeta(context, now)
+            writeCacheMetaCatalogRepositoryEntry(context, now)
             prefs.editDirect().applyDirect {
                 // ETag cap (v9.8.0): a hostile mirror
                 // must not park a megabyte header in
@@ -4408,32 +4411,87 @@ object CatalogRepository {
         val selected = selectedSource(context)
         if (!selected.isMirror) {
             return try {
-                fetchFrom(context, selected, false)
+                fetchFromCatalogRepositoryEntry(context, selected, false)
             } catch (e: Exception) {
                 throw illegalStateDirect(
-                    plainCatalogError(e), e,
+                    plainCatalogErrorCatalogRepositoryEntry(e), e,
                 )
             }
         }
         return try {
-            fetchFrom(context, selected, false)
+            fetchFromCatalogRepositoryEntry(context, selected, false)
         } catch (e: Exception) {
             AppLog.logAppLogEntry(
                 context,
                 "${selected.label}拉目录失败（${e.messageDirect()}），自动切回官方源",
             )
             try {
-                fetchFrom(context, SharedCatalogSourceOfficial, true)
+                fetchFromCatalogRepositoryEntry(context, SharedCatalogSourceOfficial, true)
             } catch (officialError: Exception) {
                 throw illegalStateDirect(
                     "${selected.label}和官方源都没拉到目录：" +
-                        plainCatalogError(officialError) +
+                        plainCatalogErrorCatalogRepositoryEntry(officialError) +
                         "。先用着本地目录，检查网络后再刷新。",
                     officialError,
                 )
             }
         }
     }
+
+private fun writeCacheTextCatalogRepositoryEntry(context: Context, text: String) =
+writeCacheText(context = context, text = text)
+
+private fun writeCacheMetaCatalogRepositoryEntry(context: Context, millis: Long) =
+writeCacheMeta(context = context, millis = millis)
+
+private fun readCacheTextCatalogRepositoryEntry(file: File): String =
+readCacheText(file = file)
+
+private fun readBoundedCatalogRepositoryEntry(
+        input: java.io.InputStream,
+        expectedBytes: Int = 1024 * 1024,
+    ): String =
+readBounded(input = input, expectedBytes = expectedBytes)
+
+private fun plainCatalogErrorCatalogRepositoryEntry(e: Exception): String =
+plainCatalogError(e = e)
+
+private fun fetchFromCatalogRepositoryEntry(
+        context: Context,
+        source: CatalogSource,
+        fellBack: Boolean,
+    ): CatalogState =
+fetchFrom(context = context, source = source, fellBack = fellBack)
+
+private fun catalogPrefsCatalogRepositoryEntry(context: Context) =
+catalogPrefs(context = context)
+
+private fun cacheStampCatalogRepositoryEntry(f: File): Pair<Long, Long> =
+cacheStamp(f = f)
+
+private fun cacheMetaFileCatalogRepositoryEntry(context: Context) =
+cacheMetaFile(context = context)
+
+private fun cacheGzFileCatalogRepositoryEntry(context: Context) =
+cacheGzFile(context = context)
+
+private fun cacheFileCatalogRepositoryEntry(context: Context) =
+cacheFile(context = context)
+
+private fun activeCacheFileCatalogRepositoryEntry(context: Context): File? =
+activeCacheFile(context = context)
+
+fun loadCachedCatalogRepositoryEntry(context: Context): CatalogState? =
+loadCached(context = context)
+
+fun loadBundledCatalogRepositoryEntry(context: Context): Catalog =
+loadBundled(context = context)
+
+fun lastSuccessfulSourceCatalogRepositoryEntry(context: Context): CatalogSource? =
+lastSuccessfulSource(context = context)
+
+fun lastFetchFellBackCatalogRepositoryEntry(context: Context): Boolean =
+lastFetchFellBack(context = context)
 }
 
 /** When list images (icons, optionally screenshots) preload. */
@@ -4467,7 +4525,10 @@ enum class ImagePreloadPolicy(
             }
             return ALWAYS
         }
-    }
+    
+fun fromIdImagePreloadPolicyEntry(id: String?): ImagePreloadPolicy =
+fromId(id = id)
+}
 }
 
 /** Images-per-pass choices for the settings picker; 0 = none. */
@@ -4577,10 +4638,10 @@ data class StoreSettings(
     // copy() recomputes them.
     /** [imagePreloadPolicy] resolved; unknown ids read as always. */
     val imagePreloadPolicyOption: ImagePreloadPolicy =
-        ImagePreloadPolicy.fromId(imagePreloadPolicy)
+        ImagePreloadPolicy.fromIdImagePreloadPolicyEntry(imagePreloadPolicy)
     /** [catalogSource] resolved; unknown ids read as official. */
     val catalogSourceOption: CatalogSource =
-        CatalogSource.fromId(catalogSource)
+        CatalogSource.fromIdCatalogSourceEntry(catalogSource)
     /** Auto-update window hours normalized to 0..23. */
     val autoUpdateWindowStart: Int =
         ((autoUpdateWindowStartHour % 24) + 24) % 24
@@ -4695,7 +4756,7 @@ object SettingsStore {
             downloadSpeedLimitKbps = p.getIntDirect("downloadSpeedLimitKbps", 0)
                 .coerceInDirect(0, 1_000_000),
             offlineMode = p.getBooleanDirect("offlineMode", false),
-            catalogSource = CatalogSource.fromId(
+            catalogSource = CatalogSource.fromIdCatalogSourceEntry(
                 p.getStringDirect("catalogSource", null),
             ).id,
             autoCleanAfterDownload =
@@ -4708,7 +4769,7 @@ object SettingsStore {
             downloadRetryBackoffSeconds =
                 p.getIntDirect("downloadRetryBackoffSeconds", 1)
                     .coerceInDirect(1, 30),
-            imagePreloadPolicy = ImagePreloadPolicy.fromId(
+            imagePreloadPolicy = ImagePreloadPolicy.fromIdImagePreloadPolicyEntry(
                 p.getStringDirect("imagePreloadPolicy", null),
             ).id,
             imagePreloadCount =
@@ -4764,7 +4825,7 @@ object SettingsStore {
     /** Live catalog source without loading all settings. */
     fun catalogSource(context: Context): CatalogSource =
         cachedSettings?.catalogSourceOption
-            ?: CatalogSource.fromId(
+            ?: CatalogSource.fromIdCatalogSourceEntry(
                 context.cachedPrefsEntry(PREFS)
                     .getStringDirect("catalogSource", null),
             )
@@ -4808,7 +4869,7 @@ object SettingsStore {
     /** Live image-preload policy without loading all settings. */
     fun imagePreloadPolicy(context: Context): ImagePreloadPolicy =
         cachedSettings?.imagePreloadPolicyOption
-            ?: ImagePreloadPolicy.fromId(
+            ?: ImagePreloadPolicy.fromIdImagePreloadPolicyEntry(
                 context.cachedPrefsEntry(PREFS)
                     .getStringDirect("imagePreloadPolicy", null),
             )
@@ -4985,7 +5046,7 @@ object AppLog {
             val stamp = LOG_STAMP_FORMAT.get().format(dateDirect())
             // Perf (v6.78.0): one File for append + bound
             // check instead of building it twice per line.
-            val f = file(context)
+            val f = fileAppLogEntry(context)
             // Cap (v9.4.0): one runaway message
             // (huge exception text) must not blow
             // past the whole log budget in a
@@ -5004,7 +5065,7 @@ object AppLog {
                 // instead of reading the whole log into
                 // memory to keep its last 256K chars (1MB of
                 // bytes always covers 256K UTF-8 chars).
-                val tail = readTailText(f, 1024 * 1024)
+                val tail = readTailTextAppLogEntry(f, 1024 * 1024)
                     .takeLastDirect(256 * 1024)
                 f.writeTextDirect(tail)
             }
@@ -5036,7 +5097,7 @@ object AppLog {
         // export landing during the over-budget
         // tail rewrite could read a torn log.
         return synchronizedDirect(logLock) { try {
-            val f = file(context)
+            val f = fileAppLogEntry(context)
             val length = f.lengthDirect()
             if (length == 0L) {
                 // Missing file (length 0, read throws) keeps
@@ -5052,7 +5113,7 @@ object AppLog {
                 // Perf (v6.76.0): seek to the tail; the old
                 // InputStream.skip could legally skip fewer
                 // bytes than asked and read past the cap.
-                readTailText(f, 512 * 1024)
+                readTailTextAppLogEntry(f, 512 * 1024)
             }
         } catch (_: Exception) {
             "（日志读取失败）"
@@ -5065,7 +5126,7 @@ object AppLog {
         // bound check and resurrect a partial log.
         synchronizedDirect(logLock) {
             try {
-                file(context).deleteDirect()
+                fileAppLogEntry(context).deleteDirect()
             } catch (_: Exception) {
             }
         }
@@ -5094,7 +5155,7 @@ object AppLog {
                 val trace = java.io.StringWriter().alsoDirect { sw ->
                     error.printStackTrace(java.io.PrintWriter(sw))
                 }.toStringDirect().takeDirect(65_536)
-                crashFile(appContext).writeTextDirect(
+                crashFileAppLogEntry(appContext).writeTextDirect(
                     "[$stamp] thread=" +
                         thread.name.takeDirect(200) +
                         "\n$trace",
@@ -5103,7 +5164,7 @@ object AppLog {
                 // bypassed AppLog.log's 4000-char cap,
                 // so one pathological exception message
                 // could blow past the whole log budget.
-                file(appContext).appendText(
+                fileAppLogEntry(appContext).appendText(
                     "[$stamp] 崩溃：${error.javaClass.name}" +
                         " ${error.messageDirect()?.takeDirect(4000)}\n$trace\n",
                 )
@@ -5115,7 +5176,7 @@ object AppLog {
 
     /** Last crash text, or null. Reading does not clear it. */
     fun lastCrash(context: Context): String? = try {
-        val f = crashFile(context)
+        val f = crashFileAppLogEntry(context)
         // Perf (v10.44.0): one stat, judged twice
         // from the same length.
         val length = f.lengthDirect()
@@ -5125,7 +5186,7 @@ object AppLog {
             // tail instead of pretending no crash
             // happened just because it is big.
             length > 262_144L ->
-                readTailText(f, 262_144)
+                readTailTextAppLogEntry(f, 262_144)
             else -> f.readTextDirect()
         }
     } catch (_: Exception) {
@@ -5134,10 +5195,19 @@ object AppLog {
 
     fun clearLastCrash(context: Context) {
         try {
-            crashFile(context).deleteDirect()
+            crashFileAppLogEntry(context).deleteDirect()
         } catch (_: Exception) {
         }
     }
+
+private fun readTailTextAppLogEntry(f: File, maxBytes: Int): String =
+readTailText(f = f, maxBytes = maxBytes)
+
+private fun fileAppLogEntry(context: Context) =
+file(context = context)
+
+private fun crashFileAppLogEntry(context: Context) =
+crashFile(context = context)
 }
 
 /** Installed-state lookup for one catalog package. */
@@ -5692,16 +5762,16 @@ private fun minuteLabel(
 
 fun formatDateTime(millis: Long): String {
     if (millis <= 0) return "未知"
-    return minuteLabel(millis, 0L, DATE_TIME_FORMAT)
+    return minuteLabelEntry(millis, 0L, DATE_TIME_FORMAT)
 }
 
 /** "12月19日 20:35" for report rows. */
 fun formatMonthDayTime(millis: Long): String =
-    minuteLabel(millis, 1L, MONTH_DAY_TIME_FORMAT)
+    minuteLabelEntry(millis, 1L, MONTH_DAY_TIME_FORMAT)
 
 /** "12-19" for chart bar labels. */
 fun formatMonthDay(millis: Long): String =
-    minuteLabel(millis, 2L, MONTH_DAY_FORMAT)
+    minuteLabelEntry(millis, 2L, MONTH_DAY_FORMAT)
 
 // Perf (v10.36.0): star labels render per row and
 // per recomposition, same counts repeat across the
@@ -6392,7 +6462,7 @@ object UpdateSubscriptionStore {
         // collect and sort in place. Same stored text.
         val sorted = arrayListDirect(entries.entriesDirect())
         sorted.sortByDirect { it.key }
-        prefs(context).editDirect().putStringDirect(
+        prefsUpdateSubscriptionStoreEntry(context).editDirect().putStringDirect(
             "entries",
             // Perf (v6.66.0): joinToString lambda
             // pass; build directly. Same text.
@@ -6438,12 +6508,12 @@ object UpdateSubscriptionStore {
         subscribed: Boolean,
     ): Boolean {
         if (subscribed) subscribe(context, id) else unsubscribe(context, id)
-        return isSubscribed(context, id.trimDirect())
+        return isSubscribedUpdateSubscriptionStoreEntry(context, id.trimDirect())
     }
 
     /** Flip one app's subscription; returns the new subscribed state. */
     fun toggle(context: Context, id: String): Boolean =
-        setSubscribed(context, id, !isSubscribed(context, id.trimDirect()))
+        setSubscribed(context, id, !isSubscribedUpdateSubscriptionStoreEntry(context, id.trimDirect()))
 
     /** Merge ids in (backup import); returns how many were new. */
     fun merge(context: Context, ids: Collection<String>): Int {
@@ -6497,7 +6567,7 @@ object UpdateSubscriptionStore {
     }
 
     fun clear(context: Context) {
-        prefs(context).editDirect().removeDirect("entries").applyDirect()
+        prefsUpdateSubscriptionStoreEntry(context).editDirect().removeDirect("entries").applyDirect()
     }
 
     /**
@@ -6507,10 +6577,16 @@ object UpdateSubscriptionStore {
      */
     fun shouldNotifyUpdate(context: Context, appId: String): Boolean {
         if (appId in IgnoredUpdatesStore.listIgnoredUpdatesStoreEntry(context)) return false
-        if (isSubscribed(context, appId)) return true
+        if (isSubscribedUpdateSubscriptionStoreEntry(context, appId)) return true
         return SettingsStore.notifyUpdatesEnabledSettingsStoreEntry(context)
     }
 
+
+private fun prefsUpdateSubscriptionStoreEntry(context: Context) =
+prefs(context = context)
+
+fun isSubscribedUpdateSubscriptionStoreEntry(context: Context, id: String): Boolean =
+isSubscribed(context = context, id = id)
 }
 
 /**
@@ -6693,13 +6769,13 @@ fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
         // intersections plus three sorted copies;
         // one pass over both sets, sort each list
         // in place. Same permission lists.
-        onlyLeftPermissions = comparePerms(
+        onlyLeftPermissions = comparePermsEntry(
             leftPerms, rightPerms, permsKnown, 0,
         ),
-        onlyRightPermissions = comparePerms(
+        onlyRightPermissions = comparePermsEntry(
             leftPerms, rightPerms, permsKnown, 1,
         ),
-        commonPermissions = comparePerms(
+        commonPermissions = comparePermsEntry(
             leftPerms, rightPerms, permsKnown, 2,
         ),
     )
@@ -7931,7 +8007,7 @@ object SettingsBackup {
                                 found
                             }
                         ) {
-                            CatalogSource.fromId(wanted).id
+                            CatalogSource.fromIdCatalogSourceEntry(wanted).id
                         } else {
                             cur.catalogSource
                         }
@@ -7995,7 +8071,7 @@ object SettingsBackup {
                                     found
                                 }
                             ) {
-                                ImagePreloadPolicy.fromId(wanted).id
+                                ImagePreloadPolicy.fromIdImagePreloadPolicyEntry(wanted).id
                             } else {
                                 cur.imagePreloadPolicy
                             }
@@ -8263,9 +8339,9 @@ object CatalogChangelogParser {
         when (node) {
             is JSONObject -> {
                 found = true
-                added += idsOf(node, ADDED_KEYS)
-                removed += idsOf(node, REMOVED_KEYS)
-                updated += idsOf(node, UPDATED_KEYS)
+                added += idsOfCatalogChangelogParserEntry(node, ADDED_KEYS)
+                removed += idsOfCatalogChangelogParserEntry(node, REMOVED_KEYS)
+                updated += idsOfCatalogChangelogParserEntry(node, UPDATED_KEYS)
                 generatedAt = node.optStringDirect("generatedAt")
                     .ifBlankOrNullDirect()
                 previousGeneratedAt =
@@ -8282,7 +8358,7 @@ object CatalogChangelogParser {
                     .coerceAtMostDirect(10000)
                 for (i in 0 until scan) {
                     val entry = node.optJSONObjectDirect(i) ?: continue
-                    val id = entryId(entry) ?: continue
+                    val id = entryIdCatalogChangelogParserEntry(entry) ?: continue
                     val type = entry.optStringDirect("type")
                         .ifBlankDirect { entry.optStringDirect("kind") }
                         .ifBlankDirect { entry.optStringDirect("change") }
@@ -8321,7 +8397,7 @@ object CatalogChangelogParser {
             val removedKeys = changelogKeys(REMOVED_KEYS)
             val updatedKeys = changelogKeys(UPDATED_KEYS)
             fun top(keys: List<String>): List<String> =
-                idsOf(root, keys)
+                idsOfCatalogChangelogParserEntry(root, keys)
             val a = top(addedKeys)
             val r = top(removedKeys)
             val u = top(updatedKeys)
@@ -8378,7 +8454,7 @@ object CatalogChangelogParser {
             for (i in 0 until scan) {
                 val id = when (val entry = arr.optDirect(i)) {
                     is String -> entry.trimDirect().ifBlankOrNullDirect()
-                    is JSONObject -> entryId(entry)
+                    is JSONObject -> entryIdCatalogChangelogParserEntry(entry)
                     else -> null
                 }
                 if (id != null && id.lengthDirect() <= 200) {
@@ -8389,6 +8465,12 @@ object CatalogChangelogParser {
         }
         return emptyListDirect()
     }
+
+private fun idsOfCatalogChangelogParserEntry(obj: JSONObject, keys: List<String>): List<String> =
+idsOf(obj = obj, keys = keys)
+
+private fun entryIdCatalogChangelogParserEntry(entry: JSONObject): String? =
+entryId(entry = entry)
 }
 
 /**
@@ -8527,7 +8609,7 @@ data class CatalogSearchFilter(
         // passes; fill the set directly.
         val out = linkedHashSetDirect<String>(sources.sizeDirect() * 2)
         for (source in sources) {
-            normalizeSource(source)?.letDirect { out.addDirect(it) }
+            normalizeSourceCatalogSearchFilterEntry(source)?.letDirect { out.addDirect(it) }
         }
         out
     }
@@ -8558,8 +8640,8 @@ data class CatalogSearchFilter(
 
     fun matches(app: CatalogApp): Boolean {
         if (wantedSources.isNotEmptyDirect() &&
-            normalizeSource(app.sourceType) !in wantedSources &&
-            normalizeSource(app.sourceLabel) !in wantedSources
+            normalizeSourceCatalogSearchFilterEntry(app.sourceType) !in wantedSources &&
+            normalizeSourceCatalogSearchFilterEntry(app.sourceLabel) !in wantedSources
         ) {
             return false
         }
@@ -8616,7 +8698,10 @@ data class CatalogSearchFilter(
                     .equalsIgnoreCaseDirect(wanted, ignoreCase = true) ||
                 license.startsWithDirect("$wanted-", ignoreCase = true)
         }
-    }
+    
+fun normalizeSourceCatalogSearchFilterEntry(raw: String): String? =
+normalizeSource(raw = raw)
+}
 }
 
 /**
@@ -8699,7 +8784,7 @@ object SearchMatch {
 
     private fun normalizedName(name: String): String {
         nameNormCache[name]?.letDirect { return it }
-        val result = normalize(name)
+        val result = normalizeSearchMatchEntry(name)
         if (nameNormCache.sizeDirect() > 16384) nameNormCache.clearDirect()
         nameNormCache[name] = result
         return result
@@ -8891,14 +8976,14 @@ object SearchMatch {
             found
         }
         if (exotic) {
-            return normalize(text).containsDirect(q)
+            return normalizeSearchMatchEntry(text).containsDirect(q)
         }
         return text.containsDirect(q, ignoreCase = true)
     }
 
     private fun pinyinInitial(ch: Char): Char? {
         fallbackInitials[ch]?.letDirect { return it }
-        val latin = transliterate(ch.toStringDirect())
+        val latin = transliterateSearchMatchEntry(ch.toStringDirect())
             ?.trimDirect()?.lowercaseDirect() ?: return null
         // Perf (v6.66.0): firstOrNull lambda pass;
         // scan directly to the hit.
@@ -8951,7 +9036,7 @@ object SearchMatch {
      */
     fun pinyin(text: String): String {
         pinyinCache[text]?.letDirect { return it }
-        val latin = transliterate(text)
+        val latin = transliterateSearchMatchEntry(text)
         val result = if (latin != null) {
             compact(latin)
         } else {
@@ -8999,7 +9084,7 @@ object SearchMatch {
         if (kotlin.math.abs(a.lengthDirect() - b.lengthDirect()) > maxDistance) {
             return maxDistance + 1
         }
-        val bufs = editBuffers(b.lengthDirect() + 1)
+        val bufs = editBuffersSearchMatchEntry(b.lengthDirect() + 1)
         var prev = bufs[0]
         var cur = bufs[1]
         for (j in 0..b.lengthDirect()) prev[j] = j
@@ -9039,7 +9124,7 @@ object SearchMatch {
         }
         // Perf (v6.93.0): same scratch rows as
         // editDistance; identical distances.
-        val bufs = editBuffers(bLength + 1)
+        val bufs = editBuffersSearchMatchEntry(bLength + 1)
         var prev = bufs[0]
         var cur = bufs[1]
         for (j in 0..bLength) prev[j] = j
@@ -9076,7 +9161,7 @@ object SearchMatch {
      * inside a longer name). Both sides compacted first.
      */
     fun fuzzyMatches(query: String, text: String): Boolean =
-        fuzzyCompact(compact(query), compact(text))
+        fuzzyCompactSearchMatchEntry(compact(query), compact(text))
 
     /**
      * [fuzzyMatches] on already-compacted sides.
@@ -9099,9 +9184,9 @@ object SearchMatch {
             }
             if (i == q.lengthDirect()) return true
         }
-        val budget = fuzzyBudget(q.lengthDirect())
+        val budget = fuzzyBudgetSearchMatchEntry(q.lengthDirect())
         if (budget == 0) return false
-        if (editDistance(q, t, budget) <= budget) return true
+        if (editDistanceSearchMatchEntry(q, t, budget) <= budget) return true
         // Windowed: typo'd word inside a longer compact name.
         // Perf (v6.41.0): read the window in place instead of
         // substring-copying every window before scoring it;
@@ -9177,13 +9262,13 @@ object SearchMatch {
         if (name.startsWithDirect(q)) return 90
         if (name.containsDirect(q)) return 80
         val qc = prepared.compact
-        val compactName = compactedText(app.name)
+        val compactName = compactedTextSearchMatchEntry(app.name)
         if (qc.isNotEmptyDirect() && compactName.startsWithDirect(qc)) {
             return 78
         }
         // Initials / pinyin only make sense for latin queries.
         if (prepared.latin) {
-            val nameInitials = initials(app.name)
+            val nameInitials = initialsSearchMatchEntry(app.name)
             if (nameInitials == qc) return 75
             if (nameInitials.startsWithDirect(qc)) return 70
             if (nameInitials.containsDirect(qc)) return 62
@@ -9225,19 +9310,19 @@ object SearchMatch {
             // the way people abbreviate a pinyin-ish name.
             if (qc.lengthDirect() >= 2 && compactName.isNotEmptyDirect() &&
                 qc.firstDirect() == compactName.firstDirect() &&
-                isSubsequence(qc, compactName)
+                isSubsequenceSearchMatchEntry(qc, compactName)
             ) {
                 return 58
             }
-            if (qc.lengthDirect() >= 2 && isSubsequence(qc, nameInitials)) {
+            if (qc.lengthDirect() >= 2 && isSubsequenceSearchMatchEntry(qc, nameInitials)) {
                 return 56
             }
             if (qc.lengthDirect() >= 2 &&
-                initials(app.author).startsWithDirect(qc)
+                initialsSearchMatchEntry(app.author).startsWithDirect(qc)
             ) {
                 return 45
             }
-            val categoryInitials = initials(app.category)
+            val categoryInitials = initialsSearchMatchEntry(app.category)
             if (categoryInitials == qc || categoryInitials.startsWithDirect(qc)) {
                 return 42
             }
@@ -9249,31 +9334,31 @@ object SearchMatch {
         // case-insensitive contains on the raw text
         // finds the same hits; exotic case-fold
         // characters still take the original path.
-        if (containsWord(app.author, q)) return 55
-        if (containsWord(app.packageName, q)) return 50
-        if (containsWord(app.id, q)) return 48
-        if (containsWord(app.category, q)) return 44
+        if (containsWordSearchMatchEntry(app.author, q)) return 55
+        if (containsWordSearchMatchEntry(app.packageName, q)) return 50
+        if (containsWordSearchMatchEntry(app.id, q)) return 48
+        if (containsWordSearchMatchEntry(app.category, q)) return 44
         // Perf (v6.45.0): since v6.45.0 parsing, intro
         // IS description (same object) for most apps and
         // licenseName is the interned license when equal;
         // scanning the same text twice per word per app
         // was pure waste. Identity check only: different
         // objects still both scan, scores unchanged.
-        if (containsWord(app.intro, q) ||
+        if (containsWordSearchMatchEntry(app.intro, q) ||
             (app.description !== app.intro &&
-                containsWord(app.description, q))
+                containsWordSearchMatchEntry(app.description, q))
         ) {
             return 30
         }
-        if (containsWord(app.license, q) ||
+        if (containsWordSearchMatchEntry(app.license, q) ||
             (app.licenseName !== app.license &&
-                containsWord(app.licenseName, q))
+                containsWordSearchMatchEntry(app.licenseName, q))
         ) {
             return 20
         }
         // Fuzzy last: typo'd name/author, weakest real hit.
-        if (fuzzyCompact(qc, compactName)) return 38
-        if (fuzzyCompact(qc, compactedText(app.author))) {
+        if (fuzzyCompactSearchMatchEntry(qc, compactName)) return 38
+        if (fuzzyCompactSearchMatchEntry(qc, compactedTextSearchMatchEntry(app.author))) {
             return 24
         }
         return 0
@@ -9284,7 +9369,7 @@ object SearchMatch {
      * whitespace-separated word must match somewhere.
      */
     fun score(query: String, app: CatalogApp): Int =
-        scoreWords(prepareWords(queryWords(query)), app)
+        scoreWordsSearchMatchEntry(prepareWordsSearchMatchEntry(queryWordsSearchMatchEntry(query)), app)
 
     // Perf (v6.33.0): the query used to be normalized and
     // split again for every app scored (176x per
@@ -9295,7 +9380,7 @@ object SearchMatch {
         // the non-blank words directly. Same words.
         // Perf (v6.93.0): presized; same words.
         val out = arrayListDirect<String>(4)
-        for (part in normalize(query).splitDirect(' ')) {
+        for (part in normalizeSearchMatchEntry(query).splitDirect(' ')) {
             // Fix (v9.0.0): a repeated word used to
             // score once per repetition, so typing
             // "git git" doubled every hit's score and
@@ -9348,7 +9433,7 @@ object SearchMatch {
         query: String,
         limit: Int = SharedIntMaxValue,
     ): List<CatalogApp> {
-        val words = prepareWords(queryWords(query))
+        val words = prepareWordsSearchMatchEntry(queryWordsSearchMatchEntry(query))
         if (words.isEmptyDirect()) return apps.takeDirect(limit)
         // Perf (v6.38.0): one pass collecting only the
         // hits, sorted in place; the old map/filter/
@@ -9380,7 +9465,7 @@ object SearchMatch {
         val hits = arrayListDirect<CatalogApp>(hitCap)
         var hitScores = intArrayDirect(hitCap)
         for (app in apps) {
-            val s = scoreWords(words, app)
+            val s = scoreWordsSearchMatchEntry(words, app)
             if (s > 0) {
                 if (hits.sizeDirect() == hitScores.sizeDirect()) {
                     hitScores = hitScores.copyOf(
@@ -9439,8 +9524,8 @@ object SearchMatch {
     ): List<CatalogApp> {
         val q = compact(query)
         if (q.lengthDirect() < 3 || limit <= 0) return emptyListDirect()
-        val words = prepareWords(queryWords(query))
-        val budget = fuzzyBudget(q.lengthDirect()).coerceAtLeastDirect(1)
+        val words = prepareWordsSearchMatchEntry(queryWordsSearchMatchEntry(query))
+        val budget = fuzzyBudgetSearchMatchEntry(q.lengthDirect()).coerceAtLeastDirect(1)
         // Perf (v6.93.0): only the top [limit] (3)
         // suggestions ever show; bounded insertion keeps
         // just those instead of collecting every near
@@ -9461,11 +9546,11 @@ object SearchMatch {
         // (was two full 2690-app scans); a strong
         // match still discards every suggestion.
         for (app in apps) {
-            if (scoreWords(words, app) >= 60) {
+            if (scoreWordsSearchMatchEntry(words, app) >= 60) {
                 return emptyListDirect()
             }
-            val d = editDistance(
-                q, compactedText(app.name), budget + 1,
+            val d = editDistanceSearchMatchEntry(
+                q, compactedTextSearchMatchEntry(app.name), budget + 1,
             )
             if (d in 1..budget + 1) {
                 var pos = near.sizeDirect()
@@ -9508,6 +9593,50 @@ object SearchMatch {
         }
         return out
     }
+
+private fun transliterateSearchMatchEntry(text: String): String? =
+transliterate(text = text)
+
+private fun scoreWordsSearchMatchEntry(
+        words: List<PreparedWord>,
+        app: CatalogApp,
+    ): Int =
+scoreWords(words = words, app = app)
+
+private fun queryWordsSearchMatchEntry(query: String): List<String> =
+queryWords(query = query)
+
+private fun prepareWordsSearchMatchEntry(
+        words: List<String>,
+    ): List<PreparedWord> =
+prepareWords(words = words)
+
+private fun fuzzyCompactSearchMatchEntry(q: String, t: String): Boolean =
+fuzzyCompact(q = q, t = t)
+
+private fun editBuffersSearchMatchEntry(size: Int): Array<IntArray> =
+editBuffers(size = size)
+
+private fun containsWordSearchMatchEntry(text: String, q: String): Boolean =
+containsWord(text = text, q = q)
+
+private fun compactedTextSearchMatchEntry(text: String): String =
+compactedText(text = text)
+
+fun normalizeSearchMatchEntry(text: String): String =
+normalize(text = text)
+
+fun isSubsequenceSearchMatchEntry(query: String, text: String): Boolean =
+isSubsequence(query = query, text = text)
+
+fun initialsSearchMatchEntry(text: String): String =
+initials(text = text)
+
+fun fuzzyBudgetSearchMatchEntry(queryLength: Int): Int =
+fuzzyBudget(queryLength = queryLength)
+
+fun editDistanceSearchMatchEntry(a: String, b: String, maxDistance: Int = 3): Int =
+editDistance(a = a, b = b, maxDistance = maxDistance)
 }
 
 /**
@@ -10996,3 +11125,27 @@ internal fun ByteArray.hexStringEntry(
     separator: String = "",
 ): String =
     hexString(upper = upper, separator = separator)
+
+private fun minuteLabelEntry(
+    millis: Long,
+    kind: Long,
+    format: ThreadLocal<SimpleDateFormat>,
+): String =
+minuteLabel(millis = millis, kind = kind, format = format)
+
+private fun comparePermsEntry(
+    left: Set<String>,
+    right: Set<String>,
+    known: Boolean,
+    which: Int,
+): List<String> =
+comparePerms(left = left, right = right, known = known, which = which)
+
+internal fun formatRetentionDaysEntry(days: Int): String =
+formatRetentionDays(days = days)
+
+internal fun formatPercentLabelEntry(percent: Double): String =
+formatPercentLabel(percent = percent)
+
+internal fun formatPad2Entry(value: Int): String =
+formatPad2(value = value)

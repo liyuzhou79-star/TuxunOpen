@@ -1183,7 +1183,7 @@ private fun ScreenshotGallery(
     ) {
         AppBoxEntry(
             modifier = SharedFillMaxSize
-                .thenDirect(sharedBackgroundModifierEntry(appBackgroundColor())),
+                .thenDirect(sharedBackgroundModifierEntry(appBackgroundColorEntry())),
         ) {
             androidx.compose.foundation.pager.HorizontalPager(
                 state = pagerState,
