@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v10.9.0: the GitHub sign-in record (sealed token +
+     account name), the log, the crash record and the
+     catalog cache never enter cloud backup or device
+     transfer. Favorites/settings still back up. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="tuxunopen-github.xml" />
+    <exclude domain="file" path="tuxunopen.log" />
+    <exclude domain="file" path="last-crash.txt" />
+    <exclude domain="file" path="catalog-cache.json" />
+    <exclude domain="file" path="catalog-cache.json.gz" />
+    <exclude domain="file" path="catalog-cache.meta" />
+</full-backup-content>

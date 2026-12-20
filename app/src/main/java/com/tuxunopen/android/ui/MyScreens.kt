@@ -3386,6 +3386,13 @@ private fun AboutScreen(
                                 as java.net.HttpURLConnection).applyDirect {
                                 connectTimeout = 10_000
                                 readTimeout = 15_000
+                                // Hardening (v10.9.0): this
+                                // request carries the GitHub
+                                // sign-in token; never let a
+                                // 302 carry it to another
+                                // host. Same rule the login
+                                // requests already had.
+                                instanceFollowRedirects = false
                                 setRequestProperty(
                                     "User-Agent", USER_AGENT,
                                 )
@@ -3483,6 +3490,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v10.9.0 · 2927" to "令牌不跟重定向、下载通知不串号、文件分享收窄、备份排除登录态、超长分享说人话。",
                         "v10.8.0 · 2927" to "帮助搜索预计算、功能清单查询只备一次、对比候选封顶收集、顶栏滚动免装箱。",
                         "v10.7.0 · 2927" to "图片失败负缓存、同图并发合并、图标计数一趟列目录、分享卡并行加载。",
                         "v10.6.0 · 2927" to "复制防崩、输入封顶、收藏/通知/小组件/分享卡封顶。",

@@ -1867,12 +1867,23 @@ object Downloader {
             )
             val notification = NotificationCompat.Builder(context, channelId)
                 .setSmallIcon(R.mipmap.ic_launcher)
-                .setContentTitle("${app.name} 下载好了")
-                .setContentText("点这里安装 ${app.version}")
+                .setContentTitle(
+                    app.name.takeDirect(100) + " 下载好了",
+                )
+                .setContentText(
+                    "点这里安装 " + app.version.takeDirect(50),
+                )
                 .setContentIntent(pending)
                 .setAutoCancel(true)
                 .build()
-            manager.notify(app.id.hashCode(), notification)
+            // Fail-safe (v10.9.0): the app id hash used
+            // to be the notification id, so a download
+            // could land on 9101/9102 and replace the
+            // update/subscription reminder (or another
+            // app's download notice). Tag by app id
+            // with a fixed id of its own instead:
+            // one notice per app, none replaces another.
+            manager.notify(app.id, 9103, notification)
         } catch (e: Exception) {
             AppLog.log(context, "下载完成提醒发送失败：${e.message}")
         }

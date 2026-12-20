@@ -1199,6 +1199,33 @@ fun android.content.Context.safeStartActivity(
     intent: android.content.Intent,
     failMessage: String = "打不开这个操作，可能没有可用的应用",
 ) {
+    // Fail-safe (v10.9.0): a share text past the
+    // system's cross-process ceiling used to fail
+    // the whole startActivity and report only the
+    // generic cannot-open copy. Unwrap the chooser
+    // and say the real reason instead; the text is
+    // never silently truncated. Normal shares are
+    // far below this and pass through untouched.
+    try {
+        @Suppress("DEPRECATION")
+        val target = intent.getParcelableExtra(
+            android.content.Intent.EXTRA_INTENT,
+        ) as? android.content.Intent ?: intent
+        val shareText = target.getStringExtra(
+            android.content.Intent.EXTRA_TEXT,
+        )
+        if (shareText != null && shareText.length > 400_000) {
+            android.widget.Toast.makeText(
+                this,
+                "内容太长，分享发不出去，改用复制或导出文件",
+                android.widget.Toast.LENGTH_LONG,
+            ).show()
+            return
+        }
+    } catch (_: Exception) {
+        // A malformed extra must not block the action;
+        // the guarded start below still runs.
+    }
     try {
         if (this !is android.app.Activity) {
             intent.addFlags(
