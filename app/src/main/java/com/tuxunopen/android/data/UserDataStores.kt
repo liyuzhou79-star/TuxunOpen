@@ -80,7 +80,11 @@ object FavoriteGroups {
         } else {
             val seen = HashSet<String>()
             val out = ArrayList<String>()
-            for (i in 0 until rawIds.length()) {
+// Fail-safe (v10.43.0): scan cap; invalid
+            // entries no longer make a corrupt giant
+            // array scan to the end. Normal lists
+            // are far under the cap, unchanged.
+            for (i in 0 until minDirect(rawIds.length(), 10_000)) {
                 val id = rawIds.optString(i).trimDirect()
                 if (id.length !in 1..128 ||
                     !isValidIdDirect(id)
@@ -141,7 +145,11 @@ object FavoriteGroups {
             // Perf (v6.61.0): mapNotNull built an
             // intermediate list; collect directly.
             val list = ArrayList<FavoriteGroup>()
-            for (i in 0 until arr.length()) {
+// Fail-safe (v10.43.0): scan cap; invalid
+            // entries no longer make a corrupt giant
+            // array scan to the end. Normal lists
+            // are far under the cap, unchanged.
+            for (i in 0 until minDirect(arr.length(), 10_000)) {
                 // Cap (v9.7.0): groups cap at MAX_GROUPS;
                 // stop scanning a corrupt giant array.
                 if (list.size >= MAX_GROUPS) break
@@ -782,7 +790,11 @@ object FavoriteGroups {
         // Perf (v6.64.0): range + mapNotNull copied
         // the groups; collect directly. Same groups.
         val out = ArrayList<FavoriteGroup>()
-        for (i in 0 until arr.length()) {
+// Fail-safe (v10.43.0): scan cap; invalid
+        // entries no longer make a corrupt giant
+        // array scan to the end. Normal lists
+        // are far under the cap, unchanged.
+        for (i in 0 until minDirect(arr.length(), 10_000)) {
             if (out.size >= MAX_GROUPS) break
             arr.optJSONObject(i)?.letDirect { groupFromJson(it) }?.letDirect { out.add(it) }
         }
@@ -1064,7 +1076,11 @@ object SavedSearches {
             val arr = JSONArray(raw)
             // Perf (v6.61.0): collect directly.
             val list = ArrayList<SavedSearch>()
-            for (i in 0 until arr.length()) {
+// Fail-safe (v10.43.0): scan cap; invalid
+            // entries no longer make a corrupt giant
+            // array scan to the end. Normal lists
+            // are far under the cap, unchanged.
+            for (i in 0 until minDirect(arr.length(), 10_000)) {
                 if (list.size >= MAX_SAVED) break
                 val search = arr.optJSONObject(i)
                     ?.letDirect { searchFromJson(it) }
@@ -1412,7 +1428,11 @@ object SavedSearches {
         // Perf (v6.64.0): range + mapNotNull copied
         // the searches; collect directly.
         val out = ArrayList<SavedSearch>()
-        for (i in 0 until arr.length()) {
+// Fail-safe (v10.43.0): scan cap; invalid
+        // entries no longer make a corrupt giant
+        // array scan to the end. Normal lists
+        // are far under the cap, unchanged.
+        for (i in 0 until minDirect(arr.length(), 10_000)) {
             if (out.size >= MAX_SAVED) break
             arr.optJSONObject(i)?.letDirect { searchFromJson(it) }?.letDirect { out.add(it) }
         }
@@ -1550,7 +1570,11 @@ object PersonalNotesStore {
             // Perf (v6.61.0): mapNotNull + filter built
             // two lists; collect with the dedupe inline.
             val list = ArrayList<PersonalAppNote>()
-            for (i in 0 until arr.length()) {
+// Fail-safe (v10.43.0): scan cap; invalid
+            // entries no longer make a corrupt giant
+            // array scan to the end. Normal lists
+            // are far under the cap, unchanged.
+            for (i in 0 until minDirect(arr.length(), 10_000)) {
                 if (list.size >= MAX_ENTRIES) break
                 val note = arr.optJSONObject(i)
                     ?.letDirect { noteFromJson(it) }
@@ -1773,7 +1797,11 @@ object PersonalNotesStore {
         // copied the notes twice; one pass parses and
         // dedupes. Same notes, same order.
         val out = ArrayList<PersonalAppNote>()
-        for (i in 0 until arr.length()) {
+// Fail-safe (v10.43.0): scan cap; invalid
+        // entries no longer make a corrupt giant
+        // array scan to the end. Normal lists
+        // are far under the cap, unchanged.
+        for (i in 0 until minDirect(arr.length(), 10_000)) {
             if (out.size >= MAX_ENTRIES) break
             val note = arr.optJSONObject(i)
                 ?.letDirect { noteFromJson(it) } ?: continue
@@ -2017,7 +2045,11 @@ object HomeSectionsStore {
             // the settings; collect directly.
             val out = ArrayList<HomeSectionSetting>()
             val seen = HashSet<HomeSection>()
-            for (i in 0 until arr.length()) {
+// Fail-safe (v10.43.0): scan cap; invalid
+            // entries no longer make a corrupt giant
+            // array scan to the end. Normal lists
+            // are far under the cap, unchanged.
+            for (i in 0 until minDirect(arr.length(), 10_000)) {
                 // Cap+dedupe (v9.7.0): one entry per section,
                 // first wins (normalizeHomeSections order).
                 if (out.size >= HomeSection.entries.size) break
@@ -2193,7 +2225,11 @@ object HomeSectionsStore {
         // the settings; collect directly.
         val out = ArrayList<HomeSectionSetting>()
         val seen = HashSet<HomeSection>()
-        for (i in 0 until arr.length()) {
+// Fail-safe (v10.43.0): scan cap; invalid
+        // entries no longer make a corrupt giant
+        // array scan to the end. Normal lists
+        // are far under the cap, unchanged.
+        for (i in 0 until minDirect(arr.length(), 10_000)) {
             if (out.size >= HomeSection.entries.size) break
             val obj = arr.optJSONObject(i) ?: continue
             val section = HomeSection.fromId(obj.optString("id"))
@@ -2357,7 +2393,11 @@ object NotificationInboxStore {
             // Perf (v6.61.0): collect once, sort in
             // place (stable), trim. Same inbox.
             val list = ArrayList<InboxEntry>()
-            for (i in 0 until arr.length()) {
+// Fail-safe (v10.43.0): scan cap; invalid
+            // entries no longer make a corrupt giant
+            // array scan to the end. Normal lists
+            // are far under the cap, unchanged.
+            for (i in 0 until minDirect(arr.length(), 10_000)) {
                 // Cap (v9.7.0): stored inbox is newest-first
                 // and trims to MAX_ENTRIES; scanning 1000 is
                 // generous and bounds the sort below.
@@ -2710,7 +2750,11 @@ object NotificationInboxStore {
         // Perf (v6.64.0): range + mapNotNull copied
         // the entries; collect directly.
         val out = ArrayList<InboxEntry>()
-        for (i in 0 until arr.length()) {
+// Fail-safe (v10.43.0): scan cap; invalid
+        // entries no longer make a corrupt giant
+        // array scan to the end. Normal lists
+        // are far under the cap, unchanged.
+        for (i in 0 until minDirect(arr.length(), 10_000)) {
             if (out.size >= MAX_ENTRIES) break
             arr.optJSONObject(i)?.letDirect { entryFromJson(it) }?.letDirect { out.add(it) }
         }

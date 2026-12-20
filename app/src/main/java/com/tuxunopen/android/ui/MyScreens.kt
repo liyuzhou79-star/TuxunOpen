@@ -3569,6 +3569,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v10.43.0 · 3001" to "本地名单与备份解析扫描封顶，坏条目不再扫完整段。",
                         "v10.42.0 · 3001" to "目录解析共享版本字符串与空串、每 App 四张小表压紧、名单还回预留空位。",
                         "v10.41.0 · 3001" to "网络重定向地址只解析一次、目录抓取重复判断提前算、冗余小写拷贝去掉。",
                         "v10.40.0 · 3001" to "备份/收藏导入与目录变动解析上限对齐、拆分早停、报错回显封顶。",
@@ -5725,7 +5726,12 @@ private fun favoritesExportText(
     )
     val favorites = root.optJSONArray("favorites")
     if (favorites != null) {
-        for (i in 0 until favorites.length()) {
+        // Fail-safe (v10.43.0): scan cap at the
+        // favorites ceiling; normal exports are
+        // far under it, unchanged.
+        val favScan = favorites.length()
+            .coerceInDirect(0, 20_000)
+        for (i in 0 until favScan) {
             val entry = favorites.optJSONObject(i) ?: continue
             val tags = state.favoriteTags[entry.optString("id")]
             if (!tags.isNullOrEmptyDirect()) {

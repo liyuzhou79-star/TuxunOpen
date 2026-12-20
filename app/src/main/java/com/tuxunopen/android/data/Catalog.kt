@@ -6585,7 +6585,11 @@ object SettingsBackup {
         // Perf (v6.47.0): one pass; same ids, same order.
         val out = ArrayList<String>()
         val seen = HashSet<String>()
-        for (i in 0 until arr.length()) {
+// Fail-safe (v10.43.0): scan cap; invalid
+        // entries no longer make a corrupt giant
+        // array scan to the end. Normal lists
+        // are far under the cap, unchanged.
+        for (i in 0 until minDirect(arr.length(), 10_000)) {
             // Cap (v9.6.0): stop scanning once 10000 ids are
             // kept; a hostile backup cannot make import walk
             // a hundred-thousand-entry array to the end.
@@ -6703,7 +6707,11 @@ object SettingsBackup {
             // Perf (v6.65.0): range + mapNotNull copied;
             // collect directly. Same records, same order.
             val out = ArrayList<DownloadRecord>()
-            for (i in 0 until arr.length()) {
+// Fail-safe (v10.43.0): scan cap; invalid
+            // entries no longer make a corrupt giant
+            // array scan to the end. Normal lists
+            // are far under the cap, unchanged.
+            for (i in 0 until minDirect(arr.length(), 10_000)) {
                 // Cap (v9.6.0): download records keep 50;
                 // field caps match the record writer.
                 if (out.size >= 50) break
