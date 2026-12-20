@@ -525,7 +525,7 @@ object StorageManager {
         root: File,
         action: (File) -> Unit,
     ) {
-        val stack = ArrayList<File>(children.size)
+        val stack = ArrayList<File>(16)
         stack.add(root)
         while (stack.isNotEmpty()) {
             val dir = stack.removeAt(stack.size - 1)
@@ -863,7 +863,7 @@ object StorageCleaner {
         root: File,
         action: (File) -> Unit,
     ) {
-        val stack = ArrayList<File>(children.size)
+        val stack = ArrayList<File>(16)
         stack.add(root)
         while (stack.isNotEmpty()) {
             val dir = stack.removeAt(stack.size - 1)

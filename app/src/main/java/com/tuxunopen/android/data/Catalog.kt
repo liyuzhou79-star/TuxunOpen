@@ -6125,8 +6125,8 @@ private fun comparePerms(
     which: Int,
 ): List<String> {
     if (!known) return emptyListDirect()
-    val out = ArrayList<String>(source.size)
     val source = if (which == 1) right else left
+    val out = ArrayList<String>(source.size)
     val other = if (which == 1) left else right
     for (perm in source) {
         val inOther = perm in other
