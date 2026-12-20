@@ -1365,7 +1365,7 @@ data class CoverageMetric(
         get() = if (percent < 0) {
             "不适用"
         } else {
-            formatFixed(percent, 1) + "%"
+            formatPercentLabel(percent)
         }
 
     /** "46 / 51 个 · 90.2%" row line. */

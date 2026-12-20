@@ -120,8 +120,16 @@ import com.tuxunopen.android.data.buildStringDirect
 private const val MAX_NOTE_LENGTH = 2000
 
 fun starsText(stars: Int): String =
-    "★".repeatDirect(stars.coerceInDirect(0, 5)) +
-        "☆".repeatDirect(5 - stars.coerceInDirect(0, 5))
+    // Perf (v10.39.0): six fixed rows; constants
+    // instead of two repeats plus concatenation.
+    when (stars.coerceInDirect(0, 5)) {
+        0 -> "☆☆☆☆☆"
+        1 -> "★☆☆☆☆"
+        2 -> "★★☆☆☆"
+        3 -> "★★★☆☆"
+        4 -> "★★★★☆"
+        else -> "★★★★★"
+    }
 
 /**
  * Detail-page rating + note card. Stars apply on save together

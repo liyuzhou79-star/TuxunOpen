@@ -3467,6 +3467,14 @@ fun downloadRetryBackoffMillis(
     return minDirect(base shl shift, 60_000L)
 }
 
+// Perf (v10.39.0): retries (1..5) and base wait
+// (1..30) are already clamped, so at most 150
+// distinct lines exist; remember each once
+// built instead of re-concatenating per
+// recomposition. Same text.
+private val retrySummaryCache =
+    java.util.concurrent.ConcurrentHashMap<Int, String>(64)
+
 /** One plain-language line describing the retry policy in effect. */
 fun downloadRetrySummary(settings: StoreSettings): String {
     val retries = settings.downloadRetryCount.coerceInDirect(0, 5)
@@ -3474,8 +3482,12 @@ fun downloadRetrySummary(settings: StoreSettings): String {
         return "下载失败不自动重试，保留进度等你手动点重试。"
     }
     val base = settings.downloadRetryBackoffSeconds.coerceInDirect(1, 30)
-    return "网络中断时自动重试 $retries 次接着下，" +
+    val key = retries * 100 + base
+    retrySummaryCache[key]?.letDirect { return it }
+    val line = "网络中断时自动重试 $retries 次接着下，" +
         "第一次等 $base 秒，之后每次翻倍（最多等 60 秒）。"
+    retrySummaryCache[key] = line
+    return line
 }
 
 object SettingsStore {
@@ -4291,13 +4303,43 @@ fun formatFixed(value: Double, decimals: Int): String {
     }
 }
 
+// Perf (v10.39.0): two-digit labels are a tiny
+// fixed domain; build the 0..99 table once and
+// hand out the same strings instead of building
+// a fresh one per clock/day label. Same text.
+private val pad2Labels = Array(100) {
+    if (it < 10) "0$it" else it.toString()
+}
+
 /**
  * Two-digit zero pad without String.format (v6.39.0).
  * Callers pass clock/day values in 0..59, where this is
  * exactly "%02d"; anything else prints as-is.
  */
 fun formatPad2(value: Int): String =
-    if (value in 0..9) "0$value" else value.toString()
+    if (value in 0..99) pad2Labels[value]
+    else value.toString()
+
+// Perf (v10.39.0): percent labels (catalog mix,
+// storage slices, coverage) re-ran the fixed-
+// decimal build plus concatenation on every
+// access; the one-decimal value repeats all
+// session. Remember by the scaled tenth,
+// bounded with a clear past 2048. Same text.
+private val percentLabelCache =
+    java.util.concurrent.ConcurrentHashMap<Long, String>(512)
+
+fun formatPercentLabel(percent: Double): String {
+    val scaled =
+        kotlin.math.floor(percent * 10.0 + 0.5).toLong()
+    percentLabelCache[scaled]?.letDirect { return it }
+    val label = formatFixed(percent, 1) + "%"
+    if (percentLabelCache.size > 2048) {
+        percentLabelCache.clear()
+    }
+    percentLabelCache[scaled] = label
+    return label
+}
 
 // Perf (v10.29.0): size labels render per row
 // and per recomposition across the whole
@@ -4330,19 +4372,38 @@ val downloadSpeedLimitPresetsKbps: List<Int> =
     listOfDirect(0, 128, 256, 512, 1024, 2048, 5120, 10240)
 
 /** 0 -> "不限速", 512 -> "512 KB/s", 2048 -> "2 MB/s". */
-fun formatSpeedLimit(kbps: Int): String = when {
-    kbps <= 0 -> "不限速"
-    kbps < 1024 -> "$kbps KB/s"
-    kbps % 1024 == 0 -> "${kbps / 1024} MB/s"
-    else -> "${formatFixed(kbps / 1024.0, 1)} MB/s"
+fun formatSpeedLimit(kbps: Int): String = when (kbps) {
+    // Perf (v10.39.0): the preset choices render
+    // per settings row; hand out constants for
+    // them, anything else takes the old build.
+    128 -> "128 KB/s"
+    256 -> "256 KB/s"
+    512 -> "512 KB/s"
+    1024 -> "1 MB/s"
+    2048 -> "2 MB/s"
+    5120 -> "5 MB/s"
+    10240 -> "10 MB/s"
+    else -> when {
+        kbps <= 0 -> "不限速"
+        kbps < 1024 -> "$kbps KB/s"
+        kbps % 1024 == 0 -> "${kbps / 1024} MB/s"
+        else -> "${formatFixed(kbps / 1024.0, 1)} MB/s"
+    }
 }
 
 /** Retention choices for cached offline packages; 0 = keep forever. */
 val offlineRetentionDayPresets: List<Int> = listOfDirect(0, 3, 7, 14, 30)
 
 /** 0 -> "一直保留", 7 -> "保留 7 天". */
-fun formatRetentionDays(days: Int): String =
-    if (days <= 0) "一直保留" else "保留 $days 天"
+fun formatRetentionDays(days: Int): String = when (days) {
+    // Perf (v10.39.0): preset constants, as above.
+    3 -> "保留 3 天"
+    7 -> "保留 7 天"
+    14 -> "保留 14 天"
+    30 -> "保留 30 天"
+    else ->
+        if (days <= 0) "一直保留" else "保留 $days 天"
+}
 
 // Perf (v10.36.0): date heads render per row and
 // per recomposition; the same catalog timestamps
@@ -4369,6 +4430,15 @@ fun formatDate(iso: String?): String {
     return label
 }
 
+// Perf (v10.39.0): age labels render per catalog
+// row; the day/month/year counts are tiny fixed
+// domains, so build those tables once and hand
+// out the same strings. Older than the table
+// still takes the old build. Same text.
+private val ageDayLabels = Array(28) { "${it + 2} 天前更新" }
+private val ageMonthLabels = Array(12) { "${it + 1} 个月前更新" }
+private val ageYearLabels = Array(30) { "${it + 1} 年前更新" }
+
 /** Plain age: 今天 / 3 天前 / 2 个月前 / 1 年前. */
 fun formatAge(iso: String?): String {
     if (iso.isNullOrBlankDirect()) return "时间未知"
@@ -4376,8 +4446,9 @@ fun formatAge(iso: String?): String {
     return when {
         days <= 0L -> "今天更新"
         days == 1L -> "昨天更新"
-        days < 30 -> "$days 天前更新"
-        days < 365 -> "${days / 30} 个月前更新"
+        days < 30 -> ageDayLabels[(days - 2).toInt()]
+        days < 365 -> ageMonthLabels[(days / 30 - 1).toInt()]
+        days < 365L * 31 -> ageYearLabels[(days / 365 - 1).toInt()]
         else -> "${days / 365} 年前更新"
     }
 }

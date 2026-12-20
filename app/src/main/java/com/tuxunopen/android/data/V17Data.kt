@@ -8,6 +8,12 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Calendar
 
+// Perf (v10.39.0): whole-hour clock labels,
+// built once (see windowLabel).
+private val HOUR_LABELS = Array(24) {
+    (if (it < 10) "0$it" else it.toString()) + ":00"
+}
+
 /**
  * v1.7.0 data layer: automatic-update policy (daily window /
  * charging / Wi-Fi combination), favorite-collection sharing
@@ -237,12 +243,16 @@ object AutoUpdatePolicy {
     }
 
     /** "全天" / "每天 02:00–06:00" / "每天 23:00–次日 02:00". */
+    // (hour table lives below, file scope)
     fun windowLabel(startHour: Int, endHour: Int): String {
         val start = normalizeHour(startHour)
         val end = normalizeHour(endHour)
         if (start == end) return "全天"
-        val from = formatPad2(start) + ":00"
-        val to = formatPad2(end) + ":00"
+        // Perf (v10.39.0): whole-hour labels are a
+        // 24-entry fixed domain; constants instead
+        // of pad-plus-concat per recomposition.
+        val from = HOUR_LABELS[start]
+        val to = HOUR_LABELS[end]
         return if (start < end) {
             "每天 $from–$to"
         } else {
@@ -1374,7 +1384,7 @@ data class DistributionSlice(
 ) {
     /** "43.1%" — one decimal, chart-ready. */
     val percentLabel: String
-        get() = formatFixed(percent, 1) + "%"
+        get() = formatPercentLabel(percent)
 
     /** "22 个 · 43.1%" line for a legend row. */
     val countLabel: String

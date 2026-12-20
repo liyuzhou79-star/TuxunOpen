@@ -1550,6 +1550,19 @@ result.add(ShareCardFact("我装的版本", it))
 return result
 }
 
+// Perf (v10.39.0): rating stars are a 0..5
+// fixed domain; constants for the normal range,
+// the old repeat for anything outside it.
+private fun ratingStars(rating: Int): String = when (rating) {
+    0 -> ""
+    1 -> "★"
+    2 -> "★★"
+    3 -> "★★★"
+    4 -> "★★★★"
+    5 -> "★★★★★"
+    else -> "★".repeatDirect(rating)
+}
+
 private fun personalLine(
 context: Context,
 app: CatalogApp,
@@ -1560,7 +1573,7 @@ if (note.isEmpty) return null
 val parts = ArrayList<String>()
 if (note.hasRating) {
 parts.add(
-"我的评分：${"★".repeatDirect(note.rating)}" +
+"我的评分：${ratingStars(note.rating)}" +
 "（${personalRatingLabel(note.rating)}）",
 )
 }
