@@ -6,7 +6,6 @@
 package com.tuxunopen.android.ui
 
 import androidx.compose.runtime.Immutable
-import androidx.compose.animation.AnimatedVisibility
 import com.tuxunopen.android.data.alsoDirect
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -360,11 +359,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                     }
                 }
             }
-            AnimatedVisibility(
-visible = feedback.isNotEmptyDirect(),
-enter = SharedFadeEnter,
-exit = SharedFadeExit,
-) {
+            AppFadeVisibility(feedback.isNotEmptyDirect()) {
                 AppBodySemiBoldText(
                     feedback,
                     color = appPrimaryColor(),
@@ -635,11 +630,7 @@ fun ChangelogScreen(
                 },
             )
         } else {
-            ScrollbarLazyColumn(
-                modifier = SharedFillMaxSize,
-                contentPadding = PageContentPadding,
-                verticalArrangement = PageSpacedBy10,
-            ) {
+            AppPageList {
                 item(key = "changelog-summary", contentType = "changelog-summary") {
                     Column {
                         AppCenterRow(
@@ -755,11 +746,7 @@ fun ChangelogScreen(
                                 )
                             }
                         }
-                        AnimatedVisibility(
-visible = isExpanded,
-enter = SharedFadeEnter,
-exit = SharedFadeExit,
-) {
+                        AppFadeVisibility(isExpanded) {
                             AppCard(
                                 modifier = SharedFillMaxWidthPaddingTop4,
                                 shape = appLargeShape(),

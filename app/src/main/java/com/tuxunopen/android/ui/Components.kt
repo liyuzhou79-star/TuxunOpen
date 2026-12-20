@@ -8,6 +8,9 @@ package com.tuxunopen.android.ui
 
 import android.graphics.BitmapFactory
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.layout.FlowRowScope
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.tween
@@ -2977,6 +2980,127 @@ internal fun AppColumnSpaced10(
         content = content)
 }
 
+
+// Perf (v10.86.0): the remaining exact shared-spec
+// layout combos (flow rows, page lists, fade/expand
+// visibility, loading sizes, fill-width spaced row)
+// spelled the shared args out at every call. Each
+// entry below supplies the exact same shared values
+// once; content lambdas keep their scope receiver,
+// so weight/align/item calls inside resolve as
+// before. Spacing, padding, motion and look same.
+@Composable
+internal fun AppFlowRowSpaced8(
+    content: @Composable FlowRowScope.() -> Unit,
+) {
+    FlowRow(
+        horizontalArrangement = SpacedBy8,
+        verticalArrangement = SpacedBy8,
+        content = content,
+    )
+}
+@Composable
+internal fun AppFlowRowFillSpaced8(
+    content: @Composable FlowRowScope.() -> Unit,
+) {
+    FlowRow(
+        modifier = SharedFillMaxWidth,
+        horizontalArrangement = SpacedBy8,
+        verticalArrangement = SpacedBy8,
+        content = content,
+    )
+}
+@Composable
+internal fun AppFlowRowFillH16V4Spaced8(
+    content: @Composable FlowRowScope.() -> Unit,
+) {
+    FlowRow(
+        modifier = SharedFillMaxWidthPaddingH16V4,
+        horizontalArrangement = SpacedBy8,
+        verticalArrangement = SpacedBy8,
+        content = content,
+    )
+}
+@Composable
+internal fun AppFlowRowFillH16V2Spaced8(
+    content: @Composable FlowRowScope.() -> Unit,
+) {
+    FlowRow(
+        modifier = SharedFillMaxWidthPaddingH16V2,
+        horizontalArrangement = SpacedBy8,
+        verticalArrangement = SpacedBy8,
+        content = content,
+    )
+}
+@Composable
+internal fun AppPageList(
+    content: LazyListScope.() -> Unit,
+) {
+    ScrollbarLazyColumn(
+        modifier = SharedFillMaxSize,
+        contentPadding = PageContentPadding,
+        verticalArrangement = PageSpacedBy10,
+        content = content,
+    )
+}
+@Composable
+internal fun AppPageList16(
+    content: LazyListScope.() -> Unit,
+) {
+    ScrollbarLazyColumn(
+        modifier = SharedFillMaxSize,
+        contentPadding = PageContentPadding16,
+        verticalArrangement = PageSpacedBy10,
+        content = content,
+    )
+}
+@Composable
+internal fun AppFillRowSpaced10(
+    content: @Composable RowScope.() -> Unit,
+) {
+    Row(
+        modifier = SharedFillMaxWidth,
+        horizontalArrangement = PageSpacedBy10,
+        content = content,
+    )
+}
+@Composable
+internal fun AppFadeVisibility(
+    visible: Boolean,
+    content: @Composable AnimatedVisibilityScope.() -> Unit,
+) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = SharedFadeEnter,
+        exit = SharedFadeExit,
+        content = content,
+    )
+}
+@Composable
+internal fun AppExpandVisibility(
+    visible: Boolean,
+    content: @Composable AnimatedVisibilityScope.() -> Unit,
+) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = SharedExpandFadeEnter,
+        exit = SharedShrinkFadeExit,
+        content = content,
+    )
+}
+@Composable
+internal fun AppLoading18() {
+    LoadingIndicator(modifier = SharedSize18)
+}
+@Composable
+internal fun AppLoading20() {
+    LoadingIndicator(modifier = SharedSize20)
+}
+@Composable
+internal fun AppLoading24() {
+    LoadingIndicator(modifier = SharedSize24)
+}
+
 // Perf (v10.52.0): constant Modifier chains
 // (fill/height/width/size/padding) were rebuilt
 // on every recomposition at 900+ call sites.
@@ -4435,7 +4559,7 @@ fun InstallButton(
                     AppButton(
                         onClick = onCancel,
                     ) {
-                        LoadingIndicator(modifier = SharedSize18)
+                        AppLoading18()
                         SpacerW8()
                         Text(
                             "下载中 ${state.percent}% · 点按取消" +
@@ -4474,7 +4598,7 @@ fun InstallButton(
                     onClick = onCancel,
                     modifier = modifier,
                 ) {
-                    LoadingIndicator(modifier = SharedSize18)
+                    AppLoading18()
                     SpacerW8()
                     Text("排队中 · 点按取消")
                 }
@@ -4485,7 +4609,7 @@ fun InstallButton(
                     enabled = false,
                     modifier = modifier,
                 ) {
-                    LoadingIndicator(modifier = SharedSize18)
+                    AppLoading18()
                     SpacerW8()
                     Text("校验中")
                 }

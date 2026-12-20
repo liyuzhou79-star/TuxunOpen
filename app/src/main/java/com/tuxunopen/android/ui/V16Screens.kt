@@ -223,11 +223,7 @@ fun AppHealthScreen(
             )
             return@AppColumnFillMaxSize
         }
-        ScrollbarLazyColumn(
-            modifier = SharedFillMaxSize,
-            contentPadding = PageContentPadding,
-            verticalArrangement = PageSpacedBy10,
-        ) {
+        AppPageList {
             item(key = "health-score", contentType = "health-score") {
                 AppCard(
                     modifier = SharedFillMaxWidth,
@@ -300,11 +296,7 @@ fun AppHealthScreen(
                 }
             }
             item(key = "health-filter", contentType = "health-filter") {
-                FlowRow(
-                    modifier = SharedFillMaxWidth,
-                    horizontalArrangement = SpacedBy8,
-                    verticalArrangement = SpacedBy8,
-                ) {
+                AppFlowRowFillSpaced8 {
                     val labels = listOfDirect(
                         "全部 ${report.checkedCount}",
                         "要处理 ${report.problemCount}",
@@ -743,11 +735,7 @@ fun SmartRecommendScreen(
             )
             return@AppColumnFillMaxSize
         }
-        ScrollbarLazyColumn(
-            modifier = SharedFillMaxSize,
-            contentPadding = PageContentPadding,
-            verticalArrangement = PageSpacedBy10,
-        ) {
+        AppPageList {
             // Perf (v10.34.0): first-fifteen cached
             // by the result list identity; it
             // re-copied inside the list scope on
@@ -857,11 +845,7 @@ fun TrafficStatsScreen(
 
     AppColumnFillMaxSize {
         SubTopBar("流量统计", onBack)
-        ScrollbarLazyColumn(
-            modifier = SharedFillMaxSize,
-            contentPadding = PageContentPadding,
-            verticalArrangement = PageSpacedBy10,
-        ) {
+        AppPageList {
             item(key = "traffic-now", contentType = "traffic-now") {
                 AppCard(
                     modifier = SharedFillMaxWidth,
@@ -1365,11 +1349,7 @@ fun CategoryDepthScreen(
             }
             val installedCount = groupCounts.first
             val favCount = groupCounts.second
-            ScrollbarLazyColumn(
-                modifier = SharedFillMaxSize,
-                contentPadding = PageContentPadding,
-                verticalArrangement = PageSpacedBy10,
-            ) {
+            AppPageList {
                 item(key = "depth-head-$cat", contentType = "depth-head-$cat") {
                     AppCard(
                         modifier = SharedFillMaxWidth,

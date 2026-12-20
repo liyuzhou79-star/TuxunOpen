@@ -8,10 +8,8 @@ package com.tuxunopen.android.ui
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.items
@@ -19,7 +17,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Badge
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -296,11 +293,7 @@ fun BatchManageScreen(
             )
             return@AppColumnFillMaxSize
         }
-        ScrollbarLazyColumn(
-            modifier = SharedFillMaxSize,
-            contentPadding = PageContentPadding16,
-            verticalArrangement = PageSpacedBy10,
-        ) {
+        AppPageList16 {
             item(key = "batch-summary", contentType = "batch-summary") {
                 GroupCard {
                     AppColumnPadding18 {
@@ -315,12 +308,7 @@ fun BatchManageScreen(
                                 },
                         )
                         SpacerH10()
-                        FlowRow(
-                            horizontalArrangement =
-                                SpacedBy8,
-                            modifier = SharedFillMaxWidth,
-                            verticalArrangement = SpacedBy8,
-                        ) {
+                        AppFlowRowFillSpaced8 {
                             for (name in BATCH_FILTERS) {
                                 AppFilterChip(
                                     selected = filter == name,
@@ -385,12 +373,7 @@ fun BatchManageScreen(
                             }
                         }
                         SpacerH12()
-                        FlowRow(
-                            horizontalArrangement =
-                                SpacedBy8,
-                            modifier = SharedFillMaxWidth,
-                            verticalArrangement = SpacedBy8,
-                        ) {
+                        AppFlowRowFillSpaced8 {
                             AppButton(
                                 onClick = {
                                     showUpdateConfirm = true
@@ -432,12 +415,7 @@ fun BatchManageScreen(
                                 Text("导出清单")
                             }
                         }
-                        AnimatedVisibility(
-
-                            visible = feedback != null,
-enter = SharedFadeEnter,
-exit = SharedFadeExit,
-) {
+                        AppFadeVisibility(feedback != null) {
                             AppBodySemiBoldText(
                                 feedback ?: "",
                                 color = appPrimaryColor(),
@@ -530,12 +508,7 @@ exit = SharedFadeExit,
                                 }
                             }
                             SpacerH10()
-                            FlowRow(
-                                horizontalArrangement =
-                                    SpacedBy8,
-                                modifier = SharedFillMaxWidth,
-                                verticalArrangement = SpacedBy8,
-                            ) {
+                            AppFlowRowFillSpaced8 {
                                 if (!operation.isFinished &&
                                     operation.operation ==
                                     BatchOperation.UPDATE
@@ -1069,11 +1042,7 @@ fun NotificationCenterScreen(
 
     AppColumnFillMaxSize {
         SubTopBar("通知中心", onBack)
-        ScrollbarLazyColumn(
-            modifier = SharedFillMaxSize,
-            contentPadding = PageContentPadding16,
-            verticalArrangement = PageSpacedBy10,
-        ) {
+        AppPageList16 {
             item(key = "inbox-summary", contentType = "inbox-summary") {
                 GroupCard {
                     AppColumnPadding18 {
@@ -1087,12 +1056,7 @@ fun NotificationCenterScreen(
                             },
                         )
                         SpacerH10()
-                        FlowRow(
-                            horizontalArrangement =
-                                SpacedBy8,
-                            modifier = SharedFillMaxWidth,
-                            verticalArrangement = SpacedBy8,
-                        ) {
+                        AppFlowRowFillSpaced8 {
                             AppFilterChip(
                                 selected = unreadOnly,
                                 onClick = {
@@ -1104,12 +1068,7 @@ fun NotificationCenterScreen(
                         }
                         if (all.isNotEmptyDirect()) {
                             SpacerH10()
-                            FlowRow(
-                                horizontalArrangement =
-                                    SpacedBy8,
-                                modifier = SharedFillMaxWidth,
-                                verticalArrangement = SpacedBy8,
-                            ) {
+                            AppFlowRowFillSpaced8 {
                                 if (unread > 0) {
                                     OutlinedButton(
                                         colors = appOutlinedButtonColors(),
@@ -1176,12 +1135,7 @@ fun NotificationCenterScreen(
                                 }
                             }
                         }
-                        AnimatedVisibility(
-
-                            visible = feedback != null,
-enter = SharedFadeEnter,
-exit = SharedFadeExit,
-) {
+                        AppFadeVisibility(feedback != null) {
                             AppBodySemiBoldText(
                                 feedback ?: "",
                                 color = appPrimaryColor(),
@@ -1417,11 +1371,7 @@ fun PreloadSettingsCard(state: StoreState) {
             }
         }
         SpacerH8()
-        FlowRow(
-            horizontalArrangement = SpacedBy8,
-            modifier = SharedFillMaxWidth,
-            verticalArrangement = SpacedBy8,
-        ) {
+        AppFlowRowFillSpaced8 {
             for (option in ImagePreloadPolicy.entries) {
                 AppFilterChip(
                     selected = policy == option,
@@ -1444,11 +1394,7 @@ fun PreloadSettingsCard(state: StoreState) {
             style = sharedTextStyle(4, FontWeight.SemiBold),
         )
         SpacerH6()
-        FlowRow(
-            horizontalArrangement = SpacedBy8,
-            modifier = SharedFillMaxWidth,
-            verticalArrangement = SpacedBy8,
-        ) {
+        AppFlowRowFillSpaced8 {
             for (count in imagePreloadCountPresets) {
                 AppFilterChip(
                     selected = settings.imagePreloadCount == count,
@@ -1525,19 +1471,13 @@ fun PreloadSettingsCard(state: StoreState) {
             )
         }
         SpacerH10()
-        FlowRow(
-            horizontalArrangement = SpacedBy8,
-            modifier = SharedFillMaxWidth,
-            verticalArrangement = SpacedBy8,
-        ) {
+        AppFlowRowFillSpaced8 {
             AppButton(
                 onClick = { state.runPreloadNow() },
                 enabled = !state.preloadRunning,
             ) {
                 if (state.preloadRunning) {
-                    LoadingIndicator(
-                        modifier = SharedSize20,
-                    )
+                    AppLoading20()
                 } else {
                     AppIcon(
                         IconWifi,
@@ -1572,11 +1512,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 Text("清图标缓存")
             }
         }
-        AnimatedVisibility(
-visible = state.preloadNote != null,
-enter = SharedFadeEnter,
-exit = SharedFadeExit,
-) {
+        AppFadeVisibility(state.preloadNote != null) {
             AppBodySemiBoldText(
                 state.preloadNote ?: "",
                 color = appPrimaryColor(),

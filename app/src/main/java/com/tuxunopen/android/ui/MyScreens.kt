@@ -15,7 +15,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import android.net.Uri
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -39,7 +38,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
@@ -135,6 +133,7 @@ import com.tuxunopen.android.data.coerceAtMostDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.86.0 · 3140" to "精简性能：标签流式排版、整页列表、淡入展开与加载圈的共用参数收进共享入口，一百多处少重复规格；目录与样子不变。",
     "v10.85.0 · 3140" to "大包：六百多处空白间距与整页排版收进共享入口，尺寸只写一份；目录与样子不变。",
     "v10.84.0 · 3140" to "大包：爬虫撒网更宽，星标门槛放宽、搜索翻页更深、每轮多扫十二个角落，目录向 6500 个加速；硬门槛一条没松。",
     "v10.83.0 · 3140" to "精简性能：文字、图标、居中行、开关勾选单选顶栏芯片的共用参数收进共享入口，八百多处少重复规格；目录与样子不变。",
@@ -1295,11 +1294,7 @@ private fun MyRoot(
                     Haptics.tick()
                 }
             }
-            AnimatedVisibility(
-                visible = moreTools,
-                enter = SharedExpandFadeEnter,
-                exit = SharedShrinkFadeExit,
-            ) {
+            AppExpandVisibility(moreTools) {
                 AppColumnSpaced10 {
             GroupCard {
                 MenuRow(
@@ -1728,11 +1723,7 @@ private fun OfflineScreen(
                     "没网时也能直接装。去首页逛逛吧。",
             )
         } else {
-            ScrollbarLazyColumn(
-                modifier = SharedFillMaxSize,
-                contentPadding = PageContentPadding,
-                verticalArrangement = PageSpacedBy10,
-            ) {
+            AppPageList {
                 item(key = "offline-summary", contentType = "offline-summary") {
                     val packagesBytes = remember(packages) {
                         // Perf (v6.65.0): sumOf lambda
@@ -1837,12 +1828,7 @@ private fun OfflineScreen(
                             // three buttons wrap instead of
                             // squeezing each other on narrow
                             // screens / large fonts.
-                            FlowRow(
-                                horizontalArrangement =
-                                    SpacedBy8,
-                                verticalArrangement =
-                                    SpacedBy8,
-                            ) {
+                            AppFlowRowSpaced8 {
                                 if (!pkg.partial) {
                                     AppButton(
                                         onClick = {
@@ -2034,11 +2020,7 @@ private fun NewlyScreen(
                     "第一次打开只记下现有目录，不把老 App 算成新收录。",
             )
         } else {
-            ScrollbarLazyColumn(
-                modifier = SharedFillMaxSize,
-                contentPadding = PageContentPadding,
-                verticalArrangement = PageSpacedBy10,
-            ) {
+            AppPageList {
                 // v6.27.0: same app logged twice at the same
                 // millisecond (restore/re-add) would collide;
                 // index joins the key.
@@ -2306,12 +2288,7 @@ private fun DownloadQueueScreen(
                                 finished.isNotEmptyDirect()
                             ) {
                                 SpacerH10()
-                                FlowRow(
-                                    horizontalArrangement =
-                                        SpacedBy8,
-                                    modifier = SharedFillMaxWidth,
-                                    verticalArrangement = SpacedBy8,
-                                ) {
+                                AppFlowRowFillSpaced8 {
                                     if (pausable > 0 && !pausedAll) {
                                         Button(
                                             colors = appButtonColors(),
@@ -2434,9 +2411,7 @@ private fun DownloadQueueScreen(
                                     download == DownloadState.Queued ||
                                     download == DownloadState.Verifying
                                 ) {
-                                    LoadingIndicator(
-                                        modifier = SharedSize24,
-                                    )
+                                    AppLoading24()
                                 }
                             }
                             SpacerH10()
@@ -2484,12 +2459,7 @@ private fun DownloadQueueScreen(
                                 else -> Unit
                             }
                             SpacerH12()
-                            FlowRow(
-                                horizontalArrangement =
-                                    SpacedBy8,
-                                modifier = SharedFillMaxWidth,
-                                verticalArrangement = SpacedBy8,
-                            ) {
+                            AppFlowRowFillSpaced8 {
                                 when (download) {
                                     is DownloadState.Downloading,
                                     DownloadState.Queued -> {
@@ -2660,11 +2630,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                 subtitle = "在商店里下的 App 会记在这里。",
             )
         } else {
-            ScrollbarLazyColumn(
-                modifier = SharedFillMaxSize,
-                contentPadding = PageContentPadding16,
-                verticalArrangement = PageSpacedBy10,
-            ) {
+            AppPageList16 {
                 itemsIndexed(
                     if (recordsExpanded) records else records.takeCachedDirect(15),
                     key = { index, record -> record.appId + record.timeMillis + index },
@@ -2852,11 +2818,7 @@ private fun InstalledScreen(
                 subtitle = "装了之后会列在这里，更新页也会盯着新版。",
             )
         } else {
-            ScrollbarLazyColumn(
-                modifier = SharedFillMaxSize,
-                contentPadding = PageContentPadding16,
-                verticalArrangement = PageSpacedBy10,
-            ) {
+            AppPageList16 {
                 item(key = "installed-summary", contentType = "installed-summary") {
                     GroupCard {
                         AppColumnPadding18 {
@@ -2874,12 +2836,7 @@ private fun InstalledScreen(
                                 color = appOnSurfaceVariantColor(),
                             )
                             SpacerH10()
-                            FlowRow(
-                                horizontalArrangement =
-                                    SpacedBy8,
-                                modifier = SharedFillMaxWidth,
-                                verticalArrangement = SpacedBy8,
-                            ) {
+                            AppFlowRowFillSpaced8 {
                                 if (!selecting) {
                                     OutlinedButton(
                                         colors = appOutlinedButtonColors(),
@@ -3424,12 +3381,7 @@ private fun SettingsScreen(
                         }
                     }
                     SpacerH8()
-                    FlowRow(
-                        modifier = SharedFillMaxWidth,
-                        horizontalArrangement =
-                            SpacedBy8,
-                        verticalArrangement = SpacedBy8,
-                    ) {
+                    AppFlowRowFillSpaced8 {
                         for (kbps in com.tuxunopen.android.data
                             .downloadSpeedLimitPresetsKbps) {
                             AppFilterChip(
@@ -3680,11 +3632,7 @@ private fun SettingsScreen(
                     Haptics.tick()
                 }
             }
-            AnimatedVisibility(
-                visible = moreSettings,
-                enter = SharedFadeEnter,
-                exit = SharedFadeExit,
-            ) {
+            AppFadeVisibility(moreSettings) {
                 AppColumnSpaced10 {
                     SectionTitle("存储")
                     GroupCard {
@@ -3819,11 +3767,7 @@ private fun DataManagementCard(state: StoreState) {
             "恢复默认设置",
             "所有开关回到出厂样子，收藏和记录不动",
         ) { confirm = "reset" }
-        AnimatedVisibility(
-visible = feedback.isNotEmptyDirect(),
-enter = SharedFadeEnter,
-exit = SharedFadeExit,
-) {
+        AppFadeVisibility(feedback.isNotEmptyDirect()) {
             AppBodySemiBoldText(
                 feedback,
                 color = appPrimaryColor(),
@@ -4534,11 +4478,7 @@ private fun FavoritesScreen(
         .firstDirect { it.id == groupFilter }
     AppColumnFillMaxSize {
         SubTopBar("我的收藏", onBack)
-        FlowRow(
-            modifier = SharedFillMaxWidthPaddingH16V4,
-            horizontalArrangement = SpacedBy8,
-            verticalArrangement = SpacedBy8,
-        ) {
+        AppFlowRowFillH16V4Spaced8 {
             AppButton(
                 onClick = {
                     val text = "我的 TuxunOpen 收藏（${state.favorites.size} 个）。" +
@@ -4586,11 +4526,7 @@ private fun FavoritesScreen(
                 Text("导入收藏")
             }
         }
-        AnimatedVisibility(
-visible = favFeedback != null,
-enter = SharedFadeEnter,
-exit = SharedFadeExit,
-) {
+        AppFadeVisibility(favFeedback != null) {
             AppBodySemiBoldText(
                 text = favFeedback ?: "",
                 color = appPrimaryColor(),
@@ -4640,11 +4576,7 @@ exit = SharedFadeExit,
                                 importError = null
                             }
                         }) { Text("从剪贴板粘贴") }
-                        AnimatedVisibility(
-visible = importError != null,
-enter = SharedFadeEnter,
-exit = SharedFadeExit,
-) {
+                        AppFadeVisibility(importError != null) {
                             AppBodyText(
                                 text = importError ?: "",
                                 color = appErrorColor(),
@@ -4788,11 +4720,7 @@ exit = SharedFadeExit,
         }
         // Favorite groups (v1.3.0): filter / create / manage.
         // FlowRow (v2.5.0): long group names wrap, never squeeze.
-        FlowRow(
-            modifier = SharedFillMaxWidthPaddingH16V2,
-            horizontalArrangement = SpacedBy8,
-            verticalArrangement = SpacedBy8,
-        ) {
+        AppFlowRowFillH16V2Spaced8 {
             Text("分组", style = appLabelLargeStyle())
             AppFilterChip(
                 selected = groupFilter == null,
@@ -4848,11 +4776,7 @@ exit = SharedFadeExit,
             )
         }
         if (selectedGroup != null) {
-            FlowRow(
-                modifier = SharedFillMaxWidthPaddingH16V2,
-                horizontalArrangement = SpacedBy8,
-                verticalArrangement = SpacedBy8,
-            ) {
+            AppFlowRowFillH16V2Spaced8 {
                 AppBodyText(
                     "「${selectedGroup.name}」组共 " +
                         "${groupCounts[selectedGroup.id] ?: 0} 个",
@@ -4914,11 +4838,7 @@ exit = SharedFadeExit,
                             shape = appLargeShape(),
                             modifier = SharedFillMaxWidth,
                         )
-                        AnimatedVisibility(
-visible = groupError != null,
-enter = SharedFadeEnter,
-exit = SharedFadeExit,
-) {
+                        AppFadeVisibility(groupError != null) {
                             AppBodyText(
                                 groupError ?: "",
                                 color = appErrorColor(),
@@ -5102,11 +5022,7 @@ exit = SharedFadeExit,
             )
         }
         if (favoritesRaw.isNotEmptyDirect()) {
-            FlowRow(
-                modifier = SharedFillMaxWidthPaddingH16V2,
-                horizontalArrangement = SpacedBy8,
-                verticalArrangement = SpacedBy8,
-            ) {
+            AppFlowRowFillH16V2Spaced8 {
                 Text("标签", style = appLabelLargeStyle())
                 AppFilterChip(
                     selected = tagFilter == null,
@@ -5186,12 +5102,7 @@ exit = SharedFadeExit,
                             modifier = SharedFillMaxWidth,
                         )
                         SpacerH8()
-                        FlowRow(
-                            horizontalArrangement =
-                                SpacedBy8,
-                            verticalArrangement =
-                                SpacedBy8,
-                        ) {
+                        AppFlowRowSpaced8 {
                             // Perf (v6.34.0): split once per
                             // text change, not per preset
                             // chip per recomposition.
@@ -5297,11 +5208,7 @@ exit = SharedFadeExit,
                 },
             )
         } else {
-            ScrollbarLazyColumn(
-                modifier = SharedFillMaxSize,
-                contentPadding = PageContentPadding16,
-                verticalArrangement = PageSpacedBy10,
-            ) {
+            AppPageList16 {
                 items(shownFavorites, key = { it.listKey }, contentType = { "app" }) { app ->
                     Column(modifier = Modifier.animateItem(SharedItemFadeSpec, SharedItemPlacementSpec, SharedItemFadeSpec)) {
                         AppRow(
@@ -6971,11 +6878,7 @@ private fun SettingsBackupCard(state: StoreState) {
                 color = appOnSurfaceVariantColor(),
             )
             SpacerH12()
-            FlowRow(
-                horizontalArrangement = SpacedBy8,
-                modifier = SharedFillMaxWidth,
-                verticalArrangement = SpacedBy8,
-            ) {
+            AppFlowRowFillSpaced8 {
                 AppButton(
                     onClick = {
                         val text = "TuxunOpen 设置备份。" +
@@ -7018,11 +6921,7 @@ private fun SettingsBackupCard(state: StoreState) {
                     },
                 ) { Text("导入备份") }
             }
-            AnimatedVisibility(
-visible = feedback != null,
-enter = SharedFadeEnter,
-exit = SharedFadeExit,
-) {
+            AppFadeVisibility(feedback != null) {
                 AppBodySemiBoldText(
                     text = feedback ?: "",
                     color = appPrimaryColor(),
@@ -7072,11 +6971,7 @@ exit = SharedFadeExit,
                             importError = null
                         }
                     }) { Text("从剪贴板粘贴") }
-                    AnimatedVisibility(
-visible = importError != null,
-enter = SharedFadeEnter,
-exit = SharedFadeExit,
-) {
+                    AppFadeVisibility(importError != null) {
                         AppBodyText(
                             text = importError ?: "",
                             color = appErrorColor(),

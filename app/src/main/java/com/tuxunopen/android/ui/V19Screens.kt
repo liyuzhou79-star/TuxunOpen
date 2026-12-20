@@ -22,12 +22,10 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
@@ -423,11 +421,7 @@ fun SubscriptionManageScreen(
 
     AppColumnFillMaxSize {
         SubTopBar("订阅管理", onBack)
-        ScrollbarLazyColumn(
-            modifier = SharedFillMaxSize,
-            contentPadding = PageContentPadding,
-            verticalArrangement = PageSpacedBy10,
-        ) {
+        AppPageList {
             item(key = "sub-summary", contentType = "sub-summary") {
                 V19Card(primary = true) {
                     AppCenterRow() {
@@ -967,11 +961,7 @@ private fun SubscriptionRow(
                     tint = appOnSurfaceVariantColor(),
                 )
             }
-            AnimatedVisibility(
-visible = expanded,
-enter = SharedFadeEnter,
-exit = SharedFadeExit,
-) {
+            AppFadeVisibility(expanded) {
                 Column {
                     AppCenterRow(
                         modifier = SharedFillMaxWidthPaddingVertical6,
@@ -1288,11 +1278,7 @@ fun PerformanceScreen(
 
     AppColumnFillMaxSize {
         SubTopBar("性能与内存", onBack)
-        ScrollbarLazyColumn(
-            modifier = SharedFillMaxSize,
-            contentPadding = PageContentPadding,
-            verticalArrangement = PageSpacedBy10,
-        ) {
+        AppPageList {
             item(key = "perf-summary", contentType = "perf-summary") {
                 V19Card(primary = true) {
                     AppCenterRow() {
@@ -1380,10 +1366,7 @@ fun PerformanceScreen(
                 }
             }
             item(key = "perf-report-actions", contentType = "perf-report-actions") {
-                FlowRow(
-                    horizontalArrangement = SpacedBy8,
-                    verticalArrangement = SpacedBy8,
-                ) {
+                AppFlowRowSpaced8 {
                     AppOutlinedButton(
                         onClick = {
                             note = if (tryCopyText(
@@ -1548,11 +1531,7 @@ fun PerformanceScreen(
                         color = appOnSurfaceVariantColor(),
                     )
                     SpacerH12()
-                    FlowRow(
-                        horizontalArrangement =
-                            SpacedBy8,
-                        verticalArrangement = SpacedBy8,
-                    ) {
+                    AppFlowRowSpaced8 {
                         AppButton(
                             onClick = {
                                 state.updateImagePreloadPolicy(
@@ -1613,12 +1592,7 @@ fun PerformanceScreen(
                             color = appOnSurfaceVariantColor(),
                         )
                         SpacerH10()
-                        FlowRow(
-                            horizontalArrangement =
-                                SpacedBy8,
-                            verticalArrangement =
-                                SpacedBy8,
-                        ) {
+                        AppFlowRowSpaced8 {
                             for (policy in ImagePreloadPolicy.entries) {
                                 AppFilterChip(
                                     selected =
@@ -1642,12 +1616,7 @@ fun PerformanceScreen(
                             style = sharedTextStyle(4, FontWeight.SemiBold),
                         )
                         SpacerH6()
-                        FlowRow(
-                            horizontalArrangement =
-                                SpacedBy8,
-                            verticalArrangement =
-                                SpacedBy8,
-                        ) {
+                        AppFlowRowSpaced8 {
                             for (count in imagePreloadCountPresets) {
                                 AppFilterChip(
                                     selected =
@@ -1698,9 +1667,7 @@ fun PerformanceScreen(
                             modifier = SharedFillMaxWidth,
                         ) {
                             if (state.preloadRunning) {
-                                LoadingIndicator(
-                                    modifier = SharedSize20,
-                                )
+                                AppLoading20()
                                 SpacerW8()
                                 Text("正在预加载…")
                             } else {
@@ -1737,12 +1704,7 @@ fun PerformanceScreen(
                             color = appOnSurfaceVariantColor(),
                         )
                         SpacerH10()
-                        FlowRow(
-                            horizontalArrangement =
-                                SpacedBy8,
-                            verticalArrangement =
-                                SpacedBy8,
-                        ) {
+                        AppFlowRowSpaced8 {
                             for (count in 1..3) {
                                 AppFilterChip(
                                     selected =
@@ -2488,10 +2450,7 @@ fun ShareCardDialog(
                     SpacerW8()
                     Text("分享图片")
                 }
-                FlowRow(
-                    horizontalArrangement = SpacedBy8,
-                    verticalArrangement = SpacedBy8,
-                ) {
+                AppFlowRowSpaced8 {
                     AppOutlinedButton(
                         onClick = {
                             val ready = bitmap

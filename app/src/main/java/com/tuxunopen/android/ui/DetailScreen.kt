@@ -8,7 +8,6 @@ package com.tuxunopen.android.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -22,7 +21,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -433,11 +431,7 @@ fun DetailScreen(
             // Plain facts as info chips: version / size / updated /
             // category. FlowRow wraps long version names instead of
             // squeezing them off-screen (v1.8.0 audit).
-            FlowRow(
-                modifier = SharedFillMaxWidth,
-                horizontalArrangement = SpacedBy8,
-                verticalArrangement = SpacedBy8,
-            ) {
+            AppFlowRowFillSpaced8 {
                 InfoChip("版本 ${app.versionName}", IconNewReleases)
                 // No 官方外链 chip (v4.1.0): the hero button and
                 // license note already say it; a third copy only
@@ -475,11 +469,7 @@ fun DetailScreen(
             }
             // Compact actions (v3.4.0 redesign): compare and
             // subscriptions as small chips, not essay cards.
-            FlowRow(
-                modifier = SharedFillMaxWidth,
-                horizontalArrangement = SpacedBy8,
-                verticalArrangement = SpacedBy8,
-            ) {
+            AppFlowRowFillSpaced8 {
                 AppFilterChip(
                     selected = app.id in state.compareIds,
                     onClick = {
@@ -644,10 +634,7 @@ fun DetailScreen(
                         androidx.compose.ui.platform.LocalContext.current
                     val linkClipboard = androidx.compose.ui.platform
                         .LocalClipboardManager.current
-                    FlowRow(
-                        horizontalArrangement = SpacedBy8,
-                        verticalArrangement = SpacedBy8,
-                    ) {
+                    AppFlowRowSpaced8 {
                         val repoUrl = app.sourceRepo
                             ?.letDirect { "https://github.com/$it" }
                         if (repoUrl != null) {
@@ -686,11 +673,7 @@ fun DetailScreen(
                             else IconExpandMore,
                         )
                     }
-                    AnimatedVisibility(
-visible = techExpanded,
-enter = SharedFadeEnter,
-exit = SharedFadeExit,
-) {
+                    AppFadeVisibility(techExpanded) {
                         Column {
                             InfoRow("包名", app.packageName)
                             val clipboard = androidx.compose.ui.platform

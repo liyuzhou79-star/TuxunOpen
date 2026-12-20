@@ -9,7 +9,6 @@ package com.tuxunopen.android.ui
 import androidx.compose.runtime.Immutable
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.pager.HorizontalPager
@@ -38,7 +37,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -500,7 +498,7 @@ fun CatalogFreshness(state: StoreState) {
                 )
             }
             if (state.refreshing) {
-                LoadingIndicator(modifier = SharedSize24)
+                AppLoading24()
             } else {
                 AppIconButton( onClick = { state.refresh() }) {
                     Icon(IconRefresh, contentDescription = "刷新目录")
@@ -508,13 +506,8 @@ fun CatalogFreshness(state: StoreState) {
             }
         }
         // Refresh diff banner (v1.1.0): 新增 X · 更新 Y, dismissible.
-        AnimatedVisibility(
-
-            visible = state.refreshNote != null &&
-                cs.refreshError == null,
-enter = SharedFadeEnter,
-exit = SharedFadeExit,
-) {
+        AppFadeVisibility(state.refreshNote != null &&
+                cs.refreshError == null) {
             AppCenterRow(
                 modifier = SharedFillMaxWidthPaddingStart16End4Bottom8,
             ) {
@@ -2439,11 +2432,7 @@ fun CategoryScreen(
         )
         // FlowRow (v2.3.0): all categories visible, wrapping
         // instead of hiding off the right edge.
-        AnimatedVisibility(
-            visible = catTopVisible,
-            enter = SharedExpandFadeEnter,
-            exit = SharedShrinkFadeExit,
-        ) {
+        AppExpandVisibility(catTopVisible) {
         FlowRow(
             modifier = SharedFillMaxWidthPaddingH16V8,
             horizontalArrangement = SpacedBy8,
@@ -2866,11 +2855,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             shape = appExtraLargeShape(),
         )
         if (query.isEmptyDirect() && history.isNotEmptyDirect()) {
-            FlowRow(
-                modifier = SharedFillMaxWidthPaddingH16V4,
-                horizontalArrangement = SpacedBy8,
-                verticalArrangement = SpacedBy8,
-            ) {
+            AppFlowRowFillH16V4Spaced8 {
                 AppTitleSemiBoldText(
                     "最近搜过",
                 )
@@ -2909,11 +2894,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             }
         }
         if (query.isEmptyDirect()) {
-            FlowRow(
-                modifier = SharedFillMaxWidthPaddingH16V4,
-                horizontalArrangement = SpacedBy8,
-                verticalArrangement = SpacedBy8,
-            ) {
+            AppFlowRowFillH16V4Spaced8 {
                 AppTitleSemiBoldText(
                     "热门",
                 )
@@ -2959,18 +2940,10 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             Haptics.tick()
         }
         val conditionMeaningful = query.isNotBlankDirect() || anyFilter
-        AnimatedVisibility(
-            visible = searchTopVisible &&
+        AppExpandVisibility(searchTopVisible &&
                 (state.savedSearches.isNotEmptyDirect() ||
-                    conditionMeaningful),
-            enter = SharedExpandFadeEnter,
-            exit = SharedShrinkFadeExit,
-        ) {
-        FlowRow(
-            modifier = SharedFillMaxWidthPaddingH16V2,
-            horizontalArrangement = SpacedBy8,
-            verticalArrangement = SpacedBy8,
-        ) {
+                    conditionMeaningful)) {
+        AppFlowRowFillH16V2Spaced8 {
             AppTitleSemiBoldText(
                     "保存的搜索",
                 )
@@ -3018,11 +2991,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             }
         }
         }
-        AnimatedVisibility(
-visible = savedFeedback != null,
-enter = SharedFadeEnter,
-exit = SharedFadeExit,
-) {
+        AppFadeVisibility(savedFeedback != null) {
             AppBodySemiBoldText(
                 savedFeedback ?: "",
                 color = appPrimaryColor(),
@@ -3073,12 +3042,7 @@ exit = SharedFadeExit,
                                 "置顶（常用筛选排在最前面）",
                             )
                         }
-                        AnimatedVisibility(
-
-                            visible = saveSearchError != null,
-enter = SharedFadeEnter,
-exit = SharedFadeExit,
-) {
+                        AppFadeVisibility(saveSearchError != null) {
                             AppBodyText(
                                 saveSearchError ?: "",
                                 color = appErrorColor(),
@@ -3165,12 +3129,7 @@ exit = SharedFadeExit,
                                         },
                                     color = appOnSurfaceVariantColor(),
                                 )
-                                FlowRow(
-                                    horizontalArrangement =
-                                        SpacedBy8,
-                                    verticalArrangement =
-                                        SpacedBy8,
-                                ) {
+                                AppFlowRowSpaced8 {
                                     AppTextButton( onClick = {
                                         applySavedSearch(saved)
                                         showSavedManager = false
@@ -3226,16 +3185,8 @@ exit = SharedFadeExit,
             remember(searchCatCounts) {
                 orderedCategories(searchCatCounts, true)
             }
-        AnimatedVisibility(
-            visible = searchTopVisible,
-            enter = SharedExpandFadeEnter,
-            exit = SharedShrinkFadeExit,
-        ) {
-        FlowRow(
-            modifier = SharedFillMaxWidthPaddingH16V2,
-            horizontalArrangement = SpacedBy8,
-            verticalArrangement = SpacedBy8,
-        ) {
+        AppExpandVisibility(searchTopVisible) {
+        AppFlowRowFillH16V2Spaced8 {
             for (cat in searchCategories) {
                 AppFilterChip(
                     selected = categoryFilter == cat,
@@ -3331,11 +3282,7 @@ exit = SharedFadeExit,
             modifier = SharedPaddingH16V2,
         )
         if (suggestions.isNotEmptyDirect()) {
-            FlowRow(
-                modifier = SharedFillMaxWidthPaddingH16V4,
-                horizontalArrangement = SpacedBy8,
-                verticalArrangement = SpacedBy8,
-            ) {
+            AppFlowRowFillH16V4Spaced8 {
                 AppTitleSemiBoldText(
                     "你是不是想搜",
                 )
@@ -3393,10 +3340,7 @@ exit = SharedFadeExit,
                 AppTitleBoldText(
                     "热门搜索",
                 )
-                FlowRow(
-                    horizontalArrangement = SpacedBy8,
-                    verticalArrangement = SpacedBy8,
-                ) {
+                AppFlowRowSpaced8 {
                     for (kw in HOT_KEYWORDS) {
                         AppFilterChip(
                             selected = false,
@@ -3779,17 +3723,9 @@ fun UpdatesScreen(
         // v6.19.0: all update sorts (size/newest/oldest) and
         // eleven filters deleted (user: nobody sorts updates
         // by size); only 可更新/全部 remain, auto-hiding.
-        AnimatedVisibility(
-            visible = updatesTopVisible &&
-                installedApps.isNotEmptyDirect(),
-            enter = SharedExpandFadeEnter,
-            exit = SharedShrinkFadeExit,
-        ) {
-            FlowRow(
-                modifier = SharedFillMaxWidthPaddingH16V4,
-                horizontalArrangement = SpacedBy8,
-                verticalArrangement = SpacedBy8,
-            ) {
+        AppExpandVisibility(updatesTopVisible &&
+                installedApps.isNotEmptyDirect()) {
+            AppFlowRowFillH16V4Spaced8 {
                 AppFilterChip(
                     selected = onlyUpdatable,
                     onClick = {

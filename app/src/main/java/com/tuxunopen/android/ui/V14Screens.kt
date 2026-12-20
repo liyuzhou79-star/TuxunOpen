@@ -337,11 +337,7 @@ fun RatingsScreen(
 
     AppColumnFillMaxSize {
         SubTopBar("我的评分", onBack)
-        ScrollbarLazyColumn(
-            modifier = SharedFillMaxSize,
-            contentPadding = PageContentPadding,
-            verticalArrangement = PageSpacedBy10,
-        ) {
+        AppPageList {
             item(key = "summary", contentType = "summary") {
                 AppCard(
                     modifier = SharedFillMaxWidth,
@@ -591,11 +587,7 @@ fun DownloadPlanCard(state: StoreState) {
             color = appOnSurfaceVariantColor(),
         )
         SpacerH6()
-        FlowRow(
-            modifier = SharedFillMaxWidth,
-            horizontalArrangement = SpacedBy8,
-            verticalArrangement = SpacedBy8,
-        ) {
+        AppFlowRowFillSpaced8 {
             for (mb in DownloadPlanStore.thresholdPresetsMb) {
                 AppFilterChip(
                     selected = plan.thresholdMb == mb,
@@ -648,11 +640,7 @@ fun DownloadPlanCard(state: StoreState) {
                 "开始时间",
                 color = appOnSurfaceVariantColor(),
             )
-            FlowRow(
-                modifier = SharedFillMaxWidth,
-                horizontalArrangement = SpacedBy8,
-                verticalArrangement = SpacedBy8,
-            ) {
+            AppFlowRowFillSpaced8 {
                 for (hour in 0..23) {
                     AppFilterChip(
                         selected = plan.startHour == hour,
@@ -671,11 +659,7 @@ fun DownloadPlanCard(state: StoreState) {
                 "结束时间",
                 color = appOnSurfaceVariantColor(),
             )
-            FlowRow(
-                modifier = SharedFillMaxWidth,
-                horizontalArrangement = SpacedBy8,
-                verticalArrangement = SpacedBy8,
-            ) {
+            AppFlowRowFillSpaced8 {
                 for (hour in 0..23) {
                     AppFilterChip(
                         selected = plan.endHour == hour,
@@ -783,11 +767,7 @@ fun CatalogChangesScreen(
 
     AppColumnFillMaxSize {
         SubTopBar("目录变更中心", onBack)
-        ScrollbarLazyColumn(
-            modifier = SharedFillMaxSize,
-            contentPadding = PageContentPadding,
-            verticalArrangement = PageSpacedBy10,
-        ) {
+        AppPageList {
             item(key = "summary", contentType = "summary") {
                 AppCard(
                     modifier = SharedFillMaxWidth,
@@ -1300,11 +1280,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
     }
     AppColumnFillMaxSize {
         SubTopBar("首页区块", onBack)
-        ScrollbarLazyColumn(
-            modifier = SharedFillMaxSize,
-            contentPadding = PageContentPadding,
-            verticalArrangement = PageSpacedBy10,
-        ) {
+        AppPageList {
             item(key = "intro", contentType = "intro") {
                 AppCard(
                     modifier = SharedFillMaxWidth,
@@ -1458,11 +1434,7 @@ fun AccessibilityFontCard(state: StoreState) {
             }
         }
         SpacerH10()
-        FlowRow(
-            modifier = SharedFillMaxWidth,
-            horizontalArrangement = SpacedBy8,
-            verticalArrangement = SpacedBy8,
-        ) {
+        AppFlowRowFillSpaced8 {
             for (level in FontScaleStore.labels.indices) {
                 val label =
                     FontScaleStore.labels[level]
@@ -1544,11 +1516,7 @@ fun DownloadRetryCard(state: StoreState) {
             color = appOnSurfaceVariantColor(),
         )
         SpacerH6()
-        FlowRow(
-            modifier = SharedFillMaxWidth,
-            horizontalArrangement = SpacedBy8,
-            verticalArrangement = SpacedBy8,
-        ) {
+        AppFlowRowFillSpaced8 {
             for (count in downloadRetryCountPresets) {
                 AppFilterChip(
                     selected = settings.downloadRetryCount == count,
@@ -1570,11 +1538,7 @@ fun DownloadRetryCard(state: StoreState) {
             color = appOnSurfaceVariantColor(),
         )
         SpacerH6()
-        FlowRow(
-            modifier = SharedFillMaxWidth,
-            horizontalArrangement = SpacedBy8,
-            verticalArrangement = SpacedBy8,
-        ) {
+        AppFlowRowFillSpaced8 {
             for (seconds in downloadRetryBackoffSecondPresets) {
                 AppFilterChip(
                     selected =

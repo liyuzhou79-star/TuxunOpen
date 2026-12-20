@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -335,9 +334,7 @@ fun GitHubScreen(
                             SpacerH16()
                             AppCenterRow(
                             ) {
-                                LoadingIndicator(
-                                    modifier = SharedSize20,
-                                )
+                                AppLoading20()
                                 SpacerW10()
                                 AppBodyText(
                                     "等你在 GitHub 上确认…",
@@ -382,9 +379,7 @@ fun GitHubScreen(
                     when {
                         shelf == null && busy -> AppCenterRow(
                         ) {
-                            LoadingIndicator(
-                                modifier = SharedSize20,
-                            )
+                            AppLoading20()
                             SpacerW10()
                             Text("正在拉你的星标名单…")
                         }

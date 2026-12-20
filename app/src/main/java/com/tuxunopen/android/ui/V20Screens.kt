@@ -9,18 +9,15 @@ package com.tuxunopen.android.ui
 import androidx.compose.runtime.Immutable
 import android.content.Context
 import android.content.Intent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -232,10 +229,7 @@ private fun V20ChipRow(
     selected: String?,
     onSelect: (String?) -> Unit,
 ) {
-    FlowRow(
-        horizontalArrangement = SpacedBy8,
-        verticalArrangement = SpacedBy8,
-    ) {
+    AppFlowRowSpaced8 {
         AppFilterChip(
             selected = selected == null,
             onClick = {
@@ -2431,6 +2425,11 @@ null, null, ),
     "这一版为什么说各页排版更轻一点？",
     "全 App 六百多处空白间距和整页排版收进共享入口，每处不再重复写同一份尺寸，间距边距和以前逐条一样，页面样子不变。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版为什么说标签排和整页列表更轻一点？",
+    "全 App 一百多处标签流式排版、整页列表、淡入展开和加载圈的共用参数收进共享入口，每处不再重复写同一份规格；间距、边距、动效和样子与以前逐条一样。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2496,11 +2495,7 @@ fun HelpCenterScreen(
     val browsingAll = query.isBlankDirect() && group == null
     AppColumnFillMaxSize {
         SubTopBar("帮助中心", onBack)
-        ScrollbarLazyColumn(
-            modifier = SharedFillMaxSize,
-            contentPadding = PageContentPadding,
-            verticalArrangement = PageSpacedBy10,
-        ) {
+        AppPageList {
             item(key = "help-hero", contentType = "help-hero") {
                 V20Hero(
                     icon = IconSupportAgent,
@@ -2547,9 +2542,7 @@ fun HelpCenterScreen(
                         modifier = SharedFillMaxWidth, borderEnabled = !state.refreshing,
                     ) {
                         if (state.refreshing) {
-                            LoadingIndicator(
-                                modifier = SharedSize20,
-                            )
+                            AppLoading20()
                             SpacerW8()
                             Text("刷新中…")
                         } else {
@@ -2719,11 +2712,7 @@ fun HelpCenterScreen(
                                     tint = appOnSurfaceVariantColor(),
                                 )
                             }
-                            AnimatedVisibility(
-visible = open,
-enter = SharedFadeEnter,
-exit = SharedFadeExit,
-) {
+                            AppFadeVisibility(open) {
                                 Column {
                                     SpacerH10()
                                     AppLargeText(
@@ -2970,11 +2959,7 @@ fun CatalogCoverageScreen(
             val total = report.totalCount
             val distribution = report.distribution
             val gapMetric = gapMetricId?.letDirect { report.metric(it) }
-            ScrollbarLazyColumn(
-                modifier = SharedFillMaxSize,
-                contentPadding = PageContentPadding,
-                verticalArrangement = PageSpacedBy10,
-            ) {
+            AppPageList {
                 item(key = "coverage-hero", contentType = "coverage-hero") {
                     V20Hero(
                         icon = IconDataset,
@@ -3030,9 +3015,7 @@ fun CatalogCoverageScreen(
                                     modifier = sharedWeight(1f), borderEnabled = !state.refreshing,
                                 ) {
                                     if (state.refreshing) {
-                                        LoadingIndicator(
-                                            modifier = SharedSize20,
-                                        )
+                                        AppLoading20()
                                         SpacerW8()
                                         Text("刷新中…")
                                     } else {
@@ -3665,11 +3648,7 @@ fun FeatureListScreen(
     val browsingAll = query.isBlankDirect() && group == null
     AppColumnFillMaxSize {
         SubTopBar("全功能清单", onBack)
-        ScrollbarLazyColumn(
-            modifier = SharedFillMaxSize,
-            contentPadding = PageContentPadding,
-            verticalArrangement = PageSpacedBy10,
-        ) {
+        AppPageList {
             item(key = "features-hero", contentType = "features-hero") {
                 V20Hero(
                     icon = IconChecklist,
@@ -3691,9 +3670,7 @@ fun FeatureListScreen(
                     AppCenterRow(
                         modifier = SharedFillMaxWidthPaddingHorizontal4,
                     ) {
-                        LoadingIndicator(
-                            modifier = SharedSize20,
-                        )
+                        AppLoading20()
                         SpacerW10()
                         AppBodySemiBoldText(
                             "正在刷新目录…",

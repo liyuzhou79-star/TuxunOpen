@@ -7,7 +7,6 @@ package com.tuxunopen.android.ui
 
 import android.content.Intent
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
@@ -311,11 +310,7 @@ fun FavoritesShareScreen(
 
     AppColumnFillMaxSize {
         SubTopBar("收藏夹分享", onBack)
-        ScrollbarLazyColumn(
-            modifier = SharedFillMaxSize,
-            contentPadding = PageContentPadding,
-            verticalArrangement = PageSpacedBy10,
-        ) {
+        AppPageList {
             item(key = "fav-share-head", contentType = "fav-share-head") {
                 V17Card {
                     AppCenterRow() {
@@ -965,11 +960,7 @@ fun UpdatePolicyScreen(
 
     AppColumnFillMaxSize {
         SubTopBar("更新策略", onBack)
-        ScrollbarLazyColumn(
-            modifier = SharedFillMaxSize,
-            contentPadding = PageContentPadding,
-            verticalArrangement = PageSpacedBy10,
-        ) {
+        AppPageList {
             item(key = "policy-head", contentType = "policy-head") {
                 V17Card {
                     AppCenterRow() {
@@ -1143,11 +1134,7 @@ fun UpdatePolicyScreen(
                         )
                     }
                     SpacerH12()
-                    FlowRow(
-                        modifier = SharedFillMaxWidth,
-                        horizontalArrangement = SpacedBy8,
-                        verticalArrangement = SpacedBy8,
-                    ) {
+                    AppFlowRowFillSpaced8 {
                         autoUpdateWindowPresets.forEachDirect { preset ->
                             AppFilterChip(
                                 selected = matchingPreset?.id == preset.id,
@@ -1173,11 +1160,7 @@ fun UpdatePolicyScreen(
                         style = appTitleSmallStyle(),
                     )
                     SpacerH6()
-                    FlowRow(
-                        modifier = SharedFillMaxWidth,
-                        horizontalArrangement = SpacedBy8,
-                        verticalArrangement = SpacedBy8,
-                    ) {
+                    AppFlowRowFillSpaced8 {
                         for (hour in 0..23) {
                             AppFilterChip(
                                 selected =
@@ -1198,11 +1181,7 @@ fun UpdatePolicyScreen(
                         style = appTitleSmallStyle(),
                     )
                     SpacerH6()
-                    FlowRow(
-                        modifier = SharedFillMaxWidth,
-                        horizontalArrangement = SpacedBy8,
-                        verticalArrangement = SpacedBy8,
-                    ) {
+                    AppFlowRowFillSpaced8 {
                         for (hour in 0..23) {
                             AppFilterChip(
                                 selected =
@@ -1715,11 +1694,7 @@ fun CatalogVizScreen(
             )
             return@AppColumnFillMaxSize
         }
-        ScrollbarLazyColumn(
-            modifier = SharedFillMaxSize,
-            contentPadding = PageContentPadding,
-            verticalArrangement = PageSpacedBy10,
-        ) {
+        AppPageList {
             item(key = "viz-head", contentType = "viz-head") {
                 V17Card {
                     AppCenterRow() {
@@ -1785,11 +1760,7 @@ fun CatalogVizScreen(
                 }
             }
             item(key = "viz-dimensions", contentType = "viz-dimensions") {
-                FlowRow(
-                    modifier = SharedFillMaxWidth,
-                    horizontalArrangement = SpacedBy8,
-                    verticalArrangement = SpacedBy8,
-                ) {
+                AppFlowRowFillSpaced8 {
                     dimensions.forEachIndexedDirect { index, label ->
                         AppFilterChip(
                             selected = dimension == index,

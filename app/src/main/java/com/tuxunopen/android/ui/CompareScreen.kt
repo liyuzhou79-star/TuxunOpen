@@ -197,11 +197,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
     }
     val candidates = candidatePair.first
     val candidateCount = candidatePair.second
-    ScrollbarLazyColumn(
-        modifier = SharedFillMaxSize,
-        contentPadding = PageContentPadding,
-        verticalArrangement = PageSpacedBy10,
-    ) {
+    AppPageList {
         item(key = "picker-head", contentType = "picker-head") {
             Column {
                 AppHeadlineBoldText(
@@ -416,16 +412,9 @@ private fun CompareTable(
         if (row.winner == -1) leftWins++
         else if (row.winner == 1) rightWins++
     }
-    ScrollbarLazyColumn(
-        modifier = SharedFillMaxSize,
-        contentPadding = PageContentPadding,
-        verticalArrangement = PageSpacedBy10,
-    ) {
+    AppPageList {
         item(key = "compare-head", contentType = "compare-head") {
-            Row(
-                modifier = SharedFillMaxWidth,
-                horizontalArrangement = PageSpacedBy10,
-            ) {
+            AppFillRowSpaced10 {
                 CompareHeadCard(
                     state, a, onApp,
                     modifier = sharedWeight(1f),
@@ -527,10 +516,7 @@ private fun CompareTable(
             CompareExportCard(state, a, b)
         }
         item(key = "compare-actions", contentType = "compare-actions") {
-            Row(
-                modifier = SharedFillMaxWidth,
-                horizontalArrangement = PageSpacedBy10,
-            ) {
+            AppFillRowSpaced10 {
                 AppOutlinedButton(
                     onClick = { state.clearCompare() },
                     modifier = sharedWeight(1f),
@@ -650,10 +636,7 @@ private fun CompareExportCard(
                 )
             }
             SpacerH8()
-            Row(
-                modifier = SharedFillMaxWidth,
-                horizontalArrangement = PageSpacedBy10,
-            ) {
+            AppFillRowSpaced10 {
                 AppButton(
                     onClick = {
                         context.safeStartActivity(
@@ -704,10 +687,7 @@ private fun CompareExportCard(
                 }
             }
             SpacerH10()
-            Row(
-                modifier = SharedFillMaxWidth,
-                horizontalArrangement = PageSpacedBy10,
-            ) {
+            AppFillRowSpaced10 {
                 AppOutlinedButton(
                     onClick = {
                         pendingSave =

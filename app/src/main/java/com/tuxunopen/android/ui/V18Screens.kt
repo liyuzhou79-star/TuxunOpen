@@ -12,7 +12,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -250,11 +249,7 @@ fun MonthlyReportScreen(
 
     AppColumnFillMaxSize {
         SubTopBar("存储与流量月报", onBack)
-        ScrollbarLazyColumn(
-            modifier = SharedFillMaxSize,
-            contentPadding = PageContentPadding,
-            verticalArrangement = PageSpacedBy10,
-        ) {
+        AppPageList {
             item(key = "month-picker", contentType = "month-picker") {
                 Column {
                     AppBodyText(
@@ -264,12 +259,7 @@ fun MonthlyReportScreen(
                         color = appOnSurfaceVariantColor(),
                     )
                     SpacerH10()
-                    FlowRow(
-                        horizontalArrangement =
-                            SpacedBy8,
-                        verticalArrangement =
-                            SpacedBy8,
-                    ) {
+                    AppFlowRowSpaced8 {
                         for (item in reports) {
                             AppFilterChip(
                                 selected =
@@ -729,11 +719,7 @@ fun MonthlyReportScreen(
                         color = appOnSurfaceVariantColor(),
                     )
                     SpacerH12()
-                    Row(
-                        modifier = SharedFillMaxWidth,
-                        horizontalArrangement =
-                            PageSpacedBy10,
-                    ) {
+                    AppFillRowSpaced10 {
                         AppButton(
                             onClick = {
                                 context.safeStartActivity(
@@ -787,11 +773,7 @@ fun MonthlyReportScreen(
                         }
                     }
                     SpacerH10()
-                    Row(
-                        modifier = SharedFillMaxWidth,
-                        horizontalArrangement =
-                            PageSpacedBy10,
-                    ) {
+                    AppFillRowSpaced10 {
                         AppOutlinedButton(
                             onClick = {
                                 pendingSave = exportText
@@ -897,11 +879,7 @@ fun WidgetScreen(
 
     AppColumnFillMaxSize {
         SubTopBar("桌面小部件", onBack)
-        ScrollbarLazyColumn(
-            modifier = SharedFillMaxSize,
-            contentPadding = PageContentPadding,
-            verticalArrangement = PageSpacedBy10,
-        ) {
+        AppPageList {
             item(key = "widget-preview", contentType = "widget-preview") {
                 Column {
                     AppBodyText(
@@ -1014,11 +992,7 @@ fun WidgetScreen(
                 }
             }
             item(key = "widget-actions", contentType = "widget-actions") {
-                Row(
-                    modifier = SharedFillMaxWidth,
-                    horizontalArrangement =
-                        PageSpacedBy10,
-                ) {
+                AppFillRowSpaced10 {
                     AppButton(
                         onClick = {
                             if (refreshing) {
