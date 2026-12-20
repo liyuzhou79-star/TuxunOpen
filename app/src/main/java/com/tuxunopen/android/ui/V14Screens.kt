@@ -188,6 +188,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                                     }
                             selected = stars >= value
                         },
+                        shapes = appIconButtonShapes(),
                     ) {
                         Icon(
                             if (stars >= value) {
@@ -241,6 +242,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                     2
                 },
                 modifier = SharedFillMaxWidth,
+                shape = appOutlinedTextFieldShape(),
             )
             Spacer(SharedHeight10)
             FlowRow(
@@ -511,6 +513,7 @@ fun RatingsScreen(
                             colors = appIconButtonColors(),
                             onClick = { deleteTarget = entry },
                             modifier = SharedSize48,
+                            shapes = appIconButtonShapes(),
                         ) {
                             Icon(
                                 Icons.Filled.Delete,
@@ -690,6 +693,7 @@ fun DownloadPlanCard(state: StoreState) {
                     label = {
                         Text(if (mb <= 0) "全部下载" else "${mb}MB 以上")
                     }, elevation = appFilterChipElevation(), border = appFilterChipBorder(plan.enabled, plan.thresholdMb == mb),
+                    shapes = appFilterChipShapes(),
                 )
             }
         }
@@ -749,6 +753,7 @@ fun DownloadPlanCard(state: StoreState) {
                             )
                         },
                         label = { Text("$hour 点") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(plan.enabled, plan.startHour == hour),
+                        shapes = appFilterChipShapes(),
                     )
                 }
             }
@@ -774,6 +779,7 @@ fun DownloadPlanCard(state: StoreState) {
                             )
                         },
                         label = { Text("$hour 点") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(plan.enabled, plan.endHour == hour),
+                        shapes = appFilterChipShapes(),
                     )
                 }
             }
@@ -1567,6 +1573,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                                 },
                                 enabled = index > 0,
                                 modifier = SharedSize48,
+                                shapes = appIconButtonShapes(),
                             ) {
                                 Icon(
                                     Icons.Filled.KeyboardArrowUp,
@@ -1581,6 +1588,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                                 },
                                 enabled = index < layout.lastIndex,
                                 modifier = SharedSize48,
+                                shapes = appIconButtonShapes(),
                             ) {
                                 Icon(
                                     Icons.Filled.KeyboardArrowDown,
@@ -1657,6 +1665,7 @@ fun AccessibilityFontCard(state: StoreState) {
                     modifier = Modifier.semantics {
                         contentDescription = "字体大小 $label"
                     }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, state.fontScaleLevel == level),
+                    shapes = appFilterChipShapes(),
                 )
             }
         }
@@ -1754,6 +1763,7 @@ fun DownloadRetryCard(state: StoreState) {
                     label = {
                         Text(if (count == 0) "不自动重试" else "$count 次")
                     }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, settings.downloadRetryCount == count),
+                    shapes = appFilterChipShapes(),
                 )
             }
         }
@@ -1782,6 +1792,7 @@ fun DownloadRetryCard(state: StoreState) {
                         )
                     },
                     label = { Text("$seconds 秒") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(settings.downloadRetryCount > 0, settings.downloadRetryBackoffSeconds == seconds),
+                    shapes = appFilterChipShapes(),
                 )
             }
         }

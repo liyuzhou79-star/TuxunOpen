@@ -308,6 +308,7 @@ fun MonthlyReportScreen(
                                         modifier = SharedSize16,
                                     )
                                 }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, item.monthKey == report.monthKey),
+                                shapes = appFilterChipShapes(),
                             )
                         }
                     }

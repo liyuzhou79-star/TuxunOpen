@@ -372,7 +372,7 @@ fun GitHubScreen(
                             TextButton(colors = appTextButtonColors(), onClick = {
                                 stopPolling()
                                 message = "已取消登录"
-                            }) {
+                            }, shapes = appButtonShapes()) {
                                 Text("取消")
                             }
                         }
@@ -745,6 +745,7 @@ fun GitHubStarButton(app: CatalogApp) {
                 TextButton(
                     colors = appTextButtonColors(),
                     onClick = { showLoginPrompt = false },
+                    shapes = appButtonShapes(),
                 ) {
                     Text("知道了")
                 }

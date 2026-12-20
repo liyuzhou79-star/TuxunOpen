@@ -64,6 +64,8 @@ import com.tuxunopen.android.ui.SmartRecommendScreen
 import com.tuxunopen.android.ui.StoreState
 import com.tuxunopen.android.ui.TuxunOpenTheme
 import com.tuxunopen.android.ui.UpdatesScreen
+import com.tuxunopen.android.ui.appButtonShapes
+import com.tuxunopen.android.ui.appTextButtonColors
 import com.tuxunopen.android.ui.appNavigationBarItemColors
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.isEmptyDirect
@@ -436,6 +438,8 @@ private fun StoreRoot(shortcut: String? = null) {
                                 .clearLastCrash(context)
                             crashNotice = null
                         },
+                        colors = appTextButtonColors(),
+                        shapes = appButtonShapes(),
                     ) { Text("知道了") }
                 },
             )

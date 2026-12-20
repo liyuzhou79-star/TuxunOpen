@@ -207,7 +207,7 @@ fun DetailScreen(
                 )
             },
             navigationIcon = {
-                IconButton(colors = appIconButtonColors(), onClick = onBack) {
+                IconButton(colors = appIconButtonColors(), onClick = onBack, shapes = appIconButtonShapes()) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
                 }
             },
@@ -309,6 +309,7 @@ fun DetailScreen(
                                         onClick = {
                                             state.toggleFavorite(app)
                                         },
+                                        shapes = appIconButtonShapes(),
                                     ) {
                                         Icon(
                                             if (app.id in
@@ -423,14 +424,14 @@ fun DetailScreen(
                                     "分享 ${app.name}",
                                 ),
                             )
-                        }) {
+                        }, shapes = appIconButtonShapes()) {
                             Icon(
                                 Icons.Filled.Share,
                                 contentDescription = "分享 ${app.name}",
                                 tint = MaterialTheme.colorScheme.primary,
                             )
                         }
-                        IconButton(colors = appIconButtonColors(), onClick = { state.toggleFavorite(app) }) {
+                        IconButton(colors = appIconButtonColors(), onClick = { state.toggleFavorite(app) }, shapes = appIconButtonShapes()) {
                             AnimatedContent(
                                 targetState = app.id in state.favorites,
                                 label = "favorite",
@@ -572,6 +573,7 @@ fun DetailScreen(
                             },
                         )
                     }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, app.id in state.compareIds),
+                    shapes = appFilterChipShapes(),
                 )
                 FilterChip(
                     colors = appFilterChipColors(),
@@ -581,6 +583,7 @@ fun DetailScreen(
                         Haptics.tick()
                     },
                     label = { Text("更新提醒") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, app.id in state.subscriptions),
+                    shapes = appFilterChipShapes(),
                 )
                 FilterChip(
                     colors = appFilterChipColors(),
@@ -596,6 +599,7 @@ fun DetailScreen(
                     label = { Text("关注作者") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, state.isCatalogSubscribed(
                         CatalogSubscriptionKind.AUTHOR, app.author,
                     )),
+                    shapes = appFilterChipShapes(),
                 )
                 FilterChip(
                     colors = appFilterChipColors(),
@@ -605,6 +609,7 @@ fun DetailScreen(
                         Haptics.tick()
                     },
                     label = { Text("分享卡片") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, false),
+                    shapes = appFilterChipShapes(),
                 )
             }
             if (showShareCard) {
@@ -730,6 +735,7 @@ fun DetailScreen(
                                     linkContext.safeOpenUrl(repoUrl)
                                 },
                                 label = { Text("官方仓库") }, elevation = appAssistChipElevation(), border = appAssistChipBorder(true),
+                                shapes = appAssistChipShapes(),
                             )
                         }
                         if (app.sourceUrl != null) {
@@ -739,6 +745,7 @@ fun DetailScreen(
                                     linkContext.safeOpenUrl(app.sourceUrl)
                                 },
                                 label = { Text("发布页面") }, elevation = appAssistChipElevation(), border = appAssistChipBorder(true),
+                                shapes = appAssistChipShapes(),
                             )
                         }
                         if (!app.isExternal && app.downloadUrl.isNotBlankDirect()) {
@@ -752,6 +759,7 @@ fun DetailScreen(
                                     )
                                 },
                                 label = { Text("复制官方下载链接") }, elevation = appAssistChipElevation(), border = appAssistChipBorder(true),
+                                shapes = appAssistChipShapes(),
                             )
                         }
                     }
@@ -782,6 +790,7 @@ exit = SharedFadeExit,
                                 },
                                 shapes = appButtonShapes(),
                                 contentPadding = SharedButtonContentPadding,
+                                colors = appTextButtonColors(),
                             ) { Text("复制包名") }
                             // External apps have no in-store file
                             // (v4.1.0): a blank 下载文件 row and an
@@ -1354,7 +1363,7 @@ private fun ScreenshotGallery(
                         .TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                IconButton(colors = appIconButtonColors(), onClick = onDismiss) {
+                IconButton(colors = appIconButtonColors(), onClick = onDismiss, shapes = appIconButtonShapes()) {
                     Icon(
                         Icons.Filled.Close,
                         contentDescription = "关闭截图",
@@ -1429,6 +1438,7 @@ private fun ScreenshotGallery(
                                 }
                             },
                             enabled = pagerState.currentPage > 0,
+                            shapes = appIconButtonShapes(),
                         ) {
                             Icon(
                                 Icons.AutoMirrored.Filled
@@ -1457,6 +1467,7 @@ private fun ScreenshotGallery(
                             },
                             enabled = pagerState.currentPage <
                                 screenshots.size - 1,
+                                shapes = appIconButtonShapes(),
                         ) {
                             Icon(
                                 Icons.AutoMirrored.Filled
@@ -1527,7 +1538,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
                 }
             }
         }
-        IconButton(colors = appIconButtonColors(), onClick = { show = true }) {
+        IconButton(colors = appIconButtonColors(), onClick = { show = true }, shapes = appIconButtonShapes()) {
             Icon(
                 Icons.Filled.HelpOutline,
                 contentDescription = group.title + "权限是什么？",
@@ -1597,7 +1608,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
             )
-            IconButton(colors = appIconButtonColors(), onClick = { show = true }) {
+            IconButton(colors = appIconButtonColors(), onClick = { show = true }, shapes = appIconButtonShapes()) {
                 Icon(
                     Icons.Filled.HelpOutline,
                     contentDescription = label + "是什么？",

@@ -366,6 +366,7 @@ fun AppHealthScreen(
                                 Haptics.tick()
                             },
                             label = { Text(label) }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, filter == index),
+                            shapes = appFilterChipShapes(),
                         )
                     }
                 }
@@ -1443,6 +1444,7 @@ fun CategoryDepthScreen(
                                 (categoryCounts[cat] ?: 0),
                         )
                     }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, selected == cat),
+                    shapes = appFilterChipShapes(),
                 )
             }
         }

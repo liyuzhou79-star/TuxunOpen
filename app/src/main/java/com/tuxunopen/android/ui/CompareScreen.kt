@@ -108,7 +108,7 @@ fun CompareScreen(
             colors = appTopAppBarColors(),
             title = { Text("应用对比", fontWeight = FontWeight.Bold) },
             navigationIcon = {
-                IconButton(colors = appIconButtonColors(), onClick = onBack) {
+                IconButton(colors = appIconButtonColors(), onClick = onBack, shapes = appIconButtonShapes()) {
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "返回",
@@ -258,6 +258,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                                         modifier = SharedSize16,
                                     )
                                 }, elevation = appAssistChipElevation(), border = appAssistChipBorder(true),
+                                shapes = appAssistChipShapes(),
                             )
                         }
                     }
@@ -275,6 +276,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                     leadingIcon = {
                         Icon(Icons.Filled.Search, contentDescription = null)
                     },
+                    shape = appOutlinedTextFieldShape(),
                 )
             }
         }

@@ -389,6 +389,7 @@ fun FavoritesShareScreen(
                         label = { Text("收藏夹标题") },
                         singleLine = true,
                         modifier = SharedFillMaxWidth,
+                        shape = appOutlinedTextFieldShape(),
                     )
                     Spacer(SharedHeight10)
                     OutlinedTextField(
@@ -399,6 +400,7 @@ fun FavoritesShareScreen(
                         },
                         label = { Text("给朋友的一句话（可不填）") },
                         modifier = SharedFillMaxWidth,
+                        shape = appOutlinedTextFieldShape(),
                     )
                     Spacer(SharedHeight12)
                     Row(horizontalArrangement = PageSpacedBy10) {
@@ -640,6 +642,7 @@ fun FavoritesShareScreen(
                         },
                         label = { Text("粘贴收藏夹分享文本") },
                         modifier = SharedFillMaxWidthHeightIn110To220,
+                        shape = appOutlinedTextFieldShape(),
                     )
                     Spacer(SharedHeight10)
                     Row(horizontalArrangement = PageSpacedBy10) {
@@ -1300,6 +1303,7 @@ fun UpdatePolicyScreen(
                                     )
                                 },
                                 label = { Text(preset.label) }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, matchingPreset?.id == preset.id),
+                                shapes = appFilterChipShapes(),
                             )
                         }
                     }
@@ -1335,6 +1339,7 @@ fun UpdatePolicyScreen(
                                     )
                                 },
                                 label = { Text("$hour:00") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, settings.autoUpdateWindowStart == hour),
+                                shapes = appFilterChipShapes(),
                             )
                         }
                     }
@@ -1361,6 +1366,7 @@ fun UpdatePolicyScreen(
                                     )
                                 },
                                 label = { Text("$hour:00") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, settings.autoUpdateWindowEnd == hour),
+                                shapes = appFilterChipShapes(),
                             )
                         }
                     }
@@ -1969,6 +1975,7 @@ fun CatalogVizScreen(
                                 Haptics.tick()
                             },
                             label = { Text(label) }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, dimension == index),
+                            shapes = appFilterChipShapes(),
                         )
                     }
                 }

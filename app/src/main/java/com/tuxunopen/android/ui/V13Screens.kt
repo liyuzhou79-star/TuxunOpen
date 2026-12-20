@@ -239,6 +239,7 @@ fun StoragePolicyRows(state: StoreState) {
                     selected = state.settings.offlineRetentionDays == days,
                     onClick = { state.updateOfflineRetentionDays(days) },
                     label = { Text(formatRetentionDays(days)) }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, state.settings.offlineRetentionDays == days),
+                    shapes = appFilterChipShapes(),
                 )
             }
         }

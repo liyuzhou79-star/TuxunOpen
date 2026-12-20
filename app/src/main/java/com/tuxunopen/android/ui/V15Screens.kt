@@ -367,6 +367,7 @@ fun BatchManageScreen(
                                         Haptics.tick()
                                     },
                                     label = { Text(name) }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, filter == name),
+                                    shapes = appFilterChipShapes(),
                                 )
                             }
                             FilterChip(
@@ -392,6 +393,7 @@ fun BatchManageScreen(
                                         "列表的 ${visible.size} 个。"
                                 },
                                 label = { Text("全选当前列表") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, false),
+                                shapes = appFilterChipShapes(),
                             )
                             FilterChip(
                                 colors = appFilterChipColors(),
@@ -412,6 +414,7 @@ fun BatchManageScreen(
                                     feedback = "已反选当前列表。"
                                 },
                                 label = { Text("反选") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, false),
+                                shapes = appFilterChipShapes(),
                             )
                             if (selected.isNotEmptyDirect()) {
                                 FilterChip(
@@ -422,6 +425,7 @@ fun BatchManageScreen(
                                         feedback = "勾选已清空。"
                                     },
                                     label = { Text("清空勾选") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, false),
+                                    shapes = appFilterChipShapes(),
                                 )
                             }
                         }
@@ -815,7 +819,7 @@ exit = SharedFadeExit,
                                     .colorScheme.onPrimaryContainer,
                             ) { Text("有新版") }
                         }
-                        IconButton(colors = appIconButtonColors(), onClick = { onApp(app) }) {
+                        IconButton(colors = appIconButtonColors(), onClick = { onApp(app) }, shapes = appIconButtonShapes()) {
                             Icon(
                                 Icons.Filled.Info,
                                 contentDescription =
@@ -1247,6 +1251,7 @@ fun NotificationCenterScreen(
                                     Haptics.tick()
                                 },
                                 label = { Text("只看未读") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, unreadOnly),
+                                shapes = appFilterChipShapes(),
                             )
                         }
                         if (all.isNotEmptyDirect()) {
@@ -1477,6 +1482,7 @@ exit = SharedFadeExit,
                                 state.deleteInbox(entry)
                                 feedback = "已删掉这条通知。"
                             },
+                            shapes = appIconButtonShapes(),
                         ) {
                             Icon(
                                 Icons.Filled.Close,
@@ -1624,6 +1630,7 @@ fun PreloadSettingsCard(state: StoreState) {
                         state.updateImagePreloadPolicy(option)
                     },
                     label = { Text(option.label) }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, policy == option),
+                    shapes = appFilterChipShapes(),
                 )
             }
         }
@@ -1661,6 +1668,7 @@ fun PreloadSettingsCard(state: StoreState) {
                             },
                         )
                     }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, settings.imagePreloadCount == count),
+                    shapes = appFilterChipShapes(),
                 )
             }
         }
@@ -1702,6 +1710,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 onCheckedChange = {
                     state.updatePreloadScreenshots(it)
                 },
+                colors = appSwitchColors(),
             )
         }
         Spacer(SharedHeight8)

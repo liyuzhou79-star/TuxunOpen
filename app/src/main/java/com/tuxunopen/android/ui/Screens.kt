@@ -538,7 +538,7 @@ fun CatalogFreshness(state: StoreState) {
             if (state.refreshing) {
                 LoadingIndicator(modifier = SharedSize24)
             } else {
-                IconButton(colors = appIconButtonColors(), onClick = { state.refresh() }) {
+                IconButton(colors = appIconButtonColors(), onClick = { state.refresh() }, shapes = appIconButtonShapes()) {
                     Icon(Icons.Filled.Refresh, contentDescription = "刷新目录")
                 }
             }
@@ -570,7 +570,7 @@ exit = SharedFadeExit,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.weight(1f),
                 )
-                IconButton(colors = appIconButtonColors(), onClick = { state.dismissRefreshNote() }) {
+                IconButton(colors = appIconButtonColors(), onClick = { state.dismissRefreshNote() }, shapes = appIconButtonShapes()) {
                     Icon(
                         Icons.Filled.Close,
                         contentDescription = "关掉目录更新提示",
@@ -642,19 +642,19 @@ fun HomeScreen(
                 Text("TuxunOpen", fontWeight = FontWeight.Bold)
             },
             actions = {
-                IconButton(colors = appIconButtonColors(), onClick = onCustomizeHome) {
+                IconButton(colors = appIconButtonColors(), onClick = onCustomizeHome, shapes = appIconButtonShapes()) {
                     Icon(
                         Icons.Filled.Tune,
                         contentDescription = "排首页区块",
                     )
                 }
-                IconButton(colors = appIconButtonColors(), onClick = pickRandomHome) {
+                IconButton(colors = appIconButtonColors(), onClick = pickRandomHome, shapes = appIconButtonShapes()) {
                     Icon(
                         Icons.Filled.Shuffle,
                         contentDescription = "随机 App",
                     )
                 }
-                IconButton(colors = appIconButtonColors(), onClick = onSearch) {
+                IconButton(colors = appIconButtonColors(), onClick = onSearch, shapes = appIconButtonShapes()) {
                     Icon(Icons.Filled.Search, contentDescription = "搜索")
                 }
             },
@@ -1982,6 +1982,7 @@ fun HomeScreen(
                                     onClick = { state.clearRecentlyViewed() },
                                     shapes = appButtonShapes(),
                                     contentPadding = SharedButtonContentPadding,
+                                    colors = appTextButtonColors(),
                                 ) { Text("清空") }
                             }
                         }
@@ -2618,6 +2619,7 @@ fun CategoryScreen(
                                 (categoryCounts[category] ?: 0),
                         )
                     }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, selected == category),
+                    shapes = appFilterChipShapes(),
                 )
             }
         }
@@ -3037,7 +3039,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
             trailingIcon = if (query.isNotEmptyDirect()) {
                 {
-                    IconButton(colors = appIconButtonColors(), onClick = { query = "" }) {
+                    IconButton(colors = appIconButtonColors(), onClick = { query = "" }, shapes = appIconButtonShapes()) {
                         Icon(Icons.Filled.Close, contentDescription = "清空搜索")
                     }
                 }
@@ -3072,6 +3074,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                         .SearchHistoryStore.remove(context, h)
                                 },
                                 modifier = SharedSize24,
+                                shapes = appIconButtonShapes(),
                             ) {
                                 Icon(
                                     Icons.Filled.Close,
@@ -3080,6 +3083,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                 )
                             }
                         }, elevation = appInputChipElevation(), border = appInputChipBorder(true, false),
+                        shapes = appInputChipShapes(),
                     )
                 }
                 FilterChip(
@@ -3090,6 +3094,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         history = emptyListDirect()
                     },
                     label = { Text("清空") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, false),
+                    shapes = appFilterChipShapes(),
                 )
             }
         }
@@ -3110,6 +3115,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         selected = false,
                         onClick = { query = kw },
                         label = { Text(kw) }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, false),
+                        shapes = appFilterChipShapes(),
                     )
                 }
             }
@@ -3181,6 +3187,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     } else {
                         null
                     }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, false),
+                    shapes = appFilterChipShapes(),
                 )
             }
             FilterChip(
@@ -3201,6 +3208,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         modifier = SharedSize16,
                     )
                 }, elevation = appFilterChipElevation(), border = appFilterChipBorder(conditionMeaningful, false),
+                shapes = appFilterChipShapes(),
             )
             if (state.savedSearches.isNotEmptyDirect()) {
                 FilterChip(
@@ -3208,6 +3216,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                     selected = false,
                     onClick = { showSavedManager = true },
                     label = { Text("管理") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, false),
+                    shapes = appFilterChipShapes(),
                 )
             }
         }
@@ -3467,6 +3476,7 @@ exit = SharedFadeExit,
                                 (searchCatCounts[cat] ?: 0),
                         )
                     }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, categoryFilter == cat),
+                    shapes = appFilterChipShapes(),
                 )
             }
         }
@@ -3571,6 +3581,7 @@ exit = SharedFadeExit,
                             Haptics.tick()
                         },
                         label = { Text(suggestion.name) }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, false),
+                        shapes = appFilterChipShapes(),
                     )
                 }
             }
@@ -3631,6 +3642,7 @@ exit = SharedFadeExit,
                                 Haptics.tick()
                             },
                             label = { Text(kw) }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, false),
+                            shapes = appFilterChipShapes(),
                         )
                     }
                 }
@@ -3893,6 +3905,7 @@ fun BatchProgressCard(state: StoreState) {
                             },
                             shapes = appButtonShapes(),
                             contentPadding = SharedButtonContentPadding,
+                            colors = appTextButtonColors(),
                         ) {
                             Icon(
                                 if (state.pausedAll) {
@@ -3950,6 +3963,7 @@ fun BatchProgressCard(state: StoreState) {
                             },
                             shapes = appButtonShapes(),
                             contentPadding = SharedButtonContentPadding,
+                            colors = appTextButtonColors(),
                         ) { Text("全部取消") }
                     }
                 }
@@ -3985,7 +3999,7 @@ fun UpdatesScreen(
                 IconButton(colors = appIconButtonColors(), onClick = {
                     state.refreshInstalled()
                     state.refresh()
-                }) {
+                }, shapes = appIconButtonShapes()) {
                     Icon(Icons.Filled.Refresh, contentDescription = "重新检测")
                 }
             },
@@ -4048,6 +4062,7 @@ fun UpdatesScreen(
                     label = {
                         Text("只看可更新 " + updates.size)
                     }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, onlyUpdatable),
+                    shapes = appFilterChipShapes(),
                 )
                 FilterChip(
                     colors = appFilterChipColors(),
@@ -4059,6 +4074,7 @@ fun UpdatesScreen(
                     label = {
                         Text("全部 " + installedApps.size)
                     }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, !onlyUpdatable),
+                    shapes = appFilterChipShapes(),
                 )
             }
         }
@@ -4382,6 +4398,7 @@ fun UpdatesScreen(
                                 onClick = { state.toggleIgnored(app) },
                                 shapes = appButtonShapes(),
                                 contentPadding = SharedButtonContentPadding,
+                                colors = appTextButtonColors(),
                             ) { Text("这个先不更新") }
                         }
                     }
@@ -4394,6 +4411,7 @@ fun UpdatesScreen(
                                 },
                                 shapes = appButtonShapes(),
                                 contentPadding = SharedButtonContentPadding,
+                                colors = appTextButtonColors(),
                             ) {
                                 Text(
                                     if (showAllUpdates) {
@@ -4414,6 +4432,7 @@ fun UpdatesScreen(
                                     onClick = { state.setIgnored(emptySetDirect()) },
                                     shapes = appButtonShapes(),
                                     contentPadding = SharedButtonContentPadding,
+                                    colors = appTextButtonColors(),
                                 ) { Text("全部恢复提醒") }
                             }
                         }
@@ -4437,6 +4456,7 @@ fun UpdatesScreen(
                                     onClick = { state.toggleIgnored(app) },
                                     shapes = appButtonShapes(),
                                     contentPadding = SharedButtonContentPadding,
+                                    colors = appTextButtonColors(),
                                 ) { Text("恢复提醒") }
                             }
                         }
@@ -4450,6 +4470,7 @@ fun UpdatesScreen(
                                     },
                                     shapes = appButtonShapes(),
                                     contentPadding = SharedButtonContentPadding,
+                                    colors = appTextButtonColors(),
                                 ) {
                                     Text(
                                         if (ignoredExpanded) {
@@ -4517,6 +4538,7 @@ fun UpdatesScreen(
                                     },
                                     shapes = appButtonShapes(),
                                     contentPadding = SharedButtonContentPadding,
+                                    colors = appTextButtonColors(),
                                 ) {
                                     Text(
                                         if (upToDateExpanded) {

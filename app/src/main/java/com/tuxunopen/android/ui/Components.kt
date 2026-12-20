@@ -109,6 +109,8 @@ import androidx.compose.material3.ChipElevation
 import androidx.compose.material3.SelectableChipElevation
 import androidx.compose.material3.NavigationBarItemColors
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.ChipShapes
+import androidx.compose.material3.IconButtonShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -1382,6 +1384,80 @@ internal fun appButtonShapes(): ButtonShapes {
     val fresh = ButtonDefaults.shapes()
     cachedButtonShapesFor = shapes
     cachedButtonShapes = fresh
+    return fresh
+}
+
+// M3E + perf (v10.60.0): buttons already morph via
+// cached ButtonDefaults.shapes(); chips and icon
+// buttons still used the static-shape overload.
+// These return the exact Defaults.shapes() output
+// for each component, cached once per theme shape
+// table identity, so pressed/selected morphing is
+// the official one and no fresh shapes object is
+// built per recomposition. Resting shapes, colors,
+// elevation and borders are unchanged. The outlined
+// text field default shape is cached the same way.
+private var cachedChipShapesFor: Shapes? = null
+private val cachedChipShapes = HashMap<String, ChipShapes>()
+
+@Composable
+private fun cachedChipShapes(
+    key: String,
+    build: @Composable () -> ChipShapes,
+): ChipShapes {
+    val shapes = MaterialTheme.shapes
+    if (cachedChipShapesFor !== shapes) {
+        cachedChipShapesFor = shapes
+        cachedChipShapes.clear()
+    }
+    val hit = cachedChipShapes[key]
+    if (hit != null) return hit
+    val fresh = build()
+    cachedChipShapes[key] = fresh
+    return fresh
+}
+
+@Composable
+internal fun appFilterChipShapes(): ChipShapes =
+    cachedChipShapes("filter") { FilterChipDefaults.shapes() }
+
+@Composable
+internal fun appAssistChipShapes(): ChipShapes =
+    cachedChipShapes("assist") { AssistChipDefaults.shapes() }
+
+@Composable
+internal fun appInputChipShapes(): ChipShapes =
+    cachedChipShapes("input") { InputChipDefaults.shapes() }
+
+private var cachedIconButtonShapesFor: Shapes? = null
+private var cachedIconButtonShapes: IconButtonShapes? = null
+
+@Composable
+internal fun appIconButtonShapes(): IconButtonShapes {
+    val shapes = MaterialTheme.shapes
+    val cached = cachedIconButtonShapes
+    if (cached != null && cachedIconButtonShapesFor === shapes) {
+        return cached
+    }
+    val fresh = IconButtonDefaults.shapes()
+    cachedIconButtonShapesFor = shapes
+    cachedIconButtonShapes = fresh
+    return fresh
+}
+
+private var cachedTextFieldShapeFor: Shapes? = null
+private var cachedTextFieldShape: Shape? = null
+
+@Composable
+internal fun appOutlinedTextFieldShape(): Shape {
+    val shapes = MaterialTheme.shapes
+    val cached = cachedTextFieldShape
+    if (cached != null && cachedTextFieldShapeFor === shapes) {
+        return cached
+    }
+    val fresh = OutlinedTextFieldDefaults.shape
+    cachedTextFieldShapeFor = shapes
+    cachedTextFieldShape = fresh
     return fresh
 }
 
@@ -2784,7 +2860,7 @@ fun AppRow(
                 }
             }
             if (onToggleCompare != null) {
-                IconButton(colors = appIconButtonColors(), onClick = onToggleCompare) {
+                IconButton(colors = appIconButtonColors(), onClick = onToggleCompare, shapes = appIconButtonShapes()) {
                     Icon(
                         Icons.Filled.CompareArrows,
                         contentDescription = if (compareSelected) {

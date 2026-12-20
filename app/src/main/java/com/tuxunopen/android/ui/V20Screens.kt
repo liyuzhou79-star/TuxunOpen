@@ -295,6 +295,7 @@ private fun V20SearchField(
         },
         singleLine = true,
         modifier = SharedFillMaxWidth,
+        shape = appOutlinedTextFieldShape(),
     )
 }
 
@@ -316,6 +317,7 @@ private fun V20ChipRow(
                 onSelect(null)
             },
             label = { Text("全部") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, selected == null),
+            shapes = appFilterChipShapes(),
         )
         for (label in labels) {
             FilterChip(
@@ -326,6 +328,7 @@ private fun V20ChipRow(
                     onSelect(if (selected == label) null else label)
                 },
                 label = { Text(label) }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, selected == label),
+                shapes = appFilterChipShapes(),
             )
         }
     }
@@ -2607,6 +2610,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "性能",
     "按钮内边距和底栏颜色这版动了什么？",
     "样子都没动。全 App 254 处按钮原先每次刷新都现算一份内边距，这一版只建一份共享，按钮高度和文字位置不变。底部导航 4 处常驻项的颜色改按主题只建一份缓存，选中样子不变。滚动少做重复活。",
+    "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "外观",
+    "芯片和图标按钮按下时形状会变了？",
+    "这是官方 Material 3 的形状变形，按钮早就有了，这一版给全 App 60 处芯片和 28 处图标按钮也补上：按下或选中时圆角会顺滑地变一下，松开恢复。静止时的样子、颜色、边框和阴影都没动，名单和文字也一样。形状只建一份共享，滚动更省力。",
     "打开我的", V20Action.TAB_MY,
 ),
 )

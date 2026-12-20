@@ -916,7 +916,7 @@ fun SubTopBar(title: String, onBack: () -> Unit) {
         colors = appTopAppBarColors(),
         title = { Text(title, fontWeight = FontWeight.Bold) },
         navigationIcon = {
-            IconButton(colors = appIconButtonColors(), onClick = onBack) {
+            IconButton(colors = appIconButtonColors(), onClick = onBack, shapes = appIconButtonShapes()) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
             }
         },
@@ -1980,7 +1980,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                 com.tuxunopen.android.data.DownloadRecords
                     .clear(recordsContext)
                 recordsTick++
-            }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) { Text("清空记录") }
+            }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding, colors = appTextButtonColors()) { Text("清空记录") }
         }
         if (records.isNotEmptyDirect()) {
             Text(
@@ -2033,7 +2033,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                                         recordsTick++
                                         Haptics.tick()
                                     }
-                                }) {
+                                }, shapes = appIconButtonShapes()) {
                                     Icon(
                                         Icons.Filled.Delete,
                                         contentDescription = "删除 " + record.appName + " 的下载记录",
@@ -2825,6 +2825,7 @@ private fun SettingsScreen(
                                     )
                                 },
                                 label = { Text("$n 个") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, s.downloadConcurrency == n),
+                                shapes = appFilterChipShapes(),
                             )
                         }
                     }
@@ -2890,6 +2891,7 @@ private fun SettingsScreen(
                                             .formatSpeedLimit(kbps),
                                     )
                                 }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, state.speedLimitKbps == kbps),
+                                shapes = appFilterChipShapes(),
                             )
                         }
                     }
@@ -3128,6 +3130,7 @@ private fun SettingsScreen(
                                     )
                                 },
                                 label = { Text(label) }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, state.settings.themeMode == mode),
+                                shapes = appFilterChipShapes(),
                             )
                         }
                     }
@@ -3587,6 +3590,7 @@ appCardColors(MaterialTheme.colorScheme
             GroupCard {
                 Column(modifier = SharedPadding18) {
                     val history = listOfDirect(
+                        "v10.60.0 · 3130" to "芯片与图标按钮补上官方形状变形，漏网默认颜色与形状补齐。",
                         "v10.59.0 · 3130" to "按钮内边距只建一份共享，底栏颜色按主题缓存。",
                         "v10.58.0 · 3121" to "卡片、按钮、芯片的默认阴影高度与边框只建一份共享。",
                         "v10.57.0 · 3121" to "按钮芯片开关等组件默认颜色按主题缓存，数百处不再现建。",
@@ -4597,6 +4601,8 @@ appCardColors(MaterialTheme.colorScheme
                                     }
                                     showCrash = false
                                 },
+                                colors = appTextButtonColors(),
+                                shapes = appButtonShapes(),
                             ) { Text("复制") }
                         },
                         dismissButton = {
@@ -4606,6 +4612,8 @@ appCardColors(MaterialTheme.colorScheme
                                     crashTick += 1
                                     showCrash = false
                                 },
+                                colors = appTextButtonColors(),
+                                shapes = appButtonShapes(),
                             ) { Text("清除") }
                         },
                     )
@@ -5115,6 +5123,7 @@ exit = SharedFadeExit,
                 selected = groupFilter == null,
                 onClick = { groupFilter = null; Haptics.tick() },
                 label = { Text("全部 ${favoritesRaw.size}") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, groupFilter == null),
+                shapes = appFilterChipShapes(),
             )
             FilterChip(
                 colors = appFilterChipColors(),
@@ -5123,6 +5132,7 @@ exit = SharedFadeExit,
                 label = {
                     Text("未分组 " + ungroupedCount)
                 }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, groupFilter == ""),
+                shapes = appFilterChipShapes(),
             )
             for (group in state.favoriteGroups) {
                 FilterChip(
@@ -5149,6 +5159,7 @@ exit = SharedFadeExit,
                             modifier = SharedSize16,
                         )
                     }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, groupFilter == group.id),
+                    shapes = appFilterChipShapes(),
                 )
             }
             FilterChip(
@@ -5167,6 +5178,7 @@ exit = SharedFadeExit,
                         modifier = SharedSize16,
                     )
                 }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, false),
+                shapes = appFilterChipShapes(),
             )
         }
         if (selectedGroup != null) {
@@ -5458,6 +5470,7 @@ exit = SharedFadeExit,
                     selected = tagFilter == null,
                     onClick = { tagFilter = null; Haptics.tick() },
                     label = { Text("全部 ${favoritesRaw.size}") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, tagFilter == null),
+                    shapes = appFilterChipShapes(),
                 )
                 FilterChip(
                     colors = appFilterChipColors(),
@@ -5466,6 +5479,7 @@ exit = SharedFadeExit,
                     label = {
                         Text("未打标签 " + untaggedCount)
                     }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, tagFilter == ""),
+                    shapes = appFilterChipShapes(),
                 )
                 for (tag in shownTags) {
                     FilterChip(
@@ -5481,6 +5495,7 @@ exit = SharedFadeExit,
                                 "$tag " + (tagCounts[tag] ?: 0),
                             )
                         }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, tagFilter == tag),
+                        shapes = appFilterChipShapes(),
                     )
                 }
                 if (allTags.size > 12) {
@@ -5501,6 +5516,7 @@ exit = SharedFadeExit,
                                 },
                             )
                         }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, false),
+                        shapes = appFilterChipShapes(),
                     )
                 }
             }
@@ -5598,6 +5614,7 @@ exit = SharedFadeExit,
                                         Haptics.tick()
                                     },
                                     label = { Text(preset) }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, preset in tagParts),
+                                    shapes = appFilterChipShapes(),
                                 )
                             }
                         }
@@ -5692,6 +5709,7 @@ exit = SharedFadeExit,
                                             }
                                     },
                                     label = { Text(tag) }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, tagFilter == tag),
+                                    shapes = appFilterChipShapes(),
                                 )
                             }
                             TextButton(colors = appTextButtonColors(), onClick = {
@@ -5732,6 +5750,7 @@ exit = SharedFadeExit,
                                                 .then(SharedSize16),
                                         )
                                     }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, groupFilter == appGroup.id),
+                                    shapes = appFilterChipShapes(),
                                 )
                             }
                             TextButton(colors = appTextButtonColors(), onClick = {

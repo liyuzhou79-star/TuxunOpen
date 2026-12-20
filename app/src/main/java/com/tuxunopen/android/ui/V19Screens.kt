@@ -1461,7 +1461,7 @@ fun PerformanceScreen(
                             tick++
                             note = "已重新读取内存、缓存和耗时记录。"
                             Haptics.tick()
-                        }) {
+                        }, shapes = appIconButtonShapes()) {
                             Icon(
                                 Icons.Filled.Refresh,
                                 contentDescription = "重新读取",
@@ -1821,6 +1821,7 @@ fun PerformanceScreen(
                                     },
                                     label = { Text(policy.label) }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, settings.imagePreloadPolicyOption ==
                                         policy),
+                                        shapes = appFilterChipShapes(),
                                 )
                             }
                         }
@@ -1863,6 +1864,7 @@ fun PerformanceScreen(
                                         )
                                     }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, settings.imagePreloadCount ==
                                         count),
+                                        shapes = appFilterChipShapes(),
                                 )
                             }
                         }
@@ -1964,6 +1966,7 @@ fun PerformanceScreen(
                                     },
                                     label = { Text("$count 个") }, elevation = appFilterChipElevation(), border = appFilterChipBorder(true, settings.downloadConcurrency ==
                                         count),
+                                        shapes = appFilterChipShapes(),
                                 )
                             }
                         }
