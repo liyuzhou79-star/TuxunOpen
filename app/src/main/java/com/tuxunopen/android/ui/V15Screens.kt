@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.linkedHashSetDirect
+
 import com.tuxunopen.android.data.arrayListDirect
 import com.tuxunopen.android.data.hashSetDirect
 import com.tuxunopen.android.data.illegalStateDirect
@@ -230,7 +232,7 @@ fun BatchManageScreen(
         // Perf (v6.65.0): map + toSet copied twice;
         // fill the id set directly.
         val installedIds =
-            LinkedHashSet<String>(installedApps.sizeDirect() * 2)
+            linkedHashSetDirect<String>(installedApps.sizeDirect() * 2)
         for (app in installedApps) {
             installedIds.addDirect(app.id)
         }
@@ -1403,7 +1405,7 @@ fun PreloadSettingsCard(state: StoreState) {
         SpacerH6()
         AppCenterRow(
             modifier = SharedFillMaxWidth
-                .semantics(mergeDescendants = true) {
+                .semanticsDirect(mergeDescendants = true) {
                     contentDescription =
                         "连截图一起预加载。" +
                             if (settings.preloadScreenshots) {

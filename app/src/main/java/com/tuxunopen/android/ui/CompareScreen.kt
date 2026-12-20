@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.lastIndexDirect
+
 import com.tuxunopen.android.data.arrayListDirect
 
 import com.tuxunopen.android.data.firstDirect
@@ -459,7 +461,7 @@ private fun CompareTable(
                 AppColumnPaddingVertical6 {
                     for (index in rows.indicesDirect()) {
                         CompareRowView(rows[index])
-                        if (index < rows.lastIndex) {
+                        if (index < rows.lastIndexDirect()) {
                             SpacerH2()
                         }
                     }

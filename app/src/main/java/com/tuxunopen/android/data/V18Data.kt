@@ -1,5 +1,6 @@
 package com.tuxunopen.android.data
 
+
 import androidx.compose.runtime.Immutable
 import android.content.Context
 import org.json.JSONArray
@@ -480,7 +481,7 @@ object MonthlyStorageSnapshotStore {
         if (cached != null && cached.raw == raw &&
             cached.day == day
         ) {
-            return cached.entries
+            return cached.entriesDirect()
         }
         val parsed = try {
             parseJsonArray(jsonArrayDirect(raw))
@@ -582,7 +583,7 @@ object MonthlyStorageSnapshotStore {
         val cap = 64L * 1024 * 1024 * 1024
         fun bytes(obj: JSONObject, key: String): Long =
             obj.optLongDirect(key).coerceInDirect(0L, cap)
-        val byMonth = LinkedHashMap<String, MonthlyStorageSnapshot>()
+        val byMonth = linkedHashMapDirect<String, MonthlyStorageSnapshot>()
         // Fail-safe (v10.1.0): newest sample wins per
         // month, so a far-future recordedAt would
         // block every real sample forever; drop it.
@@ -626,7 +627,7 @@ object MonthlyStorageSnapshotStore {
             }
         }
         // Perf (v6.61.0): collect, sort in place, trim.
-        val months = arrayListDirect(byMonth.values)
+        val months = arrayListDirect(byMonth.valuesDirect())
         months.sortByDescendingDirect { it.monthKey }
         if (months.sizeDirect() > MAX_MONTHS) {
             months.clearRangeDirect(MAX_MONTHS, months.sizeDirect())
@@ -648,7 +649,7 @@ object MonthlyStorageSnapshotStore {
         // copied twice; fill the map directly (later
         // duplicate month still wins).
         val byMonth =
-            LinkedHashMap<String, MonthlyStorageSnapshot>((imported.sizeDirect() * 2).coerceAtMostDirect(512))
+            linkedHashMapDirect<String, MonthlyStorageSnapshot>((imported.sizeDirect() * 2).coerceAtMostDirect(512))
         for (snapshot in list(context)) {
             byMonth[snapshot.monthKey] = snapshot
         }
@@ -665,7 +666,7 @@ object MonthlyStorageSnapshotStore {
         }
         if (changed == 0) return 0
         // Perf (v6.61.0): collect, sort in place, trim.
-        val months = arrayListDirect(byMonth.values)
+        val months = arrayListDirect(byMonth.valuesDirect())
         months.sortByDescendingDirect { it.monthKey }
         if (months.sizeDirect() > MAX_MONTHS) {
             months.clearRangeDirect(MAX_MONTHS, months.sizeDirect())
@@ -917,7 +918,7 @@ object MonthlyUsageReports {
         val prevStart = cal.timeInMillis
         val prevKey = monthKeyOf(prevStart)
 
-        val byDayMap = LinkedHashMap<String, TrafficBucket>()
+        val byDayMap = linkedHashMapDirect<String, TrafficBucket>()
         for (day in 1..daysInMonth) {
             val label = monthKey + "-" + formatPad2(day)
             byDayMap[label] = TrafficBucket(label, 0L, 0)
@@ -939,11 +940,11 @@ object MonthlyUsageReports {
         var prevBytes = 0L
         var largestDownload: DownloadTrafficEntry? = null
         val networkBytes =
-            LongArray(TrafficNetworkKind.entries.sizeDirect())
+            longArrayDirect(TrafficNetworkKind.entries.sizeDirect())
         val networkCounts =
-            IntArray(TrafficNetworkKind.entries.sizeDirect())
+            intArrayDirect(TrafficNetworkKind.entries.sizeDirect())
         val appBuckets =
-            LinkedHashMap<String, TrafficBucket>((traffic.sizeDirect() * 2).coerceAtMostDirect(512))
+            linkedHashMapDirect<String, TrafficBucket>((traffic.sizeDirect() * 2).coerceAtMostDirect(512))
         for (entry in traffic) {
             if (entry.timeMillis in prevStart until start) {
                 prevCount++
@@ -1003,7 +1004,7 @@ object MonthlyUsageReports {
             byDayMap.sizeDirect(),
         )
         var activeDayCount = 0
-        for (bucket in byDayMap.values) {
+        for (bucket in byDayMap.valuesDirect()) {
             byDayList.addDirect(bucket)
             if (bucket.count > 0) activeDayCount++
         }
@@ -1052,7 +1053,7 @@ object MonthlyUsageReports {
             // Perf (v6.61.0): collect, sort in place,
             // trim. Same buckets.
             byApp = runDirect {
-                val buckets = arrayListDirect(appBuckets.values)
+                val buckets = arrayListDirect(appBuckets.valuesDirect())
                 buckets.sortWithDirect(
                     trafficBucketComparator,
                 )
@@ -1807,7 +1808,7 @@ object WidgetDataProvider {
                 // Perf (v6.65.0): filter + associate
                 // copied twice; fill the map directly
                 // (later duplicate id still wins).
-                val out = LinkedHashMap<String, Int>()
+                val out = linkedHashMapDirect<String, Int>()
                 for (note in PersonalNotesStore
                     .list(context)) {
                     if (note.hasRating) {
@@ -1816,7 +1817,7 @@ object WidgetDataProvider {
                 }
                 out
             },
-            installedIds = installed.keys,
+            installedIds = installed.keysDirect(),
             recentlyViewedIds = RecentlyViewedStore.list(context),
         )
         val recommendations = LocalRecommendationEngine.recommend(

@@ -1,5 +1,6 @@
 package com.tuxunopen.android.data
 
+
 import androidx.compose.runtime.Immutable
 import android.content.Context
 import org.json.JSONArray
@@ -208,7 +209,7 @@ object CatalogSubscriptionAlerts {
         )
         wanted.addAllDirect(diff.newlyAddedIds)
         wanted.addAllDirect(diff.updatedIds)
-        val byId = HashMap<String, CatalogApp>(
+        val byId = hashMapDirect<String, CatalogApp>(
             wanted.sizeDirect() * 2,
         )
         for (app in apps) {
@@ -402,7 +403,7 @@ object CatalogSubscriptionStore {
     private fun deduped(
         subs: List<CatalogSubscription>,
     ): List<CatalogSubscription> {
-        val byKey = LinkedHashMap<String, CatalogSubscription>((subs.sizeDirect() * 2).coerceAtMostDirect(512))
+        val byKey = linkedHashMapDirect<String, CatalogSubscription>((subs.sizeDirect() * 2).coerceAtMostDirect(512))
         for (sub in subs) {
             val existing = byKey[sub.key]
             byKey[sub.key] = if (existing == null) {
@@ -436,7 +437,7 @@ object CatalogSubscriptionStore {
             }
         }
         // Perf (v6.61.0): sort in place, trim in place.
-        val list = sorted(arrayListDirect(byKey.values))
+        val list = sorted(arrayListDirect(byKey.valuesDirect()))
         if (list.sizeDirect() > MAX_SUBSCRIPTIONS) {
             list.clearRangeDirect(MAX_SUBSCRIPTIONS, list.sizeDirect())
         }
@@ -463,7 +464,7 @@ object CatalogSubscriptionStore {
         if (cached != null && cached.raw == raw &&
             cached.day == day
         ) {
-            return cached.entries
+            return cached.entriesDirect()
         }
         val parsed = try {
             parseJsonArray(jsonArrayDirect(raw))
@@ -916,7 +917,7 @@ val recentSamples: List<PerfSample>,
 // Slim (v6.10.0): each total rescanned the summaries;
 // one lazy pass now serves both, numbers unchanged.
 private val totals: IntArray by lazy {
-val out = IntArray(2)
+val out = intArrayDirect(2)
 for (summary in summaries) {
 out[0] += summary.sampleCount
 out[1] += summary.failureCount
@@ -1047,7 +1048,7 @@ val cached = samplesCache
 if (cached != null && cached.raw == raw &&
 cached.day == day
 ) {
-return cached.entries
+return cached.entriesDirect()
 }
 val parsed = try {
 val arr = jsonArrayDirect(raw)

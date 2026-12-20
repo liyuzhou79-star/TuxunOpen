@@ -6,6 +6,14 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.hashMapDirect
+
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+
+import androidx.compose.ui.unit.DpSize
+
+import androidx.compose.ui.unit.Dp
+
 import com.tuxunopen.android.data.fileDirect
 import com.tuxunopen.android.data.intentDirect
 import com.tuxunopen.android.data.urlDirect
@@ -784,7 +792,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
         // inputs it is built from.
         val tileColor = appSurfaceContainerHighColor()
         val iconModifier = rememberDirect(size, shape, tileColor) {
-            Modifier.size(size.dpDirect()).clip(shape)
+            Modifier.sizeDirect(size.dpDirect()).clip(shape)
                 .background(tileColor)
         }
         Image(
@@ -813,12 +821,12 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
         // No official icon source for this app: honest generic placeholder,
         // never a redrawn fake brand mark.
         val tileModifier = rememberDirect(size, shape, bg) {
-            Modifier.size(size.dpDirect()).clip(shape).background(bg)
+            Modifier.sizeDirect(size.dpDirect()).clip(shape).background(bg)
         }
         val glyphModifier = rememberDirect(size) {
-            Modifier.size((size * 0.52f).dpDirect())
+            Modifier.sizeDirect((size * 0.52f).dpDirect())
         }
-        Box(
+        AppBoxDirect(
             modifier = tileModifier,
             contentAlignment = SharedAlignmentCenter,
         ) {
@@ -904,15 +912,15 @@ internal val PageSpacedBy10 = Arrangement.spacedBy(10.dpDirect())
 // Composition runs on the main thread, so no
 // locking is needed.
 private var cachedTokenScheme: ColorScheme? = null
-private val cachedTokenColors = HashMap<String, Color>()
+private val cachedTokenColors = hashMapDirect<String, Color>()
 private var cachedTokenTypography:
     androidx.compose.material3.Typography? = null
 private val cachedTokenStyles =
-    HashMap<String, androidx.compose.ui.text.TextStyle>()
+    hashMapDirect<String, androidx.compose.ui.text.TextStyle>()
 private var cachedTokenShapes:
     androidx.compose.material3.Shapes? = null
 private val cachedTokenShapesByName =
-    HashMap<String, Shape>()
+    hashMapDirect<String, Shape>()
 
 @Composable
 private fun cachedThemeColor(
@@ -1548,7 +1556,7 @@ internal fun AppLinearProgress(
 internal fun AppBodyText(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
@@ -1570,7 +1578,7 @@ internal fun AppBodyText(
 internal fun AppBodyText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
@@ -1592,7 +1600,7 @@ internal fun AppBodyText(
 internal fun AppSmallText(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
@@ -1614,7 +1622,7 @@ internal fun AppSmallText(
 internal fun AppSmallText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
@@ -1636,7 +1644,7 @@ internal fun AppSmallText(
 internal fun AppLargeText(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
@@ -1658,7 +1666,7 @@ internal fun AppLargeText(
 internal fun AppLargeText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
@@ -1680,7 +1688,7 @@ internal fun AppLargeText(
 internal fun AppTitleText(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
@@ -1702,7 +1710,7 @@ internal fun AppTitleText(
 internal fun AppTitleText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
@@ -1724,7 +1732,7 @@ internal fun AppTitleText(
 internal fun AppTitleBoldText(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
@@ -1746,7 +1754,7 @@ internal fun AppTitleBoldText(
 internal fun AppTitleBoldText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
@@ -1768,7 +1776,7 @@ internal fun AppTitleBoldText(
 internal fun AppTitleSemiBoldText(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
@@ -1790,7 +1798,7 @@ internal fun AppTitleSemiBoldText(
 internal fun AppTitleSemiBoldText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
@@ -1812,7 +1820,7 @@ internal fun AppTitleSemiBoldText(
 internal fun AppBodySemiBoldText(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
@@ -1834,7 +1842,7 @@ internal fun AppBodySemiBoldText(
 internal fun AppBodySemiBoldText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
@@ -1856,7 +1864,7 @@ internal fun AppBodySemiBoldText(
 internal fun AppHeadlineBoldText(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
@@ -1878,7 +1886,7 @@ internal fun AppHeadlineBoldText(
 internal fun AppHeadlineBoldText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
@@ -1900,13 +1908,13 @@ internal fun AppHeadlineBoldText(
 internal fun AppIcon(
     imageVector: ImageVector,
     modifier: Modifier = Modifier,
-    tint: Color = Color.Unspecified,
+    tint: Color = SharedColorUnspecified,
 ) {
     Icon(
         imageVector = imageVector,
         contentDescription = null,
         modifier = modifier,
-        tint = if (tint == Color.Unspecified) {
+        tint = if (tint == SharedColorUnspecified) {
             androidx.compose.material3.LocalContentColor.current
         } else {
             tint
@@ -1921,7 +1929,7 @@ internal fun AppCenterRow(
         Arrangement.Start,
     content: @Composable RowScope.() -> Unit,
 ) {
-    Row(
+    AppRowDirect(
         modifier = modifier,
         horizontalArrangement = horizontalArrangement,
         verticalAlignment = Alignment.CenterVertically,
@@ -2033,7 +2041,7 @@ internal fun AppAssistChip(
 // only the object identity becomes stable for
 // skipping. A scheme change rebuilds the table.
 private var cachedSharedDefaultsScheme: ColorScheme? = null
-private val cachedSharedDefaults = HashMap<String, Any>()
+private val cachedSharedDefaults = hashMapDirect<String, Any>()
 
 @Composable
 private fun <T : Any> sharedDefault(
@@ -2297,7 +2305,7 @@ internal val SharedPaddingV8: Modifier = Modifier.paddingDirect(vertical = 8.dpD
 // and are capped. Main thread only.
 private var cachedCardColors2For: ColorScheme? = null
 private val cachedCardColors2 =
-    HashMap<Long, HashMap<Long, CardColors>>()
+    hashMapDirect<Long, HashMap<Long, CardColors>>()
 
 @Composable
 internal fun appCardColors(
@@ -2311,7 +2319,7 @@ internal fun appCardColors(
     }
     val inner = cachedCardColors2[
         containerColor.value.toLongDirect()
-    ] ?: HashMap<Long, CardColors>().alsoDirect {
+    ] ?: hashMapDirect<Long, CardColors>().alsoDirect {
         cachedCardColors2[
             containerColor.value.toLongDirect()
         ] = it
@@ -2327,7 +2335,7 @@ internal fun appCardColors(
         cachedCardColors2.clearDirect()
         cachedCardColors2[
             containerColor.value.toLongDirect()
-        ] = HashMap<Long, CardColors>().alsoDirect {
+        ] = hashMapDirect<Long, CardColors>().alsoDirect {
             it[key] = fresh
         }
         return fresh
@@ -2363,7 +2371,7 @@ internal fun appCardColors(
     }
     val inner = mid[
         disabledContainerColor.value.toLongDirect()
-    ] ?: HashMap<Long, CardColors>().alsoDirect {
+    ] ?: hashMapDirect<Long, CardColors>().alsoDirect {
         mid[disabledContainerColor.value.toLongDirect()] = it
     }
     val key = disabledContentColor.value.toLongDirect()
@@ -2389,7 +2397,7 @@ internal fun appCardColors(
     }
     val innerAfter = midAfter[
         disabledContainerColor.value.toLongDirect()
-    ] ?: HashMap<Long, CardColors>().alsoDirect {
+    ] ?: hashMapDirect<Long, CardColors>().alsoDirect {
         midAfter[
             disabledContainerColor.value.toLongDirect()
         ] = it
@@ -2407,7 +2415,7 @@ internal fun appCardColors(
 // exactly what the merge produced. A theme typography
 // change clears the table. Main thread only.
 private var cachedTextStylesFor: Typography? = null
-private val cachedTextStyles = HashMap<Int, TextStyle>()
+private val cachedTextStyles = hashMapDirect<Int, TextStyle>()
 
 @Composable
 internal fun sharedTextStyle(
@@ -2457,7 +2465,7 @@ internal fun sharedTextStyle(
 // scope -- and share that instance everywhere.
 // Shares are identical; composition is
 // main-thread only and the table is capped.
-private val cachedWeightModifiers = HashMap<Int, Modifier>()
+private val cachedWeightModifiers = hashMapDirect<Int, Modifier>()
 
 internal fun RowScope.sharedWeight(weight: Float): Modifier {
     val key = weight.toRawBits()
@@ -2511,7 +2519,7 @@ internal fun sharedClipModifier(shape: Shape): Modifier {
 // new shape object, so the pair rebuilds then.
 // Order and values identical to the old chain.
 private val cachedThenClipModifiers =
-    HashMap<Pair<Modifier, Shape>, Modifier>()
+    hashMapDirect<Pair<Modifier, Shape>, Modifier>()
 
 internal fun sharedThenClip(
     base: Modifier,
@@ -2529,7 +2537,7 @@ internal fun sharedThenClip(
 }
 
 private val cachedBackgroundModifiers =
-    HashMap<Long, Modifier>()
+    hashMapDirect<Long, Modifier>()
 
 internal fun sharedBackgroundModifier(
     color: Color,
@@ -2880,143 +2888,143 @@ internal val IconMirroredMenuBook: ImageVector = Icons.AutoMirrored.Filled.MenuB
 // receiver, so weight/align in children resolve
 // as before. Sizes, padding and look unchanged.
 @Composable
-internal fun SpacerH2() { Spacer(SharedHeight2) }
+internal fun SpacerH2() { AppSpacerDirect(SharedHeight2) }
 @Composable
-internal fun SpacerH3() { Spacer(SharedHeight3) }
+internal fun SpacerH3() { AppSpacerDirect(SharedHeight3) }
 @Composable
-internal fun SpacerH4() { Spacer(SharedHeight4) }
+internal fun SpacerH4() { AppSpacerDirect(SharedHeight4) }
 @Composable
-internal fun SpacerH5() { Spacer(SharedHeight5) }
+internal fun SpacerH5() { AppSpacerDirect(SharedHeight5) }
 @Composable
-internal fun SpacerH6() { Spacer(SharedHeight6) }
+internal fun SpacerH6() { AppSpacerDirect(SharedHeight6) }
 @Composable
-internal fun SpacerH8() { Spacer(SharedHeight8) }
+internal fun SpacerH8() { AppSpacerDirect(SharedHeight8) }
 @Composable
-internal fun SpacerH10() { Spacer(SharedHeight10) }
+internal fun SpacerH10() { AppSpacerDirect(SharedHeight10) }
 @Composable
-internal fun SpacerH12() { Spacer(SharedHeight12) }
+internal fun SpacerH12() { AppSpacerDirect(SharedHeight12) }
 @Composable
-internal fun SpacerH14() { Spacer(SharedHeight14) }
+internal fun SpacerH14() { AppSpacerDirect(SharedHeight14) }
 @Composable
-internal fun SpacerH16() { Spacer(SharedHeight16) }
+internal fun SpacerH16() { AppSpacerDirect(SharedHeight16) }
 @Composable
-internal fun SpacerH18() { Spacer(SharedHeight18) }
+internal fun SpacerH18() { AppSpacerDirect(SharedHeight18) }
 @Composable
-internal fun SpacerH24() { Spacer(SharedHeight24) }
+internal fun SpacerH24() { AppSpacerDirect(SharedHeight24) }
 @Composable
-internal fun SpacerH28() { Spacer(SharedHeight28) }
+internal fun SpacerH28() { AppSpacerDirect(SharedHeight28) }
 @Composable
-internal fun SpacerW4() { Spacer(SharedWidth4) }
+internal fun SpacerW4() { AppSpacerDirect(SharedWidth4) }
 @Composable
-internal fun SpacerW6() { Spacer(SharedWidth6) }
+internal fun SpacerW6() { AppSpacerDirect(SharedWidth6) }
 @Composable
-internal fun SpacerW8() { Spacer(SharedWidth8) }
+internal fun SpacerW8() { AppSpacerDirect(SharedWidth8) }
 @Composable
-internal fun SpacerW10() { Spacer(SharedWidth10) }
+internal fun SpacerW10() { AppSpacerDirect(SharedWidth10) }
 @Composable
-internal fun SpacerW12() { Spacer(SharedWidth12) }
+internal fun SpacerW12() { AppSpacerDirect(SharedWidth12) }
 @Composable
-internal fun SpacerW14() { Spacer(SharedWidth14) }
+internal fun SpacerW14() { AppSpacerDirect(SharedWidth14) }
 @Composable
-internal fun SpacerW16() { Spacer(SharedWidth16) }
+internal fun SpacerW16() { AppSpacerDirect(SharedWidth16) }
 @Composable
-internal fun SpacerW18() { Spacer(SharedWidth18) }
+internal fun SpacerW18() { AppSpacerDirect(SharedWidth18) }
 @Composable
 internal fun AppColumnFillMaxSize(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier = SharedFillMaxSize, content = content)
+    AppColumnDirect(modifier = SharedFillMaxSize, content = content)
 }
 @Composable
 internal fun AppColumnFillMaxWidth(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier = SharedFillMaxWidth, content = content)
+    AppColumnDirect(modifier = SharedFillMaxWidth, content = content)
 }
 @Composable
 internal fun AppColumnFillMaxWidthPadding16(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier = SharedFillMaxWidthPadding16, content = content)
+    AppColumnDirect(modifier = SharedFillMaxWidthPadding16, content = content)
 }
 @Composable
 internal fun AppColumnFillMaxWidthPaddingV4(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier = SharedFillMaxWidthPaddingV4, content = content)
+    AppColumnDirect(modifier = SharedFillMaxWidthPaddingV4, content = content)
 }
 @Composable
 internal fun AppColumnFillMaxWidthPaddingV5(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier = SharedFillMaxWidthPaddingV5, content = content)
+    AppColumnDirect(modifier = SharedFillMaxWidthPaddingV5, content = content)
 }
 @Composable
 internal fun AppColumnPadding14(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier = SharedPadding14, content = content)
+    AppColumnDirect(modifier = SharedPadding14, content = content)
 }
 @Composable
 internal fun AppColumnPadding16(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier = SharedPadding16, content = content)
+    AppColumnDirect(modifier = SharedPadding16, content = content)
 }
 @Composable
 internal fun AppColumnPadding18(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier = SharedPadding18, content = content)
+    AppColumnDirect(modifier = SharedPadding18, content = content)
 }
 @Composable
 internal fun AppColumnPadding20(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier = SharedPadding20, content = content)
+    AppColumnDirect(modifier = SharedPadding20, content = content)
 }
 @Composable
 internal fun AppColumnPadding22(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier = SharedPadding22, content = content)
+    AppColumnDirect(modifier = SharedPadding22, content = content)
 }
 @Composable
 internal fun AppColumnPaddingH18(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier = SharedPaddingH18, content = content)
+    AppColumnDirect(modifier = SharedPaddingH18, content = content)
 }
 @Composable
 internal fun AppColumnPaddingH18V10(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier = SharedPaddingH18V10, content = content)
+    AppColumnDirect(modifier = SharedPaddingH18V10, content = content)
 }
 @Composable
 internal fun AppColumnPaddingH18V12(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier = SharedPaddingH18V12, content = content)
+    AppColumnDirect(modifier = SharedPaddingH18V12, content = content)
 }
 @Composable
 internal fun AppColumnPaddingH18V14(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier = SharedPaddingH18V14, content = content)
+    AppColumnDirect(modifier = SharedPaddingH18V14, content = content)
 }
 @Composable
 internal fun AppColumnPaddingVertical6(
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier = SharedPaddingVertical6, content = content)
+    AppColumnDirect(modifier = SharedPaddingVertical6, content = content)
 }
 @Composable
 internal fun AppRowSpaced10(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
-    Row(modifier = modifier,
+    AppRowDirect(modifier = modifier,
         horizontalArrangement = PageSpacedBy10,
         content = content)
 }
@@ -3025,7 +3033,7 @@ internal fun AppRowSpaced8(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
-    Row(modifier = modifier,
+    AppRowDirect(modifier = modifier,
         horizontalArrangement = SpacedBy8,
         content = content)
 }
@@ -3034,7 +3042,7 @@ internal fun AppColumnSpaced10(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier = modifier,
+    AppColumnDirect(modifier = modifier,
         verticalArrangement = PageSpacedBy10,
         content = content)
 }
@@ -3123,7 +3131,7 @@ internal fun AppPageList16(
 internal fun AppFillRowSpaced10(
     content: @Composable RowScope.() -> Unit,
 ) {
-    Row(
+    AppRowDirect(
         modifier = SharedFillMaxWidth,
         horizontalArrangement = PageSpacedBy10,
         content = content,
@@ -3179,7 +3187,7 @@ internal fun AppColumnSpaced8(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(
+    AppColumnDirect(
         modifier = modifier,
         verticalArrangement = SpacedBy8,
         content = content,
@@ -3190,7 +3198,7 @@ internal fun AppColumnSpaced12(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(
+    AppColumnDirect(
         modifier = modifier,
         verticalArrangement = SpacedBy12,
         content = content,
@@ -3201,7 +3209,7 @@ internal fun AppColumnSpaced6(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(
+    AppColumnDirect(
         modifier = modifier,
         verticalArrangement = SpacedBy6,
         content = content,
@@ -3212,7 +3220,7 @@ internal fun AppColumnSpaced14(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(
+    AppColumnDirect(
         modifier = modifier,
         verticalArrangement = SpacedBy14,
         content = content,
@@ -3223,7 +3231,7 @@ internal fun AppColumnCentered(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(
+    AppColumnDirect(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         content = content,
@@ -3234,7 +3242,7 @@ internal fun AppColumnCenterBoth(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(
+    AppColumnDirect(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -3246,7 +3254,7 @@ internal fun AppRowTop(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
-    Row(
+    AppRowDirect(
         modifier = modifier,
         verticalAlignment = Alignment.Top,
         content = content,
@@ -3257,7 +3265,7 @@ internal fun AppRowEnd(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
-    Row(
+    AppRowDirect(
         modifier = modifier,
         horizontalArrangement = Arrangement.End,
         content = content,
@@ -3268,7 +3276,7 @@ internal fun AppRowSpaceBetween(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
-    Row(
+    AppRowDirect(
         modifier = modifier,
         horizontalArrangement = Arrangement.SpaceBetween,
         content = content,
@@ -3279,7 +3287,7 @@ internal fun AppRowSpaced10Bottom(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
-    Row(
+    AppRowDirect(
         modifier = modifier,
         horizontalArrangement = PageSpacedBy10,
         verticalAlignment = Alignment.Bottom,
@@ -3291,7 +3299,7 @@ internal fun AppRowSpaced8Bottom(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
 ) {
-    Row(
+    AppRowDirect(
         modifier = modifier,
         horizontalArrangement = SpacedBy8,
         verticalAlignment = Alignment.Bottom,
@@ -3351,13 +3359,13 @@ internal fun AppDescribedIcon(
     imageVector: ImageVector,
     contentDescription: String?,
     modifier: Modifier = Modifier,
-    tint: Color = Color.Unspecified,
+    tint: Color = SharedColorUnspecified,
 ) {
     Icon(
         imageVector = imageVector,
         contentDescription = contentDescription,
         modifier = modifier,
-        tint = if (tint == Color.Unspecified) {
+        tint = if (tint == SharedColorUnspecified) {
             androidx.compose.material3.LocalContentColor.current
         } else {
             tint
@@ -3368,7 +3376,7 @@ internal fun AppDescribedIcon(
 internal fun AppTitleSmallSemiBoldText(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
@@ -3387,7 +3395,7 @@ internal fun AppTitleSmallSemiBoldText(
 internal fun AppTitleSmallSemiBoldText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
@@ -3406,7 +3414,7 @@ internal fun AppTitleSmallSemiBoldText(
 internal fun AppTitleSmallBoldText(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
@@ -3425,7 +3433,7 @@ internal fun AppTitleSmallBoldText(
 internal fun AppTitleSmallBoldText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
@@ -3444,7 +3452,7 @@ internal fun AppTitleSmallBoldText(
 internal fun AppHeadlineSmallBoldText(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
@@ -3463,7 +3471,7 @@ internal fun AppHeadlineSmallBoldText(
 internal fun AppHeadlineSmallBoldText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
@@ -3482,7 +3490,7 @@ internal fun AppHeadlineSmallBoldText(
 internal fun AppHeadlineMediumBoldText(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
@@ -3501,7 +3509,7 @@ internal fun AppHeadlineMediumBoldText(
 internal fun AppHeadlineMediumBoldText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
@@ -3520,7 +3528,7 @@ internal fun AppHeadlineMediumBoldText(
 internal fun AppTitleSmallText(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
@@ -3539,7 +3547,7 @@ internal fun AppTitleSmallText(
 internal fun AppTitleSmallText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
@@ -3558,7 +3566,7 @@ internal fun AppTitleSmallText(
 internal fun AppBoldText(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
@@ -3577,7 +3585,7 @@ internal fun AppBoldText(
 internal fun AppBoldText(
     text: androidx.compose.ui.text.AnnotatedString,
     modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
+    color: Color = SharedColorUnspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
     overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = SharedIntMaxValue,
@@ -3601,8 +3609,8 @@ internal fun AppBoldText(
 // every site; chained modifiers still stack on
 // top and every size value is unchanged.
 internal val SharedPaddingH18V10: Modifier = Modifier.paddingDirect(horizontal = 18.dpDirect(), vertical = 10.dpDirect())
-internal val SharedFillMaxWidth: Modifier = Modifier.fillMaxWidth()
-internal val SharedFillMaxSize: Modifier = Modifier.fillMaxSize()
+internal val SharedFillMaxWidth: Modifier = Modifier.fillMaxWidthDirect()
+internal val SharedFillMaxSize: Modifier = Modifier.fillMaxSizeDirect()
 internal val SharedPadding18: Modifier = Modifier.paddingDirect(18.dpDirect())
 internal val SharedPadding16: Modifier = Modifier.paddingDirect(16.dpDirect())
 internal val SharedPadding20: Modifier = Modifier.paddingDirect(20.dpDirect())
@@ -3620,13 +3628,13 @@ internal val SharedWidth10: Modifier = Modifier.widthDirect(10.dpDirect())
 internal val SharedWidth12: Modifier = Modifier.widthDirect(12.dpDirect())
 internal val SharedWidth14: Modifier = Modifier.widthDirect(14.dpDirect())
 internal val SharedWidth16: Modifier = Modifier.widthDirect(16.dpDirect())
-internal val SharedSize16: Modifier = Modifier.size(16.dpDirect())
-internal val SharedSize18: Modifier = Modifier.size(18.dpDirect())
-internal val SharedSize20: Modifier = Modifier.size(20.dpDirect())
-internal val SharedSize24: Modifier = Modifier.size(24.dpDirect())
-internal val SharedSize28: Modifier = Modifier.size(28.dpDirect())
-internal val SharedSize44: Modifier = Modifier.size(44.dpDirect())
-internal val SharedSize48: Modifier = Modifier.size(48.dpDirect())
+internal val SharedSize16: Modifier = Modifier.sizeDirect(16.dpDirect())
+internal val SharedSize18: Modifier = Modifier.sizeDirect(18.dpDirect())
+internal val SharedSize20: Modifier = Modifier.sizeDirect(20.dpDirect())
+internal val SharedSize24: Modifier = Modifier.sizeDirect(24.dpDirect())
+internal val SharedSize28: Modifier = Modifier.sizeDirect(28.dpDirect())
+internal val SharedSize44: Modifier = Modifier.sizeDirect(44.dpDirect())
+internal val SharedSize48: Modifier = Modifier.sizeDirect(48.dpDirect())
 
 // Perf (v10.53.0): remaining repeated standalone
 // Modifier constants (height/width/size/padding)
@@ -3639,8 +3647,8 @@ internal val SharedHeight14: Modifier = Modifier.heightDirect(14.dpDirect())
 internal val SharedHeight16: Modifier = Modifier.heightDirect(16.dpDirect())
 internal val SharedHeight18: Modifier = Modifier.heightDirect(18.dpDirect())
 internal val SharedWidth28: Modifier = Modifier.widthDirect(28.dpDirect())
-internal val SharedSize40: Modifier = Modifier.size(40.dpDirect())
-internal val SharedSize56: Modifier = Modifier.size(56.dpDirect())
+internal val SharedSize40: Modifier = Modifier.sizeDirect(40.dpDirect())
+internal val SharedSize56: Modifier = Modifier.sizeDirect(56.dpDirect())
 internal val SharedPadding22: Modifier = Modifier.paddingDirect(22.dpDirect())
 internal val SharedPaddingVertical6: Modifier = Modifier.paddingDirect(vertical = 6.dpDirect())
 internal val SharedPaddingTop8: Modifier = Modifier.paddingDirect(top = 8.dpDirect())
@@ -3658,9 +3666,9 @@ internal val SharedPaddingH4V6: Modifier = Modifier.paddingDirect(horizontal = 4
 // chains on already-shared bases) were rebuilt on
 // every recomposition. One shared instance per
 // constant; every size value is unchanged.
-internal val SharedWidthIn64To96: Modifier = Modifier.widthIn(min = 64.dpDirect(), max = 96.dpDirect())
-internal val SharedWidthIn220To280: Modifier = Modifier.widthIn(min = 220.dpDirect(), max = 280.dpDirect())
-internal val SharedWidthIn104To160: Modifier = Modifier.widthIn(min = 104.dpDirect(), max = 160.dpDirect())
+internal val SharedWidthIn64To96: Modifier = Modifier.widthInDirect(min = 64.dpDirect(), max = 96.dpDirect())
+internal val SharedWidthIn220To280: Modifier = Modifier.widthInDirect(min = 220.dpDirect(), max = 280.dpDirect())
+internal val SharedWidthIn104To160: Modifier = Modifier.widthInDirect(min = 104.dpDirect(), max = 160.dpDirect())
 internal val SharedFillMaxWidthHeight8: Modifier = SharedFillMaxWidth.heightDirect(8.dpDirect())
 internal val SharedFillMaxWidthPaddingV5: Modifier = SharedFillMaxWidth.paddingDirect(vertical = 5.dpDirect())
 internal val SharedFillMaxWidthPadding14: Modifier = SharedFillMaxWidth.paddingDirect(14.dpDirect())
@@ -3682,14 +3690,14 @@ internal val SharedPaddingH14V9: Modifier =
     Modifier.paddingDirect(horizontal = 14.dpDirect(), vertical = 9.dpDirect())
 internal val SharedPaddingTop8Bottom6: Modifier =
     Modifier.paddingDirect(top = 8.dpDirect(), bottom = 6.dpDirect())
-internal val SharedSize22: Modifier = Modifier.size(22.dpDirect())
+internal val SharedSize22: Modifier = Modifier.sizeDirect(22.dpDirect())
 internal val SharedPadding2: Modifier = Modifier.paddingDirect(2.dpDirect())
 internal val SharedPaddingH32V48: Modifier =
     Modifier.paddingDirect(horizontal = 32.dpDirect(), vertical = 48.dpDirect())
-internal val SharedSize84: Modifier = Modifier.size(84.dpDirect())
+internal val SharedSize84: Modifier = Modifier.sizeDirect(84.dpDirect())
 internal val SharedPaddingStart4Top24Bottom12: Modifier =
     Modifier.paddingDirect(start = 4.dpDirect(), top = 24.dpDirect(), bottom = 12.dpDirect())
-internal val SharedFillMaxHeight: Modifier = Modifier.fillMaxHeight()
+internal val SharedFillMaxHeight: Modifier = Modifier.fillMaxHeightDirect()
 internal val SharedPaddingStart16End4Top12Bottom12: Modifier =
     Modifier.paddingDirect(
         start = 16.dpDirect(), end = 4.dpDirect(), top = 12.dpDirect(), bottom = 12.dpDirect(),
@@ -3703,10 +3711,10 @@ internal val SharedPaddingBottom22: Modifier =
     Modifier.paddingDirect(bottom = 22.dpDirect())
 internal val SharedPaddingH2V8: Modifier =
     Modifier.paddingDirect(horizontal = 2.dpDirect(), vertical = 8.dpDirect())
-internal val SharedSize32: Modifier = Modifier.size(32.dpDirect())
+internal val SharedSize32: Modifier = Modifier.sizeDirect(32.dpDirect())
 internal val SharedWidth22: Modifier = Modifier.widthDirect(22.dpDirect())
-internal val SharedSize30: Modifier = Modifier.size(30.dpDirect())
-internal val SharedSize26: Modifier = Modifier.size(26.dpDirect())
+internal val SharedSize30: Modifier = Modifier.sizeDirect(30.dpDirect())
+internal val SharedSize26: Modifier = Modifier.sizeDirect(26.dpDirect())
 internal val SharedPaddingStart4Top14: Modifier =
     Modifier.paddingDirect(start = 4.dpDirect(), top = 14.dpDirect())
 internal val SharedPaddingH18: Modifier =
@@ -3723,7 +3731,7 @@ internal val SharedPaddingStart4: Modifier =
     Modifier.paddingDirect(start = 4.dpDirect())
 internal val SharedPaddingStart4Top4: Modifier =
     Modifier.paddingDirect(start = 4.dpDirect(), top = 4.dpDirect())
-internal val SharedSize80: Modifier = Modifier.size(80.dpDirect())
+internal val SharedSize80: Modifier = Modifier.sizeDirect(80.dpDirect())
 internal val SharedWidth24: Modifier = Modifier.widthDirect(24.dpDirect())
 internal val SharedWidth30: Modifier = Modifier.widthDirect(30.dpDirect())
 internal val SharedPaddingStart16End4Bottom8: Modifier =
@@ -3734,25 +3742,25 @@ internal val SharedPaddingTop6: Modifier =
     Modifier.paddingDirect(top = 6.dpDirect())
 internal val SharedPaddingH4V8: Modifier =
     Modifier.paddingDirect(horizontal = 4.dpDirect(), vertical = 8.dpDirect())
-internal val SharedSize52: Modifier = Modifier.size(52.dpDirect())
+internal val SharedSize52: Modifier = Modifier.sizeDirect(52.dpDirect())
 internal val SharedFillMaxWidth55Height18: Modifier =
-    Modifier.fillMaxWidth(0.55f).heightDirect(18.dpDirect())
+    Modifier.fillMaxWidthDirect(0.55f).heightDirect(18.dpDirect())
 internal val SharedFillMaxWidth85Height14: Modifier =
-    Modifier.fillMaxWidth(0.85f).heightDirect(14.dpDirect())
+    Modifier.fillMaxWidthDirect(0.85f).heightDirect(14.dpDirect())
 internal val SharedFillMaxWidth40Height12: Modifier =
-    Modifier.fillMaxWidth(0.4f).heightDirect(12.dpDirect())
+    Modifier.fillMaxWidthDirect(0.4f).heightDirect(12.dpDirect())
 internal val SharedHeight40: Modifier = Modifier.heightDirect(40.dpDirect())
 internal val SharedPaddingH24V16: Modifier =
     Modifier.paddingDirect(horizontal = 24.dpDirect(), vertical = 16.dpDirect())
 internal val SharedPaddingH8V12: Modifier =
     Modifier.paddingDirect(horizontal = 8.dpDirect(), vertical = 12.dpDirect())
-internal val SharedSize120: Modifier = Modifier.size(120.dpDirect())
-internal val SharedSize60: Modifier = Modifier.size(60.dpDirect())
+internal val SharedSize120: Modifier = Modifier.sizeDirect(120.dpDirect())
+internal val SharedSize60: Modifier = Modifier.sizeDirect(60.dpDirect())
 internal val SharedHeight28: Modifier = Modifier.heightDirect(28.dpDirect())
 internal val SharedPaddingV16: Modifier =
     Modifier.paddingDirect(vertical = 16.dpDirect())
-internal val SharedSize10: Modifier = Modifier.size(10.dpDirect())
-internal val SharedSize8: Modifier = Modifier.size(8.dpDirect())
+internal val SharedSize10: Modifier = Modifier.sizeDirect(10.dpDirect())
+internal val SharedSize8: Modifier = Modifier.sizeDirect(8.dpDirect())
 
 
 // Perf (v10.53.0): shared remember-state factories.
@@ -3864,7 +3872,7 @@ internal fun appButtonShapes(): ButtonShapes {
 // elevation and borders are unchanged. The outlined
 // text field default shape is cached the same way.
 private var cachedChipShapesFor: Shapes? = null
-private val cachedChipShapes = HashMap<String, ChipShapes>()
+private val cachedChipShapes = hashMapDirect<String, ChipShapes>()
 
 @Composable
 private fun cachedChipShapes(
@@ -3998,7 +4006,7 @@ internal fun AppOutlinedTextField(
 // Defaults factory's own output, identical to
 // before; only object identity becomes stable.
 private var cachedBorderScheme: ColorScheme? = null
-private val cachedBorders = HashMap<String, Any>()
+private val cachedBorders = hashMapDirect<String, Any>()
 
 @Composable
 private fun <T : Any> cachedBorder(
@@ -4094,7 +4102,7 @@ internal fun appInfoChipBorder(): BorderStroke =
     }
 
 private var cachedCardColorsFor: ColorScheme? = null
-private val cachedCardColors = HashMap<Long, CardColors>()
+private val cachedCardColors = hashMapDirect<Long, CardColors>()
 
 @Composable
 internal fun appCardColors(containerColor: Color): CardColors {
@@ -5080,7 +5088,7 @@ fun InstallButton(
     AnimatedContent(targetState = kind, label = "install-button", transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null }) {
         when (val state = download) {
             is DownloadState.Downloading -> {
-                Column(modifier = modifier) {
+                AppColumnDirect(modifier = modifier) {
                     AppButton(
                         onClick = onCancel,
                     ) {
@@ -5254,7 +5262,7 @@ fun AppRow(
         ) {
             AppIcon(app, size = 56)
             SpacerW16()
-            Column(modifier = sharedWeight(1f)) {
+            AppColumnDirect(modifier = sharedWeight(1f)) {
                 // Name owns its line; badges wrap below in a
                 // FlowRow (v2.3.0 family audit). Badges sharing
                 // the name Row squeezed long names and clipped
@@ -5381,7 +5389,7 @@ fun EmptyState(
     onAction: (() -> Unit)? = null,
 ) {
     AppColumnCenterBoth(modifier = SharedFillMaxWidthPaddingH32V48) {
-        Box(
+        AppBoxDirect(
             modifier = sharedThenClip(SharedSize84, appExtraLargeShape())
                 .thenDirect(sharedBackgroundModifier(appSurfaceContainerHighColor())),
             contentAlignment = SharedAlignmentCenter,
@@ -5418,7 +5426,7 @@ fun SectionTitle(text: String) {
         // 大换新 (v6.97.0, Play section headers):
         style = sharedTextStyle(3, SharedFontWeightBold),
         modifier = SharedPaddingStart4Top24Bottom12
-            .semantics { heading() },
+            .semanticsDirect { heading() },
     )
 }
 
@@ -5454,7 +5462,7 @@ fun RemoteImage(
             contentScale = contentScale,
         )
     } else {
-        Box(modifier = modifier.thenDirect(sharedBackgroundModifier(appSurfaceContainerHighColor())))
+        AppBoxDirect(modifier = modifier.thenDirect(sharedBackgroundModifier(appSurfaceContainerHighColor())))
     }
 }
 
@@ -5660,7 +5668,7 @@ internal fun AppColumn(
     modifier: Modifier,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
-    Column(modifier = modifier, content = content)
+    AppColumnDirect(modifier = modifier, content = content)
 }
 
 @Composable
@@ -5668,7 +5676,7 @@ internal fun AppBox(
     modifier: Modifier,
     content: @Composable BoxScope.() -> Unit = {},
 ) {
-    Box(modifier = modifier, content = content)
+    AppBoxDirect(modifier = modifier, content = content)
 }
 
 @Composable
@@ -5676,7 +5684,7 @@ internal fun AppCenterBox(
     modifier: Modifier,
     content: @Composable BoxScope.() -> Unit = {},
 ) {
-    Box(
+    AppBoxDirect(
         modifier = modifier,
         contentAlignment = SharedAlignmentCenter,
         content = content,
@@ -5752,7 +5760,7 @@ internal fun AppBadge(
 
 @Composable
 internal fun AppSpacer(modifier: Modifier) {
-    Spacer(modifier)
+    AppSpacerDirect(modifier)
 }
 
 // v10.96.0 shared entries: navigation enum constants
@@ -5970,3 +5978,77 @@ internal fun Modifier.clickableDirect(
     role = role,
     onClick = onClick,
 )
+
+// v10.100.0 shared entries: Modifier.size/semantics/
+// widthIn/fillMax*, Spacer/Column/Row/Box and color
+// spellings written once. Values and layout are
+// exactly what each replaced spelling produced.
+internal fun Modifier.sizeDirect(size: Dp): Modifier = size(size)
+
+internal fun Modifier.sizeDirect(
+    width: Dp,
+    height: Dp,
+): Modifier = size(width, height)
+
+internal fun Modifier.sizeDirect(size: DpSize): Modifier = size(size)
+
+@Composable
+internal fun AppSpacerDirect(modifier: Modifier = Modifier) {
+    Spacer(modifier)
+}
+
+internal fun colorDirect(value: Long): Color = Color(value)
+
+internal val SharedColorUnspecified: Color = Color.Unspecified
+
+@Composable
+internal fun AppColumnDirect(
+    modifier: Modifier = Modifier,
+    verticalArrangement: Arrangement.Vertical = Arrangement.Top,
+    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier, verticalArrangement, horizontalAlignment, content)
+}
+
+@Composable
+internal fun AppRowDirect(
+    modifier: Modifier = Modifier,
+    horizontalArrangement: Arrangement.Horizontal = Arrangement.Start,
+    verticalAlignment: Alignment.Vertical = Alignment.Top,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Row(modifier, horizontalArrangement, verticalAlignment, content)
+}
+
+@Composable
+internal fun AppBoxDirect(
+    modifier: Modifier = Modifier,
+    contentAlignment: Alignment = Alignment.TopStart,
+    propagateMinConstraints: Boolean = false,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    Box(modifier, contentAlignment, propagateMinConstraints, content)
+}
+
+internal fun Modifier.semanticsDirect(
+    mergeDescendants: Boolean = false,
+    properties: SemanticsPropertyReceiver.() -> Unit,
+): Modifier = semantics(mergeDescendants, properties)
+
+internal fun Modifier.widthInDirect(
+    min: Dp = Dp.Unspecified,
+    max: Dp = Dp.Unspecified,
+): Modifier = widthIn(min, max)
+
+internal fun Modifier.fillMaxWidthDirect(
+    fraction: Float = 1f,
+): Modifier = fillMaxWidth(fraction)
+
+internal fun Modifier.fillMaxSizeDirect(
+    fraction: Float = 1f,
+): Modifier = fillMaxSize(fraction)
+
+internal fun Modifier.fillMaxHeightDirect(
+    fraction: Float = 1f,
+): Modifier = fillMaxHeight(fraction)

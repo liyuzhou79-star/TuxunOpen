@@ -1,5 +1,6 @@
 package com.tuxunopen.android.data
 
+
 import androidx.compose.runtime.Immutable
 import org.json.JSONObject
 
@@ -1102,7 +1103,7 @@ object FeatureChecklist {
             // Perf (v6.65.0): associateBy lambda pass;
             // fill the index directly.
             val out =
-                LinkedHashMap<String, FeatureChecklistItem>((items.sizeDirect() * 2).coerceAtMostDirect(512))
+                linkedHashMapDirect<String, FeatureChecklistItem>((items.sizeDirect() * 2).coerceAtMostDirect(512))
             for (item in items) out[item.id] = item
             out
         }
@@ -2044,9 +2045,9 @@ object CatalogCoverageReports {
             // duplicated few. Remember the first app per
             // key; only a second sighting starts a list.
             // Group contents/order and key sort unchanged.
-            val first = HashMap<String, CatalogApp>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
+            val first = hashMapDirect<String, CatalogApp>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
             val dupes =
-                LinkedHashMap<String, MutableList<CatalogApp>>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
+                linkedHashMapDirect<String, MutableList<CatalogApp>>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
             for (app in apps) {
                 val key = keyOf(app).trimDirect()
                 if (key.isEmptyDirect()) continue

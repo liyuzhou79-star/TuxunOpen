@@ -1,5 +1,6 @@
 package com.tuxunopen.android.data
 
+
 import androidx.compose.runtime.Immutable
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
@@ -632,7 +633,7 @@ object GitHubAuth {
             if (form != null) {
                 // Perf (v10.41.0): direct join, same
                 // encoded body.
-                val encoded = form.entries.joinDirect("&") {
+                val encoded = form.entriesDirect().joinDirect("&") {
                     URLEncoder.encode(it.key, "UTF-8") + "=" +
                         URLEncoder.encode(it.value, "UTF-8")
                 }

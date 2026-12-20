@@ -1,5 +1,6 @@
 package com.tuxunopen.android.data
 
+
 import androidx.compose.runtime.Immutable
 import android.content.Context
 import org.json.JSONArray
@@ -466,7 +467,7 @@ object AppHealthCheck {
         // rescanning per category is trivial);
         // no boxed size lists, no map of lists.
         // Same medians, same fallback.
-        val sizes = LongArray(apps.sizeDirect())
+        val sizes = longArrayDirect(apps.sizeDirect())
         var sizeCount = 0
         val categories = arrayListDirect<String>(8)
         for (app in apps) {
@@ -481,7 +482,7 @@ object AppHealthCheck {
         val overallMedian =
             medianPositive(sizes, sizeCount)
         val categoryMedian =
-            HashMap<String, Long>(categories.sizeDirect() * 2)
+            hashMapDirect<String, Long>(categories.sizeDirect() * 2)
         for (category in categories) {
             var count = 0
             for (app in apps) {
@@ -522,7 +523,7 @@ object AppHealthCheck {
         context: Context,
         apps: List<CatalogApp>,
     ): Map<String, InstalledInfo> {
-        val result = LinkedHashMap<String, InstalledInfo>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
+        val result = linkedHashMapDirect<String, InstalledInfo>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
         for (app in apps) {
             val info = InstalledApps.info(context, app.packageName)
             if (info != null) result[app.id] = info
@@ -760,7 +761,7 @@ data class RecommendationSignals(
             ) {
                 return false
             }
-            for (rating in ratings.values) {
+            for (rating in ratings.valuesDirect()) {
                 if (rating in 1..5) return false
             }
             return true
@@ -861,10 +862,10 @@ object LocalRecommendationEngine {
                 signals.recentlyViewedIds.sizeDirect()) * 2,
         )
         wanted.addAllDirect(signals.favoriteIds)
-        wanted.addAllDirect(signals.ratings.keys)
+        wanted.addAllDirect(signals.ratings.keysDirect())
         wanted.addAllDirect(signals.installedIds)
         wanted.addAllDirect(signals.recentlyViewedIds)
-        val byId = LinkedHashMap<String, CatalogApp>(
+        val byId = linkedHashMapDirect<String, CatalogApp>(
             wanted.sizeDirect() * 2,
         )
         for (app in apps) {
@@ -886,13 +887,13 @@ object LocalRecommendationEngine {
         val byId = signalApps(apps, signals)
 
         // Affinity tallies, with the raw counts kept for reasons.
-        val categoryWeight = HashMap<String, Int>()
-        val categoryFavorites = HashMap<String, Int>()
-        val categoryInstalled = HashMap<String, Int>()
-        val categoryHighRated = HashMap<String, Int>()
-        val authorWeight = HashMap<String, Int>()
-        val authorLiked = HashMap<String, Int>()
-        val licenseWeight = HashMap<String, Int>((signals.favoriteIds.sizeDirect() * 2).coerceAtMostDirect(512))
+        val categoryWeight = hashMapDirect<String, Int>()
+        val categoryFavorites = hashMapDirect<String, Int>()
+        val categoryInstalled = hashMapDirect<String, Int>()
+        val categoryHighRated = hashMapDirect<String, Int>()
+        val authorWeight = hashMapDirect<String, Int>()
+        val authorLiked = hashMapDirect<String, Int>()
+        val licenseWeight = hashMapDirect<String, Int>((signals.favoriteIds.sizeDirect() * 2).coerceAtMostDirect(512))
 
         fun bump(map: HashMap<String, Int>, key: String, by: Int) {
             if (key.isNotBlankDirect()) map[key] = (map[key] ?: 0) + by
@@ -933,7 +934,7 @@ object LocalRecommendationEngine {
         }
         // Perf (v6.65.0): mapNotNull + toSet copied
         // twice; fill the set directly.
-        val recentCategories = LinkedHashSet<String>(signals.recentlyViewedIds.sizeDirect() * 2)
+        val recentCategories = linkedHashSetDirect<String>(signals.recentlyViewedIds.sizeDirect() * 2)
         for (id in signals.recentlyViewedIds) {
             val category = byId[id]?.category
             if (category != null) {
@@ -1099,7 +1100,7 @@ object LocalRecommendationEngine {
         // Diversity cap, then fill from the leftovers in rank order.
         val perCategoryCap = maxDirect(2, (limit + 2) / 3)
         val picked = arrayListDirect<AppRecommendation>(ranked.sizeDirect())
-        val perCategory = HashMap<String, Int>((ranked.sizeDirect() * 2).coerceAtMostDirect(512))
+        val perCategory = hashMapDirect<String, Int>((ranked.sizeDirect() * 2).coerceAtMostDirect(512))
         for (item in ranked) {
             if (picked.sizeDirect() >= limit) break
             val used = perCategory[item.app.category] ?: 0
@@ -1126,8 +1127,8 @@ object LocalRecommendationEngine {
         signals: RecommendationSignals,
     ): TasteProfile {
         val byId = signalApps(apps, signals)
-        val categoryScore = HashMap<String, Int>()
-        val authorScore = HashMap<String, Int>()
+        val categoryScore = hashMapDirect<String, Int>()
+        val authorScore = hashMapDirect<String, Int>()
         fun bump(map: HashMap<String, Int>, key: String, by: Int) {
             if (key.isNotBlankDirect()) map[key] = (map[key] ?: 0) + by
         }
@@ -1158,7 +1159,7 @@ object LocalRecommendationEngine {
         // each scanned the ratings table; one pass now.
         var ratedCount = 0
         var highRatedCount = 0
-        for (rating in signals.ratings.values) {
+        for (rating in signals.ratings.valuesDirect()) {
             if (rating in 1..5) ratedCount++
             if (rating >= 4) highRatedCount++
         }
@@ -1290,7 +1291,7 @@ fun downloadTrafficStats(
     dayBuckets: Int = 14,
 ): DownloadTrafficStats {
     val today = formatCatalogDay(nowMillis)
-    val byDayMap = LinkedHashMap<String, TrafficBucket>()
+    val byDayMap = linkedHashMapDirect<String, TrafficBucket>()
     // Oldest first so a bar chart reads left-to-right in time.
     // Perf (v6.83.0): one Calendar reset per offset instead
     // of a fresh getInstance() per bucket; same labels.
@@ -1314,12 +1315,12 @@ fun downloadTrafficStats(
     var last30DaysBytes = 0L
     var largest: DownloadTrafficEntry? = null
     val networkBytes =
-        LongArray(TrafficNetworkKind.entries.sizeDirect())
+        longArrayDirect(TrafficNetworkKind.entries.sizeDirect())
     val networkCounts =
-        IntArray(TrafficNetworkKind.entries.sizeDirect())
+        intArrayDirect(TrafficNetworkKind.entries.sizeDirect())
     // Perf (v6.42.0): byApp rides along in this pass
     // instead of a groupBy over every entry afterwards.
-    val appBuckets = LinkedHashMap<String, TrafficBucket>((entries.sizeDirect() * 2).coerceAtMostDirect(512))
+    val appBuckets = linkedHashMapDirect<String, TrafficBucket>((entries.sizeDirect() * 2).coerceAtMostDirect(512))
     for (entry in entries) {
         val appName = entry.appName.ifBlankDirect { entry.appId }
         val appBucket = appBuckets[appName]
@@ -1361,7 +1362,7 @@ fun downloadTrafficStats(
         )
     }
     // Perf (v6.61.0): collect, sort in place, trim.
-    val byApp = arrayListDirect(appBuckets.values)
+    val byApp = arrayListDirect(appBuckets.valuesDirect())
     byApp.sortWithDirect(
         trafficBucketComparator,
     )
@@ -1418,7 +1419,7 @@ fun downloadTrafficStats(
         largest = largest,
         byNetwork = byNetwork,
         byApp = byApp,
-        byDay = arrayListDirect(byDayMap.values),
+        byDay = arrayListDirect(byDayMap.valuesDirect()),
     )
 }
 
@@ -1471,7 +1472,7 @@ object DownloadTrafficStore {
         if (cached != null && cached.raw == raw &&
             cached.day == day
         ) {
-            return cached.entries
+            return cached.entriesDirect()
         }
         val entries = try {
             parseJsonArray(jsonArrayDirect(raw))
@@ -1629,7 +1630,7 @@ object DownloadTrafficStore {
         // Perf (v6.65.0): map + toMutableSet + filter
         // copied three times; fill the seen set and
         // collect the fresh entries directly.
-        val seen = LinkedHashSet<String>(current.sizeDirect() * 2)
+        val seen = linkedHashSetDirect<String>(current.sizeDirect() * 2)
         for (entry in current) seen.addDirect(key(entry))
         val fresh = arrayListDirect<DownloadTrafficEntry>(imported.sizeDirect())
         for (entry in imported) {
@@ -1895,7 +1896,7 @@ private fun categoryTrend(
     }
     // Monthly release counts from version history (latest release
     // included via publishedAt when history is absent), oldest first.
-    val buckets = LinkedHashMap<String, Int>()
+    val buckets = linkedHashMapDirect<String, Int>()
     // Perf (v6.83.0): one Calendar reset per offset, as above.
     val cal = sharedCalendar()
     for (offset in months - 1 downTo 0) {
@@ -2010,7 +2011,7 @@ fun categoryBoard(
         // a boxed list; same median.
         medianBytes = medianPositive(
             runDirect {
-                val sizes = LongArray(group.sizeDirect())
+                val sizes = longArrayDirect(group.sizeDirect())
                 var index = 0
                 for (app in group) {
                     sizes[index] = app.apkSize

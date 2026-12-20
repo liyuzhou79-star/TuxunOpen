@@ -6,6 +6,10 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.linkedHashMapDirect
+import com.tuxunopen.android.data.linkedHashSetDirect
+import com.tuxunopen.android.data.intArrayDirect
+
 import com.tuxunopen.android.data.arrayListDirect
 import com.tuxunopen.android.data.tripleDirect
 
@@ -268,7 +272,7 @@ private fun V20Bar(
     }
     AppColumn(
         modifier = SharedFillMaxWidth
-        .semantics(mergeDescendants = true) {
+        .semanticsDirect(mergeDescendants = true) {
             contentDescription = label + "，" + count + " / " + total +
             "，约 " + (fraction * 100).toIntDirect() + "%" +
             if (note.isNullOrBlankDirect()) "" else "。" + note
@@ -2493,6 +2497,11 @@ null, null, ),
     "这一版为什么说名单和跳转写法更轻一点？",
     "全 App 六百一十处重复写的名单、集合、三元组、报错、跳转、网址和日期格式等新建写法收进共享入口，每处不再重复写同一份；名单内容、报错文字、跳去哪里和样子与以前逐条一样。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版为什么说建名单和查表更轻一点？",
+    "全 App 四百多处重复写的建名单、建表、取键值和颜色尺寸写法收进共享入口，每处不再重复写同一份；名单内容、顺序、数字和样子与以前逐条一样。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2538,7 +2547,7 @@ fun HelpCenterScreen(
         val q = query.trimDirect().lowercaseDirect()
         val shownList = arrayListDirect<FaqItem>(HELP_FAQS.sizeDirect().coerceAtMostDirect(512))
         val grouped =
-            LinkedHashMap<String, ArrayList<FaqItem>>((HELP_FAQS.sizeDirect() * 2).coerceAtMostDirect(128))
+            linkedHashMapDirect<String, ArrayList<FaqItem>>((HELP_FAQS.sizeDirect() * 2).coerceAtMostDirect(128))
         for (faq in HELP_FAQS) {
             if (!((group == null || faq.group == group) &&
                 (q.isEmptyDirect() ||
@@ -2737,7 +2746,7 @@ fun HelpCenterScreen(
                         AppColumnPadding16 {
                             AppCenterRow(
                                 modifier = SharedFillMaxWidth
-                                .semantics(mergeDescendants = true) {
+                                .semanticsDirect(mergeDescendants = true) {
                                     contentDescription = faq.question +
                                     if (open) {
                                         "。已展开，点按收起"
@@ -2860,7 +2869,7 @@ fun HelpCenterScreen(
 private fun coverageExtras(
     apps: List<CatalogApp>,
 ): Triple<IntArray, Pair<Int, Int>?, Pair<Int, Int>?> {
-    val buckets = IntArray(5)
+    val buckets = intArrayDirect(5)
     var qualitySum = 0
     var qualityCount = 0
     var healthSum = 0
@@ -3103,7 +3112,7 @@ fun CatalogCoverageScreen(
                                 }
                             }
                             SpacerH4()
-                            Row(
+                            AppRowDirect(
                                 horizontalArrangement =
                                     SpacedBy4,
                             ) {
@@ -4086,7 +4095,7 @@ private var helpGroupsCache: List<String>? = null
 
 private fun helpGroupsCached(): List<String> {
     helpGroupsCache?.letDirect { return it }
-    val seen = LinkedHashSet<String>((HELP_FAQS.sizeDirect() * 2).coerceAtMostDirect(512))
+    val seen = linkedHashSetDirect<String>((HELP_FAQS.sizeDirect() * 2).coerceAtMostDirect(512))
     for (faq in HELP_FAQS) seen.addDirect(faq.group)
     val built = arrayListDirect(seen)
     helpGroupsCache = built

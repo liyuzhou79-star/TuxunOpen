@@ -6,6 +6,10 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.hashMapDirect
+import com.tuxunopen.android.data.valuesDirect
+import com.tuxunopen.android.data.lastIndexDirect
+
 import com.tuxunopen.android.data.arrayListDirect
 import com.tuxunopen.android.data.hashSetDirect
 import com.tuxunopen.android.data.tripleDirect
@@ -405,7 +409,7 @@ private fun searchSuggestionsCached(
 fun countCategories(
     apps: List<com.tuxunopen.android.data.CatalogApp>,
 ): Map<String, Int> {
-    val counts = HashMap<String, Int>(32)
+    val counts = hashMapDirect<String, Int>(32)
     for (app in apps) {
         counts[app.category] =
             (counts[app.category] ?: 0) + 1
@@ -775,7 +779,7 @@ fun HomeScreen(
                             if (pos < limit) {
                                 top.addDirect(pos, app)
                                 if (top.sizeDirect() > limit) {
-                                    top.removeAtDirect(top.lastIndex)
+                                    top.removeAtDirect(top.lastIndexDirect())
                                 }
                             }
                         }
@@ -802,7 +806,7 @@ fun HomeScreen(
                             if (pos < limit) {
                                 top.addDirect(pos, item)
                                 if (top.sizeDirect() > limit) {
-                                    top.removeAtDirect(top.lastIndex)
+                                    top.removeAtDirect(top.lastIndexDirect())
                                 }
                             }
                         }
@@ -812,7 +816,7 @@ fun HomeScreen(
                     // only filled when a section needs
                     // it; do not size it for the whole
                     // catalog otherwise. Same lookups.
-                    val byId = HashMap<String, CatalogApp>(
+                    val byId = hashMapDirect<String, CatalogApp>(
                         if (needById) apps.sizeDirect() * 2 else 0,
                     )
                     // Perf (v9.2.0): icon preload only
@@ -876,7 +880,7 @@ fun HomeScreen(
                         if (showAutoNew) 8 else 0,
                     )
                     val byCategory =
-                        HashMap<String, ArrayList<CatalogApp>>(
+                        hashMapDirect<String, ArrayList<CatalogApp>>(
                             if (needCategories) 16 else 0,
                         )
                     // Perf (v10.5.0): activity score
@@ -904,7 +908,7 @@ fun HomeScreen(
                                 preloadTop.addDirect(preloadPos, app)
                                 if (preloadTop.sizeDirect() > 12) {
                                     preloadTop.removeAtDirect(
-                                        preloadTop.lastIndex,
+                                        preloadTop.lastIndexDirect(),
                                     )
                                 }
                             }
@@ -1144,7 +1148,7 @@ fun HomeScreen(
                             mapOfDirect()
                         } else {
                             val counts =
-                                HashMap<String, Int>(16)
+                                hashMapDirect<String, Int>(16)
                             for ((name, list) in byCategory) {
                                 counts[name] = list.sizeDirect()
                             }
@@ -1389,7 +1393,7 @@ fun HomeScreen(
                             // lambda pass; count directly.
                             var count = 0
                             for (download in
-                                state.downloads.values) {
+                                state.downloads.valuesDirect()) {
                                 if (download is
                                     DownloadState.Downloading ||
                                     download is
@@ -2563,7 +2567,7 @@ fun categoryFeatured(apps: List<CatalogApp>): List<CatalogApp> {
         if (pos < 8) {
             top.addDirect(pos, app)
             if (top.sizeDirect() > 8) {
-                top.removeAtDirect(top.lastIndex)
+                top.removeAtDirect(top.lastIndexDirect())
             }
         }
     }
@@ -4314,7 +4318,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                 )
             }
         }
-        Row(
+        AppRowDirect(
             modifier = SharedFillMaxWidthPaddingV16,
             horizontalArrangement = Arrangement.Center,
         ) {
@@ -4336,7 +4340,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
         AppButton(
             onClick = {
                 hapticsTickDirect()
-                if (page >= pages.lastIndex) {
+                if (page >= pages.lastIndexDirect()) {
                     onFinish()
                 } else {
                     scope.launchDirect {
@@ -4347,7 +4351,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             modifier = SharedFillMaxWidthHeightInMin56,
         ) {
             AppTitleText(
-                if (page >= pages.lastIndex) "开始逛商店" else "下一页",
+                if (page >= pages.lastIndexDirect()) "开始逛商店" else "下一页",
             )
         }
     }

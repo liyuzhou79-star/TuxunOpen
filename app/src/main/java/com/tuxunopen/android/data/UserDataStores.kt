@@ -1,5 +1,6 @@
 package com.tuxunopen.android.data
 
+
 import androidx.compose.runtime.Immutable
 import android.content.Context
 import org.json.JSONArray
@@ -146,7 +147,7 @@ object FavoriteGroups {
         if (cached != null && cached.raw == raw &&
             cached.day == day
         ) {
-            return cached.entries
+            return cached.entriesDirect()
         }
         val parsed = try {
             val arr = jsonArrayDirect(raw)
@@ -432,7 +433,7 @@ object FavoriteGroups {
             for (group in groups) {
                 for (id in group.appIds) grouped.addDirect(id)
             }
-            val out = LinkedHashSet<String>(favorites.sizeDirect() * 2)
+            val out = linkedHashSetDirect<String>(favorites.sizeDirect() * 2)
             for (id in favorites) {
                 if (id !in grouped) out.addDirect(id)
             }
@@ -448,7 +449,7 @@ object FavoriteGroups {
             }
         }
         if (group == null) return emptySetDirect()
-        val out = LinkedHashSet<String>(group.appIds.sizeDirect() * 2)
+        val out = linkedHashSetDirect<String>(group.appIds.sizeDirect() * 2)
         for (id in group.appIds) {
             if (id in favorites) out.addDirect(id)
         }
@@ -485,7 +486,7 @@ object FavoriteGroups {
             // those are collected instead of the
             // whole catalog (later duplicate id
             // still wins). Same apps, same order.
-            val byId = HashMap<String, CatalogApp>(
+            val byId = hashMapDirect<String, CatalogApp>(
                 ids.sizeDirect() * 2,
             )
             for (app in catalog) {
@@ -504,7 +505,7 @@ object FavoriteGroups {
         val favorites = FavoritesStore.load(context)
         val groups = list(context)
         val grouped = hashSetDirect<String>(groups.sizeDirect() * 2)
-        val result = LinkedHashMap<String?, Int>((groups.sizeDirect() * 2).coerceAtMostDirect(512))
+        val result = linkedHashMapDirect<String?, Int>((groups.sizeDirect() * 2).coerceAtMostDirect(512))
         for (group in groups) {
             // Perf (v6.64.0): filter copied the members
             // just to count and mark them; count and
@@ -532,7 +533,7 @@ object FavoriteGroups {
         // Perf (v6.64.0): withIndex + associate + map
         // copied the order and the groups; build both
         // directly. Same order, same sort orders.
-        val order = HashMap<String, Int>((orderedGroupIds.sizeDirect() * 2).coerceAtMostDirect(512))
+        val order = hashMapDirect<String, Int>((orderedGroupIds.sizeDirect() * 2).coerceAtMostDirect(512))
         for (index in orderedGroupIds.indicesDirect()) {
             order[orderedGroupIds[index]] = index
         }
@@ -635,7 +636,7 @@ object FavoriteGroups {
         var added = 0
         var merged = 0
         var membersAdded = 0
-        val favorites = LinkedHashSet(FavoritesStore.load(context))
+        val favorites = linkedHashSetDirect(FavoritesStore.load(context))
         for (group in incoming) {
             val byName = groups.indexOfFirstDirect {
                 it.name.equalsIgnoreCaseDirect(group.name, ignoreCase = true)
@@ -926,12 +927,12 @@ object SavedSearches {
         val hi = filter.maxSizeBytes?.coerceAtLeastDirect(0L)
         // Perf (v6.56.0): source/license sets built
         // directly, one pass each. Same conditions.
-        val sources = LinkedHashSet<String>(filter.sources.sizeDirect() * 2)
+        val sources = linkedHashSetDirect<String>(filter.sources.sizeDirect() * 2)
         for (source in filter.sources) {
             CatalogSearchFilter.normalizeSource(source)
                 ?.letDirect { sources.addDirect(it) }
         }
-        val licenses = LinkedHashSet<String>(filter.licenses.sizeDirect() * 2)
+        val licenses = linkedHashSetDirect<String>(filter.licenses.sizeDirect() * 2)
         for (license in filter.licenses) {
             val trimmed = license.trimDirect()
             if (trimmed.isNotEmptyDirect()) licenses.addDirect(trimmed)
@@ -985,7 +986,7 @@ object SavedSearches {
         // Perf (v6.56.0): map + filter + toSet was three
         // passes; fill the set directly.
         if (arr == null) return emptySetDirect()
-        val out = LinkedHashSet<String>()
+        val out = linkedHashSetDirect<String>()
         // Fail-safe (v10.1.0): source/license sets
         // are tiny; bound the scan and each value.
         for (i in 0 until minDirect(arr.lengthDirect(), 200)) {
@@ -1075,7 +1076,7 @@ object SavedSearches {
         if (cached != null && cached.raw == raw &&
             cached.day == day
         ) {
-            return cached.entries
+            return cached.entriesDirect()
         }
         val parsed = try {
             val arr = jsonArrayDirect(raw)
@@ -1564,7 +1565,7 @@ object PersonalNotesStore {
         if (cached != null && cached.raw == raw &&
             cached.day == day
         ) {
-            return cached.entries
+            return cached.entriesDirect()
         }
         val parsed = try {
             val arr = jsonArrayDirect(raw)
@@ -2037,7 +2038,7 @@ object HomeSectionsStore {
         if (raw.isBlankDirect()) return emptyListDirect()
         val cached = sectionsCache
         if (cached != null && cached.raw == raw) {
-            return cached.entries
+            return cached.entriesDirect()
         }
         val parsed = try {
             val arr = jsonArrayDirect(raw)
@@ -2094,7 +2095,7 @@ object HomeSectionsStore {
             // mapIndexed copied the layout three
             // times; index and build directly, sort
             // orders stamped as rows are added.
-            val bySection = HashMap<HomeSection, HomeSectionSetting>((HomeSection.defaultOrder.sizeDirect() * 2).coerceAtMostDirect(512))
+            val bySection = hashMapDirect<HomeSection, HomeSectionSetting>((HomeSection.defaultOrder.sizeDirect() * 2).coerceAtMostDirect(512))
             for (setting in normalizeHomeSections(stored)) {
                 bySection[setting.section] = setting
             }
@@ -2165,7 +2166,7 @@ object HomeSectionsStore {
         val current = arrayListDirect(load(context))
         val from = current.indexOfFirstDirect { it.section == section }
         if (from < 0 || delta == 0) return current
-        val to = (from + delta).coerceInDirect(0, current.lastIndex)
+        val to = (from + delta).coerceInDirect(0, current.lastIndexDirect())
         if (to == from) return current
         val moved = current.removeAtDirect(from)
         current.addDirect(to, moved)
@@ -2185,7 +2186,7 @@ object HomeSectionsStore {
         val current = load(context)
         // Perf (v6.64.0): associateBy lambda pass;
         // fill the index directly. Same index.
-        val bySection = HashMap<HomeSection, HomeSectionSetting>((current.sizeDirect() * 2).coerceAtMostDirect(512))
+        val bySection = hashMapDirect<HomeSection, HomeSectionSetting>((current.sizeDirect() * 2).coerceAtMostDirect(512))
         for (setting in current) bySection[setting.section] = setting
         val seen = hashSetDirect<HomeSection>(orderedIds.sizeDirect() * 2)
         val next = arrayListDirect<HomeSectionSetting>(orderedIds.sizeDirect())
@@ -2384,7 +2385,7 @@ object NotificationInboxStore {
         if (cached != null && cached.raw == raw &&
             cached.day == day
         ) {
-            return cached.entries
+            return cached.entriesDirect()
         }
         val parsed = try {
             val arr = jsonArrayDirect(raw)
@@ -2463,7 +2464,7 @@ object NotificationInboxStore {
         // per kind rescanned the inbox; one pass
         // counts everything. Same summary.
         var unread = 0
-        val byKind = LinkedHashMap<InboxKind, Int>((InboxKind.entries.sizeDirect() * 2).coerceAtMostDirect(512))
+        val byKind = linkedHashMapDirect<InboxKind, Int>((InboxKind.entries.sizeDirect() * 2).coerceAtMostDirect(512))
         for (kind in InboxKind.entries) byKind[kind] = 0
         for (entry in entries) {
             if (!entry.read) {
@@ -3090,7 +3091,7 @@ data class BatchOperationState(
     // (summaryText read five of them); one lazy pass now
     // serves them all, numbers unchanged.
     private val counts: IntArray by lazy {
-        val out = IntArray(5)
+        val out = intArrayDirect(5)
         for (id in appIds) {
             when (statusOf(id)) {
                 BatchItemStatus.DONE -> { out[0]++; out[4]++ }
@@ -3157,7 +3158,7 @@ object BatchSelectionStore {
     private fun clean(ids: Collection<String>): Set<String> {
         // Perf (v6.55.0): map + filter + toSet was three
         // passes; fill the set directly, same ids.
-        val out = LinkedHashSet<String>(ids.sizeDirect() * 2)
+        val out = linkedHashSetDirect<String>(ids.sizeDirect() * 2)
         for (raw in ids) {
             val id = raw.trimDirect()
             if (id.lengthDirect() in 1..128 && isValidIdDirect(id)) {
@@ -3188,7 +3189,7 @@ object BatchSelectionStore {
         if (cached != null && cached.raw == raw) {
             return cached.ids
         }
-        val out = LinkedHashSet<String>()
+        val out = linkedHashSetDirect<String>()
         for (id in raw.splitDirect("\n")) {
             if (id.isNotBlankDirect()) out.addDirect(id)
         }
@@ -3209,7 +3210,7 @@ object BatchSelectionStore {
 
     /** Toggle one id; returns the new selection. */
     fun toggle(context: Context, appId: String): Set<String> {
-        val current = LinkedHashSet(load(context))
+        val current = linkedHashSetDirect(load(context))
         val id = appId.trimDirect()
         if (id in current) current.removeDirect(id) else current.addDirect(id)
         val next = clean(current)
@@ -3232,7 +3233,7 @@ object BatchSelectionStore {
         context: Context,
         ids: Collection<String>,
     ): Set<String> {
-        val current = LinkedHashSet(load(context))
+        val current = linkedHashSetDirect(load(context))
         for (id in clean(ids)) {
             if (id in current) current.removeDirect(id) else current.addDirect(id)
         }
@@ -3306,7 +3307,7 @@ object BatchOperationStore {
         }
         if (appIds.isEmptyDirect()) return null
         val rawStatuses = obj.optJSONObjectDirect("statuses")
-        val statuses = LinkedHashMap<String, BatchItemStatus>((appIds.sizeDirect() * 2).coerceAtMostDirect(512))
+        val statuses = linkedHashMapDirect<String, BatchItemStatus>((appIds.sizeDirect() * 2).coerceAtMostDirect(512))
         if (rawStatuses != null) {
             for (id in appIds) {
                 BatchItemStatus.fromId(rawStatuses.optStringDirect(id))

@@ -1,5 +1,6 @@
 package com.tuxunopen.android.data
 
+
 import androidx.compose.runtime.Immutable
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -2246,7 +2247,7 @@ object OfflinePackages {
      * file/partial rule as list(), same numbers.
      */
     fun packageTotals(context: Context): LongArray {
-        val totals = LongArray(5)
+        val totals = longArrayDirect(5)
         val files = downloadDir(context).listFilesDirect()
             ?: return totals
         for (file in files) {
@@ -2352,7 +2353,7 @@ object IconPreloader {
     // the whole catalog's icons plus screenshots
     // (same bound as the UI disk-key cache);
     // names are identical either way.
-    private val nameMemo = object : LinkedHashMap<String, String>(
+    private val nameMemo = object : linkedHashMapDirect<String, String>(
         4096, 0.75f, true,
     ) {
         override fun removeEldestEntry(
@@ -2918,7 +2919,7 @@ fun downloadQueueSnapshot(
     // (later duplicate id still wins). Same
     // queued bytes, same snapshot numbers.
     runDirect {
-        val sizes = LinkedHashMap<String, Long>(
+        val sizes = linkedHashMapDirect<String, Long>(
             states.sizeDirect() * 2,
         )
         for (app in apps) {

@@ -1,5 +1,6 @@
 package com.tuxunopen.android.data
 
+
 import androidx.compose.runtime.Immutable
 import android.content.Context
 import android.content.Intent
@@ -535,7 +536,7 @@ val totalCount: Int get() = items.sizeDirect()
 // Slim (v6.9.0): each count getter rescanned the items;
 // one lazy pass now serves all three, numbers unchanged.
 private val counts: IntArray by lazy {
-val out = IntArray(3)
+val out = intArrayDirect(3)
 for (item in items) {
 when (item.status) {
 FavoriteImportItemStatus.NEW -> out[0]++
@@ -698,7 +699,7 @@ exportedAtMillis: Long = nowMillisDirect(),
 // built several lists; one pass trims, checks and
 // dedupes into the list and its set together.
 val cleanIds = arrayListDirect<String>(ids.sizeDirect())
-val idSet = LinkedHashSet<String>(ids.sizeDirect() * 2)
+val idSet = linkedHashSetDirect<String>(ids.sizeDirect() * 2)
 for (raw in ids) {
 val id = raw.trimDirect()
 if (id.lengthDirect() in 1..128 && isValidIdDirect(id) &&
@@ -710,7 +711,7 @@ cleanIds.addDirect(id)
 // ever looked up, so only those are collected
 // instead of the whole catalog (later
 // duplicate wins). Same export text.
-val byId = LinkedHashMap<String, CatalogApp>(
+val byId = linkedHashMapDirect<String, CatalogApp>(
 idSet.sizeDirect() * 2,
 )
 for (app in catalog) {
@@ -784,7 +785,7 @@ exportedAtMillis: Long = nowMillisDirect(),
 // built several lists; one pass trims, checks and
 // dedupes into the list and its set together.
 val cleanIds = arrayListDirect<String>(ids.sizeDirect())
-val idSet = LinkedHashSet<String>(ids.sizeDirect() * 2)
+val idSet = linkedHashSetDirect<String>(ids.sizeDirect() * 2)
 for (raw in ids) {
 val id = raw.trimDirect()
 if (id.lengthDirect() in 1..128 && isValidIdDirect(id) &&
@@ -796,7 +797,7 @@ cleanIds.addDirect(id)
 // ever looked up, so only those are collected
 // instead of the whole catalog (later
 // duplicate wins). Same share text.
-val byId = LinkedHashMap<String, CatalogApp>(
+val byId = linkedHashMapDirect<String, CatalogApp>(
 idSet.sizeDirect() * 2,
 )
 for (app in catalog) {
@@ -1069,7 +1070,7 @@ throw illegalArgumentDirect(
 "导入的收藏太多了，最多 $MAX_IMPORT 个。",
 )
 }
-val seen = LinkedHashMap<String, String?>()
+val seen = linkedHashMapDirect<String, String?>()
 for (i in 0 until array.lengthDirect()) {
 val entry = array.optDirect(i)
 val id: String
@@ -1100,8 +1101,8 @@ if (id!in seen) seen[id] = name
 }
 // Perf (v6.64.0): map copied the entries;
 // build directly. Same entries, same order.
-val out = arrayListDirect<Pair<String, String?>>(seen.entries.sizeDirect())
-for (entry in seen.entries) out.addDirect(entry.key to entry.value)
+val out = arrayListDirect<Pair<String, String?>>(seen.entriesDirect().sizeDirect())
+for (entry in seen.entriesDirect()) out.addDirect(entry.key to entry.value)
 return out
 }
 
@@ -1126,12 +1127,12 @@ val parsed = parseRaw(text)
 // only those are collected instead of the
 // whole catalog (later duplicate wins). Same
 // preview items and statuses.
-val wanted = hashSetDirect<String>(parsed.entries.sizeDirect() * 2)
-for ((id, _) in parsed.entries) wanted.addDirect(id)
+val wanted = hashSetDirect<String>(parsed.entriesDirect().sizeDirect() * 2)
+for ((id, _) in parsed.entriesDirect()) wanted.addDirect(id)
 for (group in parsed.groups) {
 for (id in group.appIds) wanted.addDirect(id)
 }
-val byId = HashMap<String, CatalogApp>(
+val byId = hashMapDirect<String, CatalogApp>(
 wanted.sizeDirect() * 2,
 )
 for (app in catalog) {
@@ -1139,14 +1140,14 @@ if (app.id in wanted) byId[app.id] = app
 }
 // First group to claim an app owns it in the preview,
 // matching the one-group rule the import enforces.
-val groupOf = HashMap<String, String>((parsed.groups.sizeDirect() * 2).coerceAtMostDirect(512))
+val groupOf = hashMapDirect<String, String>((parsed.groups.sizeDirect() * 2).coerceAtMostDirect(512))
 for (group in parsed.groups) {
 for (id in group.appIds) {
 if (id!in groupOf) groupOf[id] = group.name
 }
 }
-val entries = LinkedHashMap<String, String?>((parsed.entries.sizeDirect() * 2).coerceAtMostDirect(512))
-for ((id, name) in parsed.entries) entries[id] = name
+val entries = linkedHashMapDirect<String, String?>((parsed.entriesDirect().sizeDirect() * 2).coerceAtMostDirect(512))
+for ((id, name) in parsed.entriesDirect()) entries[id] = name
 for (group in parsed.groups) {
 for (id in group.appIds) {
 if (id!in entries) entries[id] = null
@@ -1162,7 +1163,7 @@ throw illegalArgumentDirect(
 // the index, names and members; build all of
 // them directly in the same passes.
 val items = arrayListDirect<FavoriteImportPreviewItem>(entries.sizeDirect())
-val itemById = HashMap<String, FavoriteImportPreviewItem>((entries.sizeDirect() * 2).coerceAtMostDirect(512))
+val itemById = hashMapDirect<String, FavoriteImportPreviewItem>((entries.sizeDirect() * 2).coerceAtMostDirect(512))
 for ((id, exportedName) in entries) {
 val inCatalog = if (catalog.isEmptyDirect()) {
 null
@@ -1616,9 +1617,9 @@ private fun distributionSlices(
     // bytes and the sort below are unchanged; labelOf
     // only ever read the group's first app.
     val order = arrayListDirect<String>(apps.sizeDirect().coerceAtMostDirect(512))
-    val counts = HashMap<String, Int>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
-    val byteSums = HashMap<String, Long>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
-    val firsts = HashMap<String, CatalogApp>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
+    val counts = hashMapDirect<String, Int>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
+    val byteSums = hashMapDirect<String, Long>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
+    val firsts = hashMapDirect<String, CatalogApp>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
     for (app in apps) {
         val key = keyOf(app)
         if (key !in counts) {
@@ -1763,8 +1764,8 @@ fun catalogDistributionStats(
     // the buckets are disjoint, so one pass over
     // the apps fills every count and byte total.
     // Same slices, same order, empty buckets kept.
-    val bucketCounts = IntArray(catalogSizeBuckets.sizeDirect())
-    val bucketBytes = LongArray(catalogSizeBuckets.sizeDirect())
+    val bucketCounts = intArrayDirect(catalogSizeBuckets.sizeDirect())
+    val bucketBytes = longArrayDirect(catalogSizeBuckets.sizeDirect())
     for (app in apps) {
         for (index in catalogSizeBuckets.indicesDirect()) {
             val bucket = catalogSizeBuckets[index]

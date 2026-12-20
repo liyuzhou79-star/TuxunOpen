@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.lastIndexDirect
+
 import com.tuxunopen.android.data.arrayListDirect
 import com.tuxunopen.android.data.tripleDirect
 
@@ -146,7 +148,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                             justSaved = false
                             hapticsTickDirect()
                         },
-                        modifier = SharedSize48.semantics {
+                        modifier = SharedSize48.semanticsDirect {
                             contentDescription =
                                 "给 ${app.name} 打 $value 星" +
                                     if (stars == value) {
@@ -410,7 +412,7 @@ fun RatingsScreen(
                                 } + " · " +
                                     formatDateTime(entry.updatedAtMillis),
                                 color = appPrimaryColor(),
-                                modifier = Modifier.semantics {
+                                modifier = Modifier.semanticsDirect {
                                     contentDescription =
                                         if (entry.hasRating) {
                                             "评分 ${entry.rating} 星"
@@ -545,7 +547,7 @@ fun DownloadPlanCard(state: StoreState) {
                 onCheckedChange = {
                     state.updateDownloadPlan(plan.copy(enabled = it))
                 },
-                modifier = Modifier.semantics {
+                modifier = Modifier.semanticsDirect {
                     contentDescription = "下载计划开关"
                 },
             )
@@ -620,7 +622,7 @@ fun DownloadPlanCard(state: StoreState) {
                         plan.copy(windowEnabled = it),
                     )
                 },
-                modifier = Modifier.semantics {
+                modifier = Modifier.semanticsDirect {
                     contentDescription = "下载时段开关"
                 },
             )
@@ -1019,7 +1021,7 @@ fun CatalogChangesScreen(
                                         if (expanded) null else recordKey
                                     hapticsTickDirect()
                                 }
-                                .semantics {
+                                .semanticsDirect {
                                     contentDescription =
                                         "目录变更记录，" +
                                             "新增 ${record.addedIds.sizeDirect()}，" +
@@ -1171,7 +1173,7 @@ fun CatalogChangesScreen(
                             AppRowSpaced10Bottom(modifier = SharedFillMaxWidth
                                     .horizontalScrollWithScrollbar()) {
                                 for (point in points) {
-                                    AppColumnCentered(modifier = Modifier.semantics {
+                                    AppColumnCentered(modifier = Modifier.semanticsDirect {
                                             contentDescription =
                                                 formatDateTime(
                                                     point.dateMillis,
@@ -1352,7 +1354,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                                 onClick = {
                                     state.moveHomeSection(section, 1)
                                 },
-                                enabled = index < layout.lastIndex,
+                                enabled = index < layout.lastIndexDirect(),
                                 modifier = SharedSize48,
                             ) {
                                 AppDescribedIcon(
@@ -1367,7 +1369,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                             onCheckedChange = {
                                 state.toggleHomeSection(section)
                             },
-                            modifier = Modifier.semantics {
+                            modifier = Modifier.semanticsDirect {
                                 contentDescription =
                                     "在首页显示「${section.label}」"
                             },
@@ -1420,7 +1422,7 @@ fun AccessibilityFontCard(state: StoreState) {
                     selected = state.fontScaleLevel == level,
                     onClick = { state.updateFontScaleLevel(level) },
                     label = { AppPlainText(label) },
-                    modifier = Modifier.semantics {
+                    modifier = Modifier.semanticsDirect {
                         contentDescription = "字体大小 $label"
                     }, border = appFilterChipBorder(true, state.fontScaleLevel == level),
                 )

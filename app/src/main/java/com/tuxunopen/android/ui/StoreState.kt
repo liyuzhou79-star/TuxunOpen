@@ -1,5 +1,12 @@
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.hashMapDirect
+import com.tuxunopen.android.data.linkedHashMapDirect
+import com.tuxunopen.android.data.linkedHashSetDirect
+import com.tuxunopen.android.data.keysDirect
+import com.tuxunopen.android.data.valuesDirect
+import com.tuxunopen.android.data.lastIndexDirect
+
 import com.tuxunopen.android.data.arrayListDirect
 import com.tuxunopen.android.data.hashSetDirect
 import com.tuxunopen.android.data.intentDirect
@@ -1342,7 +1349,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // downloaded (keys are catalog ids, same basis
         // as the home badge count). Count the table.
         var count = 0
-        for (d in downloads.values) {
+        for (d in downloads.valuesDirect()) {
             if (d is DownloadState.Downloading ||
                 d == DownloadState.Queued
             ) {
@@ -1466,7 +1473,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     // Perf (v6.87.0): presized; cleared per tick
     // as before, lookup results unchanged.
     private val installedCache =
-        LinkedHashMap<String, InstalledInfo?>(4096)
+        linkedHashMapDirect<String, InstalledInfo?>(4096)
     private var installedCacheTick = -1
 
     val apps: List<CatalogApp> get() = catalogState?.catalog?.apps ?: emptyListDirect()
@@ -1494,7 +1501,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         if (cached != null && appsByIdSource === current) {
             return cached
         }
-        val byId = LinkedHashMap<String, CatalogApp>(
+        val byId = linkedHashMapDirect<String, CatalogApp>(
             current.sizeDirect() * 2,
         )
         for (app in current) byId[app.id] = app
@@ -1524,7 +1531,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         ) {
             return cached
         }
-        val index = HashMap<String, Int>(
+        val index = hashMapDirect<String, Int>(
             current.sizeDirect() * 2,
         )
         for (i in current.indicesDirect()) {
@@ -1564,7 +1571,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         }
         // Later duplicate name still wins, exactly
         // like the per-screen build.
-        val byName = LinkedHashMap<String, CatalogApp>(
+        val byName = linkedHashMapDirect<String, CatalogApp>(
             current.sizeDirect() * 2,
         )
         for (app in current) byName[app.name] = app
@@ -1596,7 +1603,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             return cached
         }
         val byPackage =
-            LinkedHashMap<String, CatalogApp>(
+            linkedHashMapDirect<String, CatalogApp>(
                 current.sizeDirect() * 2,
             )
         for (app in current) {
@@ -1623,7 +1630,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // Perf (v10.34.0): dozens of licenses;
         // presized so the table never rehashes
         // over the whole catalog. Same counts.
-        val map = HashMap<String, Int>(64)
+        val map = hashMapDirect<String, Int>(64)
         for (app in current) {
             map[app.license] =
                 (map[app.license] ?: 0) + 1
@@ -1657,7 +1664,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             if (pos < 5) {
                 top.addDirect(pos, app)
                 if (top.sizeDirect() > 5) {
-                    top.removeAtDirect(top.lastIndex)
+                    top.removeAtDirect(top.lastIndexDirect())
                 }
             }
         }
@@ -1669,9 +1676,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private var categoryGroupSource: List<CatalogApp>? =
         null
     private val categoryGroupCache =
-        HashMap<String, List<CatalogApp>>()
+        hashMapDirect<String, List<CatalogApp>>()
     private val categoryFeaturedCache =
-        HashMap<String, List<CatalogApp>>()
+        hashMapDirect<String, List<CatalogApp>>()
 
     fun categoryGroup(
         category: String,
@@ -1871,7 +1878,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     private var categorySliceSource:
         List<CatalogApp>? = null
     private val categorySliceCache =
-        HashMap<String, List<CatalogApp>>()
+        hashMapDirect<String, List<CatalogApp>>()
 
     fun categorySlice(
         category: String,
@@ -1947,7 +1954,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     picks.addDirect(pos, app)
                     if (picks.sizeDirect() > 5) {
                         picks.removeAtDirect(
-                            picks.lastIndex,
+                            picks.lastIndexDirect(),
                         )
                     }
                 }
@@ -2134,7 +2141,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     val oldVersions = runDirect {
                         val oldApps = oldCatalog?.apps
                         val out =
-                            LinkedHashMap<String, String>(
+                            linkedHashMapDirect<String, String>(
                                 (oldApps?.sizeDirect() ?: 0) * 2,
                             )
                         if (oldApps != null) {
@@ -2159,7 +2166,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     // Perf (v6.65.0): count{} lambda
                     // pass; count directly.
                     var removedCount = 0
-                    for (id in oldVersions.keys) {
+                    for (id in oldVersions.keysDirect()) {
                         if (id !in freshIds) removedCount++
                     }
                     removed = removedCount
@@ -2333,7 +2340,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // computes each key once, fills the set and
         // picks the fresh updates. Same notifications.
         val already = UiPrefsStore.notifiedUpdates(context)
-        val keys = LinkedHashSet<String>(updates.sizeDirect() * 2)
+        val keys = linkedHashSetDirect<String>(updates.sizeDirect() * 2)
         val fresh = arrayListDirect<Pair<CatalogApp, InstalledInfo>>(
             updates.sizeDirect(),
         )

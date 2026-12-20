@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android
 
+import com.tuxunopen.android.ui.fillMaxSizeDirect
+
 import com.tuxunopen.android.data.intentDirect
 
 import com.tuxunopen.android.ui.paddingDirect
@@ -565,7 +567,7 @@ private fun StoreRoot(shortcut: String? = null) {
             },
         ) { padding ->
             AppBox(
-                modifier = Modifier.fillMaxSize().paddingDirect(padding),
+                modifier = Modifier.fillMaxSizeDirect().paddingDirect(padding),
             ) {
                 AnimatedContent(
                     // Target carries the WHOLE nav state

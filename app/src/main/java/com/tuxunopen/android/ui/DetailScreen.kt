@@ -6,6 +6,10 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.hashMapDirect
+import com.tuxunopen.android.data.keysDirect
+import com.tuxunopen.android.data.lastIndexDirect
+
 import com.tuxunopen.android.data.arrayListDirect
 import com.tuxunopen.android.data.intentDirect
 
@@ -143,7 +147,7 @@ private object DetailRelatedCache {
         }
         entries[id] = value
         while (entries.sizeDirect() > 8) {
-            entries.removeDirect(entries.keys.first())
+            entries.removeDirect(entries.keysDirect().first())
         }
     }
 }
@@ -194,7 +198,7 @@ fun DetailScreen(
         // single scroll column exactly as before.
         BoxWithConstraints(modifier = SharedFillMaxSize) {
             val wide = maxWidth >= 720.dpDirect()
-            Row(modifier = SharedFillMaxSize) {
+            AppRowDirect(modifier = SharedFillMaxSize) {
                 if (wide) {
                     AppColumnSpaced14(modifier = sharedWeight(0.38f)
                             .thenDirect(SharedFillMaxHeight)
@@ -558,7 +562,7 @@ fun DetailScreen(
                                 // screenshots were cropped into a
                                 // portrait strip; show them whole.
                                 modifier = Modifier
-                                    .widthIn(min = 180.dpDirect(), max = 240.dpDirect())
+                                    .widthInDirect(min = 180.dpDirect(), max = 240.dpDirect())
                                     .heightIn(min = 180.dpDirect(), max = 300.dpDirect()),
                                 contentScale = SharedContentScaleFit,
                                 contentDescription = app.name +
@@ -978,7 +982,7 @@ fun DetailScreen(
                 // Perf (v6.89.0): license family cached per
                 // license string within this pass; the
                 // catalog has few distinct licenses.
-                val familyCache = HashMap<String, String>(64)
+                val familyCache = hashMapDirect<String, String>(64)
                 for (rel in state.apps) {
                     if (rel.id == app.id) continue
                     if (!authorBlank &&
@@ -1040,7 +1044,7 @@ fun DetailScreen(
                             scored.addDirect(pos, rel to score)
                             if (scored.sizeDirect() > 4) {
                                 scored.removeAtDirect(
-                                    scored.lastIndex,
+                                    scored.lastIndexDirect(),
                                 )
                             }
                         }
@@ -1258,7 +1262,7 @@ private fun ScreenshotGallery(
                                         }
                                     }
                                     .thenDirect(SharedPaddingH2V8)
-                                    .size(
+                                    .sizeDirect(
                                     width = if (
                                         i == pagerState.currentPage
                                     ) {

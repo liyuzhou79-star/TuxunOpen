@@ -1,5 +1,8 @@
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.hashMapDirect
+import com.tuxunopen.android.data.intArrayDirect
+
 import com.tuxunopen.android.data.sizeDirect
 
 import com.tuxunopen.android.data.SharedSdkInt
@@ -69,7 +72,7 @@ object Haptics {
     // waveform is keyed by amplitude, so a
     // strength change rebuilds it. Same feel.
     private val predefinedCache =
-        HashMap<Int, VibrationEffect>()
+        hashMapDirect<Int, VibrationEffect>()
     private var errorCacheAmp: Int = -1
     private var errorCache: VibrationEffect? = null
 
@@ -106,7 +109,7 @@ object Haptics {
         for (timing in pattern) {
             if (timing < 0) return
         }
-        val amps = IntArray(pattern.sizeDirect()) { i ->
+        val amps = intArrayDirect(pattern.sizeDirect()) { i ->
             if (i % 2 == 0) amplitude() else 0
         }
         try {
@@ -129,7 +132,7 @@ object Haptics {
             return
         }
         val pattern = longArrayOf(0, 60, 80, 160)
-        val amps = IntArray(pattern.sizeDirect()) { i ->
+        val amps = intArrayDirect(pattern.sizeDirect()) { i ->
             if (i % 2 == 0) amp else 0
         }
         val effect = VibrationEffect.createWaveform(

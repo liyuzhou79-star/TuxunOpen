@@ -1,5 +1,11 @@
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.hashMapDirect
+import com.tuxunopen.android.data.linkedHashMapDirect
+import com.tuxunopen.android.data.linkedHashSetDirect
+import com.tuxunopen.android.data.entriesDirect
+import com.tuxunopen.android.data.longArrayDirect
+
 import com.tuxunopen.android.data.arrayListDirect
 import com.tuxunopen.android.data.hashSetDirect
 
@@ -231,7 +237,7 @@ object CatalogSnapshotStore {
             // catalog size; presized (capped, the
             // scan cap below still guards hostile
             // text) so the set never rehashes.
-            val out = LinkedHashSet<String>(
+            val out = linkedHashSetDirect<String>(
                 minDirect(apps.sizeDirect() * 2, 8192),
             )
             // Fail-safe (v10.0.0): scan line by line
@@ -354,7 +360,7 @@ object CatalogSnapshotStore {
         if (raw.isBlankDirect()) return emptyListDirect()
         val cached = logCache
         if (cached != null && cached.raw == raw) {
-            return cached.entries
+            return cached.entriesDirect()
         }
         // Perf (v6.56.0): split + mapNotNull was two
         // passes; collect once. Same entries, bad rows
@@ -411,7 +417,7 @@ object CatalogSnapshotStore {
             val segHit = raw.indexOfDirect(ROW, segStart)
             val segEnd = if (segHit < 0) raw.lengthDirect() else segHit
             val row = raw.substringDirect(segStart, segEnd)
-            val n = LongArray(5)
+            val n = longArrayDirect(5)
             var count = 0
             for (field in row.splitDirect(",")) {
                 val v = field.toLongOrNullDirect() ?: continue
@@ -491,7 +497,7 @@ object OfflinePackages {
         ) {
             return cached
         }
-        val out = HashMap<String, Int>(apps.sizeDirect() * 2)
+        val out = hashMapDirect<String, Int>(apps.sizeDirect() * 2)
         for (i in apps.indicesDirect()) {
             val prefix = apps[i].id + "-"
             if (prefix !in out) out[prefix] = i
@@ -708,7 +714,7 @@ fun groupPermissions(raw: List<String>): List<PermissionGroup> {
         minDirect(raw.sizeDirect() * 2, 512),
     )
     val grouped =
-        HashMap<String, ArrayList<String>>(16)
+        hashMapDirect<String, ArrayList<String>>(16)
     for (name in raw) {
         if (seen.addDirect(name)) {
             grouped.getOrPutDirect(permissionBucket(name)) {
@@ -833,11 +839,11 @@ object UiPrefsStore {
             .getStringDirect(KEY_NOTIFIED_UPDATES, "") ?: return emptySetDirect()
         val cached = notifiedCache
         if (cached != null && cached.raw == raw) {
-            return cached.keys
+            return cached.keysDirect()
         }
         // Perf (v10.34.0): presized; the scan cap
         // below still guards hostile text.
-        val out = LinkedHashSet<String>(64)
+        val out = linkedHashSetDirect<String>(64)
         // Fail-safe (v10.0.0): line scan capped at
         // 10000 keys / 512 chars (a real key is
         // appId@version, far shorter).
@@ -1167,11 +1173,11 @@ object FavoriteTagsStore {
             .getStringDirect(KEY, null) ?: return emptyMapDirect()
         val cached = tagsCache
         if (cached != null && cached.raw == raw) {
-            return cached.entries
+            return cached.entriesDirect()
         }
         val parsed = try {
             val root = jsonObjectDirect(raw)
-            val out = LinkedHashMap<String, List<String>>()
+            val out = linkedHashMapDirect<String, List<String>>()
             val keys = root.keysDirect()
             // Fail-safe (v10.0.0): cap keys scanned,
             // skip over-long ids, and never presize or

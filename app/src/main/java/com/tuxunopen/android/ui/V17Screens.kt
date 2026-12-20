@@ -5,6 +5,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.hashMapDirect
+import com.tuxunopen.android.data.linkedHashSetDirect
+
 import com.tuxunopen.android.data.arrayListDirect
 
 import com.tuxunopen.android.data.secondDirect
@@ -277,7 +280,7 @@ fun FavoritesShareScreen(
                 context, importText, state.apps,
             )
             preview = result
-            selectedIds = LinkedHashSet(result.newIds)
+            selectedIds = linkedHashSetDirect(result.newIds)
             hapticsTickDirect()
         } catch (e: IllegalArgumentException) {
             preview = null
@@ -690,7 +693,7 @@ fun FavoritesShareScreen(
                                         // twice; fill directly.
                                         runDirect {
                                             val out =
-                                                LinkedHashSet<String>(
+                                                linkedHashSetDirect<String>(
                                                     newItems.sizeDirect() * 2,
                                                 )
                                             for (item in newItems) {
@@ -732,7 +735,7 @@ fun FavoritesShareScreen(
                                         }
                                         hapticsTickDirect()
                                     },
-                                    modifier = Modifier.semantics {
+                                    modifier = Modifier.semanticsDirect {
                                         contentDescription =
                                             "导入" + item.displayName
                                     },
@@ -1369,10 +1372,10 @@ private fun localSlices(
     // label instead of groupBy plus a sumOf per group.
     // Perf (v6.87.0): presized by label count;
     // slices/order unchanged.
-    val counts = HashMap<String, Int>(
+    val counts = hashMapDirect<String, Int>(
         labelsInOrder.sizeDirect() * 2,
     )
-    val byteSums = HashMap<String, Long>(
+    val byteSums = hashMapDirect<String, Long>(
         labelsInOrder.sizeDirect() * 2,
     )
     for (app in apps) {
@@ -1416,7 +1419,7 @@ private fun VizSliceCard(
         AppColumn(
             modifier = SharedFillMaxWidth
                 .clickableDirect(role = SharedRoleButton) { onToggle() }
-                .semantics(mergeDescendants = true) {
+                .semanticsDirect(mergeDescendants = true) {
                     contentDescription = slice.label + "，" +
                         slice.countLabel +
                         if (expanded) "，已展开" else "，点按展开"
@@ -1548,7 +1551,7 @@ private var vizAgeDay = -1L
 private var vizSliceAppsSource: List<CatalogApp>? = null
 private var vizSliceAppsDay = -1L
 private val vizSliceAppsCache =
-    HashMap<String, List<CatalogApp>>()
+    hashMapDirect<String, List<CatalogApp>>()
 
 private fun vizSliceAppsCached(
     apps: List<CatalogApp>,

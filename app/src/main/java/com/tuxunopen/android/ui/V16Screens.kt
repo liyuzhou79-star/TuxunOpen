@@ -5,6 +5,10 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.hashMapDirect
+import com.tuxunopen.android.data.linkedHashMapDirect
+import com.tuxunopen.android.data.linkedHashSetDirect
+
 import com.tuxunopen.android.data.arrayListDirect
 
 import com.tuxunopen.android.data.dpDirect
@@ -98,7 +102,7 @@ import com.tuxunopen.android.data.runDirect
 private fun StatBar(label: String, valueText: String, fraction: Float) {
     AppColumn(
         modifier = SharedFillMaxWidth
-            .semantics(mergeDescendants = true) {
+            .semanticsDirect(mergeDescendants = true) {
                 contentDescription = label + "，" + valueText
             },
     ) {
@@ -491,7 +495,7 @@ private fun recommendationSignals(state: StoreState): RecommendationSignals {
     // map + toSet were multi-pass; fill the map and
     // set directly (later rating still wins).
     val ratings =
-        LinkedHashMap<String, Int>(state.ratingNotes.sizeDirect() * 2)
+        linkedHashMapDirect<String, Int>(state.ratingNotes.sizeDirect() * 2)
     for (note in state.ratingNotes) {
         if (note.hasRating) ratings[note.appId] = note.rating
     }
@@ -501,7 +505,7 @@ private fun recommendationSignals(state: StoreState): RecommendationSignals {
     // Same ids, same recommendations.
     val installedPairs = state.installedPairs()
     val installedIds =
-        LinkedHashSet<String>(installedPairs.sizeDirect() * 2)
+        linkedHashSetDirect<String>(installedPairs.sizeDirect() * 2)
     for ((app, _) in installedPairs) {
         installedIds.addDirect(app.id)
     }
@@ -535,7 +539,7 @@ private class RecommendCacheEntry(
 )
 
 private val recommendCache =
-    HashMap<Int, RecommendCacheEntry>()
+    hashMapDirect<Int, RecommendCacheEntry>()
 
 private fun recommendCached(
     state: StoreState,
@@ -693,7 +697,7 @@ fun SmartRecommendSection(
                     state = state,
                     rec = rec,
                     onApp = onApp,
-                    modifier = Modifier.widthIn(min = 240.dpDirect(), max = 300.dpDirect()),
+                    modifier = Modifier.widthInDirect(min = 240.dpDirect(), max = 300.dpDirect()),
                 )
             }
         }
@@ -1203,7 +1207,7 @@ private fun RankingRows(
 private var depthApps: List<CatalogApp>? = null
 private var depthDay = -1L
 private val depthBoards =
-    HashMap<String, CategoryBoard?>()
+    hashMapDirect<String, CategoryBoard?>()
 
 private fun categoryBoardCached(
     apps: List<CatalogApp>,

@@ -1,5 +1,6 @@
 package com.tuxunopen.android.data
 
+
 import androidx.compose.ui.unit.sp
 
 import androidx.compose.ui.unit.dp
@@ -235,7 +236,7 @@ internal val USER_AGENT: String =
 // mid-read. Callers that read 16KB bites
 // keep their bite size via the length arg.
 private val IO_BUFFER = ThreadLocal.withInitial {
-    ByteArray(64 * 1024)
+    byteArrayDirect(64 * 1024)
 }
 
 internal fun ioBuffer(): ByteArray = IO_BUFFER.get()
@@ -378,7 +379,7 @@ internal fun <T> List<T>.dropDirect(n: Int): List<T> {
 internal fun <T> Collection<T>.toSetDirect(): Set<T> {
     // Perf (v7.4.0): size alone rehashed near the
     // end (0.75 load factor); presize past it.
-    val out = LinkedHashSet<T>(size * 2)
+    val out = linkedHashSetDirect<T>(size * 2)
     for (item in this) out.addDirect(item)
     return out
 }
@@ -532,8 +533,8 @@ internal inline fun <T> MutableList<T>.mergeSortByIndexDirect(
 ) {
     val n = size
     if (n < 2) return
-    var src = IntArray(n) { it }
-    var dst = IntArray(n)
+    var src = intArrayDirect(n) { it }
+    var dst = intArrayDirect(n)
     var width = 1
     while (width < n) {
         var start = 0
@@ -591,7 +592,7 @@ internal inline fun <T> MutableList<T>.sortByLongDescendingDirect(
     selector: (T) -> Long,
 ) {
     if (size < 2) return
-    val keys = LongArray(size)
+    val keys = longArrayDirect(size)
     for (index in indices) keys[index] = selector(this[index])
     mergeSortByIndexDirect(true) { a, b ->
         keys[a].compareToDirect(keys[b])
@@ -602,7 +603,7 @@ internal inline fun <T> MutableList<T>.sortByIntDescendingDirect(
     selector: (T) -> Int,
 ) {
     if (size < 2) return
-    val keys = IntArray(size)
+    val keys = intArrayDirect(size)
     for (index in indices) keys[index] = selector(this[index])
     mergeSortByIndexDirect(true) { a, b ->
         keys[a].compareToDirect(keys[b])
@@ -1361,7 +1362,7 @@ internal inline fun <K, V> Map<K, V>.filterKeysDirect(
 ): Map<K, V> {
     // Perf (v8.0.0): presize past the 0.75 load
     // factor, like mapValuesDirect in v7.4.0.
-    val out = LinkedHashMap<K, V>(size * 2)
+    val out = linkedHashMapDirect<K, V>(size * 2)
     for (entry in entries) {
         if (predicate(entry.key)) out[entry.key] = entry.value
     }
@@ -1372,7 +1373,7 @@ internal inline fun <K, V> Map<K, V>.filterValuesDirect(
     predicate: (V) -> Boolean,
 ): Map<K, V> {
     // Perf (v8.0.0): same presize as above.
-    val out = LinkedHashMap<K, V>(size * 2)
+    val out = linkedHashMapDirect<K, V>(size * 2)
     for (entry in entries) {
         if (predicate(entry.value)) out[entry.key] = entry.value
     }
@@ -1563,7 +1564,7 @@ internal inline fun <K, V, R> Map<K, V>.mapValuesDirect(
 ): Map<K, R> {
     // Perf (v7.4.0): presized like the other
     // direct map builders; no end-of-build rehash.
-    val out = LinkedHashMap<K, R>(size * 2)
+    val out = linkedHashMapDirect<K, R>(size * 2)
     for (entry in entries) {
         out[entry.key] = transform(entry)
     }
@@ -1615,7 +1616,7 @@ internal fun <T> mutableSetOfDirect(
 ): MutableSet<T> {
     // Perf (v6.87.0): presized by element count;
     // contents/order/dedup unchanged.
-    val out = LinkedHashSet<T>(elements.sizeDirect() * 2)
+    val out = linkedHashSetDirect<T>(elements.sizeDirect() * 2)
     for (element in elements) out.addDirect(element)
     return out
 }
@@ -1623,7 +1624,7 @@ internal fun <T> mutableSetOfDirect(
 internal fun <K, V> mutableMapOfDirect(
     vararg pairs: Pair<K, V>,
 ): MutableMap<K, V> {
-    val out = LinkedHashMap<K, V>(pairs.sizeDirect() * 2)
+    val out = linkedHashMapDirect<K, V>(pairs.sizeDirect() * 2)
     for (pair in pairs) out[pair.firstDirect()] = pair.secondDirect()
     return out
 }
@@ -1634,7 +1635,7 @@ internal fun <T> listOfDirect(vararg elements: T): List<T> =
 
 internal fun <T> setOfDirect(vararg elements: T): Set<T> {
     if (elements.isEmptyDirect()) return emptySetDirect()
-    val out = LinkedHashSet<T>(elements.sizeDirect() * 2)
+    val out = linkedHashSetDirect<T>(elements.sizeDirect() * 2)
     for (element in elements) out.addDirect(element)
     return out
 }
@@ -1643,7 +1644,7 @@ internal fun <K, V> mapOfDirect(
     vararg pairs: Pair<K, V>,
 ): Map<K, V> {
     if (pairs.isEmptyDirect()) return emptyMapDirect()
-    val out = LinkedHashMap<K, V>(pairs.sizeDirect() * 2)
+    val out = linkedHashMapDirect<K, V>(pairs.sizeDirect() * 2)
     for (pair in pairs) out[pair.firstDirect()] = pair.secondDirect()
     return out
 }
@@ -2273,7 +2274,7 @@ object CatalogParser {
         ) {
             return value
         }
-        val bytes = ByteArray(32)
+        val bytes = byteArrayDirect(32)
         var acc = 0
         var accBits = 0
         var out = 0
@@ -2550,7 +2551,7 @@ object CatalogParser {
         // already ~4665 at 2690 apps, so the old
         // 256 table rehashed repeatedly on the
         // startup parse path. Values unchanged.
-        val interned = HashMap<String, String>(8192)
+        val interned = hashMapDirect<String, String>(8192)
         fun intern(value: String): String =
             if (value.isEmptyDirect()) {
                 ""
@@ -5019,7 +5020,7 @@ object AppLog {
         val start = if (length > maxBytes) length - maxBytes else 0L
         val size = (length - start).toIntDirect()
         if (size <= 0) return ""
-        val bytes = ByteArray(size)
+        val bytes = byteArrayDirect(size)
         java.io.RandomAccessFile(f, "r").use { raf ->
             raf.seek(start)
             raf.readFully(bytes)
@@ -5312,7 +5313,7 @@ private class ParsedVersion(
     val suffix: IntArray,
 )
 
-private val EMPTY_VERSION_PARTS = IntArray(0)
+private val EMPTY_VERSION_PARTS = intArrayDirect(0)
 
 // Perf (v10.38.0): see parseCached inside
 // compareVersions; bounded like the label
@@ -5334,7 +5335,7 @@ fun compareVersions(a: String, b: String): Int {
     // Non-prerelease suffixes (dates, -fdroid-160.8) keep
     // comparing by their numbers, as before.
     fun digitRuns(s: String): IntArray {
-        var out = IntArray(4)
+        var out = intArrayDirect(4)
         var count = 0
         var i = 0
         while (i < s.lengthDirect()) {
@@ -5747,7 +5748,7 @@ object FavoritesStore {
         val raw = context.cachedPrefs(PREFS)
             .getStringSetDirect("ids", emptySetDirect())
             ?: return emptySetDirect()
-        val out = LinkedHashSet<String>(raw.sizeDirect() * 2)
+        val out = linkedHashSetDirect<String>(raw.sizeDirect() * 2)
         for (id in raw) {
             if (id.lengthDirect() in 1..200) {
                 out.addDirect(id)
@@ -5758,7 +5759,7 @@ object FavoritesStore {
     }
 
     fun save(context: Context, ids: Set<String>) {
-        val clean = LinkedHashSet<String>(ids.sizeDirect() * 2)
+        val clean = linkedHashSetDirect<String>(ids.sizeDirect() * 2)
         for (id in ids) {
             if (id.lengthDirect() in 1..200) {
                 clean.addDirect(id)
@@ -5787,7 +5788,7 @@ object FavoritesStore {
         // collected instead of the whole catalog
         // (later duplicate id still wins). Same
         // export text.
-        val names = LinkedHashMap<String, String>(
+        val names = linkedHashMapDirect<String, String>(
             ids.sizeDirect() * 2,
         )
         for (app in catalog) {
@@ -5914,7 +5915,7 @@ object FavoritesStore {
         if (array.lengthDirect() > MAX_IMPORT) {
             throw illegalArgumentDirect("导入的收藏太多了，最多 $MAX_IMPORT 个。")
         }
-        val ids = LinkedHashSet<String>(array.lengthDirect() * 2)
+        val ids = linkedHashSetDirect<String>(array.lengthDirect() * 2)
         for (i in 0 until array.lengthDirect()) {
             val entry = array.optDirect(i)
             val id = when (entry) {
@@ -5999,7 +6000,7 @@ object FavoritesStore {
                 // favorites list itself did not repeat them.
                 // Perf (v6.62.0): flatMap + toSet copied;
                 // build the set directly. Same members.
-                val members = LinkedHashSet<String>(kept.sizeDirect() * 2)
+                val members = linkedHashSetDirect<String>(kept.sizeDirect() * 2)
                 for (group in kept) {
                     for (id in group.appIds) members.addDirect(id)
                 }
@@ -6071,7 +6072,7 @@ object SearchHistoryStore {
         if (raw.isEmptyDirect()) return out
         val cached = loadCache
         if (cached != null && cached.raw == raw) {
-            return cached.entries
+            return cached.entriesDirect()
         }
         // Fail-safe (v10.3.0): segment scan, at most
         // 1000 segments; oversized queries skipped.
@@ -6188,7 +6189,7 @@ object RecentlyViewedStore {
         if (raw.isEmptyDirect()) return out
         val cached = listCache
         if (cached != null && cached.raw == raw) {
-            return cached.entries
+            return cached.entriesDirect()
         }
         // Fail-safe (v10.3.0): segment scan with the
         // same dedupe + 10 cap add()/replace()
@@ -6266,14 +6267,14 @@ object IgnoredUpdatesStore {
         // Perf (v6.55.0): split + filter + toSet was
         // three passes; fill the set directly (same
         // insertion order as toSet produced).
-        val out = LinkedHashSet<String>()
+        val out = linkedHashSetDirect<String>()
         val raw = context
             .cachedPrefs(PREFS)
             .getStringDirect("ids", "") ?: ""
         if (raw.isEmptyDirect()) return out
         val cached = listCache
         if (cached != null && cached.raw == raw) {
-            return cached.entries
+            return cached.entriesDirect()
         }
         // Fail-safe (v10.3.0): segment scan capped
         // at 10000, oversized ids skipped.
@@ -6308,7 +6309,7 @@ object IgnoredUpdatesStore {
         if (id.isBlankDirect() || id.lengthDirect() > 200) {
             return list(context)
         }
-        val cur = LinkedHashSet(list(context))
+        val cur = linkedHashSetDirect(list(context))
         if (!cur.addDirect(id)) cur.removeDirect(id)
         context.cachedPrefs(PREFS)
             .editDirect().putStringDirect("ids", cur.joinDirect(",")).applyDirect()
@@ -6353,9 +6354,9 @@ object UpdateSubscriptionStore {
         if (cached != null && cached.raw == raw &&
             cached.day == day
         ) {
-            return cached.entries
+            return cached.entriesDirect()
         }
-        val out = LinkedHashMap<String, Long>()
+        val out = linkedHashMapDirect<String, Long>()
         // Fail-safe (v10.3.0): segment scan capped
         // at 10000 rows; oversized rows/ids skipped,
         // subscribe time clamped to today + 2 days.
@@ -6381,7 +6382,7 @@ object UpdateSubscriptionStore {
         return out
     }
 
-    fun list(context: Context): Set<String> = entries(context).keys
+    fun list(context: Context): Set<String> = entries(context).keysDirect()
 
     fun isSubscribed(context: Context, id: String): Boolean =
         id in entries(context)
@@ -6389,7 +6390,7 @@ object UpdateSubscriptionStore {
     private fun persist(context: Context, entries: Map<String, Long>) {
         // Perf (v6.61.0): sortedBy copied the entries;
         // collect and sort in place. Same stored text.
-        val sorted = arrayListDirect(entries.entries)
+        val sorted = arrayListDirect(entries.entriesDirect())
         sorted.sortByDirect { it.key }
         prefs(context).editDirect().putStringDirect(
             "entries",
@@ -6447,7 +6448,7 @@ object UpdateSubscriptionStore {
     /** Merge ids in (backup import); returns how many were new. */
     fun merge(context: Context, ids: Collection<String>): Int {
         val source = entries(context)
-        val cur = LinkedHashMap<String, Long>(
+        val cur = linkedHashMapDirect<String, Long>(
             (source.sizeDirect() * 2).coerceAtMostDirect(512),
         )
         cur.putAll(source)
@@ -6474,7 +6475,7 @@ object UpdateSubscriptionStore {
         // Perf (v6.47.0): one pass into the map instead
         // of map+filter+distinct+associateWith chains;
         // first occurrence and order unchanged.
-        val next = LinkedHashMap<String, Long>((ids.sizeDirect() * 2).coerceAtMostDirect(512))
+        val next = linkedHashMapDirect<String, Long>((ids.sizeDirect() * 2).coerceAtMostDirect(512))
         var scanned = 0
         for (id in ids) {
             if (++scanned > 10000) break
@@ -6938,7 +6939,7 @@ object CatalogSnapshotStore {
         // them; presize from the raw length instead
         // of rehashing up from the default table on
         // every refresh record.
-        val out = LinkedHashSet<String>(
+        val out = linkedHashSetDirect<String>(
             (raw.lengthDirect() / 8).coerceInDirect(16, 8192),
         )
         // Fail-safe (v10.3.0): segment scan capped
@@ -7048,7 +7049,7 @@ object CatalogSnapshotStore {
             // Perf (v6.99.0): one signature per app;
             // presize instead of rehashing ~2690
             // entries up from the default table.
-            val result = LinkedHashMap<String, String>(
+            val result = linkedHashMapDirect<String, String>(
                 if (obj.lengthDirect() > 4096) {
                     8192
                 } else {
@@ -7166,7 +7167,7 @@ object CatalogSnapshotStore {
         if (cached != null && cached.raw == raw &&
             cached.day == day
         ) {
-            return trimHistory(cached.entries, limit)
+            return trimHistory(cached.entriesDirect(), limit)
         }
         val parsed = try {
             val arr = jsonArrayDirect(raw)
@@ -7344,7 +7345,7 @@ object CatalogSnapshotStore {
         // growing/rehashing on every refresh.
         val currentIds = arrayListDirect<String>(catalog.apps.sizeDirect())
         val current = hashSetDirect<String>(catalog.apps.sizeDirect() * 2)
-        val currentReleases = LinkedHashMap<String, String>(
+        val currentReleases = linkedHashMapDirect<String, String>(
             catalog.apps.sizeDirect() * 2,
         )
         for (app in catalog.apps) {
@@ -7394,7 +7395,7 @@ object CatalogSnapshotStore {
         if (last != null &&
             formatCatalogDay(last.dateMillis) == today
         ) {
-            snapshots[snapshots.lastIndex] =
+            snapshots[snapshots.lastIndexDirect()] =
                 CatalogCountSnapshot(nowMillis, catalog.apps.sizeDirect())
         } else {
             snapshots.addDirect(CatalogCountSnapshot(nowMillis, catalog.apps.sizeDirect()))
@@ -8253,9 +8254,9 @@ object CatalogChangelogParser {
 
     fun parse(root: JSONObject): CatalogChangelog? {
         val node = root.optDirect("changelog")
-        val added = LinkedHashSet<String>()
-        val removed = LinkedHashSet<String>()
-        val updated = LinkedHashSet<String>()
+        val added = linkedHashSetDirect<String>()
+        val removed = linkedHashSetDirect<String>()
+        val updated = linkedHashSetDirect<String>()
         var generatedAt: String? = null
         var previousGeneratedAt: String? = null
         var found = false
@@ -8369,7 +8370,7 @@ object CatalogChangelogParser {
     private fun idsOf(obj: JSONObject, keys: List<String>): List<String> {
         for (key in keys) {
             val arr = obj.optJSONArrayDirect(key) ?: continue
-            val ids = LinkedHashSet<String>()
+            val ids = linkedHashSetDirect<String>()
             // Fail-safe (v10.40.0): scan cap and
             // over-long id skip, as above.
             val scan = arr.lengthDirect()
@@ -8407,7 +8408,7 @@ fun catalogChangelogBetween(
         // Perf (v6.99.0): one entry per app on both
         // sides of the diff; presize instead of
         // rehashing ~2690 entries twice per refresh.
-        val map = LinkedHashMap<String, CatalogApp>(
+        val map = linkedHashMapDirect<String, CatalogApp>(
             catalog.apps.sizeDirect() * 2,
         )
         for (app in catalog.apps) {
@@ -8463,8 +8464,8 @@ fun catalogChangelogBetween(
     }
     // Perf (v6.58.0): filter + sorted was two lists;
     // collect removed ids and sort in place. Same list.
-    val removedIds = arrayListDirect<String>(before.keys.sizeDirect())
-    for (id in before.keys) {
+    val removedIds = arrayListDirect<String>(before.keysDirect().sizeDirect())
+    for (id in before.keysDirect()) {
         if (id !in after) removedIds.addDirect(id)
     }
     removedIds.sortDirect()
@@ -8524,7 +8525,7 @@ data class CatalogSearchFilter(
     private val wantedSources: Set<String> by lazy {
         // Perf (v6.56.0): mapNotNull + toSet was two
         // passes; fill the set directly.
-        val out = LinkedHashSet<String>(sources.sizeDirect() * 2)
+        val out = linkedHashSetDirect<String>(sources.sizeDirect() * 2)
         for (source in sources) {
             normalizeSource(source)?.letDirect { out.addDirect(it) }
         }
@@ -8647,7 +8648,7 @@ object SearchMatch {
     // crawler grew the catalog); results
     // unchanged.
     private val initialsCache =
-        HashMap<String, String>(8192)
+        hashMapDirect<String, String>(8192)
     // Perf (v6.87.0): presized for a
     // 2000+ catalog (v6.96.0 bound 16384:
     // distinct name/author/category keys
@@ -8656,7 +8657,7 @@ object SearchMatch {
     // crawler grew the catalog); results
     // unchanged.
     private val pinyinCache =
-        HashMap<String, String>(8192)
+        hashMapDirect<String, String>(8192)
     // Perf (v6.45.0): wordScore recomputed the normalized
     // and compact name for every app on every keystroke.
     // Bounded caches, same policy as initials/pinyin
@@ -8669,7 +8670,7 @@ object SearchMatch {
     // crawler grew the catalog); results
     // unchanged.
     private val nameNormCache =
-        HashMap<String, String>(8192)
+        hashMapDirect<String, String>(8192)
     // Perf (v6.87.0): presized for a
     // 2000+ catalog (v6.96.0 bound 16384:
     // distinct name/author/category keys
@@ -8678,7 +8679,7 @@ object SearchMatch {
     // crawler grew the catalog); results
     // unchanged.
     private val compactTextCache =
-        HashMap<String, String>(8192)
+        hashMapDirect<String, String>(8192)
     // Perf (v8.9.0): containsWord scanned the whole
     // field for exotic case-fold chars, then
     // contains scanned it again; on the no-hit
@@ -8689,12 +8690,12 @@ object SearchMatch {
     // cache it under the same bounded policy as
     // the caches above. Same hits, same scores.
     private val exoticTextCache =
-        HashMap<String, Boolean>(8192)
+        hashMapDirect<String, Boolean>(8192)
     // Perf (v8.9.0): same for the latin path's
     // name-has-non-ASCII scan, re-run per app
     // per query word.
     private val nonAsciiNameCache =
-        HashMap<String, Boolean>(4096)
+        hashMapDirect<String, Boolean>(4096)
 
     private fun normalizedName(name: String): String {
         nameNormCache[name]?.letDirect { return it }
@@ -8986,7 +8987,7 @@ object SearchMatch {
         var bufs = editScratch.get()
         if (bufs == null || bufs[0].sizeDirect() < size) {
             val cap = if (size > 64) size else 64
-            bufs = arrayOf(IntArray(cap), IntArray(cap))
+            bufs = arrayOf(intArrayDirect(cap), intArrayDirect(cap))
             editScratch.set(bufs)
         }
         return bufs
@@ -9377,7 +9378,7 @@ object SearchMatch {
         val hitCap = minDirect(apps.sizeDirect(), 2048)
             .coerceAtLeastDirect(1)
         val hits = arrayListDirect<CatalogApp>(hitCap)
-        var hitScores = IntArray(hitCap)
+        var hitScores = intArrayDirect(hitCap)
         for (app in apps) {
             val s = scoreWords(words, app)
             if (s > 0) {
@@ -9454,7 +9455,7 @@ object SearchMatch {
         // fixed IntArray shifted in place, not
         // a boxed-integer list; same bounded
         // insertion, same keys, same order.
-        val nearDist = IntArray(limit)
+        val nearDist = intArrayDirect(limit)
         // Perf (v7.9.0): strong-match check and the
         // bounded near list share one catalog pass
         // (was two full 2690-app scans); a strong
@@ -9496,7 +9497,7 @@ object SearchMatch {
                     }
                     nearDist[pos] = d
                     if (near.sizeDirect() > limit) {
-                        near.removeAtDirect(near.lastIndex)
+                        near.removeAtDirect(near.lastIndexDirect())
                     }
                 }
             }
@@ -10500,3 +10501,108 @@ internal fun simpleDateFormatDirect(
     locale: java.util.Locale,
 ): java.text.SimpleDateFormat =
     java.text.SimpleDateFormat(pattern, locale)
+
+// v10.100.0 shared entries: map/set constructors,
+// Map keys/values/entries, lastIndex and primitive
+// array constructors written once. Each forwards to
+// the exact constructor or property it replaced.
+internal fun <K, V> hashMapDirect(): HashMap<K, V> = HashMap()
+
+internal fun <K, V> hashMapDirect(capacity: Int): HashMap<K, V> =
+    HashMap(capacity)
+
+internal fun <K, V> hashMapDirect(
+    capacity: Int,
+    loadFactor: Float,
+): HashMap<K, V> = HashMap(capacity, loadFactor)
+
+internal fun <K, V> hashMapDirect(map: Map<K, V>): HashMap<K, V> =
+    HashMap(map)
+
+internal fun <K, V> linkedHashMapDirect(): LinkedHashMap<K, V> =
+    LinkedHashMap()
+
+internal fun <K, V> linkedHashMapDirect(
+    capacity: Int,
+): LinkedHashMap<K, V> = LinkedHashMap(capacity)
+
+internal fun <K, V> linkedHashMapDirect(
+    capacity: Int,
+    loadFactor: Float,
+): LinkedHashMap<K, V> = LinkedHashMap(capacity, loadFactor)
+
+internal fun <K, V> linkedHashMapDirect(
+    capacity: Int,
+    loadFactor: Float,
+    accessOrder: Boolean,
+): LinkedHashMap<K, V> =
+    LinkedHashMap(capacity, loadFactor, accessOrder)
+
+internal fun <K, V> linkedHashMapDirect(
+    map: Map<K, V>,
+): LinkedHashMap<K, V> = LinkedHashMap(map)
+
+internal fun <T> linkedHashSetDirect(): LinkedHashSet<T> =
+    LinkedHashSet()
+
+internal fun <T> linkedHashSetDirect(capacity: Int): LinkedHashSet<T> =
+    LinkedHashSet(capacity)
+
+internal fun <T> linkedHashSetDirect(
+    capacity: Int,
+    loadFactor: Float,
+): LinkedHashSet<T> = LinkedHashSet(capacity, loadFactor)
+
+internal fun <T> linkedHashSetDirect(
+    elements: Collection<T>,
+): LinkedHashSet<T> = LinkedHashSet(elements)
+
+internal fun <K, V> Map<K, V>.keysDirect(): Set<K> = keys
+
+internal fun <K, V> Map<K, V>.valuesDirect(): Collection<V> = values
+
+internal fun <K, V> Map<K, V>.entriesDirect(): Set<Map.Entry<K, V>> =
+    entries
+
+internal fun List<*>.lastIndexDirect(): Int = lastIndex
+
+internal fun CharSequence.lastIndexDirect(): Int = lastIndex
+
+internal fun Array<*>.lastIndexDirect(): Int = lastIndex
+
+internal fun ByteArray.lastIndexDirect(): Int = lastIndex
+
+internal fun IntArray.lastIndexDirect(): Int = lastIndex
+
+internal fun LongArray.lastIndexDirect(): Int = lastIndex
+
+internal fun CharArray.lastIndexDirect(): Int = lastIndex
+
+internal fun FloatArray.lastIndexDirect(): Int = lastIndex
+
+internal fun DoubleArray.lastIndexDirect(): Int = lastIndex
+
+internal fun BooleanArray.lastIndexDirect(): Int = lastIndex
+
+internal fun ShortArray.lastIndexDirect(): Int = lastIndex
+
+internal fun intArrayDirect(size: Int): IntArray = IntArray(size)
+
+internal fun intArrayDirect(
+    size: Int,
+    init: (Int) -> Int,
+): IntArray = IntArray(size, init)
+
+internal fun longArrayDirect(size: Int): LongArray = LongArray(size)
+
+internal fun longArrayDirect(
+    size: Int,
+    init: (Int) -> Long,
+): LongArray = LongArray(size, init)
+
+internal fun byteArrayDirect(size: Int): ByteArray = ByteArray(size)
+
+internal fun byteArrayDirect(
+    size: Int,
+    init: (Int) -> Byte,
+): ByteArray = ByteArray(size, init)

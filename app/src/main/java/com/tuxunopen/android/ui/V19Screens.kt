@@ -6,6 +6,10 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.hashMapDirect
+import com.tuxunopen.android.data.linkedHashMapDirect
+import com.tuxunopen.android.data.linkedHashSetDirect
+
 import com.tuxunopen.android.data.arrayListDirect
 import com.tuxunopen.android.data.hashSetDirect
 import com.tuxunopen.android.data.tripleDirect
@@ -213,10 +217,10 @@ private fun subIndexCached(
     // One pass builds category counts, the category
     // list and the author table; first-appearance
     // order kept exactly as before.
-    val counts = HashMap<String, Int>(16)
-    val seenCategories = LinkedHashSet<String>(16)
+    val counts = hashMapDirect<String, Int>(16)
+    val seenCategories = linkedHashSetDirect<String>(16)
     val byAuthor =
-        LinkedHashMap<String, ArrayList<CatalogApp>>(
+        linkedHashMapDirect<String, ArrayList<CatalogApp>>(
             apps.sizeDirect(),
         )
     for (app in apps) {
@@ -270,7 +274,7 @@ private fun subIndexCached(
 
 private var subMatchApps: List<CatalogApp>? = null
 private val subMatchCache =
-    HashMap<String, List<CatalogApp>>()
+    hashMapDirect<String, List<CatalogApp>>()
 
 private fun subMatchingCached(
     apps: List<CatalogApp>,

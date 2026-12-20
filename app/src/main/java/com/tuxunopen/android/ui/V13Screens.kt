@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.linkedHashSetDirect
+
 import com.tuxunopen.android.data.arrayListDirect
 import com.tuxunopen.android.data.tripleDirect
 
@@ -660,7 +662,7 @@ fun ChangelogScreen(
                                 // fill the set directly.
                                 expanded = runDirect {
                                     val out =
-                                        LinkedHashSet<String>(updates.sizeDirect() * 2)
+                                        linkedHashSetDirect<String>(updates.sizeDirect() * 2)
                                     for (app in updates) {
                                         out.addDirect(app.id)
                                     }

@@ -5,6 +5,13 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.hashMapDirect
+import com.tuxunopen.android.data.linkedHashMapDirect
+import com.tuxunopen.android.data.linkedHashSetDirect
+import com.tuxunopen.android.data.valuesDirect
+import com.tuxunopen.android.data.entriesDirect
+import com.tuxunopen.android.data.intArrayDirect
+
 import com.tuxunopen.android.data.arrayListDirect
 import com.tuxunopen.android.data.hashSetDirect
 import com.tuxunopen.android.data.intentDirect
@@ -169,6 +176,7 @@ import com.tuxunopen.android.data.coerceAtMostDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.100.0 · 3356" to "精简性能：四百多处集合构造、键值与颜色尺寸写法收进共享入口；目录与样子不变。",
     "v10.99.0 · 3356" to "精简性能：六百一十处名单、集合、报错、跳转与网址等新建写法收进共享入口；目录 3356，样子不变。",
     "v10.98.0 · 3356" to "超大打包精简性能：七百多处尺寸单位、修饰拼接、内边距高宽点击、成对数据、文字拼接与加锁写法收进共享入口，离线目录同步最新；样子不变。",
     "v10.97.0 · 3340" to "精简性能：一千二百多处数个数、量长度与遍历位置写法收进共享入口；目录与样子不变。",
@@ -1044,12 +1052,12 @@ private fun <T> countDesc(
     limit: Int,
     key: (T) -> String?,
 ): List<Map.Entry<String, Int>> {
-    val counts = LinkedHashMap<String, Int>(64)
+    val counts = linkedHashMapDirect<String, Int>(64)
     for (item in items) {
         val label = key(item) ?: continue
         counts[label] = (counts[label] ?: 0) + 1
     }
-    val out = arrayListDirect(counts.entries)
+    val out = arrayListDirect(counts.entriesDirect())
     out.sortByIntDescendingDirect { it.value }
     if (limit in 1 until out.sizeDirect()) {
         out.clearRangeDirect(limit, out.sizeDirect())
@@ -1200,7 +1208,7 @@ private fun MyRoot(
                 // unchanged.
                 var queueTotal = 0
                 var queueActive = 0
-                for (download in state.downloads.values) {
+                for (download in state.downloads.valuesDirect()) {
                     if (download is DownloadState.Idle) continue
                     queueTotal++
                     if (download is DownloadState.Downloading ||
@@ -1654,7 +1662,7 @@ fun GroupCard(content: @Composable () -> Unit) {
 fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
     AppCenterRow(
         modifier = SharedFillMaxWidth
-            .semantics(mergeDescendants = true) {
+            .semanticsDirect(mergeDescendants = true) {
                 contentDescription = title + "。" + subtitle
             }
             .clickableDirect(role = SharedRoleButton) { onClick() }
@@ -2877,7 +2885,7 @@ private fun InstalledScreen(
                                                     // fill directly.
                                                     runDirect {
                                                         val out =
-                                                            LinkedHashSet<String>(installed.sizeDirect() * 2)
+                                                            linkedHashSetDirect<String>(installed.sizeDirect() * 2)
                                                         for (app in installed) {
                                                             out.addDirect(
                                                                 app.id,
@@ -2997,7 +3005,7 @@ private fun InstalledScreen(
                                         color = appOnSurfaceVariantColor(),
                                     )
                                 }
-                                Column(
+                                AppColumnDirect(
                                     horizontalAlignment =
                                         Alignment.End,
                                 ) {
@@ -3235,7 +3243,7 @@ fun SwitchRow(
         AppSwitch(
             checked = checked,
             onCheckedChange = null,
-            modifier = Modifier.semantics {
+            modifier = Modifier.semanticsDirect {
                 contentDescription = title
             },
         )
@@ -4315,7 +4323,7 @@ private fun FavoritesScreen(
         // favorites + tags identity; same table,
         // same counts, same untagged number.
         tagIndexCached(state, favoritesRaw) ?: runDirect {
-        val counts = HashMap<String, Int>(favoritesRaw.sizeDirect() * 2)
+        val counts = hashMapDirect<String, Int>(favoritesRaw.sizeDirect() * 2)
         var untagged = 0
         for (app in favoritesRaw) {
             val tags = state.tagsOf(app)
@@ -4326,7 +4334,7 @@ private fun FavoritesScreen(
         }
         // Perf (v6.61.0): keys.sorted() copied the tag
         // table; collect and sort in place. Same tags.
-        val tags = arrayListDirect(counts.keys)
+        val tags = arrayListDirect(counts.keysDirect())
         tags.sortDirect()
         val built = tripleDirect(tags, counts, untagged)
         tagIndexStore(state, favoritesRaw, built)
@@ -4347,7 +4355,7 @@ private fun FavoritesScreen(
         // ungrouped number and per-group counts.
         groupIndexCached(state, favoritesRaw) ?: runDirect {
         val groupOfApp =
-            HashMap<String, String>(state.favorites.sizeDirect() * 2)
+            hashMapDirect<String, String>(state.favorites.sizeDirect() * 2)
         for (group in state.favoriteGroups) {
             for (id in group.appIds) {
                 if (id !in groupOfApp) groupOfApp[id] = group.id
@@ -4362,7 +4370,7 @@ private fun FavoritesScreen(
         // counted per group), just cached instead of
         // recounted on every recomposition.
         val counts =
-            HashMap<String, Int>(state.favoriteGroups.sizeDirect() * 2)
+            hashMapDirect<String, Int>(state.favoriteGroups.sizeDirect() * 2)
         for (group in state.favoriteGroups) {
             var members = 0
             for (id in group.appIds) {
@@ -4581,7 +4589,7 @@ private fun FavoritesScreen(
                                                 // import only
                                                 // membership-
                                                 // tests them.
-                                                state.appsById().keys,
+                                                state.appsById().keysDirect(),
                                             )
                                         state.refreshFavoriteGroups()
                                         n
@@ -5349,7 +5357,7 @@ private fun parseFavoritesImport(
         out
     }
     val seen = hashSetDirect<String>(entries.sizeDirect() * 2)
-    val found = LinkedHashSet<String>(entries.sizeDirect() * 2)
+    val found = linkedHashSetDirect<String>(entries.sizeDirect() * 2)
     var unknown = 0
     var distinctCount = 0
     for (entry in entries) {
@@ -5377,7 +5385,7 @@ private fun parseFavoritesImport(
 // only (composition).
 private var statsPieceApps: List<CatalogApp>? = null
 private var statsPieceDay = -1L
-private val statsPieces = HashMap<String, Any?>()
+private val statsPieces = hashMapDirect<String, Any?>()
 
 private fun <T> statsPiece(
     apps: List<CatalogApp>,
@@ -5440,8 +5448,8 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
         var unscored = 0
         var stale = 0
         var unknownSize = 0
-        val quality = IntArray(4)
-        val sizes = IntArray(5)
+        val quality = intArrayDirect(4)
+        val sizes = intArrayDirect(5)
         val sizedSizes = mutableListOfDirect<Long>()
         var sizedSum = 0L
         // Perf (v10.5.0): one shared now for the
@@ -5731,7 +5739,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 now - now % dayMs
                             val windowStart =
                                 todayStart - 13 * dayMs
-                            val counts = IntArray(14)
+                            val counts = intArrayDirect(14)
                             for (record in records) {
                                 val offset = record.timeMillis -
                                     windowStart
@@ -6024,7 +6032,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         // Perf (v6.61.0): groupingBy +
                         // eachCount built extra tables;
                         // count in one pass. Same numbers.
-                        val counts = HashMap<String, Int>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
+                        val counts = hashMapDirect<String, Int>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
                         for (app in apps) {
                             val family =
                                 licenseFamily(app.license)
@@ -6055,9 +6063,9 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     val licenseGroups = rememberDirect(apps) {
                         statsPiece(apps, "licenses") {
                         val order = arrayListDirect<String>(apps.sizeDirect().coerceAtMostDirect(512))
-                        val counts = HashMap<String, Int>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
+                        val counts = hashMapDirect<String, Int>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
                         val reps =
-                            HashMap<String, ArrayList<String>>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
+                            hashMapDirect<String, ArrayList<String>>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
                         for (app in apps) {
                             val key = app.licenseName
                             if (key !in counts) {
@@ -6168,10 +6176,10 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                     val authorGroups = rememberDirect(apps) {
                         statsPiece(apps, "authors") {
                         val order = arrayListDirect<String>(apps.sizeDirect().coerceAtMostDirect(512))
-                        val counts = HashMap<String, Int>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
-                        val starSums = HashMap<String, Long>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
+                        val counts = hashMapDirect<String, Int>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
+                        val starSums = hashMapDirect<String, Long>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
                         val reps =
-                            HashMap<String, ArrayList<String>>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
+                            hashMapDirect<String, ArrayList<String>>((apps.sizeDirect() * 2).coerceAtMostDirect(128))
                         for (app in apps) {
                             if (app.author.isBlankDirect()) continue
                             val key = app.author
@@ -6438,7 +6446,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
     // every entry. Same counts.
     val counts = state.licenseCounts()
     val present = rememberDirect(counts) {
-        val keys = arrayListDirect(counts.keys)
+        val keys = arrayListDirect(counts.keysDirect())
         keys.sortWithDirect(
             licenseCountComparator(counts),
         )
@@ -6715,7 +6723,7 @@ private fun HealthGapSection(
             for (app in shown) {
                 AppCenterRow(
                     modifier = SharedFillMaxWidth
-                        .semantics(mergeDescendants = true) {
+                        .semanticsDirect(mergeDescendants = true) {
                             contentDescription = app.name + "，看详情"
                         }
                         .clickableDirect(role = SharedRoleButton) {
@@ -7175,7 +7183,7 @@ private fun applySettingsBackup(
     // reader only checks membership. Same ids,
     // hits and import counts unchanged.
     val knownIds: Set<String> by lazy {
-        state.appsById().keys
+        state.appsById().keysDirect()
     }
     var addedFavorites = 0
     val favorites = root.optJSONArrayDirect("favorites")
@@ -7183,7 +7191,7 @@ private fun applySettingsBackup(
         val known = knownIds
         // Perf (v6.58.0): map + filter + toSet was
         // three passes; fill the set directly. Same ids.
-        val ids = LinkedHashSet<String>()
+        val ids = linkedHashSetDirect<String>()
         // Fail-safe (v10.40.0): scan cap aligned
         // with the favorites ceiling; the data
         // layer importer already capped its ids.
@@ -7200,7 +7208,7 @@ private fun applySettingsBackup(
     }
     val tags = root.optJSONObjectDirect("favoriteTags")
     if (tags != null) {
-        val incoming = LinkedHashMap<String, List<String>>()
+        val incoming = linkedHashMapDirect<String, List<String>>()
         val keys = tags.keysDirect()
         // Fail-safe (v10.40.0): same caps the tag
         // store's own loader applies (10000 keys,
@@ -7231,7 +7239,7 @@ private fun applySettingsBackup(
     val ignored = root.optJSONArrayDirect("ignoredUpdates")
     if (ignored != null) {
         // Perf (v6.58.0): direct set fill, same ids.
-        val ids = LinkedHashSet<String>()
+        val ids = linkedHashSetDirect<String>()
         // Fail-safe (v10.40.0): scan cap, as above.
         val ignoredScan = ignored.lengthDirect()
             .coerceInDirect(0, 10_000)
@@ -7344,7 +7352,7 @@ private fun applySettingsBackup(
     val batchSelection = root.optJSONArrayDirect("batchSelection")
     if (batchSelection != null) {
         // Perf (v6.58.0): direct set fill, same ids.
-        val ids = LinkedHashSet<String>()
+        val ids = linkedHashSetDirect<String>()
         // Fail-safe (v10.40.0): scan cap, as above.
         val batchScan = batchSelection.lengthDirect()
             .coerceInDirect(0, 10_000)
