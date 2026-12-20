@@ -1563,6 +1563,1478 @@
     "repo": "QuantumBadger/RedReader",
     "assetInclude": "\\.apk$"
    }
+  },
+  {
+   "id": "forkgram",
+   "name": "Forkgram",
+   "author": "forkgram",
+   "category": "生活安全",
+   "description": "Telegram 第三方客户端，带多项界面与功能改动。",
+   "packageName": "org.forkgram.messenger",
+   "license": "GPL-2.0",
+   "iconUrl": null,
+   "source": {
+    "assetInclude": "^ForkClient\\..*\\.apk$",
+    "repo": "forkgram/TelegramAndroid",
+    "type": "github"
+   }
+  },
+  {
+   "id": "octogram",
+   "name": "OctoGram",
+   "author": "OctoGramApp",
+   "category": "生活安全",
+   "description": "Telegram 第三方客户端，主打可定制与实验功能。",
+   "packageName": "it.octogram.android",
+   "license": "GPL-2.0",
+   "iconUrl": null,
+   "source": {
+    "assetInclude": "^OctoGram_arm64\\.apk$",
+    "repo": "OctoGramApp/OctoGram",
+    "type": "github"
+   }
+  },
+  {
+   "id": "nagram",
+   "name": "Nagram",
+   "author": "NextAlone",
+   "category": "生活安全",
+   "description": "Telegram 第三方客户端，源自 Nekogram 系改动。",
+   "packageName": "xyz.nextalone.nagram",
+   "license": "GPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "assetInclude": "arm64-v8a\\.apk$",
+    "repo": "NextAlone/Nagram",
+    "type": "github"
+   }
+  },
+  {
+   "id": "mercurygram",
+   "name": "Mercurygram",
+   "author": "Mercurygram",
+   "category": "生活安全",
+   "description": "Telegram 第三方客户端，注重隐私与 FOSS 构建。",
+   "packageName": "it.belloworld.mercurygram",
+   "license": "GPL-2.0",
+   "iconUrl": "https://f-droid.org/repo/it.belloworld.mercurygram/en-US/icon.png",
+   "source": {
+    "assetInclude": "^Mercurygram-.*-arm64-v8a\\.apk$",
+    "repo": "Mercurygram/Mercurygram",
+    "type": "github"
+   }
+  },
+  {
+   "id": "wire",
+   "name": "Wire",
+   "author": "wireapp",
+   "category": "生活安全",
+   "description": "端到端加密的团队通讯，支持消息与通话。",
+   "packageName": "com.wire",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/com.wire/en-US/icon.png",
+   "source": {
+    "assetInclude": "prod-compatrelease\\.apk$",
+    "repo": "wireapp/wire-android",
+    "type": "github"
+   }
+  },
+  {
+   "id": "proton-mail",
+   "name": "Proton Mail",
+   "author": "ProtonMail",
+   "category": "生活安全",
+   "description": "Proton 的端到端加密邮箱客户端。",
+   "packageName": "ch.protonmail.android",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/ch.protonmail.android/en-US/icon.png",
+   "source": {
+    "assetInclude": "^ProtonMail-.*\\.apk$",
+    "repo": "ProtonMail/android-mail",
+    "type": "github"
+   }
+  },
+  {
+   "id": "smartcookieweb",
+   "name": "SmartCookieWeb",
+   "author": "CookieJarApps",
+   "category": "浏览器隐私",
+   "description": "轻量浏览器，带广告拦截与隐私选项。",
+   "packageName": "com.cookiegames.smartcookie",
+   "license": "MPL-2.0",
+   "iconUrl": "https://f-droid.org/repo/com.cookiegames.smartcookie/en-US/icon.png",
+   "source": {
+    "assetInclude": "^app-stable-release\\.apk$",
+    "repo": "CookieJarApps/SmartCookieWeb",
+    "type": "github"
+   }
+  },
+  {
+   "id": "lightning-browser",
+   "name": "Lightning Browser",
+   "author": "anthonycr",
+   "category": "浏览器隐私",
+   "description": "轻量快速的浏览器，带广告拦截与隐身模式。",
+   "packageName": "acr.browser.lightning",
+   "license": "MPL-2.0",
+   "iconUrl": "https://f-droid.org/repo/acr.browser.lightning/en-US/icon.png",
+   "source": {
+    "package": "acr.browser.lightning",
+    "type": "fdroid"
+   }
+  },
+  {
+   "id": "round-sync",
+   "name": "Round Sync",
+   "author": "newhinton",
+   "category": "工具系统",
+   "description": "rclone 的图形客户端，同步云存储文件。",
+   "packageName": "de.felixnuesse.extract",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/de.felixnuesse.extract/en-US/icon.png",
+   "source": {
+    "assetInclude": "oss-arm64-v8a-release\\.apk$",
+    "repo": "newhinton/Round-Sync",
+    "type": "github"
+   }
+  },
+  {
+   "id": "aria2app",
+   "name": "Aria2App",
+   "author": "devgianlu",
+   "category": "工具系统",
+   "description": "aria2 下载工具的远程控制客户端。",
+   "packageName": "com.gianlu.aria2app",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/com.gianlu.aria2app/en-US/icon.png",
+   "source": {
+    "assetInclude": "^app-foss-release\\.apk$",
+    "repo": "devgianlu/Aria2App",
+    "type": "github"
+   }
+  },
+  {
+   "id": "openboard",
+   "name": "OpenBoard",
+   "author": "openboard-team",
+   "category": "工具系统",
+   "description": "不联网的开源键盘，源自 AOSP 键盘。",
+   "packageName": "org.dslul.openboard.inputmethod.latin",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/org.dslul.openboard.inputmethod.latin/en-US/icon.png",
+   "source": {
+    "assetInclude": "^app-release\\.apk$",
+    "repo": "openboard-team/openboard",
+    "type": "github"
+   }
+  },
+  {
+   "id": "hackers-keyboard",
+   "name": "Hacker's Keyboard",
+   "author": "klausw",
+   "category": "工具系统",
+   "description": "带完整功能键行的键盘，适合终端与远程桌面。",
+   "packageName": "org.pocketworkstation.pckeyboard",
+   "license": "Apache-2.0",
+   "iconUrl": "https://f-droid.org/repo/org.pocketworkstation.pckeyboard/en-US/icon.png",
+   "source": {
+    "assetInclude": "\\.apk$",
+    "repo": "klausw/hackerskeyboard",
+    "type": "github"
+   }
+  },
+  {
+   "id": "subway-tooter",
+   "name": "Subway Tooter",
+   "author": "tateisu",
+   "category": "生活安全",
+   "description": "Mastodon 第三方客户端，支持多栏与多账号。",
+   "packageName": "jp.juggler.subwaytooter",
+   "license": "Apache-2.0",
+   "iconUrl": "https://f-droid.org/repo/jp.juggler.subwaytooter/en-US/icon.png",
+   "source": {
+    "assetInclude": "noFcm.*\\.apk$",
+    "repo": "tateisu/SubwayTooter",
+    "type": "github"
+   }
+  },
+  {
+   "id": "tachiyomisy",
+   "name": "TachiyomiSY",
+   "author": "jobobby04",
+   "category": "影音阅读",
+   "description": "漫画阅读器，Mihon/Tachiyomi 的分支版本。",
+   "packageName": "eu.kanade.tachiyomi.sy",
+   "license": "Apache-2.0",
+   "iconUrl": null,
+   "source": {
+    "assetInclude": "arm64-v8a.*\\.apk$",
+    "repo": "jobobby04/TachiyomiSY",
+    "type": "github"
+   }
+  },
+  {
+   "id": "songtube",
+   "name": "SongTube",
+   "author": "SongTube",
+   "category": "影音阅读",
+   "description": "YouTube 音乐播放与下载应用。",
+   "packageName": "com.artxdev.songtube",
+   "license": "GPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "assetInclude": "arm64-v8a-release\\.apk$",
+    "repo": "SongTube/SongTube-App",
+    "type": "github"
+   }
+  },
+  {
+   "id": "opentasks",
+   "name": "OpenTasks",
+   "author": "dmfs",
+   "category": "工具系统",
+   "description": "开源待办任务管理，支持 CalDAV 同步。",
+   "packageName": "org.dmfs.tasks",
+   "license": "Apache-2.0",
+   "iconUrl": "https://f-droid.org/repo/org.dmfs.tasks/en-US/icon.png",
+   "source": {
+    "package": "org.dmfs.tasks",
+    "type": "fdroid"
+   }
+  },
+  {
+   "id": "moneywallet",
+   "name": "MoneyWallet",
+   "author": "AndreAle94",
+   "category": "生活安全",
+   "description": "离线个人财务管理，支持多账户与预算。",
+   "packageName": "com.oriondev.moneywallet",
+   "license": "GPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "assetInclude": "app-floss-osm-release-.*\\.apk",
+    "repo": "AndreAle94/moneywallet",
+    "type": "github"
+   }
+  },
+  {
+   "id": "cashew",
+   "name": "Cashew",
+   "author": "jameskokoska",
+   "category": "生活安全",
+   "description": "跨平台预算与记账应用，支持多账户。",
+   "packageName": "com.budget.tracker_app",
+   "license": "GPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "assetInclude": "app-release\\.apk",
+    "repo": "jameskokoska/Cashew",
+    "type": "github"
+   }
+  },
+  {
+   "id": "stratum",
+   "name": "Stratum",
+   "author": "stratumauth",
+   "category": "浏览器隐私",
+   "description": "两步验证令牌管理器，支持加密备份与分类。",
+   "packageName": "com.stratumauth.app",
+   "license": "GPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "assetInclude": "com\\.stratumauth\\.app\\.apk",
+    "repo": "stratumauth/app",
+    "type": "github"
+   }
+  },
+  {
+   "id": "proton-pass",
+   "name": "Proton Pass",
+   "author": "protonpass",
+   "category": "浏览器隐私",
+   "description": "Proton 端到端加密密码管理器。",
+   "packageName": "proton.android.pass.fdroid",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/proton.android.pass.fdroid/en-US/icon.png",
+   "source": {
+    "package": "proton.android.pass.fdroid",
+    "type": "fdroid"
+   }
+  },
+  {
+   "id": "geometric-weather",
+   "name": "Geometric Weather",
+   "author": "WangDaYeeeeee",
+   "category": "生活安全",
+   "description": "几何风格天气预报，支持多数据源。",
+   "packageName": "wangdaye.com.geometricweather",
+   "license": "LGPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "assetInclude": "GeometricWeather\\..*_fdroid\\.apk",
+    "repo": "WangDaYeeeeee/GeometricWeather",
+    "type": "github"
+   }
+  },
+  {
+   "id": "forecastie",
+   "name": "Forecastie",
+   "author": "martykan",
+   "category": "生活安全",
+   "description": "轻量天气预报，使用 OpenWeatherMap 数据。",
+   "packageName": "cz.martykan.forecastie",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/cz.martykan.forecastie/en-US/icon.png",
+   "source": {
+    "assetInclude": "forecastie\\.apk",
+    "repo": "martykan/forecastie",
+    "type": "github"
+   }
+  },
+  {
+   "id": "blitzortung",
+   "name": "Blitzortung",
+   "author": "wuan",
+   "category": "生活安全",
+   "description": "实时闪电定位地图，查看雷暴活动。",
+   "packageName": "org.blitzortung.android.app",
+   "license": "Apache-2.0",
+   "iconUrl": "https://f-droid.org/repo/org.blitzortung.android.app/en-US/icon.png",
+   "source": {
+    "package": "org.blitzortung.android.app",
+    "type": "fdroid"
+   }
+  },
+  {
+   "id": "transportr",
+   "name": "Transportr",
+   "author": "grote",
+   "category": "生活安全",
+   "description": "公共交通出行查询，支持多城市数据源。",
+   "packageName": "de.grobox.liberario",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/de.grobox.liberario/en-US/icon.png",
+   "source": {
+    "package": "de.grobox.liberario",
+    "type": "fdroid"
+   }
+  },
+  {
+   "id": "every-door",
+   "name": "Every Door",
+   "author": "Zverik",
+   "category": "生活安全",
+   "description": "为 OpenStreetMap 快速采集兴趣点。",
+   "packageName": "info.zverev.ilya.every_door",
+   "license": "GPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "assetInclude": "everydoor-.*\\.apk",
+    "repo": "Zverik/every_door",
+    "type": "github"
+   }
+  },
+  {
+   "id": "runnerup",
+   "name": "RunnerUp",
+   "author": "jonasoreland",
+   "category": "生活安全",
+   "description": "跑步与骑行 GPS 记录，支持训练计划。",
+   "packageName": "org.runnerup.free",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/org.runnerup.free/en-US/icon.png",
+   "source": {
+    "package": "org.runnerup.free",
+    "type": "fdroid"
+   }
+  },
+  {
+   "id": "medito",
+   "name": "Medito",
+   "author": "meditohq",
+   "category": "生活安全",
+   "description": "免费冥想与正念练习应用。",
+   "packageName": "meditofoundation.medito",
+   "license": "AGPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "assetInclude": "medito-.*\\.apk",
+    "repo": "meditohq/medito-app",
+    "type": "github"
+   }
+  },
+  {
+   "id": "feeel",
+   "name": "Feeel",
+   "author": "EnjoyingFOSS",
+   "category": "生活安全",
+   "description": "居家健身锻炼指导，含七分钟全身训练。",
+   "packageName": "com.enjoyingfoss.feeel",
+   "license": "AGPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/com.enjoyingfoss.feeel/en-US/icon.png",
+   "source": {
+    "package": "com.enjoyingfoss.feeel",
+    "type": "fdroid"
+   }
+  },
+  {
+   "id": "wled-native",
+   "name": "WLED Native",
+   "author": "Moustachauve",
+   "category": "工具系统",
+   "description": "WLED 智能灯带控制客户端。",
+   "packageName": "ca.cgagnier.wlednativeandroid",
+   "license": "GPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "assetInclude": "WLED-Native-.*\\.apk",
+    "repo": "Moustachauve/WLED-App",
+    "type": "github"
+   }
+  },
+  {
+   "id": "octodroid",
+   "name": "OctoDroid",
+   "author": "slapperwan",
+   "category": "工具系统",
+   "description": "GitHub 第三方客户端。",
+   "packageName": "com.gh4a",
+   "license": "Apache-2.0",
+   "iconUrl": "https://f-droid.org/repo/com.gh4a/en-US/icon.png",
+   "source": {
+    "assetInclude": "gh4a-.*-release\\.apk",
+    "repo": "slapperwan/gh4a",
+    "type": "github"
+   }
+  },
+  {
+   "id": "test-dpc",
+   "name": "Test DPC",
+   "author": "googlesamples",
+   "category": "工具系统",
+   "description": "设备策略控制器测试应用。",
+   "packageName": "com.afwsamples.testdpc",
+   "license": "Apache-2.0",
+   "iconUrl": null,
+   "source": {
+    "assetInclude": "TestDPC_.*\\.apk",
+    "repo": "googlesamples/android-testdpc",
+    "type": "github"
+   }
+  },
+  {
+   "id": "ente-photos",
+   "name": "Ente Photos",
+   "author": "ente",
+   "category": "浏览器隐私",
+   "description": "端到端加密的照片备份与相册。",
+   "packageName": "io.ente.photos.fdroid",
+   "license": "AGPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/io.ente.photos.fdroid/en-US/icon.png",
+   "source": {
+    "package": "io.ente.photos.fdroid",
+    "type": "fdroid"
+   }
+  },
+  {
+   "id": "simple-draw",
+   "name": "Simple Draw",
+   "author": "SimpleMobileTools",
+   "category": "工具系统",
+   "description": "简单画板绘图应用。",
+   "packageName": "com.simplemobiletools.draw.pro",
+   "license": "GPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "assetInclude": "draw-fdroid-release\\.apk",
+    "repo": "SimpleMobileTools/Simple-Draw",
+    "type": "github"
+   }
+  },
+  {
+   "id": "simple-gallery",
+   "name": "Simple Gallery",
+   "author": "SimpleMobileTools",
+   "category": "影音阅读",
+   "description": "离线相册与图片查看编辑。",
+   "packageName": "com.simplemobiletools.gallery.pro",
+   "license": "GPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "assetInclude": "gallery-.*-foss-release\\.apk",
+    "repo": "SimpleMobileTools/Simple-Gallery",
+    "type": "github"
+   }
+  },
+  {
+   "id": "freedcam",
+   "name": "FreeDcam",
+   "author": "KillerInk",
+   "category": "影音阅读",
+   "description": "支持手动参数的开源相机。",
+   "packageName": "troop.com.freedcam",
+   "license": "GPL-2.0",
+   "iconUrl": null,
+   "source": {
+    "assetInclude": "FreeDcam_release_.*\\.apk",
+    "repo": "KillerInk/FreeDcam",
+    "type": "github"
+   }
+  },
+  {
+   "id": "remixed-pixel-dungeon",
+   "name": "Remixed Pixel Dungeon",
+   "author": "NYRDS",
+   "category": "游戏",
+   "description": "像素地牢的扩展分支，更多职业与关卡。",
+   "packageName": "com.nyrds.pixeldungeon.ml",
+   "license": "GPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "assetInclude": "RemixedDungeon-android-fdroid-release\\.apk",
+    "repo": "NYRDS/remixed-dungeon",
+    "type": "github"
+   }
+  },
+  {
+   "id": "sgt-puzzles",
+   "name": "Simon Tatham's Puzzles",
+   "author": "Chris Boyle",
+   "category": "游戏",
+   "description": "40 款单人逻辑益智游戏合集，含数独与扫雷。",
+   "packageName": "name.boyle.chris.sgtpuzzles",
+   "license": "MIT",
+   "iconUrl": "https://f-droid.org/repo/name.boyle.chris.sgtpuzzles/en-US/icon.png",
+   "source": {
+    "assetInclude": "SGTPuzzles-.*\\.apk",
+    "repo": "chrisboyle/sgtpuzzles",
+    "type": "github"
+   }
+  },
+  {
+   "id": "antimine",
+   "name": "Antimine",
+   "author": "Lucas Nunes",
+   "category": "游戏",
+   "description": "不用猜的扫雷，现代简洁界面多主题。",
+   "packageName": "dev.lucanlm.antimine",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/dev.lucanlm.antimine/en-US/icon.png",
+   "source": {
+    "package": "dev.lucanlm.antimine",
+    "type": "fdroid"
+   }
+  },
+  {
+   "id": "droidfish",
+   "name": "DroidFish",
+   "author": "peterosterlund2",
+   "category": "游戏",
+   "description": "国际象棋界面加 Stockfish 引擎，可对弈可分析。",
+   "packageName": "org.petero.droidfish",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/org.petero.droidfish/en-US/icon.png",
+   "source": {
+    "package": "org.petero.droidfish",
+    "type": "fdroid"
+   }
+  },
+  {
+   "id": "supertuxkart",
+   "name": "SuperTuxKart",
+   "author": "supertuxkart",
+   "category": "游戏",
+   "description": "3D 卡丁车竞速，多角色多赛道可联机。",
+   "packageName": "org.supertuxkart.stk",
+   "license": "GPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "assetInclude": "SuperTuxKart-.*\\.apk",
+    "repo": "supertuxkart/stk-code",
+    "type": "github"
+   }
+  },
+  {
+   "id": "osu-droid",
+   "name": "osu!droid",
+   "author": "osudroid",
+   "category": "游戏",
+   "description": "节奏游戏，跟着音乐点圈滑条。",
+   "packageName": "ru.nsu.ccfit.zuev.osuplus",
+   "license": "Apache-2.0",
+   "iconUrl": null,
+   "source": {
+    "assetInclude": "osudroid-.*-release\\.apk",
+    "repo": "osudroid/osu-droid",
+    "type": "github"
+   }
+  },
+  {
+   "id": "pokerth",
+   "name": "PokerTH",
+   "author": "pokerth",
+   "category": "游戏",
+   "description": "德州扑克，可打电脑也可联网对局。",
+   "packageName": "net.pokerth.PokerTH_QML",
+   "license": "AGPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "assetInclude": "PokerTH-qml-.*-arm64-v8a\\.apk",
+    "repo": "pokerth/pokerth",
+    "type": "github"
+   }
+  },
+  {
+   "id": "limbo",
+   "name": "Limbo",
+   "author": "limboemu",
+   "category": "工具系统",
+   "description": "QEMU x86 电脑模拟器，老牌虚拟机。",
+   "packageName": "com.limbo.emu.main",
+   "license": "GPL-2.0",
+   "iconUrl": "https://f-droid.org/repo/com.limbo.emu.main/en-US/icon.png",
+   "source": {
+    "package": "com.limbo.emu.main",
+    "type": "fdroid"
+   }
+  },
+  {
+   "id": "smarttube",
+   "name": "SmartTube",
+   "author": "yuliskov",
+   "category": "影音阅读",
+   "description": "电视版 YouTube 客户端，无广告可跳赞助段。",
+   "packageName": "org.smarttube.stable",
+   "license": "MIT",
+   "iconUrl": null,
+   "source": {
+    "assetInclude": "SmartTube_stable_.*_arm64-v8a\\.apk",
+    "repo": "yuliskov/SmartTube",
+    "type": "github"
+   }
+  },
+  {
+   "id": "tempo",
+   "name": "Tempo",
+   "author": "CappielloAntonio",
+   "category": "影音阅读",
+   "description": "Subsonic/Navidrome 音乐客户端。",
+   "packageName": "com.cappielloantonio.tempo",
+   "license": "GPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "assetInclude": "app-tempo-release\\.apk",
+    "repo": "CappielloAntonio/tempo",
+    "type": "github"
+   }
+  },
+  {
+   "id": "metro-music",
+   "name": "Metro",
+   "author": "MuntashirAkon",
+   "category": "影音阅读",
+   "description": "去掉专有库的 Retro Music 分支。",
+   "packageName": "io.github.muntashirakon.Music",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/io.github.muntashirakon.Music/en-US/icon.png",
+   "source": {
+    "package": "io.github.muntashirakon.Music",
+    "type": "fdroid"
+   }
+  },
+  {
+   "id": "vinyl-music-player",
+   "name": "Vinyl Music Player",
+   "author": "VinylMusicPlayer",
+   "category": "影音阅读",
+   "description": "轻量 Material 本地音乐播放器。",
+   "packageName": "com.poupa.vinylmusicplayer",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/com.poupa.vinylmusicplayer/en-US/icon.png",
+   "source": {
+    "package": "com.poupa.vinylmusicplayer",
+    "type": "fdroid"
+   }
+  },
+  {
+   "id": "opencalc",
+   "name": "OpenCalc",
+   "author": "clementwzk",
+   "category": "工具系统",
+   "description": "轻量计算器，带科学模式与历史记录。",
+   "packageName": "com.darkempire78.opencalculator",
+   "license": "GPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "assetInclude": "OpenCalc\\..*\\.apk",
+    "repo": "clementwzk/OpenCalc",
+    "type": "github"
+   }
+  },
+  {
+   "id": "oss-document-scanner",
+   "name": "OSS Document Scanner",
+   "author": "ossappscollective",
+   "category": "工具系统",
+   "description": "文档扫描加离线 OCR，导出可搜索 PDF。",
+   "packageName": "com.akylas.documentscanner",
+   "license": "MIT",
+   "iconUrl": "https://f-droid.org/repo/com.akylas.documentscanner/en-US/icon.png",
+   "source": {
+    "package": "com.akylas.documentscanner",
+    "type": "fdroid"
+   }
+  },
+  {
+   "id": "scanbridge",
+   "name": "ScanBridge",
+   "author": "Chrisimx",
+   "category": "工具系统",
+   "description": "用 AirScan/eSCL 协议连接网络扫描仪。",
+   "packageName": "io.github.chrisimx.scanbridge",
+   "license": "GPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "assetInclude": "ScanBridge\\.apk",
+    "repo": "Chrisimx/ScanBridge",
+    "type": "github"
+   }
+  },
+  {
+   "id": "easer",
+   "name": "Easer",
+   "author": "renyuneyun",
+   "category": "工具系统",
+   "description": "条件触发的自动化工具，Tasker 的开源替代。",
+   "packageName": "ryey.easer",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/ryey.easer/en-US/icon.png",
+   "source": {
+    "assetInclude": "Easer-.*\\.apk",
+    "repo": "renyuneyun/Easer",
+    "type": "github"
+   }
+  },
+  {
+   "id": "fossify-calculator",
+   "name": "Fossify Calculator",
+   "author": "FossifyOrg",
+   "category": "工具系统",
+   "description": "Fossify 出品的计算器，含单位换算小部件。",
+   "packageName": "org.fossify.calculator",
+   "license": "GPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/FossifyOrg/Calculator/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "calculator-.*-foss-release\\.apk",
+    "repo": "FossifyOrg/Calculator",
+    "type": "github"
+   }
+  },
+  {
+   "id": "dsub",
+   "name": "DSub",
+   "author": "daneren2005",
+   "category": "影音阅读",
+   "description": "Subsonic/Airsonic/Navidrome 音乐服务器客户端，支持离线缓存。",
+   "packageName": "github.daneren2005.dsub",
+   "license": "GPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/daneren2005/Subsonic/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "DSub\\..*\\.apk",
+    "repo": "daneren2005/Subsonic",
+    "type": "github"
+   }
+  },
+  {
+   "id": "keepass2android",
+   "name": "KeePass2Android",
+   "author": "PhilippC",
+   "category": "生活安全",
+   "description": "KeePass 密码库安卓客户端，支持自动填充与指纹解锁。",
+   "packageName": "keepass2android.keepass2android",
+   "license": "GPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/PhilippC/keepass2android/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": ".*Signed-arm64\\.apk",
+    "repo": "PhilippC/keepass2android",
+    "type": "github"
+   }
+  },
+  {
+   "id": "moshidon",
+   "name": "Moshidon",
+   "author": "LucasGGamerM",
+   "category": "浏览器隐私",
+   "description": "Mastodon 官方应用的增强分支，功能更全。",
+   "packageName": "org.joinmastodon.android.moshinda",
+   "license": "GPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/LucasGGamerM/moshidon/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "^moshidon\\.apk$",
+    "repo": "LucasGGamerM/moshidon",
+    "type": "github"
+   }
+  },
+  {
+   "id": "graysky",
+   "name": "Graysky",
+   "author": "mozzius",
+   "category": "浏览器隐私",
+   "description": "Bluesky 第三方客户端，界面清爽。",
+   "packageName": "app.graysky",
+   "license": "MIT",
+   "iconUrl": "https://raw.githubusercontent.com/mozzius/graysky/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "application-.*\\.apk",
+    "repo": "mozzius/graysky",
+    "type": "github"
+   }
+  },
+  {
+   "id": "primal",
+   "name": "Primal",
+   "author": "PrimalHQ",
+   "category": "浏览器隐私",
+   "description": "Nostr 客户端，带缓存中继浏览体验流畅。",
+   "packageName": "net.primal.android",
+   "license": "MIT",
+   "iconUrl": "https://raw.githubusercontent.com/PrimalHQ/primal-android-app/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "primal-[0-9.]+\\.apk",
+    "repo": "PrimalHQ/primal-android-app",
+    "type": "github"
+   }
+  },
+  {
+   "id": "freecodecamp",
+   "name": "freeCodeCamp",
+   "author": "freeCodeCamp",
+   "category": "生活安全",
+   "description": "freeCodeCamp 官方应用，手机上学编程刷题。",
+   "packageName": "org.freecodecamp",
+   "license": "BSD-3-Clause",
+   "iconUrl": "https://raw.githubusercontent.com/freeCodeCamp/mobile/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "[0-9]+\\.apk",
+    "repo": "freeCodeCamp/mobile",
+    "type": "github"
+   }
+  },
+  {
+   "id": "readrops",
+   "name": "Readrops",
+   "author": "readrops",
+   "category": "影音阅读",
+   "description": "RSS 阅读器，支持 FreshRSS、Nextcloud News 等同步。",
+   "packageName": "com.readrops.app",
+   "license": "GPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/readrops/Readrops/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "Readrops-.*\\.apk",
+    "repo": "readrops/Readrops",
+    "type": "github"
+   }
+  },
+  {
+   "id": "arcanechat",
+   "name": "ArcaneChat",
+   "author": "ArcaneChat",
+   "category": "浏览器隐私",
+   "description": "Delta Chat 分支，界面更贴近主流聊天应用。",
+   "packageName": "com.github.arcanechat",
+   "license": "GPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/ArcaneChat/android/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "ArcaneChat-foss-arm64-v8a-.*\\.apk",
+    "repo": "ArcaneChat/android",
+    "type": "github"
+   }
+  },
+  {
+   "id": "podcini",
+   "name": "Podcini",
+   "author": "XilinJia",
+   "category": "影音阅读",
+   "description": "播客播放器，AntennaPod 的增强分支。",
+   "packageName": "ac.mdiq.podcini.R",
+   "license": "GPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/XilinJia/Podcini/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "Podcini\\.R_release_free_.*_arm64-v8a\\.apk",
+    "repo": "XilinJia/Podcini",
+    "type": "github"
+   }
+  },
+  {
+   "id": "gitjournal",
+   "name": "GitJournal",
+   "author": "GitJournal",
+   "category": "工具系统",
+   "description": "用 Git 同步的 Markdown 笔记应用。",
+   "packageName": "io.gitjournal.gitjournal",
+   "license": "AGPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/GitJournal/GitJournal/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "GitJournal-android\\.apk",
+    "repo": "GitJournal/GitJournal",
+    "type": "github"
+   }
+  },
+  {
+   "id": "simplenote",
+   "name": "Simplenote",
+   "author": "Automattic",
+   "category": "工具系统",
+   "description": "极简笔记，跨平台实时同步。",
+   "packageName": "com.automattic.simplenote",
+   "license": "GPL-2.0",
+   "iconUrl": "https://raw.githubusercontent.com/Automattic/simplenote-android/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "simplenote\\.apk",
+    "repo": "Automattic/simplenote-android",
+    "type": "github"
+   }
+  },
+  {
+   "id": "harmony-music",
+   "name": "Harmony Music",
+   "author": "anandnet",
+   "category": "影音阅读",
+   "description": "YouTube Music 第三方客户端，支持离线缓存。",
+   "packageName": "com.anandnet.harmonymusic",
+   "license": "GPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/anandnet/Harmony-Music/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "harmonymusic-.*-arm64-v8a-release\\.apk",
+    "repo": "anandnet/Harmony-Music",
+    "type": "github"
+   }
+  },
+  {
+   "id": "gittouch",
+   "name": "GitTouch",
+   "author": "pd4d10",
+   "category": "工具系统",
+   "description": "GitHub、GitLab 等代码托管的移动客户端。",
+   "packageName": "io.github.pd4d10.gittouch",
+   "license": "Apache-2.0",
+   "iconUrl": "https://raw.githubusercontent.com/pd4d10/git-touch/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "app-release\\.apk",
+    "repo": "pd4d10/git-touch",
+    "type": "github"
+   }
+  },
+  {
+   "id": "ungoogled-chromium",
+   "name": "Ungoogled Chromium",
+   "author": "ungoogled-software",
+   "category": "浏览器隐私",
+   "description": "去除 Google 服务的 Chromium 安卓版。",
+   "packageName": "org.ungoogled.chromium.stable",
+   "license": "GPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/ungoogled-software/ungoogled-chromium-android/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "ChromePublic_arm64\\.apk",
+    "repo": "ungoogled-software/ungoogled-chromium-android",
+    "type": "github"
+   }
+  },
+  {
+   "id": "nymvpn",
+   "name": "NymVPN",
+   "author": "nymtech",
+   "category": "浏览器隐私",
+   "description": "基于 Nym 混合网络的 VPN 客户端。",
+   "packageName": "net.nymtech.nymvpn",
+   "license": "GPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/nymtech/nym-vpn-client/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "nym-vpn-.*\\.apk",
+    "repo": "nymtech/nym-vpn-client",
+    "type": "github"
+   }
+  },
+  {
+   "id": "kreate",
+   "name": "Kreate",
+   "author": "knighthat",
+   "category": "影音阅读",
+   "description": "YouTube Music 第三方客户端，RiMusic 的延续分支。",
+   "packageName": "me.knighthat.kreate",
+   "license": "GPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/knighthat/Kreate/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "Kreate-arm64-v8a\\.apk",
+    "repo": "knighthat/Kreate",
+    "type": "github"
+   }
+  },
+  {
+   "id": "proton-drive",
+   "name": "Proton Drive",
+   "author": "ProtonDriveApps",
+   "category": "工具系统",
+   "description": "Proton Drive 加密云盘官方安卓客户端。",
+   "packageName": "me.proton.android.drive",
+   "license": "GPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/ProtonDriveApps/android-drive/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "ProtonDrive-.*\\.apk",
+    "repo": "ProtonDriveApps/android-drive",
+    "type": "github"
+   }
+  },
+  {
+   "id": "supertux",
+   "name": "SuperTux",
+   "author": "SuperTux",
+   "category": "游戏",
+   "description": "横版平台跳跃游戏。",
+   "packageName": "org.supertuxproject.supertux2",
+   "license": "GPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/SuperTux/supertux/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "SuperTux-.*-arm64-v8a\\.apk",
+    "repo": "SuperTux/supertux",
+    "type": "github"
+   }
+  },
+  {
+   "id": "sky-map",
+   "name": "Sky Map",
+   "author": "sky-map-team",
+   "category": "生活安全",
+   "description": "举起手机看星空，识别星座行星。",
+   "packageName": "com.google.android.stardroid",
+   "license": "GPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/sky-map-team/stardroid/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "app-.*-release\\.apk",
+    "repo": "sky-map-team/stardroid",
+    "type": "github"
+   }
+  },
+  {
+   "id": "waterfox",
+   "name": "Waterfox",
+   "author": "BrowserWorks",
+   "category": "浏览器隐私",
+   "description": "Waterfox 浏览器安卓版，隐私优先。",
+   "packageName": "org.waterfoxproject.waterfox",
+   "license": "MPL-2.0",
+   "iconUrl": "https://raw.githubusercontent.com/BrowserWorks/waterfox-android/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "fenix-waterfox-arm64-v8a-release\\.apk",
+    "repo": "BrowserWorks/waterfox-android",
+    "type": "github"
+   }
+  },
+  {
+   "id": "pegasus-frontend",
+   "name": "Pegasus Frontend",
+   "author": "mmatyas",
+   "category": "游戏",
+   "description": "游戏库前端，聚合各模拟器的游戏。",
+   "packageName": "org.pegasus_frontend.android",
+   "license": "GPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/mmatyas/pegasus-frontend/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "pegasus-fe_.*_android64\\.apk",
+    "repo": "mmatyas/pegasus-frontend",
+    "type": "github"
+   }
+  },
+  {
+   "id": "celestia",
+   "name": "Celestia",
+   "author": "celestiamobile",
+   "category": "生活安全",
+   "description": "3D 太空模拟，遨游太阳系与银河。",
+   "packageName": "space.celestia.celestia",
+   "license": "GPL-2.0",
+   "iconUrl": "https://raw.githubusercontent.com/celestiamobile/AndroidCelestia/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "celestia-.*\\.apk",
+    "repo": "celestiamobile/AndroidCelestia",
+    "type": "github"
+   }
+  },
+  {
+   "id": "shaarlier",
+   "name": "Shaarlier",
+   "author": "dimtion",
+   "category": "工具系统",
+   "description": "Shaarli 自建书签的安卓客户端。",
+   "packageName": "com.dimtion.shaarlier",
+   "license": "GPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/dimtion/Shaarlier/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "Shaarlier_.*\\.apk",
+    "repo": "dimtion/Shaarlier",
+    "type": "github"
+   }
+  },
+  {
+   "id": "lissen",
+   "name": "Lissen",
+   "author": "GrakovNe",
+   "category": "影音阅读",
+   "description": "Audiobookshelf 有声书服务器客户端。",
+   "packageName": "org.grakovne.lissen",
+   "license": "MIT",
+   "iconUrl": "https://raw.githubusercontent.com/GrakovNe/lissen-android/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "lissen-.*\\.apk",
+    "repo": "GrakovNe/lissen-android",
+    "type": "github"
+   }
+  },
+  {
+   "id": "campfire",
+   "name": "Campfire",
+   "author": "r0adkll",
+   "category": "影音阅读",
+   "description": "Audiobookshelf 有声书服务器客户端。",
+   "packageName": "app.campfire.android",
+   "license": "GPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/r0adkll/Campfire/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "campfire-foss-release\\.apk",
+    "repo": "r0adkll/Campfire",
+    "type": "github"
+   }
+  },
+  {
+   "id": "slide",
+   "name": "Slide",
+   "author": "cygnusx-1-org",
+   "category": "浏览器隐私",
+   "description": "Reddit 第三方客户端，Slide 的维护分支。",
+   "packageName": "me.edgan.redditslide",
+   "license": "GPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/cygnusx-1-org/Slide/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "slide-.*\\.apk",
+    "repo": "cygnusx-1-org/Slide",
+    "type": "github"
+   }
+  },
+  {
+   "id": "tubular-revived",
+   "name": "Tubular Revived",
+   "author": "feuerswut",
+   "category": "影音阅读",
+   "description": "NewPipe 分支 Tubular 的延续版，带 SponsorBlock。",
+   "packageName": "org.polodarb.tubular",
+   "license": "GPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/feuerswut/Tubular-Revived/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "tubular_.*\\.apk",
+    "repo": "feuerswut/Tubular-Revived",
+    "type": "github"
+   }
+  },
+  {
+   "id": "foxy-droid",
+   "name": "Foxy Droid",
+   "author": "kitsunyan",
+   "category": "工具系统",
+   "description": "F-Droid 第三方客户端。",
+   "packageName": "nya.kitsunyan.foxydroid",
+   "license": "GPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/kitsunyan/foxy-droid/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "foxy-droid-.*\\.apk",
+    "repo": "kitsunyan/foxy-droid",
+    "type": "github"
+   }
+  },
+  {
+   "id": "appverifier",
+   "name": "AppVerifier",
+   "author": "soupslurpr",
+   "category": "生活安全",
+   "description": "验证应用签名指纹，防假冒应用。",
+   "packageName": "dev.soupslurpr.appverifier",
+   "license": "ISC",
+   "iconUrl": "https://raw.githubusercontent.com/soupslurpr/AppVerifier/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "assetInclude": "AppVerifier-.*\\.apk",
+    "repo": "soupslurpr/AppVerifier",
+    "type": "github"
+   }
+  },
+  {
+   "id": "revolution-irc",
+   "name": "Revolution IRC",
+   "author": "MCMrARM",
+   "category": "浏览器隐私",
+   "description": "现代化的 IRC 客户端，支持多服务器与通知。",
+   "packageName": "io.mrarm.irc",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/io.mrarm.irc/en-US/icon.png",
+   "source": {
+    "package": "io.mrarm.irc",
+    "type": "fdroid"
+   }
+  },
+  {
+   "id": "eternity",
+   "name": "Eternity",
+   "author": "Bazsalanszky",
+   "category": "浏览器隐私",
+   "description": "Lemmy 客户端，源自 Infinity for Reddit 的界面。",
+   "packageName": "eu.toldi.infinityforlemmy",
+   "license": "AGPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/eu.toldi.infinityforlemmy/en-US/icon.png",
+   "source": {
+    "package": "eu.toldi.infinityforlemmy",
+    "type": "fdroid"
+   }
+  },
+  {
+   "id": "moneybuster",
+   "name": "MoneyBuster",
+   "author": "eneiluj",
+   "category": "生活安全",
+   "description": "Nextcloud Cospend 与 IHateMoney 的安卓客户端，多人分账记账。",
+   "packageName": "net.eneiluj.moneybuster",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/net.eneiluj.moneybuster/en-US/icon.png",
+   "source": {
+    "package": "net.eneiluj.moneybuster",
+    "type": "fdroid"
+   }
+  },
+  {
+   "id": "phonetrack",
+   "name": "PhoneTrack",
+   "author": "eneiluj",
+   "category": "生活安全",
+   "description": "Nextcloud PhoneTrack 客户端，记录与分享位置轨迹。",
+   "packageName": "net.eneiluj.nextcloud.phonetrack",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/net.eneiluj.nextcloud.phonetrack/en-US/icon.png",
+   "source": {
+    "package": "net.eneiluj.nextcloud.phonetrack",
+    "type": "fdroid"
+   }
+  },
+  {
+   "id": "monocles-browser",
+   "name": "Monocles Browser",
+   "author": "monocles",
+   "category": "浏览器隐私",
+   "description": "monocles 隐私浏览器，默认禁用 JavaScript 与 Cookie，带广告拦截。",
+   "packageName": "de.monocles.browser",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/de.monocles.browser/en-US/icon.png",
+   "source": {
+    "package": "de.monocles.browser",
+    "type": "fdroid"
+   }
+  },
+  {
+   "id": "ghost-commander",
+   "name": "Ghost Commander",
+   "author": "Ghost Squared",
+   "category": "工具系统",
+   "description": "双栏文件管理器，支持 FTP、SFTP、SMB 等远程协议。",
+   "packageName": "com.ghostsq.commander",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/com.ghostsq.commander/en-US/icon.png",
+   "source": {
+    "package": "com.ghostsq.commander",
+    "type": "fdroid"
+   }
+  },
+  {
+   "id": "classyshark3xodus",
+   "name": "ClassyShark3xodus",
+   "author": "oF2pks",
+   "category": "浏览器隐私",
+   "description": "分析应用的追踪器、权限与组件。",
+   "packageName": "com.oF2pks.classyshark3xodus",
+   "license": "Apache-2.0",
+   "iconUrl": "https://f-droid.org/repo/com.oF2pks.classyshark3xodus/en-US/icon.png",
+   "source": {
+    "package": "com.oF2pks.classyshark3xodus",
+    "type": "fdroid"
+   }
+  },
+  {
+   "id": "carnet",
+   "name": "Carnet",
+   "author": "CarnetApp",
+   "category": "工具系统",
+   "description": "Nextcloud 笔记客户端，支持手写与清单。",
+   "packageName": "com.spisoft.quicknote",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/com.spisoft.quicknote/en-US/icon.png",
+   "source": {
+    "package": "com.spisoft.quicknote",
+    "type": "fdroid"
+   }
+  },
+  {
+   "id": "calculator",
+   "name": "Calculator++",
+   "author": "serso",
+   "category": "工具系统",
+   "description": "科学计算器，支持表达式、绘图与历史。",
+   "packageName": "org.solovyev.android.calculator",
+   "license": "Apache-2.0",
+   "iconUrl": "https://f-droid.org/repo/org.solovyev.android.calculator/en-US/icon.png",
+   "source": {
+    "package": "org.solovyev.android.calculator",
+    "type": "fdroid"
+   }
+  },
+  {
+   "id": "userland",
+   "name": "UserLAnd",
+   "author": "CypherpunkArmory",
+   "category": "工具系统",
+   "description": "在安卓上运行 Linux 发行版与桌面应用，无需 root。",
+   "packageName": "tech.ula",
+   "license": "MIT",
+   "iconUrl": "https://f-droid.org/repo/tech.ula/en-US/icon.png",
+   "source": {
+    "package": "tech.ula",
+    "type": "fdroid"
+   }
+  },
+  {
+   "id": "lesspass",
+   "name": "LessPass",
+   "author": "LessPass",
+   "category": "生活安全",
+   "description": "无状态密码生成器，不存密码库。",
+   "packageName": "com.lesspass.android",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/com.lesspass.android/en-US/icon.png",
+   "source": {
+    "package": "com.lesspass.android",
+    "type": "fdroid"
+   }
+  },
+  {
+   "id": "pstube",
+   "name": "PsTube",
+   "author": "prateekmedia",
+   "category": "影音阅读",
+   "description": "YouTube 第三方客户端。",
+   "packageName": "io.prateekmedia.pstube",
+   "license": "GPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "type": "github",
+    "repo": "prateekmedia/pstube",
+    "assetInclude": "pstube-.*-android\\.apk"
+   }
+  },
+  {
+   "id": "materialistic",
+   "name": "Materialistic",
+   "author": "hidroh",
+   "category": "影音阅读",
+   "description": "Hacker News 第三方客户端。",
+   "packageName": "io.github.hidroh.materialistic",
+   "license": "Apache-2.0",
+   "iconUrl": null,
+   "source": {
+    "type": "github",
+    "repo": "hidroh/materialistic",
+    "assetInclude": "materialistic-.*\\.apk"
+   }
+  },
+  {
+   "id": "hacki",
+   "name": "Hacki",
+   "author": "Livinglist",
+   "category": "影音阅读",
+   "description": "Hacker News 第三方客户端，支持离线。",
+   "packageName": "com.simon.hacki",
+   "license": "GPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "type": "github",
+    "repo": "Livinglist/Hacki",
+    "assetInclude": "app-arm64-v8a-release\\.apk"
+   }
+  },
+  {
+   "id": "de-bloater",
+   "name": "De-Bloater",
+   "author": "sunilpaulmathew",
+   "category": "工具系统",
+   "description": "免 Root 停用或卸载系统预装应用。",
+   "packageName": "in.sunilpaulmathew.debloater",
+   "license": "GPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "type": "github",
+    "repo": "sunilpaulmathew/De-Bloater",
+    "assetInclude": "app-release\\.apk"
+   }
+  },
+  {
+   "id": "openkeychain",
+   "name": "OpenKeychain",
+   "author": "open-keychain",
+   "category": "浏览器隐私",
+   "description": "OpenPGP 加密与签名工具。",
+   "packageName": "org.sufficientlysecure.keychain",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/org.sufficientlysecure.keychain/en-US/icon.png",
+   "source": {
+    "type": "fdroid",
+    "package": "org.sufficientlysecure.keychain"
+   }
+  },
+  {
+   "id": "iceraven",
+   "name": "IceRaven",
+   "author": "fork-maintainers",
+   "category": "浏览器隐私",
+   "description": "Firefox 分支浏览器，支持更多扩展。",
+   "packageName": "io.github.forkmaintainers.iceraven",
+   "license": "MPL-2.0",
+   "iconUrl": null,
+   "source": {
+    "type": "github",
+    "repo": "fork-maintainers/iceraven-browser",
+    "assetInclude": "iceraven-.*-arm64-v8a\\.apk"
+   }
+  },
+  {
+   "id": "termux-boot",
+   "name": "Termux:Boot",
+   "author": "termux",
+   "category": "工具系统",
+   "description": "开机自动运行 Termux 脚本。",
+   "packageName": "com.termux.boot",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/com.termux.boot/en-US/icon.png",
+   "source": {
+    "type": "fdroid",
+    "package": "com.termux.boot"
+   }
+  },
+  {
+   "id": "termux-widget",
+   "name": "Termux:Widget",
+   "author": "termux",
+   "category": "工具系统",
+   "description": "桌面小部件一键运行 Termux 脚本。",
+   "packageName": "com.termux.widget",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/com.termux.widget/en-US/icon.png",
+   "source": {
+    "type": "fdroid",
+    "package": "com.termux.widget"
+   }
   }
  ],
  "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."
