@@ -3536,6 +3536,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v10.17.0 · 3001" to "搜索结果/推荐/覆盖统计切页不重算、分类切片中央缓存、对比选人记一份、备份导入免建 id 集。",
                         "v10.16.0 · 3001" to "已装清单/分享清单/订阅名单查中央索引、首页健康精选与月报明细/分布展开切页不重算。",
                         "v10.15.0 · 3001" to "统计/健康页切页不重算、待更新名单缓存、下载队列查索引、离线包只数总数。",
                         "v10.14.0 · 3001" to "更新四名单中央缓存、体检/推荐复用已装名单、分类深度/订阅/收藏切页不重算。",
@@ -7629,17 +7630,14 @@ private fun applySettingsBackup(
         }
         applied++
     }
-    // Perf (v6.47.0): favorites, favorite groups and
-    // personal notes each rebuilt the catalog id set
-    // (342 ids) during one import; one lazy set now
-    // serves all three, built only if a section needs
-    // it. Hits and import counts unchanged.
-    val knownIds by lazy {
-        // Perf (v6.66.0): mapTo lambda pass; fill
-        // the known-id set directly. Same ids.
-        val out = HashSet<String>()
-        for (app in state.apps) out.add(app.id)
-        out
+    // Perf (v10.17.0): favorites, favorite groups
+    // and personal notes share the central id
+    // index's key set instead of building a fresh
+    // catalog-sized set per backup import; every
+    // reader only checks membership. Same ids,
+    // hits and import counts unchanged.
+    val knownIds: Set<String> by lazy {
+        state.appsById().keys
     }
     var addedFavorites = 0
     val favorites = root.optJSONArray("favorites")

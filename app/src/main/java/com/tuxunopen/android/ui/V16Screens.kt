@@ -584,6 +584,58 @@ private fun recommendationSignals(state: StoreState): RecommendationSignals {
     )
 }
 
+// Perf (v10.17.0): the home strip and the
+// recommendation page each kept their result in
+// a page remember, so hopping between them (or
+// leaving and returning) rebuilt two catalog
+// indexes and re-scored the whole catalog. One
+// file-local entry per limit, keyed by catalog /
+// favorites / rating notes / installed tick /
+// recently viewed and the day (the stale demotion
+// is age-based), serves both. Same items, order
+// and profile text. UI-thread only (composition).
+private class RecommendCacheEntry(
+    val apps: List<CatalogApp>,
+    val favorites: Set<String>,
+    val ratingNotes: List<*>,
+    val installedTick: Int,
+    val recentlyViewed: List<String>,
+    val day: Long,
+    val result:
+        com.tuxunopen.android.data.RecommendationResult,
+)
+
+private val recommendCache =
+    HashMap<Int, RecommendCacheEntry>()
+
+private fun recommendCached(
+    state: StoreState,
+    limit: Int,
+): com.tuxunopen.android.data.RecommendationResult {
+    val day = System.currentTimeMillis() / 86_400_000L
+    val cached = recommendCache[limit]
+    if (cached != null &&
+        cached.apps === state.apps &&
+        cached.favorites === state.favorites &&
+        cached.ratingNotes === state.ratingNotes &&
+        cached.installedTick == state.installedTick &&
+        cached.recentlyViewed === state.recentlyViewed &&
+        cached.day == day
+    ) {
+        return cached.result
+    }
+    val built = LocalRecommendationEngine.recommend(
+        state.apps, recommendationSignals(state),
+        limit = limit,
+    )
+    recommendCache[limit] = RecommendCacheEntry(
+        state.apps, state.favorites,
+        state.ratingNotes, state.installedTick,
+        state.recentlyViewed, day, built,
+    )
+    return built
+}
+
 @Composable
 private fun RecommendCard(
     state: StoreState,
@@ -691,9 +743,10 @@ fun SmartRecommendSection(
         state.apps, state.favorites, state.ratingNotes,
         state.installedTick, state.recentlyViewed,
     ) {
-        LocalRecommendationEngine.recommend(
-            state.apps, recommendationSignals(state), limit = 8,
-        )
+        // Perf (v10.17.0): shared re-entry cache;
+        // returning home re-ran the whole
+        // recommendation. Same items, same order.
+        recommendCached(state, limit = 8)
     }
     if (result.items.isEmptyDirect()) return
     Column {
@@ -744,9 +797,9 @@ fun SmartRecommendScreen(
         state.apps, state.favorites, state.ratingNotes,
         state.installedTick, state.recentlyViewed,
     ) {
-        LocalRecommendationEngine.recommend(
-            state.apps, recommendationSignals(state), limit = 30,
-        )
+        // Perf (v10.17.0): shared re-entry cache,
+        // same as the home strip. Same items.
+        recommendCached(state, limit = 30)
     }
     val shown = result.items
     Column(modifier = Modifier.fillMaxSize()) {

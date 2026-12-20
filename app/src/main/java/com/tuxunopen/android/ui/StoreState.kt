@@ -1774,6 +1774,41 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         return total
     }
 
+    // Perf (v10.17.0): with a category chip picked,
+    // the search page re-sliced that category out
+    // of the whole catalog on every keystroke
+    // before searching it. One catalog-order slice
+    // per category, keyed by the catalog list's
+    // identity (not categoryGroup, which pins
+    // curated apps first for the category page);
+    // a refresh swaps the list and slices rebuild
+    // once. Same slice, catalog order. UI-thread
+    // callers only (composition).
+    private var categorySliceSource:
+        List<CatalogApp>? = null
+    private val categorySliceCache =
+        HashMap<String, List<CatalogApp>>()
+
+    fun categorySlice(
+        category: String,
+    ): List<CatalogApp> {
+        val current = apps
+        if (categorySliceSource !== current) {
+            categorySliceSource = current
+            categorySliceCache.clear()
+        }
+        val cached = categorySliceCache[category]
+        if (cached != null) return cached
+        val out = ArrayList<CatalogApp>(256)
+        for (app in current) {
+            if (app.category == category) {
+                out.add(app)
+            }
+        }
+        categorySliceCache[category] = out
+        return out
+    }
+
     // Perf (v10.16.0): the home healthy-picks shelf
     // rescanned the whole catalog (with an installed
     // lookup per qualifying app) every time the home

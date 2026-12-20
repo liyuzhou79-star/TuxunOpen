@@ -135,6 +135,78 @@ fun CompareScreen(
     }
 }
 
+// Perf (v10.17.0): the picker kept its candidates
+// in a page remember, so leaving and returning (or
+// picking two, then changing one) rescanned the
+// whole catalog for the same query. One file-local
+// cache keyed by catalog / query / expanded serves
+// re-entry; an empty query reads the catalog head
+// (or the catalog itself when expanded) and its
+// size directly. Same candidates, order and total.
+// UI-thread callers only (composition).
+private var pickerApps: List<CatalogApp>? = null
+private var pickerQuery: String? = null
+private var pickerExpandedCache = false
+private var pickerCache:
+    Pair<List<CatalogApp>, Int>? = null
+
+private fun compareCandidatesCached(
+    apps: List<CatalogApp>,
+    q: String,
+    expanded: Boolean,
+): Pair<List<CatalogApp>, Int> {
+    val cached = pickerCache
+    if (cached != null && pickerApps === apps &&
+        pickerQuery == q &&
+        pickerExpandedCache == expanded
+    ) {
+        return cached
+    }
+    val built: Pair<List<CatalogApp>, Int> =
+        if (q.isEmptyDirect()) {
+            if (expanded) {
+                apps to apps.size
+            } else {
+                val out = ArrayList<CatalogApp>(20)
+                for (app in apps) {
+                    if (out.size >= 20) break
+                    out.add(app)
+                }
+                out to apps.size
+            }
+        } else {
+            // Collapsed, only the first 20 show:
+            // count every match, store the shown
+            // head; expanding stores them all.
+            val out = ArrayList<CatalogApp>(
+                if (expanded) 256 else 20,
+            )
+            var total = 0
+            for (app in apps) {
+                if (app.name.containsDirect(
+                        q, ignoreCase = true,
+                    ) ||
+                    app.author.containsDirect(
+                        q, ignoreCase = true,
+                    ) ||
+                    app.category.containsDirect(q) ||
+                    app.intro.containsDirect(q)
+                ) {
+                    total++
+                    if (expanded || out.size < 20) {
+                        out.add(app)
+                    }
+                }
+            }
+            out to total
+        }
+    pickerApps = apps
+    pickerQuery = q
+    pickerExpandedCache = expanded
+    pickerCache = built
+    return built
+}
+
 /** Pick the (second) app: search + tap rows, max two selected. */
 @Composable
 private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
@@ -147,34 +219,16 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
         mutableStateOf(false)
     }
     val q = query.trimDirect()
-    // Perf (v10.8.0): collapsed, only the first 20
-    // candidates ever show, but every match (a hot
-    // word hits thousands) was collected and kept
-    // just to print the total on the expand button.
-    // Count every match, store only the shown head;
-    // expanding recomputes and stores them all.
-    // Same candidates, same order, same total.
+    // Perf (v10.17.0): file-local candidate cache;
+    // re-entering the picker rescanned the whole
+    // catalog for the same query. Same candidates,
+    // same order, same total.
     val candidatePair = remember(
         state.apps, q, pickerExpanded,
     ) {
-        val out = ArrayList<CatalogApp>(
-            if (pickerExpanded) 256 else 20,
+        compareCandidatesCached(
+            state.apps, q, pickerExpanded,
         )
-        var total = 0
-        for (app in state.apps) {
-            if (q.isEmptyDirect() ||
-                app.name.containsDirect(q, ignoreCase = true) ||
-                app.author.containsDirect(q, ignoreCase = true) ||
-                app.category.containsDirect(q) ||
-                app.intro.containsDirect(q)
-            ) {
-                total++
-                if (pickerExpanded || out.size < 20) {
-                    out.add(app)
-                }
-            }
-        }
-        out to total
     }
     val candidates = candidatePair.first
     val candidateCount = candidatePair.second

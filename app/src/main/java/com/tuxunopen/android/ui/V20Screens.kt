@@ -2405,6 +2405,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "已装清单、月报和分布页为什么打开更快了？",
     "已装清单、分享清单和订阅名单现在查中央索引，不再对三千个 App 逐个查系统或扫目录；首页健康精选、月报每月明细和分布页展开的名单记一份，切走再回来直接读。名单、顺序和数字都不变。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "流畅",
+    "搜索、推荐和覆盖报告为什么打开更快了？",
+    "同一个搜索词切走再回来不用重新找，分类名单记一份；为你推荐和覆盖报告的统计也记一份，切页回来直接读，收藏、评分或装卸变了才重算。名单、顺序和数字都不变。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2870,6 +2875,36 @@ private fun coverageReportCached(
     return report
 }
 
+// Perf (v10.17.0): freshness buckets and the
+// two means lived in a page remember, so every
+// re-entry rescanned the whole catalog. One
+// file-local cache keyed by the catalog list's
+// identity and the day (buckets are age-based)
+// serves re-entry. Same buckets and means.
+// UI-thread only (composition).
+private var extrasApps: List<CatalogApp>? = null
+private var extrasDay = -1L
+private var extrasCache:
+    Triple<IntArray, Pair<Int, Int>?, Pair<Int, Int>?>? =
+    null
+
+private fun coverageExtrasCached(
+    apps: List<CatalogApp>,
+): Triple<IntArray, Pair<Int, Int>?, Pair<Int, Int>?> {
+    val day = System.currentTimeMillis() / 86_400_000L
+    val cached = extrasCache
+    if (cached != null && extrasApps === apps &&
+        extrasDay == day
+    ) {
+        return cached
+    }
+    val built = coverageExtras(apps)
+    extrasApps = apps
+    extrasDay = day
+    extrasCache = built
+    return built
+}
+
 @Composable
 fun CatalogCoverageScreen(
     state: StoreState,
@@ -2890,7 +2925,12 @@ fun CatalogCoverageScreen(
             apps, cs?.catalog?.generatedAt ?: "",
         )
     }
-    val extras = remember(apps) { coverageExtras(apps) }
+    // Perf (v10.17.0): cached extras; re-entering
+    // rescanned the whole catalog for the buckets
+    // and means. Same numbers.
+    val extras = remember(apps) {
+        coverageExtrasCached(apps)
+    }
     val freshness = extras.first
     val qualityMean = extras.second
     val healthMean = extras.third

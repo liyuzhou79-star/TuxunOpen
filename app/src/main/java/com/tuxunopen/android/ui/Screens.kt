@@ -339,6 +339,81 @@ private val HOT_KEYWORDS = listOfDirect(
  * entry and only reachable via 全部/search. With no unknown
  * category the list is exactly what it was before.
  */
+// Perf (v10.17.0): search results and the
+// no-hit suggestions lived in page remembers, so
+// leaving the search tab and returning re-scored
+// (and, for a typo, re-swept edit distance over)
+// the whole catalog for the same query. One
+// file-local entry each, keyed by catalog /
+// query / category, serves re-entry; typing a
+// new query replaces it. Same results, order and
+// suggestions. UI-thread callers only
+// (composition).
+private var searchCacheApps: List<CatalogApp>? = null
+private var searchCacheQuery: String? = null
+private var searchCacheCategory: String? = null
+private var searchCacheResults:
+    List<CatalogApp>? = null
+
+private fun searchResultsCached(
+    state: StoreState,
+    query: String,
+    categoryFilter: String?,
+): List<CatalogApp> {
+    val apps = state.apps
+    val cached = searchCacheResults
+    if (cached != null && searchCacheApps === apps &&
+        searchCacheQuery == query &&
+        searchCacheCategory == categoryFilter
+    ) {
+        return cached
+    }
+    val inCategory = if (categoryFilter == null ||
+        categoryFilter == "全部"
+    ) {
+        apps
+    } else {
+        state.categorySlice(categoryFilter)
+    }
+    // Keyword = relevance order; no keyword =
+    // catalog order, exactly as the page built it.
+    val built = if (
+        query.trimDirect().isNotEmptyDirect()
+    ) {
+        SearchMatch.search(inCategory, query)
+    } else {
+        inCategory
+    }
+    searchCacheApps = apps
+    searchCacheQuery = query
+    searchCacheCategory = categoryFilter
+    searchCacheResults = built
+    return built
+}
+
+private var suggestCacheApps: List<CatalogApp>? = null
+private var suggestCacheQuery: String? = null
+private var suggestCacheResults:
+    List<CatalogApp>? = null
+
+private fun searchSuggestionsCached(
+    apps: List<CatalogApp>,
+    query: String,
+): List<CatalogApp> {
+    val cached = suggestCacheResults
+    if (cached != null &&
+        suggestCacheApps === apps &&
+        suggestCacheQuery == query
+    ) {
+        return cached
+    }
+    val built = SearchMatch.suggestions(apps, query)
+    suggestCacheApps = apps
+    suggestCacheQuery = query
+    suggestCacheResults = built
+    return built
+}
+
 /**
  * Category -> app count, plus 全部 = catalog size.
  * Slim (v6.49.0): the category page, search page and
@@ -3416,33 +3491,15 @@ exit = androidx.compose.animation.fadeOut(),
         val results = remember(
             state.apps, query, categoryFilter,
         ) {
-            // Perf (v6.33.0): no category filter used to
-            // copy the whole catalog through filter{}
-            // before searching; search never mutates it.
-            val inCategory = if (categoryFilter == null ||
-                categoryFilter == "全部"
-            ) {
-                state.apps
-            } else {
-                // Perf (v6.63.0): filter copied the list.
-                // Perf (v6.95.0): presized for a
-                // 2000+ catalog category slice.
-                val out = ArrayList<CatalogApp>(256)
-                for (app in state.apps) {
-                    if (app.category == categoryFilter) {
-                        out.add(app)
-                    }
-                }
-                out
-            }
-            // Keyword = relevance order (exact and
-            // initials hits first, fuzzy typo hits last);
-            // no keyword = catalog order, as before.
-            if (q.isNotEmptyDirect()) {
-                SearchMatch.search(inCategory, query)
-            } else {
-                inCategory
-            }
+            // Perf (v10.17.0): file-local cache;
+            // leaving the search tab and returning
+            // re-scored the whole catalog for the
+            // same query. The category slice is the
+            // central cache now, not a fresh scan
+            // per keystroke. Same results, order.
+            searchResultsCached(
+                state, query, categoryFilter,
+            )
         }
         // Slim (v5.3.0): results default to the first 30 with
         // an expand toggle; any query/filter/sort change makes
@@ -3473,7 +3530,11 @@ exit = androidx.compose.animation.fadeOut(),
         // "Did you mean" for typo'd queries with no/weak hits.
         val suggestions = remember(results, query, state.apps) {
             if (results.isEmptyDirect() && query.isNotBlankDirect()) {
-                SearchMatch.suggestions(state.apps, query)
+                // Perf (v10.17.0): same re-entry
+                // cache as the results; the edit-
+                // distance sweep over the whole
+                // catalog ran again on return.
+                searchSuggestionsCached(state.apps, query)
             } else {
                 emptyListDirect()
             }
