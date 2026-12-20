@@ -1205,6 +1205,364 @@
     "repo": "z-huang/InnerTune",
     "assetInclude": "_foss\\.apk$"
    }
+  },
+  {
+   "id": "spotube",
+   "name": "Spotube",
+   "author": "team-spotube",
+   "category": "影音阅读",
+   "description": "用 Spotify 的歌单与曲库、从其他音源播放的开源音乐客户端。",
+   "packageName": "org.spotube.spotube",
+   "license": "AGPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/team-spotube/spotube/HEAD/metadata/en-US/images/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "team-spotube/spotube",
+    "assetInclude": "android.*\\.apk$"
+   }
+  },
+  {
+   "id": "appflowy",
+   "name": "AppFlowy",
+   "author": "AppFlowy-IO",
+   "category": "生活安全",
+   "description": "开源的 Notion 替代品，文档、数据库与项目管理。",
+   "packageName": "io.appflowy.appflowy",
+   "license": "AGPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "type": "github",
+    "repo": "AppFlowy-IO/AppFlowy",
+    "assetInclude": "-android\\.apk$"
+   }
+  },
+  {
+   "id": "readest",
+   "name": "Readest",
+   "author": "readest",
+   "category": "影音阅读",
+   "description": "跨平台电子书阅读器，支持同步与批注。",
+   "packageName": "com.bilingify.readest",
+   "license": "AGPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/readest/readest/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "readest/readest",
+    "assetInclude": "_arm64\\.apk$"
+   }
+  },
+  {
+   "id": "bluesky",
+   "name": "Bluesky",
+   "author": "bluesky-social",
+   "category": "生活安全",
+   "description": "Bluesky 官方客户端，去中心化社交网络。",
+   "packageName": "xyz.blueskyweb.app",
+   "license": "MIT",
+   "iconUrl": null,
+   "source": {
+    "type": "github",
+    "repo": "bluesky-social/social-app",
+    "assetInclude": "\\.apk$"
+   }
+  },
+  {
+   "id": "amneziavpn",
+   "name": "AmneziaVPN",
+   "author": "amnezia-vpn",
+   "category": "浏览器隐私",
+   "description": "开源 VPN 客户端，可自建服务器、支持多种协议。",
+   "packageName": "org.amnezia.vpn",
+   "license": "GPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/amnezia-vpn/amnezia-client/HEAD/metadata/en-US/images/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "amnezia-vpn/amnezia-client",
+    "assetInclude": "android11\\+_arm64-v8a\\.apk$"
+   }
+  },
+  {
+   "id": "metrolist",
+   "name": "Metrolist",
+   "author": "MetrolistGroup",
+   "category": "影音阅读",
+   "description": "Material 3 的 YouTube Music 客户端。",
+   "packageName": "com.metrolist.music",
+   "license": "GPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/MetrolistGroup/Metrolist/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "MetrolistGroup/Metrolist",
+    "assetInclude": "^Metrolist-foss\\.apk$"
+   }
+  },
+  {
+   "id": "open-food-facts",
+   "name": "Open Food Facts",
+   "author": "openfoodfacts",
+   "category": "生活安全",
+   "description": "扫码查食品成分与营养等级的开源数据库客户端。",
+   "packageName": "org.openfoodfacts.scanner",
+   "license": "Apache-2.0",
+   "iconUrl": null,
+   "source": {
+    "type": "github",
+    "repo": "openfoodfacts/smooth-app",
+    "assetInclude": "fdroid.*\\.apk$"
+   }
+  },
+  {
+   "id": "canta",
+   "name": "Canta",
+   "author": "samolego",
+   "category": "工具系统",
+   "description": "借 Shizuku 免 root 卸载或停用系统 App。",
+   "packageName": "io.github.samolego.canta",
+   "license": "LGPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/samolego/Canta/HEAD/metadata/en-US/images/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "samolego/Canta",
+    "assetInclude": "\\.apk$"
+   }
+  },
+  {
+   "id": "azahar",
+   "name": "Azahar",
+   "author": "azahar-emu",
+   "category": "游戏",
+   "description": "任天堂 3DS 模拟器，Citra 的续作分支。",
+   "packageName": "org.azahar_emu.azahar",
+   "license": "GPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "type": "github",
+    "repo": "azahar-emu/azahar",
+    "assetInclude": "vanilla.*\\.apk$"
+   }
+  },
+  {
+   "id": "pipepipe",
+   "name": "PipePipe",
+   "author": "InfinityLoop1308",
+   "category": "影音阅读",
+   "description": "NewPipe 分支，支持 YouTube、哔哩哔哩等站点。",
+   "packageName": "InfinityLoop1309.NewPipeEnhanced",
+   "license": "GPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/InfinityLoop1308/PipePipe/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "InfinityLoop1308/PipePipe",
+    "assetInclude": "arm64-v8a-release\\.apk$"
+   }
+  },
+  {
+   "id": "infinity-for-reddit",
+   "name": "Infinity for Reddit",
+   "author": "Docile-Alligator",
+   "category": "生活安全",
+   "description": "Reddit 第三方客户端，Material You 设计。",
+   "packageName": "ml.docilealligator.infinityforreddit",
+   "license": "AGPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/Docile-Alligator/Infinity-For-Reddit/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "Docile-Alligator/Infinity-For-Reddit",
+    "assetInclude": "^Infinity\\+-v.*\\.apk$"
+   }
+  },
+  {
+   "id": "nova-video-player",
+   "name": "Nova Video Player",
+   "author": "nova-video-player",
+   "category": "影音阅读",
+   "description": "本地与网络视频播放器，自动刮削影视信息。",
+   "packageName": "org.courville.nova",
+   "license": "Apache-2.0",
+   "iconUrl": "https://raw.githubusercontent.com/nova-video-player/aos-AVP/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "nova-video-player/aos-AVP",
+    "assetInclude": "arm64-v8a-release\\.apk$"
+   }
+  },
+  {
+   "id": "tailscale",
+   "name": "Tailscale",
+   "author": "tailscale",
+   "category": "浏览器隐私",
+   "description": "组网工具，把设备连成私有网络（基于 WireGuard）。",
+   "packageName": "com.tailscale.ipn",
+   "license": "BSD-3-Clause",
+   "iconUrl": "https://raw.githubusercontent.com/tailscale/tailscale-android/HEAD/metadata/en-US/images/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "tailscale/tailscale-android",
+    "assetInclude": "universal.*\\.apk$"
+   }
+  },
+  {
+   "id": "lnreader",
+   "name": "LNReader",
+   "author": "lnreader",
+   "category": "影音阅读",
+   "description": "轻小说阅读器，聚合多个小说源。",
+   "packageName": "com.rajarsheechatterjee.LNReader",
+   "license": "MIT",
+   "iconUrl": null,
+   "source": {
+    "type": "github",
+    "repo": "lnreader/lnreader",
+    "assetInclude": "arm64-v8a\\.apk$"
+   }
+  },
+  {
+   "id": "pocket-casts",
+   "name": "Pocket Casts",
+   "author": "Automattic",
+   "category": "影音阅读",
+   "description": "播客播放器，支持同步与离线下载。",
+   "packageName": "au.com.shiftyjelly.pocketcasts",
+   "license": "MPL-2.0",
+   "iconUrl": null,
+   "source": {
+    "type": "github",
+    "repo": "Automattic/pocket-casts-android",
+    "assetInclude": "^app-.*\\.apk$"
+   }
+  },
+  {
+   "id": "rocket-chat",
+   "name": "Rocket.Chat",
+   "author": "RocketChat",
+   "category": "生活安全",
+   "description": "Rocket.Chat 官方客户端，自托管团队聊天。",
+   "packageName": "chat.rocket.android",
+   "license": "MIT",
+   "iconUrl": null,
+   "source": {
+    "type": "github",
+    "repo": "RocketChat/Rocket.Chat.ReactNative",
+    "assetInclude": "^android-release\\.apk$"
+   }
+  },
+  {
+   "id": "mastodon",
+   "name": "Mastodon",
+   "author": "mastodon",
+   "category": "生活安全",
+   "description": "Mastodon 官方客户端，联邦宇宙社交。",
+   "packageName": "org.joinmastodon.android",
+   "license": "GPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/mastodon/mastodon-android/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "mastodon/mastodon-android",
+    "assetInclude": "githubRelease\\.apk$"
+   }
+  },
+  {
+   "id": "amethyst",
+   "name": "Amethyst",
+   "author": "vitorpamplona",
+   "category": "生活安全",
+   "description": "Nostr 协议社交客户端。",
+   "packageName": "com.vitorpamplona.amethyst",
+   "license": "MIT",
+   "iconUrl": "https://raw.githubusercontent.com/vitorpamplona/amethyst/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "vitorpamplona/amethyst",
+    "assetInclude": "fdroid-arm64-v8a.*\\.apk$"
+   }
+  },
+  {
+   "id": "session",
+   "name": "Session",
+   "author": "session-foundation",
+   "category": "浏览器隐私",
+   "description": "去中心化加密聊天，无需手机号注册。",
+   "packageName": "network.loki.messenger",
+   "license": "GPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "type": "github",
+    "repo": "session-foundation/session-android",
+    "assetInclude": "arm64-v8a-play-release\\.apk$"
+   }
+  },
+  {
+   "id": "tuta-mail",
+   "name": "Tuta Mail",
+   "author": "tutao",
+   "category": "生活安全",
+   "description": "Tuta 加密邮箱官方客户端。",
+   "packageName": "de.tutao.tutanota",
+   "license": "GPL-3.0",
+   "iconUrl": "https://f-droid.org/repo/de.tutao.tutanota/en-US/icon.png",
+   "source": {
+    "type": "fdroid",
+    "package": "de.tutao.tutanota"
+   }
+  },
+  {
+   "id": "wireguard",
+   "name": "WireGuard",
+   "author": "WireGuard",
+   "category": "浏览器隐私",
+   "description": "WireGuard 官方客户端，现代 VPN 协议。",
+   "packageName": "com.wireguard.android",
+   "license": "Apache-2.0",
+   "iconUrl": "https://f-droid.org/repo/com.wireguard.android/en-US/icon.png",
+   "source": {
+    "type": "fdroid",
+    "package": "com.wireguard.android"
+   }
+  },
+  {
+   "id": "melonds",
+   "name": "melonDS",
+   "author": "rafaelvcaetano",
+   "category": "游戏",
+   "description": "任天堂 DS 模拟器。",
+   "packageName": "me.magnum.melonds",
+   "license": "GPL-3.0",
+   "iconUrl": null,
+   "source": {
+    "type": "github",
+    "repo": "rafaelvcaetano/melonDS-android",
+    "assetInclude": "gitHub-prod-release\\.apk$"
+   }
+  },
+  {
+   "id": "squircle-ce",
+   "name": "Squircle CE",
+   "author": "massivemadness",
+   "category": "工具系统",
+   "description": "手机代码编辑器，支持语法高亮与多标签。",
+   "packageName": "com.blacksquircle.ui",
+   "license": "Apache-2.0",
+   "iconUrl": "https://raw.githubusercontent.com/massivemadness/Squircle-CE/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "massivemadness/Squircle-CE",
+    "assetInclude": "foss-release\\.apk$"
+   }
+  },
+  {
+   "id": "redreader",
+   "name": "RedReader",
+   "author": "QuantumBadger",
+   "category": "生活安全",
+   "description": "Reddit 第三方客户端，轻量无广告。",
+   "packageName": "org.quantumbadger.redreader",
+   "license": "GPL-3.0",
+   "iconUrl": "https://raw.githubusercontent.com/QuantumBadger/RedReader/HEAD/fastlane/metadata/android/en-US/images/icon.png",
+   "source": {
+    "type": "github",
+    "repo": "QuantumBadger/RedReader",
+    "assetInclude": "\\.apk$"
+   }
   }
  ],
  "comment": "Curated list for TuxunOpen. Every app: one official source only (GitHub repo or F-Droid), verified 2026-12-19. assetInclude/assetExclude are regexes matched against release asset names."

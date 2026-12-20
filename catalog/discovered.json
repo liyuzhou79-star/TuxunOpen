@@ -280898,6 +280898,27 @@
    },
    "screenshots": [],
    "stars": 13646
+  },
+  {
+   "id": "ext-duckstation",
+   "name": "DuckStation",
+   "author": "stenzek",
+   "category": "官方外链",
+   "description": "PS1 模拟器；许可证为非商业自定义条款，安卓版不在 GitHub 发布里，到官方仓库查看下载方式。",
+   "packageName": "com.github.stenzek.duckstation",
+   "license": "NOASSERTION",
+   "iconUrl": null,
+   "origin": "auto",
+   "downloadPolicy": "external",
+   "version": "latest",
+   "publishedAt": "2026-12-18T03:14:15Z",
+   "sourceUrl": "https://github.com/stenzek/duckstation",
+   "source": {
+    "type": "github",
+    "repo": "stenzek/duckstation"
+   },
+   "screenshots": [],
+   "stars": 11170
   }
  ]
 }
