@@ -39,20 +39,32 @@ fun publishedAgeDays(
 }
 
 /** Median of positive values, 0 when there is nothing to measure. */
-private fun medianPositive(values: List<Long>): Long {
-    // Perf (v6.56.0): filter + sorted was two lists;
-    // collect positives once and sort in place.
-    val sorted = ArrayList<Long>()
-    for (value in values) {
-        if (value > 0) sorted.add(value)
+private fun medianPositive(
+    values: LongArray,
+    count: Int,
+): Long {
+    // Perf (v10.45.0): sizes used to be boxed
+    // into lists (overall plus one per
+    // category) just to median them. Compact
+    // the positives and sort in place in the
+    // caller's array instead; the median is
+    // identical. The array is scratch: its
+    // first [count] slots are rearranged.
+    var kept = 0
+    for (i in 0 until count) {
+        val value = values[i]
+        if (value > 0) {
+            values[kept] = value
+            kept++
+        }
     }
-    sorted.sortDirect()
-    if (sorted.isEmptyDirect()) return 0L
-    val mid = sorted.size / 2
-    return if (sorted.size % 2 == 1) {
-        sorted[mid]
+    if (kept == 0) return 0L
+    java.util.Arrays.sort(values, 0, kept)
+    val mid = kept / 2
+    return if (kept % 2 == 1) {
+        values[mid]
     } else {
-        (sorted[mid - 1] + sorted[mid]) / 2
+        (values[mid - 1] + values[mid]) / 2
     }
 }
 
@@ -462,20 +474,40 @@ object AppHealthCheck {
         // sizes overall and per category (the median only
         // ever looked at positive sizes); a category with
         // none still falls back to the overall median.
-        val overallSizes = ArrayList<Long>()
-        val categorySizes =
-            HashMap<String, ArrayList<Long>>()
+        // Perf (v10.45.0): one scratch LongArray
+        // serves the overall median and then each
+        // category's (a handful of categories, so
+        // rescanning per category is trivial);
+        // no boxed size lists, no map of lists.
+        // Same medians, same fallback.
+        val sizes = LongArray(apps.size)
+        var sizeCount = 0
+        val categories = ArrayList<String>(8)
         for (app in apps) {
             if (app.apkSize > 0) {
-                overallSizes.add(app.apkSize)
-                categorySizes.getOrPutDirect(app.category) {
-                    ArrayList()
-                }.add(app.apkSize)
+                sizes[sizeCount] = app.apkSize
+                sizeCount++
+                if (app.category !in categories) {
+                    categories.add(app.category)
+                }
             }
         }
-        val overallMedian = medianPositive(overallSizes)
-        val categoryMedian = categorySizes.mapValuesDirect {
-            (_, sizes) -> medianPositive(sizes)
+        val overallMedian =
+            medianPositive(sizes, sizeCount)
+        val categoryMedian =
+            HashMap<String, Long>(categories.size * 2)
+        for (category in categories) {
+            var count = 0
+            for (app in apps) {
+                if (app.category == category &&
+                    app.apkSize > 0
+                ) {
+                    sizes[count] = app.apkSize
+                    count++
+                }
+            }
+            categoryMedian[category] =
+                medianPositive(sizes, count)
         }
         // Perf (v6.61.0): mapNotNull + sortedWith
         // built two lists; collect once, sort in
@@ -1992,12 +2024,19 @@ fun categoryBoard(
         appCount = group.size,
         totalBytes = totalBytes,
         // Perf (v6.61.0): collect sizes directly.
+        // Perf (v10.45.0): into a LongArray, not
+        // a boxed list; same median.
         medianBytes = medianPositive(
             run {
-                val sizes = ArrayList<Long>(group.size)
-                for (app in group) sizes.add(app.apkSize)
+                val sizes = LongArray(group.size)
+                var index = 0
+                for (app in group) {
+                    sizes[index] = app.apkSize
+                    index++
+                }
                 sizes
             },
+            group.size,
         ),
         averageQuality = if (scored.isEmptyDirect()) {
             null

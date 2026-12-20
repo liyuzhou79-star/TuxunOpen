@@ -2612,20 +2612,30 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 // inside the downloader. Percent and
                 // speed formulas are unchanged.
                 var lastProgressAt = 0L
-                var lastProgressKey = ""
+                // Perf (v10.45.0): the coalesce key
+                // was a fresh "percent/attempt"
+                // string per chunk; two ints carry
+                // the same verdict. (The downloader
+                // now coalesces at the source too;
+                // this stays as the second belt for
+                // note/terminal interleavings.)
+                var lastProgressPercent = -1
+                var lastProgressAttempt = -1
                 Downloader.downloadAndVerify(context, app) { state ->
                     if (state is DownloadState.Downloading &&
                         state.note == null
                     ) {
                         val now = System.currentTimeMillis()
-                        val key = state.percent.toString() +
-                            "/" + state.attempt
-                        if (key == lastProgressKey &&
+                        if (state.percent ==
+                            lastProgressPercent &&
+                            state.attempt ==
+                            lastProgressAttempt &&
                             now - lastProgressAt < 250L
                         ) {
                             return@downloadAndVerify
                         }
-                        lastProgressKey = key
+                        lastProgressPercent = state.percent
+                        lastProgressAttempt = state.attempt
                         lastProgressAt = now
                     }
                     scope.launch(Dispatchers.Main) {

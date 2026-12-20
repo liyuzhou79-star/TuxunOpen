@@ -1353,6 +1353,23 @@ object Downloader {
                 val startedAt = System.nanoTime()
                 var pausedMillis = 0L
                 var attemptSeenBytes = 0L
+                // Perf (v10.45.0): progress used to
+                // build a state object (and compute
+                // the speed) for every 64KB chunk,
+                // and the UI then built a string key
+                // just to drop most of them. Coalesce
+                // here instead: same percent, under
+                // 250ms since the last emit, not
+                // finished and not just resumed from
+                // pause -> no state, no speed math.
+                // Percent changes, the final chunk,
+                // resume, retry/pause notes and every
+                // terminal state still emit at once;
+                // cancel/pause checks and traffic
+                // accounting above stay per chunk.
+                var lastEmitPercent = -1
+                var lastEmitAtMs = 0L
+                var lastEmitPausedMillis = -1L
                 try {
                     downloadTo(
                         app.downloadUrl, target, app.apkSize,
@@ -1388,18 +1405,40 @@ object Downloader {
                                 ),
                             )
                         }
-                        val elapsed = ((System.nanoTime() -
-                            startedAt) / 1_000_000L -
-                            pausedMillis).coerceAtLeastDirect(1L)
-                        // Speed counts only bytes fetched in this try, so
-                        // resumed bytes never fake a huge instant speed.
-                        val speed = sessionBytes * 1000L / elapsed
-                        onState(
-                            DownloadState.Downloading(
-                                percentOf(done, total), done, total, speed,
-                                attempt = attempt,
-                            ),
-                        )
+                        val percent = percentOf(done, total)
+                        val nowMs =
+                            System.nanoTime() / 1_000_000L
+                        val finished =
+                            total > 0 && done >= total
+                        if (finished ||
+                            percent != lastEmitPercent ||
+                            pausedMillis !=
+                            lastEmitPausedMillis ||
+                            nowMs - lastEmitAtMs >= 250L
+                        ) {
+                            lastEmitPercent = percent
+                            lastEmitAtMs = nowMs
+                            lastEmitPausedMillis =
+                                pausedMillis
+                            val elapsed =
+                                ((System.nanoTime() -
+                                    startedAt) / 1_000_000L -
+                                    pausedMillis)
+                                    .coerceAtLeastDirect(1L)
+                            // Speed counts only bytes
+                            // fetched in this try, so
+                            // resumed bytes never fake a
+                            // huge instant speed.
+                            val speed =
+                                sessionBytes * 1000L / elapsed
+                            onState(
+                                DownloadState.Downloading(
+                                    percent, done, total,
+                                    speed,
+                                    attempt = attempt,
+                                ),
+                            )
+                        }
                     }
                     break
                 } catch (e: java.util.concurrent.CancellationException) {

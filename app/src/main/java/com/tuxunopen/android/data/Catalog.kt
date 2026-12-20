@@ -8373,7 +8373,11 @@ object SearchMatch {
         // of a Pair per candidate; same bounded
         // insertion, same keys, same order.
         val near = ArrayList<CatalogApp>(limit)
-        val nearDist = ArrayList<Int>(limit)
+        // Perf (v10.45.0): distances ride in a
+        // fixed IntArray shifted in place, not
+        // a boxed-integer list; same bounded
+        // insertion, same keys, same order.
+        val nearDist = IntArray(limit)
         // Perf (v7.9.0): strong-match check and the
         // bounded near list share one catalog pass
         // (was two full 2690-app scans); a strong
@@ -8405,12 +8409,17 @@ object SearchMatch {
                 }
                 if (pos < limit) {
                     near.add(pos, app)
-                    nearDist.add(pos, d)
+                    var shift = minDirect(
+                        near.size - 1, limit - 1,
+                    )
+                    while (shift > pos) {
+                        nearDist[shift] =
+                            nearDist[shift - 1]
+                        shift--
+                    }
+                    nearDist[pos] = d
                     if (near.size > limit) {
                         near.removeAtDirect(near.lastIndex)
-                        nearDist.removeAtDirect(
-                            nearDist.lastIndex,
-                        )
                     }
                 }
             }
