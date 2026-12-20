@@ -2245,6 +2245,37 @@ object CatalogParser {
             dictList("licenseDict")
         val licenseNameDict: List<String> =
             dictList("licenseNameDict")
+        // Slim (v10.73.0): fourth slim. Common authors
+        // join the dictionaries, and one top-level
+        // defaults object carries the values most
+        // entries share (healthScore 100, origin auto,
+        // source fdroid) so entries drop them. Absent
+        // online: missing keeps its old meaning
+        // (curated / blank source / health -1), and an
+        // explicit per-entry value (origin 0, source
+        // "", healthScore -1) always wins over the
+        // default. Defaults are capped/clamped like
+        // every other catalog input.
+        val authorDict: List<String> =
+            dictList("authorDict")
+        val defaults = root.optJSONObject("defaults")
+        val healthDefault =
+            if (defaults != null &&
+                defaults.has("healthScore") &&
+                !defaults.isNull("healthScore")
+            ) {
+                defaults.optInt("healthScore", -1)
+                    .coerceInDirect(-1, 100)
+            } else {
+                -1
+            }
+        val originDefault: Any? =
+            defaults?.opt("origin")
+        val sourceDefault = capText(
+            (defaults?.optString("source") ?: "")
+                .trimDirect(),
+            64,
+        )
         // Index into a dict, plain string, or blank.
         // Out-of-range reads blank so the existing
         // fallbacks (unknown category, licenseName ->
@@ -2284,7 +2315,14 @@ object CatalogParser {
             // object shape (online, github repo) is
             // read exactly as before.
             val sourceTypeRaw = source?.optString("type")
-                ?: (a.opt("source") as? String) ?: ""
+                ?: (a.opt("source") as? String)
+                ?: if (a.has("source") &&
+                    !a.isNull("source")
+                ) {
+                    ""
+                } else {
+                    sourceDefault
+                }
             val sourceRepoRaw = source?.optString("repo")
             // Fix (v6.88.0): three real entries shared the
             // id "auto-android" (repo name only, different
@@ -2380,7 +2418,8 @@ object CatalogParser {
                     ).ifBlankDirect { entryId },
                     author = intern(
                         capText(
-                            a.optString("author").trimDirect(),
+                            dictValue(a, "author", authorDict)
+                                .trimDirect(),
                             200,
                         ),
                     ),
@@ -2481,7 +2520,14 @@ object CatalogParser {
                     // strings (online) read as before.
                     origin = intern(
                         capText(
-                            (when (val ov = a.opt("origin")) {
+                            (when (val ov =
+                                if (a.has("origin") &&
+                                    !a.isNull("origin")
+                                ) {
+                                    a.opt("origin")
+                                } else {
+                                    originDefault
+                                }) {
                                 is Number ->
                                     if (ov.toInt() == 1) {
                                         "auto"
@@ -2542,10 +2588,26 @@ object CatalogParser {
                     // the detail strip composes every shot
                     // at once, so an unbounded/hostile list
                     // is a card-tap OOM vector.
-                    screenshots = screenshotList(
-                        a.optJSONArray("screenshots"),
-                        packageName,
-                    ),
+                    screenshots =
+                        when (val shots =
+                            a.opt("screenshots")) {
+                            // Slim (v10.73.0): sequential
+                            // F-Droid shots stored as a
+                            // count; expansion rebuilds
+                            // ~/t/<n>.png per shot and
+                            // passes the same package /
+                            // https checks, cap 12.
+                            is Number -> screenshotCountList(
+                                shots.toInt(),
+                                packageName,
+                            )
+                            else -> screenshotList(
+                                a.optJSONArray(
+                                    "screenshots",
+                                ),
+                                packageName,
+                            )
+                        },
                     history = historyList(
                         a.optJSONArray("history"),
                         version,
@@ -2570,7 +2632,7 @@ object CatalogParser {
                     ) {
                         a.optInt("healthScore", -1).coerceInDirect(-1, 100)
                     } else {
-                        -1
+                        healthDefault
                     },
                     healthFlags = stringList(
                         a.optJSONArray("healthFlags"),
@@ -2649,6 +2711,34 @@ object CatalogParser {
      * frame; this builds one (<= 12, so contains-dedupe
      * beats a HashSet).
      */
+    // Slim (v10.73.0): count form of the sequential
+    // ~/t/1.png..N.png screenshots. Each shot expands
+    // through expandPkgUrl (invalid package reads
+    // blank, so the whole list is empty) and the same
+    // https/length checks as the list form.
+    private fun screenshotCountList(
+        count: Int,
+        packageName: String,
+    ): List<String> {
+        val capped = count.coerceInDirect(0, 12)
+        if (capped == 0) return emptyListDirect()
+        val out = ArrayList<String>(capped)
+        for (n in 1..capped) {
+            val value = expandPkgUrl(
+                "~/t/" + n + ".png",
+                packageName,
+            )
+            if (value.isEmptyDirect() ||
+                value.length > 2048 ||
+                !value.startsWithDirect("https://", true)
+            ) {
+                continue
+            }
+            if (value !in out) out.add(value)
+        }
+        return compactList(out)
+    }
+
     private fun screenshotList(
         arr: JSONArray?,
         packageName: String = "",
@@ -2687,7 +2777,38 @@ object CatalogParser {
         // list on the startup path.
         val out = ArrayList<HistoryEntry>(minDirect(arr.length(), 50))
         for (i in 0 until minDirect(arr.length(), 50)) {
-            val h = arr.optJSONObject(i) ?: continue
+            // Slim (v10.73.0): fallback history entries
+            // are [version, publishedAt, notes,
+            // apkSize] arrays; a JSON null (or a short
+            // array) means the key is missing, explicit
+            // "" keeps its meaning. The object shape
+            // (online) reads exactly as before.
+            val h = arr.optJSONObject(i)
+            val hArr = if (h == null) {
+                arr.optJSONArray(i)
+            } else {
+                null
+            }
+            if (h == null && hArr == null) continue
+            fun hStr(index: Int, key: String): String =
+                if (h != null) {
+                    h.optString(key)
+                } else if (hArr != null &&
+                    index < hArr.length() &&
+                    !hArr.isNull(index)
+                ) {
+                    hArr.optString(index)
+                } else {
+                    ""
+                }
+            fun hHas(index: Int, key: String): Boolean =
+                if (h != null) {
+                    h.has(key)
+                } else {
+                    hArr != null &&
+                        index < hArr.length() &&
+                        !hArr.isNull(index)
+                }
             // Caps (v9.6.0): history version/date
             // were the last uncapped text fields
             // (real maxima 55/20).
@@ -2699,25 +2820,27 @@ object CatalogParser {
             // so an explicit empty online value keeps
             // its old meaning.
             val versionRaw = capText(
-                h.optString("version").trimDirect(), 200,
+                hStr(0, "version").trimDirect(), 200,
             ).ifBlankDirect {
                 if (i == 0) topVersion else ""
             }
             if (versionRaw.isBlankDirect()) continue
             val publishedRaw = if (i == 0 &&
-                !h.has("publishedAt")
+                !hHas(1, "publishedAt")
             ) {
                 topPublishedAt
             } else {
                 capText(
-                    h.optString("publishedAt").trimDirect(),
+                    hStr(1, "publishedAt").trimDirect(),
                     64,
                 )
             }
-            val notesRaw = if (i == 0 && !h.has("notes")) {
+            val notesRaw = if (i == 0 &&
+                !hHas(2, "notes")
+            ) {
                 topNotes
             } else {
-                h.optString("notes")
+                hStr(2, "notes")
             }
             out.add(
                 HistoryEntry(
@@ -2748,9 +2871,17 @@ object CatalogParser {
                     // history apk {"size":n} to apkSize;
                     // the nested shape (online) is read
                     // first, same clamp either way.
-                    apkSize = (h.optJSONObject("apk")
+                    apkSize = (h?.optJSONObject("apk")
                         ?.optLong("size")
-                        ?: h.optLong("apkSize"))
+                        ?: h?.optLong("apkSize")
+                        ?: if (hArr != null &&
+                            3 < hArr.length() &&
+                            !hArr.isNull(3)
+                        ) {
+                            hArr.optLong(3)
+                        } else {
+                            0L
+                        })
                         .coerceInDirect(
                             0L, 8L * 1024 * 1024 * 1024,
                         ),

@@ -114,13 +114,16 @@ def main():
     # encoded) brought this to ~1560 bytes/app.
     # v10.70.0: third slim (package-relative URL
     # markers, category/license dictionaries, flat
-    # history apkSize) brought it to ~1350 bytes/app;
-    # budget 1500 so an old-shape sync fails here.
+    # history apkSize) brought it to ~1350 bytes/app.
+    # v10.73.0: fourth slim (top-level defaults,
+    # author dictionary, screenshot counts, history
+    # arrays) brought it to ~1240 bytes/app; budget
+    # 1350 so an old-shape sync fails here.
     per_app = FALLBACK.stat().st_size / max(
         1, len(data.get("apps") or []))
-    if per_app > 1500:
+    if per_app > 1350:
         print(f"FAIL: bundled catalog {per_app:.0f} "
-              f"bytes/app over slim budget 1500")
+              f"bytes/app over slim budget 1350")
         return 1
     print(
         f"catalog-parse guard OK: {len(apps)} apps, "
