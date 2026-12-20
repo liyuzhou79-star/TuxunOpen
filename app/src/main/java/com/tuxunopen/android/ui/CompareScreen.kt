@@ -4,6 +4,9 @@
 )
 
 package com.tuxunopen.android.ui
+
+import com.tuxunopen.android.data.toStringDirect
+import com.tuxunopen.android.data.stringBuilderDirect
 import androidx.compose.runtime.Immutable
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -1006,7 +1009,7 @@ private fun comparePlainNamesCached(
     }
     // Perf (v6.65.0): flatMap + joinToString
     // copied the names; join directly.
-    val sb = StringBuilder(raw.size * 8 + 16)
+    val sb = stringBuilderDirect(raw.size * 8 + 16)
     for (group in groupPermissions(raw)) {
         for (name in group.items) {
             if (sb.isNotEmptyDirect()) {
@@ -1015,7 +1018,7 @@ private fun comparePlainNamesCached(
             sb.append(name)
         }
     }
-    val built = sb.toString().ifBlankDirect { "无" }
+    val built = sb.toStringDirect().ifBlankDirect { "无" }
     plainRawSource = raw
     plainCache = built
     return built

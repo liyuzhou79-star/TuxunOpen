@@ -5,6 +5,15 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.putDirect
+import com.tuxunopen.android.data.lengthDirect
+import com.tuxunopen.android.data.toStringDirect
+import com.tuxunopen.android.data.jsonObjectDirect
+import com.tuxunopen.android.data.jsonArrayDirect
+import com.tuxunopen.android.data.mutableStateDirect
+import com.tuxunopen.android.data.launchIoDirect
+import com.tuxunopen.android.data.withMainDirect
+
 import com.tuxunopen.android.data.nowMillisDirect
 import com.tuxunopen.android.data.optStringDirect
 import com.tuxunopen.android.data.optIntDirect
@@ -135,6 +144,7 @@ import com.tuxunopen.android.data.coerceAtMostDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.91.0 · 3240" to "精简性能：近千处数据写入、长度读取、转文字、构造、状态与协程写法收进共享入口；目录与样子不变。",
     "v10.90.0 · 3240" to "紧急修复 GitHub 登录：轮询遇一次网络抖动不再判死作废验证码，自动重试到验证码到期；报错写清超时/解析/中断/GitHub 错误码，令牌存不下当场说清。",
     "v10.89.0 · 3240" to "精简性能：带修饰的列/行/标签排、带状态的整页列表、带说明图标与剩余文字样式收进共享入口，一百四十多处少重复规格；目录与样子不变。",
     "v10.88.0 · 3240" to "精简性能：七百多处取时间、记住状态、副作用、条目动画与数据读取收进共享入口；目录与样子不变。",
@@ -1254,7 +1264,7 @@ private fun MyRoot(
                     onPage(MyPage.GITHUB)
                 }
                 var lastMyRandomId by rememberSaveable {
-                    mutableStateOf<String?>(null)
+                    mutableStateDirect<String?>(null)
                 }
                 MenuRow(
                     IconAutoAwesome,
@@ -2023,7 +2033,7 @@ private fun NewlyScreen(
                 itemsIndexed(
                     shownNewly,
                     key = { index, entry ->
-                        entry.timeMillis.toString() + "-" +
+                        entry.timeMillis.toStringDirect() + "-" +
                             entry.appId + "-" + index
                     },
                     contentType = { _, _ -> "app" },
@@ -2725,7 +2735,7 @@ private fun InstalledScreen(
     // batch uninstall still cover everything.
     var showAllInstalled by rememberSaveableFalseState()
     var uninstallQueue by rememberDirect {
-        mutableStateOf<List<CatalogApp>>(emptyListDirect())
+        mutableStateDirect<List<CatalogApp>>(emptyListDirect())
     }
     var uninstallLauncher:
         androidx.activity.result.ActivityResultLauncher<Intent>? = null
@@ -2990,7 +3000,7 @@ private fun InstalledScreen(
                                     )
                                 }
                                 AppTitleBoldText(
-                                    (index + 1).toString(),
+                                    (index + 1).toStringDirect(),
                                     color = appPrimaryColor(),
                                     modifier = SharedWidth28,
                                 )
@@ -3893,12 +3903,12 @@ private fun AboutScreen(
                     )
                 }
                 var updateText by rememberDirect {
-                    mutableStateOf("看商店自己的新版")
+                    mutableStateDirect("看商店自己的新版")
                 }
                 val scope = appCoroutineScope()
                 MenuRow(IconSystemUpdate, "取得更新", updateText) {
                     updateText = "正在检查…"
-                    scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                    scope.launchIoDirect {
                         val result = try {
                             val conn = (java.net.URL(
                                 "https://api.github.com/repos/" +
@@ -4000,9 +4010,7 @@ private fun AboutScreen(
                         } catch (e: Exception) {
                             "检查失败，点开手动看"
                         }
-                        kotlinx.coroutines.withContext(
-                            kotlinx.coroutines.Dispatchers.Main,
-                        ) { updateText = result }
+                        withMainDirect { updateText = result }
                     }
                     openUrl(
                         context,
@@ -4294,10 +4302,10 @@ private fun FavoritesScreen(
     var groupNameText by rememberSaveableEmptyStringState()
     var groupError by rememberNullState<String>()
     var renameGroupTarget by rememberDirect {
-        mutableStateOf<com.tuxunopen.android.data.FavoriteGroup?>(null)
+        mutableStateDirect<com.tuxunopen.android.data.FavoriteGroup?>(null)
     }
     var deleteGroupTarget by rememberDirect {
-        mutableStateOf<com.tuxunopen.android.data.FavoriteGroup?>(null)
+        mutableStateDirect<com.tuxunopen.android.data.FavoriteGroup?>(null)
     }
     var moveGroupApp by rememberNullState<CatalogApp>()
     var tagEditApp by rememberNullState<CatalogApp>()
@@ -5298,7 +5306,7 @@ private fun favoritesExportText(
     state: StoreState,
     context: android.content.Context,
 ): String {
-    val root = JSONObject(
+    val root = jsonObjectDirect(
         com.tuxunopen.android.data.FavoritesStore
             .exportJson(context, state.apps),
     )
@@ -5307,13 +5315,13 @@ private fun favoritesExportText(
         // Fail-safe (v10.43.0): scan cap at the
         // favorites ceiling; normal exports are
         // far under it, unchanged.
-        val favScan = favorites.length()
+        val favScan = favorites.lengthDirect()
             .coerceInDirect(0, 20_000)
         for (i in 0 until favScan) {
             val entry = favorites.optJSONObjectDirect(i) ?: continue
             val tags = state.favoriteTags[entry.optStringDirect("id")]
             if (!tags.isNullOrEmptyDirect()) {
-                entry.put("tags", JSONArray(tags))
+                entry.putDirect("tags", jsonArrayDirect(tags))
             }
         }
     }
@@ -5791,7 +5799,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 )
                                 AppColumnCentered {
                                     Text(
-                                        count.toString(),
+                                        count.toStringDirect(),
                                         style = sharedTextStyle(6, FontWeight.SemiBold),
                                     )
                                     SpacerH4()
@@ -5968,7 +5976,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 )
                                 AppColumnCentered {
                                     Text(
-                                        point.total.toString(),
+                                        point.total.toStringDirect(),
                                         style = sharedTextStyle(6, FontWeight.SemiBold),
                                     )
                                     SpacerH4()
@@ -6932,108 +6940,108 @@ private fun settingsBackupText(
     context: android.content.Context,
 ): String {
     val s = state.settings
-    val settings = JSONObject()
-        .put("autoRefresh", s.autoRefresh)
-        .put("wifiOnly", s.wifiOnly)
-        .put("notifyDone", s.notifyDone)
-        .put("saveLog", s.saveLog)
-        .put("haptics", s.haptics)
-        .put("dynamicColor", s.dynamicColor)
-        .put("themeMode", s.themeMode)
-        .put("downloadConcurrency", s.downloadConcurrency)
-        .put("fontScaleLevel", state.fontScaleLevel)
-        .put("autoInstall", state.autoInstall)
-        .put("amoledDark", state.amoledDark)
-        .put("updateNotify", state.updateNotify)
-        .put("offlineMode", s.offlineMode)
-        .put("downloadSpeedLimitKbps", s.downloadSpeedLimitKbps)
-        .put("catalogSource", s.catalogSourceOption.id)
-        .put("autoCleanAfterDownload", s.autoCleanAfterDownload)
-        .put("offlineRetentionDays", s.offlineRetentionDays)
-        .put("downloadRetryCount", s.downloadRetryCount)
-        .put(
+    val settings = jsonObjectDirect()
+        .putDirect("autoRefresh", s.autoRefresh)
+        .putDirect("wifiOnly", s.wifiOnly)
+        .putDirect("notifyDone", s.notifyDone)
+        .putDirect("saveLog", s.saveLog)
+        .putDirect("haptics", s.haptics)
+        .putDirect("dynamicColor", s.dynamicColor)
+        .putDirect("themeMode", s.themeMode)
+        .putDirect("downloadConcurrency", s.downloadConcurrency)
+        .putDirect("fontScaleLevel", state.fontScaleLevel)
+        .putDirect("autoInstall", state.autoInstall)
+        .putDirect("amoledDark", state.amoledDark)
+        .putDirect("updateNotify", state.updateNotify)
+        .putDirect("offlineMode", s.offlineMode)
+        .putDirect("downloadSpeedLimitKbps", s.downloadSpeedLimitKbps)
+        .putDirect("catalogSource", s.catalogSourceOption.id)
+        .putDirect("autoCleanAfterDownload", s.autoCleanAfterDownload)
+        .putDirect("offlineRetentionDays", s.offlineRetentionDays)
+        .putDirect("downloadRetryCount", s.downloadRetryCount)
+        .putDirect(
             "downloadRetryBackoffSeconds",
             s.downloadRetryBackoffSeconds,
         )
-        .put("imagePreloadPolicy", s.imagePreloadPolicy)
-        .put("imagePreloadCount", s.imagePreloadCount)
-        .put("preloadScreenshots", s.preloadScreenshots)
-        .put("notifyCatalogChanges", s.notifyCatalogChanges)
+        .putDirect("imagePreloadPolicy", s.imagePreloadPolicy)
+        .putDirect("imagePreloadCount", s.imagePreloadCount)
+        .putDirect("preloadScreenshots", s.preloadScreenshots)
+        .putDirect("notifyCatalogChanges", s.notifyCatalogChanges)
     // Perf (v10.74.0): JSONArray(Collection)
     // presizes from the ready sorted list
     // instead of put()-ing into a
     // default-capacity array. Same order,
     // same export text.
-    val favorites = JSONArray(
+    val favorites = jsonArrayDirect(
         ArrayList(state.favorites).applyDirect { sort() },
     )
-    val tags = JSONObject()
+    val tags = jsonObjectDirect()
     for ((id, list) in state.favoriteTags) {
-        tags.put(id, JSONArray(list))
+        tags.putDirect(id, jsonArrayDirect(list))
     }
-    val ignored = JSONArray(
+    val ignored = jsonArrayDirect(
         ArrayList(state.ignoredUpdates).applyDirect { sort() },
     )
-    val subscriptions = JSONArray(
+    val subscriptions = jsonArrayDirect(
         ArrayList(state.subscriptions).applyDirect { sort() },
     )
-    return JSONObject()
-        .put("app", "TuxunOpen")
-        .put("type", "settings-backup")
-        .put("version", 1)
-        .put("settings", settings)
-        .put("favorites", favorites)
-        .put("favoriteTags", tags)
-        .put("ignoredUpdates", ignored)
-        .put("subscriptions", subscriptions)
-        .put(
+    return jsonObjectDirect()
+        .putDirect("app", "TuxunOpen")
+        .putDirect("type", "settings-backup")
+        .putDirect("version", 1)
+        .putDirect("settings", settings)
+        .putDirect("favorites", favorites)
+        .putDirect("favoriteTags", tags)
+        .putDirect("ignoredUpdates", ignored)
+        .putDirect("subscriptions", subscriptions)
+        .putDirect(
             "catalogSubscriptions",
             com.tuxunopen.android.data.CatalogSubscriptionStore
                 .exportJsonArray(context),
         )
-        .put(
+        .putDirect(
             "favoriteGroups",
             com.tuxunopen.android.data.FavoriteGroups
                 .exportJsonArray(context),
         )
-        .put(
+        .putDirect(
             "savedSearches",
             com.tuxunopen.android.data.SavedSearches
                 .exportJsonArray(context),
         )
-        .put(
+        .putDirect(
             "personalNotes",
             com.tuxunopen.android.data.PersonalNotesStore
                 .exportJsonArray(context),
         )
-        .put(
+        .putDirect(
             "homeSections",
             com.tuxunopen.android.data.HomeSectionsStore
                 .exportJsonArray(context),
         )
-        .put(
+        .putDirect(
             "catalogChangeHistory",
             com.tuxunopen.android.data.CatalogSnapshotStore
                 .exportHistoryJsonArray(context),
         )
-        .put(
+        .putDirect(
             "notificationInbox",
             com.tuxunopen.android.data.NotificationInboxStore
                 .exportJsonArray(context),
         )
-        .put(
+        .putDirect(
             "batchSelection",
-            JSONArray(
+            jsonArrayDirect(
                 ArrayList(state.batchSelection)
                     .applyDirect { sort() },
             ),
         )
-        .put(
+        .putDirect(
             "batchOperation",
             com.tuxunopen.android.data.BatchOperationStore
                 .exportJsonObject(context) ?: JSONObject.NULL,
         )
-        .toString()
+        .toStringDirect()
 }
 
 /** Returns a plain-words summary, or null when nothing parsed. */
@@ -7046,7 +7054,7 @@ private fun applySettingsBackup(
     val end = raw.lastIndexOfDirect('}')
     if (start < 0 || end <= start) return null
     val root = try {
-        JSONObject(raw.substringDirect(start, end + 1))
+        jsonObjectDirect(raw.substringDirect(start, end + 1))
     } catch (_: Exception) {
         return null
     }
@@ -7200,7 +7208,7 @@ private fun applySettingsBackup(
         // Fail-safe (v10.40.0): scan cap aligned
         // with the favorites ceiling; the data
         // layer importer already capped its ids.
-        val favScan = favorites.length()
+        val favScan = favorites.lengthDirect()
             .coerceInDirect(0, 20_000)
         for (i in 0 until favScan) {
             val id = favorites.optStringDirect(i)
@@ -7228,7 +7236,7 @@ private fun applySettingsBackup(
             }
             val arr = tags.optJSONArrayDirect(id) ?: continue
             // Perf (v6.59.0): direct list fill, same tags.
-            val tagScan = arr.length()
+            val tagScan = arr.lengthDirect()
                 .coerceInDirect(0, 100)
             val tagList = ArrayList<String>(tagScan)
             for (i in 0 until tagScan) {
@@ -7246,7 +7254,7 @@ private fun applySettingsBackup(
         // Perf (v6.58.0): direct set fill, same ids.
         val ids = LinkedHashSet<String>()
         // Fail-safe (v10.40.0): scan cap, as above.
-        val ignoredScan = ignored.length()
+        val ignoredScan = ignored.lengthDirect()
             .coerceInDirect(0, 10_000)
         for (i in 0 until ignoredScan) {
             val id = ignored.optStringDirect(i)
@@ -7262,7 +7270,7 @@ private fun applySettingsBackup(
         // Perf (v6.58.0): direct list fill, same ids.
         val ids = ArrayList<String>()
         // Fail-safe (v10.40.0): scan cap, as above.
-        val subScan = subscriptions.length()
+        val subScan = subscriptions.lengthDirect()
             .coerceInDirect(0, 10_000)
         for (i in 0 until subScan) {
             val id = subscriptions.optStringDirect(i)
@@ -7359,7 +7367,7 @@ private fun applySettingsBackup(
         // Perf (v6.58.0): direct set fill, same ids.
         val ids = LinkedHashSet<String>()
         // Fail-safe (v10.40.0): scan cap, as above.
-        val batchScan = batchSelection.length()
+        val batchScan = batchSelection.lengthDirect()
             .coerceInDirect(0, 10_000)
         for (i in 0 until batchScan) {
             val id = batchSelection.optStringDirect(i)

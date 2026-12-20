@@ -12,7 +12,7 @@ import java.util.Calendar
 // Perf (v10.39.0): whole-hour clock labels,
 // built once (see windowLabel).
 private val HOUR_LABELS = Array(24) {
-    (if (it < 10) "0$it" else it.toString()) + ":00"
+    (if (it < 10) "0$it" else it.toStringDirect()) + ":00"
 }
 
 /**
@@ -655,7 +655,7 @@ fun compactCode(ids: Collection<String>): String {
     // Perf (v6.60.0): map + filter + distinct +
     // joinToString built several lists; append deduped
     // ids straight into the builder. Same code text.
-    val out = StringBuilder(COMPACT_PREFIX)
+    val out = stringBuilderDirect(COMPACT_PREFIX)
     val seen = HashSet<String>(ids.size * 2)
     for (raw in ids) {
         val id = raw.trimDirect()
@@ -668,17 +668,17 @@ fun compactCode(ids: Collection<String>): String {
             out.append(id)
         }
     }
-    return out.toString()
+    return out.toStringDirect()
 }
 
 private fun groupToJson(group: FavoriteGroup): JSONObject =
-JSONObject()
-.put("id", group.id)
-.put("name", group.name)
-.put("appIds", JSONArray(group.appIds))
-.put("createdAt", group.createdAtMillis)
-.put("updatedAt", group.updatedAtMillis)
-.put("sortOrder", group.sortOrder)
+jsonObjectDirect()
+.putDirect("id", group.id)
+.putDirect("name", group.name)
+.putDirect("appIds", jsonArrayDirect(group.appIds))
+.putDirect("createdAt", group.createdAtMillis)
+.putDirect("updatedAt", group.updatedAtMillis)
+.putDirect("sortOrder", group.sortOrder)
 
 /**
 * Export a collection as importable JSON. Group members are
@@ -717,11 +717,11 @@ for (app in catalog) {
 if (app.id in idSet) byId[app.id] = app
 }
 val favorites = jsonArrayOfDirect(cleanIds) { id ->
-val entry = JSONObject().put("id", id)
+val entry = jsonObjectDirect().putDirect("id", id)
 byId[id]?.letDirect { app ->
-entry.put("name", app.name)
-entry.put("packageName", app.packageName)
-entry.put("version", app.versionName)
+entry.putDirect("name", app.name)
+entry.putDirect("packageName", app.packageName)
+entry.putDirect("version", app.versionName)
 }
 entry
 }
@@ -735,18 +735,18 @@ out
 }
 groupToJson(group.copy(appIds = members))
 }
-val collection = JSONObject()
-.put("title", title.trimDirect().takeDirect(60))
-.put("note", note.trimDirect().takeDirect(300))
-.put("count", cleanIds.size)
-return JSONObject()
-.put("app", "TuxunOpen")
-.put("type", "favorites")
-.put("version", EXPORT_VERSION)
-.put("exportedAt", exportedAtMillis)
-.put("collection", collection)
-.put("favorites", favorites)
-.put("groups", groupsArray)
+val collection = jsonObjectDirect()
+.putDirect("title", title.trimDirect().takeDirect(60))
+.putDirect("note", note.trimDirect().takeDirect(300))
+.putDirect("count", cleanIds.size)
+return jsonObjectDirect()
+.putDirect("app", "TuxunOpen")
+.putDirect("type", "favorites")
+.putDirect("version", EXPORT_VERSION)
+.putDirect("exportedAt", exportedAtMillis)
+.putDirect("collection", collection)
+.putDirect("favorites", favorites)
+.putDirect("groups", groupsArray)
 .toString(2)
 }
 
@@ -803,7 +803,7 @@ for (app in catalog) {
 if (app.id in idSet) byId[app.id] = app
 }
 val grouped = HashSet<String>()
-val sb = StringBuilder()
+val sb = stringBuilderDirect()
 sb.appendLineDirect("${title.trimDirect().ifBlankDirect { "我的收藏"}}")
 if (note.isNotBlankDirect()) sb.appendLineDirect(note.trimDirect())
 sb.appendLineDirect("共 ${cleanIds.size} 个开源 App：")
@@ -860,7 +860,7 @@ note = note,
 exportedAtMillis = exportedAtMillis,
 ),
 )
-return sb.toString()
+return sb.toStringDirect()
 }
 
 /** Share text for every favorite. */
@@ -988,7 +988,7 @@ throw IllegalArgumentException("导入内容是空的。")
 }
 if (raw.startsWithDirect("[")) {
 val array = try {
-JSONArray(raw)
+jsonArrayDirect(raw)
 } catch (_: Exception) {
 throw IllegalArgumentException(
 "导入内容读不懂，请粘贴分享的完整文本。",
@@ -1004,7 +1004,7 @@ groups = emptyListDirect(),
 )
 }
 val root = try {
-JSONObject(raw)
+jsonObjectDirect(raw)
 } catch (_: Exception) {
 throw IllegalArgumentException(
 "导入内容读不懂，请粘贴分享的完整文本。",
@@ -1064,13 +1064,13 @@ groups = groups,
 private fun parseEntries(
 array: JSONArray,
 ): List<Pair<String, String?>> {
-if (array.length() > MAX_IMPORT) {
+if (array.lengthDirect() > MAX_IMPORT) {
 throw IllegalArgumentException(
 "导入的收藏太多了，最多 $MAX_IMPORT 个。",
 )
 }
 val seen = LinkedHashMap<String, String?>()
-for (i in 0 until array.length()) {
+for (i in 0 until array.lengthDirect()) {
 val entry = array.opt(i)
 val id: String
 val name: String?
@@ -1526,7 +1526,7 @@ data class CatalogDistributionStats(
     val summary: String
         get() {
             if (isEmpty) return "目录是空的，还没有可统计的 App。"
-            val sb = StringBuilder()
+            val sb = stringBuilderDirect()
             sb.append("目录共 $totalCount 个 App")
             topLicense?.letDirect {
                 sb.append("，许可证以 ${it.label} 最多")
@@ -1558,7 +1558,7 @@ data class CatalogDistributionStats(
                         "（多为官方外链），不计入体积统计。",
                 )
             }
-            return sb.toString()
+            return sb.toStringDirect()
         }
 }
 

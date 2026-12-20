@@ -6,6 +6,11 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.toStringDirect
+import com.tuxunopen.android.data.stringBuilderDirect
+import com.tuxunopen.android.data.mutableStateDirect
+import com.tuxunopen.android.data.launchDirect
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
@@ -510,7 +515,7 @@ fun DetailScreen(
             if (app.screenshots.isNotEmptyDirect()) {
                 SectionTitle("截图")
                 var viewerIndex by rememberDirect(app.id) {
-                    mutableStateOf<Int?>(null)
+                    mutableStateDirect<Int?>(null)
                 }
                 // Slim (v5.9.0): lazy row instead of an eager
                 // Row, so opening a detail page only composes
@@ -1124,7 +1129,7 @@ private fun ScreenshotGallery(
     // text in a screenshot; pan while zoomed, pager locks
     // until back at 1x, zoom resets on page change.
     var zoomScale by rememberDirect { mutableFloatStateOf(1f) }
-    var zoomOffset by rememberDirect { mutableStateOf(Offset.Zero) }
+    var zoomOffset by rememberDirect { mutableStateDirect(Offset.Zero) }
     val transformState = rememberTransformableState {
         zoomChange, panChange, _ ->
         zoomScale = (zoomScale * zoomChange)
@@ -1236,7 +1241,7 @@ private fun ScreenshotGallery(
                             Box(
                                 modifier = Modifier
                                     .clickable {
-                                        galleryScope.launch {
+                                        galleryScope.launchDirect {
                                             pagerState
                                                 .animateScrollToPage(i)
                                         }
@@ -1273,7 +1278,7 @@ private fun ScreenshotGallery(
                     ) {
                         AppIconButton(
                             onClick = {
-                                galleryScope.launch {
+                                galleryScope.launchDirect {
                                     pagerState.animateScrollToPage(
                                         (pagerState.currentPage - 1)
                                             .coerceAtLeastDirect(0),
@@ -1293,7 +1298,7 @@ private fun ScreenshotGallery(
                         )
                         AppIconButton(
                             onClick = {
-                                galleryScope.launch {
+                                galleryScope.launchDirect {
                                     pagerState.animateScrollToPage(
                                         (pagerState.currentPage + 1)
                                             .coerceAtMostDirect(
@@ -1580,7 +1585,7 @@ fun cleanReleaseNotes(raw: String): String {
     // Perf (v6.57.0): map + filter + take + join was
     // four passes; clean line by line straight into
     // the output and stop at 60 lines. Same output.
-    val out = StringBuilder(1024)
+    val out = stringBuilderDirect(1024)
     var kept = 0
     for (line in raw.linesDirect()) {
         val cleaned = line.trimDirect()
@@ -1594,7 +1599,7 @@ fun cleanReleaseNotes(raw: String): String {
         kept++
         if (kept >= 60) break
     }
-    return out.toString()
+    return out.toStringDirect()
 }
 
 // Perf (v10.25.0): re-entry caches for the

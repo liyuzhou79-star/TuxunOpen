@@ -5,6 +5,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.toStringDirect
+import com.tuxunopen.android.data.mutableStateDirect
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
@@ -102,7 +105,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
         mutableIntStateOf(saved?.rating ?: 0)
     }
     var draft by rememberDirect(app.id, saved?.updatedAtMillis) {
-        mutableStateOf(saved?.note ?: "")
+        mutableStateDirect(saved?.note ?: "")
     }
     var confirmClear by rememberFalseState()
     var justSaved by rememberFalseState(app.id)
@@ -996,7 +999,7 @@ fun CatalogChangesScreen(
                 },
                 contentType = { _, _ -> "hist" },
             ) { _, record ->
-                val recordKey = record.timeMillis.toString() +
+                val recordKey = record.timeMillis.toStringDirect() +
                     "-" + record.addedIds.joinDirect(",") +
                     "-" + record.updatedIds.joinDirect(",") +
                     "-" + record.removedIds.joinDirect(",")
@@ -1174,7 +1177,7 @@ fun CatalogChangesScreen(
                                                 "${point.count} 个 App"
                                         }) {
                                         Text(
-                                            point.count.toString(),
+                                            point.count.toStringDirect(),
                                             style = sharedTextStyle(6, FontWeight.Bold),
                                         )
                                         SpacerH4()

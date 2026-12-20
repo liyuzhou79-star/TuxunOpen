@@ -295,7 +295,7 @@ object GitHubAuth {
             ),
             token = null,
         )
-        val json = JSONObject(body)
+        val json = jsonObjectDirect(body)
         if (code != 200 || json.has("error")) {
             throw HttpError(code)
         }
@@ -372,7 +372,7 @@ object GitHubAuth {
             )
         }
         val json = try {
-            JSONObject(body)
+            jsonObjectDirect(body)
         } catch (_: Exception) {
             return PollResult.Transient(
                 "GitHub 回了看不懂的东西（$code），" +
@@ -417,7 +417,7 @@ object GitHubAuth {
             "GET", "https://api.github.com/user", null, token,
         )
         if (code != 200) throw HttpError(code)
-        val json = JSONObject(body)
+        val json = jsonObjectDirect(body)
         val login = json.optStringDirect("login").trimDirect()
         // Fail-safe (v9.4.0): a 200 with no login
         // is not a signed-in user; cap the name
@@ -536,7 +536,7 @@ object GitHubAuth {
                 null, token,
             )
             if (code != 200) throw HttpError(code)
-            val array = JSONArray(body)
+            val array = jsonArrayDirect(body)
             // Page cap (v10.30.0): per_page=100
             // was requested; scan at most that
             // many entries so a malformed huge
@@ -544,10 +544,10 @@ object GitHubAuth {
             // unbounded rows. Real pages are
             // at most 100, list identical.
             val pageCount =
-                if (array.length() > 100) {
+                if (array.lengthDirect() > 100) {
                     100
                 } else {
-                    array.length()
+                    array.lengthDirect()
                 }
             for (i in 0 until pageCount) {
                 val name = array.optJSONObjectDirect(i)
@@ -565,7 +565,7 @@ object GitHubAuth {
                     if (out.size >= 1000) return out
                 }
             }
-            if (array.length() < 100) break
+            if (array.lengthDirect() < 100) break
             page++
         }
         return out

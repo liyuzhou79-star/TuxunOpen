@@ -5,6 +5,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.toStringDirect
+import com.tuxunopen.android.data.mutableStateDirect
+
 import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -205,12 +208,12 @@ fun FavoritesShareScreen(
         favoriteAppsCached(state.apps, state.favorites)
     }
     var shareTitle by rememberSaveable {
-        mutableStateOf("我的收藏")
+        mutableStateDirect("我的收藏")
     }
     var shareNote by rememberSaveableEmptyStringState()
     var importText by rememberEmptyStringState()
     var preview by rememberDirect {
-        mutableStateOf<FavoriteImportPreview?>(null)
+        mutableStateDirect<FavoriteImportPreview?>(null)
     }
     var selectedIds by rememberEmptyStringSetState()
     var error by rememberNullState<String>()
@@ -1556,7 +1559,7 @@ private fun vizSliceAppsCached(
         vizSliceAppsDay = day
         vizSliceAppsCache.clear()
     }
-    val key = dimension.toString() + "|" + slice.key
+    val key = dimension.toStringDirect() + "|" + slice.key
     val cached = vizSliceAppsCache[key]
     if (cached != null) return cached
     val list = appsForSlice(apps, dimension, slice)

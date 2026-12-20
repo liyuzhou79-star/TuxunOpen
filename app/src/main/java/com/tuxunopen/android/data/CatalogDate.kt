@@ -184,7 +184,7 @@ internal fun sharedCalendar(): Calendar =
 // original format call. Calendar (and the fresh default
 // time zone it reads) is unchanged.
 private fun pad2(value: Int): String =
-    if (value < 10) "0$value" else value.toString()
+    if (value < 10) "0$value" else value.toStringDirect()
 
 // Perf (v10.36.0): day/month labels are built per
 // entry in stats loops; each one re-stamped a
@@ -247,7 +247,7 @@ fun formatCatalogDay(millis: Long): String {
             cal.get(Calendar.DAY_OF_MONTH),
         )
     }
-    val label = year.toString().padStartDirect(4, '0') +
+    val label = year.toStringDirect().padStartDirect(4, '0') +
         "-" + pad2(month) + "-" + pad2(day)
     if (catalogDayLabelCache.size > 2048) {
         catalogDayLabelCache.clear()
@@ -273,7 +273,7 @@ fun formatCatalogMonth(millis: Long): String {
     }
     val key = year * 100L + month
     catalogMonthLabelCache[key]?.letDirect { return it }
-    val label = year.toString().padStartDirect(4, '0') +
+    val label = year.toStringDirect().padStartDirect(4, '0') +
         "-" + pad2(month)
     if (catalogMonthLabelCache.size > 512) {
         catalogMonthLabelCache.clear()

@@ -67,13 +67,13 @@ object FavoriteGroups {
         context.cachedPrefs(PREFS)
 
     private fun groupToJson(group: FavoriteGroup): JSONObject =
-        JSONObject()
-            .put("id", group.id)
-            .put("name", group.name)
-            .put("appIds", JSONArray(group.appIds))
-            .put("createdAt", group.createdAtMillis)
-            .put("updatedAt", group.updatedAtMillis)
-            .put("sortOrder", group.sortOrder)
+        jsonObjectDirect()
+            .putDirect("id", group.id)
+            .putDirect("name", group.name)
+            .putDirect("appIds", jsonArrayDirect(group.appIds))
+            .putDirect("createdAt", group.createdAtMillis)
+            .putDirect("updatedAt", group.updatedAtMillis)
+            .putDirect("sortOrder", group.sortOrder)
 
     private fun groupFromJson(obj: JSONObject): FavoriteGroup? {
         val id = obj.optStringDirect("id").trimDirect()
@@ -93,7 +93,7 @@ object FavoriteGroups {
             // entries no longer make a corrupt giant
             // array scan to the end. Normal lists
             // are far under the cap, unchanged.
-            for (i in 0 until minDirect(rawIds.length(), 10_000)) {
+            for (i in 0 until minDirect(rawIds.lengthDirect(), 10_000)) {
                 val id = rawIds.optStringDirect(i).trimDirect()
                 if (id.length !in 1..128 ||
                     !isValidIdDirect(id)
@@ -150,7 +150,7 @@ object FavoriteGroups {
             return cached.entries
         }
         val parsed = try {
-            val arr = JSONArray(raw)
+            val arr = jsonArrayDirect(raw)
             // Perf (v6.61.0): mapNotNull built an
             // intermediate list; collect directly.
             val list = ArrayList<FavoriteGroup>()
@@ -158,7 +158,7 @@ object FavoriteGroups {
             // entries no longer make a corrupt giant
             // array scan to the end. Normal lists
             // are far under the cap, unchanged.
-            for (i in 0 until minDirect(arr.length(), 10_000)) {
+            for (i in 0 until minDirect(arr.lengthDirect(), 10_000)) {
                 // Cap (v9.7.0): groups cap at MAX_GROUPS;
                 // stop scanning a corrupt giant array.
                 if (list.size >= MAX_GROUPS) break
@@ -178,7 +178,7 @@ object FavoriteGroups {
 
     private fun persist(context: Context, groups: List<FavoriteGroup>) {
         val arr = jsonArrayOfDirect(groups) { groupToJson(it) }
-        prefs(context).edit().putString(KEY, arr.toString()).apply()
+        prefs(context).edit().putString(KEY, arr.toStringDirect()).apply()
     }
 
     private fun sorted(
@@ -265,7 +265,7 @@ object FavoriteGroups {
         }
         checkNameFree(groups, clean, exceptId = null)
         val group = FavoriteGroup(
-            id = "g" + UUID.randomUUID().toString().replaceDirect("-", ""),
+            id = "g" + UUID.randomUUID().toStringDirect().replaceDirect("-", ""),
             name = clean,
             createdAtMillis = nowMillis,
             updatedAtMillis = nowMillis,
@@ -701,7 +701,7 @@ object FavoriteGroups {
                 }
                 val fresh = if (idTaken) {
                     group.copy(
-                        id = "g" + UUID.randomUUID().toString()
+                        id = "g" + UUID.randomUUID().toStringDirect()
                             .replaceDirect("-", ""),
                     )
                 } else {
@@ -768,7 +768,7 @@ object FavoriteGroups {
             result.add(
                 group.copy(
                     id = group.id.trimDirect().ifBlankDirect {
-                        "g" + UUID.randomUUID().toString()
+                        "g" + UUID.randomUUID().toStringDirect()
                             .replaceDirect("-", "")
                     },
                     name = name,
@@ -799,7 +799,7 @@ object FavoriteGroups {
         // entries no longer make a corrupt giant
         // array scan to the end. Normal lists
         // are far under the cap, unchanged.
-        for (i in 0 until minDirect(arr.length(), 10_000)) {
+        for (i in 0 until minDirect(arr.lengthDirect(), 10_000)) {
             if (out.size >= MAX_GROUPS) break
             arr.optJSONObjectDirect(i)?.letDirect { groupFromJson(it) }?.letDirect { out.add(it) }
         }
@@ -962,24 +962,24 @@ object SavedSearches {
             normalizeFilter(a.filter) == normalizeFilter(b.filter)
 
     private fun searchToJson(search: SavedSearch): JSONObject {
-        val filter = JSONObject()
-            .put("sources", JSONArray(search.filter.sources.sortedDirect()))
-            .put("licenses", JSONArray(search.filter.licenses.sortedDirect()))
-        search.filter.minSizeBytes?.letDirect { filter.put("minSizeBytes", it) }
-        search.filter.maxSizeBytes?.letDirect { filter.put("maxSizeBytes", it) }
-        return JSONObject()
-            .put("id", search.id)
-            .put("name", search.name)
-            .put("query", search.query)
-            .put("filter", filter)
-            .put("favoritesOnly", search.favoritesOnly)
-            .put("category", search.category ?: JSONObject.NULL)
-            .put("sort", search.sort ?: JSONObject.NULL)
-            .put("pinned", search.pinned)
-            .put("createdAt", search.createdAtMillis)
-            .put("updatedAt", search.updatedAtMillis)
-            .put("lastUsedAt", search.lastUsedAtMillis)
-            .put("useCount", search.useCount)
+        val filter = jsonObjectDirect()
+            .putDirect("sources", jsonArrayDirect(search.filter.sources.sortedDirect()))
+            .putDirect("licenses", jsonArrayDirect(search.filter.licenses.sortedDirect()))
+        search.filter.minSizeBytes?.letDirect { filter.putDirect("minSizeBytes", it) }
+        search.filter.maxSizeBytes?.letDirect { filter.putDirect("maxSizeBytes", it) }
+        return jsonObjectDirect()
+            .putDirect("id", search.id)
+            .putDirect("name", search.name)
+            .putDirect("query", search.query)
+            .putDirect("filter", filter)
+            .putDirect("favoritesOnly", search.favoritesOnly)
+            .putDirect("category", search.category ?: JSONObject.NULL)
+            .putDirect("sort", search.sort ?: JSONObject.NULL)
+            .putDirect("pinned", search.pinned)
+            .putDirect("createdAt", search.createdAtMillis)
+            .putDirect("updatedAt", search.updatedAtMillis)
+            .putDirect("lastUsedAt", search.lastUsedAtMillis)
+            .putDirect("useCount", search.useCount)
     }
 
     private fun stringSet(arr: JSONArray?): Set<String> {
@@ -989,7 +989,7 @@ object SavedSearches {
         val out = LinkedHashSet<String>()
         // Fail-safe (v10.1.0): source/license sets
         // are tiny; bound the scan and each value.
-        for (i in 0 until minDirect(arr.length(), 200)) {
+        for (i in 0 until minDirect(arr.lengthDirect(), 200)) {
             val value = arr.optStringDirect(i).trimDirect()
                 .takeDirect(100)
             if (value.isNotEmptyDirect()) out.add(value)
@@ -1079,14 +1079,14 @@ object SavedSearches {
             return cached.entries
         }
         val parsed = try {
-            val arr = JSONArray(raw)
+            val arr = jsonArrayDirect(raw)
             // Perf (v6.61.0): collect directly.
             val list = ArrayList<SavedSearch>()
 // Fail-safe (v10.43.0): scan cap; invalid
             // entries no longer make a corrupt giant
             // array scan to the end. Normal lists
             // are far under the cap, unchanged.
-            for (i in 0 until minDirect(arr.length(), 10_000)) {
+            for (i in 0 until minDirect(arr.lengthDirect(), 10_000)) {
                 if (list.size >= MAX_SAVED) break
                 val search = arr.optJSONObjectDirect(i)
                     ?.letDirect { searchFromJson(it) }
@@ -1102,7 +1102,7 @@ object SavedSearches {
 
     private fun persist(context: Context, searches: List<SavedSearch>) {
         val arr = jsonArrayOfDirect(searches) { searchToJson(it) }
-        prefs(context).edit().putString(KEY, arr.toString()).apply()
+        prefs(context).edit().putString(KEY, arr.toStringDirect()).apply()
     }
 
     /**
@@ -1191,7 +1191,7 @@ object SavedSearches {
             )
         }
         val created = draft.copy(
-            id = "s" + UUID.randomUUID().toString().replaceDirect("-", ""),
+            id = "s" + UUID.randomUUID().toStringDirect().replaceDirect("-", ""),
             name = draft.name.ifBlankDirect { draft.summary() }.takeDirect(MAX_NAME),
             createdAtMillis = nowMillis,
             updatedAtMillis = nowMillis,
@@ -1364,7 +1364,7 @@ object SavedSearches {
                 searches.add(
                     if (idTaken) {
                         search.copy(
-                            id = "s" + UUID.randomUUID().toString()
+                            id = "s" + UUID.randomUUID().toStringDirect()
                                 .replaceDirect("-", ""),
                         )
                     } else {
@@ -1385,7 +1385,7 @@ object SavedSearches {
         for (search in searches) {
             val clean = search.copy(
                 id = search.id.trimDirect().ifBlankDirect {
-                    "s" + UUID.randomUUID().toString().replaceDirect("-", "")
+                    "s" + UUID.randomUUID().toStringDirect().replaceDirect("-", "")
                 },
                 name = search.name.trimDirect().takeDirect(MAX_NAME),
                 query = search.query.trimDirect().takeDirect(MAX_QUERY),
@@ -1433,7 +1433,7 @@ object SavedSearches {
         // entries no longer make a corrupt giant
         // array scan to the end. Normal lists
         // are far under the cap, unchanged.
-        for (i in 0 until minDirect(arr.length(), 10_000)) {
+        for (i in 0 until minDirect(arr.lengthDirect(), 10_000)) {
             if (out.size >= MAX_SAVED) break
             arr.optJSONObjectDirect(i)?.letDirect { searchFromJson(it) }?.letDirect { out.add(it) }
         }
@@ -1521,12 +1521,12 @@ object PersonalNotesStore {
     private fun cleanNote(note: String): String = note.trimDirect().takeDirect(MAX_NOTE)
 
     private fun noteToJson(entry: PersonalAppNote): JSONObject =
-        JSONObject()
-            .put("appId", entry.appId)
-            .put("rating", entry.rating)
-            .put("note", entry.note)
-            .put("createdAtMillis", entry.createdAtMillis)
-            .put("updatedAtMillis", entry.updatedAtMillis)
+        jsonObjectDirect()
+            .putDirect("appId", entry.appId)
+            .putDirect("rating", entry.rating)
+            .putDirect("note", entry.note)
+            .putDirect("createdAtMillis", entry.createdAtMillis)
+            .putDirect("updatedAtMillis", entry.updatedAtMillis)
 
     private fun noteFromJson(obj: JSONObject): PersonalAppNote? {
         val appId = obj.optStringDirect("appId").trimDirect()
@@ -1568,7 +1568,7 @@ object PersonalNotesStore {
             return cached.entries
         }
         val parsed = try {
-            val arr = JSONArray(raw)
+            val arr = jsonArrayDirect(raw)
             val seen = HashSet<String>()
             // Perf (v6.61.0): mapNotNull + filter built
             // two lists; collect with the dedupe inline.
@@ -1577,7 +1577,7 @@ object PersonalNotesStore {
             // entries no longer make a corrupt giant
             // array scan to the end. Normal lists
             // are far under the cap, unchanged.
-            for (i in 0 until minDirect(arr.length(), 10_000)) {
+            for (i in 0 until minDirect(arr.lengthDirect(), 10_000)) {
                 if (list.size >= MAX_ENTRIES) break
                 val note = arr.optJSONObjectDirect(i)
                     ?.letDirect { noteFromJson(it) }
@@ -1594,11 +1594,11 @@ object PersonalNotesStore {
     }
 
     private fun persist(context: Context, entries: List<PersonalAppNote>) {
-        val arr = JSONArray()
+        val arr = jsonArrayDirect()
         for (entry in entries.takeDirect(MAX_ENTRIES)) {
-            if (!entry.isEmpty) arr.put(noteToJson(entry))
+            if (!entry.isEmpty) arr.putDirect(noteToJson(entry))
         }
-        prefs(context).edit().putString(KEY, arr.toString()).apply()
+        prefs(context).edit().putString(KEY, arr.toStringDirect()).apply()
     }
 
     private fun sorted(
@@ -1801,7 +1801,7 @@ object PersonalNotesStore {
         // entries no longer make a corrupt giant
         // array scan to the end. Normal lists
         // are far under the cap, unchanged.
-        for (i in 0 until minDirect(arr.length(), 10_000)) {
+        for (i in 0 until minDirect(arr.lengthDirect(), 10_000)) {
             if (out.size >= MAX_ENTRIES) break
             val note = arr.optJSONObjectDirect(i)
                 ?.letDirect { noteFromJson(it) } ?: continue
@@ -2017,9 +2017,9 @@ object HomeSectionsStore {
         context.cachedPrefs(PREFS)
 
     private fun settingToJson(setting: HomeSectionSetting): JSONObject =
-        JSONObject()
-            .put("id", setting.section.id)
-            .put("visible", setting.visible)
+        jsonObjectDirect()
+            .putDirect("id", setting.section.id)
+            .putDirect("visible", setting.visible)
 
     // Perf (v10.19.0): raw parse cache (this parse
     // never looks at the clock, so no day key).
@@ -2041,7 +2041,7 @@ object HomeSectionsStore {
             return cached.entries
         }
         val parsed = try {
-            val arr = JSONArray(raw)
+            val arr = jsonArrayDirect(raw)
             // Perf (v6.64.0): range + mapNotNull copied
             // the settings; collect directly.
             val out = ArrayList<HomeSectionSetting>()
@@ -2050,7 +2050,7 @@ object HomeSectionsStore {
             // entries no longer make a corrupt giant
             // array scan to the end. Normal lists
             // are far under the cap, unchanged.
-            for (i in 0 until minDirect(arr.length(), 10_000)) {
+            for (i in 0 until minDirect(arr.lengthDirect(), 10_000)) {
                 // Cap+dedupe (v9.7.0): one entry per section,
                 // first wins (normalizeHomeSections order).
                 if (out.size >= HomeSection.entries.size) break
@@ -2077,7 +2077,7 @@ object HomeSectionsStore {
         settings: List<HomeSectionSetting>,
     ) {
         val arr = jsonArrayOfDirect(normalizeHomeSections(settings)) { settingToJson(it) }
-        prefs(context).edit().putString(KEY, arr.toString()).apply()
+        prefs(context).edit().putString(KEY, arr.toStringDirect()).apply()
     }
 
     /**
@@ -2226,7 +2226,7 @@ object HomeSectionsStore {
         // entries no longer make a corrupt giant
         // array scan to the end. Normal lists
         // are far under the cap, unchanged.
-        for (i in 0 until minDirect(arr.length(), 10_000)) {
+        for (i in 0 until minDirect(arr.lengthDirect(), 10_000)) {
             if (out.size >= HomeSection.entries.size) break
             val obj = arr.optJSONObjectDirect(i) ?: continue
             val section = HomeSection.fromId(obj.optStringDirect("id"))
@@ -2335,15 +2335,15 @@ object NotificationInboxStore {
         context.cachedPrefs(PREFS)
 
     private fun entryToJson(entry: InboxEntry): JSONObject =
-        JSONObject()
-            .put("id", entry.id)
-            .put("kind", entry.kind.id)
-            .put("title", entry.title)
-            .put("body", entry.body)
-            .put("appId", entry.appId ?: JSONObject.NULL)
-            .put("timeMillis", entry.timeMillis)
-            .put("read", entry.read)
-            .put("dedupeKey", entry.dedupeKey)
+        jsonObjectDirect()
+            .putDirect("id", entry.id)
+            .putDirect("kind", entry.kind.id)
+            .putDirect("title", entry.title)
+            .putDirect("body", entry.body)
+            .putDirect("appId", entry.appId ?: JSONObject.NULL)
+            .putDirect("timeMillis", entry.timeMillis)
+            .putDirect("read", entry.read)
+            .putDirect("dedupeKey", entry.dedupeKey)
 
     private fun entryFromJson(obj: JSONObject): InboxEntry? {
         val kind = InboxKind.fromId(obj.optStringDirect("kind"))
@@ -2354,7 +2354,7 @@ object NotificationInboxStore {
             .takeIfDirect { it.length in 1..128 && isValidIdDirect(it) }
         return InboxEntry(
             id = obj.optStringDirect("id").trimDirect()
-                .ifBlankDirect { UUID.randomUUID().toString() },
+                .ifBlankDirect { UUID.randomUUID().toStringDirect() },
             kind = kind,
             title = title.takeDirect(MAX_TITLE),
             body = obj.optStringDirect("body").trimDirect().takeDirect(MAX_BODY),
@@ -2388,7 +2388,7 @@ object NotificationInboxStore {
             return cached.entries
         }
         val parsed = try {
-            val arr = JSONArray(raw)
+            val arr = jsonArrayDirect(raw)
             // Perf (v6.61.0): collect once, sort in
             // place (stable), trim. Same inbox.
             val list = ArrayList<InboxEntry>()
@@ -2396,7 +2396,7 @@ object NotificationInboxStore {
             // entries no longer make a corrupt giant
             // array scan to the end. Normal lists
             // are far under the cap, unchanged.
-            for (i in 0 until minDirect(arr.length(), 10_000)) {
+            for (i in 0 until minDirect(arr.lengthDirect(), 10_000)) {
                 // Cap (v9.7.0): stored inbox is newest-first
                 // and trims to MAX_ENTRIES; scanning 1000 is
                 // generous and bounds the sort below.
@@ -2432,7 +2432,7 @@ object NotificationInboxStore {
             return
         }
         val arr = jsonArrayOfDirect(capped) { entryToJson(it) }
-        prefs(context).edit().putString(KEY, arr.toString()).apply()
+        prefs(context).edit().putString(KEY, arr.toStringDirect()).apply()
     }
 
     /** Entries newest first, optionally one kind / unread only. */
@@ -2530,7 +2530,7 @@ object NotificationInboxStore {
             return updated
         }
         val entry = InboxEntry(
-            id = UUID.randomUUID().toString(),
+            id = UUID.randomUUID().toStringDirect(),
             kind = kind,
             title = cleanTitle,
             body = cleanBody,
@@ -2607,7 +2607,7 @@ object NotificationInboxStore {
             body = "现在目录里一共 ${entry.currentCount} 个应用。",
             appId = null,
             dedupeKey = "catalog:" +
-                (entry.generatedAt ?: entry.timeMillis.toString()) +
+                (entry.generatedAt ?: entry.timeMillis.toStringDirect()) +
                 ":${entry.addedIds.joinDirect(",")}" +
                 ":${entry.updatedIds.joinDirect(",")}" +
                 ":${entry.removedIds.joinDirect(",")}",
@@ -2636,7 +2636,7 @@ object NotificationInboxStore {
             title = "目录有变化：${parts.joinDirect("，")}",
             body = "现在目录里一共 $currentCount 个应用。",
             dedupeKey = "catalog:" +
-                (generatedAt ?: nowMillis.toString()) +
+                (generatedAt ?: nowMillis.toStringDirect()) +
                 ":$added:$updated:$removed",
             nowMillis = nowMillis,
         )
@@ -2751,7 +2751,7 @@ object NotificationInboxStore {
         // entries no longer make a corrupt giant
         // array scan to the end. Normal lists
         // are far under the cap, unchanged.
-        for (i in 0 until minDirect(arr.length(), 10_000)) {
+        for (i in 0 until minDirect(arr.lengthDirect(), 10_000)) {
             if (out.size >= MAX_ENTRIES) break
             arr.optJSONObjectDirect(i)?.letDirect { entryFromJson(it) }?.letDirect { out.add(it) }
         }
@@ -2903,7 +2903,7 @@ object InstalledListExport {
         entries: List<InstalledListEntry>,
         exportedAtMillis: Long = nowMillisDirect(),
     ): String {
-        val out = StringBuilder()
+        val out = stringBuilderDirect()
         out.appendLineDirect("TuxunOpen 已装应用清单")
         out.appendLineDirect("导出于 ${formatDateTime(exportedAtMillis)}")
         out.appendLineDirect(summarize(entries).summaryText())
@@ -2918,7 +2918,7 @@ object InstalledListExport {
                 "  ${entry.packageName} · ${formatSize(entry.apkBytes)}",
             )
         }
-        return out.toString().trimEndDirect()
+        return out.toStringDirect().trimEndDirect()
     }
 
     /** Machine-readable export; [parseJson] reads it back. */
@@ -2927,28 +2927,28 @@ object InstalledListExport {
         exportedAtMillis: Long = nowMillisDirect(),
     ): String {
         val arr = jsonArrayOfDirect(entries) { entry ->
-                JSONObject()
-                    .put("appId", entry.appId)
-                    .put("name", entry.name)
-                    .put("packageName", entry.packageName)
-                    .put(
+                jsonObjectDirect()
+                    .putDirect("appId", entry.appId)
+                    .putDirect("name", entry.name)
+                    .putDirect("packageName", entry.packageName)
+                    .putDirect(
                         "installedVersion",
                         entry.installedVersion ?: JSONObject.NULL,
                     )
-                    .put("installedVersionCode", entry.installedVersionCode)
-                    .put("catalogVersion", entry.catalogVersion)
-                    .put("hasUpdate", entry.hasUpdate)
-                    .put("apkBytes", entry.apkBytes)
-                    .put("sourceType", entry.sourceType)
-                    .put("license", entry.license)
-                    .put("category", entry.category)
+                    .putDirect("installedVersionCode", entry.installedVersionCode)
+                    .putDirect("catalogVersion", entry.catalogVersion)
+                    .putDirect("hasUpdate", entry.hasUpdate)
+                    .putDirect("apkBytes", entry.apkBytes)
+                    .putDirect("sourceType", entry.sourceType)
+                    .putDirect("license", entry.license)
+                    .putDirect("category", entry.category)
         }
-        return JSONObject()
-            .put("app", "TuxunOpen")
-            .put("type", EXPORT_TYPE)
-            .put("version", EXPORT_VERSION)
-            .put("exportedAt", exportedAtMillis)
-            .put("apps", arr)
+        return jsonObjectDirect()
+            .putDirect("app", "TuxunOpen")
+            .putDirect("type", EXPORT_TYPE)
+            .putDirect("version", EXPORT_VERSION)
+            .putDirect("exportedAt", exportedAtMillis)
+            .putDirect("apps", arr)
             .toString(2)
     }
 
@@ -2969,7 +2969,7 @@ object InstalledListExport {
         val end = text.lastIndexOfDirect('}')
         if (start < 0 || end <= start) return emptyListDirect()
         val root = try {
-            JSONObject(text.substringDirect(start, end + 1))
+            jsonObjectDirect(text.substringDirect(start, end + 1))
         } catch (_: Exception) {
             return emptyListDirect()
         }
@@ -2984,7 +2984,7 @@ object InstalledListExport {
         // id+package (first wins) so a corrupt or
         // doubled paste cannot inflate the list.
         val seen = HashSet<String>()
-        for (i in 0 until minDirect(arr.length(), 10_000)) {
+        for (i in 0 until minDirect(arr.lengthDirect(), 10_000)) {
             val obj = arr.optJSONObjectDirect(i) ?: continue
             val appId = obj.optStringDirect("appId").trimDirect()
                 .takeDirect(128)
@@ -3270,17 +3270,17 @@ object BatchOperationStore {
         context.cachedPrefs(PREFS)
 
     private fun stateToJson(state: BatchOperationState): JSONObject {
-        val statuses = JSONObject()
+        val statuses = jsonObjectDirect()
         for ((id, status) in state.statuses) {
-            if (id in state.appIds) statuses.put(id, status.id)
+            if (id in state.appIds) statuses.putDirect(id, status.id)
         }
-        return JSONObject()
-            .put("operation", state.operation.id)
-            .put("appIds", JSONArray(state.appIds))
-            .put("statuses", statuses)
-            .put("startedAt", state.startedAtMillis)
-            .put("updatedAt", state.updatedAtMillis)
-            .put("note", state.note)
+        return jsonObjectDirect()
+            .putDirect("operation", state.operation.id)
+            .putDirect("appIds", jsonArrayDirect(state.appIds))
+            .putDirect("statuses", statuses)
+            .putDirect("startedAt", state.startedAtMillis)
+            .putDirect("updatedAt", state.updatedAtMillis)
+            .putDirect("note", state.note)
     }
 
     private fun stateFromJson(obj: JSONObject): BatchOperationState? {
@@ -3295,7 +3295,7 @@ object BatchOperationStore {
         val seenIds = HashSet<String>()
         // Fail-safe (v10.40.0): scan cap; a real
         // batch is at most catalog-sized.
-        val scan = rawIds.length()
+        val scan = rawIds.lengthDirect()
             .coerceAtMostDirect(10000)
         for (i in 0 until scan) {
             val id = rawIds.optStringDirect(i).trimDirect()
@@ -3351,7 +3351,7 @@ object BatchOperationStore {
             return cached.state
         }
         val parsed = try {
-            stateFromJson(JSONObject(raw))
+            stateFromJson(jsonObjectDirect(raw))
         } catch (_: Exception) {
             null
         }
@@ -3361,7 +3361,7 @@ object BatchOperationStore {
 
     fun save(context: Context, state: BatchOperationState) {
         prefs(context).edit()
-            .putString(KEY, stateToJson(state).toString())
+            .putString(KEY, stateToJson(state).toStringDirect())
             .apply()
     }
 

@@ -5,6 +5,10 @@
 
 package com.tuxunopen.android
 
+import com.tuxunopen.android.data.toStringDirect
+import com.tuxunopen.android.data.mutableStateDirect
+import com.tuxunopen.android.data.withIoDirect
+
 import com.tuxunopen.android.ui.rememberDirect
 import com.tuxunopen.android.ui.launchedEffectDirect
 import com.tuxunopen.android.ui.appCoroutineScope
@@ -204,7 +208,7 @@ class MainActivity : ComponentActivity() {
                     var matched = false
                     for ((id, label) in wanted) {
                         if (info.id == id &&
-                            info.shortLabel?.toString() ==
+                            info.shortLabel?.toStringDirect() ==
                             label
                         ) {
                             matched = true
@@ -292,7 +296,7 @@ private fun StoreRoot(shortcut: String? = null) {
     // v1.7.0 dynamic-shortcut landing: open the real page the
     // long-press entry named, everything else starts at home.
     var tab by rememberDirect {
-        mutableStateOf(
+        mutableStateDirect(
             when (shortcut) {
                 "updates" -> Tab.UPDATES
                 "favorites", "fav-share" -> Tab.MY
@@ -300,10 +304,10 @@ private fun StoreRoot(shortcut: String? = null) {
             },
         )
     }
-    var detailApp by rememberDirect { mutableStateOf<CatalogApp?>(null) }
+    var detailApp by rememberDirect { mutableStateDirect<CatalogApp?>(null) }
     var searching by rememberFalseState()
     var myPage by rememberDirect {
-        mutableStateOf(
+        mutableStateDirect(
             when (shortcut) {
                 "favorites" -> MyPage.FAVORITES
                 "fav-share" -> MyPage.FAV_SHARE
@@ -312,12 +316,12 @@ private fun StoreRoot(shortcut: String? = null) {
         )
     }
     var comparing by rememberFalseState()
-    var categoryJump by rememberDirect { mutableStateOf<String?>(null) }
+    var categoryJump by rememberDirect { mutableStateDirect<String?>(null) }
     // v1.6.0 overlays: category depth + smart recommendations.
     var depthOpen by rememberFalseState()
-    var depthInitial by rememberDirect { mutableStateOf<String?>(null) }
+    var depthInitial by rememberDirect { mutableStateDirect<String?>(null) }
     var recommendOpen by rememberDirect {
-        mutableStateOf(shortcut == "recommend")
+        mutableStateDirect(shortcut == "recommend")
     }
 
     launchedEffectDirect(Unit) {
@@ -345,9 +349,7 @@ private fun StoreRoot(shortcut: String? = null) {
     ) {
         if (state.apps.isEmptyDirect()) return@launchedEffectDirect
         try {
-            kotlinx.coroutines.withContext(
-                kotlinx.coroutines.Dispatchers.IO,
-            ) {
+            withIoDirect {
                 com.tuxunopen.android.data.WidgetDataProvider
                     .refreshAndStore(context.applicationContext)
             }
@@ -417,12 +419,10 @@ private fun StoreRoot(shortcut: String? = null) {
         // first composition; read it on IO and let the
         // dialog appear a beat later, same content.
         var crashNotice by rememberDirect {
-            mutableStateOf<String?>(null)
+            mutableStateDirect<String?>(null)
         }
         launchedEffectDirect(Unit) {
-            crashNotice = kotlinx.coroutines.withContext(
-                kotlinx.coroutines.Dispatchers.IO,
-            ) {
+            crashNotice = withIoDirect {
                 com.tuxunopen.android.data.AppLog
                     .lastCrash(context)
             }
@@ -509,7 +509,7 @@ private fun StoreRoot(shortcut: String? = null) {
                                 BadgedBox(
                                     badge = {
                                         if (updateCount > 0) {
-                                            Badge { Text(updateCount.toString()) }
+                                            Badge { Text(updateCount.toStringDirect()) }
                                         }
                                     },
                                 ) {
@@ -535,7 +535,7 @@ private fun StoreRoot(shortcut: String? = null) {
                                             Badge {
                                                 Text(
                                                     state.inboxUnread
-                                                        .toString(),
+                                                        .toStringDirect(),
                                                 )
                                             }
                                         }

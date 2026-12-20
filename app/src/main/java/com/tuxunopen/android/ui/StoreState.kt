@@ -1,5 +1,13 @@
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.fileDirect
+import com.tuxunopen.android.data.mutableStateDirect
+import com.tuxunopen.android.data.launchDirect
+import com.tuxunopen.android.data.launchIoDirect
+import com.tuxunopen.android.data.launchMainDirect
+import com.tuxunopen.android.data.withMainDirect
+import com.tuxunopen.android.data.withNonCancellableDirect
+
 import com.tuxunopen.android.data.nowMillisDirect
 
 import android.content.Context
@@ -94,34 +102,34 @@ import com.tuxunopen.android.data.coerceAtMostDirect
 /** Single UI state holder for the whole store. */
 class StoreState(private val context: Context, private val scope: CoroutineScope) {
 
-    var catalogState by mutableStateOf<CatalogState?>(null)
+    var catalogState by mutableStateDirect<CatalogState?>(null)
         private set
-    var refreshing by mutableStateOf(false)
+    var refreshing by mutableStateDirect(false)
         private set
     // Fix (v6.92.0): in-flight guard separate from the
     // spinner flag; silent auto-refresh never set
     // refreshing, so manual+silent ran concurrently.
     private val refreshInFlight =
         java.util.concurrent.atomic.AtomicBoolean(false)
-    var settings by mutableStateOf(SettingsStore.load(context))
+    var settings by mutableStateDirect(SettingsStore.load(context))
         private set
     var installedTick by mutableIntStateOf(0)
         private set
 
     val downloads = mutableStateMapOf<String, DownloadState>()
-    var favorites by mutableStateOf(FavoritesStore.load(context))
+    var favorites by mutableStateDirect(FavoritesStore.load(context))
         private set
-    var recentlyViewed by mutableStateOf(
+    var recentlyViewed by mutableStateDirect(
         com.tuxunopen.android.data.RecentlyViewedStore.list(context),
     )
         private set
     // Slim (v6.22.0): read in the background backfill
     // below, not synchronously before the first frame.
-    var ignoredUpdates by mutableStateOf<Set<String>>(emptySetDirect())
+    var ignoredUpdates by mutableStateDirect<Set<String>>(emptySetDirect())
         private set
 
     /** First-launch onboarding gate (v1.0.0), UI-local pref. */
-    var onboardingDone by mutableStateOf(
+    var onboardingDone by mutableStateDirect(
         UiPrefsStore.onboardingDone(context),
     )
         private set
@@ -144,7 +152,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             com.tuxunopen.android.data.RecentlyViewedStore.add(context, app.id)
     }
 
-    var refreshNote by mutableStateOf<String?>(null)
+    var refreshNote by mutableStateDirect<String?>(null)
         private set
 
     /** Diff banner close button. */
@@ -173,7 +181,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     /** Download-finished auto-install (v0.8.0, UI-local pref until
      *  the data layer carries it). Default off: installing is the
      *  user's call unless they explicitly opt in. */
-    var autoInstall by mutableStateOf(UiPrefsStore.autoInstall(context))
+    var autoInstall by mutableStateDirect(UiPrefsStore.autoInstall(context))
         private set
 
     fun updateAutoInstall(value: Boolean) {
@@ -183,7 +191,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     /** AMOLED pure-black dark (v0.8.0, UI-local pref). */
-    var amoledDark by mutableStateOf(UiPrefsStore.amoledDark(context))
+    var amoledDark by mutableStateDirect(UiPrefsStore.amoledDark(context))
         private set
 
     fun updateAmoledDark(value: Boolean) {
@@ -195,7 +203,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     /** Update-available notification (v0.9.0, UI-local pref).
      *  Turning it off also forgets what was already notified, so
      *  turning it back on reports the current updates once. */
-    var updateNotify by mutableStateOf(UiPrefsStore.updateNotify(context))
+    var updateNotify by mutableStateDirect(UiPrefsStore.updateNotify(context))
         private set
 
     fun updateUpdateNotify(value: Boolean) {
@@ -217,7 +225,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  order, persisted so the tray survives a restart. Adding a
      *  third app replaces the earliest pick (the tray shows the
      *  swap, nothing changes silently off-screen). */
-    var compareIds by mutableStateOf<List<String>>(emptyListDirect())
+    var compareIds by mutableStateDirect<List<String>>(emptyListDirect())
         private set
 
     fun toggleCompare(app: CatalogApp) {
@@ -274,7 +282,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  a subscribed app notifies when it is installed and has
      *  an update, even with the global reminder off; an
      *  ignored update still wins. See shouldNotifyUpdate. */
-    var subscriptions by mutableStateOf<Set<String>>(emptySetDirect())
+    var subscriptions by mutableStateDirect<Set<String>>(emptySetDirect())
         private set
 
     fun toggleSubscription(app: CatalogApp) {
@@ -306,7 +314,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  this author". Alerts are detected after each catalog
      *  refresh against the stored change history; see
      *  [checkCatalogSubscriptionAlerts]. */
-    var catalogSubscriptions by mutableStateOf<
+    var catalogSubscriptions by mutableStateDirect<
         List<CatalogSubscription>>(emptyListDirect())
         private set
 
@@ -402,7 +410,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // main thread only assigns.
         val freshSubs = CatalogSubscriptionStore.list(context)
         val freshInbox = NotificationInboxStore.list(context)
-        scope.launch(Dispatchers.Main) {
+        scope.launchMainDirect {
             catalogSubscriptions = freshSubs
             inbox = freshInbox
         }
@@ -446,7 +454,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     /** Favorite groups/folders (v1.3.0, data store): one group
      *  per app, deleting a group never unfavorites its apps. */
-    var favoriteGroups by mutableStateOf<List<FavoriteGroup>>(emptyListDirect())
+    var favoriteGroups by mutableStateDirect<List<FavoriteGroup>>(emptyListDirect())
         private set
 
     fun refreshFavoriteGroups() {
@@ -501,7 +509,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     /** Saved search conditions (v1.3.0, data store), pinned first. */
-    var savedSearches by mutableStateOf<List<SavedSearch>>(emptyListDirect())
+    var savedSearches by mutableStateDirect<List<SavedSearch>>(emptyListDirect())
         private set
 
     fun refreshSavedSearches() {
@@ -553,14 +561,14 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  reload whatever is left locally (bundled fallback) so the
      *  screen never claims a cache that is gone. */
     fun reloadLocalCatalog() {
-        scope.launch(Dispatchers.IO) {
+        scope.launchIoDirect {
             val local = CatalogRepository.loadLocal(context)
-            withContext(Dispatchers.Main) { catalogState = local }
+            withMainDirect { catalogState = local }
         }
     }
 
     /** Favorite tags by app id (v0.8.0, UI-local store). */
-    var favoriteTags by mutableStateOf<
+    var favoriteTags by mutableStateDirect<
         Map<String, List<String>>>(emptyMapDirect())
         private set
 
@@ -599,7 +607,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     /** Personal rating notes (v1.4.0, data store): stars 1-5
      *  plus a free-text note per app, only on this phone. */
-    var ratingNotes by mutableStateOf<
+    var ratingNotes by mutableStateDirect<
         List<com.tuxunopen.android.data.PersonalAppNote>>(
         emptyListDirect(),
     )
@@ -657,7 +665,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  Enforced at the top of download(); the data layer's
      *  wifiOnly switch is separate and also re-checked by
      *  Downloader before every retry. */
-    var downloadPlan by mutableStateOf(DownloadPlanStore.load(context))
+    var downloadPlan by mutableStateDirect(DownloadPlanStore.load(context))
         private set
 
     fun updateDownloadPlan(plan: DownloadPlan) {
@@ -762,7 +770,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         return out
     }
 
-    var lastPolicyNote by mutableStateOf<String?>(null)
+    var lastPolicyNote by mutableStateDirect<String?>(null)
         private set
 
     /**
@@ -803,9 +811,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // about every catalog package; that ran on the main
         // thread right after a refresh published. Scan on
         // IO, queue back on Main; same apps, same order.
-        scope.launch(Dispatchers.IO) {
+        scope.launchIoDirect {
             val pending = pendingUpdateApps()
-            withContext(Dispatchers.Main) {
+            withMainDirect {
                 pending.forEachDirect { app ->
                     val current = downloads[app.id]
                     if (current !is DownloadState.Downloading &&
@@ -834,7 +842,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     /** Home section layout (v1.4.0, data store): complete
      *  ordered layout, hidden sections included. */
-    var homeLayout by mutableStateOf(
+    var homeLayout by mutableStateDirect(
         com.tuxunopen.android.data.HomeSectionsStore.load(context),
     )
         private set
@@ -896,21 +904,21 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     /** Catalog change history (v1.4.0, data store): local
      *  observation history recorded by CatalogRepository on
      *  every successful fetch, newest first. */
-    var changeHistory by mutableStateOf<
+    var changeHistory by mutableStateDirect<
         List<com.tuxunopen.android.data.CatalogChangeEntry>>(
         emptyListDirect(),
     )
         private set
 
     /** Catalog-size trend points from the data store. */
-    var catalogCountSnapshots by mutableStateOf<
+    var catalogCountSnapshots by mutableStateDirect<
         List<com.tuxunopen.android.data.CatalogCountSnapshot>>(
         emptyListDirect(),
     )
         private set
 
     /** Most recent batch of newly added ids (data store). */
-    var dataNewlyAddedIds by mutableStateOf<List<String>>(emptyListDirect())
+    var dataNewlyAddedIds by mutableStateDirect<List<String>>(emptyListDirect())
         private set
 
     fun refreshChangeHistory() {
@@ -931,7 +939,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  download results and catalog changes in one list.
      *  Writers below gate on the settings switches; the
      *  store itself records whatever it is handed. */
-    var inbox by mutableStateOf<List<InboxEntry>>(emptyListDirect())
+    var inbox by mutableStateDirect<List<InboxEntry>>(emptyListDirect())
         private set
 
     // Slim (v6.23.0): the badge and My-page rows read this
@@ -989,10 +997,10 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     /** Batch management (v1.5.0, data stores): the ticked
      *  selection and the one running/last operation, both
      *  persisted so leaving the page loses nothing. */
-    var batchSelection by mutableStateOf<Set<String>>(emptySetDirect())
+    var batchSelection by mutableStateDirect<Set<String>>(emptySetDirect())
         private set
 
-    var batchOperation by mutableStateOf<BatchOperationState?>(
+    var batchOperation by mutableStateDirect<BatchOperationState?>(
         null,
     )
         private set
@@ -1058,10 +1066,10 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  in data settings, IconPreloader enforces them. The
      *  automatic pass runs after a catalog lands; the manual
      *  button forces one pass (offline mode still blocks). */
-    var preloadRunning by mutableStateOf(false)
+    var preloadRunning by mutableStateDirect(false)
         private set
 
-    var preloadNote by mutableStateOf<String?>(null)
+    var preloadNote by mutableStateDirect<String?>(null)
         private set
 
     fun updatePreloadNote(note: String?) {
@@ -1091,7 +1099,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     fun autoPreload() {
         val current = apps
         if (current.isEmptyDirect() || preloadRunning) return
-        scope.launch(Dispatchers.IO) {
+        scope.launchIoDirect {
             IconPreloader.preloadCatalogImages(context, current)
         }
     }
@@ -1114,7 +1122,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         }
         preloadRunning = true
         preloadNote = "正在预加载图片…"
-        scope.launch(Dispatchers.IO) {
+        scope.launchIoDirect {
             val urls = IconPreloader.preloadUrls(
                 context, current,
                 includeScreenshots = settings.preloadScreenshots,
@@ -1129,7 +1137,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     maxCount = urls.size, force = true,
                 )
             }
-            withContext(Dispatchers.Main) {
+            withMainDirect {
                 preloadRunning = false
                 preloadNote = when {
                     urls.isEmptyDirect() ->
@@ -1147,9 +1155,9 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     /** Newly-added catalog log + size trend, from local snapshots. */
-    var newlyAddedLog by mutableStateOf<List<NewlyAddedEntry>>(emptyListDirect())
+    var newlyAddedLog by mutableStateDirect<List<NewlyAddedEntry>>(emptyListDirect())
         private set
-    var snapshotPoints by mutableStateOf<List<SnapshotPoint>>(emptyListDirect())
+    var snapshotPoints by mutableStateDirect<List<SnapshotPoint>>(emptyListDirect())
         private set
 
     /** Record a catalog sighting (IO thread): updates the
@@ -1215,7 +1223,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      * from scratch. Mirrored into Compose state from the
      * Downloader StateFlow so every surface agrees.
      */
-    var pausedAll by mutableStateOf(Downloader.isPausedAll)
+    var pausedAll by mutableStateDirect(Downloader.isPausedAll)
         private set
 
     init {
@@ -1227,7 +1235,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             settings = settings.copy(notifyUpdates = updateNotify)
             SettingsStore.save(context, settings)
         }
-        scope.launch {
+        scope.launchDirect {
             Downloader.pausedAll.collect { pausedAll = it }
         }
         // Slim (v6.20.0): these 15 stores used to be read
@@ -1238,7 +1246,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // they start empty and backfill from IO right away;
         // a value the user already changed in that first
         // moment is never overwritten.
-        scope.launch(Dispatchers.IO) {
+        scope.launchIoDirect {
             val loadedCompare = V12Prefs.compareIds(context)
             val loadedSubs = UpdateSubscriptionStore.list(context)
             val loadedCatalogSubs =
@@ -1260,7 +1268,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             val loadedPoints = CatalogSnapshotStore.points(context)
             val loadedIgnored = com.tuxunopen.android.data
                 .IgnoredUpdatesStore.list(context)
-            withContext(Dispatchers.Main) {
+            withMainDirect {
                 if (compareIds.isEmptyDirect()) compareIds = loadedCompare
                 if (subscriptions.isEmptyDirect()) {
                     subscriptions = loadedSubs
@@ -1932,7 +1940,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     fun start() {
-        scope.launch(Dispatchers.IO) {
+        scope.launchIoDirect {
             // Top-level guard (v2.7.0): a startup IO failure
             // must log, never kill the store.
             try {
@@ -1967,14 +1975,14 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             // Perf (v6.15.0): publish the cached catalog
             // first so the home renders immediately; snapshot
             // and subscription bookkeeping run after, on IO.
-            withContext(Dispatchers.Main) { catalogState = local }
+            withMainDirect { catalogState = local }
             // Perf (v6.17.0): old-download cleanup and the
             // snapshot/subscription bookkeeping used to run
             // before the cached catalog published (cleanup)
             // and before the refresh could start (bookkeeping).
             // Both are background work now; neither gates the
             // first screen or the catalog pull.
-            scope.launch(Dispatchers.IO) {
+            scope.launchIoDirect {
                 com.tuxunopen.android.data.StorageCleaner
                     .cleanOldDownloads(context)
                 if (local != null) {
@@ -1991,7 +1999,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 // v6.11.0: defer image warm-up so first frame
                 // and catalog refresh are not competing with
                 // dozens of icon downloads on entry.
-                scope.launch(Dispatchers.IO) {
+                scope.launchIoDirect {
                     kotlinx.coroutines.delay(2_000)
                     IconPreloader.preloadCatalogImages(
                         context, local.catalog.apps,
@@ -2050,7 +2058,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         // entering the store never covers content with a
         // long-loading indicator while cache renders first.
         if (!silent) refreshing = true
-        scope.launch(Dispatchers.IO) {
+        scope.launchIoDirect {
             try {
                 val oldCatalog = catalogState?.catalog
                 var freshSource = ""
@@ -2160,7 +2168,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 } else {
                     null
                 }
-                withContext(Dispatchers.Main) {
+                withMainDirect {
                     // Perf (v6.16.0): unchanged catalog keeps
                     // the on-screen instance, so home lists
                     // and icons do not recompute for nothing.
@@ -2207,7 +2215,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 // publishing the fresh catalog and clearing
                 // the loading indicator. It now runs after
                 // the catalog is on screen, in background.
-                scope.launch(Dispatchers.IO) {
+                scope.launchIoDirect {
                     // Perf (v6.16.0): snapshot/subscription/
                     // widget/notify bookkeeping also moved
                     // after publish; none of it gates screen.
@@ -2229,7 +2237,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 }
             } catch (e: Exception) {
                 AppLog.log(context, "目录刷新失败：${e.message}")
-                withContext(Dispatchers.Main) {
+                withMainDirect {
                     val current = catalogState
                     if (current != null) {
                         catalogState = current.copy(
@@ -2245,7 +2253,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 }
             } finally {
                 refreshInFlight.set(false)
-                withContext(Dispatchers.Main) { refreshing = false }
+                withMainDirect { refreshing = false }
             }
         }
     }
@@ -2332,7 +2340,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             }
             val freshInbox =
                 NotificationInboxStore.list(context)
-            scope.launch(Dispatchers.Main) {
+            scope.launchMainDirect {
                 inbox = freshInbox
             }
         }
@@ -2479,7 +2487,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      * favorites changes; never touches the network.
      */
     fun rebuildWidget() {
-        scope.launch(Dispatchers.IO) {
+        scope.launchIoDirect {
             com.tuxunopen.android.StoreWidgetProvider
                 .rebuildAndRefresh(context)
         }
@@ -2518,14 +2526,14 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             // Cancelled while queued (or just as the slot was granted):
             // leave the queue, and if the slot was already counted for
             // us, hand it on so the queue never stalls or leaks.
-            val wasGranted = withContext(NonCancellable) {
+            val wasGranted = withNonCancellableDirect {
                 gateMutex.withLock {
                     gateWaiters.remove(waiter)
                     waiter.granted
                 }
             }
             if (wasGranted) {
-                withContext(NonCancellable) { releaseDownloadSlot() }
+                withNonCancellableDirect { releaseDownloadSlot() }
             }
             throw e
         }
@@ -2596,7 +2604,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         downloads[app.id] = DownloadState.Queued
         val token = ++nextDownloadToken
         downloadTokens[app.id] = token
-        val job = scope.launch(Dispatchers.IO) {
+        val job = scope.launchIoDirect {
             // At most downloadConcurrency at once; the rest queue.
             // A cancel while queued cancels this job inside
             // acquireDownloadSlot, so the transfer never starts.
@@ -2648,7 +2656,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                         lastProgressAttempt = state.attempt
                         lastProgressAt = now
                     }
-                    scope.launch(Dispatchers.Main) {
+                    scope.launchMainDirect {
                         if (downloadTokens[app.id] == token) {
                             downloads[app.id] = state
                             // Batch + inbox bookkeeping (v1.5.0):
@@ -2707,7 +2715,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                                 // Slim (v6.18.0): inbox write
                                 // and re-read move off the
                                 // main-thread callback.
-                                scope.launch(Dispatchers.IO) {
+                                scope.launchIoDirect {
                                     NotificationInboxStore
                                         .addDownloadDone(
                                             context, app.id,
@@ -2717,9 +2725,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                                     val freshInbox =
                                         NotificationInboxStore
                                             .list(context)
-                                    withContext(
-                                        Dispatchers.Main,
-                                    ) { inbox = freshInbox }
+                                    withMainDirect { inbox = freshInbox }
                                 }
                             }
                             // Auto-install opt-in: the moment a
@@ -2740,7 +2746,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                     }
                 }
             } finally {
-                withContext(NonCancellable) { releaseDownloadSlot() }
+                withNonCancellableDirect { releaseDownloadSlot() }
                 if (downloadJobs[app.id] === coroutineContext[Job]) {
                     downloadJobs.remove(app.id)
                 }
@@ -2828,13 +2834,13 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         Haptics.enabled = next.haptics
         Haptics.tick()
         // A raised concurrency limit lets queued downloads start now.
-        scope.launch { wakeDownloadQueue() }
+        scope.launchDirect { wakeDownloadQueue() }
     }
 
     fun exportLogFile(): File {
-        val dir = File(context.cacheDir, "downloads")
+        val dir = fileDirect(context.cacheDir, "downloads")
             .applyDirect { if (!exists()) mkdirs() }
-        val file = File(dir, "tuxunopen-log.txt")
+        val file = fileDirect(dir, "tuxunopen-log.txt")
         file.writeText(AppLog.read(context))
         return file
     }

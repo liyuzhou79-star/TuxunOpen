@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.mutableStateDirect
+
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -93,7 +95,7 @@ fun BatchManageScreen(
     val context = appContext()
     val clipboard = androidx.compose.ui.platform
         .LocalClipboardManager.current
-    var filter by rememberSaveable { mutableStateOf("全部") }
+    var filter by rememberSaveable { mutableStateDirect("全部") }
     var feedback by rememberNullState<String>()
     var showUpdateConfirm by rememberFalseState()
     var showUninstallConfirm by rememberFalseState()
@@ -231,7 +233,7 @@ fun BatchManageScreen(
     // (still installed = the user cancelled that one) and
     // launches the next.
     var uninstallQueue by rememberDirect {
-        mutableStateOf<List<CatalogApp>>(emptyListDirect())
+        mutableStateDirect<List<CatalogApp>>(emptyListDirect())
     }
     var uninstallLauncher:
         androidx.activity.result.ActivityResultLauncher<Intent>? =

@@ -5,6 +5,10 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.mutableStateDirect
+import com.tuxunopen.android.data.launchDirect
+import com.tuxunopen.android.data.withIoDirect
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -92,14 +96,14 @@ fun GitHubScreen(
     val context = appContext()
     val clipboard = LocalClipboardManager.current
     val scope = appCoroutineScope()
-    var user by rememberDirect { mutableStateOf(GitHubAuth.cachedUser(context)) }
+    var user by rememberDirect { mutableStateDirect(GitHubAuth.cachedUser(context)) }
     var signedIn by rememberDirect {
-        mutableStateOf(GitHubAuth.token(context) != null)
+        mutableStateDirect(GitHubAuth.token(context) != null)
     }
     var device by rememberNullState<GitHubAuth.DeviceCode>()
     var busy by rememberFalseState()
     var message by rememberNullState<String>()
-    var starredApps by rememberDirect { mutableStateOf<List<CatalogApp>?>(null) }
+    var starredApps by rememberDirect { mutableStateDirect<List<CatalogApp>?>(null) }
     var unmatchedCount by rememberZeroIntState()
     var pollJob by rememberNullState<Job>()
 
@@ -113,7 +117,7 @@ fun GitHubScreen(
     fun loadStarred() {
         val token = GitHubAuth.token(context) ?: return
         busy = true
-        scope.launch {
+        scope.launchDirect {
             try {
                 // Perf (v10.11.0): matching used to
                 // run back on the main thread after
@@ -123,7 +127,7 @@ fun GitHubScreen(
                 // and match on IO with the fetch;
                 // same shelf, same unmatched count.
                 val appsSnapshot = state.apps
-                val matchPair = withContext(Dispatchers.IO) {
+                val matchPair = withIoDirect {
                     val repos = GitHubAuth.starredRepos(token)
                     // Perf (v10.18.0): cached repo
                     // table, see repoIndexFor; same
@@ -166,9 +170,9 @@ fun GitHubScreen(
 
     fun refreshUser() {
         val token = GitHubAuth.token(context) ?: return
-        scope.launch {
+        scope.launchDirect {
             try {
-                val fresh = withContext(Dispatchers.IO) {
+                val fresh = withIoDirect {
                     GitHubAuth.fetchUser(token)
                 }
                 if (fresh.login.isNotBlankDirect()) {
@@ -193,9 +197,9 @@ fun GitHubScreen(
     fun startLogin() {
         message = null
         busy = true
-        pollJob = scope.launch {
+        pollJob = scope.launchDirect {
             val code = try {
-                withContext(Dispatchers.IO) {
+                withIoDirect {
                     GitHubAuth.requestDeviceCode()
                 }
             } catch (e: Exception) {
@@ -222,7 +226,7 @@ fun GitHubScreen(
                 deadline
             ) {
                 delay(interval * 1000L)
-                when (val result = withContext(Dispatchers.IO) {
+                when (val result = withIoDirect {
                     GitHubAuth.pollToken(code.deviceCode)
                 }) {
                     is GitHubAuth.PollResult.Granted -> {
@@ -527,7 +531,7 @@ private fun GitHubAvatar(url: String?) {
     // once instead of flashing the placeholder
     // while the effect re-checks the same cache.
     var bitmap by rememberDirect(url) {
-        mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(
+        mutableStateDirect<androidx.compose.ui.graphics.ImageBitmap?>(
             if (url == null) null else peekImageCache(url, 256),
         )
     }
@@ -586,7 +590,7 @@ fun GitHubStarButton(app: CatalogApp) {
         val owner = repoParts.second
         val name = repoParts.third
         try {
-            starred = withContext(Dispatchers.IO) {
+            starred = withIoDirect {
                 GitHubAuth.isStarred(token, owner, name)
             }
         } catch (_: Exception) {
@@ -609,9 +613,9 @@ fun GitHubStarButton(app: CatalogApp) {
                 val name = repoParts.third
                 busy = true
                 note = null
-                scope.launch {
+                scope.launchDirect {
                     try {
-                        withContext(Dispatchers.IO) {
+                        withIoDirect {
                             GitHubAuth.setStarred(
                                 token, owner, name, target,
                             )

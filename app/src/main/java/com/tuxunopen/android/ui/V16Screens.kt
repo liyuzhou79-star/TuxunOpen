@@ -5,6 +5,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.toStringDirect
+import com.tuxunopen.android.data.mutableStateDirect
+
 import android.content.Intent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
@@ -1242,7 +1245,7 @@ fun CategoryDepthScreen(
         presentCatsCached(categoryCounts)
     }
     var selected by rememberDirect {
-        mutableStateOf(
+        mutableStateDirect(
             initialCategory?.takeIfDirect { it in present }
                 ?: present.firstDirectOrNull() ?: CATEGORIES.firstDirect(),
         )
@@ -1422,7 +1425,7 @@ fun CategoryDepthScreen(
                             for (bucket in board.trend.releasesPerMonth) {
                                 StatBar(
                                     bucket.label,
-                                    bucket.count.toString() + " 次发版",
+                                    bucket.count.toStringDirect() + " 次发版",
                                     bucket.count.toFloat() / peak,
                                 )
                             }

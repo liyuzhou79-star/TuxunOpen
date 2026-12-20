@@ -6,6 +6,13 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.toStringDirect
+import com.tuxunopen.android.data.fileDirect
+import com.tuxunopen.android.data.mutableStateDirect
+import com.tuxunopen.android.data.launchDirect
+import com.tuxunopen.android.data.withIoDirect
+import com.tuxunopen.android.data.withDefaultDirect
+
 import androidx.compose.runtime.Immutable
 import android.content.ContentValues
 import android.content.Context
@@ -1244,11 +1251,11 @@ fun PerformanceScreen(
     val usage = rememberDirect(tick) { StorageManager.usage(context) }
     val memory = rememberDirect(tick) { readMemorySnapshot(context) }
     var iconCoverage by rememberDirect {
-        mutableStateOf<Pair<Int, Int>?>(null)
+        mutableStateDirect<Pair<Int, Int>?>(null)
     }
     launchedEffectDirect(state.apps, tick) {
         val apps = state.apps
-        iconCoverage = withContext(Dispatchers.IO) {
+        iconCoverage = withIoDirect {
             // Slim (v6.21.0): one pass instead of map+filter+count.
             // Perf (v10.7.0): cached count from one
             // directory listing, not a stat per app;
@@ -2034,7 +2041,7 @@ private fun renderShareCardBitmap(
         }
         canvas.drawRoundRect(iconRect, 44f, 44f, tilePaint)
         val letter = card.title.trimDirect().firstDirectOrNull()
-            ?.toString() ?: "?"
+            ?.toStringDirect() ?: "?"
         val letterPaint = textPaint(96f, colors.surface, bold = true)
         letterPaint.textAlign = Paint.Align.CENTER
         val metrics = letterPaint.fontMetrics
@@ -2063,7 +2070,7 @@ private fun renderShareCardBitmap(
         val badgeText = android.text.TextUtils.ellipsize(
             badge, badgePaint, contentWidth - 44f,
             android.text.TextUtils.TruncateAt.END,
-        ).toString()
+        ).toStringDirect()
         val textWidth = badgePaint.measureText(badgeText)
         val pillWidth = (textWidth + 44f)
             .coerceInDirect(0f, contentWidth.toFloat())
@@ -2272,7 +2279,7 @@ fun ShareCardDialog(
                 }
                 iconJob.await() to shotJob.await()
             }
-            withContext(Dispatchers.Default) {
+            withDefaultDirect {
                 renderShareCardBitmap(card, icon, shot, colors)
             }
         } catch (e: Exception) {
@@ -2366,15 +2373,15 @@ fun ShareCardDialog(
                 AppButton(
                     onClick = {
                         val ready = bitmap ?: return@AppButton
-                        scope.launch {
+                        scope.launchDirect {
                             try {
-                                val file = withContext(Dispatchers.IO) {
-                                    val dir = File(
+                                val file = withIoDirect {
+                                    val dir = fileDirect(
                                         context.filesDir, "share-cards",
                                     ).applyDirect {
                                         if (!exists()) mkdirs()
                                     }
-                                    File(dir, card.imageFileName).applyDirect {
+                                    fileDirect(dir, card.imageFileName).applyDirect {
                                         outputStream().use { out ->
                                             ready.compress(
                                                 Bitmap.CompressFormat.PNG,
@@ -2433,8 +2440,8 @@ fun ShareCardDialog(
                         onClick = {
                             val ready = bitmap
                                 ?: return@AppOutlinedButton
-                            scope.launch {
-                                val ok = withContext(Dispatchers.IO) {
+                            scope.launchDirect {
+                                val ok = withIoDirect {
                                     saveShareCardToGallery(
                                         context, card, ready,
                                     )

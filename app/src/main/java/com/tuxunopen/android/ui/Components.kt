@@ -6,6 +6,11 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.lengthDirect
+import com.tuxunopen.android.data.toStringDirect
+import com.tuxunopen.android.data.mutableStateDirect
+import com.tuxunopen.android.data.withIoDirect
+
 import com.tuxunopen.android.data.nowMillisDirect
 
 import android.graphics.BitmapFactory
@@ -535,28 +540,28 @@ private suspend fun loadImageFromDiskOrNetwork(
     context: android.content.Context,
     url: String,
     maxDimensionPx: Int,
-): ImageBitmap? = withContext(Dispatchers.IO) {
+): ImageBitmap? = withIoDirect {
     // Perf (v6.46.0): no mkdirs syscall and no SHA-256
     // re-hash per load; the directory is created only
     // when bytes are actually written below, and the
     // disk key comes from the bounded cache above.
     val dir = iconsDir(context)
     val file = java.io.File(dir, imageDiskKey(url))
-    if (file.length() > 0) {
+    if (file.lengthDirect() > 0) {
         decodeSampled(null, file, maxDimensionPx)
-            ?.letDirect { return@withContext it }
+            ?.letDirect { return@withIoDirect it }
     }
     // Offline mode (v1.2.0): cache hits above still show, but
     // nothing new is fetched over the network.
-    if (com.tuxunopen.android.data.SettingsStore.offlineModeEnabled(context)) return@withContext null
-    if (imageRecentlyFailed(url)) return@withContext null
+    if (com.tuxunopen.android.data.SettingsStore.offlineModeEnabled(context)) return@withIoDirect null
+    if (imageRecentlyFailed(url)) return@withIoDirect null
     // Catalog image URLs are remote data: https only
     // (v9.3.0; every real icon/shot is https), so a
     // file:/ftp:/plain-http URL can never make the
     // store read local files or fetch cleartext.
     if (!url.startsWithDirect("https://", true)) {
         markImageFailed(url)
-        return@withContext null
+        return@withIoDirect null
     }
     // Guard (v9.6.0, host rules v9.8.0): absurd
     // lengths, a userinfo @ disguising the real
@@ -565,7 +570,7 @@ private suspend fun loadImageFromDiskOrNetwork(
     // URLs are <= 2048 and plain public domains.
     if (!isSafeHttpsAuthority(url)) {
         markImageFailed(url)
-        return@withContext null
+        return@withIoDirect null
     }
     try {
         // Redirect guard (v10.4.0): follow by hand,
@@ -597,13 +602,13 @@ private suspend fun loadImageFromDiskOrNetwork(
             conn.disconnect()
             if (location.isNullOrEmpty() || ++hops > 3) {
                 markImageFailed(url)
-                return@withContext null
+                return@withIoDirect null
             }
             parsed = URL(parsed, location)
-            current = parsed.toString()
+            current = parsed.toStringDirect()
             if (!isSafeHttpsAuthority(current)) {
                 markImageFailed(url)
-                return@withContext null
+                return@withIoDirect null
             }
         }
         try {
@@ -635,7 +640,7 @@ private suspend fun loadImageFromDiskOrNetwork(
                     out.toByteArray()
                 } ?: runDirect {
                     markImageFailed(url)
-                    return@withContext null
+                    return@withIoDirect null
                 }
                 // Decode first (v10.31.0): the
                 // bytes used to land in the disk
@@ -651,7 +656,7 @@ private suspend fun loadImageFromDiskOrNetwork(
                 )
                 if (decoded == null) {
                     markImageFailed(url)
-                    return@withContext null
+                    return@withIoDirect null
                 }
                 if (!dir.exists()) dir.mkdirs()
                 // Atomic-ish write (v9.8.0): beside
@@ -710,7 +715,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
     var bitmap by rememberDirect(
         app.id, app.iconUrl, maxDimensionPx,
     ) {
-        mutableStateOf(
+        mutableStateDirect(
             app.iconUrl?.letDirect {
                 peekImageCache(it, maxDimensionPx)
             },
@@ -2692,7 +2697,7 @@ internal val SharedItemPlacementSpec:
 @Composable
 internal fun rememberEmptyStringSetState() =
     rememberDirect {
-        mutableStateOf<Set<String>>(emptySetDirect())
+        mutableStateDirect<Set<String>>(emptySetDirect())
     }
 
 // Perf (v10.54.0): shared factories for the saveable
@@ -3718,21 +3723,21 @@ internal val SharedSize8: Modifier = Modifier.size(8.dp)
 // are unchanged at every call site.
 @Composable
 internal fun rememberFalseState(vararg keys: Any?) =
-    rememberDirect(*keys) { mutableStateOf(false) }
+    rememberDirect(*keys) { mutableStateDirect(false) }
 
 @Composable
 internal fun rememberSaveableFalseState(
     vararg keys: Any?,
-) = rememberSaveable(*keys) { mutableStateOf(false) }
+) = rememberSaveable(*keys) { mutableStateDirect(false) }
 
 @Composable
 internal fun rememberTrueState(vararg keys: Any?) =
-    rememberDirect(*keys) { mutableStateOf(true) }
+    rememberDirect(*keys) { mutableStateDirect(true) }
 
 @Composable
 internal fun rememberSaveableTrueState(
     vararg keys: Any?,
-) = rememberSaveable(*keys) { mutableStateOf(true) }
+) = rememberSaveable(*keys) { mutableStateDirect(true) }
 
 // Perf (v10.74.0): int state without boxing;
 // every call site delegates with `by`, initial
@@ -3747,23 +3752,23 @@ internal fun rememberSaveableZeroIntState() =
 
 @Composable
 internal fun rememberEmptyStringState() =
-    rememberDirect { mutableStateOf("") }
+    rememberDirect { mutableStateDirect("") }
 
 @Composable
 internal fun rememberSaveableEmptyStringState() =
-    rememberSaveable { mutableStateOf("") }
+    rememberSaveable { mutableStateDirect("") }
 
 @Composable
 internal fun <T> rememberNullState() =
-    rememberDirect { mutableStateOf<T?>(null) }
+    rememberDirect { mutableStateDirect<T?>(null) }
 
 @Composable
 internal fun <T> rememberNullState(key: Any?) =
-    rememberDirect(key) { mutableStateOf<T?>(null) }
+    rememberDirect(key) { mutableStateDirect<T?>(null) }
 
 @Composable
 internal fun <T> rememberSaveableNullState() =
-    rememberSaveable { mutableStateOf<T?>(null) }
+    rememberSaveable { mutableStateDirect<T?>(null) }
 
 // Perf (v10.51.0): the remaining spacedBy
 // arrangements (168 call sites, fixed dp
@@ -5386,7 +5391,7 @@ fun RemoteImage(
     // Perf (v6.30.0): memory-cache hit shows at once, no
     // placeholder flash when scrolling back (see AppIcon).
     var bitmap by rememberDirect(url) {
-        mutableStateOf(peekImageCache(url, 512))
+        mutableStateDirect(peekImageCache(url, 512))
     }
     val imgContext = appContext()
     launchedEffectDirect(url) {

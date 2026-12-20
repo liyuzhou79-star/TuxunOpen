@@ -6,6 +6,10 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.mutableStateDirect
+import com.tuxunopen.android.data.launchDirect
+import com.tuxunopen.android.data.withIoDirect
+
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -185,7 +189,7 @@ fun MonthlyReportScreen(
         MonthlyUsageReports.reports(context, months = 12)
     }
     var selectedKey by rememberDirect {
-        mutableStateOf(reports.firstDirectOrNull()?.monthKey ?: "")
+        mutableStateDirect(reports.firstDirectOrNull()?.monthKey ?: "")
     }
     val report = reports.firstDirect { it.monthKey == selectedKey }
         ?: reports.firstDirect()
@@ -992,12 +996,9 @@ fun WidgetScreen(
                             }
                             refreshing = true
                             note = null
-                            scope.launch {
+                            scope.launchDirect {
                                 try {
-                                    kotlinx.coroutines.withContext(
-                                        kotlinx.coroutines
-                                            .Dispatchers.IO,
-                                    ) {
+                                    withIoDirect {
                                         com.tuxunopen.android
                                             .StoreWidgetProvider
                                             .rebuildAndRefresh(context)

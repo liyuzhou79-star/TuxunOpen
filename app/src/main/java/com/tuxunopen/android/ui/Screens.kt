@@ -6,6 +6,9 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.mutableStateDirect
+import com.tuxunopen.android.data.launchDirect
+
 import com.tuxunopen.android.data.nowMillisDirect
 
 import androidx.compose.runtime.Immutable
@@ -565,13 +568,13 @@ fun HomeScreen(
     // category in full; each now defaults to first 5 like
     // the other home sections, expandable per category.
     var expandedHomeCats by rememberDirect {
-        mutableStateOf<Set<String>>(emptySetDirect())
+        mutableStateDirect<Set<String>>(emptySetDirect())
     }
     // Random no-repeat (v7.3.0): shared by the top
     // shuffle button, the shortcut card and the
     // 随便逛逛 button; saveable across back/tab.
     var lastRandomId by rememberSaveable {
-        mutableStateOf<String?>(null)
+        mutableStateDirect<String?>(null)
     }
     val pickRandomHome: () -> Unit = {
         val picked = state.apps.randomAvoidingDirect(
@@ -2353,7 +2356,7 @@ fun CategoryScreen(
     onApp: (CatalogApp) -> Unit,
 ) {
     var selected by rememberSaveable {
-        mutableStateOf(
+        mutableStateDirect(
             initialCategory?.takeIfDirect { it.isNotBlankDirect() }
                 ?: CATEGORIES.firstDirect(),
         )
@@ -2573,7 +2576,7 @@ private fun CategoryHeaderStats(
     // already-filtered group (全部 = whole catalog
     // in time order), no extra catalog scan.
     var lastCatRandomId by rememberSaveable(category) {
-        mutableStateOf<String?>(null)
+        mutableStateDirect<String?>(null)
     }
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
@@ -2771,7 +2774,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
     var query by rememberSaveableEmptyStringState()
     val context = appContext()
     var history by rememberDirect {
-        mutableStateOf(
+        mutableStateDirect(
             com.tuxunopen.android.data.SearchHistoryStore.load(context),
         )
     }
@@ -2872,17 +2875,17 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         // saveable; the picked category now survives
         // tab switches and process restore too.
         var categoryFilter by rememberSaveable {
-            mutableStateOf<String?>(null)
+            mutableStateDirect<String?>(null)
         }
         var showSaveSearch by rememberFalseState()
         var saveSearchName by rememberEmptyStringState()
         var saveSearchPinned by rememberFalseState()
         var saveSearchError by rememberDirect {
-            mutableStateOf<String?>(null)
+            mutableStateDirect<String?>(null)
         }
         var showSavedManager by rememberFalseState()
         var savedFeedback by rememberDirect {
-            mutableStateOf<String?>(null)
+            mutableStateDirect<String?>(null)
         }
         val anyFilter = categoryFilter != null
         fun applySavedSearch(saved: SavedSearch) {
@@ -4322,7 +4325,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                 if (page >= pages.lastIndex) {
                     onFinish()
                 } else {
-                    scope.launch {
+                    scope.launchDirect {
                         pagerState.animateScrollToPage(page + 1)
                     }
                 }

@@ -360,12 +360,12 @@ object CatalogSubscriptionStore {
 
     private fun subscriptionToJson(
         sub: CatalogSubscription,
-    ): JSONObject = JSONObject()
-        .put("kind", sub.kind.id)
-        .put("value", sub.value)
-        .put("createdAtMillis", sub.createdAtMillis)
-        .put("notifyUpdates", sub.notifyUpdates)
-        .put("lastAlertAtMillis", sub.lastAlertAtMillis)
+    ): JSONObject = jsonObjectDirect()
+        .putDirect("kind", sub.kind.id)
+        .putDirect("value", sub.value)
+        .putDirect("createdAtMillis", sub.createdAtMillis)
+        .putDirect("notifyUpdates", sub.notifyUpdates)
+        .putDirect("lastAlertAtMillis", sub.lastAlertAtMillis)
 
     private fun subscriptionFromJson(
         obj: JSONObject,
@@ -467,7 +467,7 @@ object CatalogSubscriptionStore {
             return cached.entries
         }
         val parsed = try {
-            parseJsonArray(JSONArray(raw))
+            parseJsonArray(jsonArrayDirect(raw))
         } catch (_: Exception) {
             // Corrupt storage must not crash the subscriptions
             // page; the next save rewrites it cleanly.
@@ -487,7 +487,7 @@ object CatalogSubscriptionStore {
             return
         }
         val arr = jsonArrayOfDirect(capped) { subscriptionToJson(it) }
-        prefs(context).edit().putString(KEY, arr.toString()).apply()
+        prefs(context).edit().putString(KEY, arr.toStringDirect()).apply()
     }
 
     /** All subscriptions, categories first, then authors, A-Z. */
@@ -699,7 +699,7 @@ object CatalogSubscriptionStore {
     ): List<CatalogSubscription> {
         if (arr == null) return emptyListDirect()
         val parsed = ArrayList<CatalogSubscription>()
-        for (i in 0 until minDirect(arr.length(), MAX_IMPORT)) {
+        for (i in 0 until minDirect(arr.lengthDirect(), MAX_IMPORT)) {
             val obj = arr.optJSONObjectDirect(i) ?: continue
             subscriptionFromJson(obj)?.letDirect { parsed.add(it) }
         }
@@ -934,11 +934,11 @@ val isEmpty: Boolean get() = totalSamples == 0 && totalFailures == 0
 * — so it is safe to paste into a bug report as-is.
 */
 fun toShareText(): String {
-val sb = StringBuilder()
+val sb = stringBuilderDirect()
 sb.appendLineDirect("TuxunOpen 性能审计（${formatDateTime(generatedAtMillis)}）")
 if (isEmpty) {
 sb.appendLineDirect("还没有耗时记录。用几次商店、刷新几次目录后再看。")
-return sb.toString().trimEndDirect()
+return sb.toStringDirect().trimEndDirect()
 }
 sb.appendLineDirect(
 "共 $totalSamples 条成功记录" +
@@ -972,7 +972,7 @@ sample.summaryLine(),
 )
 }
 }
-return sb.toString().trimEndDirect()
+return sb.toStringDirect().trimEndDirect()
 }
 }
 
@@ -998,13 +998,13 @@ private fun prefs(context: Context) =
 context.cachedPrefs(PREFS)
 
 private fun sampleToJson(sample: PerfSample): JSONObject =
-JSONObject()
-.put("kind", sample.kind.id)
-.put("durationMillis", sample.durationMillis)
-.put("timeMillis", sample.timeMillis)
-.put("detail", sample.detail)
-.put("appCount", sample.appCount)
-.put("ok", sample.ok)
+jsonObjectDirect()
+.putDirect("kind", sample.kind.id)
+.putDirect("durationMillis", sample.durationMillis)
+.putDirect("timeMillis", sample.timeMillis)
+.putDirect("detail", sample.detail)
+.putDirect("appCount", sample.appCount)
+.putDirect("ok", sample.ok)
 
 private fun sampleFromJson(obj: JSONObject): PerfSample? {
 val kind = PerfEventKind.fromId(obj.optStringDirect("kind"))
@@ -1051,7 +1051,7 @@ cached.day == day
 return cached.entries
 }
 val parsed = try {
-val arr = JSONArray(raw)
+val arr = jsonArrayDirect(raw)
 // Perf (v6.61.0): collect once, sort in place
 // (stable), trim. Same samples.
 val list = ArrayList<PerfSample>()
@@ -1059,7 +1059,7 @@ val list = ArrayList<PerfSample>()
 // newest-first and capped at 200 on write;
 // scan at most 1000 instead of sorting a
 // corrupt giant array whole.
-for (i in 0 until minDirect(arr.length(), 1000)) {
+for (i in 0 until minDirect(arr.lengthDirect(), 1000)) {
 val sample = arr.optJSONObjectDirect(i)
 ?.letDirect { sampleFromJson(it)}
 if (sample != null) list.add(sample)
@@ -1089,7 +1089,7 @@ prefs(context).edit().remove(KEY).apply()
 return
 }
 val arr = jsonArrayOfDirect(capped) { sampleToJson(it) }
-prefs(context).edit().putString(KEY, arr.toString()).apply()
+prefs(context).edit().putString(KEY, arr.toStringDirect()).apply()
 }
 
 /**
@@ -1406,7 +1406,7 @@ appId.replaceFileUnsafeDirect('-')
 * the image is stripped or unreadable.
 */
 fun shareText(): String {
-val sb = StringBuilder()
+val sb = stringBuilderDirect()
 sb.appendLineDirect("$intro")
 sb.appendLineDirect("作者：$author · 分类：$category")
 for (fact in facts) {
@@ -1424,12 +1424,12 @@ sb.appendLineDirect("在 TuxunOpen 图寻开源商店里可以直接下载。")
 }
 officialUrl?.letDirect { sb.appendLineDirect("官方链接：$it")}
 sb.append(footer)
-return sb.toString()
+return sb.toStringDirect()
 }
 
 /** Markdown variant for notes/blogs; image stays separate. */
 fun markdown(): String {
-val sb = StringBuilder()
+val sb = stringBuilderDirect()
 sb.appendLineDirect("## $title")
 sb.appendLineDirect()
 sb.appendLineDirect(intro)
@@ -1443,32 +1443,32 @@ personalLine?.letDirect { sb.appendLineDirect("- $it")}
 officialUrl?.letDirect { sb.appendLineDirect("- 官方链接：$it")}
 sb.appendLineDirect()
 sb.append(footer)
-return sb.toString()
+return sb.toStringDirect()
 }
 
 /** Machine-readable form of exactly what the card shows. */
 fun toJson(): JSONObject {
 val factsArr = jsonArrayOfDirect(facts) { fact ->
-JSONObject()
-.put("label", fact.label)
-.put("value", fact.value)
+jsonObjectDirect()
+.putDirect("label", fact.label)
+.putDirect("value", fact.value)
 }
-return JSONObject()
-.put("type", "tuxunopen-share-card")
-.put("appId", appId)
-.put("title", title)
-.put("intro", intro)
-.put("author", author)
-.put("category", category)
-.put("iconUrl", iconUrl?: JSONObject.NULL)
-.put("screenshotUrl", screenshotUrl?: JSONObject.NULL)
-.put("badges", JSONArray(badges))
-.put("facts", factsArr)
-.put("officialUrl", officialUrl?: JSONObject.NULL)
-.put("sourceLabel", sourceLabel)
-.put("isExternal", isExternal)
-.put("personalLine", personalLine?: JSONObject.NULL)
-.put("footer", footer)
+return jsonObjectDirect()
+.putDirect("type", "tuxunopen-share-card")
+.putDirect("appId", appId)
+.putDirect("title", title)
+.putDirect("intro", intro)
+.putDirect("author", author)
+.putDirect("category", category)
+.putDirect("iconUrl", iconUrl?: JSONObject.NULL)
+.putDirect("screenshotUrl", screenshotUrl?: JSONObject.NULL)
+.putDirect("badges", jsonArrayDirect(badges))
+.putDirect("facts", factsArr)
+.putDirect("officialUrl", officialUrl?: JSONObject.NULL)
+.putDirect("sourceLabel", sourceLabel)
+.putDirect("isExternal", isExternal)
+.putDirect("personalLine", personalLine?: JSONObject.NULL)
+.putDirect("footer", footer)
 }
 }
 

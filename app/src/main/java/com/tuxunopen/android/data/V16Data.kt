@@ -224,7 +224,7 @@ data class AppHealthReport(
 
     /** Shareable plain-text report; derived data, safe to export. */
     fun toShareText(): String {
-        val sb = StringBuilder()
+        val sb = stringBuilderDirect()
         sb.appendLineDirect("TuxunOpen 应用健康体检")
         sb.appendLineDirect("体检时间：${formatDateTime(checkedAtMillis)}")
         sb.appendLineDirect(verdict)
@@ -251,7 +251,7 @@ data class AppHealthReport(
         }
         sb.appendLineDirect()
         sb.appendLineDirect("说明：体检只看目录信息和本机已装状态，不上传任何数据。")
-        return sb.toString().trimEndDirect()
+        return sb.toStringDirect().trimEndDirect()
     }
 }
 
@@ -1475,7 +1475,7 @@ object DownloadTrafficStore {
             return cached.entries
         }
         val entries = try {
-            parseJsonArray(JSONArray(raw))
+            parseJsonArray(jsonArrayDirect(raw))
         } catch (_: Exception) {
             emptyListDirect()
         }
@@ -1552,14 +1552,14 @@ object DownloadTrafficStore {
     }
 
     private fun entryToJson(entry: DownloadTrafficEntry): JSONObject =
-        JSONObject()
-            .put("appId", entry.appId)
-            .put("appName", entry.appName)
-            .put("version", entry.version)
-            .put("timeMillis", entry.timeMillis)
-            .put("bytes", entry.bytes)
-            .put("network", entry.networkKind.id)
-            .put("ok", entry.ok)
+        jsonObjectDirect()
+            .putDirect("appId", entry.appId)
+            .putDirect("appName", entry.appName)
+            .putDirect("version", entry.version)
+            .putDirect("timeMillis", entry.timeMillis)
+            .putDirect("bytes", entry.bytes)
+            .putDirect("network", entry.networkKind.id)
+            .putDirect("ok", entry.ok)
 
     private fun persist(
         context: Context,
@@ -1570,7 +1570,7 @@ object DownloadTrafficStore {
             return
         }
         val arr = jsonArrayOfDirect(entries) { entryToJson(it) }
-        prefs(context).edit().putString(KEY, arr.toString()).apply()
+        prefs(context).edit().putString(KEY, arr.toStringDirect()).apply()
     }
 
     fun exportJsonArray(context: Context): JSONArray {
@@ -1587,7 +1587,7 @@ object DownloadTrafficStore {
         // list forever; drop it like the catalog
         // generated-at guard (today + 2 days).
         val maxTime = nowMillisDirect() + 172_800_000L
-        for (i in 0 until minDirect(arr.length(), MAX_IMPORT)) {
+        for (i in 0 until minDirect(arr.lengthDirect(), MAX_IMPORT)) {
             val obj = arr.optJSONObjectDirect(i) ?: continue
             val appId = obj.optStringDirect("appId").trimDirect()
             val bytes = obj.optLongDirect("bytes")
@@ -1664,31 +1664,31 @@ object DownloadHistoryExport {
         exportedAtMillis: Long = nowMillisDirect(),
     ): String {
         val records = jsonArrayOfDirect(DownloadRecords.list(context)) { r ->
-                JSONObject()
-                    .put("appId", r.appId)
-                    .put("appName", r.appName)
-                    .put("version", r.version)
-                    .put("timeMillis", r.timeMillis)
-                    .put("ok", r.ok)
-                    .put("note", r.note)
+                jsonObjectDirect()
+                    .putDirect("appId", r.appId)
+                    .putDirect("appName", r.appName)
+                    .putDirect("version", r.version)
+                    .putDirect("timeMillis", r.timeMillis)
+                    .putDirect("ok", r.ok)
+                    .putDirect("note", r.note)
         }
         val stats = DownloadTrafficStore.stats(context, exportedAtMillis)
-        return JSONObject()
-            .put("app", "TuxunOpen")
-            .put("type", "download-history")
-            .put("version", 1)
-            .put("exportedAt", exportedAtMillis)
-            .put("estimateNotice", DownloadTrafficStore.ESTIMATE_NOTICE)
-            .put("records", records)
-            .put("traffic", DownloadTrafficStore.exportJsonArray(context))
-            .put(
+        return jsonObjectDirect()
+            .putDirect("app", "TuxunOpen")
+            .putDirect("type", "download-history")
+            .putDirect("version", 1)
+            .putDirect("exportedAt", exportedAtMillis)
+            .putDirect("estimateNotice", DownloadTrafficStore.ESTIMATE_NOTICE)
+            .putDirect("records", records)
+            .putDirect("traffic", DownloadTrafficStore.exportJsonArray(context))
+            .putDirect(
                 "trafficSummary",
-                JSONObject()
-                    .put("totalBytes", stats.totalBytes)
-                    .put("totalCount", stats.totalCount)
-                    .put("wifiBytes", stats.wifiBytes)
-                    .put("mobileBytes", stats.mobileBytes)
-                    .put("last30DaysBytes", stats.last30DaysBytes),
+                jsonObjectDirect()
+                    .putDirect("totalBytes", stats.totalBytes)
+                    .putDirect("totalCount", stats.totalCount)
+                    .putDirect("wifiBytes", stats.wifiBytes)
+                    .putDirect("mobileBytes", stats.mobileBytes)
+                    .putDirect("last30DaysBytes", stats.last30DaysBytes),
             )
             .toString(2)
     }
@@ -1697,7 +1697,7 @@ object DownloadHistoryExport {
     fun exportCsv(context: Context): String {
         fun cell(value: String): String =
             "\"" + value.replaceDirect("\"", "\"\"") + "\""
-        val sb = StringBuilder()
+        val sb = stringBuilderDirect()
         sb.appendLineDirect(
             "time,appId,appName,version,bytes,size,network,ok",
         )
@@ -1708,14 +1708,14 @@ object DownloadHistoryExport {
                     cell(e.appId),
                     cell(e.appName),
                     cell(e.version),
-                    e.bytes.toString(),
+                    e.bytes.toStringDirect(),
                     cell(formatTrafficSize(e.bytes)),
                     cell(e.networkKind.label),
                     if (e.ok) "1" else "0",
                 ).joinDirect(","),
             )
         }
-        return sb.toString().trimEndDirect()
+        return sb.toStringDirect().trimEndDirect()
     }
 
     /** Plain-text history + traffic summary for the share sheet. */
@@ -1725,7 +1725,7 @@ object DownloadHistoryExport {
     ): String {
         val records = DownloadRecords.list(context)
         val stats = DownloadTrafficStore.stats(context, nowMillis)
-        val sb = StringBuilder()
+        val sb = stringBuilderDirect()
         sb.appendLineDirect("TuxunOpen 下载历史")
         sb.appendLineDirect("导出时间：${formatDateTime(nowMillis)}")
         sb.appendLineDirect(stats.summary)
@@ -1762,7 +1762,7 @@ object DownloadHistoryExport {
                     r.note,
             )
         }
-        return sb.toString().trimEndDirect()
+        return sb.toStringDirect().trimEndDirect()
     }
 }
 

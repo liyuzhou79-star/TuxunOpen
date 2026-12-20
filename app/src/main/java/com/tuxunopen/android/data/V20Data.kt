@@ -1216,7 +1216,7 @@ object FeatureChecklist {
     }
 
     private fun buildShareText(versionLabel: String): String {
-        val sb = StringBuilder()
+        val sb = stringBuilderDirect()
         sb.appendLineDirect(
             "TuxunOpen 全功能清单" +
                 if (versionLabel.isBlankDirect()) {
@@ -1241,7 +1241,7 @@ object FeatureChecklist {
                 }
             }
         }
-        return sb.toString().trimEndDirect()
+        return sb.toStringDirect().trimEndDirect()
     }
 
     /** Markdown export with the same content as [toShareText]. */
@@ -1259,7 +1259,7 @@ object FeatureChecklist {
     }
 
     private fun buildMarkdown(versionLabel: String): String {
-        val sb = StringBuilder()
+        val sb = stringBuilderDirect()
         sb.appendLineDirect(
             "# TuxunOpen 全功能清单" +
                 if (versionLabel.isBlankDirect()) {
@@ -1290,7 +1290,7 @@ object FeatureChecklist {
                 )
             }
         }
-        return sb.toString().trimEndDirect()
+        return sb.toStringDirect().trimEndDirect()
     }
 
     /** JSON export: groups with their items, ids included. */
@@ -1299,30 +1299,30 @@ object FeatureChecklist {
             FeatureGroup.entries,
         ) { group ->
             val itemsArr = jsonArrayOfDirect(byGroup(group)) { item ->
-                    JSONObject()
-                        .put("id", item.id)
-                        .put("title", item.title)
-                        .put("description", item.description)
-                        .put("entry", item.entry)
-                        .put("sinceVersion", item.sinceVersion)
-                        .put("note", item.note)
-                        .put("iconId", item.iconId)
-                        .put(
+                    jsonObjectDirect()
+                        .putDirect("id", item.id)
+                        .putDirect("title", item.title)
+                        .putDirect("description", item.description)
+                        .putDirect("entry", item.entry)
+                        .putDirect("sinceVersion", item.sinceVersion)
+                        .putDirect("note", item.note)
+                        .putDirect("iconId", item.iconId)
+                        .putDirect(
                             "action",
                             item.action?.id ?: JSONObject.NULL,
                         )
             }
-            JSONObject()
-                .put("id", group.id)
-                .put("label", group.label)
-                .put("description", group.description)
-                .put("items", itemsArr)
+            jsonObjectDirect()
+                .putDirect("id", group.id)
+                .putDirect("label", group.label)
+                .putDirect("description", group.description)
+                .putDirect("items", itemsArr)
         }
-        return JSONObject()
-            .put("kind", "tuxunopen-feature-checklist")
-            .put("version", versionLabel)
-            .put("totalCount", totalCount)
-            .put("groups", groupsArr)
+        return jsonObjectDirect()
+            .putDirect("kind", "tuxunopen-feature-checklist")
+            .putDirect("version", versionLabel)
+            .putDirect("totalCount", totalCount)
+            .putDirect("groups", groupsArr)
     }
 }
 
@@ -1557,7 +1557,7 @@ data class CatalogCoverageReport(
     /** One plain paragraph for the report header. */
     fun summaryLine(): String {
         if (isEmpty) return "目录是空的，还没有可报告的收录。"
-        val sb = StringBuilder()
+        val sb = stringBuilderDirect()
         sb.append(
             "目录共 $totalCount 个 App、$categoryCount 个分类、" +
             "$authorCount 位作者、$licenseCount 种许可证；" +
@@ -1580,7 +1580,7 @@ data class CatalogCoverageReport(
                 "另有 ${duplicateGroups.size} 组重复条目要修。",
             )
         }
-        return sb.toString()
+        return sb.toStringDirect()
     }
 
     /**
@@ -1598,7 +1598,7 @@ data class CatalogCoverageReport(
         sourceFellBack: Boolean = false,
         refreshError: String = "",
     ): String {
-        val sb = StringBuilder()
+        val sb = stringBuilderDirect()
         sb.appendLineDirect("TuxunOpen 目录覆盖报告")
         if (storeVersion.isNotBlankDirect()) {
             sb.appendLineDirect("商店版本 v$storeVersion，目录共 $totalCount 个 App")
@@ -1693,7 +1693,7 @@ data class CatalogCoverageReport(
                 )
             }
         }
-        return sb.toString().trimEndDirect()
+        return sb.toStringDirect().trimEndDirect()
     }
 
     /** Markdown export with the same content as [toShareText]. */
@@ -1703,7 +1703,7 @@ data class CatalogCoverageReport(
         sourceLabel: String = "",
         fetchedAtLabel: String = "",
     ): String {
-        val sb = StringBuilder()
+        val sb = stringBuilderDirect()
         sb.appendLineDirect("# TuxunOpen 目录覆盖报告")
         sb.appendLineDirect()
         if (storeVersion.isNotBlankDirect()) {
@@ -1798,19 +1798,19 @@ data class CatalogCoverageReport(
                 )
             }
         }
-        return sb.toString().trimEndDirect()
+        return sb.toStringDirect().trimEndDirect()
     }
 
     /** JSON export: scale counts, metrics with gap ids, duplicates. */
     fun toJson(): JSONObject {
         val metricsArr = jsonArrayOfDirect(metrics) { metric ->
             val missingArr = jsonArrayOfDirect(metric.missingApps) { it.id }
-            JSONObject()
-                    .put("id", metric.id)
-                    .put("label", metric.label)
-                    .put("covered", metric.coveredCount)
-                    .put("applicable", metric.applicableCount)
-                    .put(
+            jsonObjectDirect()
+                    .putDirect("id", metric.id)
+                    .putDirect("label", metric.label)
+                    .putDirect("covered", metric.coveredCount)
+                    .putDirect("applicable", metric.applicableCount)
+                    .putDirect(
                     "percent",
                     if (metric.percent < 0) {
                         JSONObject.NULL
@@ -1818,52 +1818,52 @@ data class CatalogCoverageReport(
                         metric.percent
                     },
                 )
-                    .put("core", metric.isCore)
-                    .put("note", metric.note)
-                    .put("missingAppIds", missingArr)
+                    .putDirect("core", metric.isCore)
+                    .putDirect("note", metric.note)
+                    .putDirect("missingAppIds", missingArr)
         }
         val dupArr = jsonArrayOfDirect(duplicateGroups) { group ->
             val idsArr = jsonArrayOfDirect(group.apps) { it.id }
-            JSONObject()
-                .put("kind", group.kind)
-                .put("key", group.key)
-                .put("appIds", idsArr)
+            jsonObjectDirect()
+                .putDirect("kind", group.kind)
+                .putDirect("key", group.key)
+                .putDirect("appIds", idsArr)
         }
-        return JSONObject()
-            .put("kind", "tuxunopen-catalog-coverage")
-            .put("generatedAt", generatedAt)
-            .put("totalCount", totalCount)
-            .put("categoryCount", categoryCount)
-            .put("authorCount", authorCount)
-            .put("licenseCount", licenseCount)
-            .put("inStoreCount", inStoreCount)
-            .put("externalCount", externalCount)
-            .put("curatedCount", curatedCount)
-            .put("autoCount", autoCount)
-            .put("featuredCount", featuredCount)
-            .put("staleCount", staleCount)
-            .put("screenshotTotal", screenshotTotal)
-            .put("historyEntryTotal", historyEntryTotal)
-            .put("completenessScore", completenessScore)
-            .put("averageCoveragePercent", averageCoveragePercent)
-            .put("apkTotalBytes", apkTotalBytes)
-            .put("apkSizedCount", apkSizedCount)
-            .put("apkMedianBytes", apkMedianBytes)
-            .put("qualityScoredCount", qualityScoredCount)
-            .put("qualityAverage", qualityAverage)
-            .put("healthScoredCount", healthScoredCount)
-            .put("healthAverage", healthAverage)
-            .put(
+        return jsonObjectDirect()
+            .putDirect("kind", "tuxunopen-catalog-coverage")
+            .putDirect("generatedAt", generatedAt)
+            .putDirect("totalCount", totalCount)
+            .putDirect("categoryCount", categoryCount)
+            .putDirect("authorCount", authorCount)
+            .putDirect("licenseCount", licenseCount)
+            .putDirect("inStoreCount", inStoreCount)
+            .putDirect("externalCount", externalCount)
+            .putDirect("curatedCount", curatedCount)
+            .putDirect("autoCount", autoCount)
+            .putDirect("featuredCount", featuredCount)
+            .putDirect("staleCount", staleCount)
+            .putDirect("screenshotTotal", screenshotTotal)
+            .putDirect("historyEntryTotal", historyEntryTotal)
+            .putDirect("completenessScore", completenessScore)
+            .putDirect("averageCoveragePercent", averageCoveragePercent)
+            .putDirect("apkTotalBytes", apkTotalBytes)
+            .putDirect("apkSizedCount", apkSizedCount)
+            .putDirect("apkMedianBytes", apkMedianBytes)
+            .putDirect("qualityScoredCount", qualityScoredCount)
+            .putDirect("qualityAverage", qualityAverage)
+            .putDirect("healthScoredCount", healthScoredCount)
+            .putDirect("healthAverage", healthAverage)
+            .putDirect(
                 "freshness",
-                JSONObject()
-                    .put("fresh30", freshness.fresh30)
-                    .put("days31To90", freshness.days31To90)
-                    .put("days91To365", freshness.days91To365)
-                    .put("olderThan365", freshness.olderThan365)
-                    .put("unknownDate", freshness.unknownDate),
+                jsonObjectDirect()
+                    .putDirect("fresh30", freshness.fresh30)
+                    .putDirect("days31To90", freshness.days31To90)
+                    .putDirect("days91To365", freshness.days91To365)
+                    .putDirect("olderThan365", freshness.olderThan365)
+                    .putDirect("unknownDate", freshness.unknownDate),
             )
-            .put("metrics", metricsArr)
-            .put("duplicates", dupArr)
+            .putDirect("metrics", metricsArr)
+            .putDirect("duplicates", dupArr)
     }
 }
 

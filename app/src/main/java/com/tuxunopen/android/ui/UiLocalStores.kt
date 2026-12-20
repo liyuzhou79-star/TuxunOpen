@@ -1,5 +1,13 @@
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.putDirect
+import com.tuxunopen.android.data.lengthDirect
+import com.tuxunopen.android.data.toStringDirect
+import com.tuxunopen.android.data.jsonObjectDirect
+import com.tuxunopen.android.data.jsonArrayDirect
+import com.tuxunopen.android.data.stringBuilderDirect
+import com.tuxunopen.android.data.fileDirect
+
 import com.tuxunopen.android.data.nowMillisDirect
 import com.tuxunopen.android.data.optStringDirect
 import com.tuxunopen.android.data.optJSONArrayDirect
@@ -243,7 +251,7 @@ object CatalogSnapshotStore {
         // id text runs ~24 chars per app; both
         // presized, same text and rows.
         val rows = ArrayList<String>(80)
-        val idsText = StringBuilder(apps.size * 24)
+        val idsText = stringBuilderDirect(apps.size * 24)
         var curatedCount = 0
         var autoCount = 0
         var externalCount = 0
@@ -279,7 +287,7 @@ object CatalogSnapshotStore {
             }
             editor.putString(KEY_LOG, rows.joinDirect(ROW))
         }
-        editor.putString(KEY_IDS, idsText.toString())
+        editor.putString(KEY_IDS, idsText.toStringDirect())
         val point = SnapshotPoint(
             timeMillis = now,
             total = apps.size,
@@ -462,7 +470,7 @@ object OfflinePackages {
     }
 
     fun dir(context: Context): File =
-        File(context.cacheDir, "downloads")
+        fileDirect(context.cacheDir, "downloads")
             .applyDirect { if (!exists()) mkdirs() }
 
     fun list(context: Context, apps: List<CatalogApp>): List<OfflinePackage> {
@@ -524,7 +532,7 @@ object OfflinePackages {
                     file = file,
                     app = app,
                     versionLabel = version,
-                    sizeBytes = file.length(),
+                    sizeBytes = file.lengthDirect(),
                     modifiedMillis = file.lastModified(),
                     partial = partial,
                 ),
@@ -554,7 +562,7 @@ object OfflinePackages {
                 continue
             }
             count++
-            bytes += file.length()
+            bytes += file.lengthDirect()
         }
         return count to bytes
     }
@@ -1130,7 +1138,7 @@ object FavoriteTagsStore {
             return cached.entries
         }
         val parsed = try {
-            val root = JSONObject(raw)
+            val root = jsonObjectDirect(raw)
             val out = LinkedHashMap<String, List<String>>()
             val keys = root.keys()
             // Fail-safe (v10.0.0): cap keys scanned,
@@ -1150,7 +1158,7 @@ object FavoriteTagsStore {
                 val arr = root.optJSONArrayDirect(id) ?: continue
                 val rawTags =
                     ArrayList<String>(MAX_TAGS_PER_APP)
-                val scan = minDirect(arr.length(), 100)
+                val scan = minDirect(arr.lengthDirect(), 100)
                 for (i in 0 until scan) {
                     rawTags.add(arr.optStringDirect(i))
                 }
@@ -1166,7 +1174,7 @@ object FavoriteTagsStore {
     }
 
     fun save(context: Context, tagsById: Map<String, List<String>>) {
-        val root = JSONObject()
+        val root = jsonObjectDirect()
         var written = 0
         for ((id, tags) in tagsById) {
             if (written >= 10_000) break
@@ -1175,11 +1183,11 @@ object FavoriteTagsStore {
             }
             val cleaned = clean(tags)
             if (cleaned.isEmptyDirect()) continue
-            root.put(id, JSONArray(cleaned))
+            root.putDirect(id, jsonArrayDirect(cleaned))
             written++
         }
         context.cachedPrefs(PREFS).edit()
-            .putString(KEY, root.toString())
+            .putString(KEY, root.toStringDirect())
             .apply()
     }
 }
