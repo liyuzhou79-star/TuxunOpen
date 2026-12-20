@@ -58,7 +58,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
@@ -136,8 +135,7 @@ private fun StatBar(label: String, valueText: String, fraction: Float) {
             )
             Text(
                 valueText,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = sharedTextStyle(1, FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.primary,
             )
         }
@@ -145,7 +143,7 @@ private fun StatBar(label: String, valueText: String, fraction: Float) {
         LinearProgressIndicator(
             progress = { fraction.coerceInDirect(0f, 1f) },
             modifier = SharedFillMaxWidthHeight8
-                .clip(MaterialTheme.shapes.extraSmall),
+                .then(sharedClipModifier(MaterialTheme.shapes.extraSmall)),
         )
     }
 }
@@ -160,8 +158,7 @@ private fun InfoCard(title: String, body: String) {
         Column(modifier = SharedPadding18) {
             Text(
                 title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                style = sharedTextStyle(0, FontWeight.Bold),
             )
             Spacer(SharedHeight6)
             Text(
@@ -286,8 +283,7 @@ fun AppHealthScreen(
                             Spacer(SharedWidth10)
                             Text(
                                 "平均健康分 ${report.averageScore} / 100",
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.Bold,
+                                style = sharedTextStyle(3, FontWeight.Bold),
                                 color = MaterialTheme.colorScheme
                                     .onPrimaryContainer,
                             )
@@ -441,8 +437,7 @@ private fun HealthEntryCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         entry.app.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        style = sharedTextStyle(0, FontWeight.SemiBold),
                     )
                     Text(
                         "本机 " + (entry.installed.versionName ?: "未知版本") +
@@ -517,8 +512,7 @@ private fun HealthEntryCard(
                             Text(
                                 issue.title + "（" +
                                     issue.severity.label + "）",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
+                                style = sharedTextStyle(4, FontWeight.SemiBold),
                             )
                             Text(
                                 issue.detail,
@@ -660,8 +654,7 @@ private fun RecommendCard(
                     // horizontal cards uneven heights.
                     Text(
                         rec.app.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        style = sharedTextStyle(0, FontWeight.SemiBold),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -969,8 +962,7 @@ fun TrafficStatsScreen(
                                     else -> "现在连的是" +
                                         currentKind.label
                                 },
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
+                                style = sharedTextStyle(2, FontWeight.Bold),
                                 color = MaterialTheme.colorScheme
                                     .onPrimaryContainer,
                             )
@@ -1007,8 +999,7 @@ fun TrafficStatsScreen(
                             Spacer(SharedHeight6)
                             Text(
                                 note ?: "",
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
+                                style = sharedTextStyle(1, FontWeight.SemiBold),
                                 color = MaterialTheme.colorScheme
                                     .onPrimaryContainer,
                             )
@@ -1028,8 +1019,7 @@ fun TrafficStatsScreen(
                     ) {
                         Text(
                             "按网络类型（估算）",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(0, FontWeight.Bold),
                         )
                         if (stats.isEmpty) {
                             Text(
@@ -1087,8 +1077,7 @@ fun TrafficStatsScreen(
                     ) {
                         Text(
                             "近 14 天",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(0, FontWeight.Bold),
                         )
                         if (stats.isEmpty) {
                             Text(
@@ -1197,8 +1186,7 @@ fun TrafficStatsScreen(
                     Column(modifier = SharedPadding18) {
                         Text(
                             "导出下载历史",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(0, FontWeight.Bold),
                         )
                         Spacer(SharedHeight6)
                         Text(

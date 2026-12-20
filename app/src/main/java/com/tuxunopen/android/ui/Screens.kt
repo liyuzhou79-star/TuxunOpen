@@ -11,7 +11,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.foundation.background
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -91,7 +90,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -499,14 +497,13 @@ fun CatalogFreshness(state: StoreState) {
         ) {
             Box(
                 modifier = SharedSize44
-                    .clip(MaterialTheme.shapes.large)
-                    .background(
+                    .then(sharedClipModifier(MaterialTheme.shapes.large))
+                    .then(sharedBackgroundModifier(
                         if (cs.refreshError != null) {
                             MaterialTheme.colorScheme.errorContainer
                         } else {
                             MaterialTheme.colorScheme.primaryContainer
-                        },
-                    ),
+                        })),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -523,8 +520,7 @@ fun CatalogFreshness(state: StoreState) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "共 ${cs.catalog.apps.size} 个开源 App",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = sharedTextStyle(0, FontWeight.Bold),
                 )
                 Text(
                     text = cs.refreshError
@@ -594,8 +590,7 @@ private fun HomeStat(value: String, label: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             value,
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
+            style = sharedTextStyle(5, FontWeight.Bold),
         )
         Text(
             label,
@@ -1556,15 +1551,13 @@ fun HomeScreen(
                                         Box(
                                             modifier = Modifier
                                                 .size(44.dp)
-                                                .clip(
+                                                .then(sharedClipModifier(
                                                     MaterialTheme.shapes
-                                                        .large,
-                                                )
-                                                .background(
+                                                        .large))
+                                                .then(sharedBackgroundModifier(
                                                     MaterialTheme
                                                         .colorScheme
-                                                        .secondaryContainer,
-                                                ),
+                                                        .secondaryContainer)),
                                             contentAlignment =
                                                 Alignment.Center,
                                         ) {
@@ -1611,13 +1604,11 @@ fun HomeScreen(
                                 ) {
                                     Box(
                                         modifier = SharedSize44
-                                            .clip(
-                                                MaterialTheme.shapes.large,
-                                            )
-                                            .background(
+                                            .then(sharedClipModifier(
+                                                MaterialTheme.shapes.large))
+                                            .then(sharedBackgroundModifier(
                                                 MaterialTheme.colorScheme
-                                                    .secondaryContainer,
-                                            ),
+                                                    .secondaryContainer)),
                                         contentAlignment =
                                             Alignment.Center,
                                     ) {
@@ -1710,16 +1701,14 @@ fun HomeScreen(
                                                     Box(
                                                         modifier = Modifier
                                                             .size(44.dp)
-                                                            .clip(
+                                                            .then(sharedClipModifier(
                                                                 MaterialTheme
                                                                     .shapes
-                                                                    .large,
-                                                            )
-                                                            .background(
+                                                                    .large))
+                                                            .then(sharedBackgroundModifier(
                                                                 MaterialTheme
                                                                     .colorScheme
-                                                                    .secondaryContainer,
-                                                            ),
+                                                                    .secondaryContainer)),
                                                         contentAlignment =
                                                             Alignment.Center,
                                                     ) {
@@ -2760,8 +2749,7 @@ private fun CategoryStat(value: String, label: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             value,
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
+            style = sharedTextStyle(5, FontWeight.Bold),
             color = MaterialTheme.colorScheme.onPrimaryContainer,
         )
         Text(
@@ -2832,11 +2820,10 @@ private fun CategoryHeaderStats(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = SharedSize48
-                        .clip(MaterialTheme.shapes.large)
-                        .background(
+                        .then(sharedClipModifier(MaterialTheme.shapes.large))
+                        .then(sharedBackgroundModifier(
                             MaterialTheme.colorScheme
-                                .surfaceContainerLowest,
-                        ),
+                                .surfaceContainerLowest)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -2850,8 +2837,7 @@ private fun CategoryHeaderStats(
                 Spacer(SharedWidth14)
                 Text(
                     category + " · " + group.size + " 个 App",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
+                    style = sharedTextStyle(2, FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -3054,8 +3040,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             ) {
                 Text(
                     "最近搜过",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = sharedTextStyle(0, FontWeight.SemiBold),
                 )
                 for (h in history) {
                     InputChip(
@@ -3098,8 +3083,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             ) {
                 Text(
                     "热门",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = sharedTextStyle(0, FontWeight.SemiBold),
                 )
                 for (kw in HOT_KEYWORDS) {
                     FilterChip(
@@ -3158,8 +3142,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         ) {
             Text(
                     "保存的搜索",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = sharedTextStyle(0, FontWeight.SemiBold),
                 )
             for (saved in state.savedSearches) {
                 FilterChip(
@@ -3213,8 +3196,7 @@ exit = SharedFadeExit,
 ) {
             Text(
                 savedFeedback ?: "",
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = sharedTextStyle(1, FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(
                     horizontal = 16.dp, vertical = 2.dp,
@@ -3552,8 +3534,7 @@ exit = SharedFadeExit,
             ) {
                 Text(
                     "你是不是想搜",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = sharedTextStyle(0, FontWeight.SemiBold),
                 )
                 for (suggestion in suggestions) {
                     FilterChip(
@@ -3608,8 +3589,7 @@ exit = SharedFadeExit,
                 )
                 Text(
                     "热门搜索",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = sharedTextStyle(0, FontWeight.Bold),
                 )
                 FlowRow(
                     horizontalArrangement = SpacedBy8,
@@ -3628,8 +3608,7 @@ exit = SharedFadeExit,
                 }
                 Text(
                     "大家都在用",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = sharedTextStyle(0, FontWeight.Bold),
                 )
                 // Perf (v10.12.0): central top-five
                 // cache; the search page rescanned the
@@ -3836,8 +3815,7 @@ fun BatchProgressCard(state: StoreState) {
                             }
                     else -> "已下好 $ready 个，等你安装"
                 },
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
+                style = sharedTextStyle(2, FontWeight.Bold),
                 color = MaterialTheme.colorScheme
                     .onPrimaryContainer,
             )
@@ -3857,8 +3835,7 @@ fun BatchProgressCard(state: StoreState) {
             if (retryNote != null) {
                 Text(
                     text = retryNote,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = sharedTextStyle(1, FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme
                         .onPrimaryContainer,
                 )
@@ -3949,7 +3926,7 @@ fun BatchProgressCard(state: StoreState) {
             LinearProgressIndicator(
                 progress = { fraction },
                 modifier = SharedFillMaxWidth.height(10.dp)
-                    .clip(MaterialTheme.shapes.extraSmall),
+                    .then(sharedClipModifier(MaterialTheme.shapes.extraSmall)),
             )
             Text(
                 text = "总进度 ${(fraction * 100).toInt()}%",
@@ -4545,24 +4522,23 @@ fun HomeSkeleton() {
     ) {
         Text(
             "正在加载目录…",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
+            style = sharedTextStyle(0, FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Box(
             modifier = SharedFillMaxWidth.height(72.dp)
-                .clip(MaterialTheme.shapes.large).background(block),
+                .then(sharedClipModifier(MaterialTheme.shapes.large)).then(sharedBackgroundModifier(block)),
         )
         Row(horizontalArrangement = PageSpacedBy10) {
             Box(
                 modifier = Modifier.weight(1f).height(96.dp)
-                    .clip(MaterialTheme.shapes.extraLarge)
-                    .background(block),
+                    .then(sharedClipModifier(MaterialTheme.shapes.extraLarge))
+                    .then(sharedBackgroundModifier(block)),
             )
             Box(
                 modifier = Modifier.weight(1f).height(96.dp)
-                    .clip(MaterialTheme.shapes.extraLarge)
-                    .background(block),
+                    .then(sharedClipModifier(MaterialTheme.shapes.extraLarge))
+                    .then(sharedBackgroundModifier(block)),
             )
         }
         repeatDirect(6) {
@@ -4577,37 +4553,37 @@ fun HomeSkeleton() {
                 ) {
                     Box(
                         modifier = Modifier.size(52.dp)
-                            .clip(MaterialTheme.shapes.large)
-                            .background(block),
+                            .then(sharedClipModifier(MaterialTheme.shapes.large))
+                            .then(sharedBackgroundModifier(block)),
                     )
                     Spacer(SharedWidth14)
                     Column(modifier = Modifier.weight(1f)) {
                         Box(
                             modifier = Modifier.fillMaxWidth(0.55f)
                                 .height(18.dp)
-                                .clip(MaterialTheme.shapes.small)
-                                .background(block),
+                                .then(sharedClipModifier(MaterialTheme.shapes.small))
+                                .then(sharedBackgroundModifier(block)),
                         )
                         Spacer(SharedHeight8)
                         Box(
                             modifier = Modifier.fillMaxWidth(0.85f)
                                 .height(14.dp)
-                                .clip(MaterialTheme.shapes.small)
-                                .background(block),
+                                .then(sharedClipModifier(MaterialTheme.shapes.small))
+                                .then(sharedBackgroundModifier(block)),
                         )
                         Spacer(SharedHeight8)
                         Box(
                             modifier = Modifier.fillMaxWidth(0.4f)
                                 .height(12.dp)
-                                .clip(MaterialTheme.shapes.small)
-                                .background(block),
+                                .then(sharedClipModifier(MaterialTheme.shapes.small))
+                                .then(sharedBackgroundModifier(block)),
                         )
                     }
                     Spacer(SharedWidth10)
                     Box(
                         modifier = SharedWidthIn64To96.height(40.dp)
-                            .clip(MaterialTheme.shapes.extraLarge)
-                            .background(block),
+                            .then(sharedClipModifier(MaterialTheme.shapes.extraLarge))
+                            .then(sharedBackgroundModifier(block)),
                     )
                 }
             }
@@ -4687,10 +4663,9 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             ) {
                 Box(
                     modifier = Modifier.size(120.dp)
-                        .clip(MaterialTheme.shapes.extraLarge)
-                        .background(
-                            MaterialTheme.colorScheme.primaryContainer,
-                        ),
+                        .then(sharedClipModifier(MaterialTheme.shapes.extraLarge))
+                        .then(sharedBackgroundModifier(
+                            MaterialTheme.colorScheme.primaryContainer)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -4704,8 +4679,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                 Spacer(Modifier.height(28.dp))
                 Text(
                     title,
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = sharedTextStyle(5, FontWeight.Bold),
                 )
                 Spacer(SharedHeight12)
                 Text(
@@ -4724,15 +4698,14 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     modifier = Modifier
                         .padding(horizontal = 4.dp)
                         .size(if (i == page) 10.dp else 8.dp)
-                        .clip(CircleShape)
-                        .background(
+                        .then(sharedClipModifier(CircleShape))
+                        .then(sharedBackgroundModifier(
                             if (i == page) {
                                 MaterialTheme.colorScheme.primary
                             } else {
                                 MaterialTheme.colorScheme
                                     .surfaceContainerHigh
-                            },
-                        ),
+                            })),
                 )
             }
         }

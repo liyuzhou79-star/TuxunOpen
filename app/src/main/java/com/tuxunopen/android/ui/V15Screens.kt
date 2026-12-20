@@ -63,7 +63,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -550,10 +549,9 @@ exit = SharedFadeExit,
                                 progress = { progress },
                                 modifier = SharedFillMaxWidth
                                     .height(8.dp)
-                                    .clip(
+                                    .then(sharedClipModifier(
                                         MaterialTheme.shapes
-                                            .extraSmall,
-                                    ),
+                                            .extraSmall)),
                             )
                             for (id in operation.appIds) {
                                 val app = appsById[id]
@@ -1606,8 +1604,7 @@ fun PreloadSettingsCard(state: StoreState) {
         Spacer(SharedHeight10)
         Text(
             "每轮最多预加载几张",
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
+            style = sharedTextStyle(4, FontWeight.SemiBold),
         )
         Spacer(SharedHeight6)
         FlowRow(
@@ -1694,7 +1691,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 progress = { share },
                 modifier = SharedFillMaxWidth
                     .height(8.dp)
-                    .clip(MaterialTheme.shapes.extraSmall),
+                    .then(sharedClipModifier(MaterialTheme.shapes.extraSmall)),
             )
         }
         Spacer(SharedHeight10)
@@ -1756,8 +1753,7 @@ exit = SharedFadeExit,
 ) {
             Text(
                 state.preloadNote ?: "",
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = sharedTextStyle(1, FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.primary,
                 modifier = SharedPaddingTop8,
             )

@@ -84,6 +84,7 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -100,11 +101,13 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -126,6 +129,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.util.IdentityHashMap
 import java.net.HttpURLConnection
 import java.net.URL
 import com.tuxunopen.android.data.hasSchemePrefixDirect
@@ -702,6 +706,86 @@ internal val RowContentPadding2 = PaddingValues(
 internal val ZeroContentPadding = PaddingValues(0.dp)
 internal val PageSpacedBy10 = Arrangement.spacedBy(10.dp)
 
+// Perf (v10.55.0): text sites passing both a theme
+// typography slot and a font weight made Text() merge
+// the weight into a fresh TextStyle copy on every
+// recomposition (117 sites, twelve combinations).
+// Pre-merge once per typography identity + slot +
+// weight; the result is base.copy(fontWeight = w),
+// exactly what the merge produced. A theme typography
+// change clears the table. Main thread only.
+private var cachedTextStylesFor: Typography? = null
+private val cachedTextStyles = HashMap<Int, TextStyle>()
+
+@Composable
+internal fun sharedTextStyle(
+    slot: Int,
+    weight: FontWeight,
+): TextStyle {
+    val typography = MaterialTheme.typography
+    if (cachedTextStylesFor !== typography) {
+        cachedTextStylesFor = typography
+        cachedTextStyles.clear()
+    }
+    val key = slot * 1000 + weight.weight
+    val cached = cachedTextStyles[key]
+    if (cached != null) return cached
+    val base = when (slot) {
+        0 -> typography.titleMedium
+        1 -> typography.bodyMedium
+        2 -> typography.titleLarge
+        3 -> typography.headlineSmall
+        4 -> typography.titleSmall
+        5 -> typography.headlineMedium
+        6 -> typography.labelMedium
+        else -> typography.labelLarge
+    }
+    val fresh = base.copy(fontWeight = weight)
+    if (cachedTextStyles.size >= 32) {
+        cachedTextStyles.clear()
+    }
+    cachedTextStyles[key] = fresh
+    return fresh
+}
+
+// Perf (v10.55.0): chained clip/background sites
+// rebuilt a modifier element on every recomposition.
+// Modifier elements are immutable and stateless, so
+// cache one Modifier per shape identity / color
+// value and then() it; corner radius, clip bounds
+// and background color are identical. Tables are
+// capped; composition is main-thread only.
+private val cachedClipModifiers =
+    IdentityHashMap<Shape, Modifier>()
+
+internal fun sharedClipModifier(shape: Shape): Modifier {
+    val cached = cachedClipModifiers[shape]
+    if (cached != null) return cached
+    val fresh = Modifier.clip(shape)
+    if (cachedClipModifiers.size >= 16) {
+        cachedClipModifiers.clear()
+    }
+    cachedClipModifiers[shape] = fresh
+    return fresh
+}
+
+private val cachedBackgroundModifiers =
+    HashMap<Long, Modifier>()
+
+internal fun sharedBackgroundModifier(
+    color: Color,
+): Modifier {
+    val key = color.value.toLong()
+    val cached = cachedBackgroundModifiers[key]
+    if (cached != null) return cached
+    val fresh = Modifier.background(color)
+    if (cachedBackgroundModifiers.size >= 64) {
+        cachedBackgroundModifiers.clear()
+    }
+    cachedBackgroundModifiers[key] = fresh
+    return fresh
+}
+
 // Perf (v10.54.0): bare lazy-item animation
 // evaluated three default spring specs on every
 // recomposition of every item. Shared specs with
@@ -824,7 +908,7 @@ internal val SharedWidthIn104To160: Modifier = Modifier.widthIn(min = 104.dp, ma
 internal val SharedFillMaxWidthHeight8: Modifier = SharedFillMaxWidth.height(8.dp)
 internal val SharedFillMaxWidthPaddingV5: Modifier = SharedFillMaxWidth.padding(vertical = 5.dp)
 internal val SharedFillMaxWidthPadding14: Modifier = SharedFillMaxWidth.padding(14.dp)
-internal val SharedSize56CircleClip: Modifier = SharedSize56.clip(CircleShape)
+internal val SharedSize56CircleClip: Modifier = SharedSize56.then(sharedClipModifier(CircleShape))
 internal val SharedFillMaxWidthHeightInMin52: Modifier =
     SharedFillMaxWidth.heightIn(min = 52.dp)
 internal val SharedFillMaxWidthHeightInMin56: Modifier =
@@ -1949,7 +2033,7 @@ fun InstallButton(
                         progress = { state.percent / 100f },
                         modifier = SharedFillMaxWidth
                             .height(6.dp)
-                            .clip(MaterialTheme.shapes.extraSmall),
+                            .then(sharedClipModifier(MaterialTheme.shapes.extraSmall)),
                     )
                     // Retry wiring: the downloader's plain-language
                     // note (or the attempt count) is shown, never
@@ -2119,8 +2203,7 @@ fun AppRow(
                 // the quality badge on device.
                 Text(
                     text = app.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = sharedTextStyle(0, FontWeight.Bold),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -2265,8 +2348,8 @@ fun EmptyState(
     ) {
         Box(
             modifier = Modifier.size(84.dp)
-                .clip(MaterialTheme.shapes.extraLarge)
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                .then(sharedClipModifier(MaterialTheme.shapes.extraLarge))
+                .then(sharedBackgroundModifier(MaterialTheme.colorScheme.surfaceContainerHigh)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -2279,8 +2362,7 @@ fun EmptyState(
         Spacer(SharedHeight16)
         Text(
             text = title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
+            style = sharedTextStyle(2, FontWeight.SemiBold),
         )
         Spacer(SharedHeight6)
         Text(
@@ -2302,8 +2384,7 @@ fun SectionTitle(text: String) {
     Text(
         text = text,
         // 大换新 (v6.97.0, Play section headers):
-        style = MaterialTheme.typography.headlineSmall,
-        fontWeight = FontWeight.Bold,
+        style = sharedTextStyle(3, FontWeight.Bold),
         modifier = Modifier.padding(start = 4.dp, top = 24.dp, bottom = 12.dp)
             .semantics { heading() },
     )
@@ -2341,6 +2422,6 @@ fun RemoteImage(
             contentScale = contentScale,
         )
     } else {
-        Box(modifier = modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh))
+        Box(modifier = modifier.then(sharedBackgroundModifier(MaterialTheme.colorScheme.surfaceContainerHigh)))
     }
 }

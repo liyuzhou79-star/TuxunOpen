@@ -235,8 +235,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                     } else {
                         "已选「${picked[0].name}」，再选一个"
                     },
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
+                    style = sharedTextStyle(2, FontWeight.Bold),
                 )
                 if (picked.isNotEmptyDirect()) {
                     Spacer(SharedHeight8)
@@ -316,8 +315,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             app.name,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            style = sharedTextStyle(0, FontWeight.SemiBold),
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -484,8 +482,7 @@ private fun CompareTable(
                 Column(modifier = SharedPadding18) {
                     Text(
                         "小结",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        style = sharedTextStyle(0, FontWeight.Bold),
                     )
                     Spacer(SharedHeight4)
                     Text(
@@ -533,8 +530,7 @@ private fun CompareTable(
                     Column(modifier = SharedPadding18) {
                         Text(
                             "权限差在哪",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(0, FontWeight.Bold),
                         )
                         Spacer(SharedHeight6)
                         fun plainNames(raw: List<String>): String =
@@ -668,8 +664,7 @@ private fun CompareExportCard(
         Column(modifier = SharedPadding18) {
             Text(
                 "导出对比",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                style = sharedTextStyle(0, FontWeight.Bold),
             )
             Spacer(SharedHeight4)
             Text(
@@ -854,8 +849,7 @@ private fun CompareHeadCard(
             Spacer(SharedHeight10)
             Text(
                 app.name,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                style = sharedTextStyle(0, FontWeight.Bold),
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier.clickable(role = Role.Button) {
@@ -903,8 +897,7 @@ private fun CompareRowView(row: CompareRow) {
         )
         Text(
             row.label,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
+            style = sharedTextStyle(6, FontWeight.Bold),
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = SharedWidthIn64To96
@@ -1004,8 +997,7 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
                             append(app.name)
                         }
                     },
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
+                    style = sharedTextStyle(4, FontWeight.Bold),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )

@@ -84,7 +84,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
@@ -178,8 +177,7 @@ private fun V19Card(
 private fun V19SectionTitle(text: String) {
     Text(
         text,
-        style = MaterialTheme.typography.titleLarge,
-        fontWeight = FontWeight.Bold,
+        style = sharedTextStyle(2, FontWeight.Bold),
         modifier = Modifier.padding(start = 4.dp, top = 14.dp),
     )
 }
@@ -487,8 +485,7 @@ fun SubscriptionManageScreen(
                             "订阅了 ${categorySubs.size} 个分类、" +
                                 "${authorSubs.size} 位作者、" +
                                 "${state.subscriptions.size} 个单应用更新",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(2, FontWeight.Bold),
                             color = MaterialTheme.colorScheme
                                 .onPrimaryContainer,
                             modifier = Modifier.weight(1f),
@@ -498,8 +495,7 @@ fun SubscriptionManageScreen(
                         Spacer(SharedHeight6)
                         Text(
                             "最近命中 ${recentHits.size} 个，往下翻就能看。",
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            style = sharedTextStyle(1, FontWeight.SemiBold),
                             color = MaterialTheme.colorScheme
                                 .onPrimaryContainer,
                         )
@@ -535,8 +531,7 @@ fun SubscriptionManageScreen(
                 item(key = "sub-note") {
                     Text(
                         note ?: "",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        style = sharedTextStyle(1, FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.primary,
                         modifier = SharedPaddingHorizontal4,
                     )
@@ -938,8 +933,7 @@ fun SubscriptionManageScreen(
                         Spacer(SharedWidth10)
                         Text(
                             "提醒是怎么工作的",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(0, FontWeight.Bold),
                         )
                     }
                     Spacer(SharedHeight6)
@@ -1269,8 +1263,7 @@ private fun PerfBar(
             Spacer(SharedWidth12)
             Text(
                 valueText,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = sharedTextStyle(1, FontWeight.SemiBold),
                 color = if (over) {
                     MaterialTheme.colorScheme.error
                 } else {
@@ -1283,7 +1276,7 @@ private fun PerfBar(
             progress = { fraction.coerceInDirect(0f, 1f) },
             modifier = SharedFillMaxWidth
                 .height(6.dp)
-                .clip(MaterialTheme.shapes.extraSmall),
+                .then(sharedClipModifier(MaterialTheme.shapes.extraSmall)),
             color = if (over) {
                 MaterialTheme.colorScheme.error
             } else {
@@ -1319,8 +1312,7 @@ private fun PerfKindCard(summary: PerfKindSummary) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     kind.label,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = sharedTextStyle(0, FontWeight.Bold),
                 )
                 Text(
                     kind.description,
@@ -1352,8 +1344,7 @@ private fun PerfKindCard(summary: PerfKindSummary) {
             }
             Text(
                 summary.verdict(),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = sharedTextStyle(1, FontWeight.SemiBold),
             )
             if (summary.sampleCount > 0) {
                 Spacer(SharedHeight4)
@@ -1450,8 +1441,7 @@ fun PerformanceScreen(
                                         ""
                                     }
                             },
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(2, FontWeight.Bold),
                             color = MaterialTheme.colorScheme
                                 .onPrimaryContainer,
                             modifier = Modifier.weight(1f),
@@ -1474,8 +1464,7 @@ fun PerformanceScreen(
                         Text(
                             "系统现在报内存紧张，滑列表和打开详情" +
                                 "可能变慢；关掉几个后台 App 会好些。",
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            style = sharedTextStyle(1, FontWeight.SemiBold),
                             color = MaterialTheme.colorScheme.error,
                         )
                     }
@@ -1485,8 +1474,7 @@ fun PerformanceScreen(
                 item(key = "perf-note") {
                     Text(
                         note ?: "",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        style = sharedTextStyle(1, FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.primary,
                         modifier = SharedPaddingHorizontal4,
                     )
@@ -1508,8 +1496,7 @@ fun PerformanceScreen(
                     V19Card {
                         Text(
                             "最近记录",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(0, FontWeight.Bold),
                         )
                         Spacer(SharedHeight6)
                         for (sample in report.recentSamples) {
@@ -1703,8 +1690,7 @@ fun PerformanceScreen(
                 V19Card {
                     Text(
                         "一键档位",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        style = sharedTextStyle(0, FontWeight.Bold),
                     )
                     Spacer(SharedHeight4)
                     Text(
@@ -1770,8 +1756,7 @@ fun PerformanceScreen(
                     ) {
                         Text(
                             "图片预加载",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(0, FontWeight.Bold),
                         )
                         Spacer(SharedHeight4)
                         Text(
@@ -1817,8 +1802,7 @@ fun PerformanceScreen(
                         Spacer(SharedHeight10)
                         Text(
                             "每次预加载张数",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
+                            style = sharedTextStyle(4, FontWeight.SemiBold),
                         )
                         Spacer(SharedHeight6)
                         FlowRow(
@@ -1914,8 +1898,7 @@ fun PerformanceScreen(
                     ) {
                         Text(
                             "同时下载个数",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(0, FontWeight.Bold),
                         )
                         Spacer(SharedHeight4)
                         Text(
@@ -1982,8 +1965,7 @@ fun PerformanceScreen(
                         Spacer(SharedWidth10)
                         Text(
                             "这些数字哪来的",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(0, FontWeight.Bold),
                         )
                     }
                     Spacer(SharedHeight6)
@@ -2551,8 +2533,7 @@ fun ShareCardDialog(
             ) {
                 Text(
                     "分享卡片",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
+                    style = sharedTextStyle(2, FontWeight.Bold),
                 )
                 Text(
                     "生成一张图发给朋友，图里是这个 App 的" +
@@ -2584,7 +2565,7 @@ fun ShareCardDialog(
                         bitmap = bmp.asImageBitmap(),
                         contentDescription = app.name + " 分享卡预览",
                         modifier = SharedFillMaxWidth
-                            .clip(MaterialTheme.shapes.large),
+                            .then(sharedClipModifier(MaterialTheme.shapes.large)),
                         contentScale = ContentScale.FillWidth,
                     )
                 } else {
@@ -2638,8 +2619,7 @@ fun ShareCardDialog(
                 if (note != null && bmp != null) {
                     Text(
                         note ?: "",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        style = sharedTextStyle(1, FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }

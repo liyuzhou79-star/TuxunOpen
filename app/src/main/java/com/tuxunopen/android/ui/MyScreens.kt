@@ -17,7 +17,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -114,7 +113,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -385,8 +383,7 @@ private fun MyRoot(
                 ) {
                     Text(
                         "我的开源商店",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
+                        style = sharedTextStyle(3, FontWeight.Bold),
                     )
                     // Simpler (v7.8.0): counts live on
                     // their own rows below (收藏/通知/
@@ -400,8 +397,7 @@ private fun MyRoot(
             }
             Text(
                 "常用",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                style = sharedTextStyle(0, FontWeight.Bold),
                 modifier = Modifier.padding(start = 4.dp, top = 4.dp),
             )
             GroupCard {
@@ -883,10 +879,9 @@ fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> U
     ) {
         Box(
             modifier = SharedSize44
-                .clip(MaterialTheme.shapes.large)
-                .background(
-                    MaterialTheme.colorScheme.secondaryContainer,
-                ),
+                .then(sharedClipModifier(MaterialTheme.shapes.large))
+                .then(sharedBackgroundModifier(
+                    MaterialTheme.colorScheme.secondaryContainer)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -1793,10 +1788,9 @@ private fun DownloadQueueScreen(
                                         },
                                         modifier = SharedFillMaxWidth
                                             .height(8.dp)
-                                            .clip(
+                                            .then(sharedClipModifier(
                                                 MaterialTheme.shapes
-                                                    .extraSmall,
-                                            ),
+                                                    .extraSmall)),
                                     )
                                 }
                                 DownloadState.Queued,
@@ -1805,10 +1799,9 @@ private fun DownloadQueueScreen(
                                     LinearProgressIndicator(
                                         modifier = SharedFillMaxWidth
                                             .height(8.dp)
-                                            .clip(
+                                            .then(sharedClipModifier(
                                                 MaterialTheme.shapes
-                                                    .extraSmall,
-                                            ),
+                                                    .extraSmall)),
                                     )
                                 }
                                 else -> Unit
@@ -2003,8 +1996,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     "${record.appName} ${record.version}",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
+                                    style = sharedTextStyle(0, FontWeight.SemiBold),
                                     modifier = Modifier.weight(1f),
                                 )
                                 IconButton(onClick = {
@@ -2458,7 +2450,7 @@ private fun InstalledScreen(
                                 progress = { animatedShare },
                                 modifier = SharedFillMaxWidth
                                     .height(8.dp)
-                                    .clip(MaterialTheme.shapes.extraSmall),
+                                    .then(sharedClipModifier(MaterialTheme.shapes.extraSmall)),
                             )
                             if (!selecting) {
                             Spacer(SharedHeight12)
@@ -2667,10 +2659,9 @@ fun SwitchRow(
     ) {
         Box(
             modifier = SharedSize44
-                .clip(MaterialTheme.shapes.large)
-                .background(
-                    MaterialTheme.colorScheme.secondaryContainer,
-                ),
+                .then(sharedClipModifier(MaterialTheme.shapes.large))
+                .then(sharedBackgroundModifier(
+                    MaterialTheme.colorScheme.secondaryContainer)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
@@ -3253,8 +3244,7 @@ exit = SharedFadeExit,
 ) {
             Text(
                 feedback,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = sharedTextStyle(1, FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(
                     horizontal = 18.dp,
@@ -3371,7 +3361,7 @@ private fun AboutScreen(
             ) {
               Box(
                 modifier = SharedFillMaxWidth
-                    .clip(MaterialTheme.shapes.extraLarge),
+                    .then(sharedClipModifier(MaterialTheme.shapes.extraLarge)),
               ) {
                 Row(
                     modifier = SharedPadding20,
@@ -3381,14 +3371,13 @@ private fun AboutScreen(
                         painter = painterResource(R.drawable.app_icon),
                         contentDescription = "TuxunOpen 图标",
                         modifier = Modifier.size(80.dp)
-                            .clip(MaterialTheme.shapes.extraLarge),
+                            .then(sharedClipModifier(MaterialTheme.shapes.extraLarge)),
                     )
                     Spacer(SharedWidth16)
                     Column {
                         Text(
                             "TuxunOpen",
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(3, FontWeight.Bold),
                             color = MaterialTheme.colorScheme
                                 .onSurface,
                         )
@@ -3411,8 +3400,7 @@ private fun AboutScreen(
             }
             Text(
                 "关于",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = sharedTextStyle(0, FontWeight.SemiBold),
                 modifier = SharedPaddingStart4Top8,
             )
             GroupCard {
@@ -3545,13 +3533,13 @@ private fun AboutScreen(
             }
             Text(
                 "版本历程",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = sharedTextStyle(0, FontWeight.SemiBold),
                 modifier = SharedPaddingStart4Top8,
             )
             GroupCard {
                 Column(modifier = SharedPadding18) {
                     val history = listOfDirect(
+                        "v10.55.0 · 3121" to "文字样式与粗细预先合并只建一份，裁剪与背景修饰按主题缓存。",
                         "v10.54.0 · 3096" to "列表项动画弹簧规格只建一份，剩余尺寸链共享，状态工厂补齐。",
                         "v10.53.0 · 3077" to "常用记住状态改共用工厂，剩余重复尺寸边距 Modifier 只建一份共享。",
                         "v10.52.0 · 3077" to "常用尺寸与边距 Modifier 只建一份共享，九百余处调用点复用。",
@@ -4425,8 +4413,7 @@ private fun AboutScreen(
             }
             Text(
                 "侦错",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = sharedTextStyle(0, FontWeight.SemiBold),
                 modifier = SharedPaddingStart4Top8,
             )
             GroupCard {
@@ -4849,8 +4836,7 @@ exit = SharedFadeExit,
 ) {
             Text(
                 text = favFeedback ?: "",
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = sharedTextStyle(1, FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.primary,
                 modifier = SharedPaddingH16V2,
             )
@@ -5965,8 +5951,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                 Column(modifier = SharedPadding18) {
                     Text(
                         "共收录 ${apps.size} 个 App",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
+                        style = sharedTextStyle(3, FontWeight.Bold),
                     )
                     Spacer(SharedHeight6)
                     Text(
@@ -6063,8 +6048,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             "最近 ${records.size} 条下载记录里，" +
                                 "成功 $okCount 次、失败 $failCount 次，" +
                                 "涉及 $distinctApps 个 App。",
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            style = sharedTextStyle(1, FontWeight.SemiBold),
                         )
                         Spacer(SharedHeight6)
                         StatRow("下载成功", okCount, records.size)
@@ -6185,8 +6169,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         Spacer(SharedHeight12)
                         Text(
                             "最近 14 天每天下了几次",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(4, FontWeight.Bold),
                         )
                         Spacer(SharedHeight8)
                         // Slim (v6.3.0): fourteen count
@@ -6266,11 +6249,10 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                             .height(
                                                 (8 + 72 * animated).dp,
                                             )
-                                            .clip(
+                                            .then(sharedClipModifier(
                                                 MaterialTheme
-                                                    .shapes.small,
-                                            )
-                                            .background(
+                                                    .shapes.small))
+                                            .then(sharedBackgroundModifier(
                                                 if (count > 0) {
                                                     MaterialTheme
                                                         .colorScheme
@@ -6279,8 +6261,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                                     MaterialTheme
                                                         .colorScheme
                                                         .surfaceContainerHigh
-                                                },
-                                            ),
+                                                })),
                                     )
                                     Spacer(SharedHeight4)
                                     Text(
@@ -6429,8 +6410,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                     else -> "，总数没变"
                                 } +
                                 "（本机记录 ${points.size} 个点）",
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            style = sharedTextStyle(1, FontWeight.SemiBold),
                         )
                         Spacer(SharedHeight12)
                         // Slim (v6.12.0): remembered.
@@ -6473,14 +6453,12 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                             .height(
                                                 (24 + 96 * animated).dp,
                                             )
-                                            .clip(
+                                            .then(sharedClipModifier(
                                                 MaterialTheme.shapes
-                                                    .small,
-                                            )
-                                            .background(
+                                                    .small))
+                                            .then(sharedBackgroundModifier(
                                                 MaterialTheme.colorScheme
-                                                    .primary,
-                                            ),
+                                                    .primary)),
                                     )
                                     Spacer(SharedHeight4)
                                     Text(
@@ -6949,15 +6927,14 @@ private fun StatRow(label: String, count: Int, total: Int) {
             Spacer(SharedWidth10)
             Text(
                 "$count 个 · ${(fraction * 100).toInt()}%",
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = sharedTextStyle(1, FontWeight.SemiBold),
             )
         }
         Spacer(SharedHeight4)
         androidx.compose.material3.LinearProgressIndicator(
             progress = { animatedFraction },
             modifier = SharedFillMaxWidthHeight8
-                .clip(MaterialTheme.shapes.extraSmall),
+                .then(sharedClipModifier(MaterialTheme.shapes.extraSmall)),
         )
     }
 }
@@ -7029,8 +7006,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
                     Column(modifier = SharedPadding18) {
                         Text(
                             com.tuxunopen.android.data.licenseFullName(spdx),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(0, FontWeight.Bold),
                         )
                         Text(
                             spdx + if (count > 0) " · 目录里 $count 个 App" else "",
@@ -7189,8 +7165,7 @@ private fun CatalogHealthScreen(
                 Column(modifier = SharedPadding18) {
                     Text(
                         "目录完整度 $score 分",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
+                        style = sharedTextStyle(3, FontWeight.Bold),
                     )
                     Spacer(SharedHeight4)
                     Text(
@@ -7292,8 +7267,7 @@ private fun HealthGapSection(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             app.name,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
+                            style = sharedTextStyle(4, FontWeight.SemiBold),
                         )
                         Text(
                             "${app.author} · ${app.category}",
@@ -7350,8 +7324,7 @@ private fun SettingsBackupCard(state: StoreState) {
         Column(modifier = SharedPadding18) {
             Text(
                 "设置备份",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                style = sharedTextStyle(0, FontWeight.Bold),
             )
             Spacer(SharedHeight4)
             Text(
@@ -7418,8 +7391,7 @@ exit = SharedFadeExit,
 ) {
                 Text(
                     text = feedback ?: "",
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = sharedTextStyle(1, FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(top = 10.dp),
                 )

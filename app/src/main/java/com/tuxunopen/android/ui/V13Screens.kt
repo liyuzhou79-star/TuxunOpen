@@ -376,8 +376,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                         Spacer(SharedWidth10)
                         Text(
                             "商店共占 " + formatSize(usage.totalBytes),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(2, FontWeight.Bold),
                             color = MaterialTheme.colorScheme
                                 .onPrimaryContainer,
                         )
@@ -422,8 +421,7 @@ exit = SharedFadeExit,
 ) {
                 Text(
                     feedback,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = sharedTextStyle(1, FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.primary,
                 )
             }

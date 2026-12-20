@@ -58,7 +58,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
@@ -365,8 +364,7 @@ fun FavoritesShareScreen(
                         Spacer(SharedWidth10)
                         Text(
                             "我的收藏夹 · ${favoriteApps.size} 个",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(2, FontWeight.Bold),
                         )
                     }
                     Spacer(SharedHeight8)
@@ -512,8 +510,7 @@ fun FavoritesShareScreen(
                             Spacer(SharedWidth10)
                             Text(
                                 "只分享某一个分组",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
+                                style = sharedTextStyle(0, FontWeight.Bold),
                             )
                         }
                         Spacer(SharedHeight8)
@@ -710,8 +707,7 @@ fun FavoritesShareScreen(
                     V17Card {
                         Text(
                             currentPreview.title.ifBlankDirect { "导入预览" },
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(0, FontWeight.Bold),
                         )
                         if (currentPreview.note.isNotBlankDirect()) {
                             Spacer(SharedHeight4)
@@ -753,8 +749,7 @@ fun FavoritesShareScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 "将新增的（勾选才导入）",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
+                                style = sharedTextStyle(0, FontWeight.Bold),
                                 modifier = Modifier.weight(1f),
                             )
                             TextButton(
@@ -873,8 +868,7 @@ fun FavoritesShareScreen(
                         V17Card {
                             Text(
                                 "不会重复导入的 ${otherItems.size} 个",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
+                                style = sharedTextStyle(0, FontWeight.Bold),
                             )
                             Spacer(SharedHeight6)
                             val shownOtherItems =
@@ -1076,8 +1070,7 @@ fun UpdatePolicyScreen(
                         Spacer(SharedWidth10)
                         Text(
                             "自动更新，条件你定",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(2, FontWeight.Bold),
                         )
                     }
                     Spacer(SharedHeight8)
@@ -1094,8 +1087,7 @@ fun UpdatePolicyScreen(
                             } else {
                                 "，安装包合计约 ${formatSize(pendingBytes)}。"
                             },
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        style = sharedTextStyle(1, FontWeight.SemiBold),
                     )
                     Spacer(SharedHeight10)
                     Row(horizontalArrangement = PageSpacedBy10) {
@@ -1161,8 +1153,7 @@ fun UpdatePolicyScreen(
                         Spacer(SharedWidth10)
                         Text(
                             decision.summary,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            style = sharedTextStyle(1, FontWeight.SemiBold),
                             modifier = Modifier.weight(1f),
                         )
                     }
@@ -1259,8 +1250,7 @@ fun UpdatePolicyScreen(
                                 } else {
                                     "（结束时间不含在内）"
                                 },
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            style = sharedTextStyle(1, FontWeight.SemiBold),
                         )
                     }
                     Spacer(SharedHeight12)
@@ -1589,16 +1579,14 @@ private fun VizSliceCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     slice.label,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = sharedTextStyle(0, FontWeight.SemiBold),
                     modifier = Modifier.weight(1f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     slice.countLabel,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = sharedTextStyle(1, FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Spacer(SharedWidth4)
@@ -1630,7 +1618,7 @@ private fun VizSliceCard(
                     }
                 },
                 modifier = SharedFillMaxWidthHeight8
-                    .clip(MaterialTheme.shapes.extraSmall),
+                    .then(sharedClipModifier(MaterialTheme.shapes.extraSmall)),
             )
             Spacer(SharedHeight6)
             Text(
@@ -1869,8 +1857,7 @@ fun CatalogVizScreen(
                         Spacer(SharedWidth10)
                         Text(
                             "目录里都收了些什么",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(2, FontWeight.Bold),
                         )
                     }
                     Spacer(SharedHeight8)

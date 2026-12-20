@@ -370,8 +370,7 @@ fun DetailScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 app.name,
-                                style = MaterialTheme.typography.headlineMedium,
-                                fontWeight = FontWeight.Bold,
+                                style = sharedTextStyle(5, FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
                             Spacer(SharedHeight2)
@@ -679,8 +678,7 @@ fun DetailScreen(
                         Spacer(SharedWidth8)
                         Text(
                             "信息",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(2, FontWeight.Bold),
                         )
                     }
                     Spacer(SharedHeight4)
@@ -1277,7 +1275,7 @@ private fun ScreenshotGallery(
     ) {
         Box(
             modifier = SharedFillMaxSize
-                .background(MaterialTheme.colorScheme.background),
+                .then(sharedBackgroundModifier(MaterialTheme.colorScheme.background)),
         ) {
             androidx.compose.foundation.pager.HorizontalPager(
                 state = pagerState,
@@ -1336,8 +1334,7 @@ private fun ScreenshotGallery(
             ) {
                 Text(
                     text = appName,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = sharedTextStyle(0, FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
                     overflow = androidx.compose.ui.text.style
@@ -1458,8 +1455,7 @@ private fun ScreenshotGallery(
                 Text(
                     text = "${pagerState.currentPage + 1} / " +
                         "${screenshots.size}",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    style = sharedTextStyle(7, FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -1489,8 +1485,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = group.title + "（" + group.items.size + " 项）",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
+                style = sharedTextStyle(4, FontWeight.SemiBold),
             )
             Text(
                 text = itemsText,
@@ -1596,8 +1591,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
         }
         Text(
             value,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold,
+            style = sharedTextStyle(1, FontWeight.SemiBold),
             modifier = SharedFillMaxWidth,
         )
     }

@@ -7,7 +7,6 @@ package com.tuxunopen.android.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
@@ -60,7 +59,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -159,8 +157,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         "我的评分和笔记",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
+                        style = sharedTextStyle(0, FontWeight.SemiBold),
                     )
                     Text(
                         PersonalNotesStore.LOCAL_ONLY_NOTICE,
@@ -216,8 +213,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                     } else {
                         "还没打分"
                     },
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = sharedTextStyle(0, FontWeight.SemiBold),
                 )
             }
             Spacer(SharedHeight10)
@@ -401,8 +397,7 @@ fun RatingsScreen(
                                 "打过分 $ratedCount 个 · " +
                                     "写了笔记 $noted 个"
                             },
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(2, FontWeight.Bold),
                             color = MaterialTheme.colorScheme
                                 .onPrimaryContainer,
                         )
@@ -459,8 +454,7 @@ fun RatingsScreen(
                             Text(
                                 app?.name
                                     ?: (entry.appId + "（已不在目录里）"),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
+                                style = sharedTextStyle(0, FontWeight.SemiBold),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -814,8 +808,7 @@ private fun ChangeAppRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     app.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = sharedTextStyle(0, FontWeight.SemiBold),
                 )
                 Text(
                     "${app.versionName} · ${formatSize(app.apkSize)} · " +
@@ -881,8 +874,7 @@ fun CatalogChangesScreen(
                     Column(modifier = SharedPadding18) {
                         Text(
                             "目录里现在有 ${state.apps.size} 个 App",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(2, FontWeight.Bold),
                             color = MaterialTheme.colorScheme
                                 .onPrimaryContainer,
                         )
@@ -1362,14 +1354,12 @@ fun CatalogChangesScreen(
                                                     (24 + 72 * point.count /
                                                         maxTotal).dp,
                                                 )
-                                                .clip(
+                                                .then(sharedClipModifier(
                                                     MaterialTheme.shapes
-                                                        .small,
-                                                )
-                                                .background(
+                                                        .small))
+                                                .then(sharedBackgroundModifier(
                                                     MaterialTheme
-                                                        .colorScheme.primary,
-                                                ),
+                                                        .colorScheme.primary)),
                                         )
                                     }
                                 }
@@ -1452,8 +1442,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                         Text(
                             "首页现在显示 $visibleCount / " +
                                 "${layout.size} 个区块",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(2, FontWeight.Bold),
                             color = MaterialTheme.colorScheme
                                 .onPrimaryContainer,
                         )
@@ -1471,8 +1460,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                             Text(
                                 "注意：区块全藏起来了，首页只剩目录状态。" +
                                     "打开任意一个开关就能恢复。",
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Bold,
+                                style = sharedTextStyle(1, FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.error,
                             )
                         }
@@ -1514,8 +1502,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                     ) {
                         Text(
                             "${index + 1}",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(0, FontWeight.Bold),
                             color = MaterialTheme.colorScheme.primary,
                             modifier = SharedWidth28,
                         )
@@ -1523,8 +1510,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                             Text(
                                 section.label +
                                     if (hidden) "（已隐藏）" else "",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
+                                style = sharedTextStyle(0, FontWeight.SemiBold),
                                 color = if (hidden) {
                                     MaterialTheme.colorScheme
                                         .onSurfaceVariant
@@ -1648,8 +1634,7 @@ fun AccessibilityFontCard(state: StoreState) {
             ) {
                 Text(
                     "预览标题：开源 App 精选",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
+                    style = sharedTextStyle(2, FontWeight.Bold),
                 )
                 Text(
                     "预览正文：下载直连作者官方渠道，安装前核对" +

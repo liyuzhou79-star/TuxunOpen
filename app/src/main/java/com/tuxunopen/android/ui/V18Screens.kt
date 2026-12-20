@@ -50,7 +50,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
@@ -114,8 +113,7 @@ private fun ReportBar(label: String, bytes: Long, maxBytes: Long) {
             Spacer(SharedWidth12)
             Text(
                 formatTrafficSize(bytes),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = sharedTextStyle(1, FontWeight.SemiBold),
             )
         }
         Spacer(SharedHeight4)
@@ -130,7 +128,7 @@ private fun ReportBar(label: String, bytes: Long, maxBytes: Long) {
             },
             modifier = SharedFillMaxWidth
                 .height(6.dp)
-                .clip(MaterialTheme.shapes.extraSmall),
+                .then(sharedClipModifier(MaterialTheme.shapes.extraSmall)),
         )
     }
 }
@@ -376,8 +374,7 @@ fun MonthlyReportScreen(
                 ReportCard {
                     Text(
                         "近 12 个月流量趋势",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        style = sharedTextStyle(0, FontWeight.Bold),
                     )
                     Spacer(SharedHeight4)
                     Text(
@@ -814,8 +811,7 @@ fun MonthlyReportScreen(
                 ReportCard {
                     Text(
                         "导出这份月报",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        style = sharedTextStyle(0, FontWeight.Bold),
                     )
                     Spacer(SharedHeight4)
                     Text(

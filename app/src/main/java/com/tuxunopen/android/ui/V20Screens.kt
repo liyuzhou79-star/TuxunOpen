@@ -265,8 +265,7 @@ private fun V20Hero(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     title,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
+                    style = sharedTextStyle(2, FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
                 Spacer(SharedHeight4)
@@ -363,8 +362,7 @@ private fun V20Bar(
             Spacer(SharedWidth10)
             Text(
                 valueLabel ?: "$count / $total · ${(fraction * 100).toInt()}%",
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = sharedTextStyle(1, FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.primary,
             )
         }
@@ -399,8 +397,7 @@ private fun V20FactRow(label: String, value: String) {
         Spacer(SharedWidth12)
         Text(
             value,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold,
+            style = sharedTextStyle(1, FontWeight.SemiBold),
             modifier = Modifier.weight(1.4f),
         )
     }
@@ -2585,6 +2582,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "列表动画和尺寸链这版动了什么？",
     "全 App 35 处列表项的出现、消失和换位动画原先每次刷新都现建三份默认弹簧规格，这一版按官方默认参数各建一份共享规格，全部调用点改传共享规格，动画曲线和时长不变。剩余 22 处写死尺寸链（宽度/高度范围、撑满宽度加高度边距、圆形裁剪）每种只建一份共享值，14 处记住状态固定写法改走共用工厂，每处仍是各自独立的状态、恢复行为不变。页面样子不变，滚动更省力。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "文字粗细和裁剪背景这版动了什么？",
+    "样子都没动。全 App 117 处文字原先同时传主题样式和粗细，界面每次刷新都把粗细合并进一份新样式；这一版按主题排版预先合并只建一份，字号、行高和粗细逐条不变。37 处裁剪和 24 处背景修饰改按形状和颜色缓存一份共享，圆角和背景色不变，滚动少做重复活。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -3491,8 +3493,7 @@ fun CatalogCoverageScreen(
                         Column(modifier = SharedPadding18) {
                             Text(
                                 "来源",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
+                                style = sharedTextStyle(0, FontWeight.SemiBold),
                             )
                             for (slice in distribution.bySource) {
                                 V20Bar(
@@ -3503,8 +3504,7 @@ fun CatalogCoverageScreen(
                             Spacer(SharedHeight10)
                             Text(
                                 "许可证",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
+                                style = sharedTextStyle(0, FontWeight.SemiBold),
                             )
                             for (slice in distribution.byLicense
                                 .foldOtherSlices(8)) {
@@ -3597,8 +3597,7 @@ fun CatalogCoverageScreen(
                             "「${gapMetric.label}」还缺 " +
                                 "${gapMetric.missingApps.size} 个" +
                                 "（适用 ${gapMetric.applicableCount} 个）：",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            style = sharedTextStyle(0, FontWeight.SemiBold),
                         )
                     }
                     val visibleGaps = if (showAllGaps) {
