@@ -9678,63 +9678,66 @@ internal fun SharedPreferences.Editor.applyDirect() {
     apply()
 }
 
+internal fun SharedPreferences.Editor.clearDirect(
+): SharedPreferences.Editor = clear()
+
 internal fun SharedPreferences.Editor.putStringDirect(
-    key: String,
+    key: String?,
     value: String?,
 ): SharedPreferences.Editor = putString(key, value)
 
 internal fun SharedPreferences.Editor.putStringSetDirect(
-    key: String,
-    values: Set<String>?,
+    key: String?,
+    values: MutableSet<String>?,
 ): SharedPreferences.Editor = putStringSet(key, values)
 
 internal fun SharedPreferences.Editor.putBooleanDirect(
-    key: String,
+    key: String?,
     value: Boolean,
 ): SharedPreferences.Editor = putBoolean(key, value)
 
 internal fun SharedPreferences.Editor.putIntDirect(
-    key: String,
+    key: String?,
     value: Int,
 ): SharedPreferences.Editor = putInt(key, value)
 
 internal fun SharedPreferences.Editor.putLongDirect(
-    key: String,
+    key: String?,
     value: Long,
 ): SharedPreferences.Editor = putLong(key, value)
 
 internal fun SharedPreferences.Editor.putFloatDirect(
-    key: String,
+    key: String?,
     value: Float,
 ): SharedPreferences.Editor = putFloat(key, value)
 
 internal fun SharedPreferences.getStringDirect(
-    key: String,
+    key: String?,
     defValue: String?,
 ): String? = getString(key, defValue)
 
 internal fun SharedPreferences.getStringSetDirect(
-    key: String,
-    defValues: Set<String>?,
-): Set<String>? = getStringSet(key, defValues)
+    key: String?,
+    defValues: MutableSet<String>?,
+): MutableSet<String>? = getStringSet(key, defValues)
 
 internal fun SharedPreferences.getBooleanDirect(
-    key: String,
+    key: String?,
     defValue: Boolean,
 ): Boolean = getBoolean(key, defValue)
 
 internal fun SharedPreferences.getIntDirect(
-    key: String,
+    key: String?,
     defValue: Int,
 ): Int = getInt(key, defValue)
 
 internal fun SharedPreferences.getLongDirect(
-    key: String,
+    key: String?,
     defValue: Long,
 ): Long = getLong(key, defValue)
 
 internal fun SharedPreferences.getFloatDirect(
-    key: String,
+    key: String?,
     defValue: Float,
 ): Float = getFloat(key, defValue)
 
@@ -9752,7 +9755,7 @@ internal fun <K, V> java.util.concurrent.ConcurrentHashMap<K, V>.removeDirect(
 ): Boolean = remove(key, value)
 
 internal fun SharedPreferences.Editor.removeDirect(
-    key: String,
+    key: String?,
 ): SharedPreferences.Editor = remove(key)
 
 internal fun JSONObject.removeDirect(
