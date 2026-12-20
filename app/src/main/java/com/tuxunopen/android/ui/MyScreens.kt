@@ -187,6 +187,7 @@ import com.tuxunopen.android.data.coerceAtMostEntry
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfEntry(
+    "v10.128.0 · 3457" to "爬虫第十一波：星标门槛降到 10、查询检查再扩向 6500；离线目录第十九轮瘦身。",
     "v10.127.0 · 3457" to "精简性能：离线目录第十八轮瘦身、内部小函数再少绕一层；样子不变。",
     "v10.126.0 · 3457" to "爬虫第十波：星标门槛降到 12、查询检查再扩向 6500；离线目录第十七轮瘦身。",
     "v10.125.0 · 3457" to "爬虫第九波：星标门槛降到 15、查询检查再扩向 6500；离线目录第十六轮瘦身。",
