@@ -3,6 +3,7 @@ package com.tuxunopen.android.ui
 import android.content.Context
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.cachedPrefs
+import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.substringDirect
 import org.json.JSONArray
 import org.json.JSONObject
