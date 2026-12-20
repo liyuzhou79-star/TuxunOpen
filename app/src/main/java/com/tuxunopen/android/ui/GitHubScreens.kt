@@ -7,18 +7,15 @@ package com.tuxunopen.android.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
@@ -36,14 +33,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.letDirect
@@ -307,9 +302,7 @@ fun GitHubScreen(
                         ) {
                             Text(
                                 "在 GitHub 页面输入这个验证码",
-                                style = MaterialTheme.typography
-                                    .titleMedium,
-                                fontWeight = FontWeight.SemiBold,
+                                style = sharedTextStyle(0, FontWeight.SemiBold),
                             )
                             Spacer(SharedHeight16)
                             Text(
@@ -391,13 +384,11 @@ fun GitHubScreen(
                         ) {
                             GitHubAvatar(user?.avatarUrl)
                             Spacer(SharedWidth14)
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = sharedWeight(1f)) {
                                 Text(
                                     user?.login?.let { "@$it" }
                                         ?: "已登录 GitHub",
-                                    style = MaterialTheme.typography
-                                        .titleLarge,
-                                    fontWeight = FontWeight.Bold,
+                                    style = sharedTextStyle(2, FontWeight.Bold),
                                 )
                                 Text(
                                     "能给店里的 App 点星标了",
@@ -452,14 +443,11 @@ fun GitHubScreen(
                                         Spacer(SharedWidth12)
                                         Column(
                                             modifier =
-                                                Modifier.weight(1f),
+                                                sharedWeight(1f),
                                         ) {
                                             Text(
                                                 app.name,
-                                                style = MaterialTheme
-                                                    .typography.titleMedium,
-                                                fontWeight =
-                                                    FontWeight.SemiBold,
+                                                style = sharedTextStyle(0, FontWeight.SemiBold),
                                             )
                                             Text(
                                                 app.intro.ifBlank {

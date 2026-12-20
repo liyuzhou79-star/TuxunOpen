@@ -24,12 +24,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
@@ -147,8 +144,6 @@ import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.maxOfDirect
 import com.tuxunopen.android.data.firstDirectOrNull
 import com.tuxunopen.android.data.sortByIntDescendingDirect
-import com.tuxunopen.android.data.sortByIntDirect
-import com.tuxunopen.android.data.sortByLongDescendingDirect
 import com.tuxunopen.android.data.lastDirect
 import com.tuxunopen.android.data.trimDirect
 import com.tuxunopen.android.data.uppercaseDirect
@@ -888,7 +883,7 @@ fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> U
             )
         }
         Spacer(SharedWidth16)
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = sharedWeight(1f)) {
             Text(
                 title,
                 style = appTitleMediumStyle(),
@@ -1009,19 +1004,15 @@ private fun OfflineScreen(
                                             // via packagesBytes.
                                             packagesBytes,
                                         ),
-                                style = MaterialTheme.typography
-                                    .titleMedium,
-                                fontWeight = FontWeight.Bold,
+                                style = sharedTextStyle(0, FontWeight.Bold),
                             )
                             if (note != null) {
                                 Spacer(SharedHeight6)
                                 Text(
                                     note ?: "",
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
+                                    style = sharedTextStyle(1, FontWeight.SemiBold),
                                     color = MaterialTheme.colorScheme
                                         .primary,
-                                    fontWeight = FontWeight.SemiBold,
                                 )
                             }
                             Spacer(SharedHeight10)
@@ -1066,13 +1057,11 @@ private fun OfflineScreen(
                                     )
                                 }
                                 Spacer(SharedWidth14)
-                                Column(modifier = Modifier.weight(1f)) {
+                                Column(modifier = sharedWeight(1f)) {
                                     Text(
                                         text = pkg.app?.name
                                             ?: pkg.file.name,
-                                        style = MaterialTheme.typography
-                                            .titleMedium,
-                                        fontWeight = FontWeight.SemiBold,
+                                        style = sharedTextStyle(0, FontWeight.SemiBold),
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                     )
@@ -1384,9 +1373,7 @@ private fun NewlyScreen(
                             ) {
                                 Text(
                                     entry.appName,
-                                    style = MaterialTheme.typography
-                                        .titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
+                                    style = sharedTextStyle(0, FontWeight.SemiBold),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -1602,9 +1589,7 @@ private fun DownloadQueueScreen(
                                     } else {
                                         ""
                                     },
-                                style = MaterialTheme.typography
-                                    .titleLarge,
-                                fontWeight = FontWeight.Bold,
+                                style = sharedTextStyle(2, FontWeight.Bold),
                             )
                             Text(
                                 "下载中 " + downloadingCount +
@@ -1623,11 +1608,9 @@ private fun DownloadQueueScreen(
                                         "进度都保留着，" +
                                         "点「继续全部」接着下，" +
                                         "不用从头来。",
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
+                                    style = sharedTextStyle(1, FontWeight.SemiBold),
                                     color = MaterialTheme.colorScheme
                                         .primary,
-                                    fontWeight = FontWeight.SemiBold,
                                 )
                             }
                             if (active.isNotEmptyDirect() ||
@@ -1750,12 +1733,10 @@ private fun DownloadQueueScreen(
                             ) {
                                 AppIcon(app, size = 56)
                                 Spacer(SharedWidth12)
-                                Column(modifier = Modifier.weight(1f)) {
+                                Column(modifier = sharedWeight(1f)) {
                                     Text(
                                         app.name,
-                                        style = MaterialTheme
-                                            .typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
+                                        style = sharedTextStyle(0, FontWeight.Bold),
                                         maxLines = 1,
                                         overflow =
                                             TextOverflow.Ellipsis,
@@ -2044,7 +2025,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                                 Text(
                                     "${record.appName} ${record.version}",
                                     style = sharedTextStyle(0, FontWeight.SemiBold),
-                                    modifier = Modifier.weight(1f),
+                                    modifier = sharedWeight(1f),
                                 )
                                 IconButton(colors = appIconButtonColors(), onClick = {
                                     if (DownloadRecords.delete(context, record)) {
@@ -2251,9 +2232,7 @@ private fun InstalledScreen(
                                 "共 ${installed.size} 个，安装包共占 " +
                                     com.tuxunopen.android.data
                                         .formatSize(total),
-                                style = MaterialTheme.typography
-                                    .titleMedium,
-                                fontWeight = FontWeight.Bold,
+                                style = sharedTextStyle(0, FontWeight.Bold),
                             )
                             Text(
                                 if (updateCount > 0) {
@@ -2454,21 +2433,17 @@ private fun InstalledScreen(
                                 }
                                 Text(
                                     (index + 1).toString(),
-                                    style = MaterialTheme.typography
-                                        .titleMedium,
-                                    fontWeight = FontWeight.Bold,
+                                    style = sharedTextStyle(0, FontWeight.Bold),
                                     color = MaterialTheme.colorScheme
                                         .primary,
                                     modifier = SharedWidth28,
                                 )
                                 AppIcon(app, size = 48)
                                 Spacer(SharedWidth12)
-                                Column(modifier = Modifier.weight(1f)) {
+                                Column(modifier = sharedWeight(1f)) {
                                     Text(
                                         app.name,
-                                        style = MaterialTheme.typography
-                                            .titleMedium,
-                                        fontWeight = FontWeight.SemiBold,
+                                        style = sharedTextStyle(0, FontWeight.SemiBold),
                                     )
                                     Text(
                                         "已装 " +
@@ -2487,9 +2462,7 @@ private fun InstalledScreen(
                                     Text(
                                         com.tuxunopen.android.data
                                             .formatSize(bytes),
-                                        style = MaterialTheme.typography
-                                            .titleSmall,
-                                        fontWeight = FontWeight.Bold,
+                                        style = sharedTextStyle(4, FontWeight.Bold),
                                     )
                                     Text(
                                         "占 " +
@@ -2756,7 +2729,7 @@ fun SwitchRow(
             )
         }
         Spacer(SharedWidth16)
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = sharedWeight(1f)) {
             Text(
                 title,
                 style = appTitleMediumStyle(),
@@ -2835,7 +2808,7 @@ private fun SettingsScreen(
                             tint = appPrimaryColor(),
                         )
                         Spacer(SharedWidth16)
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = sharedWeight(1f)) {
                             Text(
                                 "同时下载几个",
                                 style = appTitleMediumStyle(),
@@ -2883,7 +2856,7 @@ private fun SettingsScreen(
                             tint = appPrimaryColor(),
                         )
                         Spacer(SharedWidth16)
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = sharedWeight(1f)) {
                             Text(
                                 "下载限速",
                                 style = MaterialTheme.typography
@@ -2976,7 +2949,7 @@ private fun SettingsScreen(
                         tint = appPrimaryColor(),
                     )
                     Spacer(SharedWidth16)
-                    Column(modifier = Modifier.weight(1f)) {
+                    Column(modifier = sharedWeight(1f)) {
                         Text(
                             "单应用更新订阅",
                             style = appTitleMediumStyle(),
@@ -3067,7 +3040,7 @@ private fun SettingsScreen(
                         tint = appPrimaryColor(),
                     )
                     Spacer(SharedWidth16)
-                    Column(modifier = Modifier.weight(1f)) {
+                    Column(modifier = sharedWeight(1f)) {
                         Text(
                             "系统通知权限",
                             style = appTitleMediumStyle(),
@@ -3633,6 +3606,7 @@ appCardColors(MaterialTheme.colorScheme
             GroupCard {
                 Column(modifier = SharedPadding18) {
                     val history = listOfDirect(
+                        "v10.65.0 · 3130" to "占位权重与字形共享，删死代码，滚动更顺。",
                         "v10.64.0 · 3130" to "离线目录瘦身，安装包大减，目录内容不变。",
                         "v10.63.0 · 3130" to "主题颜色字形圆角只记一份，脚手架内容边距补齐。",
                         "v10.62.0 · 3130" to "最后一批写死尺寸改共享，列表卡片不再现建。",
@@ -4446,9 +4420,7 @@ appCardColors(MaterialTheme.colorScheme
                         ) {
                             Text(
                                 version,
-                                style = MaterialTheme.typography
-                                    .titleSmall,
-                                fontWeight = FontWeight.Bold,
+                                style = sharedTextStyle(4, FontWeight.Bold),
                                 color = MaterialTheme.colorScheme
                                     .primary,
                             )
@@ -5145,7 +5117,7 @@ exit = SharedFadeExit,
                         else -> "${notInstalled.size} 个收藏还没装"
                     },
                     style = appBodyMediumStyle(),
-                    modifier = Modifier.weight(1f),
+                    modifier = sharedWeight(1f),
                 )
                 Button(
                     colors = appButtonColors(),
@@ -6314,9 +6286,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             Spacer(SharedHeight10)
                             Text(
                                 "下得最多的",
-                                style = MaterialTheme.typography
-                                    .titleSmall,
-                                fontWeight = FontWeight.Bold,
+                                style = sharedTextStyle(4, FontWeight.Bold),
                             )
                             for ((name, count) in topApps) {
                                 StatRow(name, count, records.size)
@@ -6341,9 +6311,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             Spacer(SharedHeight10)
                             Text(
                                 "失败原因（出现最多的）",
-                                style = MaterialTheme.typography
-                                    .titleSmall,
-                                fontWeight = FontWeight.Bold,
+                                style = sharedTextStyle(4, FontWeight.Bold),
                             )
                             for ((note, count) in failNotes) {
                                 Text(
@@ -6426,10 +6394,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 ) {
                                     Text(
                                         count.toString(),
-                                        style = MaterialTheme
-                                            .typography.labelMedium,
-                                        fontWeight =
-                                            FontWeight.SemiBold,
+                                        style = sharedTextStyle(6, FontWeight.SemiBold),
                                     )
                                     Spacer(SharedHeight4)
                                     Box(
@@ -6631,9 +6596,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 ) {
                                     Text(
                                         point.total.toString(),
-                                        style = MaterialTheme.typography
-                                            .labelMedium,
-                                        fontWeight = FontWeight.SemiBold,
+                                        style = sharedTextStyle(6, FontWeight.SemiBold),
                                     )
                                     Spacer(SharedHeight4)
                                     Box(
@@ -7114,7 +7077,7 @@ private fun StatRow(label: String, count: Int, total: Int) {
             Text(
                 label,
                 style = appBodyMediumStyle(),
-                modifier = Modifier.weight(1f),
+                modifier = sharedWeight(1f),
             )
             Spacer(SharedWidth10)
             Text(
@@ -7458,7 +7421,7 @@ private fun HealthGapSection(
                 ) {
                     AppIcon(app, size = 40)
                     Spacer(SharedWidth12)
-                    Column(modifier = Modifier.weight(1f)) {
+                    Column(modifier = sharedWeight(1f)) {
                         Text(
                             app.name,
                             style = sharedTextStyle(4, FontWeight.SemiBold),

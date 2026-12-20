@@ -2,7 +2,6 @@ package com.tuxunopen.android.data
 
 import androidx.compose.runtime.Immutable
 import android.content.Context
-import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import org.json.JSONArray
 import org.json.JSONObject
@@ -256,33 +255,6 @@ data class AppHealthReport(
 }
 
 /**
- * Permissions that can reach private data or control the phone.
- * Kept in the data layer (the detail page has its own richer
- * wording); short names without the android.permission. prefix,
- * same shape as [InstalledInfo.permissions].
- */
-val healthHighRiskPermissions: Set<String> = setOfDirect(
-    "ACCESS_BACKGROUND_LOCATION",
-    "ACCESS_FINE_LOCATION",
-    "RECORD_AUDIO",
-    "CAMERA",
-    "READ_SMS",
-    "SEND_SMS",
-    "RECEIVE_SMS",
-    "READ_CONTACTS",
-    "WRITE_CONTACTS",
-    "MANAGE_EXTERNAL_STORAGE",
-    "REQUEST_INSTALL_PACKAGES",
-    "SYSTEM_ALERT_WINDOW",
-    "READ_CALL_LOG",
-    "WRITE_CALL_LOG",
-    "PROCESS_OUTGOING_CALLS",
-    "BIND_ACCESSIBILITY_SERVICE",
-    "BIND_DEVICE_ADMIN",
-    "QUERY_ALL_PACKAGES",
-)
-
-/**
  * Permission-light (v2.8.0 权限克制): the catalog actually
  * recorded permissions, there are at most 12, and none is
  * high-risk. An empty list means "unknown", never light.
@@ -398,15 +370,6 @@ fun isProfileComplete(app: CatalogApp): Boolean =
         !licenseUnknown(app) &&
         app.description.isNotBlankDirect()
 
-/** Plain-words list of which profile parts are missing. */
-fun profileMissingParts(app: CatalogApp): List<String> =
-    buildListDirect {
-        if (app.iconUrl.isNullOrBlankDirect()) add("官方图标")
-        if (app.screenshots.isEmptyDirect()) add("官方截图")
-        if (licenseUnknown(app)) add("明确的许可证")
-        if (app.description.isBlankDirect()) add("介绍")
-    }
-
 /** True when the catalog recorded no usable license id. */
 fun licenseUnknown(app: CatalogApp): Boolean {
     val id = app.license.trimDirect()
@@ -443,19 +406,6 @@ fun isValidPackageName(name: String): Boolean {
         partStart = dot + 1
     }
     return parts >= 2
-}
-
-/** High-risk permissions the catalog recorded for [app]. */
-fun highRiskPermissionCount(app: CatalogApp): Int {
-    // Perf (v6.66.0): count{} lambda pass; count
-    // directly. Same number.
-    var count = 0
-    for (permission in app.permissions) {
-        if (permission in healthHighRiskPermissions) {
-            count++
-        }
-    }
-    return count
 }
 
 /** Days after which a pending update counts as long overdue. */

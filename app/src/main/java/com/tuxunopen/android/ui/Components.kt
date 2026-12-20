@@ -46,6 +46,8 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -1528,6 +1530,14 @@ internal fun sharedTextStyle(
         4 -> typography.titleSmall
         5 -> typography.headlineMedium
         6 -> typography.labelMedium
+        7 -> typography.labelLarge
+        8 -> typography.bodySmall
+        9 -> typography.bodyLarge
+        10 -> typography.labelSmall
+        11 -> typography.headlineLarge
+        12 -> typography.displaySmall
+        13 -> typography.displayMedium
+        14 -> typography.displayLarge
         else -> typography.labelLarge
     }
     val fresh = base.copy(fontWeight = weight)
@@ -1535,6 +1545,41 @@ internal fun sharedTextStyle(
         cachedTextStyles.clear()
     }
     cachedTextStyles[key] = fresh
+    return fresh
+}
+
+// Perf (v10.65.0): Modifier.weight(...) at 119
+// sites rebuilt a LayoutWeightElement on every
+// recomposition. The element is stateless
+// (weight + fill), so capture the real Modifier
+// once per weight value -- the first call runs
+// inside a Row/Column and builds it through the
+// scope -- and share that instance everywhere.
+// Shares are identical; composition is
+// main-thread only and the table is capped.
+private val cachedWeightModifiers = HashMap<Int, Modifier>()
+
+internal fun RowScope.sharedWeight(weight: Float): Modifier {
+    val key = weight.toRawBits()
+    val cached = cachedWeightModifiers[key]
+    if (cached != null) return cached
+    val fresh = Modifier.weight(weight)
+    if (cachedWeightModifiers.size >= 8) {
+        cachedWeightModifiers.clear()
+    }
+    cachedWeightModifiers[key] = fresh
+    return fresh
+}
+
+internal fun ColumnScope.sharedWeight(weight: Float): Modifier {
+    val key = weight.toRawBits()
+    val cached = cachedWeightModifiers[key]
+    if (cached != null) return cached
+    val fresh = Modifier.weight(weight)
+    if (cachedWeightModifiers.size >= 8) {
+        cachedWeightModifiers.clear()
+    }
+    cachedWeightModifiers[key] = fresh
     return fresh
 }
 
@@ -3109,9 +3154,8 @@ fun InstallButton(
                         Spacer(SharedHeight4)
                         Text(
                             text = retryNote,
-                            style = appBodySmallStyle(),
+                            style = sharedTextStyle(8, FontWeight.SemiBold),
                             color = appPrimaryColor(),
-                            fontWeight = FontWeight.SemiBold,
                         )
                     }
                 }
@@ -3276,7 +3320,7 @@ fun AppRow(
         ) {
             AppIcon(app, size = 56)
             Spacer(SharedWidth16)
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = sharedWeight(1f)) {
                 // Name owns its line; badges wrap below in a
                 // FlowRow (v2.3.0 family audit). Badges sharing
                 // the name Row squeezed long names and clipped
@@ -3360,7 +3404,7 @@ fun AppRow(
                             text = download.reason,
                             style = appBodySmallStyle(),
                             color = appErrorColor(),
-                            modifier = Modifier.weight(1f),
+                            modifier = sharedWeight(1f),
                         )
                     }
                 }

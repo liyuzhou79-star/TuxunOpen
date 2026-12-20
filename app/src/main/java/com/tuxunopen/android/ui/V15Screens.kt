@@ -11,13 +11,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
@@ -67,7 +64,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.data.BatchItemStatus
 import com.tuxunopen.android.data.BatchOperation
 import com.tuxunopen.android.data.BatchSelectionStore
@@ -85,10 +81,7 @@ import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.imagePreloadCountPresets
 import com.tuxunopen.android.data.takeCachedDirect
-import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.firstDirectOrNull
-import com.tuxunopen.android.data.sortByDirect
-import com.tuxunopen.android.data.lowercaseDirect
 import com.tuxunopen.android.data.isNotBlankDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.isNotEmptyDirect
@@ -349,9 +342,7 @@ fun BatchManageScreen(
                                 } else {
                                     "。"
                                 },
-                            style = MaterialTheme.typography
-                                .titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(0, FontWeight.Bold),
                         )
                         Spacer(SharedHeight10)
                         FlowRow(
@@ -499,9 +490,7 @@ exit = SharedFadeExit,
 ) {
                             Text(
                                 feedback ?: "",
-                                style = MaterialTheme.typography
-                                    .bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
+                                style = sharedTextStyle(1, FontWeight.SemiBold),
                                 color = MaterialTheme.colorScheme
                                     .primary,
                                 modifier = Modifier
@@ -528,10 +517,8 @@ exit = SharedFadeExit,
                                 Spacer(SharedWidth8)
                                 Text(
                                     "最近一次批量操作",
-                                    style = MaterialTheme.typography
-                                        .titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.weight(1f),
+                                    style = sharedTextStyle(0, FontWeight.SemiBold),
+                                    modifier = sharedWeight(1f),
                                 )
                                 Text(
                                     formatDateTime(
@@ -546,9 +533,7 @@ exit = SharedFadeExit,
                             Spacer(SharedHeight6)
                             Text(
                                 operation.summaryText(),
-                                style = MaterialTheme.typography
-                                    .bodyMedium,
-                                fontWeight = FontWeight.Medium,
+                                style = sharedTextStyle(1, FontWeight.Medium),
                             )
                             Spacer(SharedHeight8)
                             val progress by animateFloatAsState(
@@ -581,7 +566,7 @@ exit = SharedFadeExit,
                                         app?.name ?: id,
                                         style = MaterialTheme
                                             .typography.bodyMedium,
-                                        modifier = Modifier.weight(1f),
+                                        modifier = sharedWeight(1f),
                                     )
                                     Badge(
                                         containerColor = when (
@@ -760,12 +745,10 @@ exit = SharedFadeExit,
                         )
                         AppIcon(app, size = 44)
                         Spacer(SharedWidth12)
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = sharedWeight(1f)) {
                             Text(
                                 app.name,
-                                style = MaterialTheme.typography
-                                    .titleMedium,
-                                fontWeight = FontWeight.SemiBold,
+                                style = sharedTextStyle(0, FontWeight.SemiBold),
                             )
                             Text(
                                 "已装 " +
@@ -1259,9 +1242,7 @@ fun NotificationCenterScreen(
                             } else {
                                 "全部读完了，共 ${all.size} 条"
                             },
-                            style = MaterialTheme.typography
-                                .titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(0, FontWeight.Bold),
                         )
                         Spacer(SharedHeight10)
                         FlowRow(
@@ -1371,9 +1352,7 @@ exit = SharedFadeExit,
 ) {
                             Text(
                                 feedback ?: "",
-                                style = MaterialTheme.typography
-                                    .bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
+                                style = sharedTextStyle(1, FontWeight.SemiBold),
                                 color = MaterialTheme.colorScheme
                                     .primary,
                                 modifier = Modifier
@@ -1451,7 +1430,7 @@ exit = SharedFadeExit,
                             modifier = SharedSize24,
                         )
                         Spacer(SharedWidth12)
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = sharedWeight(1f)) {
                             Row(
                                 verticalAlignment =
                                     Alignment.CenterVertically,
@@ -1465,7 +1444,7 @@ exit = SharedFadeExit,
                                     } else {
                                         FontWeight.Bold
                                     },
-                                    modifier = Modifier.weight(1f),
+                                    modifier = sharedWeight(1f),
                                 )
                                 if (!entry.read) {
                                     Badge(
@@ -1631,7 +1610,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 tint = appPrimaryColor(),
             )
             Spacer(SharedWidth16)
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = sharedWeight(1f)) {
                 Text(
                     "图片预加载",
                     style = appTitleMediumStyle(),
@@ -1726,7 +1705,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 }
                 .then(SharedPaddingVertical6),
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = sharedWeight(1f)) {
                 Text(
                     "连截图一起预加载",
                     style = appBodyLargeStyle(),

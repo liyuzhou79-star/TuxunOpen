@@ -27,12 +27,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -60,7 +58,6 @@ import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -93,7 +90,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.FileProvider
 import com.tuxunopen.android.data.AppShareCard
@@ -486,7 +482,7 @@ fun SubscriptionManageScreen(
                             style = sharedTextStyle(2, FontWeight.Bold),
                             color = MaterialTheme.colorScheme
                                 .onPrimaryContainer,
-                            modifier = Modifier.weight(1f),
+                            modifier = sharedWeight(1f),
                         )
                     }
                     if (recentHits.isNotEmptyDirect()) {
@@ -626,12 +622,10 @@ fun SubscriptionManageScreen(
                         ) {
                             AppIcon(app)
                             Spacer(SharedWidth14)
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = sharedWeight(1f)) {
                                 Text(
                                     app.name,
-                                    style = MaterialTheme.typography
-                                        .titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
+                                    style = sharedTextStyle(0, FontWeight.SemiBold),
                                 )
                                 Text(
                                     "${app.author} · ${app.category} · " +
@@ -897,7 +891,7 @@ fun SubscriptionManageScreen(
                         ) {
                             AppIcon(app, size = 44)
                             Spacer(SharedWidth14)
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = sharedWeight(1f)) {
                                 Text(
                                     app.name,
                                     style = MaterialTheme.typography
@@ -1035,7 +1029,7 @@ private fun SubscriptionRow(
                     tint = appPrimaryColor(),
                 )
                 Spacer(SharedWidth16)
-                Column(modifier = Modifier.weight(1f)) {
+                Column(modifier = sharedWeight(1f)) {
                     Text(
                         sub.displayLabel,
                         style = appTitleMediumStyle(),
@@ -1086,12 +1080,10 @@ exit = SharedFadeExit,
                             .then(SharedPaddingVertical6),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = sharedWeight(1f)) {
                             Text(
                                 "更新也提醒",
-                                style = MaterialTheme.typography
-                                    .titleSmall,
-                                fontWeight = FontWeight.SemiBold,
+                                style = sharedTextStyle(4, FontWeight.SemiBold),
                             )
                             Text(
                                 "这个订阅下的 App 出新版时也提醒，" +
@@ -1155,12 +1147,10 @@ exit = SharedFadeExit,
                         ) {
                             AppIcon(app, size = 40)
                             Spacer(SharedWidth12)
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = sharedWeight(1f)) {
                                 Text(
                                     app.name,
-                                    style = MaterialTheme.typography
-                                        .bodyLarge,
-                                    fontWeight = FontWeight.SemiBold,
+                                    style = sharedTextStyle(9, FontWeight.SemiBold),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -1278,7 +1268,7 @@ private fun PerfBar(
             Text(
                 label,
                 style = appBodyMediumStyle(),
-                modifier = Modifier.weight(1f),
+                modifier = sharedWeight(1f),
             )
             Spacer(SharedWidth12)
             Text(
@@ -1332,7 +1322,7 @@ private fun PerfKindCard(summary: PerfKindSummary) {
                 },
             )
             Spacer(SharedWidth10)
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = sharedWeight(1f)) {
                 Text(
                     kind.label,
                     style = sharedTextStyle(0, FontWeight.Bold),
@@ -1467,7 +1457,7 @@ fun PerformanceScreen(
                             style = sharedTextStyle(2, FontWeight.Bold),
                             color = MaterialTheme.colorScheme
                                 .onPrimaryContainer,
-                            modifier = Modifier.weight(1f),
+                            modifier = sharedWeight(1f),
                         )
                         IconButton(colors = appIconButtonColors(), onClick = {
                             tick++
@@ -2154,20 +2144,6 @@ private fun wrappedLayout(
     .setEllipsize(TextUtils.TruncateAt.END)
     .build()
 
-private fun drawWrapped(
-    canvas: Canvas,
-    text: String,
-    paint: TextPaint,
-    x: Float,
-    y: Float,
-    widthPx: Int,
-    maxLines: Int,
-): Float = drawLayout(
-    canvas,
-    wrappedLayout(text, paint, widthPx, maxLines),
-    x, y,
-)
-
 // Perf (v10.27.0): every card section was laid
 // out twice -- once to measure its height for
 // the bitmap size, once again to draw it. The
@@ -2643,12 +2619,10 @@ fun ShareCardDialog(
                         modifier = SharedFillMaxWidth,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = sharedWeight(1f)) {
                             Text(
                                 "带上我的评分和笔记",
-                                style = MaterialTheme.typography
-                                    .titleSmall,
-                                fontWeight = FontWeight.SemiBold,
+                                style = sharedTextStyle(4, FontWeight.SemiBold),
                             )
                             Text(
                                 "默认不带。打开后卡片和配文里会" +

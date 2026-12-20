@@ -18,10 +18,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -29,7 +27,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -54,7 +51,6 @@ import androidx.compose.material.icons.filled.Scale
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -222,7 +218,7 @@ fun DetailScreen(
             Row(modifier = SharedFillMaxSize) {
                 if (wide) {
                     Column(
-                        modifier = Modifier.weight(0.38f)
+                        modifier = sharedWeight(0.38f)
                             .then(SharedFillMaxHeight)
                             .verticalScrollWithScrollbar()
                             .then(SharedPaddingStart16End4Top12Bottom12),
@@ -241,9 +237,7 @@ fun DetailScreen(
                                 Spacer(SharedHeight14)
                                 Text(
                                     app.name,
-                                    style = MaterialTheme.typography
-                                        .headlineMedium,
-                                    fontWeight = FontWeight.Bold,
+                                    style = sharedTextStyle(5, FontWeight.Bold),
                                     color = MaterialTheme.colorScheme
                                         .onSurface,
                                 )
@@ -290,9 +284,7 @@ fun DetailScreen(
                                         "已全部暂停，进度保留着，" +
                                             "去下载队列点「继续全部」" +
                                             "接着下。",
-                                        style = MaterialTheme
-                                            .typography.bodyMedium,
-                                        fontWeight = FontWeight.SemiBold,
+                                        style = sharedTextStyle(1, FontWeight.SemiBold),
                                         color = MaterialTheme
                                             .colorScheme
                                             .onSurface,
@@ -367,7 +359,7 @@ fun DetailScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         AppIcon(app, size = 96)
                         Spacer(SharedWidth18)
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = sharedWeight(1f)) {
                             Text(
                                 app.name,
                                 style = sharedTextStyle(5, FontWeight.Bold),
@@ -398,7 +390,7 @@ fun DetailScreen(
                             onInstall = { state.install(app) },
                             onOpen = { state.open(app) },
                             onCancel = { state.cancelDownload(app) },
-                            modifier = Modifier.weight(1f),
+                            modifier = sharedWeight(1f),
                         )
                         Spacer(SharedWidth4)
                         val shareContext =
@@ -1001,9 +993,7 @@ exit = SharedFadeExit,
                                     } else {
                                         ""
                                     },
-                                style = MaterialTheme.typography
-                                    .bodyMedium,
-                                fontWeight = FontWeight.Medium,
+                                style = sharedTextStyle(1, FontWeight.Medium),
                             )
                             if (historyNotes[index].isNotBlankDirect()) {
                                 Text(
@@ -1360,7 +1350,7 @@ private fun ScreenshotGallery(
                     maxLines = 2,
                     overflow = androidx.compose.ui.text.style
                         .TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
+                    modifier = sharedWeight(1f),
                 )
                 IconButton(colors = appIconButtonColors(), onClick = onDismiss, shapes = appIconButtonShapes()) {
                     Icon(
@@ -1504,7 +1494,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
         modifier = SharedFillMaxWidthPaddingV5,
         verticalAlignment = Alignment.Top,
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = sharedWeight(1f)) {
             Text(
                 text = group.title + "（" + group.items.size + " 项）",
                 style = sharedTextStyle(4, FontWeight.SemiBold),
@@ -1609,7 +1599,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
                 label,
                 style = appLabelLargeStyle(),
                 color = appOnSurfaceVariantColor(),
-                modifier = Modifier.weight(1f),
+                modifier = sharedWeight(1f),
             )
             IconButton(colors = appIconButtonColors(), onClick = { show = true }, shapes = appIconButtonShapes()) {
                 Icon(

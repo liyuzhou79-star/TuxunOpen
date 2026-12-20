@@ -18,12 +18,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -519,7 +516,7 @@ fun CatalogFreshness(state: StoreState) {
                 )
             }
             Spacer(SharedWidth12)
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = sharedWeight(1f)) {
                 Text(
                     text = "共 ${cs.catalog.apps.size} 个开源 App",
                     style = sharedTextStyle(0, FontWeight.Bold),
@@ -567,10 +564,9 @@ exit = SharedFadeExit,
                 Spacer(SharedWidth8)
                 Text(
                     text = state.refreshNote ?: "",
-                    style = appBodyMediumStyle(),
+                    style = sharedTextStyle(1, FontWeight.SemiBold),
                     color = appPrimaryColor(),
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f),
+                    modifier = sharedWeight(1f),
                 )
                 IconButton(colors = appIconButtonColors(), onClick = { state.dismissRefreshNote() }, shapes = appIconButtonShapes()) {
                     Icon(
@@ -1311,9 +1307,7 @@ fun HomeScreen(
                             ) {
                                 Text(
                                     "图寻开源商店",
-                                    style = MaterialTheme.typography
-                                        .headlineSmall,
-                                    fontWeight = FontWeight.Bold,
+                                    style = sharedTextStyle(3, FontWeight.Bold),
                                 )
                                 // Simpler (v7.5.0): one short
                                 // line; freshness card above
@@ -1382,13 +1376,11 @@ fun HomeScreen(
                                     )
                                     Spacer(SharedWidth12)
                                     Column(
-                                        modifier = Modifier.weight(1f),
+                                        modifier = sharedWeight(1f),
                                     ) {
                                         Text(
                                             "离线模式开着",
-                                            style = MaterialTheme
-                                                .typography.titleMedium,
-                                            fontWeight = FontWeight.Bold,
+                                            style = sharedTextStyle(0, FontWeight.Bold),
                                             color = MaterialTheme
                                                 .colorScheme
                                                 .onErrorContainer,
@@ -1577,10 +1569,7 @@ fun HomeScreen(
                                         Spacer(SharedHeight8)
                                         Text(
                                             label,
-                                            style = MaterialTheme
-                                                .typography.titleMedium,
-                                            fontWeight =
-                                                FontWeight.Bold,
+                                            style = sharedTextStyle(0, FontWeight.Bold),
                                             maxLines = 2,
                                         )
                                         Text(
@@ -1628,9 +1617,7 @@ fun HomeScreen(
                                     Spacer(SharedHeight8)
                                     Text(
                                         "随便逛逛",
-                                        style = MaterialTheme.typography
-                                            .titleMedium,
-                                        fontWeight = FontWeight.Bold,
+                                        style = sharedTextStyle(0, FontWeight.Bold),
                                         maxLines = 2,
                                     )
                                     Text(
@@ -1697,7 +1684,7 @@ fun HomeScreen(
                                                                 .surfaceContainerLow,
                                                     ),
                                                 modifier =
-                                                    Modifier.weight(1f), elevation = appCardElevation(),
+                                                    sharedWeight(1f), elevation = appCardElevation(),
                                             ) {
                                                 Column(
                                                     modifier = Modifier
@@ -1731,11 +1718,7 @@ fun HomeScreen(
                                                     )
                                                     Text(
                                                         cat,
-                                                        style = MaterialTheme
-                                                            .typography
-                                                            .titleMedium,
-                                                        fontWeight =
-                                                            FontWeight.Bold,
+                                                        style = sharedTextStyle(0, FontWeight.Bold),
                                                     )
                                                     Text(
                                                         "$count 个 App",
@@ -1750,7 +1733,7 @@ fun HomeScreen(
                                             }
                                         }
                                         if (pairStart + 1 >= gridCategories.size) {
-                                            Spacer(Modifier.weight(1f))
+                                            Spacer(sharedWeight(1f))
                                         }
                                     }
                                 }
@@ -1799,9 +1782,7 @@ fun HomeScreen(
                                             Spacer(SharedHeight12)
                                             Text(
                                                 app.name,
-                                                style = MaterialTheme
-                                                    .typography.titleLarge,
-                                                fontWeight = FontWeight.Bold,
+                                                style = sharedTextStyle(2, FontWeight.Bold),
                                                 maxLines = 2,
                                                 overflow =
                                                     TextOverflow.Ellipsis,
@@ -1835,12 +1816,9 @@ fun HomeScreen(
                                                     },
                                                     formatSize(app.apkSize),
                                                 ).joinDirect(" · "),
-                                                style = MaterialTheme
-                                                    .typography.labelMedium,
+                                                style = sharedTextStyle(6, FontWeight.SemiBold),
                                                 color = MaterialTheme
                                                     .colorScheme.primary,
-                                                fontWeight =
-                                                    FontWeight.SemiBold,
                                                 maxLines = 2,
                                                 overflow =
                                                     TextOverflow.Ellipsis,
@@ -1917,7 +1895,7 @@ fun HomeScreen(
                                 ) {
                                     AppIcon(featured, size = 72)
                                     Spacer(SharedWidth14)
-                                    Column(modifier = Modifier.weight(1f)) {
+                                    Column(modifier = sharedWeight(1f)) {
                                         Text(
                                             "今日推荐",
                                             style = MaterialTheme.typography
@@ -1927,9 +1905,7 @@ fun HomeScreen(
                                         )
                                         Text(
                                             featured.name,
-                                            style = MaterialTheme.typography
-                                                .headlineSmall,
-                                            fontWeight = FontWeight.Bold,
+                                            style = sharedTextStyle(3, FontWeight.Bold),
                                             color = MaterialTheme.colorScheme
                                                 .onPrimaryContainer,
                                             maxLines = 2,
@@ -1978,7 +1954,7 @@ fun HomeScreen(
                                 modifier = SharedFillMaxWidth,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Box(modifier = Modifier.weight(1f)) {
+                                Box(modifier = sharedWeight(1f)) {
                                     SectionTitle("最近看过")
                                 }
                                 androidx.compose.material3.TextButton(
@@ -2857,7 +2833,7 @@ private fun CategoryHeaderStats(
                     color = appOnPrimaryContainerColor(),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
+                    modifier = sharedWeight(1f),
                 )
             }
             Spacer(SharedHeight14)
@@ -2950,12 +2926,10 @@ private fun CategoryFeaturedRow(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             AppIcon(app, size = 56)
                             Spacer(SharedWidth12)
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = sharedWeight(1f)) {
                                 Text(
                                     app.name,
-                                    style = MaterialTheme.typography
-                                        .titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
+                                    style = sharedTextStyle(0, FontWeight.SemiBold),
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -3383,10 +3357,8 @@ exit = SharedFadeExit,
                                     }
                                     Text(
                                         saved.name,
-                                        style = MaterialTheme
-                                            .typography.titleSmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        modifier = Modifier.weight(1f),
+                                        style = sharedTextStyle(4, FontWeight.SemiBold),
+                                        modifier = sharedWeight(1f),
                                     )
                                 }
                                 Text(
@@ -4290,9 +4262,7 @@ fun UpdatesScreen(
                                                 ""
                                             }
                                     },
-                                    style = MaterialTheme
-                                        .typography.titleLarge,
-                                    fontWeight = FontWeight.Bold,
+                                    style = sharedTextStyle(2, FontWeight.Bold),
                                 )
                                 val batchUpdates =
                                     inStoreUpdates
@@ -4612,12 +4582,12 @@ fun HomeSkeleton() {
         )
         Row(horizontalArrangement = PageSpacedBy10) {
             Box(
-                modifier = Modifier.weight(1f).then(SharedHeight96)
+                modifier = sharedWeight(1f).then(SharedHeight96)
                     .then(sharedClipModifier(appExtraLargeShape()))
                     .then(sharedBackgroundModifier(block)),
             )
             Box(
-                modifier = Modifier.weight(1f).then(SharedHeight96)
+                modifier = sharedWeight(1f).then(SharedHeight96)
                     .then(sharedClipModifier(appExtraLargeShape()))
                     .then(sharedBackgroundModifier(block)),
             )
@@ -4638,7 +4608,7 @@ fun HomeSkeleton() {
                             .then(sharedBackgroundModifier(block)),
                     )
                     Spacer(SharedWidth14)
-                    Column(modifier = Modifier.weight(1f)) {
+                    Column(modifier = sharedWeight(1f)) {
                         Box(
                             modifier = SharedFillMaxWidth55Height18
                                 .then(sharedClipModifier(appSmallShape()))
@@ -4729,7 +4699,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
         }
         HorizontalPager(
             state = pagerState,
-            modifier = Modifier.weight(1f).then(SharedFillMaxWidth),
+            modifier = sharedWeight(1f).then(SharedFillMaxWidth),
         ) { index ->
             val (icon, title, body) = pages[index]
             Column(

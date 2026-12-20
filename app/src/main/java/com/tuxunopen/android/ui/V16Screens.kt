@@ -8,10 +8,8 @@ package com.tuxunopen.android.ui
 import android.content.Intent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
@@ -38,7 +36,6 @@ import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -130,7 +127,7 @@ private fun StatBar(label: String, valueText: String, fraction: Float) {
             Text(
                 label,
                 style = appBodyMediumStyle(),
-                modifier = Modifier.weight(1f),
+                modifier = sharedWeight(1f),
             )
             Text(
                 valueText,
@@ -445,7 +442,7 @@ private fun HealthEntryCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AppIcon(entry.app, size = 48)
                 Spacer(SharedWidth12)
-                Column(modifier = Modifier.weight(1f)) {
+                Column(modifier = sharedWeight(1f)) {
                     Text(
                         entry.app.name,
                         style = sharedTextStyle(0, FontWeight.SemiBold),
@@ -519,7 +516,7 @@ private fun HealthEntryCard(
                             modifier = SharedSize18,
                         )
                         Spacer(SharedWidth6)
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = sharedWeight(1f)) {
                             Text(
                                 issue.title + "（" +
                                     issue.severity.label + "）",
@@ -661,7 +658,7 @@ private fun RecommendCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AppIcon(rec.app, size = 52)
                 Spacer(SharedWidth12)
-                Column(modifier = Modifier.weight(1f)) {
+                Column(modifier = sharedWeight(1f)) {
                     // Slim (v4.4.0): cap lines like the featured
                     // cards/AppRow; unlimited intro made the
                     // horizontal cards uneven heights.
@@ -715,7 +712,7 @@ private fun RecommendCard(
                         reason.text,
                         style = appBodySmallStyle(),
                         color = appPrimaryColor(),
-                        modifier = Modifier.weight(1f),
+                        modifier = sharedWeight(1f),
                     )
                 }
                 Spacer(SharedHeight2)
@@ -759,7 +756,7 @@ fun SmartRecommendSection(
             verticalAlignment = Alignment.CenterVertically,
             modifier = SharedFillMaxWidth,
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = sharedWeight(1f)) {
                 SectionTitle("为你推荐")
             }
             TextButton(
@@ -1156,12 +1153,10 @@ fun TrafficStatsScreen(
                                 AppIcon(app, size = 44)
                                 Spacer(SharedWidth12)
                             }
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = sharedWeight(1f)) {
                                 Text(
                                     bucket.label,
-                                    style = MaterialTheme.typography
-                                        .titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
+                                    style = sharedTextStyle(0, FontWeight.SemiBold),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -1351,9 +1346,8 @@ private fun RankingRows(
                 )
                 Text(
                     "第 ${row.rank} 名 · " + row.metricLabel,
-                    style = appBodySmallStyle(),
+                    style = sharedTextStyle(8, FontWeight.SemiBold),
                     color = appPrimaryColor(),
-                    fontWeight = FontWeight.SemiBold,
                     modifier = SharedPaddingStart8Top4,
                 )
             }
@@ -1533,9 +1527,7 @@ fun CategoryDepthScreen(
                                 Text(
                                     cat + " · " + board.appCount +
                                         " 个 App",
-                                    style = MaterialTheme.typography
-                                        .titleLarge,
-                                    fontWeight = FontWeight.Bold,
+                                    style = sharedTextStyle(2, FontWeight.Bold),
                                     color = MaterialTheme.colorScheme
                                         .onPrimaryContainer,
                                 )
@@ -1596,9 +1588,7 @@ fun CategoryDepthScreen(
                                 Spacer(SharedWidth8)
                                 Text(
                                     "分类趋势 · 近 12 个月发版",
-                                    style = MaterialTheme.typography
-                                        .titleMedium,
-                                    fontWeight = FontWeight.Bold,
+                                    style = sharedTextStyle(0, FontWeight.Bold),
                                 )
                             }
                             Text(

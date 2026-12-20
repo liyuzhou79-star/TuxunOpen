@@ -10,15 +10,11 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
@@ -81,7 +77,6 @@ import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -95,11 +90,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -108,7 +101,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.BuildConfig
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.firstDirect
@@ -261,7 +253,7 @@ private fun V20Hero(
                 )
             }
             Spacer(SharedWidth14)
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = sharedWeight(1f)) {
                 Text(
                     title,
                     style = sharedTextStyle(2, FontWeight.Bold),
@@ -362,7 +354,7 @@ private fun V20Bar(
             Text(
                 label,
                 style = appBodyLargeStyle(),
-                modifier = Modifier.weight(1f),
+                modifier = sharedWeight(1f),
             )
             Spacer(SharedWidth10)
             Text(
@@ -401,13 +393,13 @@ private fun V20FactRow(label: String, value: String) {
             label,
             style = appBodyMediumStyle(),
             color = appOnSurfaceVariantColor(),
-            modifier = Modifier.weight(1f),
+            modifier = sharedWeight(1f),
         )
         Spacer(SharedWidth12)
         Text(
             value,
             style = sharedTextStyle(1, FontWeight.SemiBold),
-            modifier = Modifier.weight(1.4f),
+            modifier = sharedWeight(1.4f),
         )
     }
 }
@@ -2641,6 +2633,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "离线目录这版瘦了多少？",
     "包内离线目录原先是整份拷贝，3130 个 App 时约 21MB，里面大半是 App 用不上的内部报表和字段。这一版只留 App 真正读的内容并压紧，降到约 6MB，安装包小约 0.76MB，断网打开解析也更快。目录条数和内容逐条不变，线上更新照常读完整版。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版滚动为什么更顺？",
+    "全 App 119 处横竖排的占位权重原先每次刷新都现建一份对象，77 处文字的字形和字重分开传、每次刷新现合并。这一版权重按数值只建一份全 App 共用，字重折进共享字形，排版占比和字号字重逐条不变，滚动时少做很多无用功。顺手删掉没人用的旧函数和 import，功能不变。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2930,10 +2927,8 @@ fun HelpCenterScreen(
                                 Spacer(SharedWidth12)
                                 Text(
                                     faq.question,
-                                    style = MaterialTheme.typography
-                                    .titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.weight(1f),
+                                    style = sharedTextStyle(0, FontWeight.SemiBold),
+                                    modifier = sharedWeight(1f),
                                 )
                                 Icon(
                                     if (open) {
@@ -3271,7 +3266,7 @@ fun CatalogCoverageScreen(
                                     onClick = { state.refresh() },
                                     enabled = !state.refreshing,
                                     shapes = appButtonShapes(),
-                                    modifier = Modifier.weight(1f), border = appOutlinedButtonBorder(!state.refreshing),
+                                    modifier = sharedWeight(1f), border = appOutlinedButtonBorder(!state.refreshing),
                                     contentPadding = SharedButtonContentPadding,
                                 ) {
                                     if (state.refreshing) {
@@ -3298,7 +3293,7 @@ fun CatalogCoverageScreen(
                                         )
                                     },
                                     shapes = appButtonShapes(),
-                                    modifier = Modifier.weight(1f), border = appOutlinedButtonBorder(true),
+                                    modifier = sharedWeight(1f), border = appOutlinedButtonBorder(true),
                                     contentPadding = SharedButtonContentPadding,
                                 ) {
                                     Icon(
@@ -3367,10 +3362,8 @@ fun CatalogCoverageScreen(
                             if (!fb.isNullOrBlankDirect()) {
                                 Text(
                                     fb,
-                                    style = MaterialTheme.typography
-                                        .bodyMedium,
+                                    style = sharedTextStyle(1, FontWeight.SemiBold),
                                     color = appPrimaryColor(),
-                                    fontWeight = FontWeight.SemiBold,
                                 )
                             }
                         }
@@ -3481,9 +3474,7 @@ fun CatalogCoverageScreen(
                                     Spacer(SharedHeight10)
                                     Text(
                                         group.label,
-                                        style = MaterialTheme.typography
-                                            .titleMedium,
-                                        fontWeight = FontWeight.SemiBold,
+                                        style = sharedTextStyle(0, FontWeight.SemiBold),
                                         color = appErrorColor(),
                                     )
                                     Text(
@@ -3693,12 +3684,10 @@ fun CatalogCoverageScreen(
                             ) {
                                 AppIcon(app, size = 44)
                                 Spacer(SharedWidth12)
-                                Column(modifier = Modifier.weight(1f)) {
+                                Column(modifier = sharedWeight(1f)) {
                                     Text(
                                         app.name,
-                                        style = MaterialTheme.typography
-                                            .titleMedium,
-                                        fontWeight = FontWeight.SemiBold,
+                                        style = sharedTextStyle(0, FontWeight.SemiBold),
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                     )
@@ -3988,9 +3977,8 @@ fun FeatureListScreen(
                         Spacer(SharedWidth10)
                         Text(
                             "正在刷新目录…",
-                            style = appBodyMediumStyle(),
+                            style = sharedTextStyle(1, FontWeight.SemiBold),
                             color = appPrimaryColor(),
-                            fontWeight = FontWeight.SemiBold,
                         )
                     }
                 }
@@ -4075,9 +4063,8 @@ fun FeatureListScreen(
                     Spacer(SharedHeight6)
                     Text(
                         fb,
-                        style = appBodyMediumStyle(),
+                        style = sharedTextStyle(1, FontWeight.SemiBold),
                         color = appPrimaryColor(),
-                        fontWeight = FontWeight.SemiBold,
                     )
                 }
             }
@@ -4175,12 +4162,10 @@ fun FeatureListScreen(
                                 )
                             }
                             Spacer(SharedWidth12)
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = sharedWeight(1f)) {
                                 Text(
                                     item.title,
-                                    style = MaterialTheme.typography
-                                        .titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
+                                    style = sharedTextStyle(0, FontWeight.SemiBold),
                                 )
                                 Spacer(SharedHeight2)
                                 Text(
@@ -4204,11 +4189,9 @@ fun FeatureListScreen(
                                 Text(
                                     "入口：" + item.entry +
                                         " · " + item.sinceLabel,
-                                    style = MaterialTheme.typography
-                                        .bodySmall,
+                                    style = sharedTextStyle(8, FontWeight.SemiBold),
                                     color = MaterialTheme.colorScheme
                                         .primary,
-                                    fontWeight = FontWeight.SemiBold,
                                 )
                             }
                             if (action != null) {

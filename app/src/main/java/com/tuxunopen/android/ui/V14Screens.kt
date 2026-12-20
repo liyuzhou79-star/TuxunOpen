@@ -8,16 +8,13 @@ package com.tuxunopen.android.ui
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
@@ -37,7 +34,6 @@ import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -92,7 +88,6 @@ import com.tuxunopen.android.data.isNotBlankDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.isNotEmptyDirect
 import com.tuxunopen.android.data.isNullOrEmptyDirect
-import com.tuxunopen.android.data.repeatDirect
 import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.coerceAtLeastDirect
 import com.tuxunopen.android.data.letDirect
@@ -153,7 +148,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                     tint = appPrimaryColor(),
                 )
                 Spacer(SharedWidth16)
-                Column(modifier = Modifier.weight(1f)) {
+                Column(modifier = sharedWeight(1f)) {
                     Text(
                         "我的评分和笔记",
                         style = sharedTextStyle(0, FontWeight.SemiBold),
@@ -466,7 +461,7 @@ fun RatingsScreen(
                             AppIcon(app, size = 48)
                             Spacer(SharedWidth14)
                         }
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = sharedWeight(1f)) {
                             Text(
                                 app?.name
                                     ?: (entry.appId + "（已不在目录里）"),
@@ -629,7 +624,7 @@ fun DownloadPlanCard(state: StoreState) {
                 tint = appPrimaryColor(),
             )
             Spacer(SharedWidth16)
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = sharedWeight(1f)) {
                 Text(
                     "下载计划",
                     style = appTitleMediumStyle(),
@@ -671,7 +666,7 @@ fun DownloadPlanCard(state: StoreState) {
                     else -> "现在没网。"
                 },
                 style = appBodyMediumStyle(),
-                modifier = Modifier.weight(1f),
+                modifier = sharedWeight(1f),
             )
             TextButton(
                 colors = appTextButtonColors(),
@@ -714,7 +709,7 @@ fun DownloadPlanCard(state: StoreState) {
         }
         Spacer(SharedHeight10)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = sharedWeight(1f)) {
                 Text(
                     "只在每天某个时段下载大包",
                     style = appTitleSmallStyle(),
@@ -816,9 +811,8 @@ fun DownloadPlanCard(state: StoreState) {
                         "。"
                     } +
                     "小包和已经下好的安装包不受影响。",
-                style = appBodyMediumStyle(),
+                style = sharedTextStyle(1, FontWeight.SemiBold),
                 color = appPrimaryColor(),
-                fontWeight = FontWeight.SemiBold,
             )
         }
     }
@@ -844,7 +838,7 @@ private fun ChangeAppRow(
         ) {
             AppIcon(app, size = 44)
             Spacer(SharedWidth12)
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = sharedWeight(1f)) {
                 Text(
                     app.name,
                     style = sharedTextStyle(0, FontWeight.SemiBold),
@@ -858,9 +852,8 @@ private fun ChangeAppRow(
             }
             Text(
                 badge,
-                style = appLabelLargeStyle(),
+                style = sharedTextStyle(7, FontWeight.Bold),
                 color = appPrimaryColor(),
-                fontWeight = FontWeight.Bold,
             )
         }
     }
@@ -1140,7 +1133,7 @@ fun CatalogChangesScreen(
                     modifier = SharedFillMaxWidth,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(modifier = Modifier.weight(1f)) {
+                    Box(modifier = sharedWeight(1f)) {
                         SectionTitle(
                             "变更历史（记了 ${state.changeHistory.size} 次）",
                         )
@@ -1219,12 +1212,10 @@ fun CatalogChangesScreen(
                                 tint = appPrimaryColor(),
                             )
                             Spacer(SharedWidth12)
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = sharedWeight(1f)) {
                                 Text(
                                     record.summary(),
-                                    style = MaterialTheme.typography
-                                        .titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
+                                    style = sharedTextStyle(0, FontWeight.SemiBold),
                                 )
                                 Text(
                                     "记于 " +
@@ -1394,9 +1385,7 @@ fun CatalogChangesScreen(
                                     ) {
                                         Text(
                                             point.count.toString(),
-                                            style = MaterialTheme.typography
-                                                .labelMedium,
-                                            fontWeight = FontWeight.Bold,
+                                            style = sharedTextStyle(6, FontWeight.Bold),
                                         )
                                         Spacer(SharedHeight4)
                                         Box(
@@ -1568,7 +1557,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                             color = appPrimaryColor(),
                             modifier = SharedWidth28,
                         )
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = sharedWeight(1f)) {
                             Text(
                                 section.label +
                                     if (hidden) "（已隐藏）" else "",
@@ -1655,7 +1644,7 @@ fun AccessibilityFontCard(state: StoreState) {
                 tint = appPrimaryColor(),
             )
             Spacer(SharedWidth16)
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = sharedWeight(1f)) {
                 Text(
                     "字体大小",
                     style = appTitleMediumStyle(),
@@ -1747,7 +1736,7 @@ fun DownloadRetryCard(state: StoreState) {
                 tint = appPrimaryColor(),
             )
             Spacer(SharedWidth16)
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = sharedWeight(1f)) {
                 Text(
                     "下载失败自动重试",
                     style = appTitleMediumStyle(),

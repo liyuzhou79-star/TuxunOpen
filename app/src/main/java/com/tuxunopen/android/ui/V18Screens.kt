@@ -13,7 +13,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.items
@@ -30,7 +29,6 @@ import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -52,7 +50,6 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.DownloadTrafficStore
@@ -68,7 +65,6 @@ import com.tuxunopen.android.data.formatMonthDayTime
 import com.tuxunopen.android.data.storageSlices
 import kotlinx.coroutines.launch
 import com.tuxunopen.android.data.takeCachedDirect
-import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.joinDirect
 import com.tuxunopen.android.data.maxOfDirectOrNull
 import com.tuxunopen.android.data.firstDirectOrNull
@@ -106,7 +102,7 @@ private fun ReportBar(label: String, bytes: Long, maxBytes: Long) {
             Text(
                 label,
                 style = appBodyMediumStyle(),
-                modifier = Modifier.weight(1f),
+                modifier = sharedWeight(1f),
             )
             Spacer(SharedWidth12)
             Text(
@@ -342,9 +338,7 @@ fun MonthlyReportScreen(
                                     formatTrafficSize(
                                         report.trafficBytes,
                                     ),
-                                style = MaterialTheme.typography
-                                    .titleLarge,
-                                fontWeight = FontWeight.Bold,
+                                style = sharedTextStyle(2, FontWeight.Bold),
                                 color = MaterialTheme.colorScheme
                                     .onPrimaryContainer,
                             )
@@ -435,9 +429,7 @@ fun MonthlyReportScreen(
                     ReportCard {
                         Text(
                             "流量都走的什么网络",
-                            style = MaterialTheme.typography
-                                .titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(0, FontWeight.Bold),
                         )
                         Spacer(SharedHeight10)
                         val maxBytes = report.byNetwork
@@ -477,9 +469,7 @@ fun MonthlyReportScreen(
                         ReportCard {
                             Text(
                                 "这个月最费流量的 App",
-                                style = MaterialTheme.typography
-                                    .titleMedium,
-                                fontWeight = FontWeight.Bold,
+                                style = sharedTextStyle(0, FontWeight.Bold),
                             )
                             Spacer(SharedHeight10)
                             val maxBytes = report.byApp
@@ -501,9 +491,7 @@ fun MonthlyReportScreen(
                         ReportCard {
                             Text(
                                 "下得最多的日子",
-                                style = MaterialTheme.typography
-                                    .titleMedium,
-                                fontWeight = FontWeight.Bold,
+                                style = sharedTextStyle(0, FontWeight.Bold),
                             )
                             Spacer(SharedHeight10)
                             val maxBytes = activeDays
@@ -546,9 +534,7 @@ fun MonthlyReportScreen(
                                         )
                                 else -> "这个月没留存储快照"
                             },
-                            style = MaterialTheme.typography
-                                .titleMedium,
-                            fontWeight = FontWeight.Bold,
+                            style = sharedTextStyle(0, FontWeight.Bold),
                         )
                     }
                     Spacer(SharedHeight10)
@@ -681,13 +667,11 @@ fun MonthlyReportScreen(
                             verticalAlignment =
                                 Alignment.CenterVertically,
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = sharedWeight(1f)) {
                                 Text(
                                     app?.name ?: pkg.appId
                                         ?: pkg.file.name,
-                                    style = MaterialTheme.typography
-                                        .titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
+                                    style = sharedTextStyle(0, FontWeight.SemiBold),
                                 )
                                 Text(
                                     (pkg.version?.letDirect { "版本 $it" }
@@ -706,9 +690,7 @@ fun MonthlyReportScreen(
                             Spacer(SharedWidth12)
                             Text(
                                 formatSize(pkg.sizeBytes),
-                                style = MaterialTheme.typography
-                                    .titleMedium,
-                                fontWeight = FontWeight.SemiBold,
+                                style = sharedTextStyle(0, FontWeight.SemiBold),
                             )
                         }
                     }
@@ -751,12 +733,10 @@ fun MonthlyReportScreen(
                             verticalAlignment =
                                 Alignment.CenterVertically,
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = sharedWeight(1f)) {
                                 Text(
                                     entry.appName.ifBlankDirect { entry.appId },
-                                    style = MaterialTheme.typography
-                                        .titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
+                                    style = sharedTextStyle(0, FontWeight.SemiBold),
                                 )
                                 Text(
                                     formatMonthDayTime(
@@ -783,9 +763,7 @@ fun MonthlyReportScreen(
                             Spacer(SharedWidth12)
                             Text(
                                 formatTrafficSize(entry.bytes),
-                                style = MaterialTheme.typography
-                                    .titleMedium,
-                                fontWeight = FontWeight.SemiBold,
+                                style = sharedTextStyle(0, FontWeight.SemiBold),
                             )
                         }
                     }
@@ -857,7 +835,7 @@ fun MonthlyReportScreen(
                                 )
                             },
                             shapes = appButtonShapes(),
-                            modifier = Modifier.weight(1f), elevation = appButtonElevation(),
+                            modifier = sharedWeight(1f), elevation = appButtonElevation(),
                             contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
@@ -882,7 +860,7 @@ fun MonthlyReportScreen(
                                 }
                             },
                             shapes = appButtonShapes(),
-                            modifier = Modifier.weight(1f), border = appOutlinedButtonBorder(true),
+                            modifier = sharedWeight(1f), border = appOutlinedButtonBorder(true),
                             contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
@@ -909,7 +887,7 @@ fun MonthlyReportScreen(
                                 )
                             },
                             shapes = appButtonShapes(),
-                            modifier = Modifier.weight(1f), border = appOutlinedButtonBorder(true),
+                            modifier = sharedWeight(1f), border = appOutlinedButtonBorder(true),
                             contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
@@ -931,7 +909,7 @@ fun MonthlyReportScreen(
                                 )
                             },
                             shapes = appButtonShapes(),
-                            modifier = Modifier.weight(1f), border = appOutlinedButtonBorder(true),
+                            modifier = sharedWeight(1f), border = appOutlinedButtonBorder(true),
                             contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
@@ -1051,9 +1029,7 @@ fun WidgetScreen(
                                 Spacer(SharedWidth10)
                                 Text(
                                     snapshot.headline,
-                                    style = MaterialTheme.typography
-                                        .headlineSmall,
-                                    fontWeight = FontWeight.Bold,
+                                    style = sharedTextStyle(3, FontWeight.Bold),
                                     color = MaterialTheme.colorScheme
                                         .onPrimaryContainer,
                                 )
@@ -1189,7 +1165,7 @@ fun WidgetScreen(
                         },
                         enabled = !refreshing,
                         shapes = appButtonShapes(),
-                        modifier = Modifier.weight(1f), elevation = appButtonElevation(),
+                        modifier = sharedWeight(1f), elevation = appButtonElevation(),
                         contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
@@ -1240,7 +1216,7 @@ fun WidgetScreen(
                         },
                         enabled = pinSupported,
                         shapes = appButtonShapes(),
-                        modifier = Modifier.weight(1f), border = appOutlinedButtonBorder(pinSupported),
+                        modifier = sharedWeight(1f), border = appOutlinedButtonBorder(pinSupported),
                         contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
@@ -1296,13 +1272,11 @@ fun WidgetScreen(
                             )
                             Spacer(SharedWidth12)
                             Column(
-                                modifier = Modifier.weight(1f),
+                                modifier = sharedWeight(1f),
                             ) {
                                 Text(
                                     item.name,
-                                    style = MaterialTheme.typography
-                                        .titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
+                                    style = sharedTextStyle(0, FontWeight.SemiBold),
                                 )
                                 Text(
                                     item.subLabel +
@@ -1320,9 +1294,7 @@ fun WidgetScreen(
                             Spacer(SharedWidth12)
                             Text(
                                 formatSize(item.apkSize),
-                                style = MaterialTheme.typography
-                                    .bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
+                                style = sharedTextStyle(1, FontWeight.SemiBold),
                             )
                         }
                     }
@@ -1356,13 +1328,11 @@ fun WidgetScreen(
                                 Alignment.CenterVertically,
                         ) {
                             Column(
-                                modifier = Modifier.weight(1f),
+                                modifier = sharedWeight(1f),
                             ) {
                                 Text(
                                     item.name,
-                                    style = MaterialTheme.typography
-                                        .titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
+                                    style = sharedTextStyle(0, FontWeight.SemiBold),
                                 )
                                 Text(
                                     item.intro,

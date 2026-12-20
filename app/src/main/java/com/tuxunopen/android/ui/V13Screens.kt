@@ -11,7 +11,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.items
@@ -44,7 +43,6 @@ import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -53,7 +51,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.CatalogRepository
 import com.tuxunopen.android.data.DownloadState
@@ -62,16 +59,13 @@ import com.tuxunopen.android.data.StorageManager
 import com.tuxunopen.android.data.formatDate
 import com.tuxunopen.android.data.formatRetentionDays
 import com.tuxunopen.android.data.formatSize
-import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.offlineRetentionDayPresets
 import com.tuxunopen.android.data.takeCachedDirect
-import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.isBlankDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.isNotEmptyDirect
 import com.tuxunopen.android.data.coerceInDirect
 import com.tuxunopen.android.data.forEachDirect
-import com.tuxunopen.android.data.sortWithDirect
 import com.tuxunopen.android.data.emptySetDirect
 import com.tuxunopen.android.data.listOfDirect
 import com.tuxunopen.android.data.buildStringDirect
@@ -104,7 +98,7 @@ fun CatalogSourceCard(state: StoreState) {
                 tint = appPrimaryColor(),
             )
             Spacer(SharedWidth16)
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = sharedWeight(1f)) {
                 Text(
                     "目录镜像源",
                     style = appTitleMediumStyle(),
@@ -155,7 +149,7 @@ fun CatalogSourceCard(state: StoreState) {
                     onClick = { state.updateCatalogSource(source) },
                 )
                 Spacer(SharedWidth8)
-                Column(modifier = Modifier.weight(1f)) {
+                Column(modifier = sharedWeight(1f)) {
                     Text(
                         source.label +
                             if (source == selected) "（当前选择）" else "",
@@ -213,7 +207,7 @@ fun StoragePolicyRows(state: StoreState) {
                 tint = appPrimaryColor(),
             )
             Spacer(SharedWidth16)
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = sharedWeight(1f)) {
                 Text(
                     "离线包保留多久",
                     style = appTitleMediumStyle(),
@@ -442,7 +436,7 @@ exit = SharedFadeExit,
                                 tint = appPrimaryColor(),
                             )
                             Spacer(SharedWidth14)
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = sharedWeight(1f)) {
                                 Text(
                                     row.title,
                                     style = MaterialTheme.typography
@@ -458,9 +452,7 @@ exit = SharedFadeExit,
                             }
                             Text(
                                 formatSize(row.bytes),
-                                style = MaterialTheme.typography
-                                    .titleSmall,
-                                fontWeight = FontWeight.SemiBold,
+                                style = sharedTextStyle(4, FontWeight.SemiBold),
                             )
                         }
                         Spacer(SharedHeight6)
@@ -750,10 +742,8 @@ fun ChangelogScreen(
                                     } +
                                     "，共 " +
                                     formatSize(activeBytes),
-                                style = MaterialTheme.typography
-                                    .titleMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.weight(1f),
+                                style = sharedTextStyle(0, FontWeight.SemiBold),
+                                modifier = sharedWeight(1f),
                             )
                             if (active.isNotEmptyDirect()) {
                                 Button(
@@ -833,7 +823,7 @@ fun ChangelogScreen(
                                     .bodySmall,
                                 color = MaterialTheme.colorScheme
                                     .onSurfaceVariant,
-                                modifier = Modifier.weight(1f),
+                                modifier = sharedWeight(1f),
                             )
                             TextButton(colors = appTextButtonColors(), onClick = {
                                 expanded = if (isExpanded) {
