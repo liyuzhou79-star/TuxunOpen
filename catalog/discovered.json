@@ -164707,7 +164707,7 @@
       "activity": {
         "releases90d": 1,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 3,
+        "daysSinceRelease": 4,
         "level": "active",
         "levelLabel": "活跃",
         "windowDays": 90,
@@ -266756,7 +266756,7 @@
       "suggestedCategory": null,
       "origin": "auto",
       "downloadPolicy": "external",
-      "stars": 275,
+      "stars": 276,
       "forks": 15,
       "version": "3.0.0",
       "publishedAt": "2026-09-15T10:09:21Z",
@@ -266775,9 +266775,9 @@
         "datedReleases": 1
       },
       "activityBonus": 3,
-      "baseSortScore": 27.41,
+      "baseSortScore": 27.42,
       "healthSortPenalty": 0.0,
-      "sortScore": 27.41,
+      "sortScore": 27.42,
       "healthPenalty": 0,
       "healthScore": 100,
       "healthFlags": [],
@@ -294139,7 +294139,7 @@
       "activity": {
         "releases90d": 0,
         "releases90dIsMinimum": false,
-        "daysSinceRelease": 136,
+        "daysSinceRelease": 137,
         "level": "quiet",
         "levelLabel": "较少更新",
         "windowDays": 90,
