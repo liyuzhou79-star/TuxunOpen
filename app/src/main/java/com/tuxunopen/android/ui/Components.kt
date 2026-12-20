@@ -121,6 +121,7 @@ import com.tuxunopen.android.data.orEmptyDirect
 import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.applyDirect
 import com.tuxunopen.android.data.isSafeHttpsAuthority
+import com.tuxunopen.android.data.endsWithDirect
 
 /**
  * In-memory image cache (v2.1.0 performance pass). Before this,
@@ -138,8 +139,20 @@ private val imageMemoryCache =
     }
 
 /** One in-flight load per cache key; concurrent callers queue. */
+// Race fix (v10.27.0): the first caller removed
+// the mutex when it finished even while later
+// callers were still queued on it, so a third
+// caller created a fresh mutex and fetched the
+// same image in parallel. Gates are refcounted
+// under the map lock and removed only when the
+// last waiter leaves; loads still merge per key.
+private class ImageLoadGate {
+    val mutex = Mutex()
+    var refs = 0
+}
+
 private val imageLoadMutexes =
-    java.util.concurrent.ConcurrentHashMap<String, Mutex>(256)
+    java.util.concurrent.ConcurrentHashMap<String, ImageLoadGate>(256)
 
 // Perf (v10.7.0): failed image URLs are remembered
 // for 3 minutes. Before this a dead icon/screenshot
@@ -267,17 +280,24 @@ suspend fun loadImageCached(
 ): ImageBitmap? {
     val cacheKey = url + "@" + maxDimensionPx
     imageMemoryCache.get(cacheKey)?.letDirect { return it }
-    // Perf (v10.7.0): getOrPutDirect on a
-    // ConcurrentHashMap is check-then-put, so two
-    // concurrent loads of the same image could each
-    // create a mutex and fetch twice; putIfAbsent
-    // makes exactly one winner.
-    val freshMutex = Mutex()
-    val mutex = imageLoadMutexes.putIfAbsent(
-        cacheKey, freshMutex,
-    ) ?: freshMutex
+    // v10.27.0: refcounted gate (see above);
+    // acquiring and releasing both happen under
+    // the map lock so the count can never race
+    // the removal.
+    val gate = synchronized(imageLoadMutexes) {
+        val existing = imageLoadMutexes[cacheKey]
+        if (existing != null) {
+            existing.refs++
+            existing
+        } else {
+            ImageLoadGate().alsoDirect {
+                it.refs = 1
+                imageLoadMutexes[cacheKey] = it
+            }
+        }
+    }
     try {
-        return mutex.withLock {
+        return gate.mutex.withLock {
             // Whoever held the lock before us may have filled it.
             imageMemoryCache.get(cacheKey)?.letDirect { return@withLock it }
             val loaded = loadImageFromDiskOrNetwork(
@@ -287,7 +307,12 @@ suspend fun loadImageCached(
             loaded
         }
     } finally {
-        imageLoadMutexes.remove(cacheKey, mutex)
+        synchronized(imageLoadMutexes) {
+            gate.refs--
+            if (gate.refs <= 0) {
+                imageLoadMutexes.remove(cacheKey, gate)
+            }
+        }
     }
 }
 
@@ -1074,7 +1099,6 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
                             ) {
                                 dirty = true
                             } else {
-                                labels++
                                 var value = 0
                                 var numeric = true
                                 for (j in labelStart until i) {
@@ -1096,6 +1120,17 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
                                 ) {
                                     octet2 = value
                                 }
+                                // Fix (v10.27.0): labels
+                                // was incremented before
+                                // the octet capture below,
+                                // so octet1 never recorded
+                                // and the private/reserved
+                                // check never fired for
+                                // external links. Count
+                                // after capturing, exactly
+                                // like the download/image
+                                // guard in Downloader.kt.
+                                labels++
                                 if (!numeric) {
                                     allNumeric = false
                                 } else if (value > 255 ||
@@ -1140,13 +1175,38 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
                                 octet2 in 16..31) ||
                             (octet1 == 192 &&
                                 octet2 == 168) ||
+                            (octet1 == 192 &&
+                                octet2 == 0) ||
                             (octet1 == 169 &&
                                 octet2 == 254) ||
                             (octet1 == 100 &&
                                 octet2 in 64..127) ||
+                            (octet1 == 198 &&
+                                octet2 in 18..19) ||
                             octet1 >= 224)
                     ) {
                         dirty = true
+                    }
+                    // Hardening (v10.27.0): intranet
+                    // suffixes are never official
+                    // links either; same list the
+                    // download/image guard applies.
+                    if (!dirty && hostEnd > 0) {
+                        val hostLower = afterScheme
+                            .substring(0, hostEnd)
+                            .lowercaseDirect()
+                        if (hostLower.endsWithDirect(
+                                ".local",
+                            ) ||
+                            hostLower.endsWithDirect(
+                                ".internal",
+                            ) ||
+                            hostLower.endsWithDirect(
+                                ".home.arpa",
+                            )
+                        ) {
+                            dirty = true
+                        }
                     }
                     if (!dirty && !allNumeric &&
                         lastNumeric

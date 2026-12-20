@@ -227,9 +227,20 @@ fun GitHubScreen(
             }
             device = code
             var interval = code.intervalSeconds
-            val deadline = System.currentTimeMillis() +
-                code.expiresInSeconds * 1000L
-            while (System.currentTimeMillis() < deadline) {
+            // Hardening (v10.27.0): the poll
+            // deadline ran on the wall clock, so
+            // a clock change (or NTP jump) mid-
+            // login could expire the code early
+            // or stretch polling past its life.
+            // Monotonic elapsed time instead;
+            // the code lifetime is unchanged.
+            val deadline =
+                android.os.SystemClock.elapsedRealtime() +
+                    code.expiresInSeconds * 1000L
+            while (
+                android.os.SystemClock.elapsedRealtime() <
+                deadline
+            ) {
                 delay(interval * 1000L)
                 when (val result = withContext(Dispatchers.IO) {
                     GitHubAuth.pollToken(code.deviceCode)

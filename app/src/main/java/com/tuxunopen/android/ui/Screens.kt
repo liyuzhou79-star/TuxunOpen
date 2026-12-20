@@ -3030,11 +3030,11 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             // per keystroke; cap at 100 chars, far
             // beyond any real app/author/package name.
             onValueChange = {
-                query = if (it.length > 100) {
-                    it.substring(0, 100)
-                } else {
-                    it
-                }
+                // v10.27.0: same 100-char cap via
+                // the surrogate-safe central cut,
+                // so a pasted emoji at the boundary
+                // cannot leave half a character.
+                query = it.takeDirect(100)
             },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             placeholder = { Text("名称、作者或包名") },

@@ -229,7 +229,17 @@ internal fun <T> Collection<T>.toSetDirect(): Set<T> {
 internal fun String.takeDirect(n: Int): String {
     if (n <= 0) return ""
     if (n >= length) return this
-    return substring(0, n)
+    // Hardening (v10.27.0): a cut landing inside
+    // a surrogate pair left half an emoji (a lone
+    // high surrogate) in capped names, notes and
+    // log lines. Back off one char at that exact
+    // boundary, like capText already did; every
+    // other cut is byte-identical.
+    return if (this[n - 1].isHighSurrogate()) {
+        substring(0, n - 1)
+    } else {
+        substring(0, n)
+    }
 }
 
 internal fun <T> List<T>.takeLastDirect(n: Int): List<T> {
@@ -243,7 +253,16 @@ internal fun <T> List<T>.takeLastDirect(n: Int): List<T> {
 internal fun String.takeLastDirect(n: Int): String {
     if (n <= 0) return ""
     if (n >= length) return this
-    return substring(length - n)
+    // Hardening (v10.27.0): same surrogate guard
+    // at the head cut; a tail starting on a low
+    // surrogate drops that half char instead of
+    // rendering a replacement glyph.
+    val start = length - n
+    return if (this[start].isLowSurrogate()) {
+        substring(start + 1)
+    } else {
+        substring(start)
+    }
 }
 
 internal fun <T> List<T>.dropLastDirect(n: Int): List<T> {
@@ -3714,7 +3733,17 @@ object AppLog {
 
     private fun file(context: Context) = File(context.filesDir, "tuxunopen.log")
 
+    // Hardening (v10.27.0): log() runs on several
+    // threads (refresh, download, widget) and the
+    // over-budget tail rewrite replaced the whole
+    // file, so a concurrent append could interleave
+    // mid-line or be swallowed by the rewrite.
+    // Append + bound-check + clear now share one
+    // lock; content and caps are unchanged.
+    private val logLock = Any()
+
     fun log(context: Context, message: String) {
+        synchronized(logLock) {
         try {
             if (!SettingsStore.saveLogEnabled(context)) return
             val stamp = LOG_STAMP_FORMAT.get().format(Date())
@@ -3745,6 +3774,7 @@ object AppLog {
             }
         } catch (_: Exception) {
             // Logging must never crash the store.
+        }
         }
     }
 
@@ -3790,9 +3820,14 @@ object AppLog {
     }
 
     fun clear(context: Context) {
-        try {
-            file(context).delete()
-        } catch (_: Exception) {
+        // v10.27.0: same lock as log(), so a clear
+        // cannot land between an append and its
+        // bound check and resurrect a partial log.
+        synchronized(logLock) {
+            try {
+                file(context).delete()
+            } catch (_: Exception) {
+            }
         }
     }
 

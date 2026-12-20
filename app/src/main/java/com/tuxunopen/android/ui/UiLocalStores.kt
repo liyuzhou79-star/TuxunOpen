@@ -922,7 +922,7 @@ object UpdateNotifier {
                 if (apps.size > shown) {
                     append(" 等 ${apps.size} 个")
                 }
-            }
+            }.takeDirect(4000)
             val builder = androidx.core.app.NotificationCompat
                 .Builder(context, CHANNEL_ID)
                 .setSmallIcon(com.tuxunopen.android.R.mipmap.ic_launcher)

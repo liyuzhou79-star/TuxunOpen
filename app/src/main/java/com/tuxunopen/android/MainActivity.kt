@@ -254,6 +254,22 @@ class MainActivity : ComponentActivity() {
 
 private enum class Tab { HOME, CATEGORY, UPDATES, MY }
 
+// Perf (v10.27.0): the AnimatedContent target
+// was a fresh list (plus backing array) on every
+// root recomposition, and its equality walked the
+// list. One small holder carries the same seven
+// nav states with the same equality verdict, so
+// transitions and pages are unchanged.
+private data class NavTarget(
+    val tab: Tab,
+    val detailApp: CatalogApp?,
+    val searching: Boolean,
+    val comparing: Boolean,
+    val depthOpen: Boolean,
+    val recommendOpen: Boolean,
+    val depthInitial: String?,
+)
+
 @Composable
 private fun StoreRoot(shortcut: String? = null) {
     val context = LocalContext.current
@@ -520,20 +536,20 @@ private fun StoreRoot(shortcut: String? = null) {
                     // exactly on card tap. Captured values
                     // below make each slot compose only its
                     // own page.
-                    targetState = listOfDirect<Any?>(
+                    targetState = NavTarget(
                         tab, detailApp, searching, comparing,
                         depthOpen, recommendOpen, depthInitial,
                     ),
                     label = "store-nav",
                 transitionSpec = { fadeIn() togetherWith fadeOut() using null },
                 ) { nav ->
-                    val currentTab = nav[0] as Tab
-                    val app = nav[1] as CatalogApp?
-                    val isSearching = nav[2] as Boolean
-                    val isComparing = nav[3] as Boolean
-                    val isDepth = nav[4] as Boolean
-                    val isRecommend = nav[5] as Boolean
-                    val capturedDepthInitial = nav[6] as String?
+                    val currentTab = nav.tab
+                    val app = nav.detailApp
+                    val isSearching = nav.searching
+                    val isComparing = nav.comparing
+                    val isDepth = nav.depthOpen
+                    val isRecommend = nav.recommendOpen
+                    val capturedDepthInitial = nav.depthInitial
                     when {
                         isDepth -> CategoryDepthScreen(
                             state,

@@ -89,10 +89,26 @@ object Haptics {
     /** 波形震动：pattern 为 [震, 停, 震, 停…] 毫秒序列，repeat = -1 不重复 */
     fun waveform(pattern: LongArray, repeat: Int = -1) {
         if (pattern.isEmptyDirect()) return
+        // Hardening (v10.27.0): createWaveform
+        // throws on negative timings and on a
+        // repeat index outside the pattern; a
+        // bad pattern must stay silent, never
+        // crash the tap that asked for it.
+        if (repeat < -1 || repeat >= pattern.size) return
+        for (timing in pattern) {
+            if (timing < 0) return
+        }
         val amps = IntArray(pattern.size) { i ->
             if (i % 2 == 0) amplitude() else 0
         }
-        vibrate(VibrationEffect.createWaveform(pattern, amps, repeat))
+        try {
+            vibrate(
+                VibrationEffect.createWaveform(
+                    pattern, amps, repeat,
+                ),
+            )
+        } catch (_: Exception) {
+        }
     }
 
     /** 失败：短-长两段 */

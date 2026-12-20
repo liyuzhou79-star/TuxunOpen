@@ -2146,8 +2146,23 @@ private fun drawWrapped(
     y: Float,
     widthPx: Int,
     maxLines: Int,
+): Float = drawLayout(
+    canvas,
+    wrappedLayout(text, paint, widthPx, maxLines),
+    x, y,
+)
+
+// Perf (v10.27.0): every card section was laid
+// out twice -- once to measure its height for
+// the bitmap size, once again to draw it. The
+// measured layout is now drawn directly; the
+// card pixels are unchanged.
+private fun drawLayout(
+    canvas: Canvas,
+    layout: StaticLayout,
+    x: Float,
+    y: Float,
 ): Float {
-    val layout = wrappedLayout(text, paint, widthPx, maxLines)
     canvas.save()
     canvas.translate(x, y)
     layout.draw(canvas)
@@ -2212,30 +2227,37 @@ private fun renderShareCardBitmap(
 
     val iconSize = 200f
     val titleWidth = (contentWidth - iconSize - 36).toInt()
-    val titleHeight = wrappedLayout(
+    val titleLayout = wrappedLayout(
         card.title, titlePaint, titleWidth, 2,
-    ).height
+    )
+    val titleHeight = titleLayout.height
     val authorText = "作者：${card.author} · ${card.category}"
-    val authorHeight = wrappedLayout(
+    val authorLayout = wrappedLayout(
         authorText, authorPaint, titleWidth, 2,
-    ).height
+    )
+    val authorHeight = authorLayout.height
     val headerHeight = margin + maxDirect(
         iconSize, titleHeight + 14f + authorHeight,
     ) + 56f
-    val introHeight = if (card.intro.isBlankDirect()) {
-        0
+    val introLayout = if (card.intro.isBlankDirect()) {
+        null
     } else {
-        wrappedLayout(card.intro, introPaint, contentWidth, 4).height
+        wrappedLayout(card.intro, introPaint, contentWidth, 4)
     }
+    val introHeight = introLayout?.height ?: 0
     val screenshotHeight = if (screenshot != null) 420f else 0f
-    val personalHeight = if (card.personalLine.isNullOrBlankDirect()) {
-        0
-    } else {
-        wrappedLayout(
-            card.personalLine, personalPaint,
-            contentWidth - 64, 3,
-        ).height + 48
-    }
+    val personalLayout =
+        if (card.personalLine.isNullOrBlankDirect()) {
+            null
+        } else {
+            wrappedLayout(
+                card.personalLine, personalPaint,
+                contentWidth - 64, 3,
+            )
+        }
+    val personalHeight = personalLayout?.letDirect {
+        it.height + 48
+    } ?: 0
     // Fail-safe (v10.6.0): badge/fact counts and
     // card height were unbounded, so corrupt card
     // data could draw pills off-card or allocate
@@ -2244,22 +2266,29 @@ private fun renderShareCardBitmap(
     val shownBadges = card.badges.takeDirect(8)
     val shownFacts = card.facts.takeDirect(12)
     var factsHeight = 0f
+    val factLayouts = ArrayList<StaticLayout>(shownFacts.size)
     for (fact in shownFacts) {
-        val valueHeight = wrappedLayout(
+        val layout = wrappedLayout(
             fact.value, factValuePaint, 600, 2,
-        ).height
-        factsHeight += maxDirect(58f, valueHeight + 14f)
+        )
+        factLayouts.add(layout)
+        factsHeight += maxDirect(58f, layout.height + 14f)
     }
-    val linkHeight = if (card.officialUrl.isNullOrBlankDirect()) {
-        0
-    } else {
-        wrappedLayout(
-            card.officialUrl, linkPaint, contentWidth, 2,
-        ).height + 10
-    }
-    val footerHeight = wrappedLayout(
+    val linkLayout =
+        if (card.officialUrl.isNullOrBlankDirect()) {
+            null
+        } else {
+            wrappedLayout(
+                card.officialUrl, linkPaint, contentWidth, 2,
+            )
+        }
+    val linkHeight = linkLayout?.letDirect {
+        it.height + 10
+    } ?: 0
+    val footerLayout = wrappedLayout(
         card.footer, footerPaint, contentWidth, 2,
-    ).height
+    )
+    val footerHeight = footerLayout.height
     val totalHeight = (
         headerHeight + 44f + 64f + 36f +
             (if (introHeight > 0) introHeight + 36f else 0f) +
@@ -2305,13 +2334,13 @@ private fun renderShareCardBitmap(
             letterPaint,
         )
     }
-    var y = drawWrapped(
-        canvas, card.title, titlePaint,
-        margin + iconSize + 36f, margin, titleWidth, 2,
+    var y = drawLayout(
+        canvas, titleLayout,
+        margin + iconSize + 36f, margin,
     )
-    drawWrapped(
-        canvas, authorText, authorPaint,
-        margin + iconSize + 36f, y + 14f, titleWidth, 2,
+    drawLayout(
+        canvas, authorLayout,
+        margin + iconSize + 36f, y + 14f,
     )
 
     y = headerHeight + 44f
@@ -2350,10 +2379,9 @@ private fun renderShareCardBitmap(
     }
     y = maxDirect(y, badgeRowTop) + 60f + 36f
 
-    if (card.intro.isNotBlankDirect()) {
-        y = drawWrapped(
-            canvas, card.intro, introPaint,
-            margin, y, contentWidth, 4,
+    if (introLayout != null) {
+        y = drawLayout(
+            canvas, introLayout, margin, y,
         ) + 36f
     }
     if (screenshot != null) {
@@ -2375,36 +2403,34 @@ private fun renderShareCardBitmap(
             RectF(margin, y, width - margin, y + boxHeight),
             32f, 32f, boxPaint,
         )
-        drawWrapped(
-            canvas, card.personalLine, personalPaint,
-            margin + 32f, y + 24f, contentWidth - 64, 3,
-        )
+        if (personalLayout != null) {
+            drawLayout(
+                canvas, personalLayout,
+                margin + 32f, y + 24f,
+            )
+        }
         y += boxHeight + 36f
     }
-    for (fact in shownFacts) {
-        val valueHeight = wrappedLayout(
-            fact.value, factValuePaint, 600, 2,
-        ).height
+    for (index in shownFacts.indices) {
+        val fact = shownFacts[index]
+        val layout = factLayouts[index]
         canvas.drawText(
             fact.label, margin,
             y + 42f, factLabelPaint,
         )
-        drawWrapped(
-            canvas, fact.value, factValuePaint,
-            margin + 300f, y, 600, 2,
+        drawLayout(
+            canvas, layout, margin + 300f, y,
         )
-        y += maxDirect(58f, valueHeight + 14f)
+        y += maxDirect(58f, layout.height + 14f)
     }
     y += 36f
-    if (!card.officialUrl.isNullOrBlankDirect()) {
-        y = drawWrapped(
-            canvas, card.officialUrl, linkPaint,
-            margin, y, contentWidth, 2,
+    if (linkLayout != null) {
+        y = drawLayout(
+            canvas, linkLayout, margin, y,
         ) + 10f
     }
-    drawWrapped(
-        canvas, card.footer, footerPaint,
-        margin, y, contentWidth, 2,
+    drawLayout(
+        canvas, footerLayout, margin, y,
     )
     return bitmap
 }
