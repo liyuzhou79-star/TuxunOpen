@@ -160,12 +160,8 @@ fun DetailScreen(
     val download = state.downloads[app.id] ?: DownloadState.Idle
     // State restore (v7.7.0): expanded 技术细节/版本历史
     // survive back and process restore, per app.
-    var techExpanded by rememberSaveable(app.id) {
-        mutableStateOf(false)
-    }
-    var historyExpanded by rememberSaveable(app.id) {
-        mutableStateOf(false)
-    }
+    var techExpanded by rememberSaveableFalseState(app.id)
+    var historyExpanded by rememberSaveableFalseState(app.id)
     var showShareCard by rememberFalseState(app.id)
 
     Column(modifier = SharedFillMaxSize) {
@@ -829,9 +825,7 @@ exit = SharedFadeExit,
                         // cache; same cleaned text.
                         cleanNotesCached(app.releaseNotes)
                     }
-                    var notesExpanded by remember(app.id) {
-                        mutableStateOf(false)
-                    }
+                    var notesExpanded by rememberFalseState(app.id)
                     Column(modifier = SharedPadding18) {
                         Text(
                             text = if (notesExpanded ||
@@ -1440,7 +1434,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
     // Slim (v4.6.0): a group can hold dozens of items; show
     // the first six plus a count until expanded. The title
     // count and the help dialog are unchanged.
-    var itemsExpanded by remember(group) { mutableStateOf(false) }
+    var itemsExpanded by rememberFalseState(group)
     val itemsText = remember(group, itemsExpanded) {
         if (itemsExpanded || group.items.size <= 6) {
             group.items.joinDirect("、")

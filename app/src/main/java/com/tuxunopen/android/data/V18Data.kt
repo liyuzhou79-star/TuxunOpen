@@ -303,17 +303,14 @@ exportedAtMillis: Long = System.currentTimeMillis(),
 ): String {
 val comparison = compareApps(left, right)
 val (leftWins, rightWins) = winCounts(comparison)
-val rows = JSONArray()
-for (row in comparison.rows) {
-rows.put(
+val rows = jsonArrayOfDirect(comparison.rows) { row ->
 JSONObject()
 .put("key", row.key)
 .put("label", row.label)
 .put("left", row.left)
 .put("right", row.right)
 .put("differs", row.differs)
-.put("better", row.better),
-)
+.put("better", row.better)
 }
 val root = JSONObject()
 .put("app", "TuxunOpen")
@@ -569,16 +566,12 @@ object MonthlyStorageSnapshotStore {
             clear(context)
             return
         }
-        val arr = JSONArray()
-        for (snapshot in snapshots) arr.put(snapshotToJson(snapshot))
+        val arr = jsonArrayOfDirect(snapshots) { snapshotToJson(it) }
         prefs(context).edit().putString(KEY, arr.toString()).apply()
     }
 
     fun exportJsonArray(context: Context): JSONArray {
-        val arr = JSONArray()
-        for (snapshot in list(context)) {
-            arr.put(snapshotToJson(snapshot))
-        }
+        val arr = jsonArrayOfDirect(list(context)) { snapshotToJson(it) }
         return arr
     }
 
@@ -1246,14 +1239,11 @@ object MonthlyUsageReports {
     /** Machine-readable monthly report; same facts as text. */
     fun exportJson(report: MonthlyUsageReport): String {
         fun buckets(list: List<TrafficBucket>): JSONArray {
-            val arr = JSONArray()
-            for (bucket in list) {
-                arr.put(
+            val arr = jsonArrayOfDirect(list) { bucket ->
                     JSONObject()
                         .put("label", bucket.label)
                         .put("bytes", bucket.bytes)
-                        .put("count", bucket.count),
-                )
+                        .put("count", bucket.count)
             }
             return arr
         }
@@ -1261,16 +1251,13 @@ object MonthlyUsageReports {
         report.liveStorage?.letDirect { live ->
             storage.put("liveTotalBytes", live.totalBytes)
             storage.put("cleanableBytes", live.cleanableBytes)
-            val slices = JSONArray()
-            for (slice in storageSlices(live)) {
-                slices.put(
+            val slices = jsonArrayOfDirect(storageSlices(live)) { slice ->
                     JSONObject()
                         .put("key", slice.key)
                         .put("label", slice.label)
                         .put("bytes", slice.bytes)
                         .put("count", slice.count)
-                        .put("percent", slice.percent),
-                )
+                        .put("percent", slice.percent)
             }
             storage.put("slices", slices)
         }
@@ -1536,9 +1523,7 @@ object WidgetSnapshotStore {
     }
 
     fun toJson(snapshot: WidgetSnapshot): JSONObject {
-        val updates = JSONArray()
-        for (item in snapshot.updates) {
-            updates.put(
+        val updates = jsonArrayOfDirect(snapshot.updates) { item ->
                 JSONObject()
                     .put("appId", item.appId)
                     .put("name", item.name)
@@ -1547,12 +1532,9 @@ object WidgetSnapshotStore {
                     .put("catalogVersion", item.catalogVersion)
                     .put("apkSize", item.apkSize)
                     .put("iconUrl", item.iconUrl ?: JSONObject.NULL)
-                    .put("subscribed", item.subscribed),
-            )
+                    .put("subscribed", item.subscribed)
         }
-        val recommendations = JSONArray()
-        for (item in snapshot.recommendations) {
-            recommendations.put(
+        val recommendations = jsonArrayOfDirect(snapshot.recommendations) { item ->
                 JSONObject()
                     .put("appId", item.appId)
                     .put("name", item.name)
@@ -1562,8 +1544,7 @@ object WidgetSnapshotStore {
                     .put("apkSize", item.apkSize)
                     .put("iconUrl", item.iconUrl ?: JSONObject.NULL)
                     .put("reason", item.reason)
-                    .put("score", item.score),
-            )
+                    .put("score", item.score)
         }
         return JSONObject()
             .put("version", 1)

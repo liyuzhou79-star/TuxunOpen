@@ -716,18 +716,16 @@ idSet.size * 2,
 for (app in catalog) {
 if (app.id in idSet) byId[app.id] = app
 }
-val favorites = JSONArray()
-for (id in cleanIds) {
+val favorites = jsonArrayOfDirect(cleanIds) { id ->
 val entry = JSONObject().put("id", id)
 byId[id]?.letDirect { app ->
 entry.put("name", app.name)
 entry.put("packageName", app.packageName)
 entry.put("version", app.versionName)
 }
-favorites.put(entry)
+entry
 }
-val groupsArray = JSONArray()
-for (group in groups) {
+val groupsArray = jsonArrayOfDirect(groups) { group ->
 // Perf (v6.64.0): filter copied the members;
 // collect directly. Same members.
 val members = run {
@@ -735,9 +733,7 @@ val out = ArrayList<String>()
 for (id in group.appIds) if (id in idSet) out.add(id)
 out
 }
-groupsArray.put(
-groupToJson(group.copy(appIds = members)),
-)
+groupToJson(group.copy(appIds = members))
 }
 val collection = JSONObject()
 .put("title", title.trimDirect().takeDirect(60))

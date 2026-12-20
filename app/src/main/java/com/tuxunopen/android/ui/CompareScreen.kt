@@ -191,9 +191,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
     // or not (a common search word used to wall the page
     // with every match); expand shows all, changing the
     // query collapses again. Nothing is hidden for good.
-    var pickerExpanded by rememberSaveable(query) {
-        mutableStateOf(false)
-    }
+    var pickerExpanded by rememberSaveableFalseState(query)
     val q = query.trimDirect()
     // Perf (v10.17.0): file-local candidate cache;
     // re-entering the picker rescanned the whole

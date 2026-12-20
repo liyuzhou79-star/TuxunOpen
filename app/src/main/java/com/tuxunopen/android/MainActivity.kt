@@ -66,6 +66,7 @@ import com.tuxunopen.android.ui.SmartRecommendScreen
 import com.tuxunopen.android.ui.StoreState
 import com.tuxunopen.android.ui.TuxunOpenTheme
 import com.tuxunopen.android.ui.UpdatesScreen
+import com.tuxunopen.android.ui.rememberFalseState
 import com.tuxunopen.android.ui.appButtonShapes
 import com.tuxunopen.android.ui.appTextButtonColors
 import com.tuxunopen.android.ui.appNavigationBarItemColors
@@ -299,7 +300,7 @@ private fun StoreRoot(shortcut: String? = null) {
         )
     }
     var detailApp by remember { mutableStateOf<CatalogApp?>(null) }
-    var searching by remember { mutableStateOf(false) }
+    var searching by rememberFalseState()
     var myPage by remember {
         mutableStateOf(
             when (shortcut) {
@@ -309,10 +310,10 @@ private fun StoreRoot(shortcut: String? = null) {
             },
         )
     }
-    var comparing by remember { mutableStateOf(false) }
+    var comparing by rememberFalseState()
     var categoryJump by remember { mutableStateOf<String?>(null) }
     // v1.6.0 overlays: category depth + smart recommendations.
-    var depthOpen by remember { mutableStateOf(false) }
+    var depthOpen by rememberFalseState()
     var depthInitial by remember { mutableStateOf<String?>(null) }
     var recommendOpen by remember {
         mutableStateOf(shortcut == "recommend")

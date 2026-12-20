@@ -332,9 +332,7 @@ fun RatingsScreen(
     // deleted; fixed best-first order (the old default).
     // Default to the first fifteen entries with an expand
     // toggle; per-row app lookup uses an id index.
-    var ratingsExpanded by rememberSaveable {
-        mutableStateOf(false)
-    }
+    var ratingsExpanded by rememberSaveableFalseState()
     // Perf (v6.61.0): associateBy and sortedWith built
     // extra tables/lists and take(15) copied on every
     // recomposition; build directly, sort a copy in

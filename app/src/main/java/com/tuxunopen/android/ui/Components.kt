@@ -2257,17 +2257,28 @@ internal val SharedSize8: Modifier = Modifier.size(8.dp)
 // the inline form it replaces, so every call
 // site keeps its own independent state with the
 // same initial value.
+// Perf (v10.77.0): keyed/saveable/true twins of
+// the factories above, so the last inline
+// remember-state sites share one entry each;
+// keys, initial values and saveable behaviour
+// are unchanged at every call site.
 @Composable
-internal fun rememberFalseState() =
-    remember { mutableStateOf(false) }
+internal fun rememberFalseState(vararg keys: Any?) =
+    remember(*keys) { mutableStateOf(false) }
 
 @Composable
-internal fun rememberFalseState(key: Any?) =
-    remember(key) { mutableStateOf(false) }
+internal fun rememberSaveableFalseState(
+    vararg keys: Any?,
+) = rememberSaveable(*keys) { mutableStateOf(false) }
 
 @Composable
-internal fun rememberSaveableFalseState() =
-    rememberSaveable { mutableStateOf(false) }
+internal fun rememberTrueState(vararg keys: Any?) =
+    remember(*keys) { mutableStateOf(true) }
+
+@Composable
+internal fun rememberSaveableTrueState(
+    vararg keys: Any?,
+) = rememberSaveable(*keys) { mutableStateOf(true) }
 
 // Perf (v10.74.0): int state without boxing;
 // every call site delegates with `by`, initial

@@ -496,21 +496,11 @@ internal inline fun <T> MutableList<T>.sortByIntDescendingDirect(
     }
 }
 
-// Perf (v8.3.0): ascending twins of the v8.0.0
-// descending unboxed sorts, for the queue-rank
-// (Int) and health-percent (Double) sorts; keys
-// ride in IntArray/DoubleArray, never boxed.
-internal inline fun <T> MutableList<T>.sortByIntDirect(
-    selector: (T) -> Int,
-) {
-    if (size < 2) return
-    val keys = IntArray(size)
-    for (index in indices) keys[index] = selector(this[index])
-    mergeSortByIndexDirect(false) { a, b ->
-        keys[a].compareTo(keys[b])
-    }
-}
-
+// Perf (v8.3.0): ascending twin of the v8.0.0
+// descending unboxed sort, for the health-percent
+// (Double) sort; keys ride in DoubleArray, never
+// boxed. (The Int twin had no callers left and
+// was removed in v10.77.0.)
 internal inline fun <T> MutableList<T>.sortByDoubleDirect(
     selector: (T) -> Double,
 ) {
@@ -1197,12 +1187,6 @@ internal inline fun <T> List<T>.indexOfFirstDirect(
 internal fun <T> List<T>.getOrNullDirect(index: Int): T? =
     if (index in indices) this[index] else null
 
-internal inline fun <T> List<T>.getOrElseDirect(
-    index: Int,
-    defaultValue: (Int) -> T,
-): T = if (index in indices) this[index]
-    else defaultValue(index)
-
 internal inline fun <K, V> Map<K, V>.filterKeysDirect(
     predicate: (K) -> Boolean,
 ): Map<K, V> {
@@ -1422,6 +1406,25 @@ internal fun <T> emptyListDirect(): List<T> = emptyList()
 internal fun <T> emptySetDirect(): Set<T> = emptySet()
 
 internal fun <K, V> emptyMapDirect(): Map<K, V> = emptyMap()
+
+// Perf (v10.77.0): export/save arrays used to grow
+// a default JSONArray one put at a time; with the
+// source list in hand the backing list is presized
+// to its exact size past a small threshold (small
+// lists keep the plain put loop, no extra list).
+// Same entries, same order, same exported text.
+internal inline fun <T> jsonArrayOfDirect(
+    items: List<T>,
+    convert: (T) -> Any?,
+): JSONArray {
+    if (items.size <= 10) {
+        val arr = jsonArrayOfDirect(items) { convert(it) }
+        return arr
+    }
+    val out = ArrayList<Any?>(items.size)
+    for (item in items) out.add(convert(item))
+    return JSONArray(out)
+}
 
 internal fun <T> mutableListOfDirect(
     vararg elements: T,
@@ -5203,13 +5206,12 @@ object FavoritesStore {
         for (app in catalog) {
             if (app.id in ids) names[app.id] = app.name
         }
-        val favorites = JSONArray()
         val sortedIds = ArrayList(ids)
         sortedIds.sortDirect()
-        for (id in sortedIds) {
+        val favorites = jsonArrayOfDirect(sortedIds) { id ->
             val entry = JSONObject().put("id", id)
             names[id]?.takeIfDirect { it.isNotBlankDirect() }?.letDirect { entry.put("name", it) }
-            favorites.put(entry)
+            entry
         }
         return JSONObject()
             .put("app", "TuxunOpen")
@@ -6624,8 +6626,7 @@ object CatalogSnapshotStore {
 
     /** History as a JSON array, for backup export. */
     fun exportHistoryJsonArray(context: Context): JSONArray {
-        val arr = JSONArray()
-        for (entry in history(context)) arr.put(entryToJson(entry))
+        val arr = jsonArrayOfDirect(history(context)) { entryToJson(it) }
         return arr
     }
 
@@ -6689,8 +6690,7 @@ object CatalogSnapshotStore {
         if (merged.size > MAX_HISTORY) {
             merged.clearRangeDirect(MAX_HISTORY, merged.size)
         }
-        val arr = JSONArray()
-        for (entry in merged) arr.put(entryToJson(entry))
+        val arr = jsonArrayOfDirect(merged) { entryToJson(it) }
         prefs(context).edit()
             .putString("changeHistory", arr.toString())
             .apply()
@@ -6886,8 +6886,7 @@ object CatalogSnapshotStore {
                 if (entries.size >= MAX_HISTORY) break
                 entries.add(old)
             }
-            val arr = JSONArray()
-            for (entry in entries) arr.put(entryToJson(entry))
+            val arr = jsonArrayOfDirect(entries) { entryToJson(it) }
             editor.putString("changeHistory", arr.toString())
         }
         editor.apply()
@@ -7005,15 +7004,12 @@ object SettingsBackup {
             .put("autoUpdateWindowEndHour", s.autoUpdateWindowEnd)
             .put("autoUpdateChargingOnly", s.autoUpdateChargingOnly)
             .put("autoUpdateWifiOnly", s.autoUpdateWifiOnly)
-        val downloads = JSONArray()
-        for (r in DownloadRecords.list(context)) {
-            downloads.put(
+        val downloads = jsonArrayOfDirect(DownloadRecords.list(context)) { r ->
                 JSONObject()
                     .put("appId", r.appId).put("appName", r.appName)
                     .put("version", r.version)
                     .put("timeMillis", r.timeMillis)
-                    .put("ok", r.ok).put("note", r.note),
-            )
+                    .put("ok", r.ok).put("note", r.note)
         }
         val history = JSONObject()
             .put("search", JSONArray(SearchHistoryStore.load(context)))

@@ -971,9 +971,7 @@ private fun SubscriptionRow(
     }
     // Slim (v4.8.0): default 12, expandable to every match
     // (previously the rest were only a count, names hidden).
-    var showAllMatching by remember(sub.key) {
-        mutableStateOf(false)
-    }
+    var showAllMatching by rememberFalseState(sub.key)
     GroupCard {
         Column(modifier = SharedPaddingH18) {
             Row(
@@ -2443,7 +2441,7 @@ fun ShareCardDialog(
     val hasPersonal = personal != null && !personal.isEmpty
     var includePersonal by rememberFalseState(app.id)
     var bitmap by rememberNullState<Bitmap>(app.id)
-    var busy by remember(app.id) { mutableStateOf(true) }
+    var busy by rememberTrueState(app.id)
     var note by rememberNullState<String>(app.id)
     val card = remember(app, includePersonal, state.installedTick) {
         AppShareCards.build(

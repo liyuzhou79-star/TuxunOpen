@@ -125,9 +125,7 @@ fun BatchManageScreen(
     // Slim (v5.5.0): filter+sort re-ran over the whole
     // catalog on every recomposition; cache it. The list
     // defaults to first 15; select-all still covers all.
-    var showAllBatch by remember(filter) {
-        mutableStateOf(false)
-    }
+    var showAllBatch by rememberFalseState(filter)
     // Hardening (v6.41.0): the installed list and the
     // installed-info table used to be two separate
     // installed() sweeps, the second force-unwrapped
@@ -1160,9 +1158,7 @@ fun NotificationCenterScreen(
     // Slim (v5.5.0): inbox keeps up to 100 entries and all
     // were listed; default to first 15, mark-all-read and
     // clear still cover everything.
-    var showAllInbox by rememberSaveable(unreadOnly) {
-        mutableStateOf(false)
-    }
+    var showAllInbox by rememberSaveableFalseState(unreadOnly)
     // Slim (v6.21.0): per-kind filter chips deleted; only
     // the unread toggle remains.
     // Perf (v10.22.0): re-entry cache keyed by

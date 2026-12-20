@@ -1569,14 +1569,12 @@ object DownloadTrafficStore {
             clear(context)
             return
         }
-        val arr = JSONArray()
-        for (entry in entries) arr.put(entryToJson(entry))
+        val arr = jsonArrayOfDirect(entries) { entryToJson(it) }
         prefs(context).edit().putString(KEY, arr.toString()).apply()
     }
 
     fun exportJsonArray(context: Context): JSONArray {
-        val arr = JSONArray()
-        for (entry in list(context)) arr.put(entryToJson(entry))
+        val arr = jsonArrayOfDirect(list(context)) { entryToJson(it) }
         return arr
     }
 
@@ -1665,17 +1663,14 @@ object DownloadHistoryExport {
         context: Context,
         exportedAtMillis: Long = System.currentTimeMillis(),
     ): String {
-        val records = JSONArray()
-        for (r in DownloadRecords.list(context)) {
-            records.put(
+        val records = jsonArrayOfDirect(DownloadRecords.list(context)) { r ->
                 JSONObject()
                     .put("appId", r.appId)
                     .put("appName", r.appName)
                     .put("version", r.version)
                     .put("timeMillis", r.timeMillis)
                     .put("ok", r.ok)
-                    .put("note", r.note),
-            )
+                    .put("note", r.note)
         }
         val stats = DownloadTrafficStore.stats(context, exportedAtMillis)
         return JSONObject()

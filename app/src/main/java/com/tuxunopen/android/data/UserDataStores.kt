@@ -177,8 +177,7 @@ object FavoriteGroups {
     }
 
     private fun persist(context: Context, groups: List<FavoriteGroup>) {
-        val arr = JSONArray()
-        for (group in groups) arr.put(groupToJson(group))
+        val arr = jsonArrayOfDirect(groups) { groupToJson(it) }
         prefs(context).edit().putString(KEY, arr.toString()).apply()
     }
 
@@ -783,8 +782,7 @@ object FavoriteGroups {
 
     /** Groups as a JSON array, for backup/favorites export. */
     fun exportJsonArray(context: Context): JSONArray {
-        val arr = JSONArray()
-        for (group in list(context)) arr.put(groupToJson(group))
+        val arr = jsonArrayOfDirect(list(context)) { groupToJson(it) }
         return arr
     }
 
@@ -1103,8 +1101,7 @@ object SavedSearches {
     }
 
     private fun persist(context: Context, searches: List<SavedSearch>) {
-        val arr = JSONArray()
-        for (search in searches) arr.put(searchToJson(search))
+        val arr = jsonArrayOfDirect(searches) { searchToJson(it) }
         prefs(context).edit().putString(KEY, arr.toString()).apply()
     }
 
@@ -1422,8 +1419,7 @@ object SavedSearches {
 
     /** Saved searches as a JSON array, for backup export. */
     fun exportJsonArray(context: Context): JSONArray {
-        val arr = JSONArray()
-        for (search in list(context)) arr.put(searchToJson(search))
+        val arr = jsonArrayOfDirect(list(context)) { searchToJson(it) }
         return arr
     }
 
@@ -1789,8 +1785,7 @@ object PersonalNotesStore {
 
     /** Entries as a JSON array, for backup export. */
     fun exportJsonArray(context: Context): JSONArray {
-        val arr = JSONArray()
-        for (entry in list(context)) arr.put(noteToJson(entry))
+        val arr = jsonArrayOfDirect(list(context)) { noteToJson(it) }
         return arr
     }
 
@@ -2081,10 +2076,7 @@ object HomeSectionsStore {
         context: Context,
         settings: List<HomeSectionSetting>,
     ) {
-        val arr = JSONArray()
-        for (setting in normalizeHomeSections(settings)) {
-            arr.put(settingToJson(setting))
-        }
+        val arr = jsonArrayOfDirect(normalizeHomeSections(settings)) { settingToJson(it) }
         prefs(context).edit().putString(KEY, arr.toString()).apply()
     }
 
@@ -2219,8 +2211,7 @@ object HomeSectionsStore {
 
     /** Layout as a JSON array, for backup export. */
     fun exportJsonArray(context: Context): JSONArray {
-        val arr = JSONArray()
-        for (setting in load(context)) arr.put(settingToJson(setting))
+        val arr = jsonArrayOfDirect(load(context)) { settingToJson(it) }
         return arr
     }
 
@@ -2440,8 +2431,7 @@ object NotificationInboxStore {
             prefs(context).edit().remove(KEY).apply()
             return
         }
-        val arr = JSONArray()
-        for (entry in capped) arr.put(entryToJson(entry))
+        val arr = jsonArrayOfDirect(capped) { entryToJson(it) }
         prefs(context).edit().putString(KEY, arr.toString()).apply()
     }
 
@@ -2747,8 +2737,7 @@ object NotificationInboxStore {
 
     /** Entries as a JSON array, for backup export. */
     fun exportJsonArray(context: Context): JSONArray {
-        val arr = JSONArray()
-        for (entry in loadRaw(context)) arr.put(entryToJson(entry))
+        val arr = jsonArrayOfDirect(loadRaw(context)) { entryToJson(it) }
         return arr
     }
 
@@ -2937,9 +2926,7 @@ object InstalledListExport {
         entries: List<InstalledListEntry>,
         exportedAtMillis: Long = System.currentTimeMillis(),
     ): String {
-        val arr = JSONArray()
-        for (entry in entries) {
-            arr.put(
+        val arr = jsonArrayOfDirect(entries) { entry ->
                 JSONObject()
                     .put("appId", entry.appId)
                     .put("name", entry.name)
@@ -2954,8 +2941,7 @@ object InstalledListExport {
                     .put("apkBytes", entry.apkBytes)
                     .put("sourceType", entry.sourceType)
                     .put("license", entry.license)
-                    .put("category", entry.category),
-            )
+                    .put("category", entry.category)
         }
         return JSONObject()
             .put("app", "TuxunOpen")

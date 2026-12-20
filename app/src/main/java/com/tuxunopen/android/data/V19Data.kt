@@ -486,8 +486,7 @@ object CatalogSubscriptionStore {
             prefs(context).edit().remove(KEY).apply()
             return
         }
-        val arr = JSONArray()
-        for (sub in capped) arr.put(subscriptionToJson(sub))
+        val arr = jsonArrayOfDirect(capped) { subscriptionToJson(it) }
         prefs(context).edit().putString(KEY, arr.toString()).apply()
     }
 
@@ -690,8 +689,7 @@ object CatalogSubscriptionStore {
     }
 
     fun exportJsonArray(context: Context): JSONArray {
-        val arr = JSONArray()
-        for (sub in list(context)) arr.put(subscriptionToJson(sub))
+        val arr = jsonArrayOfDirect(list(context)) { subscriptionToJson(it) }
         return arr
     }
 
@@ -1090,8 +1088,7 @@ if (capped.isEmptyDirect()) {
 prefs(context).edit().remove(KEY).apply()
 return
 }
-val arr = JSONArray()
-for (sample in capped) arr.put(sampleToJson(sample))
+val arr = jsonArrayOfDirect(capped) { sampleToJson(it) }
 prefs(context).edit().putString(KEY, arr.toString()).apply()
 }
 
@@ -1451,13 +1448,10 @@ return sb.toString()
 
 /** Machine-readable form of exactly what the card shows. */
 fun toJson(): JSONObject {
-val factsArr = JSONArray()
-for (fact in facts) {
-factsArr.put(
+val factsArr = jsonArrayOfDirect(facts) { fact ->
 JSONObject()
 .put("label", fact.label)
-.put("value", fact.value),
-)
+.put("value", fact.value)
 }
 return JSONObject()
 .put("type", "tuxunopen-share-card")

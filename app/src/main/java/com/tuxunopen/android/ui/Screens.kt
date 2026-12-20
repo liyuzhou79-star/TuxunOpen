@@ -246,7 +246,7 @@ private object HomeListsCache {
  */
 @Composable
 fun rememberTopBarVisible(listState: LazyListState): Boolean {
-    var visible by remember { mutableStateOf(true) }
+    var visible by rememberTrueState()
     LaunchedEffect(listState) {
         var prevIndex = 0
         var prevOffset = 0
@@ -2535,9 +2535,7 @@ fun CategoryScreen(
             // State restore (v7.3.0): expanded-all
             // survives detail back / tab switch,
             // per category.
-            var showAllCat by rememberSaveable(category) {
-                mutableStateOf(false)
-            }
+            var showAllCat by rememberSaveableFalseState(category)
             // Perf (v10.12.0): central per-category
             // cache; switching chips away and back
             // used to rebuild (and for 全部 re-sort)
@@ -3410,11 +3408,7 @@ exit = SharedFadeExit,
         // State restore (v7.9.0): expanded results
         // survive returning to the tab for the same
         // query+category; a new query still resets.
-        var showAllResults by rememberSaveable(
-            query, categoryFilter,
-        ) {
-            mutableStateOf(false)
-        }
+        var showAllResults by rememberSaveableFalseState(query, categoryFilter)
         // Perf (v6.37.0): take(30) copied on every
         // recomposition; cache it on its inputs.
         val shownResults = remember(results, showAllResults) {
@@ -3907,26 +3901,18 @@ fun UpdatesScreen(
         val updates = updateLists[1]
         val ignored = updateLists[2]
         val upToDate = updateLists[3]
-        var onlyUpdatable by rememberSaveable {
-            mutableStateOf(true)
-        }
+        var onlyUpdatable by rememberSaveableTrueState()
         val updatesListState = rememberSaveableLazyListState("updates-scroll")
         val updatesTopVisible =
             rememberTopBarVisible(updatesListState)
-        var ignoredExpanded by rememberSaveable {
-            mutableStateOf(false)
-        }
-        var upToDateExpanded by rememberSaveable {
-            mutableStateOf(false)
-        }
+        var ignoredExpanded by rememberSaveableFalseState()
+        var upToDateExpanded by rememberSaveableFalseState()
         // Slim (v5.8.0): the main updatable list itself was
         // shown in full (only the ignored / up-to-date tails
         // were slimmed); default to first 15, reset when the
         // filter or sort changes. Batch update and ignore-all
         // still cover everything.
-        var showAllUpdates by rememberSaveable {
-            mutableStateOf(false)
-        }
+        var showAllUpdates by rememberSaveableFalseState()
         BatchProgressCard(state)
         // v6.19.0: all update sorts (size/newest/oldest) and
         // eleven filters deleted (user: nobody sorts updates

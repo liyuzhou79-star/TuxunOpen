@@ -218,9 +218,7 @@ fun MonthlyReportScreen(
     // listed in full and buried the export card below;
     // default to first 15, reset on month change. The
     // export still covers the whole month.
-    var showAllEntries by remember(selectedKey) {
-        mutableStateOf(false)
-    }
+    var showAllEntries by rememberFalseState(selectedKey)
     val packages = remember(state.apps) {
         OfflinePackages.list(context, state.apps)
     }

@@ -183,9 +183,7 @@ fun AppHealthScreen(
     var filter by rememberSaveableZeroIntState() // 0 全部 1 要处理 2 没问题
     // Slim (v5.7.0): every installed catalog app listed in
     // full; default to first 15, reset on filter change.
-    var showAllHealth by remember(filter) {
-        mutableStateOf(false)
-    }
+    var showAllHealth by rememberFalseState(filter)
     var recheckTick by rememberZeroIntState()
     // Installed map comes from StoreState's live read; the
     // report itself is the data layer's AppHealthCheck.
@@ -857,7 +855,7 @@ fun TrafficStatsScreen(
     var note by rememberNullState<String>()
     var confirmClear by rememberFalseState()
     // Slim (v5.3.0): traffic ranking defaults to top 15.
-    var showAllTraffic by remember(tick) { mutableStateOf(false) }
+    var showAllTraffic by rememberFalseState(tick)
     @Suppress("UNUSED_EXPRESSION")
     tick
     val stats = remember(tick) { DownloadTrafficStore.stats(context) }

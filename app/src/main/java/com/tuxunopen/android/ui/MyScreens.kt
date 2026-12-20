@@ -119,7 +119,6 @@ import com.tuxunopen.android.data.forEachDirect
 import com.tuxunopen.android.data.substringDirect
 import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.applyDirect
-import com.tuxunopen.android.data.alsoDirect
 import com.tuxunopen.android.data.sortDirect
 import com.tuxunopen.android.data.sortWithDirect
 import com.tuxunopen.android.data.clearRangeDirect
@@ -142,6 +141,7 @@ import com.tuxunopen.android.data.buildStringDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.77.0 · 3130" to "导出数组按条数预留位置，开关状态走共享入口，删无用代码",
     "v10.76.0 · 3130" to "离线目录第五次瘦身，apk 与来源数组化、截图共用路径只存一份、权限字典扩到前四百，目录内容不变。",
     "v10.75.0 · 3130" to "大包：剩余六十六个数据类全标只读，全 App 九十九个数据类齐了，页面少做无用刷新；样子与文字不变。",
     "v10.74.0 · 3130" to "精简性能：日历每线程只建一份，数字状态不装箱，备份导出数组预留位置；统计与文字不变。",
@@ -2267,9 +2267,7 @@ private fun DownloadQueueScreen(
     }
     // Slim (v5.4.0): queue defaults to first 15; pause-all
     // and clear-finished still cover the whole queue.
-    var showAllQueue by rememberSaveable {
-        mutableStateOf(false)
-    }
+    var showAllQueue by rememberSaveableFalseState()
     // State restore (v7.1.0): queue scroll survives
     // rotation/process death like the other tabs.
     val queueListState = rememberSaveableLazyListState("queue-scroll")
@@ -3832,9 +3830,7 @@ private fun SettingsScreen(
                     }
                 }
             }
-            var moreSettings by rememberSaveable {
-                mutableStateOf(false)
-            }
+            var moreSettings by rememberSaveableFalseState()
             GroupCard {
                 MenuRow(
                     if (moreSettings) IconExpandLess
@@ -4290,9 +4286,7 @@ appCardColors(appPrimaryContainerColor()), elevation = appCardElevation(),
                     // Slim (v4.4.0): 41 history entries fully
                     // expanded buried the 侦错 section far below;
                     // show the latest 5, expand on demand.
-                    var historyExpanded by remember {
-                        mutableStateOf(false)
-                    }
+                    var historyExpanded by rememberFalseState()
                     val shownHistory = if (historyExpanded) {
                         history
                     } else {
@@ -4575,9 +4569,7 @@ private fun FavoritesScreen(
     // Group filter (v1.3.0): null = all, "" = ungrouped, else group id.
     var groupFilter by rememberSaveableNullState<String>()
     var showCreateGroup by rememberFalseState()
-    var groupNameText by rememberSaveable {
-        mutableStateOf("")
-    }
+    var groupNameText by rememberSaveableEmptyStringState()
     var groupError by rememberNullState<String>()
     var renameGroupTarget by remember {
         mutableStateOf<com.tuxunopen.android.data.FavoriteGroup?>(null)
@@ -4587,9 +4579,7 @@ private fun FavoritesScreen(
     }
     var moveGroupApp by rememberNullState<CatalogApp>()
     var tagEditApp by rememberNullState<CatalogApp>()
-    var tagEditText by rememberSaveable {
-        mutableStateOf("")
-    }
+    var tagEditText by rememberSaveableEmptyStringState()
     var showImport by rememberFalseState()
     var importText by rememberEmptyStringState()
     var importError by rememberNullState<String>()
@@ -4724,9 +4714,7 @@ private fun FavoritesScreen(
     // Slim (v5.2.0): every favorite used to render as a big
     // card plus its tag/group button row; show the first 20
     // until expanded. Batch actions still cover all of them.
-    var favoritesExpanded by remember(
-        tagFilter, groupFilter,
-    ) { mutableStateOf(false) }
+    var favoritesExpanded by rememberFalseState(tagFilter, groupFilter)
     val shownFavorites = if (favoritesExpanded) {
         favorites
     } else {
@@ -7214,7 +7202,7 @@ private fun HealthGapSection(
     note: String,
     onApp: (CatalogApp) -> Unit,
 ) {
-    var expanded by remember(title) { mutableStateOf(false) }
+    var expanded by rememberFalseState(title)
     SectionTitle("$title（${gap.size} 个）")
     if (gap.isEmptyDirect()) {
         GroupCard {

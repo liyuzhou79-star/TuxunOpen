@@ -1296,11 +1296,10 @@ object FeatureChecklist {
 
     /** JSON export: groups with their items, ids included. */
     fun toJson(versionLabel: String = ""): JSONObject {
-        val groupsArr = JSONArray()
-        for (group in FeatureGroup.entries) {
-            val itemsArr = JSONArray()
-            for (item in byGroup(group)) {
-                itemsArr.put(
+        val groupsArr = jsonArrayOfDirect(
+            FeatureGroup.entries,
+        ) { group ->
+            val itemsArr = jsonArrayOfDirect(byGroup(group)) { item ->
                     JSONObject()
                         .put("id", item.id)
                         .put("title", item.title)
@@ -1312,16 +1311,13 @@ object FeatureChecklist {
                         .put(
                             "action",
                             item.action?.id ?: JSONObject.NULL,
-                        ),
-                )
+                        )
             }
-            groupsArr.put(
-                JSONObject()
-                    .put("id", group.id)
-                    .put("label", group.label)
-                    .put("description", group.description)
-                    .put("items", itemsArr),
-            )
+            JSONObject()
+                .put("id", group.id)
+                .put("label", group.label)
+                .put("description", group.description)
+                .put("items", itemsArr)
         }
         return JSONObject()
             .put("kind", "tuxunopen-feature-checklist")
@@ -1808,12 +1804,9 @@ data class CatalogCoverageReport(
 
     /** JSON export: scale counts, metrics with gap ids, duplicates. */
     fun toJson(): JSONObject {
-        val metricsArr = JSONArray()
-        for (metric in metrics) {
-            val missingArr = JSONArray()
-            for (app in metric.missingApps) missingArr.put(app.id)
-            metricsArr.put(
-                JSONObject()
+        val metricsArr = jsonArrayOfDirect(metrics) { metric ->
+            val missingArr = jsonArrayOfDirect(metric.missingApps) { it.id }
+            JSONObject()
                     .put("id", metric.id)
                     .put("label", metric.label)
                     .put("covered", metric.coveredCount)
@@ -1828,19 +1821,14 @@ data class CatalogCoverageReport(
                 )
                     .put("core", metric.isCore)
                     .put("note", metric.note)
-                    .put("missingAppIds", missingArr),
-            )
+                    .put("missingAppIds", missingArr)
         }
-        val dupArr = JSONArray()
-        for (group in duplicateGroups) {
-            val idsArr = JSONArray()
-            for (app in group.apps) idsArr.put(app.id)
-            dupArr.put(
-                JSONObject()
-                    .put("kind", group.kind)
-                    .put("key", group.key)
-                    .put("appIds", idsArr),
-            )
+        val dupArr = jsonArrayOfDirect(duplicateGroups) { group ->
+            val idsArr = jsonArrayOfDirect(group.apps) { it.id }
+            JSONObject()
+                .put("kind", group.kind)
+                .put("key", group.key)
+                .put("appIds", idsArr)
         }
         return JSONObject()
             .put("kind", "tuxunopen-catalog-coverage")

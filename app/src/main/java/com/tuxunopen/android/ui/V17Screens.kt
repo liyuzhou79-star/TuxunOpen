@@ -244,9 +244,7 @@ fun FavoritesShareScreen(
     // new defaults to 15, duplicates to 10. Select-all
     // still covers every new item.
     var showAllImportNew by rememberSaveableFalseState()
-    var showAllImportOther by rememberSaveable {
-        mutableStateOf(false)
-    }
+    var showAllImportOther by rememberSaveableFalseState()
     // Slim (v6.8.0): the import preview's new/other
     // filters ran uncached inside the list scope on
     // every recomposition, and each preview row
@@ -1657,9 +1655,7 @@ private fun VizSliceCard(
                 // Slim (v4.9.0): a big group used to list
                 // every app inside the card; default 12
                 // with one expand/collapse toggle.
-                var showAllApps by remember(slice.key) {
-                    mutableStateOf(false)
-                }
+                var showAllApps by rememberFalseState(slice.key)
                 val shownApps = if (showAllApps) {
                     apps
                 } else {
