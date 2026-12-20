@@ -3478,6 +3478,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v10.14.0 · 3001" to "更新四名单中央缓存、体检/推荐复用已装名单、分类深度/订阅/收藏切页不重算。",
                         "v10.13.0 · 3001" to "对比查中央索引、分布/覆盖/收藏名单切页不重算、流量记录解析缓存。",
                         "v10.12.0 · 3001" to "首页货架/分类名单/详情推荐/已装与更新名单中央缓存，切页回来不重算。",
                         "v10.11.0 · 3001" to "更新数与分类计数中央缓存、订阅命中索引只建一次、星标匹配挪后台。",
@@ -4432,6 +4433,38 @@ private fun openUrl(context: android.content.Context, url: String) {
 }
 
 
+// Perf (v10.14.0): the favorites list was rebuilt
+// on every page entry (scan the whole catalog for
+// favorites). One file-local cache keyed by the
+// catalog list's and the favorites set's identity
+// serves re-entry; a catalog refresh or a
+// favorites change swaps either identity and it
+// rebuilds once. Same list, catalog order.
+// UI-thread callers only (composition).
+private var favRawApps: List<CatalogApp>? = null
+private var favRawFavorites: Set<String>? = null
+private var favRawCache: List<CatalogApp>? = null
+
+private fun favoritesRawCached(
+    apps: List<CatalogApp>,
+    favorites: Set<String>,
+): List<CatalogApp> {
+    val cached = favRawCache
+    if (cached != null && favRawApps === apps &&
+        favRawFavorites === favorites
+    ) {
+        return cached
+    }
+    val out = ArrayList<CatalogApp>()
+    for (app in apps) {
+        if (app.id in favorites) out.add(app)
+    }
+    favRawApps = apps
+    favRawFavorites = favorites
+    favRawCache = out
+    return out
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun FavoritesScreen(
@@ -4469,13 +4502,7 @@ private fun FavoritesScreen(
     // over the whole list on every recomposition; cache them
     // and only recompute when favorites/tags/groups change.
     val favoritesRaw = remember(state.apps, state.favorites) {
-        // Perf (v6.62.0): filter copied the favorites;
-        // collect directly. Same favorites, same order.
-        val out = ArrayList<CatalogApp>()
-        for (app in state.apps) {
-            if (app.id in state.favorites) out.add(app)
-        }
-        out
+        favoritesRawCached(state.apps, state.favorites)
     }
     val favoritesSorted = favoritesRaw
     // Slim (v5.9.0): tag counts cached once (each chip used

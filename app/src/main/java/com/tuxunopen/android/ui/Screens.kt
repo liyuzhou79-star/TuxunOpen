@@ -3724,15 +3724,18 @@ fun BatchProgressCard(state: StoreState) {
         if (queuedIds.isEmptyDirect()) {
             0L
         } else {
-            val want = HashSet<String>(queuedIds)
+            // Perf (v10.14.0): central id index
+            // instead of scanning the catalog for
+            // the queued few; catalog ids are
+            // deduped at parse and a missing id
+            // still counts 0. Same total.
+            val byId = state.appsById()
             val seen = HashSet<String>()
             var total = 0L
-            for (app in state.apps) {
-                if (app.id in want && app.id !in seen) {
-                    seen.add(app.id)
-                    total += app.apkSize
-                    if (seen.size == want.size) break
-                }
+            for (id in queuedIds) {
+                if (!seen.add(id)) continue
+                val app = byId[id] ?: continue
+                total += app.apkSize
             }
             total
         }
@@ -3927,34 +3930,11 @@ fun UpdatesScreen(
         // Reading installedTick makes this recompose after installs.
         @Suppress("UNUSED_EXPRESSION")
         state.installedTick
-        val updateLists = remember(
-            state.apps, state.installedTick,
-            state.ignoredUpdates,
-        ) {
-            // Slim (v6.4.0): four filters with installed()
-            // looked up three times per app (and up-to-date
-            // pairwise-compared against both lists) became
-            // one partition pass; order and contents of all
-            // four lists are unchanged.
-            val installedApps = mutableListOfDirect<CatalogApp>()
-            val updates = mutableListOfDirect<CatalogApp>()
-            val ignored = mutableListOfDirect<CatalogApp>()
-            val upToDate = mutableListOfDirect<CatalogApp>()
-            for (app in state.apps) {
-                val info = state.installed(app) ?: continue
-                installedApps.add(app)
-                if (hasUpdate(app, info)) {
-                    if (app.id in state.ignoredUpdates) {
-                        ignored.add(app)
-                    } else {
-                        updates.add(app)
-                    }
-                } else {
-                    upToDate.add(app)
-                }
-            }
-            listOfDirect(installedApps, updates, ignored, upToDate)
-        }
+        // Perf (v10.14.0): central partition cache;
+        // entering the updates tab re-swept
+        // installed() over the whole catalog every
+        // time. Same four lists, catalog order.
+        val updateLists = state.updatesPartition()
         val installedApps = updateLists[0]
         val updates = updateLists[1]
         val ignored = updateLists[2]

@@ -191,6 +191,139 @@ private fun V19SectionTitle(text: String) {
 // 订阅管理 (subscription management)
 // ---------------------------------------------------------------------
 
+// Perf (v10.14.0): the subscription page rebuilt
+// its author table (nearly one group per catalog
+// app, sorted), its single-app list and every
+// row's matching list over the whole catalog on
+// every page entry. File-local caches keyed by
+// the catalog list's identity (plus the
+// subscriptions set's for single apps, the
+// subscription key for matching) serve re-entry;
+// a catalog refresh swaps the list and each
+// rebuilds once. Same lists and order.
+// UI-thread callers only (composition).
+private var subSingleApps: List<CatalogApp>? = null
+private var subSingleSubs: Set<String>? = null
+private var subSingleCache: List<CatalogApp>? = null
+
+private fun singleAppsCached(
+    apps: List<CatalogApp>,
+    subscriptions: Set<String>,
+): List<CatalogApp> {
+    val cached = subSingleCache
+    if (cached != null && subSingleApps === apps &&
+        subSingleSubs === subscriptions
+    ) {
+        return cached
+    }
+    val out = ArrayList<CatalogApp>()
+    for (app in apps) {
+        if (app.id in subscriptions) out.add(app)
+    }
+    subSingleApps = apps
+    subSingleSubs = subscriptions
+    subSingleCache = out
+    return out
+}
+
+private var subIndexApps: List<CatalogApp>? = null
+private var subIndexCache: Triple<
+    Map<String, Int>, List<String>,
+    List<Triple<String, List<CatalogApp>, String>>,
+    >? = null
+
+private fun subIndexCached(
+    apps: List<CatalogApp>,
+): Triple<
+    Map<String, Int>, List<String>,
+    List<Triple<String, List<CatalogApp>, String>>,
+    > {
+    val cached = subIndexCache
+    if (cached != null && subIndexApps === apps) {
+        return cached
+    }
+    // One pass builds category counts, the category
+    // list and the author table; first-appearance
+    // order kept exactly as before.
+    val counts = HashMap<String, Int>(16)
+    val seenCategories = LinkedHashSet<String>(16)
+    val byAuthor =
+        LinkedHashMap<String, ArrayList<CatalogApp>>(
+            apps.size,
+        )
+    for (app in apps) {
+        counts[app.category] =
+            (counts[app.category] ?: 0) + 1
+        seenCategories.add(app.category)
+        byAuthor.getOrPutDirect(app.author) { ArrayList() }
+            .add(app)
+    }
+    val categoryList = ArrayList<String>()
+    val seenCategoryList = HashSet<String>()
+    for (category in CATEGORIES) {
+        if (category.isBlankDirect() || category == "全部") {
+            continue
+        }
+        if (seenCategoryList.add(category)) {
+            categoryList.add(category)
+        }
+    }
+    for (category in seenCategories) {
+        if (category.isBlankDirect() || category == "全部") {
+            continue
+        }
+        if (seenCategoryList.add(category)) {
+            categoryList.add(category)
+        }
+    }
+    val authorList =
+        ArrayList<Triple<String, List<CatalogApp>, String>>(
+            byAuthor.size,
+        )
+    for ((author, authorApps) in byAuthor) {
+        if (author.isBlankDirect()) continue
+        authorList.add(
+            Triple(
+                author, authorApps,
+                author.lowercaseDirect(),
+            ),
+        )
+    }
+    authorList.sortWithDirect(
+        compareByDescending<
+            Triple<String, List<CatalogApp>, String>,
+            > {
+            it.second.size
+        }.thenBy { it.third },
+    )
+    val built = Triple(counts, categoryList, authorList)
+    subIndexApps = apps
+    subIndexCache = built
+    return built
+}
+
+private var subMatchApps: List<CatalogApp>? = null
+private val subMatchCache =
+    HashMap<String, List<CatalogApp>>()
+
+private fun subMatchingCached(
+    apps: List<CatalogApp>,
+    sub: CatalogSubscription,
+): List<CatalogApp> {
+    if (subMatchApps !== apps) {
+        subMatchApps = apps
+        subMatchCache.clear()
+    }
+    val cached = subMatchCache[sub.key]
+    if (cached != null) return cached
+    val out = ArrayList<CatalogApp>()
+    for (app in apps) {
+        if (sub.matches(app)) out.add(app)
+    }
+    subMatchCache[sub.key] = out
+    return out
+}
+
 @Composable
 fun SubscriptionManageScreen(
     state: StoreState,
@@ -241,12 +374,7 @@ fun SubscriptionManageScreen(
         out
     }
     val singleApps = remember(state.apps, state.subscriptions) {
-        // Perf (v6.63.0): filter copied; collect directly.
-        val out = ArrayList<CatalogApp>()
-        for (app in state.apps) {
-            if (app.id in state.subscriptions) out.add(app)
-        }
-        out
+        singleAppsCached(state.apps, state.subscriptions)
     }
     // Slim (v6.5.0): category counts, the category table and
     // the author table below each scanned the whole catalog
@@ -254,63 +382,7 @@ fun SubscriptionManageScreen(
     // first-appearance order is kept exactly as groupBy /
     // distinct produced it.
     val subIndex = remember(state.apps) {
-        // Perf (v6.86.0): author table presized
-        // (authors near catalog size); order same.
-        val counts = HashMap<String, Int>(16)
-        val seenCategories = LinkedHashSet<String>(16)
-        val byAuthor =
-            LinkedHashMap<String, ArrayList<CatalogApp>>(
-                state.apps.size,
-            )
-        for (app in state.apps) {
-            counts[app.category] =
-                (counts[app.category] ?: 0) + 1
-            seenCategories.add(app.category)
-            byAuthor.getOrPutDirect(app.author) { ArrayList() }
-                .add(app)
-        }
-        // Perf (v6.59.0): category concat + filter +
-        // distinct and author filterKeys + map +
-        // sortedWith built several lists; build both
-        // directly and sort authors in place. Same
-        // categories, authors and order (lowercase
-        // author still precomputed once, v6.14.0).
-        val categoryList = ArrayList<String>()
-        val seenCategoryList = HashSet<String>()
-        for (category in CATEGORIES) {
-            if (category.isBlankDirect() || category == "全部") {
-                continue
-            }
-            if (seenCategoryList.add(category)) {
-                categoryList.add(category)
-            }
-        }
-        for (category in seenCategories) {
-            if (category.isBlankDirect() || category == "全部") {
-                continue
-            }
-            if (seenCategoryList.add(category)) {
-                categoryList.add(category)
-            }
-        }
-        val authorList =
-            ArrayList<Triple<String, List<CatalogApp>, String>>(
-                byAuthor.size,
-            )
-        for ((author, apps) in byAuthor) {
-            if (author.isBlankDirect()) continue
-            authorList.add(
-                Triple(author, apps, author.lowercaseDirect()),
-            )
-        }
-        authorList.sortWithDirect(
-            compareByDescending<
-                Triple<String, List<CatalogApp>, String>,
-                > {
-                it.second.size
-            }.thenBy { it.third },
-        )
-        Triple(counts, categoryList, authorList)
+        subIndexCached(state.apps)
     }
     val categoryCounts = subIndex.first
     var authorsExpanded by rememberSaveable { mutableStateOf(false) }
@@ -949,12 +1021,7 @@ private fun SubscriptionRow(
     onNote: (String) -> Unit,
 ) {
     val matching = remember(state.apps, sub.key) {
-        // Perf (v6.63.0): filter copied; collect directly.
-        val out = ArrayList<CatalogApp>()
-        for (app in state.apps) {
-            if (sub.matches(app)) out.add(app)
-        }
-        out
+        subMatchingCached(state.apps, sub)
     }
     // Slim (v4.8.0): default 12, expandable to every match
     // (previously the rest were only a count, names hidden).

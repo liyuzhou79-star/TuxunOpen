@@ -1530,10 +1530,10 @@ fun PreloadSettingsCard(state: StoreState) {
     // recomposition; one remembered pass counts both,
     // numbers unchanged.
     val iconCounts = remember(state.apps, cacheTick) {
-        var total = 0
-        for (app in state.apps) {
-            if (app.iconUrl != null) total++
-        }
+        // Perf (v10.14.0): central total; entering
+        // settings rescanned the catalog to count
+        // icon-bearing apps. Same total.
+        val total = state.iconUrlTotal()
         // Perf (v10.7.0): one directory listing
         // instead of a stat per catalog app; the
         // cached/total numbers are unchanged.

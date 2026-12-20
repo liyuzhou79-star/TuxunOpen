@@ -76,6 +76,7 @@ import com.tuxunopen.android.data.AppHealthEntry
 import com.tuxunopen.android.data.AppHealthSeverity
 import com.tuxunopen.android.data.AppRecommendation
 import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.CategoryBoard
 import com.tuxunopen.android.data.CategoryRankingEntry
 import com.tuxunopen.android.data.DownloadHistoryExport
 import com.tuxunopen.android.data.DownloadRecords
@@ -220,13 +221,14 @@ fun AppHealthScreen(
     val report = remember(
         state.apps, state.installedTick, recheckTick,
     ) {
-        // Perf (v6.53.0): mapNotNull + toMap built a
-        // pair list first; fill the map directly.
-        // Duplicate ids still last-wins, order same.
+        // Perf (v10.14.0): installed map from the
+        // central installed pairs instead of another
+        // whole-catalog installed() sweep; the
+        // report sorts by score/name/id, so map
+        // order never showed. Same report.
         val installed = LinkedHashMap<String,
             com.tuxunopen.android.data.InstalledInfo>()
-        for (app in state.apps) {
-            val info = state.installed(app) ?: continue
+        for ((app, info) in state.installedPairs()) {
             installed[app.id] = info
         }
         AppHealthCheck.check(state.apps, installed)
@@ -566,9 +568,13 @@ private fun recommendationSignals(state: StoreState): RecommendationSignals {
     for (note in state.ratingNotes) {
         if (note.hasRating) ratings[note.appId] = note.rating
     }
+    // Perf (v10.14.0): central installed pairs;
+    // the signals only count installed ids per
+    // category/author, so set order never showed.
+    // Same ids, same recommendations.
     val installedIds = LinkedHashSet<String>()
-    for (app in state.apps) {
-        if (state.installed(app) != null) installedIds.add(app.id)
+    for ((app, _) in state.installedPairs()) {
+        installedIds.add(app.id)
     }
     return RecommendationSignals(
         favoriteIds = state.favorites,
@@ -1290,6 +1296,40 @@ private fun RankingRows(
     }
 }
 
+// Perf (v10.14.0): each category's depth board
+// (four rankings + trend) was rebuilt and re-sorted
+// on every chip switch back and page re-entry. A
+// file-local per-category cache keyed by the
+// catalog list's identity serves them; activity
+// scores depend on today, so it also expires with
+// the day. Same boards, counts and order.
+// UI-thread callers only (composition).
+private var depthApps: List<CatalogApp>? = null
+private var depthDay = -1L
+private val depthBoards =
+    HashMap<String, CategoryBoard?>()
+
+private fun categoryBoardCached(
+    apps: List<CatalogApp>,
+    category: String,
+): CategoryBoard? {
+    val day = System.currentTimeMillis() / 86_400_000L
+    if (depthApps !== apps || depthDay != day) {
+        depthApps = apps
+        depthDay = day
+        depthBoards.clear()
+    }
+    if (depthBoards.containsKey(category)) {
+        return depthBoards[category]
+    }
+    val board = categoryBoard(
+        apps, category,
+        limitPerBoard = 8, trendMonths = 12,
+    )
+    depthBoards[category] = board
+    return board
+}
+
 @Composable
 fun CategoryDepthScreen(
     state: StoreState,
@@ -1354,10 +1394,7 @@ fun CategoryDepthScreen(
         }
         AnimatedContent(targetState = selected, label = "category-depth", transitionSpec = { fadeIn() togetherWith fadeOut() using null }) { cat ->
             val board = remember(state.apps, cat) {
-                categoryBoard(
-                    state.apps, cat,
-                    limitPerBoard = 8, trendMonths = 12,
-                )
+                categoryBoardCached(state.apps, cat)
             }
             if (board == null) {
                 EmptyState(
@@ -1377,12 +1414,14 @@ fun CategoryDepthScreen(
                 state.apps, cat, state.installedTick,
                 state.favorites,
             ) {
+                // Perf (v10.14.0): count over the
+                // category's own central list, not
+                // the whole catalog; the app set is
+                // the same (全部 = whole catalog).
+                // Same two numbers.
                 var installed = 0
                 var favourites = 0
-                for (app in state.apps) {
-                    if (cat != "全部" && app.category != cat) {
-                        continue
-                    }
+                for (app in state.categoryGroup(cat)) {
                     if (state.installed(app) != null) {
                         installed++
                     }

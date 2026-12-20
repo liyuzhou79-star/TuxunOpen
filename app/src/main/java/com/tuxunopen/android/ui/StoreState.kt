@@ -1629,6 +1629,83 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         return list
     }
 
+    // Perf (v10.14.0): the updates tab's four lists
+    // (installed / updates / ignored / up-to-date)
+    // were re-partitioned over the whole catalog on
+    // every tab entry, installed() looked up per
+    // app. One central cache keyed by catalog /
+    // installed tick / ignored-set identity serves
+    // re-entry; install returns and ignored changes
+    // rebuild once. Same four lists, catalog order.
+    // UI-thread callers only (composition).
+    private var partitionApps: List<CatalogApp>? = null
+    private var partitionTick = -1
+    private var partitionIgnored: Set<String>? = null
+    private var partitionCache:
+        List<List<CatalogApp>>? = null
+
+    fun updatesPartition(): List<List<CatalogApp>> {
+        val current = apps
+        val tick = installedTick
+        val ignoredSet = ignoredUpdates
+        val cached = partitionCache
+        if (cached != null &&
+            partitionApps === current &&
+            partitionTick == tick &&
+            partitionIgnored === ignoredSet
+        ) {
+            return cached
+        }
+        val installedApps = ArrayList<CatalogApp>()
+        val updates = ArrayList<CatalogApp>()
+        val ignored = ArrayList<CatalogApp>()
+        val upToDate = ArrayList<CatalogApp>()
+        for (app in current) {
+            val info = installed(app) ?: continue
+            installedApps.add(app)
+            if (hasUpdate(app, info)) {
+                if (app.id in ignoredSet) {
+                    ignored.add(app)
+                } else {
+                    updates.add(app)
+                }
+            } else {
+                upToDate.add(app)
+            }
+        }
+        val built = listOfDirect(
+            installedApps, updates, ignored, upToDate,
+        )
+        partitionApps = current
+        partitionTick = tick
+        partitionIgnored = ignoredSet
+        partitionCache = built
+        return built
+    }
+
+    // Perf (v10.14.0): the preload card recounted
+    // icon-bearing apps over the whole catalog on
+    // every settings entry. Catalog-identity cache;
+    // same total.
+    private var iconTotalApps: List<CatalogApp>? = null
+    private var iconTotalCache = -1
+
+    fun iconUrlTotal(): Int {
+        val current = apps
+        if (iconTotalApps === current &&
+            iconTotalCache >= 0
+        ) {
+            return iconTotalCache
+        }
+        var total = 0
+        for (app in current) {
+            if (app.iconUrl != null) total++
+        }
+        iconTotalApps = current
+        iconTotalCache = total
+        return total
+    }
+
     fun start() {
         scope.launch(Dispatchers.IO) {
             // Top-level guard (v2.7.0): a startup IO failure
