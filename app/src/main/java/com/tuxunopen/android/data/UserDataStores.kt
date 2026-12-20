@@ -3115,12 +3115,32 @@ object BatchSelectionStore {
         return out
     }
 
+    // Perf (v10.20.0): every read re-split the
+    // stored selection (select-all can park the
+    // whole visible catalog here). One cache keyed
+    // by the raw string serves repeat reads; any
+    // toggle/select/clear/import changes the raw
+    // and re-parses. Same ids, same order; callers
+    // only read or copy before mutating.
+    private class LoadCache(
+        val raw: String,
+        val ids: Set<String>,
+    )
+
+    @Volatile
+    private var loadCache: LoadCache? = null
+
     fun load(context: Context): Set<String> {
-        val out = LinkedHashSet<String>()
         val raw = prefs(context).getString(KEY, "") ?: ""
+        val cached = loadCache
+        if (cached != null && cached.raw == raw) {
+            return cached.ids
+        }
+        val out = LinkedHashSet<String>()
         for (id in raw.splitDirect("\n")) {
             if (id.isNotBlankDirect()) out.add(id)
         }
+        loadCache = LoadCache(raw, out)
         return out
     }
 
@@ -3249,14 +3269,37 @@ object BatchOperationStore {
         )
     }
 
+    // Perf (v10.20.0): raw+day parse cache, same
+    // shape as BatchSelectionStore plus the day key
+    // keeping the future-time clamp exact across
+    // midnight. Same state; callers only read or
+    // copy before mutating.
+    private class LoadCache(
+        val raw: String,
+        val day: Long,
+        val state: BatchOperationState?,
+    )
+
+    @Volatile
+    private var loadCache: LoadCache? = null
+
     fun load(context: Context): BatchOperationState? {
         val raw = prefs(context).getString(KEY, "") ?: ""
         if (raw.isBlankDirect()) return null
-        return try {
+        val day = System.currentTimeMillis() / 86_400_000L
+        val cached = loadCache
+        if (cached != null && cached.raw == raw &&
+            cached.day == day
+        ) {
+            return cached.state
+        }
+        val parsed = try {
             stateFromJson(JSONObject(raw))
         } catch (_: Exception) {
             null
         }
+        loadCache = LoadCache(raw, day, parsed)
+        return parsed
     }
 
     fun save(context: Context, state: BatchOperationState) {

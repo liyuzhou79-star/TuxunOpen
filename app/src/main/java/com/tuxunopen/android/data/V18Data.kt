@@ -1457,15 +1457,35 @@ object WidgetSnapshotStore {
     private fun prefs(context: Context) =
         context.cachedPrefs(PREFS)
 
+    // Perf (v10.20.0): every read re-parsed the
+    // stored snapshot JSON (widget page, widget
+    // provider refresh). One cache keyed by the raw
+    // string serves repeat reads; saving a fresh
+    // snapshot or clearing changes the raw and
+    // re-parses. Same snapshot; callers only read.
+    private class LoadCache(
+        val raw: String,
+        val snapshot: WidgetSnapshot?,
+    )
+
+    @Volatile
+    private var loadCache: LoadCache? = null
+
     /** The stored snapshot, or null when never built/corrupt. */
     fun load(context: Context): WidgetSnapshot? {
         val raw = prefs(context).getString(KEY, "") ?: ""
         if (raw.isBlankDirect()) return null
-        return try {
+        val cached = loadCache
+        if (cached != null && cached.raw == raw) {
+            return cached.snapshot
+        }
+        val parsed = try {
             parseJson(JSONObject(raw))
         } catch (_: Exception) {
             null
         }
+        loadCache = LoadCache(raw, parsed)
+        return parsed
     }
 
     fun save(context: Context, snapshot: WidgetSnapshot) {

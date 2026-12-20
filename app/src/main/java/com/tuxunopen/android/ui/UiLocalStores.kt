@@ -111,6 +111,40 @@ object CatalogSnapshotStore {
     private const val ROW = "\u0002"
     private const val SEP = "\u0001"
 
+    // Perf (v10.20.0): record() re-scanned the
+    // stored known-id text (~3000 lines) on every
+    // catalog refresh, and log()/points() re-parsed
+    // their stored rows on every read. One
+    // raw-keyed cache each serves repeats; any
+    // record/import changes the raw and re-parses.
+    // Single volatile holders, so background
+    // recording and UI reads never see a mismatched
+    // pair. Same values, same order; callers only
+    // read or copy before mutating.
+    private class KnownCache(
+        val raw: String,
+        val ids: Set<String>,
+    )
+
+    @Volatile
+    private var knownCache: KnownCache? = null
+
+    private class LogCache(
+        val raw: String,
+        val entries: List<NewlyAddedEntry>,
+    )
+
+    @Volatile
+    private var logCache: LogCache? = null
+
+    private class PointsCache(
+        val raw: String,
+        val points: List<SnapshotPoint>,
+    )
+
+    @Volatile
+    private var pointsCache: PointsCache? = null
+
     /**
      * Record the current catalog. Returns (newly-added log, trend
      * points) after recording, so the UI can refresh in one go.
@@ -124,8 +158,13 @@ object CatalogSnapshotStore {
         val knownRaw = p.getString(KEY_IDS, null)
         // Perf (v6.55.0): split + filter + toSet was
         // three passes; fill the set directly.
+        val cachedKnown = knownCache
         val known: Set<String> = if (knownRaw == null) {
             emptySetDirect()
+        } else if (cachedKnown != null &&
+            cachedKnown.raw == knownRaw
+        ) {
+            cachedKnown.ids
         } else {
             val out = LinkedHashSet<String>()
             // Fail-safe (v10.0.0): scan line by line
@@ -146,6 +185,7 @@ object CatalogSnapshotStore {
                 if (hit < 0) break
                 start = hit + 1
             }
+            knownCache = KnownCache(knownRaw, out)
             out
         }
         val now = System.currentTimeMillis()
@@ -242,6 +282,10 @@ object CatalogSnapshotStore {
         val raw = context.cachedPrefs(PREFS)
             .getString(KEY_LOG, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
+        val cached = logCache
+        if (cached != null && cached.raw == raw) {
+            return cached.entries
+        }
         // Perf (v6.56.0): split + mapNotNull was two
         // passes; collect once. Same entries, bad rows
         // still skipped.
@@ -273,6 +317,7 @@ object CatalogSnapshotStore {
             if (hit < 0) break
             start = hit + ROW.length
         }
+        logCache = LogCache(raw, out)
         return out
     }
 
@@ -280,6 +325,10 @@ object CatalogSnapshotStore {
         val raw = context.cachedPrefs(PREFS)
             .getString(KEY_POINTS, "") ?: ""
         if (raw.isBlankDirect()) return emptyListDirect()
+        val cached = pointsCache
+        if (cached != null && cached.raw == raw) {
+            return cached.points
+        }
         // Perf (v6.56.0): one pass, numbers straight
         // into slots (unparseable fields still dropped,
         // rows under five numbers still skipped).
@@ -328,6 +377,7 @@ object CatalogSnapshotStore {
             if (segHit < 0) break
             segStart = segHit + ROW.length
         }
+        pointsCache = PointsCache(raw, out)
         return out
     }
 }
@@ -654,6 +704,17 @@ object UiPrefsStore {
             .apply()
     }
 
+    // Perf (v10.20.0): raw parse cache, same shape
+    // as the snapshot caches above. Same keys, same
+    // order; callers only read or add into a copy.
+    private class NotifiedCache(
+        val raw: String,
+        val keys: Set<String>,
+    )
+
+    @Volatile
+    private var notifiedCache: NotifiedCache? = null
+
     /** "appId@version" keys already notified about, so a refresh
      *  that finds the same updates again stays quiet. */
     fun notifiedUpdates(context: Context): Set<String> {
@@ -661,6 +722,10 @@ object UiPrefsStore {
         val raw = context
             .cachedPrefs(PREFS)
             .getString(KEY_NOTIFIED_UPDATES, "") ?: return emptySetDirect()
+        val cached = notifiedCache
+        if (cached != null && cached.raw == raw) {
+            return cached.keys
+        }
         val out = LinkedHashSet<String>()
         // Fail-safe (v10.0.0): line scan capped at
         // 10000 keys / 512 chars (a real key is
@@ -676,6 +741,7 @@ object UiPrefsStore {
             if (hit < 0) break
             start = hit + 1
         }
+        notifiedCache = NotifiedCache(raw, out)
         return out
     }
 
@@ -1018,6 +1084,16 @@ object V12Prefs {
     private const val PREFS = "tuxunopen-ui"
     private const val KEY_COMPARE_IDS = "compareIds"
 
+    // Perf (v10.20.0): raw parse cache, same shape
+    // as above. Same ids, same order.
+    private class CompareCache(
+        val raw: String,
+        val ids: List<String>,
+    )
+
+    @Volatile
+    private var compareCache: CompareCache? = null
+
     fun compareIds(context: Context): List<String> {
         // Perf (v6.54.0): split + filter + distinct +
         // take was four passes; collect once, stop at
@@ -1025,6 +1101,10 @@ object V12Prefs {
         val raw = context
             .cachedPrefs(PREFS)
             .getString(KEY_COMPARE_IDS, "") ?: return emptyListDirect()
+        val cached = compareCache
+        if (cached != null && cached.raw == raw) {
+            return cached.ids
+        }
         val out = ArrayList<String>(2)
         // Fail-safe (v10.0.0): line scan stops at two
         // picks instead of splitting a corrupt giant
@@ -1043,6 +1123,7 @@ object V12Prefs {
             if (hit < 0) break
             start = hit + 1
         }
+        compareCache = CompareCache(raw, out)
         return out
     }
 

@@ -4438,6 +4438,22 @@ internal fun String.scanSegmentsDirect(
 
 object SearchHistoryStore {
     private const val PREFS = "tuxunopen-search"
+
+    // Perf (v10.20.0): every read re-scanned the
+    // stored queries (search page, my-page count,
+    // backup export). One cache keyed by the raw
+    // string serves repeat reads; any write
+    // (add / remove / clear / import) changes the
+    // raw and re-parses. Same queries, same order;
+    // callers only read or copy before mutating.
+    private class LoadCache(
+        val raw: String,
+        val entries: List<String>,
+    )
+
+    @Volatile
+    private var loadCache: LoadCache? = null
+
     fun load(context: Context): List<String> {
         // Perf (v6.55.0): split + filter was two passes;
         // collect once. Same queries in the same order.
@@ -4450,6 +4466,10 @@ object SearchHistoryStore {
             .cachedPrefs(PREFS)
             .getString("queries", "") ?: ""
         if (raw.isEmptyDirect()) return out
+        val cached = loadCache
+        if (cached != null && cached.raw == raw) {
+            return cached.entries
+        }
         // Fail-safe (v10.3.0): segment scan, at most
         // 1000 segments; oversized queries skipped.
         raw.scanSegmentsDirect('\n', 1000) { q ->
@@ -4460,6 +4480,7 @@ object SearchHistoryStore {
             }
             out.size < 12
         }
+        loadCache = LoadCache(raw, out)
         return out
     }
     fun add(context: Context, query: String): List<String> {
@@ -4543,6 +4564,18 @@ object SearchHistoryStore {
 
 object RecentlyViewedStore {
     private const val PREFS = "tuxunopen-recent"
+
+    // Perf (v10.20.0): raw parse cache, same shape
+    // as SearchHistoryStore. Same ids, same order;
+    // callers only read or copy before mutating.
+    private class ListCache(
+        val raw: String,
+        val entries: List<String>,
+    )
+
+    @Volatile
+    private var listCache: ListCache? = null
+
     fun list(context: Context): List<String> {
         // Perf (v6.55.0): one pass, as above.
         val out = ArrayList<String>()
@@ -4550,6 +4583,10 @@ object RecentlyViewedStore {
             .cachedPrefs(PREFS)
             .getString("ids", "") ?: ""
         if (raw.isEmptyDirect()) return out
+        val cached = listCache
+        if (cached != null && cached.raw == raw) {
+            return cached.entries
+        }
         // Fail-safe (v10.3.0): segment scan with the
         // same dedupe + 10 cap add()/replace()
         // enforce; oversized ids skipped.
@@ -4561,6 +4598,7 @@ object RecentlyViewedStore {
             }
             out.size < 10
         }
+        listCache = ListCache(raw, out)
         return out
     }
 
@@ -4608,6 +4646,19 @@ object RecentlyViewedStore {
 
 object IgnoredUpdatesStore {
     private const val PREFS = "tuxunopen-ignored"
+
+    // Perf (v10.20.0): raw parse cache, same shape
+    // as SearchHistoryStore (update checks, backup
+    // export and the widget build all read this).
+    // Same ids, same order; toggle copies first.
+    private class ListCache(
+        val raw: String,
+        val entries: Set<String>,
+    )
+
+    @Volatile
+    private var listCache: ListCache? = null
+
     fun list(context: Context): Set<String> {
         // Perf (v6.55.0): split + filter + toSet was
         // three passes; fill the set directly (same
@@ -4617,6 +4668,10 @@ object IgnoredUpdatesStore {
             .cachedPrefs(PREFS)
             .getString("ids", "") ?: ""
         if (raw.isEmptyDirect()) return out
+        val cached = listCache
+        if (cached != null && cached.raw == raw) {
+            return cached.entries
+        }
         // Fail-safe (v10.3.0): segment scan capped
         // at 10000, oversized ids skipped.
         raw.scanSegmentsDirect(',', 10000) { id ->
@@ -4627,6 +4682,7 @@ object IgnoredUpdatesStore {
             }
             true
         }
+        listCache = ListCache(raw, out)
         return out
     }
 
@@ -4669,13 +4725,34 @@ object UpdateSubscriptionStore {
     private fun prefs(context: Context) =
         context.cachedPrefs(PREFS)
 
+    // Perf (v10.20.0): raw+day parse cache, same
+    // shape as SearchHistoryStore plus the day key
+    // keeping the future-time clamp exact across
+    // midnight. Same entries, same order; callers
+    // only read or copy before mutating.
+    private class EntriesCache(
+        val raw: String,
+        val day: Long,
+        val entries: Map<String, Long>,
+    )
+
+    @Volatile
+    private var entriesCache: EntriesCache? = null
+
     /** Subscribed id -> subscribe time millis (0 = unknown, old data). */
     fun entries(context: Context): Map<String, Long> {
         // Perf (v6.55.0): split + filter + mapNotNull +
         // toMap was four passes; fill the map directly
         // (duplicate id still last-wins, order kept).
-        val out = LinkedHashMap<String, Long>()
         val raw = prefs(context).getString("entries", "") ?: ""
+        val day = System.currentTimeMillis() / 86_400_000L
+        val cached = entriesCache
+        if (cached != null && cached.raw == raw &&
+            cached.day == day
+        ) {
+            return cached.entries
+        }
+        val out = LinkedHashMap<String, Long>()
         // Fail-safe (v10.3.0): segment scan capped
         // at 10000 rows; oversized rows/ids skipped,
         // subscribe time clamped to today + 2 days.
@@ -4697,6 +4774,7 @@ object UpdateSubscriptionStore {
             }
             true
         }
+        entriesCache = EntriesCache(raw, day, out)
         return out
     }
 
@@ -5156,6 +5234,63 @@ object CatalogSnapshotStore {
     private const val MAX_SNAPSHOTS = 60
     private const val MAX_HISTORY = 50
 
+    // Perf (v10.20.0): the five reads below each
+    // re-parsed their stored text on every call --
+    // the last-seen id set and the per-app release
+    // signature table hold one row per catalog app
+    // (~3000), and refresh diffing, newly-added
+    // checks, trend and history surfaces read them
+    // repeatedly. One raw-keyed cache per read
+    // serves repeats; recording a refresh, importing
+    // or clearing changes the raw and re-parses.
+    // Reads with a future-time rule also key on the
+    // day, keeping that rule exact across midnight.
+    // Single volatile holders, so background
+    // recording and UI reads never see a mismatched
+    // pair. Same values, same order; callers only
+    // read or copy before mutating.
+    private class IdsCache(
+        val raw: String,
+        val ids: Set<String>,
+    )
+
+    @Volatile
+    private var lastSeenIdsCache: IdsCache? = null
+
+    private class NewIdsCache(
+        val raw: String,
+        val ids: List<String>,
+    )
+
+    @Volatile
+    private var lastNewIdsCache: NewIdsCache? = null
+
+    private class CountsCache(
+        val raw: String,
+        val day: Long,
+        val points: List<CatalogCountSnapshot>,
+    )
+
+    @Volatile
+    private var countsCache: CountsCache? = null
+
+    private class ReleasesCache(
+        val raw: String,
+        val releases: Map<String, String>,
+    )
+
+    @Volatile
+    private var releasesCache: ReleasesCache? = null
+
+    private class HistoryCache(
+        val raw: String,
+        val day: Long,
+        val entries: List<CatalogChangeEntry>,
+    )
+
+    @Volatile
+    private var historyCache: HistoryCache? = null
+
     private fun prefs(context: Context) =
         context.cachedPrefs(PREFS)
 
@@ -5164,6 +5299,10 @@ object CatalogSnapshotStore {
         // Perf (v6.54.0): split + filter + toSet was
         // three passes; fill the set directly.
         val raw = prefs(context).getString("lastSeenIds", "") ?: ""
+        val cached = lastSeenIdsCache
+        if (cached != null && cached.raw == raw) {
+            return cached.ids
+        }
         // Perf (v6.99.0): one id per line, ~2690 of
         // them; presize from the raw length instead
         // of rehashing up from the default table on
@@ -5183,39 +5322,51 @@ object CatalogSnapshotStore {
             }
             true
         }
+        lastSeenIdsCache = IdsCache(raw, out)
         return out
     }
 
     /** Most recent batch of newly added ids, newest catalog order. */
-    fun lastNewlyAddedIds(context: Context): List<String> =
+    fun lastNewlyAddedIds(context: Context): List<String> {
         // distinct (v6.29.0): a restored/corrupt prefs value
         // with a repeated id crashed the newly-added list
         // on duplicate LazyColumn keys.
         // Perf (v6.54.0): one pass, dedupe inline;
         // the distinct guard above still holds.
-        run {
-            val seen = HashSet<String>()
-            val out = ArrayList<String>()
-            val raw = prefs(context)
-                .getString("lastNewlyAddedIds", "") ?: ""
-            raw.scanSegmentsDirect('\n', 10000) { id ->
-                if (id.isNotBlankDirect() &&
-                    id.length <= 200 && seen.add(id)
-                ) {
-                    out.add(id)
-                }
-                true
-            }
-            out
+        val raw = prefs(context)
+            .getString("lastNewlyAddedIds", "") ?: ""
+        val cached = lastNewIdsCache
+        if (cached != null && cached.raw == raw) {
+            return cached.ids
         }
+        val seen = HashSet<String>()
+        val out = ArrayList<String>()
+        raw.scanSegmentsDirect('\n', 10000) { id ->
+            if (id.isNotBlankDirect() &&
+                id.length <= 200 && seen.add(id)
+            ) {
+                out.add(id)
+            }
+            true
+        }
+        lastNewIdsCache = NewIdsCache(raw, out)
+        return out
+    }
 
     /** Count trend points, oldest first, at most 60. */
     fun countSnapshots(context: Context): List<CatalogCountSnapshot> {
         // Perf (v6.55.0): one pass, as above; same
         // points in the same order.
-        val out = ArrayList<CatalogCountSnapshot>()
         val raw = prefs(context)
             .getString("countSnapshots", "") ?: ""
+        val day = System.currentTimeMillis() / 86_400_000L
+        val cached = countsCache
+        if (cached != null && cached.raw == raw &&
+            cached.day == day
+        ) {
+            return cached.points
+        }
+        val out = ArrayList<CatalogCountSnapshot>()
         // Fail-safe (v10.3.0): segment scan capped
         // at 1000 rows, future dates and oversized
         // counts dropped, only the newest 60 kept.
@@ -5249,6 +5400,7 @@ object CatalogSnapshotStore {
                 0, out.size - MAX_SNAPSHOTS,
             )
         }
+        countsCache = CountsCache(raw, day, out)
         return out
     }
 
@@ -5256,7 +5408,11 @@ object CatalogSnapshotStore {
     fun lastSeenReleases(context: Context): Map<String, String> {
         val raw = prefs(context).getString("lastSeenReleases", "") ?: ""
         if (raw.isBlankDirect()) return emptyMapDirect()
-        return try {
+        val cached = releasesCache
+        if (cached != null && cached.raw == raw) {
+            return cached.releases
+        }
+        val parsed = try {
             val obj = JSONObject(raw)
             // Perf (v6.99.0): one signature per app;
             // presize instead of rehashing ~2690
@@ -5289,6 +5445,8 @@ object CatalogSnapshotStore {
         } catch (_: Exception) {
             emptyMapDirect()
         }
+        releasesCache = ReleasesCache(raw, parsed)
+        return parsed
     }
 
     /** Catalog timestamp of the last recorded snapshot, if stated. */
@@ -5368,7 +5526,18 @@ object CatalogSnapshotStore {
     ): List<CatalogChangeEntry> {
         val raw = prefs(context).getString("changeHistory", "") ?: ""
         if (raw.isBlankDirect() || limit <= 0) return emptyListDirect()
-        return try {
+        // Perf (v10.20.0): cache the full sorted list
+        // (scan-capped at 1000) and trim per call, so
+        // latestChange(limit=1) and the full history
+        // share one parse. Same entries, same order.
+        val day = System.currentTimeMillis() / 86_400_000L
+        val cached = historyCache
+        if (cached != null && cached.raw == raw &&
+            cached.day == day
+        ) {
+            return trimHistory(cached.entries, limit)
+        }
+        val parsed = try {
             val arr = JSONArray(raw)
             // Perf (v6.61.0): mapNotNull +
             // sortedByDescending + take built three
@@ -5384,13 +5553,22 @@ object CatalogSnapshotStore {
                 if (entry != null) list.add(entry)
             }
             list.sortByLongDescendingDirect { it.timeMillis }
-            if (list.size > limit) {
-                list.clearRangeDirect(limit, list.size)
-            }
             list
         } catch (_: Exception) {
             emptyListDirect()
         }
+        historyCache = HistoryCache(raw, day, parsed)
+        return trimHistory(parsed, limit)
+    }
+
+    private fun trimHistory(
+        entries: List<CatalogChangeEntry>,
+        limit: Int,
+    ): List<CatalogChangeEntry> {
+        if (entries.size <= limit) return entries
+        val out = ArrayList<CatalogChangeEntry>(limit)
+        for (i in 0 until limit) out.add(entries[i])
+        return out
     }
 
     /** Most recent stored change, or null when none was observed. */
