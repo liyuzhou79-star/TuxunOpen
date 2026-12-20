@@ -111,7 +111,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -2335,6 +2334,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "列表滑动会不会更顺？这一版改了什么？",
     "v10.5.0 是精简性能版：以前没装的 App 每次列表行刷新都要重新问一遍系统装没装，目录里绝大多数没装，问的全是废话；现在问过一次就记住，装了新 App 回来刷新照旧能认出来。久未更新徽标不再重复判断，搜索命中不再逐个拼对象，覆盖报告三项数字一趟扫完。名单、顺序、数字和文字和上一版逐条一样，长相没变。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "安全与隐私",
+    "复制导出文本会不会把商店弄崩？",
+    "v10.6.0 起不会了：以前 16 处复制按钮（已装清单、下载历史、收藏清单、备份、月报、报告等）直连剪贴板不设防，文本太长撞上系统剪贴板上限会整页崩、还先报了已复制。现在复制成功才报已复制，失败会明说并让你改用分享。同一版还给帮助/功能搜索、收藏夹标题、分组名、标签等输入框补了字数上限，粘贴一大段文字不再卡住；收藏名单、通知正文、小组件刷新和分享卡图片也都加了封顶，坏数据撑不爆。正常使用和上一版逐条一样。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2488,7 +2492,11 @@ fun HelpCenterScreen(
             item(key = "help-search") {
                 V20SearchField(
                     value = query,
-                    onValueChange = { query = it },
+                    // Cap (v10.6.0): query is
+                    // rememberSaveable; a pasted
+                    // mega-text froze layout and
+                    // could overflow saved state.
+                    onValueChange = { query = it.takeDirect(100) },
                     label = "搜问题",
                     placeholder = "比如：签名、离线、收藏、更新",
                 )
@@ -2938,11 +2946,15 @@ fun CatalogCoverageScreen(
                             ) {
                                 TextButton(
                                     onClick = {
-                                        clipboard.setText(
-                                            AnnotatedString(shareText),
-                                        )
-                                        feedback = "报告文本已复制，" +
-                                            "粘贴到别处就能保存或发送。"
+                                        feedback = if (tryCopyText(
+                                                clipboard, shareText,
+                                            )
+                                        ) {
+                                            "报告文本已复制，" +
+                                                "粘贴到别处就能保存或发送。"
+                                        } else {
+                                            "复制失败，文本太长或剪贴板忙，改用分享。"
+                                        }
                                         Haptics.tick()
                                     },
                                     shapes = ButtonDefaults.shapes(),
@@ -2956,10 +2968,15 @@ fun CatalogCoverageScreen(
                                 }
                                 TextButton(
                                     onClick = {
-                                        clipboard.setText(
-                                            AnnotatedString(report.toMarkdown()),
-                                        )
-                                        feedback = "Markdown 报告已复制。"
+                                        feedback = if (tryCopyText(
+                                                clipboard,
+                                                report.toMarkdown(),
+                                            )
+                                        ) {
+                                            "Markdown 报告已复制。"
+                                        } else {
+                                            "复制失败，文本太长或剪贴板忙，改用分享。"
+                                        }
                                         Haptics.tick()
                                     },
                                     shapes = ButtonDefaults.shapes(),
@@ -3634,11 +3651,16 @@ fun FeatureListScreen(
                     }
                     OutlinedButton(
                         onClick = {
-                            clipboard.setText(
-                                AnnotatedString(FeatureChecklist.toShareText()),
-                            )
-                            feedback = "清单文本已复制，" +
-                                "粘贴到别处就能保存或发送。"
+                            feedback = if (tryCopyText(
+                                    clipboard,
+                                    FeatureChecklist.toShareText(),
+                                )
+                            ) {
+                                "清单文本已复制，" +
+                                    "粘贴到别处就能保存或发送。"
+                            } else {
+                                "复制失败，文本太长或剪贴板忙，改用分享。"
+                            }
                             Haptics.tick()
                         },
                         shapes = ButtonDefaults.shapes(),
@@ -3654,10 +3676,15 @@ fun FeatureListScreen(
                 }
                 TextButton(
                     onClick = {
-                        clipboard.setText(
-                            AnnotatedString(FeatureChecklist.toMarkdown()),
-                        )
-                        feedback = "Markdown 清单已复制。"
+                        feedback = if (tryCopyText(
+                                clipboard,
+                                FeatureChecklist.toMarkdown(),
+                            )
+                        ) {
+                            "Markdown 清单已复制。"
+                        } else {
+                            "复制失败，文本太长或剪贴板忙，改用分享。"
+                        }
                         Haptics.tick()
                     },
                     shapes = ButtonDefaults.shapes(),
@@ -3683,7 +3710,10 @@ fun FeatureListScreen(
             item(key = "features-search") {
                 V20SearchField(
                     value = query,
-                    onValueChange = { query = it },
+                    // Cap (v10.6.0): same
+                    // rememberSaveable ceiling
+                    // as the help search above.
+                    onValueChange = { query = it.takeDirect(100) },
                     label = "搜功能",
                     placeholder = "比如：收藏、限速、小部件、备份",
                 )

@@ -96,7 +96,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -1487,11 +1486,16 @@ fun PerformanceScreen(
                 ) {
                     OutlinedButton(
                         onClick = {
-                            clipboard.setText(
-                                AnnotatedString(report.toShareText()),
-                            )
-                            note = "性能审计报告已复制，" +
-                                "可以粘贴到反馈里。"
+                            note = if (tryCopyText(
+                                    clipboard,
+                                    report.toShareText(),
+                                )
+                            ) {
+                                "性能审计报告已复制，" +
+                                    "可以粘贴到反馈里。"
+                            } else {
+                                "复制失败，文本太长或剪贴板忙，改用分享。"
+                            }
                             Haptics.tick()
                         },
                         shapes = ButtonDefaults.shapes(),
@@ -2157,8 +2161,15 @@ private fun renderShareCardBitmap(
             contentWidth - 64, 3,
         ).height + 48
     }
+    // Fail-safe (v10.6.0): badge/fact counts and
+    // card height were unbounded, so corrupt card
+    // data could draw pills off-card or allocate
+    // a bitmap tall enough to exhaust memory.
+    // Real cards carry <=5 badges and <=8 facts.
+    val shownBadges = card.badges.takeDirect(8)
+    val shownFacts = card.facts.takeDirect(12)
     var factsHeight = 0f
-    for (fact in card.facts) {
+    for (fact in shownFacts) {
         val valueHeight = wrappedLayout(
             fact.value, factValuePaint, 600, 2,
         ).height
@@ -2180,7 +2191,7 @@ private fun renderShareCardBitmap(
             (if (screenshotHeight > 0) screenshotHeight + 36f else 0f) +
             (if (personalHeight > 0) personalHeight + 36f else 0f) +
             factsHeight + 36f + linkHeight + footerHeight + margin
-        ).toInt().coerceAtLeastDirect(900)
+        ).toInt().coerceInDirect(900, 4200)
 
     val bitmap = Bitmap.createBitmap(
         width, totalHeight, Bitmap.Config.ARGB_8888,
@@ -2232,9 +2243,14 @@ private fun renderShareCardBitmap(
     // Badges as pills, wrapping to a second row if needed.
     var badgeX = margin
     val badgeRowTop = y
-    for (badge in card.badges) {
-        val textWidth = badgePaint.measureText(badge)
-        val pillWidth = textWidth + 44f
+    for (badge in shownBadges) {
+        val badgeText = android.text.TextUtils.ellipsize(
+            badge, badgePaint, contentWidth - 44f,
+            android.text.TextUtils.TruncateAt.END,
+        ).toString()
+        val textWidth = badgePaint.measureText(badgeText)
+        val pillWidth = (textWidth + 44f)
+            .coerceInDirect(0f, contentWidth.toFloat())
         if (badgeX + pillWidth > width - margin &&
             badgeX > margin
         ) {
@@ -2250,7 +2266,7 @@ private fun renderShareCardBitmap(
         )
         val metrics = badgePaint.fontMetrics
         canvas.drawText(
-            badge,
+            badgeText,
             badgeX + 22f,
             y + 30f - (metrics.ascent + metrics.descent) / 2f,
             badgePaint,
@@ -2290,7 +2306,7 @@ private fun renderShareCardBitmap(
         )
         y += boxHeight + 36f
     }
-    for (fact in card.facts) {
+    for (fact in shownFacts) {
         val valueHeight = wrappedLayout(
             fact.value, factValuePaint, 600, 2,
         ).height
@@ -2645,12 +2661,15 @@ fun ShareCardDialog(
                     }
                     OutlinedButton(
                         onClick = {
-                            clipboard.setText(
-                                AnnotatedString(
+                            note = if (tryCopyText(
+                                    clipboard,
                                     shareCardCaption(card),
-                                ),
-                            )
-                            note = "分享文字已复制。"
+                                )
+                            ) {
+                                "分享文字已复制。"
+                            } else {
+                                "复制失败，文本太长或剪贴板忙，改用分享。"
+                            }
                             Haptics.tick()
                         },
                         shapes = ButtonDefaults.shapes(),

@@ -4137,14 +4137,41 @@ object FavoritesStore {
     private const val PREFS = "tuxunopen-favorites"
     private const val EXPORT_VERSION = 1
     private const val MAX_IMPORT = 1000
+    private const val MAX_FAVORITES = 20_000
 
-    fun load(context: Context): Set<String> =
-        context.cachedPrefs(PREFS)
-            .getStringSet("ids", emptySetDirect()) ?: emptySetDirect()
+    // Fail-safe (v10.6.0): a damaged restore could
+    // park a giant id set (or overlong junk ids) in
+    // prefs; every favorites surface then scanned,
+    // sorted and exported all of it. Real ids are
+    // catalog slugs (<=64 chars, catalog ~3k), so
+    // 20000 ids of <=200 chars sits far above real
+    // use and normal favorites are untouched. The
+    // returned set is a copy, never the live prefs
+    // set callers must not mutate.
+    fun load(context: Context): Set<String> {
+        val raw = context.cachedPrefs(PREFS)
+            .getStringSet("ids", emptySetDirect())
+            ?: return emptySetDirect()
+        val out = LinkedHashSet<String>()
+        for (id in raw) {
+            if (id.length in 1..200) {
+                out.add(id)
+                if (out.size >= MAX_FAVORITES) break
+            }
+        }
+        return out
+    }
 
     fun save(context: Context, ids: Set<String>) {
+        val clean = LinkedHashSet<String>()
+        for (id in ids) {
+            if (id.length in 1..200) {
+                clean.add(id)
+                if (clean.size >= MAX_FAVORITES) break
+            }
+        }
         context.cachedPrefs(PREFS).edit()
-            .putStringSet("ids", ids).apply()
+            .putStringSet("ids", clean).apply()
     }
 
     /**

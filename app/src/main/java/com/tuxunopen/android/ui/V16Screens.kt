@@ -69,7 +69,6 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.data.AppHealthCheck
@@ -1196,14 +1195,17 @@ fun TrafficStatsScreen(
                             }
                             OutlinedButton(
                                 onClick = {
-                                    clipboard.setText(
-                                        AnnotatedString(
+                                    note = if (tryCopyText(
+                                            clipboard,
                                             DownloadHistoryExport
                                                 .exportJson(context),
-                                        ),
-                                    )
-                                    note = "下载历史 JSON 已复制，" +
-                                        "粘到任何地方都能存。"
+                                        )
+                                    ) {
+                                        "下载历史 JSON 已复制，" +
+                                            "粘到任何地方都能存。"
+                                    } else {
+                                        "复制失败，文本太长或剪贴板忙，改用分享。"
+                                    }
                                     Haptics.doubleClick()
                                 },
                                 shapes = ButtonDefaults.shapes(),
@@ -1217,14 +1219,17 @@ fun TrafficStatsScreen(
                             }
                             OutlinedButton(
                                 onClick = {
-                                    clipboard.setText(
-                                        AnnotatedString(
+                                    note = if (tryCopyText(
+                                            clipboard,
                                             DownloadHistoryExport
                                                 .exportCsv(context),
-                                        ),
-                                    )
-                                    note = "流量 CSV 已复制，" +
-                                        "粘进表格软件就能看。"
+                                        )
+                                    ) {
+                                        "流量 CSV 已复制，" +
+                                            "粘进表格软件就能看。"
+                                    } else {
+                                        "复制失败，文本太长或剪贴板忙，改用分享。"
+                                    }
                                     Haptics.doubleClick()
                                 },
                                 shapes = ButtonDefaults.shapes(),

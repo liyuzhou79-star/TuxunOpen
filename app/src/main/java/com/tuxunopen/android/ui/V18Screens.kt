@@ -58,7 +58,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.data.CatalogApp
@@ -874,11 +873,15 @@ fun MonthlyReportScreen(
                         }
                         OutlinedButton(
                             onClick = {
-                                clipboard.setText(
-                                    AnnotatedString(exportText),
-                                )
-                                note = "月报已复制，" +
-                                    "粘贴到聊天或笔记里就行。"
+                                note = if (tryCopyText(
+                                        clipboard, exportText,
+                                    )
+                                ) {
+                                    "月报已复制，" +
+                                        "粘贴到聊天或笔记里就行。"
+                                } else {
+                                    "复制失败，文本太长或剪贴板忙，改用分享。"
+                                }
                             },
                             shapes = ButtonDefaults.shapes(),
                             modifier = Modifier.weight(1f),

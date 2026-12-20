@@ -1209,6 +1209,26 @@ fun android.content.Context.safeCopyText(
 }
 
 /**
+ * Guarded copy without a toast (v10.6.0): export
+ * buttons already show their own note line, so
+ * they need the success/failure answer instead.
+ * A huge export can hit the clipboard binder
+ * limit; that used to crash the button handler
+ * outright after already claiming success.
+ */
+fun tryCopyText(
+    clipboard: androidx.compose.ui.platform.ClipboardManager,
+    text: String,
+): Boolean = try {
+    clipboard.setText(
+        androidx.compose.ui.text.AnnotatedString(text),
+    )
+    true
+} catch (_: Exception) {
+    false
+}
+
+/**
  * The one real action button used in lists and detail.
  * States: 安装 / 更新 / 打开 / 下载中% / 校验中 / 待安装 / 重试.
  */

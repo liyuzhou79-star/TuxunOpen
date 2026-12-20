@@ -3483,6 +3483,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v10.6.0 · 2927" to "复制防崩、输入封顶、收藏/通知/小组件/分享卡封顶。",
                         "v10.5.0 · 2927" to "未装状态负缓存、久未更新徽标免重算、搜索命中免装箱、覆盖报告一趟扫完。",
                         "v10.4.0 · 2927" to "重定向逐跳守卫、自更新判定修正、登录轮询封顶。",
                         "v10.3.0 · 2927" to "id 名单与目录快照分段扫描封顶、最近浏览去重限量、冷启动入口白名单。",
@@ -4623,12 +4624,15 @@ private fun FavoritesScreen(
             }
             OutlinedButton(
                 onClick = {
-                    favClipboard.setText(
-                        androidx.compose.ui.text.AnnotatedString(
+                    favFeedback = if (tryCopyText(
+                            favClipboard,
                             favoritesExportText(state, favContext),
-                        ),
-                    )
-                    favFeedback = "导出文本已复制，粘贴到别处保存或发给自己。"
+                        )
+                    ) {
+                        "导出文本已复制，粘贴到别处保存或发给自己。"
+                    } else {
+                        "复制失败，文本太长或剪贴板忙，改用分享。"
+                    }
                     Haptics.tick()
                 },
                 enabled = state.favorites.isNotEmptyDirect(),
@@ -4972,7 +4976,12 @@ exit = androidx.compose.animation.fadeOut(),
                         OutlinedTextField(
                             value = groupNameText,
                             onValueChange = {
-                                groupNameText = it
+                                // Cap (v10.6.0): the
+                                // 30-char rule still
+                                // errors below; this
+                                // only stops a mega-
+                                // paste freezing layout.
+                                groupNameText = it.takeDirect(100)
                                 groupError = null
                             },
                             placeholder = { Text("分组名字") },
@@ -5252,7 +5261,14 @@ exit = androidx.compose.animation.fadeOut(),
                         Spacer(Modifier.height(10.dp))
                         OutlinedTextField(
                             value = tagEditText,
-                            onValueChange = { tagEditText = it },
+                            // Cap (v10.6.0): at most
+                            // 6 tags of 12 chars are
+                            // kept; 200 covers typing
+                            // room without a mega-paste
+                            // re-splitting per frame.
+                            onValueChange = {
+                                tagEditText = it.takeDirect(200)
+                            },
                             placeholder = { Text("常用，待试") },
                             singleLine = true,
                             shape = MaterialTheme.shapes.large,
@@ -7097,12 +7113,15 @@ private fun SettingsBackupCard(state: StoreState) {
                 }
                 OutlinedButton(
                     onClick = {
-                        clipboard.setText(
-                            androidx.compose.ui.text.AnnotatedString(
+                        feedback = if (tryCopyText(
+                                clipboard,
                                 settingsBackupText(state, context),
-                            ),
-                        )
-                        feedback = "备份文本已复制，粘贴到别处保存。"
+                            )
+                        ) {
+                            "备份文本已复制，粘贴到别处保存。"
+                        } else {
+                            "复制失败，文本太长或剪贴板忙，改用分享。"
+                        }
                         Haptics.tick()
                     },
                     shapes = ButtonDefaults.shapes(),

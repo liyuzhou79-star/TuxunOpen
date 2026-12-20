@@ -73,7 +73,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.data.BatchItemStatus
@@ -1111,14 +1110,16 @@ exit = androidx.compose.animation.fadeOut(),
                     ) { Text("分享文本清单") }
                     OutlinedButton(
                         onClick = {
-                            clipboard.setText(
-                                AnnotatedString(
+                            feedback = if (tryCopyText(
+                                    clipboard,
                                     InstalledListExport
                                         .exportText(entries),
-                                ),
-                            )
-                            feedback =
+                                )
+                            ) {
                                 "文本清单已复制，粘贴到哪都行。"
+                            } else {
+                                "复制失败，文本太长或剪贴板忙，改用分享。"
+                            }
                             showExport = false
                             Haptics.tick()
                         },
@@ -1127,15 +1128,17 @@ exit = androidx.compose.animation.fadeOut(),
                     ) { Text("复制文本清单") }
                     OutlinedButton(
                         onClick = {
-                            clipboard.setText(
-                                AnnotatedString(
+                            feedback = if (tryCopyText(
+                                    clipboard,
                                     InstalledListExport
                                         .exportJson(entries),
-                                ),
-                            )
-                            feedback =
+                                )
+                            ) {
                                 "JSON 清单已复制，存成文件" +
                                     "以后能对照。"
+                            } else {
+                                "复制失败，文本太长或剪贴板忙，改用分享。"
+                            }
                             showExport = false
                             Haptics.tick()
                         },

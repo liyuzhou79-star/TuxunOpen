@@ -68,7 +68,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.data.AutoUpdatePolicy
@@ -361,7 +360,12 @@ fun FavoritesShareScreen(
                     Spacer(Modifier.height(12.dp))
                     OutlinedTextField(
                         value = shareTitle,
-                        onValueChange = { shareTitle = it },
+                        // Cap (v10.6.0): rememberSaveable
+                        // field; same ceiling as the
+                        // other search/title fields.
+                        onValueChange = {
+                            shareTitle = it.takeDirect(100)
+                        },
                         label = { Text("收藏夹标题") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
@@ -369,7 +373,9 @@ fun FavoritesShareScreen(
                     Spacer(Modifier.height(10.dp))
                     OutlinedTextField(
                         value = shareNote,
-                        onValueChange = { shareNote = it },
+                        onValueChange = {
+                            shareNote = it.takeDirect(500)
+                        },
                         label = { Text("给朋友的一句话（可不填）") },
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -399,8 +405,8 @@ fun FavoritesShareScreen(
                         }
                         OutlinedButton(
                             onClick = {
-                                clipboard.setText(
-                                    AnnotatedString(
+                                note = if (tryCopyText(
+                                        clipboard,
                                         FavoritesShare.exportAllJson(
                                             context,
                                             state.apps,
@@ -408,9 +414,12 @@ fun FavoritesShareScreen(
                                                 .ifBlankDirect { "我的收藏" },
                                             note = shareNote,
                                         ),
-                                    ),
-                                )
-                                note = "收藏夹清单已复制，粘贴给朋友就行。"
+                                    )
+                                ) {
+                                    "收藏夹清单已复制，粘贴给朋友就行。"
+                                } else {
+                                    "复制失败，文本太长或剪贴板忙，改用分享。"
+                                }
                                 Haptics.tick()
                             },
                             enabled = favoriteApps.isNotEmptyDirect(),
@@ -427,9 +436,9 @@ fun FavoritesShareScreen(
                     Spacer(Modifier.height(10.dp))
                     OutlinedButton(
                         onClick = {
-                            clipboard.setText(
-                                AnnotatedString(
-                                    FavoritesShare.compactCode(
+                            val copiedCode = tryCopyText(
+                                clipboard,
+                                FavoritesShare.compactCode(
                                         // Perf (v6.66.0):
                                         // map copied; collect
                                         // ids directly.
@@ -443,12 +452,15 @@ fun FavoritesShareScreen(
                                             }
                                             out
                                         },
-                                    ),
                                 ),
                             )
-                            note = "短码已复制：一行名单，" +
-                                "朋友粘贴到收藏分享页就能导入，" +
-                                "也能拿去做二维码。"
+                            note = if (copiedCode) {
+                                "短码已复制：一行名单，" +
+                                    "朋友粘贴到收藏分享页就能导入，" +
+                                    "也能拿去做二维码。"
+                            } else {
+                                "复制失败，文本太长或剪贴板忙，改用分享。"
+                            }
                             Haptics.tick()
                         },
                         enabled = favoriteApps.isNotEmptyDirect(),

@@ -3136,7 +3136,11 @@ exit = androidx.compose.animation.fadeOut(),
                         OutlinedTextField(
                             value = saveSearchName,
                             onValueChange = {
-                                saveSearchName = it
+                                // Cap (v10.6.0): stored
+                                // name caps at 40; this
+                                // stops a mega-paste
+                                // freezing the dialog.
+                                saveSearchName = it.takeDirect(100)
                                 saveSearchError = null
                             },
                             placeholder = {

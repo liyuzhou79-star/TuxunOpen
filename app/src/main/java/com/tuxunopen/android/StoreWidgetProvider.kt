@@ -39,8 +39,18 @@ class StoreWidgetProvider : AppWidgetProvider() {
         } catch (e: Exception) {
             WidgetSnapshot.empty()
         }
+        // Fail-safe (v10.6.0): the same views were
+        // rebuilt per widget id, and one bad id
+        // aborted the rest; build once and guard
+        // each id on its own.
+        val views = buildViews(context, snapshot)
         ids.forEachDirect { id ->
-            manager.updateAppWidget(id, buildViews(context, snapshot))
+            try {
+                manager.updateAppWidget(id, views)
+            } catch (_: Exception) {
+                // One stale widget id must not
+                // starve the others.
+            }
         }
     }
 
@@ -143,10 +153,14 @@ class StoreWidgetProvider : AppWidgetProvider() {
                 if (ids.isEmptyDirect()) return
                 val snapshot = WidgetDataProvider.current(context)
                 val provider = StoreWidgetProvider()
+                val views = provider.buildViews(context, snapshot)
                 ids.forEachDirect { id ->
-                    manager.updateAppWidget(
-                        id, provider.buildViews(context, snapshot),
-                    )
+                    try {
+                        manager.updateAppWidget(id, views)
+                    } catch (_: Exception) {
+                        // One stale widget id must
+                        // not starve the others.
+                    }
                 }
             } catch (e: Exception) {
                 // No widget placed / launcher quirk: nothing to do.

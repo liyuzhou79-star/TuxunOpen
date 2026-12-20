@@ -716,14 +716,23 @@ object UpdateNotifier {
             }
             // Perf (v6.66.0): joinToString lambda
             // pass; build directly. Same text.
+            // Cap (v10.6.0): every updated app name
+            // used to ride into the notification
+            // body; with many updates the text blew
+            // past what a notification can carry and
+            // the reminder silently never posted.
             val names = buildStringDirect {
-                var first = true
+                var shown = 0
                 for (app in apps) {
-                    if (!first) append("、")
-                    first = false
+                    if (shown >= 20) break
+                    if (shown > 0) append("、")
                     append(app.name)
                     append(" ")
                     append(app.versionName)
+                    shown++
+                }
+                if (apps.size > shown) {
+                    append(" 等 ${apps.size} 个")
                 }
             }
             val builder = androidx.core.app.NotificationCompat
@@ -805,16 +814,23 @@ object SubscriptionNotifier {
                 .CatalogSubscriptionAlerts.batchSummary(real)
             // Perf (v6.66.0): joinToString lambda
             // pass; build directly. Same text.
+            // Cap (v10.6.0): same notification-body
+            // ceiling as the update reminder above;
+            // at most 20 alert lines, 4000 chars.
             val lines = buildStringDirect {
-                var first = true
+                var shown = 0
                 for (alert in real) {
-                    if (!first) append("\n")
-                    first = false
+                    if (shown >= 20) break
+                    if (shown > 0) append("\n")
                     append(alert.summary())
                     append("：")
                     append(alert.appNamesLine())
+                    shown++
                 }
-            }
+                if (real.size > shown) {
+                    append("\n等 ${real.size} 条订阅提醒")
+                }
+            }.takeDirect(4000)
             val builder = androidx.core.app.NotificationCompat
                 .Builder(context, CHANNEL_ID)
                 .setSmallIcon(
