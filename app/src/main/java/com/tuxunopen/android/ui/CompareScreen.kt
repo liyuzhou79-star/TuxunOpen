@@ -451,7 +451,10 @@ private fun CompareTable(
     // recomposition; remember them on the two apps and
     // the installed state, verdict unchanged.
     val rows = remember(a, b, state.installedTick) {
-        compareRows(state, a, b)
+        // Perf (v10.25.0): re-entry cache keyed
+        // by both apps + installed tick; same
+        // rows. Wins counted from the same rows.
+        compareRowsCached(state, a, b)
     }
     // Slim (v6.7.0): two count passes over the rows; one
     // loop counts both sides, numbers unchanged.
@@ -1043,4 +1046,34 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
             }
         }
     }
+}
+
+// Perf (v10.25.0): re-entry cache for the
+// compare table, keyed by both app identities
+// plus the installed tick (install changes
+// bump it). Same rows, same order.
+// UI-thread callers only (composition).
+private var compareA: CatalogApp? = null
+private var compareB: CatalogApp? = null
+private var compareTick = -1
+private var compareRowsCache: List<CompareRow>? = null
+
+private fun compareRowsCached(
+    state: StoreState,
+    a: CatalogApp,
+    b: CatalogApp,
+): List<CompareRow> {
+    val cached = compareRowsCache
+    if (cached != null && compareA === a &&
+        compareB === b &&
+        compareTick == state.installedTick
+    ) {
+        return cached
+    }
+    val built = compareRows(state, a, b)
+    compareA = a
+    compareB = b
+    compareTick = state.installedTick
+    compareRowsCache = built
+    return built
 }

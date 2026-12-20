@@ -234,8 +234,10 @@ fun AppHealthScreen(
         AppHealthCheck.check(state.apps, installed)
     }
     val shown = remember(report, filter) {
-        // Perf (v6.63.0): filter copied; collect directly.
-        if (filter == 1 || filter == 2) {
+        // Perf (v10.25.0): re-entry cache keyed
+        // by report identity + filter; same rows.
+        healthShownCached(report, filter) ?: run {
+        val built = if (filter == 1 || filter == 2) {
             val out = ArrayList<AppHealthEntry>()
             for (entry in report.entries) {
                 if (entry.isHealthy == (filter == 2)) {
@@ -245,6 +247,9 @@ fun AppHealthScreen(
             out
         } else {
             report.entries
+        }
+        healthShownStore(report, filter, built)
+        built
         }
     }
     Column(modifier = Modifier.fillMaxSize()) {
@@ -1649,4 +1654,38 @@ fun CategoryDepthScreen(
             }
         }
     }
+}
+
+// Perf (v10.25.0): re-entry cache for the
+// health-check filter, keyed by the report
+// identity plus filter. Same rows, same
+// order. UI-thread callers only.
+private var healthReportSource: Any? = null
+private var healthFilterSource = -1
+private var healthShownCache:
+    List<AppHealthEntry>? = null
+
+private fun healthShownCached(
+    report: Any,
+    filter: Int,
+): List<AppHealthEntry>? {
+    val cached = healthShownCache
+    return if (cached != null &&
+        healthReportSource === report &&
+        healthFilterSource == filter
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun healthShownStore(
+    report: Any,
+    filter: Int,
+    built: List<AppHealthEntry>,
+) {
+    healthReportSource = report
+    healthFilterSource = filter
+    healthShownCache = built
 }

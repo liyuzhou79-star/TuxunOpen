@@ -1500,6 +1500,11 @@ private fun DownloadQueueScreen(
     // recomposition (progress ticks are frequent);
     // remembered on the catalog and download table.
     val entries = remember(state.apps, state.downloads) {
+        // Perf (v10.25.0): re-entry cache keyed by
+        // catalog + downloads table identity; any
+        // progress tick swaps the table and it
+        // rebuilds once. Same rows, same order.
+        queueEntriesCached(state) ?: run {
         // Perf (v10.15.0): progress ticks recompose
         // this screen constantly, and each tick used
         // to scan the whole ~3000-app catalog looking
@@ -1526,7 +1531,9 @@ private fun DownloadQueueScreen(
                 queueRank(it.second)
             }.thenBy { index[it.first.id] ?: Int.MAX_VALUE },
         )
+        queueEntriesStore(state, rows)
         rows
+        }
     }
     // Slim (v5.4.0): queue defaults to first 15; pause-all
     // and clear-finished still cover the whole queue.
@@ -2142,6 +2149,12 @@ private fun InstalledScreen(
     val (installed, total, updateCount) = remember(
         state.apps, state.installedTick, state.ignoredUpdates,
     ) {
+        // Perf (v10.25.0): re-entry cache keyed by
+        // the central installed-pairs identity plus
+        // the ignored set; install/uninstall swaps
+        // the pairs and it rebuilds once. Same
+        // list, total and update count.
+        installedTripleCached(state) ?: run {
         // Perf (v6.52.0): mapNotNull + sorted copy,
         // then map + sumOf + count was five passes;
         // collect once, sort in place (stable), then
@@ -2187,7 +2200,11 @@ private fun InstalledScreen(
                 updates++
             }
         }
-        Triple(installedApps, totalBytes, updates)
+        val builtTriple =
+            Triple(installedApps, totalBytes, updates)
+        installedTripleStore(state, builtTriple)
+        builtTriple
+        }
     }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("已装清单", onBack)
@@ -3536,6 +3553,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v10.25.0 · 3001" to "详情权限/说明/历史、已装清单、下载队列、批量管理、体检、月报、对比表再进页缓存。",
                         "v10.24.0 · 3001" to "主题方案记一份、快捷方式免重装、小部件后台刷新、图片临时文件防竞态、剪贴板上限明说。",
                         "v10.23.0 · 3001" to "设置整份记一份（限速/离线/日志等单字段读缓存）、派生选项存值、目录源/预加载策略 id 快路径。",
                         "v10.22.0 · 3001" to "GitHub 密钥/账号缓存、功能清单搜索与导出缓存、评分/收件箱/更新日志缓存。",
@@ -7858,4 +7876,66 @@ private fun applySettingsBackup(
         } else {
             "。"
         }
+}
+
+// Perf (v10.25.0): re-entry caches for the
+// download queue and installed list, keyed by
+// source identities (progress/install changes
+// swap them). Same rows, order and numbers.
+// UI-thread callers only (composition).
+private var queueAppsSource: List<CatalogApp>? = null
+private var queueDownloadsSource:
+    Map<String, DownloadState>? = null
+private var queueEntriesCache:
+    List<Pair<CatalogApp, DownloadState>>? = null
+private var installedPairsSource:
+    List<Pair<CatalogApp, InstalledInfo>>? = null
+private var installedIgnoredSource: Set<String>? = null
+private var installedTripleCache:
+    Triple<List<CatalogApp>, Long, Int>? = null
+
+private fun queueEntriesCached(
+    state: StoreState,
+): List<Pair<CatalogApp, DownloadState>>? {
+    val cached = queueEntriesCache
+    return if (cached != null &&
+        queueAppsSource === state.apps &&
+        queueDownloadsSource === state.downloads
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun queueEntriesStore(
+    state: StoreState,
+    built: List<Pair<CatalogApp, DownloadState>>,
+) {
+    queueAppsSource = state.apps
+    queueDownloadsSource = state.downloads
+    queueEntriesCache = built
+}
+
+private fun installedTripleCached(
+    state: StoreState,
+): Triple<List<CatalogApp>, Long, Int>? {
+    val cached = installedTripleCache
+    return if (cached != null &&
+        installedPairsSource === state.installedPairs() &&
+        installedIgnoredSource === state.ignoredUpdates
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun installedTripleStore(
+    state: StoreState,
+    built: Triple<List<CatalogApp>, Long, Int>,
+) {
+    installedPairsSource = state.installedPairs()
+    installedIgnoredSource = state.ignoredUpdates
+    installedTripleCache = built
 }

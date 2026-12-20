@@ -259,9 +259,12 @@ fun MonthlyReportScreen(
     // scope. Remember both on the report; wording and
     // order unchanged.
     val exportText = remember(report) {
-        MonthlyUsageReports.exportText(report)
+        // Perf (v10.25.0): month switch back and
+        // re-entry cache; same export text.
+        monthExportCached(report)
     }
     val activeDays = remember(report) {
+        monthActiveDaysCached(report) ?: run {
         // Perf (v6.60.0): filter + sortedByDescending +
         // take built three lists; copy once, drop empty
         // days and sort in place, trim to five. Same days.
@@ -269,7 +272,9 @@ fun MonthlyReportScreen(
         days.removeAll { it.bytes <= 0L }
         days.sortByLongDescendingDirect { it.bytes }
         if (days.size > 5) days.clearRangeDirect(5, days.size)
+        monthActiveDaysStore(report, days)
         days
+        }
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -1422,4 +1427,53 @@ fun WidgetScreen(
             }
         }
     }
+}
+
+// Perf (v10.25.0): caches for the monthly
+// report page, keyed by the report identity
+// (switching months away and back reuses
+// them). Same text, same busiest days.
+// UI-thread callers only (composition).
+private var monthExportSource: Any? = null
+private var monthExportCache: String? = null
+private var monthDaysSource: Any? = null
+private var monthDaysCache:
+    List<com.tuxunopen.android.data.TrafficBucket>? =
+    null
+
+private fun monthExportCached(report: Any): String {
+    val cached = monthExportCache
+    if (cached != null &&
+        monthExportSource === report
+    ) {
+        return cached
+    }
+    val built = MonthlyUsageReports.exportText(
+        report as
+            com.tuxunopen.android.data.MonthlyUsageReport,
+    )
+    monthExportSource = report
+    monthExportCache = built
+    return built
+}
+
+private fun monthActiveDaysCached(
+    report: Any,
+): List<com.tuxunopen.android.data.TrafficBucket>? {
+    val cached = monthDaysCache
+    return if (cached != null &&
+        monthDaysSource === report
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun monthActiveDaysStore(
+    report: Any,
+    built: List<com.tuxunopen.android.data.TrafficBucket>,
+) {
+    monthDaysSource = report
+    monthDaysCache = built
 }

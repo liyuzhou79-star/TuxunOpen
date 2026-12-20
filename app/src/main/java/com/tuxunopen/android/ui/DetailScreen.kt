@@ -818,7 +818,13 @@ exit = androidx.compose.animation.fadeOut(),
                     ) {
                         val installedGroups = remember(
                             installed.permissions,
-                        ) { groupPermissions(installed.permissions) }
+                        ) {
+                            // Perf (v10.25.0): re-entry
+                            // cache; same groups.
+                            permissionGroupsCached(
+                                installed.permissions,
+                            )
+                        }
                         for (group in installedGroups) {
                             PermissionGroupRow(group)
                         }
@@ -830,7 +836,13 @@ exit = androidx.compose.animation.fadeOut(),
                     } else {
                         val catalogGroups = remember(
                             app.permissions,
-                        ) { groupPermissions(app.permissions) }
+                        ) {
+                            // Perf (v10.25.0): re-entry
+                            // cache; same groups.
+                            permissionGroupsCached(
+                                app.permissions,
+                            )
+                        }
                         for (group in catalogGroups) {
                             PermissionGroupRow(group)
                         }
@@ -851,7 +863,9 @@ exit = androidx.compose.animation.fadeOut(),
                     // Long notes fold (v4.2.0): up to ~1500 chars
                     // used to stretch the whole detail page.
                     val notes = remember(app.releaseNotes) {
-                        cleanReleaseNotes(app.releaseNotes)
+                        // Perf (v10.25.0): re-entry
+                        // cache; same cleaned text.
+                        cleanNotesCached(app.releaseNotes)
                     }
                     var notesExpanded by remember(app.id) {
                         mutableStateOf(false)
@@ -910,6 +924,10 @@ exit = androidx.compose.animation.fadeOut(),
             val historyPair = remember(
                 app.history, app.versionName, app.releaseNotes,
             ) {
+                // Perf (v10.25.0): re-entry cache
+                // keyed by history identity plus
+                // version/notes; same rows/notes.
+                historyPairCached(app) ?: run {
                 val current = app.versionName.trimDirect()
                     .removePrefixDirect("v").removePrefixDirect("V")
                 val older =
@@ -939,7 +957,10 @@ exit = androidx.compose.animation.fadeOut(),
                         },
                     )
                 }
-                older to notes
+                val built = older to notes
+                historyPairStore(app, built)
+                built
+                }
             }
             val olderHistory = historyPair.first
             if (olderHistory.isNotEmptyDirect()) {
@@ -1749,4 +1770,77 @@ fun cleanReleaseNotes(raw: String): String {
         if (kept >= 60) break
     }
     return out.toString()
+}
+
+// Perf (v10.25.0): re-entry caches for the
+// detail page, keyed by list/text identity
+// (a different app or a catalog refresh swaps
+// them). Same groups, text, rows and order.
+// UI-thread callers only (composition).
+private var permGroupsSource: List<String>? = null
+private var permGroupsCache: List<PermissionGroup>? = null
+private var cleanNotesSource: String? = null
+private var cleanNotesCache: String? = null
+private var historySource:
+    List<com.tuxunopen.android.data.HistoryEntry>? = null
+private var historyVersion: String? = null
+private var historyNotes: String? = null
+private var historyCache: Pair<
+    List<com.tuxunopen.android.data.HistoryEntry>,
+    List<String>,
+    >? = null
+
+private fun permissionGroupsCached(
+    raw: List<String>,
+): List<PermissionGroup> {
+    val cached = permGroupsCache
+    if (cached != null && permGroupsSource === raw) {
+        return cached
+    }
+    val built = groupPermissions(raw)
+    permGroupsSource = raw
+    permGroupsCache = built
+    return built
+}
+
+private fun cleanNotesCached(raw: String): String {
+    val cached = cleanNotesCache
+    if (cached != null && cleanNotesSource === raw) {
+        return cached
+    }
+    val built = cleanReleaseNotes(raw)
+    cleanNotesSource = raw
+    cleanNotesCache = built
+    return built
+}
+
+private fun historyPairCached(
+    app: CatalogApp,
+): Pair<
+    List<com.tuxunopen.android.data.HistoryEntry>,
+    List<String>,
+    >? {
+    val cached = historyCache
+    return if (cached != null &&
+        historySource === app.history &&
+        historyVersion == app.versionName &&
+        historyNotes === app.releaseNotes
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun historyPairStore(
+    app: CatalogApp,
+    built: Pair<
+        List<com.tuxunopen.android.data.HistoryEntry>,
+        List<String>,
+        >,
+) {
+    historySource = app.history
+    historyVersion = app.versionName
+    historyNotes = app.releaseNotes
+    historyCache = built
 }

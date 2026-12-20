@@ -174,15 +174,22 @@ fun BatchManageScreen(
     // order.
     val installedPairs = state.installedPairs()
     val installedApps = remember(installedPairs) {
+        // Perf (v10.25.0): re-entry caches keyed
+        // by the installed-pairs identity (and
+        // filter/selection below); same lists.
+        batchInstalledAppsCached(installedPairs) ?: run {
         // Perf (v6.65.0): map copied the apps;
         // collect directly. Same apps, same order.
         val out = ArrayList<CatalogApp>(
             installedPairs.size,
         )
         for (pair in installedPairs) out.add(pair.first)
+        batchInstalledAppsStore(installedPairs, out)
         out
+        }
     }
     val installedById = remember(installedPairs) {
+        batchInstalledByIdCached(installedPairs) ?: run {
         // Perf (v6.65.0): toMap lambda pass; fill the
         // table directly (later duplicate still wins).
         val out = LinkedHashMap<
@@ -190,7 +197,9 @@ fun BatchManageScreen(
         for (pair in installedPairs) {
             out[pair.first] = pair.second
         }
+        batchInstalledByIdStore(installedPairs, out)
         out
+        }
     }
     // Slim (v6.6.0): updatable() used to look installed()
     // up again on every call, and the visible / selected /
@@ -200,13 +209,16 @@ fun BatchManageScreen(
     // installed table) and one remembered partition pass
     // now serve all of them; order and wording unchanged.
     val updatableIds = remember(installedById) {
+        batchUpdatableCached(installedById) ?: run {
         val ids = HashSet<String>()
         for ((app, info) in installedById) {
             if (!app.isExternal && hasUpdate(app, info)) {
                 ids.add(app.id)
             }
         }
+        batchUpdatableStore(installedById, ids)
         ids
+        }
     }
     fun updatable(app: CatalogApp): Boolean =
         app.id in updatableIds
@@ -214,6 +226,10 @@ fun BatchManageScreen(
         installedApps, updatableIds, filter,
         state.batchSelection,
     ) {
+        batchListsCached(
+            installedApps, updatableIds, filter,
+            state.batchSelection,
+        ) ?: run {
         val visible = mutableListOfDirect<CatalogApp>()
         val selected = mutableListOfDirect<CatalogApp>()
         val selectedUpdatable = mutableListOfDirect<CatalogApp>()
@@ -230,7 +246,14 @@ fun BatchManageScreen(
                 if (canUpdate) selectedUpdatable.add(app)
             }
         }
-        Triple(visible, selected, selectedUpdatable)
+        val builtLists =
+            Triple(visible, selected, selectedUpdatable)
+        batchListsStore(
+            installedApps, updatableIds, filter,
+            state.batchSelection, builtLists,
+        )
+        builtLists
+        }
     }
     val visible = batchLists.first
     val selected = batchLists.second
@@ -1800,4 +1823,130 @@ private fun inboxCached(
     inboxUnreadOnly = unreadOnly
     inboxCache = built
     return built
+}
+
+// Perf (v10.25.0): re-entry caches for the
+// batch page, keyed by source identities
+// (install/selection changes swap them).
+// Same lists, order and numbers. UI-thread
+// callers only (composition).
+private var batchPairsSource:
+    List<Pair<CatalogApp, InstalledInfo>>? = null
+private var batchAppsCache: List<CatalogApp>? = null
+private var batchByIdPairsSource:
+    List<Pair<CatalogApp, InstalledInfo>>? = null
+private var batchByIdCache:
+    Map<CatalogApp, InstalledInfo>? = null
+private var batchUpdatableSource:
+    Map<CatalogApp, InstalledInfo>? = null
+private var batchUpdatableCache: Set<String>? = null
+private var batchListsApps: List<CatalogApp>? = null
+private var batchListsUpdatable: Set<String>? = null
+private var batchListsFilter: String? = null
+private var batchListsSelection: Set<String>? = null
+private var batchListsCache: Triple<
+    List<CatalogApp>, List<CatalogApp>,
+    List<CatalogApp>,
+    >? = null
+
+private fun batchInstalledAppsCached(
+    pairs: List<Pair<CatalogApp, InstalledInfo>>,
+): List<CatalogApp>? {
+    val cached = batchAppsCache
+    return if (cached != null &&
+        batchPairsSource === pairs
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun batchInstalledAppsStore(
+    pairs: List<Pair<CatalogApp, InstalledInfo>>,
+    built: List<CatalogApp>,
+) {
+    batchPairsSource = pairs
+    batchAppsCache = built
+}
+
+private fun batchInstalledByIdCached(
+    pairs: List<Pair<CatalogApp, InstalledInfo>>,
+): Map<CatalogApp, InstalledInfo>? {
+    val cached = batchByIdCache
+    return if (cached != null &&
+        batchByIdPairsSource === pairs
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun batchInstalledByIdStore(
+    pairs: List<Pair<CatalogApp, InstalledInfo>>,
+    built: Map<CatalogApp, InstalledInfo>,
+) {
+    batchByIdPairsSource = pairs
+    batchByIdCache = built
+}
+
+private fun batchUpdatableCached(
+    byId: Map<CatalogApp, InstalledInfo>,
+): Set<String>? {
+    val cached = batchUpdatableCache
+    return if (cached != null &&
+        batchUpdatableSource === byId
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun batchUpdatableStore(
+    byId: Map<CatalogApp, InstalledInfo>,
+    built: Set<String>,
+) {
+    batchUpdatableSource = byId
+    batchUpdatableCache = built
+}
+
+private fun batchListsCached(
+    apps: List<CatalogApp>,
+    updatable: Set<String>,
+    filter: String,
+    selection: Set<String>,
+): Triple<
+    List<CatalogApp>, List<CatalogApp>,
+    List<CatalogApp>,
+    >? {
+    val cached = batchListsCache
+    return if (cached != null &&
+        batchListsApps === apps &&
+        batchListsUpdatable === updatable &&
+        batchListsFilter == filter &&
+        batchListsSelection === selection
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun batchListsStore(
+    apps: List<CatalogApp>,
+    updatable: Set<String>,
+    filter: String,
+    selection: Set<String>,
+    built: Triple<
+        List<CatalogApp>, List<CatalogApp>,
+        List<CatalogApp>,
+        >,
+) {
+    batchListsApps = apps
+    batchListsUpdatable = updatable
+    batchListsFilter = filter
+    batchListsSelection = selection
+    batchListsCache = built
 }
