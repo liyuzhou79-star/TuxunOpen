@@ -25,9 +25,19 @@ object Haptics {
             @Suppress("DEPRECATION")
             context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
         }
+        cachedHasVibrator = try {
+            vibrator?.hasVibrator() == true
+        } catch (_: Exception) {
+            false
+        }
     }
 
-    val hasVibrator: Boolean get() = vibrator?.hasVibrator() == true
+    // Perf (v10.24.0): hasVibrator() can be an
+    // IPC per read; the answer cannot change
+    // for a process, so it is read once at init.
+    private var cachedHasVibrator: Boolean = false
+
+    val hasVibrator: Boolean get() = cachedHasVibrator
 
     private fun amplitude(): Int = when (strength) {
         "light" -> 80
@@ -44,10 +54,24 @@ object Haptics {
         }
     }
 
+    // Perf (v10.24.0): predefined effects and
+    // the error waveform were rebuilt on every
+    // tap. Effects are immutable, so one cached
+    // instance per id serves every tap; the
+    // waveform is keyed by amplitude, so a
+    // strength change rebuilds it. Same feel.
+    private val predefinedCache =
+        HashMap<Int, VibrationEffect>()
+    private var errorCacheAmp: Int = -1
+    private var errorCache: VibrationEffect? = null
+
     private fun predefined(id: Int, fallbackMs: Long) {
         if (!enabled) return
         try {
-            vibrate(VibrationEffect.createPredefined(id))
+            val effect = predefinedCache[id]
+                ?: VibrationEffect.createPredefined(id)
+                    .also { predefinedCache[id] = it }
+            vibrate(effect)
         } catch (_: Exception) {
             vibrate(VibrationEffect.createOneShot(fallbackMs, amplitude()))
         }
@@ -72,5 +96,23 @@ object Haptics {
     }
 
     /** 失败：短-长两段 */
-    fun error() = waveform(longArrayOf(0, 60, 80, 160))
+    fun error() {
+        if (!enabled) return
+        val amp = amplitude()
+        val cached = errorCache
+        if (cached != null && errorCacheAmp == amp) {
+            vibrate(cached)
+            return
+        }
+        val pattern = longArrayOf(0, 60, 80, 160)
+        val amps = IntArray(pattern.size) { i ->
+            if (i % 2 == 0) amp else 0
+        }
+        val effect = VibrationEffect.createWaveform(
+            pattern, amps, -1,
+        )
+        errorCacheAmp = amp
+        errorCache = effect
+        vibrate(effect)
+    }
 }

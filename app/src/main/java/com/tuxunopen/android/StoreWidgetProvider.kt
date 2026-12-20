@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
 import com.tuxunopen.android.data.WidgetDataProvider
+import com.tuxunopen.android.data.WidgetSnapshotStore
 import com.tuxunopen.android.data.WidgetSnapshot
 import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.takeDirect
@@ -34,11 +35,21 @@ class StoreWidgetProvider : AppWidgetProvider() {
         manager: AppWidgetManager,
         ids: IntArray,
     ) {
-        val snapshot = try {
-            WidgetDataProvider.current(context)
+        // Perf/ANR (v10.24.0): current() rebuilds
+        // from the whole local catalog when the
+        // stored snapshot is stale, and that ran
+        // on the broadcast main thread. Render
+        // the stored snapshot (or the empty one)
+        // immediately, then rebuild off-thread
+        // and re-render. Same numbers and stamp;
+        // the stale stamp stays visible until
+        // the fresh snapshot lands.
+        val stored = try {
+            WidgetSnapshotStore.load(context)
         } catch (e: Exception) {
-            WidgetSnapshot.empty()
+            null
         }
+        val snapshot = stored ?: WidgetSnapshot.empty()
         // Fail-safe (v10.6.0): the same views were
         // rebuilt per widget id, and one bad id
         // aborted the rest; build once and guard
@@ -52,18 +63,45 @@ class StoreWidgetProvider : AppWidgetProvider() {
                 // starve the others.
             }
         }
+        if (stored == null || stored.isStale()) {
+            val pending = goAsync()
+            val appContext = context.applicationContext
+            Thread {
+                try {
+                    rebuildAndRefresh(appContext)
+                } catch (_: Exception) {
+                    // Old snapshot stays on screen.
+                } finally {
+                    pending.finish()
+                }
+            }.start()
+        }
     }
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         if (intent.action == ACTION_REFRESH) {
-            try {
-                WidgetDataProvider.refreshAndStore(context)
-            } catch (e: Exception) {
-                // Keep showing the old snapshot; its timestamp
-                // already says how old it is.
-            }
-            refreshAll(context)
+            // v10.24.0: rebuild off the broadcast
+            // main thread (whole-catalog read);
+            // goAsync keeps the process alive
+            // until the fresh snapshot renders.
+            val pending = goAsync()
+            val appContext = context.applicationContext
+            Thread {
+                try {
+                    WidgetDataProvider
+                        .refreshAndStore(appContext)
+                } catch (e: Exception) {
+                    // Keep showing the old snapshot;
+                    // its timestamp already says
+                    // how old it is.
+                }
+                try {
+                    refreshAll(appContext)
+                } finally {
+                    pending.finish()
+                }
+            }.start()
         }
     }
 

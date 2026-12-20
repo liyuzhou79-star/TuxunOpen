@@ -391,8 +391,17 @@ private suspend fun loadImageFromDiskOrNetwork(
                 // Atomic-ish write (v9.8.0): beside
                 // then rename, so a killed load never
                 // leaves a truncated image in cache.
+                // Race fix (v10.24.0): the tmp name
+                // was shared, so two size tiers of
+                // one URL (or the icon preload)
+                // writing at once stomped each
+                // other's tmp and could rename a
+                // torn file into the cache. Unique
+                // tmp per write, same target file.
                 val tmpFile = java.io.File(
-                    dir, file.name + ".tmp",
+                    dir,
+                    file.name + "." +
+                        System.nanoTime() + ".tmp",
                 )
                 tmpFile.writeBytes(bytes)
                 if (!tmpFile.renameTo(file)) {
@@ -1273,6 +1282,22 @@ fun android.content.Context.safeCopyText(
     text: String,
     doneMessage: String = "已复制",
 ) {
+    // Fail-safe (v10.24.0): same ceiling and
+    // wording as the share guard; a huge export
+    // used to hit the clipboard binder limit and
+    // report only a vague copy failure. The text
+    // is never silently truncated.
+    if (text.length > 400_000) {
+        try {
+            android.widget.Toast.makeText(
+                this,
+                "内容太长，复制发不出去，改用导出文件",
+                android.widget.Toast.LENGTH_LONG,
+            ).show()
+        } catch (_: Exception) {
+        }
+        return
+    }
     try {
         clipboard.setText(
             androidx.compose.ui.text.AnnotatedString(text),
@@ -1303,13 +1328,19 @@ fun android.content.Context.safeCopyText(
 fun tryCopyText(
     clipboard: androidx.compose.ui.platform.ClipboardManager,
     text: String,
-): Boolean = try {
-    clipboard.setText(
-        androidx.compose.ui.text.AnnotatedString(text),
-    )
-    true
-} catch (_: Exception) {
-    false
+): Boolean {
+    // v10.24.0: same clipboard ceiling as
+    // safeCopyText; answer false up front
+    // instead of throwing at the binder limit.
+    if (text.length > 400_000) return false
+    return try {
+        clipboard.setText(
+            androidx.compose.ui.text.AnnotatedString(text),
+        )
+        true
+    } catch (_: Exception) {
+        false
+    }
 }
 
 /**

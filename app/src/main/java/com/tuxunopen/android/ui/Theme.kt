@@ -17,6 +17,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -123,30 +124,57 @@ fun TuxunOpenTheme(
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
-    val baseScheme: ColorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            if (darkTheme) dynamicDarkColorScheme(context)
-            else dynamicLightColorScheme(context)
+    // Perf (v10.24.0): the root recomposes on
+    // download ticks and tab switches, and every
+    // pass rebuilt the whole color scheme
+    // (dynamic schemes re-read system resources),
+    // the motion scheme and the scaled density.
+    // Remembered by the exact inputs; a settings
+    // or dark-mode change rebuilds, and a fresh
+    // activity (wallpaper/config change) starts
+    // with an empty composition anyway. Same
+    // colors, shapes, motion and font factor.
+    val colorScheme: ColorScheme = remember(
+        dynamicColor, darkTheme, amoled,
+    ) {
+        val baseScheme: ColorScheme = when {
+            dynamicColor &&
+                Build.VERSION.SDK_INT >=
+                Build.VERSION_CODES.S -> {
+                if (darkTheme) {
+                    dynamicDarkColorScheme(context)
+                } else {
+                    dynamicLightColorScheme(context)
+                }
+            }
+            darkTheme -> darkScheme(CatPalette)
+            else -> lightScheme(CatPalette)
         }
-        darkTheme -> darkScheme(CatPalette)
-        else -> lightScheme(CatPalette)
+        // AMOLED: same roles, backgrounds/surfaces
+        // dropped to pure black so OLED pixels can
+        // actually turn off. Containers keep a hair
+        // of lift so cards still read as cards.
+        if (darkTheme && amoled) {
+            baseScheme.copy(
+                background = Color(0xFF000000),
+                surface = Color(0xFF000000),
+                surfaceDim = Color(0xFF000000),
+                surfaceContainerLowest =
+                    Color(0xFF000000),
+                surfaceContainerLow =
+                    Color(0xFF0A0A0A),
+                surfaceContainer = Color(0xFF111111),
+                surfaceContainerHigh =
+                    Color(0xFF1A1A1A),
+                surfaceContainerHighest =
+                    Color(0xFF222222),
+            )
+        } else {
+            baseScheme
+        }
     }
-    // AMOLED: same roles, backgrounds/surfaces dropped to pure
-    // black so OLED pixels can actually turn off. Containers keep
-    // a hair of lift so cards still read as cards.
-    val colorScheme: ColorScheme = if (darkTheme && amoled) {
-        baseScheme.copy(
-            background = Color(0xFF000000),
-            surface = Color(0xFF000000),
-            surfaceDim = Color(0xFF000000),
-            surfaceContainerLowest = Color(0xFF000000),
-            surfaceContainerLow = Color(0xFF0A0A0A),
-            surfaceContainer = Color(0xFF111111),
-            surfaceContainerHigh = Color(0xFF1A1A1A),
-            surfaceContainerHighest = Color(0xFF222222),
-        )
-    } else {
-        baseScheme
+    val motionScheme = remember {
+        MotionScheme.expressive()
     }
     val density = androidx.compose.ui.platform.LocalDensity.current
     val factor = when {
@@ -154,16 +182,18 @@ fun TuxunOpenTheme(
         largeFont -> 1.18f
         else -> 1f
     }
-    val scaled = androidx.compose.ui.unit.Density(
-        density = density.density,
-        fontScale = density.fontScale * factor,
-    )
+    val scaled = remember(density, factor) {
+        androidx.compose.ui.unit.Density(
+            density = density.density,
+            fontScale = density.fontScale * factor,
+        )
+    }
     androidx.compose.runtime.CompositionLocalProvider(
         androidx.compose.ui.platform.LocalDensity provides scaled,
     ) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
-            motionScheme = MotionScheme.expressive(),
+            motionScheme = motionScheme,
             shapes = AppShapes,
             content = content,
         )

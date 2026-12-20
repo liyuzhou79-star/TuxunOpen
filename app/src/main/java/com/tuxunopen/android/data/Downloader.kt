@@ -2503,7 +2503,14 @@ object IconPreloader {
             if (!looksLikeImage(bytes)) return false
             // Write beside then rename, so a killed preload never
             // leaves a truncated icon in the shared cache.
-            val tmp = File(target.parentFile, target.name + ".tmp")
+            // Race fix (v10.24.0): unique tmp name, so
+            // preload and the UI image loader writing
+            // the same icon at once cannot stomp each
+            // other's tmp. Same target file.
+            val tmp = File(
+                target.parentFile,
+                target.name + "." + System.nanoTime() + ".tmp",
+            )
             tmp.writeBytes(bytes)
             if (!tmp.renameTo(target)) {
                 tmp.copyTo(target, overwrite = true)

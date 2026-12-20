@@ -167,6 +167,44 @@ class MainActivity : ComponentActivity() {
             val manager = getSystemService(
                 android.content.pm.ShortcutManager::class.java,
             ) ?: return
+            // Perf (v10.24.0): every cold start
+            // re-installed the same four dynamic
+            // shortcuts over IPC (icon objects and
+            // all). When the installed ids and
+            // labels already match exactly, skip;
+            // a missing/renamed entry (or a fresh
+            // install) still installs as before.
+            // Same four entries, same targets.
+            val wanted = listOfDirect(
+                "updates" to "查看更新",
+                "favorites" to "我的收藏",
+                "recommend" to "为你推荐",
+                "fav-share" to "收藏夹分享",
+            ).takeDirect(
+                manager.maxShortcutCountPerActivity,
+            )
+            val installed = manager.dynamicShortcuts
+            var alreadyRight =
+                installed.size == wanted.size
+            if (alreadyRight) {
+                for (info in installed) {
+                    var matched = false
+                    for ((id, label) in wanted) {
+                        if (info.id == id &&
+                            info.shortLabel?.toString() ==
+                            label
+                        ) {
+                            matched = true
+                            break
+                        }
+                    }
+                    if (!matched) {
+                        alreadyRight = false
+                        break
+                    }
+                }
+            }
+            if (alreadyRight) return
             fun shortcut(
                 id: String,
                 label: String,
