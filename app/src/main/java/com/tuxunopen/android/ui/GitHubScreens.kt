@@ -537,8 +537,13 @@ fun GitHubScreen(
 @Composable
 private fun GitHubAvatar(url: String?) {
     val context = LocalContext.current
+    // Perf (v10.7.0): memory-cache hit shows at
+    // once instead of flashing the placeholder
+    // while the effect re-checks the same cache.
     var bitmap by remember(url) {
-        mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null)
+        mutableStateOf(
+            url?.letDirect { peekImageCache(it, 256) },
+        )
     }
     LaunchedEffect(url) {
         if (url != null) {

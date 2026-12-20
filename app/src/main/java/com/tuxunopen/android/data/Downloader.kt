@@ -2103,6 +2103,39 @@ object IconPreloader {
     }
 
     /**
+     * How many of [apps] already have a non-empty cached
+     * icon (v10.7.0). The settings/performance counters
+     * used to stat once per catalog app (thousands of
+     * stats, most of them misses); the icons directory
+     * is listed once and only files that exist pay a
+     * length check. Duplicate icon URLs still count
+     * per app, exactly like the per-app isCached loop;
+     * [countBlankUrls] keeps each caller's blank-URL
+     * rule (settings counts them, performance skips).
+     */
+    fun countCachedIcons(
+        context: Context,
+        apps: List<CatalogApp>,
+        countBlankUrls: Boolean,
+    ): Int {
+        val files = File(context.cacheDir, "icons")
+            .listFiles() ?: return 0
+        val names = HashSet<String>(files.size * 2)
+        for (file in files) {
+            if (file.length() > 0) names.add(file.name)
+        }
+        var cached = 0
+        for (app in apps) {
+            val url = app.iconUrl ?: continue
+            if (!countBlankUrls && url.isBlankDirect()) {
+                continue
+            }
+            if (cacheName(url) in names) cached++
+        }
+        return cached
+    }
+
+    /**
      * May an automatic preload pass run right now? Offline mode
      * always blocks; then the user's [ImagePreloadPolicy]:
      * OFF never, WIFI_ONLY on Wi-Fi/ethernet, ALWAYS whenever

@@ -118,7 +118,6 @@ import com.tuxunopen.android.data.coerceAtLeastDirect
 import com.tuxunopen.android.data.minDirect
 import com.tuxunopen.android.data.maxDirect
 import com.tuxunopen.android.data.orEmptyDirect
-import com.tuxunopen.android.data.getOrPutDirect
 import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.applyDirect
 import com.tuxunopen.android.data.isSafeHttpsAuthority
@@ -141,6 +140,38 @@ private val imageMemoryCache =
 /** One in-flight load per cache key; concurrent callers queue. */
 private val imageLoadMutexes =
     java.util.concurrent.ConcurrentHashMap<String, Mutex>(256)
+
+// Perf (v10.7.0): failed image URLs are remembered
+// for 3 minutes. Before this a dead icon/screenshot
+// was re-fetched (and re-timed-out) every time its
+// row scrolled back or its detail page reopened.
+// Offline mode never marks a failure, a disk hit is
+// still read first, and the entry expires on its
+// own so a transient network fault self-heals.
+private val imageFailureUntil =
+    java.util.concurrent.ConcurrentHashMap<String, Long>(256)
+
+private fun markImageFailed(url: String) {
+    if (imageFailureUntil.size > 1024) {
+        imageFailureUntil.clear()
+    }
+    imageFailureUntil[url] =
+        System.currentTimeMillis() + 180_000L
+}
+
+private fun imageRecentlyFailed(url: String): Boolean {
+    val until = imageFailureUntil[url] ?: return false
+    if (System.currentTimeMillis() < until) return true
+    imageFailureUntil.remove(url, until)
+    return false
+}
+
+/** Memory-cache peek for first-frame display (v10.7.0). */
+fun peekImageCache(
+    url: String,
+    maxDimensionPx: Int,
+): ImageBitmap? =
+    imageMemoryCache.get(url + "@" + maxDimensionPx)
 
 /**
  * URL -> on-disk cache file name (SHA-256 hex).
@@ -236,9 +267,15 @@ suspend fun loadImageCached(
 ): ImageBitmap? {
     val cacheKey = url + "@" + maxDimensionPx
     imageMemoryCache.get(cacheKey)?.letDirect { return it }
-    val mutex = imageLoadMutexes.getOrPutDirect(cacheKey) {
-        Mutex()
-    }
+    // Perf (v10.7.0): getOrPutDirect on a
+    // ConcurrentHashMap is check-then-put, so two
+    // concurrent loads of the same image could each
+    // create a mutex and fetch twice; putIfAbsent
+    // makes exactly one winner.
+    val freshMutex = Mutex()
+    val mutex = imageLoadMutexes.putIfAbsent(
+        cacheKey, freshMutex,
+    ) ?: freshMutex
     try {
         return mutex.withLock {
             // Whoever held the lock before us may have filled it.
@@ -272,11 +309,13 @@ private suspend fun loadImageFromDiskOrNetwork(
     // Offline mode (v1.2.0): cache hits above still show, but
     // nothing new is fetched over the network.
     if (com.tuxunopen.android.data.SettingsStore.offlineModeEnabled(context)) return@withContext null
+    if (imageRecentlyFailed(url)) return@withContext null
     // Catalog image URLs are remote data: https only
     // (v9.3.0; every real icon/shot is https), so a
     // file:/ftp:/plain-http URL can never make the
     // store read local files or fetch cleartext.
     if (!url.startsWithDirect("https://", true)) {
+        markImageFailed(url)
         return@withContext null
     }
     // Guard (v9.6.0, host rules v9.8.0): absurd
@@ -285,6 +324,7 @@ private suspend fun loadImageFromDiskOrNetwork(
     // never reach the loader; catalog icon/shot
     // URLs are <= 2048 and plain public domains.
     if (!isSafeHttpsAuthority(url)) {
+        markImageFailed(url)
         return@withContext null
     }
     try {
@@ -311,11 +351,13 @@ private suspend fun loadImageFromDiskOrNetwork(
                 ?.trimDirect()
             conn.disconnect()
             if (location.isNullOrEmpty() || ++hops > 3) {
+                markImageFailed(url)
                 return@withContext null
             }
             current = URL(URL(current), location)
                 .toString()
             if (!isSafeHttpsAuthority(current)) {
+                markImageFailed(url)
                 return@withContext null
             }
         }
@@ -341,7 +383,10 @@ private suspend fun loadImageFromDiskOrNetwork(
                         }
                     }
                     out.toByteArray()
-                } ?: return@withContext null
+                } ?: run {
+                    markImageFailed(url)
+                    return@withContext null
+                }
                 if (!dir.exists()) dir.mkdirs()
                 // Atomic-ish write (v9.8.0): beside
                 // then rename, so a killed load never
@@ -354,14 +399,20 @@ private suspend fun loadImageFromDiskOrNetwork(
                     tmpFile.copyTo(file, overwrite = true)
                     tmpFile.delete()
                 }
-                decodeSampled(bytes, null, maxDimensionPx)
+                val decoded = decodeSampled(
+                    bytes, null, maxDimensionPx,
+                )
+                if (decoded == null) markImageFailed(url)
+                decoded
             } else {
+                markImageFailed(url)
                 null
             }
         } finally {
             conn.disconnect()
         }
     } catch (_: Exception) {
+        markImageFailed(url)
         null
     }
 }
@@ -375,15 +426,21 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
     // load re-checks the same cache. Cache key/size tier
     // are exactly loadImageCached's.
     val maxDimensionPx = (size * 4).coerceInDirect(96, 512)
-    var bitmap by remember(app.id, app.iconUrl) {
+    // Perf (v10.7.0): the decode tier is part of
+    // the identity; without it in the keys the same
+    // app shown at a different size kept the old
+    // tier's bitmap and never reloaded.
+    var bitmap by remember(
+        app.id, app.iconUrl, maxDimensionPx,
+    ) {
         mutableStateOf(
             app.iconUrl?.letDirect {
-                imageMemoryCache.get(it + "@" + maxDimensionPx)
+                peekImageCache(it, maxDimensionPx)
             },
         )
     }
     val iconContext = androidx.compose.ui.platform.LocalContext.current
-    LaunchedEffect(app.iconUrl) {
+    LaunchedEffect(app.iconUrl, maxDimensionPx) {
         if (bitmap != null) return@LaunchedEffect
         val url = app.iconUrl ?: return@LaunchedEffect
         bitmap = loadImageCached(iconContext, url, maxDimensionPx = maxDimensionPx)
@@ -1690,7 +1747,7 @@ fun RemoteImage(
     // Perf (v6.30.0): memory-cache hit shows at once, no
     // placeholder flash when scrolling back (see AppIcon).
     var bitmap by remember(url) {
-        mutableStateOf(imageMemoryCache.get(url + "@512"))
+        mutableStateOf(peekImageCache(url, 512))
     }
     val imgContext = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(url) {

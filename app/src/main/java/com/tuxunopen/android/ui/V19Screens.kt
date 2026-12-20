@@ -119,6 +119,8 @@ import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.imagePreloadCountPresets
 import java.io.File
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.tuxunopen.android.data.takeDirect
@@ -1351,17 +1353,18 @@ fun PerformanceScreen(
         val apps = state.apps
         iconCoverage = withContext(Dispatchers.IO) {
             // Slim (v6.21.0): one pass instead of map+filter+count.
+            // Perf (v10.7.0): cached count from one
+            // directory listing, not a stat per app;
+            // numbers unchanged.
             var total = 0
-            var cached = 0
             for (app in apps) {
-                val url = app.iconUrl
-                if (!url.isNullOrBlankDirect()) {
+                if (!app.iconUrl.isNullOrBlankDirect()) {
                     total++
-                    if (IconPreloader.isCached(context, url)) {
-                        cached++
-                    }
                 }
             }
+            val cached = IconPreloader.countCachedIcons(
+                context, apps, countBlankUrls = false,
+            )
             cached to total
         }
     }
@@ -2435,11 +2438,23 @@ fun ShareCardDialog(
         busy = true
         note = null
         bitmap = try {
-            val icon = card.iconUrl?.letDirect { url ->
-                loadImageCached(context, url)?.asAndroidBitmap()
-            }
-            val shot = card.screenshotUrl?.letDirect { url ->
-                loadImageCached(context, url)?.asAndroidBitmap()
+            // Perf (v10.7.0): icon and screenshot
+            // load in parallel instead of one after
+            // the other; same images, same card.
+            val (icon, shot) = coroutineScope {
+                val iconJob = async {
+                    card.iconUrl?.letDirect { url ->
+                        loadImageCached(context, url)
+                            ?.asAndroidBitmap()
+                    }
+                }
+                val shotJob = async {
+                    card.screenshotUrl?.letDirect { url ->
+                        loadImageCached(context, url)
+                            ?.asAndroidBitmap()
+                    }
+                }
+                iconJob.await() to shotJob.await()
             }
             withContext(Dispatchers.Default) {
                 renderShareCardBitmap(card, icon, shot, colors)

@@ -3483,6 +3483,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v10.7.0 · 2927" to "图片失败负缓存、同图并发合并、图标计数一趟列目录、分享卡并行加载。",
                         "v10.6.0 · 2927" to "复制防崩、输入封顶、收藏/通知/小组件/分享卡封顶。",
                         "v10.5.0 · 2927" to "未装状态负缓存、久未更新徽标免重算、搜索命中免装箱、覆盖报告一趟扫完。",
                         "v10.4.0 · 2927" to "重定向逐跳守卫、自更新判定修正、登录轮询封顶。",

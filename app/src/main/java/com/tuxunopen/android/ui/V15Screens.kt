@@ -1558,13 +1558,16 @@ fun PreloadSettingsCard(state: StoreState) {
     // recomposition; one remembered pass counts both,
     // numbers unchanged.
     val iconCounts = remember(state.apps, cacheTick) {
-        var cached = 0
         var total = 0
         for (app in state.apps) {
-            val url = app.iconUrl ?: continue
-            total++
-            if (IconPreloader.isCached(context, url)) cached++
+            if (app.iconUrl != null) total++
         }
+        // Perf (v10.7.0): one directory listing
+        // instead of a stat per catalog app; the
+        // cached/total numbers are unchanged.
+        val cached = IconPreloader.countCachedIcons(
+            context, state.apps, countBlankUrls = true,
+        )
         cached to total
     }
     val cachedIcons = iconCounts.first
