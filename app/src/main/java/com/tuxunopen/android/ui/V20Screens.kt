@@ -2480,6 +2480,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "对比、存储、详情和批量更新这版动了什么？",
     "这些页面算好的名单和文字现在记一份，退出再进不用重算：对比已选和权限差、存储分项、详情日期和介绍和版本历史、批量更新确认的大小和名单、GitHub 星标仓库、桌面小组件三行。名单、顺序、数字和文字都和以前一样，目录或状态变了会自动重算。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "流畅",
+    "收藏、记录分析和更新名单这版动了什么？",
+    "收藏页的标签和分组计数、统计页下载记录分析、更新页分区和名单、搜索前三十、全功能清单的筛选分组，现在离开再回来直接读记好的，不再重新统计。名单、顺序、数字和以前一样，收藏、标签或记录变了会自动重算。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -3751,35 +3756,42 @@ fun FeatureListScreen(
     }
     // Search itself lives in the data layer (title/description/
     // entry/note/group); the page only narrows by the picked group.
-    val shown = remember(query, group) {
+    // Perf (v10.33.0): filter + grouping remembered
+    // together in a re-entry cache keyed by query +
+    // group; same items, same group/row order.
+    val shownPair = remember(query, group) {
+        featureShownCached(query, group) ?: run {
         // Perf (v6.65.0): filter copied the hits;
         // collect directly. Same items, same order.
-        val out = ArrayList<
+        val shownOut = ArrayList<
             com.tuxunopen.android.data
                 .FeatureChecklistItem>()
         for (item in FeatureChecklist.search(query)) {
             if (group == null ||
                 item.group.label == group
             ) {
-                out.add(item)
+                shownOut.add(item)
             }
         }
-        out
-    }
-    val groupedShown = remember(shown) {
         // Perf (v6.65.0): groupBy lambda pass; bucket
         // directly (group/row order unchanged).
-        val out = LinkedHashMap<
+        val groupedOut = LinkedHashMap<
             FeatureGroup,
             ArrayList<
             com.tuxunopen.android.data
                 .FeatureChecklistItem>>()
-        for (item in shown) {
-            out.getOrPutDirect(item.group) { ArrayList() }
-                .add(item)
+        for (item in shownOut) {
+            groupedOut.getOrPutDirect(item.group) {
+                ArrayList()
+            }.add(item)
         }
-        out
+        val built = shownOut to groupedOut
+        featureShownStore(query, group, built)
+        built
+        }
     }
+    val shown = shownPair.first
+    val groupedShown = shownPair.second
     val browsingAll = query.isBlankDirect() && group == null
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("全功能清单", onBack)
@@ -4155,4 +4167,55 @@ private fun coverageShareCached(
     coverageShareFetched = fetchedAtMillis
     coverageShareCache = built
     return built
+}
+
+// Perf (v10.33.0): re-entry cache for the feature
+// checklist filter + grouping, keyed by the exact
+// query and group; same items and order. UI only.
+private var featureShownQuery: String? = null
+private var featureShownGroup: String? = null
+private var featureShownCache: Pair<
+    List<com.tuxunopen.android.data.FeatureChecklistItem>,
+    LinkedHashMap<
+        FeatureGroup,
+        ArrayList<
+            com.tuxunopen.android.data
+                .FeatureChecklistItem>>>? = null
+
+private fun featureShownCached(
+    query: String,
+    group: String?,
+): Pair<
+    List<com.tuxunopen.android.data.FeatureChecklistItem>,
+    LinkedHashMap<
+        FeatureGroup,
+        ArrayList<
+            com.tuxunopen.android.data
+                .FeatureChecklistItem>>>? {
+    val cached = featureShownCache
+    return if (cached != null &&
+        featureShownQuery == query &&
+        featureShownGroup == group
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun featureShownStore(
+    query: String,
+    group: String?,
+    built: Pair<
+        List<com.tuxunopen.android.data
+            .FeatureChecklistItem>,
+        LinkedHashMap<
+            FeatureGroup,
+            ArrayList<
+                com.tuxunopen.android.data
+                    .FeatureChecklistItem>>>,
+) {
+    featureShownQuery = query
+    featureShownGroup = group
+    featureShownCache = built
 }

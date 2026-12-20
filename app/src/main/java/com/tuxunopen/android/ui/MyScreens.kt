@@ -1948,13 +1948,18 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
     // recent downloads hard to reach; show the newest 15 first.
     var recordsExpanded by rememberSaveable { mutableStateOf(false) }
     val okCount = remember(records) {
+        // Perf (v10.33.0): re-entry cache keyed by
+        // the records identity; same number.
+        recordsOkCached(records) ?: run {
         // Perf (v6.65.0): count{} lambda pass; count
         // directly. Same number.
         var count = 0
         for (record in records) {
             if (record.ok) count++
         }
+        recordsOkStore(records, count)
         count
+        }
     }
     // Slim (v6.13.0): id index remembered; each record row
     // used to scan the whole catalog to find its app.
@@ -2540,12 +2545,18 @@ private fun InstalledScreen(
     if (showBatchConfirm) {
         // Slim (v6.11.0): remembered on its real inputs.
         val targets = remember(installed, selectedIds) {
+            // Perf (v10.33.0): dialog re-entry cache;
+            // same targets, same order.
+            batchTargetsCached(installed, selectedIds)
+                ?: run {
             // Perf (v6.63.0): filter copied; collect direct.
             val out = ArrayList<CatalogApp>()
             for (app in installed) {
                 if (app.id in selectedIds) out.add(app)
             }
+            batchTargetsStore(installed, selectedIds, out)
             out
+                }
         }
         AlertDialog(
             onDismissRequest = { showBatchConfirm = false },
@@ -3553,6 +3564,7 @@ private fun AboutScreen(
             GroupCard {
                 Column(modifier = Modifier.padding(18.dp)) {
                     val history = listOfDirect(
+                        "v10.33.0 · 3001" to "收藏标签/分组、下载记录分析、更新分区、搜索前三十、全功能清单再进页缓存。",
                         "v10.32.0 · 3001" to "对比/存储/详情/批量确认/GitHub星标/小组件再进页缓存。",
                         "v10.31.0 · 3001" to "单调时钟全套、未来时间钳制、坏图不毒化缓存、元数据原子写、日志读锁、小部件串行。",
                         "v10.30.0 · 3001" to "分享主题封顶、崩溃记录复制设防、通知正文早停、星标分页与导出文件名封顶。",
@@ -4641,6 +4653,10 @@ private fun FavoritesScreen(
     // recounted uncached; one pass now builds the sorted
     // tag table, the counts and the untagged number.
     val tagIndex = remember(favoritesRaw, state.favoriteTags) {
+        // Perf (v10.33.0): re-entry cache keyed by
+        // favorites + tags identity; same table,
+        // same counts, same untagged number.
+        tagIndexCached(state, favoritesRaw) ?: run {
         val counts = HashMap<String, Int>()
         var untagged = 0
         for (app in favoritesRaw) {
@@ -4654,7 +4670,10 @@ private fun FavoritesScreen(
         // table; collect and sort in place. Same tags.
         val tags = ArrayList(counts.keys)
         tags.sortDirect()
-        Triple(tags, counts, untagged)
+        val built = Triple(tags, counts, untagged)
+        tagIndexStore(state, favoritesRaw, built)
+        built
+        }
     }
     val allTags = tagIndex.first
     val tagCounts = tagIndex.second
@@ -4666,6 +4685,9 @@ private fun FavoritesScreen(
     val groupIndex = remember(
         favoritesRaw, state.favoriteGroups, state.favorites,
     ) {
+        // Perf (v10.33.0): re-entry cache; same
+        // ungrouped number and per-group counts.
+        groupIndexCached(state, favoritesRaw) ?: run {
         val groupOfApp = HashMap<String, String>()
         for (group in state.favoriteGroups) {
             for (id in group.appIds) {
@@ -4688,7 +4710,10 @@ private fun FavoritesScreen(
             }
             counts[group.id] = members
         }
-        ungrouped to counts
+        val built = ungrouped to counts
+        groupIndexStore(state, favoritesRaw, built)
+        built
+        }
     }
     val ungroupedCount = groupIndex.first
     val groupCounts = groupIndex.second
@@ -6039,6 +6064,11 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         )
                         val estimatedBytes =
                             remember(records, apps) {
+                                // Perf (v10.33.0): re-entry
+                                // cache; same estimate.
+                                estimatedBytesCached(
+                                    records, apps,
+                                ) ?: run {
                                 // Perf (v10.15.0): a
                                 // whole-catalog size table
                                 // was built to price at
@@ -6056,7 +6086,11 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                                 ?.apkSize ?: 0L
                                     }
                                 }
+                                estimatedBytesStore(
+                                    records, apps, bytes,
+                                )
                                 bytes
+                                }
                             }
                         if (estimatedBytes > 0) {
                             Spacer(Modifier.height(6.dp))
@@ -6077,7 +6111,15 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                         // records; download ticks no longer
                         // re-group everything each recompose.
                         val topApps = remember(records) {
-                            countDesc(records, 5) { it.appName }
+                            // Perf (v10.33.0): re-entry
+                            // cache; same rows, same order.
+                            topAppsCached(records) ?: run {
+                            val built = countDesc(
+                                records, 5,
+                            ) { it.appName }
+                            topAppsStore(records, built)
+                            built
+                            }
                         }
                         if (topApps.isNotEmptyDirect()) {
                             Spacer(Modifier.height(10.dp))
@@ -6092,12 +6134,18 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             }
                         }
                         val failNotes = remember(records) {
-                            countDesc(records, 3) {
+                            // Perf (v10.33.0): re-entry
+                            // cache; same rows, same order.
+                            failNotesCached(records) ?: run {
+                            val built = countDesc(records, 3) {
                                 if (!it.ok && it.note.isNotBlankDirect()) {
                                     it.note
                                 } else {
                                     null
                                 }
+                            }
+                            failNotesStore(records, built)
+                            built
                             }
                         }
                         if (failNotes.isNotEmptyDirect()) {
@@ -7981,4 +8029,194 @@ private fun installedTripleStore(
     installedPairsSource = state.installedPairs()
     installedIgnoredSource = state.ignoredUpdates
     installedTripleCache = built
+}
+
+// Perf (v10.33.0): re-entry identity caches for the
+// favorites tag/group indexes, the download-record
+// analysis and the batch-uninstall targets. Sources
+// are replaced wholesale on every change, so an
+// identity hit always means the same inputs; lists,
+// order, counts and text are identical. UI thread
+// only, like the caches above.
+private var tagIndexRawSource: List<CatalogApp>? = null
+private var tagIndexTagsSource: Map<String, List<String>>? =
+    null
+private var tagIndexCache:
+    Triple<List<String>, HashMap<String, Int>, Int>? = null
+private var groupIndexRawSource: List<CatalogApp>? = null
+private var groupIndexGroupsSource: Any? = null
+private var groupIndexFavoritesSource: Set<String>? = null
+private var groupIndexCache: Pair<Int, HashMap<String, Int>>? =
+    null
+private var estimatedRecordsSource: Any? = null
+private var estimatedAppsSource: List<CatalogApp>? = null
+private var estimatedBytesCache: Long? = null
+private var topAppsSource: Any? = null
+private var topAppsCache: List<Map.Entry<String, Int>>? = null
+private var failNotesSource: Any? = null
+private var failNotesCache: List<Map.Entry<String, Int>>? =
+    null
+private var recordsOkSource: Any? = null
+private var recordsOkCache: Int? = null
+private var batchInstalledSource: List<CatalogApp>? = null
+private var batchSelectedSource: Set<String>? = null
+private var batchTargetsCache: List<CatalogApp>? = null
+
+private fun tagIndexCached(
+    state: StoreState,
+    raw: List<CatalogApp>,
+): Triple<List<String>, HashMap<String, Int>, Int>? {
+    val cached = tagIndexCache
+    return if (cached != null &&
+        tagIndexRawSource === raw &&
+        tagIndexTagsSource === state.favoriteTags
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun tagIndexStore(
+    state: StoreState,
+    raw: List<CatalogApp>,
+    built: Triple<List<String>, HashMap<String, Int>, Int>,
+) {
+    tagIndexRawSource = raw
+    tagIndexTagsSource = state.favoriteTags
+    tagIndexCache = built
+}
+
+private fun groupIndexCached(
+    state: StoreState,
+    raw: List<CatalogApp>,
+): Pair<Int, HashMap<String, Int>>? {
+    val cached = groupIndexCache
+    return if (cached != null &&
+        groupIndexRawSource === raw &&
+        groupIndexGroupsSource === state.favoriteGroups &&
+        groupIndexFavoritesSource === state.favorites
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun groupIndexStore(
+    state: StoreState,
+    raw: List<CatalogApp>,
+    built: Pair<Int, HashMap<String, Int>>,
+) {
+    groupIndexRawSource = raw
+    groupIndexGroupsSource = state.favoriteGroups
+    groupIndexFavoritesSource = state.favorites
+    groupIndexCache = built
+}
+
+private fun estimatedBytesCached(
+    records: List<com.tuxunopen.android.data.DownloadRecord>,
+    apps: List<CatalogApp>,
+): Long? {
+    val cached = estimatedBytesCache
+    return if (cached != null &&
+        estimatedRecordsSource === records &&
+        estimatedAppsSource === apps
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun estimatedBytesStore(
+    records: List<com.tuxunopen.android.data.DownloadRecord>,
+    apps: List<CatalogApp>,
+    built: Long,
+) {
+    estimatedRecordsSource = records
+    estimatedAppsSource = apps
+    estimatedBytesCache = built
+}
+
+private fun topAppsCached(
+    records: List<com.tuxunopen.android.data.DownloadRecord>,
+): List<Map.Entry<String, Int>>? {
+    val cached = topAppsCache
+    return if (cached != null && topAppsSource === records) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun topAppsStore(
+    records: List<com.tuxunopen.android.data.DownloadRecord>,
+    built: List<Map.Entry<String, Int>>,
+) {
+    topAppsSource = records
+    topAppsCache = built
+}
+
+private fun failNotesCached(
+    records: List<com.tuxunopen.android.data.DownloadRecord>,
+): List<Map.Entry<String, Int>>? {
+    val cached = failNotesCache
+    return if (cached != null && failNotesSource === records) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun failNotesStore(
+    records: List<com.tuxunopen.android.data.DownloadRecord>,
+    built: List<Map.Entry<String, Int>>,
+) {
+    failNotesSource = records
+    failNotesCache = built
+}
+
+private fun recordsOkCached(
+    records: List<com.tuxunopen.android.data.DownloadRecord>,
+): Int? {
+    val cached = recordsOkCache
+    return if (cached != null && recordsOkSource === records) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun recordsOkStore(
+    records: List<com.tuxunopen.android.data.DownloadRecord>,
+    built: Int,
+) {
+    recordsOkSource = records
+    recordsOkCache = built
+}
+
+private fun batchTargetsCached(
+    installed: List<CatalogApp>,
+    selectedIds: Set<String>,
+): List<CatalogApp>? {
+    val cached = batchTargetsCache
+    return if (cached != null &&
+        batchInstalledSource === installed &&
+        batchSelectedSource === selectedIds
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun batchTargetsStore(
+    installed: List<CatalogApp>,
+    selectedIds: Set<String>,
+    built: List<CatalogApp>,
+) {
+    batchInstalledSource = installed
+    batchSelectedSource = selectedIds
+    batchTargetsCache = built
 }

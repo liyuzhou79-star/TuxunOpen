@@ -1441,13 +1441,18 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
     val layout = state.homeLayout
     // Slim (v6.11.0): counted on every recomposition.
     val visibleCount = remember(layout) {
+        // Perf (v10.33.0): re-entry cache keyed by
+        // the layout identity; same number.
+        layoutVisibleCached(layout) ?: run {
         // Perf (v6.66.0): count{} lambda pass;
         // count directly. Same number.
         var count = 0
         for (entry in layout) {
             if (entry.visible) count++
         }
+        layoutVisibleStore(layout, count)
         count
+        }
     }
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("首页区块", onBack)
@@ -1887,4 +1892,26 @@ private fun trendMaxCached(
     trendMaxSource = points
     trendMaxCache = built
     return built
+}
+
+// Perf (v10.33.0): re-entry cache for the home
+// layout visible-section count, keyed by the layout
+// identity; same number. UI thread only.
+private var layoutVisibleSource: Any? = null
+private var layoutVisibleCache: Int? = null
+
+private fun layoutVisibleCached(layout: Any): Int? {
+    val cached = layoutVisibleCache
+    return if (cached != null &&
+        layoutVisibleSource === layout
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun layoutVisibleStore(layout: Any, built: Int) {
+    layoutVisibleSource = layout
+    layoutVisibleCache = built
 }

@@ -1463,6 +1463,10 @@ fun HomeScreen(
                         // recomposition; remembered on the
                         // downloads map now.
                         val queueActive = remember(state.downloads) {
+                            // Perf (v10.33.0): re-entry
+                            // cache; same number.
+                            queueActiveCached(state.downloads)
+                                ?: run {
                             // Perf (v6.65.0): count{}
                             // lambda pass; count directly.
                             var count = 0
@@ -1478,7 +1482,11 @@ fun HomeScreen(
                                     count++
                                 }
                             }
+                            queueActiveStore(
+                                state.downloads, count,
+                            )
                             count
+                                }
                         }
                         val offlineCount = remember(apps) {
                             // Perf (v10.10.0): count the
@@ -3551,13 +3559,19 @@ exit = androidx.compose.animation.fadeOut(),
             if (showAllResults) {
                 results
             } else {
+                // Perf (v10.33.0): re-entry cache
+                // keyed by the results identity;
+                // same first 30, same order.
+                shownResultsCached(results) ?: run {
                 // Perf (v6.63.0): take copied; cap-stop.
                 val out = ArrayList<CatalogApp>(30)
                 for (app in results) {
                     if (out.size >= 30) break
                     out.add(app)
                 }
+                shownResultsStore(results, out)
                 out
+                }
             }
         }
         // "Did you mean" for typo'd queries with no/weak hits.
@@ -4106,12 +4120,17 @@ fun UpdatesScreen(
             if (ignoredExpanded) {
                 ignored
             } else {
+                // Perf (v10.33.0): re-entry cache;
+                // same first 10, same order.
+                shownIgnoredCached(ignored) ?: run {
                 val out = ArrayList<CatalogApp>()
                 for (app in ignored) {
                     if (out.size >= 10) break
                     out.add(app)
                 }
+                shownIgnoredStore(ignored, out)
                 out
+                }
             }
         }
         val shownUpToDate = remember(
@@ -4120,12 +4139,17 @@ fun UpdatesScreen(
             if (upToDateExpanded) {
                 upToDate
             } else {
+                // Perf (v10.33.0): re-entry cache;
+                // same first 10, same order.
+                shownUpToDateCached(upToDate) ?: run {
                 val out = ArrayList<CatalogApp>()
                 for (app in upToDate) {
                     if (out.size >= 10) break
                     out.add(app)
                 }
+                shownUpToDateStore(upToDate, out)
                 out
+                }
             }
         }
         // Slim (v5.8.0): counts cached; download ticks
@@ -4135,6 +4159,9 @@ fun UpdatesScreen(
         // plus a remembered byte total now, numbers unchanged.
         val (inStoreUpdates, externalUpdates) =
             remember(updates) {
+                // Perf (v10.33.0): re-entry cache
+                // keyed by the updates identity.
+                updatesPartitionCached(updates) ?: run {
                 // Perf (v6.63.0): partition chain -> one
                 // direct split pass, same lists/order.
                 val inStore = ArrayList<CatalogApp>()
@@ -4146,16 +4173,23 @@ fun UpdatesScreen(
                         inStore.add(app)
                     }
                 }
-                inStore to external
+                val built = inStore to external
+                updatesPartitionStore(updates, built)
+                built
+                }
             }
         val inStoreUpdateBytes = remember(inStoreUpdates) {
+            // Perf (v10.33.0): re-entry cache; same total.
+            inStoreBytesCached(inStoreUpdates) ?: run {
             // Perf (v6.65.0): sumOf lambda pass; add
             // directly. Same total.
             var total = 0L
             for (app in inStoreUpdates) {
                 total += app.apkSize
             }
+            inStoreBytesStore(inStoreUpdates, total)
             total
+            }
         }
         // Perf (v9.5.0): same caching for the main
         // list head; same first 15, same order.
@@ -4165,12 +4199,17 @@ fun UpdatesScreen(
             if (showAllUpdates) {
                 shownUpdates
             } else {
+                // Perf (v10.33.0): re-entry cache;
+                // same first 15, same order.
+                visibleUpdatesCached(shownUpdates) ?: run {
                 val out = ArrayList<CatalogApp>()
                 for (app in shownUpdates) {
                     if (out.size >= 15) break
                     out.add(app)
                 }
+                visibleUpdatesStore(shownUpdates, out)
                 out
+                }
             }
         }
         when {
@@ -4904,4 +4943,168 @@ private fun headerCountsStore(
     headerTick = state.installedTick
     headerIgnoredSource = state.ignoredUpdates
     headerCountsCache = built
+}
+
+// Perf (v10.33.0): re-entry identity caches for the
+// home queue count, search first-30 and the updates
+// partition/bytes/head lists. Sources are replaced
+// wholesale on every change, so an identity hit
+// always means the same inputs; lists, order and
+// numbers are identical. UI thread only.
+private var queueActiveSource: Any? = null
+private var queueActiveCache: Int? = null
+private var shownResultsSource: List<CatalogApp>? = null
+private var shownResultsCache: List<CatalogApp>? = null
+private var shownIgnoredSource: List<CatalogApp>? = null
+private var shownIgnoredCache: List<CatalogApp>? = null
+private var shownUpToDateSource: List<CatalogApp>? = null
+private var shownUpToDateCache: List<CatalogApp>? = null
+private var updatesPartitionSource: List<CatalogApp>? = null
+private var updatesPartitionCache:
+    Pair<List<CatalogApp>, List<CatalogApp>>? = null
+private var inStoreBytesSource: List<CatalogApp>? = null
+private var inStoreBytesCache: Long? = null
+private var visibleUpdatesSource: List<CatalogApp>? = null
+private var visibleUpdatesCache: List<CatalogApp>? = null
+
+private fun queueActiveCached(downloads: Any): Int? {
+    val cached = queueActiveCache
+    return if (cached != null &&
+        queueActiveSource === downloads
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun queueActiveStore(downloads: Any, built: Int) {
+    queueActiveSource = downloads
+    queueActiveCache = built
+}
+
+private fun shownResultsCached(
+    results: List<CatalogApp>,
+): List<CatalogApp>? {
+    val cached = shownResultsCache
+    return if (cached != null &&
+        shownResultsSource === results
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun shownResultsStore(
+    results: List<CatalogApp>,
+    built: List<CatalogApp>,
+) {
+    shownResultsSource = results
+    shownResultsCache = built
+}
+
+private fun shownIgnoredCached(
+    ignored: List<CatalogApp>,
+): List<CatalogApp>? {
+    val cached = shownIgnoredCache
+    return if (cached != null &&
+        shownIgnoredSource === ignored
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun shownIgnoredStore(
+    ignored: List<CatalogApp>,
+    built: List<CatalogApp>,
+) {
+    shownIgnoredSource = ignored
+    shownIgnoredCache = built
+}
+
+private fun shownUpToDateCached(
+    upToDate: List<CatalogApp>,
+): List<CatalogApp>? {
+    val cached = shownUpToDateCache
+    return if (cached != null &&
+        shownUpToDateSource === upToDate
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun shownUpToDateStore(
+    upToDate: List<CatalogApp>,
+    built: List<CatalogApp>,
+) {
+    shownUpToDateSource = upToDate
+    shownUpToDateCache = built
+}
+
+private fun updatesPartitionCached(
+    updates: List<CatalogApp>,
+): Pair<List<CatalogApp>, List<CatalogApp>>? {
+    val cached = updatesPartitionCache
+    return if (cached != null &&
+        updatesPartitionSource === updates
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun updatesPartitionStore(
+    updates: List<CatalogApp>,
+    built: Pair<List<CatalogApp>, List<CatalogApp>>,
+) {
+    updatesPartitionSource = updates
+    updatesPartitionCache = built
+}
+
+private fun inStoreBytesCached(
+    inStore: List<CatalogApp>,
+): Long? {
+    val cached = inStoreBytesCache
+    return if (cached != null &&
+        inStoreBytesSource === inStore
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun inStoreBytesStore(
+    inStore: List<CatalogApp>,
+    built: Long,
+) {
+    inStoreBytesSource = inStore
+    inStoreBytesCache = built
+}
+
+private fun visibleUpdatesCached(
+    shown: List<CatalogApp>,
+): List<CatalogApp>? {
+    val cached = visibleUpdatesCache
+    return if (cached != null &&
+        visibleUpdatesSource === shown
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun visibleUpdatesStore(
+    shown: List<CatalogApp>,
+    built: List<CatalogApp>,
+) {
+    visibleUpdatesSource = shown
+    visibleUpdatesCache = built
 }
