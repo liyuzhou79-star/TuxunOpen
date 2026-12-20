@@ -3,7 +3,7 @@ package com.tuxunopen.android.data
 import androidx.compose.runtime.Immutable
 import android.content.Context
 import com.tuxunopen.android.BuildConfig
-import android.content.SharedPreferences
+import SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.compose.runtime.MutableState
@@ -25,6 +25,103 @@ import java.util.Date
 import java.util.Locale
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
+
+// v10.95.0 shared entries: platform constants, file,
+// network, char, intent and compare spellings written
+// once. Each forwards to the exact call or value it
+// replaced; values, order and text unchanged.
+internal const val SharedIntMaxValue: Int = Int.MAX_VALUE
+
+internal const val SharedIntMinValue: Int = Int.MIN_VALUE
+
+internal const val SharedLongMaxValue: Long = Long.MAX_VALUE
+
+internal const val SharedLongMinValue: Long = Long.MIN_VALUE
+
+internal val SharedJsonNull: Any = org.json.JSONObject.NULL
+
+internal val SharedUtf8: java.nio.charset.Charset = Charsets.UTF_8
+
+internal val SharedCaseInsensitiveOrder:
+    java.util.Comparator<String> = String.CASE_INSENSITIVE_ORDER
+
+internal val SharedAppVersionName: String =
+    com.tuxunopen.android.BuildConfig.VERSION_NAME
+
+internal const val SharedIntentExtraText: String =
+    android.content.Intent.EXTRA_TEXT
+
+internal const val SharedIntentExtraSubject: String =
+    android.content.Intent.EXTRA_SUBJECT
+
+internal const val SharedIntentActionView: String =
+    android.content.Intent.ACTION_VIEW
+
+internal const val SharedIntentActionSend: String =
+    android.content.Intent.ACTION_SEND
+
+internal const val SharedIntentFlagNewTask: Int =
+    android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+
+internal const val SharedIntentFlagGrantRead: Int =
+    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+
+internal const val SharedPendingFlagUpdateCurrent: Int =
+    android.app.PendingIntent.FLAG_UPDATE_CURRENT
+
+internal const val SharedPendingFlagImmutable: Int =
+    android.app.PendingIntent.FLAG_IMMUTABLE
+
+internal const val SharedCalendarMonth: Int =
+    java.util.Calendar.MONTH
+
+internal const val SharedCalendarDayOfMonth: Int =
+    java.util.Calendar.DAY_OF_MONTH
+
+internal const val SharedCalendarYear: Int =
+    java.util.Calendar.YEAR
+
+internal const val SharedCalendarHourOfDay: Int =
+    java.util.Calendar.HOUR_OF_DAY
+
+internal const val SharedCalendarMinute: Int =
+    java.util.Calendar.MINUTE
+
+internal const val SharedCalendarSecond: Int =
+    java.util.Calendar.SECOND
+
+internal const val SharedPaintAntiAliasFlag: Int =
+    android.graphics.Paint.ANTI_ALIAS_FLAG
+
+internal const val SharedNotificationImportanceDefault: Int =
+    android.app.NotificationManager.IMPORTANCE_DEFAULT
+
+internal const val SharedNotificationService: String =
+    android.content.Context.NOTIFICATION_SERVICE
+
+internal const val SharedConnectivityService: String =
+    android.content.Context.CONNECTIVITY_SERVICE
+
+internal const val SharedActivityService: String =
+    android.content.Context.ACTIVITY_SERVICE
+
+internal const val SharedVibratorManagerService: String =
+    android.content.Context.VIBRATOR_MANAGER_SERVICE
+
+internal const val SharedVibratorService: String =
+    android.content.Context.VIBRATOR_SERVICE
+
+internal const val SharedTransportWifi: Int =
+    android.net.NetworkCapabilities.TRANSPORT_WIFI
+
+internal const val SharedTransportEthernet: Int =
+    android.net.NetworkCapabilities.TRANSPORT_ETHERNET
+
+internal const val SharedTransportCellular: Int =
+    android.net.NetworkCapabilities.TRANSPORT_CELLULAR
+
+internal const val SharedTransportVpn: Int =
+    android.net.NetworkCapabilities.TRANSPORT_VPN
 
 /**
  * SharedPreferences instance cache (v6.80.0): every store
@@ -9820,103 +9917,6 @@ internal fun String.toFloatDirect(): Float = toFloat()
 internal fun String.toDoubleDirect(): Double = toDouble()
 
 internal fun Char.toIntDirect(): Int = code
-
-// v10.95.0 shared entries: platform constants, file,
-// network, char, intent and compare spellings written
-// once. Each forwards to the exact call or value it
-// replaced; values, order and text unchanged.
-internal const val SharedIntMaxValue: Int = Int.MAX_VALUE
-
-internal const val SharedIntMinValue: Int = Int.MIN_VALUE
-
-internal const val SharedLongMaxValue: Long = Long.MAX_VALUE
-
-internal const val SharedLongMinValue: Long = Long.MIN_VALUE
-
-internal val SharedJsonNull: Any = org.json.JSONObject.NULL
-
-internal val SharedUtf8: java.nio.charset.Charset = Charsets.UTF_8
-
-internal val SharedCaseInsensitiveOrder:
-    java.util.Comparator<String> = String.CASE_INSENSITIVE_ORDER
-
-internal val SharedAppVersionName: String =
-    com.tuxunopen.android.BuildConfig.VERSION_NAME
-
-internal const val SharedIntentExtraText: String =
-    android.content.Intent.EXTRA_TEXT
-
-internal const val SharedIntentExtraSubject: String =
-    android.content.Intent.EXTRA_SUBJECT
-
-internal const val SharedIntentActionView: String =
-    android.content.Intent.ACTION_VIEW
-
-internal const val SharedIntentActionSend: String =
-    android.content.Intent.ACTION_SEND
-
-internal const val SharedIntentFlagNewTask: Int =
-    android.content.Intent.FLAG_ACTIVITY_NEW_TASK
-
-internal const val SharedIntentFlagGrantRead: Int =
-    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
-
-internal const val SharedPendingFlagUpdateCurrent: Int =
-    android.app.PendingIntent.FLAG_UPDATE_CURRENT
-
-internal const val SharedPendingFlagImmutable: Int =
-    android.app.PendingIntent.FLAG_IMMUTABLE
-
-internal const val SharedCalendarMonth: Int =
-    java.util.Calendar.MONTH
-
-internal const val SharedCalendarDayOfMonth: Int =
-    java.util.Calendar.DAY_OF_MONTH
-
-internal const val SharedCalendarYear: Int =
-    java.util.Calendar.YEAR
-
-internal const val SharedCalendarHourOfDay: Int =
-    java.util.Calendar.HOUR_OF_DAY
-
-internal const val SharedCalendarMinute: Int =
-    java.util.Calendar.MINUTE
-
-internal const val SharedCalendarSecond: Int =
-    java.util.Calendar.SECOND
-
-internal const val SharedPaintAntiAliasFlag: Int =
-    android.graphics.Paint.ANTI_ALIAS_FLAG
-
-internal const val SharedNotificationImportanceDefault: Int =
-    android.app.NotificationManager.IMPORTANCE_DEFAULT
-
-internal const val SharedNotificationService: String =
-    android.content.Context.NOTIFICATION_SERVICE
-
-internal const val SharedConnectivityService: String =
-    android.content.Context.CONNECTIVITY_SERVICE
-
-internal const val SharedActivityService: String =
-    android.content.Context.ACTIVITY_SERVICE
-
-internal const val SharedVibratorManagerService: String =
-    android.content.Context.VIBRATOR_MANAGER_SERVICE
-
-internal const val SharedVibratorService: String =
-    android.content.Context.VIBRATOR_SERVICE
-
-internal const val SharedTransportWifi: Int =
-    android.net.NetworkCapabilities.TRANSPORT_WIFI
-
-internal const val SharedTransportEthernet: Int =
-    android.net.NetworkCapabilities.TRANSPORT_ETHERNET
-
-internal const val SharedTransportCellular: Int =
-    android.net.NetworkCapabilities.TRANSPORT_CELLULAR
-
-internal const val SharedTransportVpn: Int =
-    android.net.NetworkCapabilities.TRANSPORT_VPN
 
 internal fun createChooserDirect(
     target: android.content.Intent,

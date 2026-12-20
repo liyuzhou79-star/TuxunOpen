@@ -230,7 +230,7 @@ class MainActivity : ComponentActivity() {
                 val target = android.content.Intent(
                     this, MainActivity::class.java,
                 ).applyDirect {
-                    action = android.content.SharedIntentActionView
+                    action = SharedIntentActionView
                     putExtra(EXTRA_SHORTCUT, id)
                 }
                 return android.content.pm.ShortcutInfo.Builder(this, id)

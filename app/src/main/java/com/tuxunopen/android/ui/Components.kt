@@ -4826,12 +4826,12 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
     try {
         startActivity(
             android.content.Intent(
-                android.content.SharedIntentActionView,
+                SharedIntentActionView,
                 uriParseDirect(normalized),
             ).applyDirect {
                 if (this@safeOpenUrl !is android.app.Activity) {
                     addFlags(
-                        android.content.SharedIntentFlagNewTask,
+                        SharedIntentFlagNewTask,
                     )
                 }
             },
@@ -4869,7 +4869,7 @@ fun android.content.Context.safeStartActivity(
             android.content.Intent.EXTRA_INTENT,
         ) as? android.content.Intent ?: intent
         val shareText = target.getStringExtraDirect(
-            android.content.SharedIntentExtraText,
+            SharedIntentExtraText,
         )
         // Subject cap (v10.30.0): the subject
         // rides the same cross-process channel
@@ -4878,7 +4878,7 @@ fun android.content.Context.safeStartActivity(
         // generic copy. Same ceiling, same
         // plain words, never truncated.
         val shareSubject = target.getStringExtraDirect(
-            android.content.SharedIntentExtraSubject,
+            SharedIntentExtraSubject,
         )
         if ((shareText != null &&
                 shareText.length > 400_000) ||
@@ -4899,7 +4899,7 @@ fun android.content.Context.safeStartActivity(
     try {
         if (this !is android.app.Activity) {
             intent.addFlagsDirect(
-                android.content.SharedIntentFlagNewTask,
+                SharedIntentFlagNewTask,
             )
         }
         startActivity(intent)
@@ -5607,7 +5607,7 @@ internal fun toastMakeTextDirect(
     android.widget.Toast.makeText(context, text, duration)
 
 internal fun sendIntentDirect(): android.content.Intent =
-    android.content.Intent(android.content.SharedIntentActionSend)
+    android.content.Intent(SharedIntentActionSend)
 
 internal fun uriParseDirect(uriString: String): android.net.Uri =
     android.net.Uri.parse(uriString)

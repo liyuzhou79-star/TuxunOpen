@@ -331,15 +331,15 @@ fun DetailScreen(
                             shareContext.safeStartActivity(
                                 createChooserDirect(
                                     android.content.Intent(
-                                        android.content.SharedIntentActionSend,
+                                        SharedIntentActionSend,
                                     ).applyDirect {
                                         type = "text/plain"
                                         putExtra(
-                                            android.content.SharedIntentExtraSubject,
+                                            SharedIntentExtraSubject,
                                             app.name + " · 开源 App",
                                         )
                                         putExtra(
-                                            android.content.SharedIntentExtraText,
+                                            SharedIntentExtraText,
                                             shareText(app),
                                         )
                                     },

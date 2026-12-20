@@ -1518,11 +1518,11 @@ private fun MyRoot(
                     cleanContext.safeStartActivity(
                         createChooserDirect(
                             android.content.Intent(
-                                android.content.SharedIntentActionSend,
+                                SharedIntentActionSend,
                             ).applyDirect {
                                 type = "text/plain"
                                 putExtra(
-                                    android.content.SharedIntentExtraText, text,
+                                    SharedIntentExtraText, text,
                                 )
                             },
                             "分享我的清单",

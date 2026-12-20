@@ -2594,7 +2594,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             isWifi = NetworkCheck.isWifi(context),
             hourOfDay = sharedCalendar().applyDirect {
                 timeInMillis = nowMillisDirect()
-            }.get(java.util.SharedCalendarHourOfDay),
+            }.get(SharedCalendarHourOfDay),
         )
         if (planReason != null && !app.isExternal) {
             downloads[app.id] = DownloadState.Failed(planReason)

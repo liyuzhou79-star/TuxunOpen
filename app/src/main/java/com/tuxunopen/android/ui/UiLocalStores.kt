@@ -946,7 +946,7 @@ object UpdateNotifier {
                     android.app.NotificationChannel(
                         CHANNEL_ID,
                         "更新提醒",
-                        android.app.SharedNotificationImportanceDefault,
+                        SharedNotificationImportanceDefault,
                     ),
                 )
             }
@@ -959,11 +959,11 @@ object UpdateNotifier {
                     context,
                     NOTIFICATION_ID,
                     launch.addFlagsDirect(
-                        android.content.SharedIntentFlagNewTask or
+                        SharedIntentFlagNewTask or
                             android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP,
                     ),
-                    android.app.SharedPendingFlagUpdateCurrent or
-                        android.app.SharedPendingFlagImmutable,
+                    SharedPendingFlagUpdateCurrent or
+                        SharedPendingFlagImmutable,
                 )
             }
             // Perf (v6.66.0): joinToString lambda
@@ -1061,11 +1061,11 @@ object SubscriptionNotifier {
                     context,
                     NOTIFICATION_ID,
                     launch.addFlagsDirect(
-                        android.content.SharedIntentFlagNewTask or
+                        SharedIntentFlagNewTask or
                             android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP,
                     ),
-                    android.app.SharedPendingFlagUpdateCurrent or
-                        android.app.SharedPendingFlagImmutable,
+                    SharedPendingFlagUpdateCurrent or
+                        SharedPendingFlagImmutable,
                 )
             }
             val headline = com.tuxunopen.android.data
