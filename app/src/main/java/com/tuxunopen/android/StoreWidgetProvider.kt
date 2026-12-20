@@ -22,7 +22,6 @@ import android.widget.RemoteViews
 import com.tuxunopen.android.data.WidgetDataProvider
 import com.tuxunopen.android.data.WidgetSnapshotStore
 import com.tuxunopen.android.data.WidgetSnapshot
-import com.tuxunopen.android.data.formatDateTime
 import com.tuxunopen.android.data.takeEntry
 import com.tuxunopen.android.data.joinEntry
 import com.tuxunopen.android.data.isEmptyEntry

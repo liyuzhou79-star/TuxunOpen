@@ -58,7 +58,6 @@ import com.tuxunopen.android.data.optJSONArrayEntry
 import androidx.compose.runtime.Immutable
 import android.content.Context
 import com.tuxunopen.android.data.CatalogApp
-import com.tuxunopen.android.data.cachedPrefs
 import com.tuxunopen.android.data.letEntry
 import com.tuxunopen.android.data.substringEntry
 import java.io.File

@@ -299,10 +299,10 @@ ALLOWED_LICENSES = {
     "ISC", "Zlib", "Unlicense", "CC0-1.0",
 }
 
-MIN_STARS = 50
+MIN_STARS = 30
 MAX_PUSH_AGE_DAYS = 180
 MAX_RELEASE_AGE_DAYS = 365
-MAX_ADD_PER_RUN = 320
+MAX_ADD_PER_RUN = 400
 # Manual dispatch may raise the per-run add cap via the
 # workflow_dispatch max_add input (env DISCOVERY_MAX_ADD);
 # scheduled runs never set it and stay at MAX_ADD_PER_RUN.
@@ -311,7 +311,7 @@ MAX_ADD_PER_RUN = 320
 # what paces API calls) or the catalog refresh that follows.
 # Full-force order 2026-12-20: content first, crawl as fast
 # as the rate limits safely allow.
-MAX_ADD_MANUAL_CEILING = 400
+MAX_ADD_MANUAL_CEILING = 500
 
 
 def max_add_per_run():
@@ -323,7 +323,7 @@ def max_add_per_run():
     except ValueError:
         return MAX_ADD_PER_RUN
     return max(1, min(MAX_ADD_MANUAL_CEILING, value))
-MAX_EXTERNAL_PER_RUN = 60
+MAX_EXTERNAL_PER_RUN = 80
 # Continuous mode (user order 2026-12-20 01:49 CST, overriding the
 # earlier 2026-12-20 09:00 Asia/Taipei deadline): keep crawling at
 # full force until the user says stop. There is NO default deadline;
@@ -331,7 +331,7 @@ MAX_EXTERNAL_PER_RUN = 60
 # to an ISO instant re-arms a stop time if ever wanted. Manual
 # dispatch always runs either way.
 DEADLINE_UTC = os.environ.get("DISCOVERY_DEADLINE_UTC", "")
-MAX_CHECK_PER_RUN = 1100
+MAX_CHECK_PER_RUN = 1400
 OWNER_EXCLUDE = {"liyuzhou79-star"}
 BAD_WORDS = re.compile(
     r"\b(modded|mod apk|cracked|crack|premium unlocked|unlocked premium|"
@@ -513,13 +513,47 @@ QUERIES = [
     "android topic:document-scanner",
     "android topic:voice-recorder",
     "android topic:screen-mirroring",
+    # v10.117.0 third-wave corners: thin categories first
+    # (games, media, life, browser/privacy), same gates.
+    "android topic:word-game",
+    "android topic:memory-game",
+    "android topic:snake-game",
+    "android topic:tetris",
+    "android topic:2048",
+    "android topic:go-game",
+    "android topic:xiangqi",
+    "android topic:mahjong",
+    "android topic:music-composer",
+    "android topic:video-downloader",
+    "android topic:subtitle",
+    "android topic:comic",
+    "android topic:novel",
+    "android topic:audio-recorder",
+    "android topic:budget",
+    "android topic:habit",
+    "android topic:journal",
+    "android topic:diary",
+    "android topic:password-generator",
+    "android topic:totp-authenticator",
+    "android topic:public-transport-app",
+    "android topic:train",
+    "android topic:private-browser",
+    "android topic:tor-browser",
+    "android topic:encrypted-messaging",
+    "android topic:secure-messaging",
+    "android topic:clipboard-manager",
+    "android topic:screen-recorder-app",
+    "android topic:file-transfer",
+    "android topic:remote-desktop",
+    "android topic:system-monitor",
+    "android topic:app-store",
 ]
-QUERIES_PER_RUN = 48
+QUERIES_PER_RUN = 64
 # Of each run's QUERIES_PER_RUN slots, this many are seeded by
 # category gaps (underrepresented store categories first, one query
 # each); the remaining slots keep the rotating general window, so
 # proven generic queries never stop sweeping entirely.
-GAP_QUERIES_PER_RUN = 24
+GAP_QUERIES_PER_RUN = 32
 # Store content categories in canonical order (mirrors
 # FDROID_CATEGORY_PRIORITY below). 自动发现/官方外链 are deliberately
 # absent: they say where an app came from / how it downloads, not
@@ -542,6 +576,14 @@ CATEGORY_QUERIES = {
         "android topic:card-game",
         "android topic:arcade-game",
         "android topic:roguelike",
+        "android topic:word-game",
+        "android topic:memory-game",
+        "android topic:snake-game",
+        "android topic:tetris",
+        "android topic:2048",
+        "android topic:go-game",
+        "android topic:xiangqi",
+        "android topic:mahjong",
     ],
     "影音阅读": [
         "android topic:music-player",
@@ -558,6 +600,12 @@ CATEGORY_QUERIES = {
         "android topic:pdf-reader",
         "android topic:comic-reader",
         "android topic:audiobook",
+        "android topic:music-composer",
+        "android topic:video-downloader",
+        "android topic:subtitle",
+        "android topic:comic",
+        "android topic:novel",
+        "android topic:audio-recorder",
     ],
     "浏览器隐私": [
         "android topic:privacy",
@@ -571,6 +619,10 @@ CATEGORY_QUERIES = {
         "android topic:totp",
         "android topic:encryption",
         "android topic:adblock",
+        "android topic:private-browser",
+        "android topic:tor-browser",
+        "android topic:encrypted-messaging",
+        "android topic:secure-messaging",
     ],
     "生活安全": [
         "android topic:weather",
@@ -594,6 +646,12 @@ CATEGORY_QUERIES = {
         "android topic:fediverse",
         "android topic:habit-tracker",
         "android topic:expense-tracker",
+        "android topic:budget",
+        "android topic:habit",
+        "android topic:journal",
+        "android topic:diary",
+        "android topic:public-transport-app",
+        "android topic:train",
     ],
     "工具系统": [
         "android topic:file-manager",
@@ -1077,7 +1135,7 @@ def search_sort(seed):
 
 
 def search_page(seed):
-    """Cycle search pages 1-8 (one page per sort pair): page 1 is
+    """Cycle search pages 1-10 (one page per sort pair): page 1 is
     mostly already-known repos, deeper pages are where the same
     query still hides unlisted apps (v10.84.0: widened from 1-3;
     v10.87.0: 1-5 -> 1-8 with MIN_STARS 80 -> 50 after the wider
@@ -1085,7 +1143,7 @@ def search_page(seed):
     by yield, pool still deep; 6500 target needs the deeper
     pages). Gates in the query itself (stars/pushed/archived/
     fork) bound every page alike."""
-    return 1 + (seed // 2) % 8
+    return 1 + (seed // 2) % 10
 
 
 class TokenBucket:

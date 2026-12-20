@@ -125,7 +125,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.tuxunopen.android.data.AppLog
 import com.tuxunopen.android.data.CatalogApp
-import com.tuxunopen.android.data.sharedCalendar
 import com.tuxunopen.android.data.CatalogSearchFilter
 import com.tuxunopen.android.data.CatalogSource
 import com.tuxunopen.android.data.FavoriteGroup
@@ -142,7 +141,6 @@ import com.tuxunopen.android.data.InstalledApps
 import com.tuxunopen.android.data.InstalledInfo
 import com.tuxunopen.android.data.NetworkCheck
 import com.tuxunopen.android.data.SettingsStore
-import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.StoreSettings
 import com.tuxunopen.android.data.UpdateSubscriptionStore
 import com.tuxunopen.android.data.CatalogSubscription
@@ -167,7 +165,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.File
 import com.tuxunopen.android.data.joinEntry

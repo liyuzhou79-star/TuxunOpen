@@ -19,9 +19,9 @@ on:
   workflow_dispatch:
     inputs:
       max_add:
-        description: "Manual run: max new apps to add (scheduled runs use 260, ceiling 400)"
+        description: "Manual run: max new apps to add (scheduled runs use 400, ceiling 500)"
         required: false
-        default: "400"
+        default: "500"
         type: string
 
 permissions:

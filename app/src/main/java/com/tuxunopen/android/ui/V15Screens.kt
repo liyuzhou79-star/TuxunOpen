@@ -45,9 +45,6 @@ import com.tuxunopen.android.data.mutableStateEntry
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -65,9 +62,6 @@ import com.tuxunopen.android.data.InboxKind
 import com.tuxunopen.android.data.InstalledInfo
 import com.tuxunopen.android.data.InstalledListExport
 import com.tuxunopen.android.data.StorageManager
-import com.tuxunopen.android.data.formatDateTime
-import com.tuxunopen.android.data.formatSize
-import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.imagePreloadCountPresets
 import com.tuxunopen.android.data.takeCachedEntry
 import com.tuxunopen.android.data.firstDirectOrNull

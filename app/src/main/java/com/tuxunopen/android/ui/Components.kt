@@ -355,15 +355,7 @@ import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.USER_AGENT
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.InstalledInfo
-import com.tuxunopen.android.data.formatAge
-import com.tuxunopen.android.data.formatSize
-import com.tuxunopen.android.data.formatStars
-import com.tuxunopen.android.data.hasUpdate
-import com.tuxunopen.android.data.hexString
-import com.tuxunopen.android.data.publishedAgeDays
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.IdentityHashMap
 import java.net.HttpURLConnection
@@ -382,7 +374,6 @@ import com.tuxunopen.android.data.maxEntry
 import com.tuxunopen.android.data.orEmptyEntry
 import com.tuxunopen.android.data.letEntry
 import com.tuxunopen.android.data.applyEntry
-import com.tuxunopen.android.data.isSafeHttpsAuthority
 import com.tuxunopen.android.data.endsWithEntry
 import com.tuxunopen.android.data.alsoEntry
 import com.tuxunopen.android.data.emptySetEntry
