@@ -2678,6 +2678,51 @@ object CatalogParser {
         // online and older shapes read exactly
         // as before.
         val slim12 = root.optInt("slim12", 0) == 1
+        // Slim (v10.120.0): thirteenth slim, bundled
+        // fallback only (top-level slim13
+        // marker). Frequent text phrases are
+        // short yen-sign tokens; they
+        // expand first, then the slim12, slim11,
+        // slim10 and slim9 tokens, back to the
+        // exact text before every cap/host
+        // check below. No marker, no
+        // expansion: online and older shapes
+        // read exactly as before.
+        val slim13 = root.optInt("slim13", 0) == 1
+        fun expandSlim13Text(value: String): String =
+            value
+                .replace("¥w", "list")
+                .replace("¥v", "open")
+                .replace("¥u", "back")
+                .replace("¥t", "play")
+                .replace("¥s", "version")
+                .replace("¥r", "music")
+                .replace("¥q", "Linux")
+                .replace("¥p", "every")
+                .replace("¥o", "desktop")
+                .replace("¥n", "screen")
+                .replace("¥m", "Offline")
+                .replace("¥l", "YouTube")
+                .replace("¥k", "library")
+                .replace("¥j", "mobile")
+                .replace("¥i", "network")
+                .replace("¥h", "details")
+                .replace("¥g", "instead")
+                .replace("¥f", "actions")
+                .replace("¥e", "first")
+                .replace("¥d", "other")
+                .replace("¥c", "custom")
+                .replace("¥b", "build")
+                .replace("¥a", "device")
+                .replace("¥9", "account")
+                .replace("¥8", "release")
+                .replace("¥7", "option")
+                .replace("¥6", "install")
+                .replace("¥5", "language")
+                .replace("¥4", "navigation")
+                .replace("¥3", "background")
+                .replace("¥2", "notification")
+                .replace("¥1", "notifications")
         fun expandSlim12Text(value: String): String =
             value
                 .replace("¤w", "media")
@@ -2779,6 +2824,7 @@ object CatalogParser {
                 .replace("~/g/", "https://github.com/")
         fun expandBundledText(value: String): String {
             var out = value
+            if (slim13) out = expandSlim13Text(out)
             if (slim12) out = expandSlim12Text(out)
             if (slim11) out = expandSlim11Text(out)
             if (slim10) out = expandSlim10Text(out)
@@ -2792,7 +2838,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectEntry(i) ?: continue
-            if (slim9 || slim10 || slim11 || slim12) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")

@@ -299,10 +299,10 @@ ALLOWED_LICENSES = {
     "ISC", "Zlib", "Unlicense", "CC0-1.0",
 }
 
-MIN_STARS = 28
+MIN_STARS = 25
 MAX_PUSH_AGE_DAYS = 180
 MAX_RELEASE_AGE_DAYS = 365
-MAX_ADD_PER_RUN = 425
+MAX_ADD_PER_RUN = 450
 # Manual dispatch may raise the per-run add cap via the
 # workflow_dispatch max_add input (env DISCOVERY_MAX_ADD);
 # scheduled runs never set it and stay at MAX_ADD_PER_RUN.
@@ -311,7 +311,7 @@ MAX_ADD_PER_RUN = 425
 # what paces API calls) or the catalog refresh that follows.
 # Full-force order 2026-12-20: content first, crawl as fast
 # as the rate limits safely allow.
-MAX_ADD_MANUAL_CEILING = 525
+MAX_ADD_MANUAL_CEILING = 550
 
 
 def max_add_per_run():
@@ -323,7 +323,7 @@ def max_add_per_run():
     except ValueError:
         return MAX_ADD_PER_RUN
     return max(1, min(MAX_ADD_MANUAL_CEILING, value))
-MAX_EXTERNAL_PER_RUN = 85
+MAX_EXTERNAL_PER_RUN = 90
 # Continuous mode (user order 2026-12-20 01:49 CST, overriding the
 # earlier 2026-12-20 09:00 Asia/Taipei deadline): keep crawling at
 # full force until the user says stop. There is NO default deadline;
@@ -331,7 +331,7 @@ MAX_EXTERNAL_PER_RUN = 85
 # to an ISO instant re-arms a stop time if ever wanted. Manual
 # dispatch always runs either way.
 DEADLINE_UTC = os.environ.get("DISCOVERY_DEADLINE_UTC", "")
-MAX_CHECK_PER_RUN = 1500
+MAX_CHECK_PER_RUN = 1600
 OWNER_EXCLUDE = {"liyuzhou79-star"}
 BAD_WORDS = re.compile(
     r"\b(modded|mod apk|cracked|crack|premium unlocked|unlocked premium|"
@@ -548,12 +548,12 @@ QUERIES = [
     "android topic:system-monitor",
     "android topic:app-store",
 ]
-QUERIES_PER_RUN = 72
+QUERIES_PER_RUN = 80
 # Of each run's QUERIES_PER_RUN slots, this many are seeded by
 # category gaps (underrepresented store categories first, one query
 # each); the remaining slots keep the rotating general window, so
 # proven generic queries never stop sweeping entirely.
-GAP_QUERIES_PER_RUN = 36
+GAP_QUERIES_PER_RUN = 40
 # Store content categories in canonical order (mirrors
 # FDROID_CATEGORY_PRIORITY below). 自动发现/官方外链 are deliberately
 # absent: they say where an app came from / how it downloads, not

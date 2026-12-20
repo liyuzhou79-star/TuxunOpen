@@ -101,13 +101,13 @@ class GateAndGuardTest(unittest.TestCase):
     """门槛 / 无镜像 / 持续爬取守卫: pinned exactly as shipped."""
 
     def test_discovery_gates_unchanged(self):
-        self.assertEqual(discover.MIN_STARS, 28)
+        self.assertEqual(discover.MIN_STARS, 25)
         self.assertEqual(discover.MAX_PUSH_AGE_DAYS, 180)
         self.assertEqual(discover.MAX_RELEASE_AGE_DAYS, 365)
-        self.assertEqual(discover.MAX_ADD_PER_RUN, 425)
-        self.assertEqual(discover.MAX_EXTERNAL_PER_RUN, 85)
-        self.assertEqual(discover.MAX_CHECK_PER_RUN, 1500)
-        self.assertEqual(discover.MAX_ADD_MANUAL_CEILING, 525)
+        self.assertEqual(discover.MAX_ADD_PER_RUN, 450)
+        self.assertEqual(discover.MAX_EXTERNAL_PER_RUN, 90)
+        self.assertEqual(discover.MAX_CHECK_PER_RUN, 1600)
+        self.assertEqual(discover.MAX_ADD_MANUAL_CEILING, 550)
         self.assertIn("MIT", discover.ALLOWED_LICENSES)
         self.assertIn("GPL-3.0-or-later", discover.ALLOWED_LICENSES)
         self.assertNotIn("Proprietary", discover.ALLOWED_LICENSES)
@@ -1086,11 +1086,11 @@ class ManualSpeedTest(unittest.TestCase):
         common.PROBE_CACHE.clear()
 
     def test_manual_max_add_env(self):
-        # Scheduled runs never set the env: cap stays 425.
+        # Scheduled runs never set the env: cap stays 450.
         with mock.patch.dict(os.environ, {}, clear=False):
             os.environ.pop("DISCOVERY_MAX_ADD", None)
-            self.assertEqual(discover.max_add_per_run(), 425)
-        for raw, expected in (("500", 500), ("", 425), ("junk", 425),
+            self.assertEqual(discover.max_add_per_run(), 450)
+        for raw, expected in (("500", 500), ("", 450), ("junk", 450),
                               ("9999", discover.MAX_ADD_MANUAL_CEILING),
                               ("0", 1), ("-5", 1)):
             with mock.patch.dict(os.environ,
