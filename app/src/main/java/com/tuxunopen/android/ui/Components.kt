@@ -5960,4 +5960,9 @@ internal fun Modifier.clickableDirect(
     onClickLabel: String? = null,
     role: androidx.compose.ui.semantics.Role? = null,
     onClick: () -> Unit,
-): Modifier = clickable(enabled, onClickLabel, role, onClick)
+): Modifier = clickable(
+    enabled = enabled,
+    onClickLabel = onClickLabel,
+    role = role,
+    onClick = onClick,
+)

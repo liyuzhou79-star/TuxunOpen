@@ -10412,32 +10412,9 @@ internal fun <A, B, C> Triple<A, B, C>.firstDirect(): A = first
 
 internal fun <A, B, C> Triple<A, B, C>.secondDirect(): B = second
 
-internal fun StringBuilder.appendDirect(
-    value: String?,
-): StringBuilder = append(value)
-
-internal fun StringBuilder.appendDirect(
-    value: CharSequence?,
-): StringBuilder = append(value)
-
-internal fun StringBuilder.appendDirect(
-    value: Char,
-): StringBuilder = append(value)
-
-internal fun StringBuilder.appendDirect(
-    value: Any?,
-): StringBuilder = append(value)
-
-internal fun StringBuilder.appendLineDirect(
-): StringBuilder = appendLine()
-
-internal fun StringBuilder.appendLineDirect(
-    value: CharSequence?,
-): StringBuilder = appendLine(value)
-
-internal fun StringBuilder.appendLineDirect(
-    value: Any?,
-): StringBuilder = appendLine(value)
+internal fun <T> Comparator<T>.thenDirect(
+    other: Comparator<in T>,
+): Comparator<T> = then(other)
 
 internal inline fun <T> synchronizedDirect(
     lock: Any,

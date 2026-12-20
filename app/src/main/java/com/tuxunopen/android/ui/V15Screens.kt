@@ -5,6 +5,7 @@
 
 package com.tuxunopen.android.ui
 
+import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.secondDirect
 import com.tuxunopen.android.data.appendDirect
 import com.tuxunopen.android.data.sizeDirect
