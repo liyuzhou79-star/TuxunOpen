@@ -107,13 +107,9 @@ fun CompareScreen(
     // parse, so the hit is the same app. Same picks,
     // same order.
     val picked = remember(state.apps, state.compareIds) {
-        val byId = state.appsById()
-        val out = ArrayList<CatalogApp>(2)
-        for (id in state.compareIds) {
-            val app = byId[id]
-            if (app != null) out.add(app)
-        }
-        out
+        // Perf (v10.32.0): screen and tray share one
+        // re-entry cache; same picks, same order.
+        comparePickedCached(state)
     }
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
@@ -531,7 +527,12 @@ private fun CompareTable(
                 }
             }
         }
-        val comparison = compareApps(a, b)
+        // Perf (v10.32.0): this used to re-run the
+        // whole compareApps diff on every
+        // recomposition (the rows above already had
+        // a cache, this section did not). Cached by
+        // both app identities; same permission sets.
+        val comparison = compareDiffCached(a, b)
         if (comparison.onlyLeftPermissions.isNotEmptyDirect() ||
             comparison.onlyRightPermissions.isNotEmptyDirect()
         ) {
@@ -544,23 +545,11 @@ private fun CompareTable(
                             fontWeight = FontWeight.Bold,
                         )
                         Spacer(Modifier.height(6.dp))
-                        fun plainNames(raw: List<String>): String {
-                            // Perf (v6.65.0): flatMap +
-                            // joinToString copied the
-                            // names; join directly.
-                            val sb = StringBuilder()
-                            for (group in
-                                groupPermissions(raw)) {
-                                for (name in group.items) {
-                                    if (sb.isNotEmptyDirect()) {
-                                        sb.append("、")
-                                    }
-                                    sb.append(name)
-                                }
-                            }
-                            return sb.toString()
-                                .ifBlankDirect { "无" }
-                        }
+                        fun plainNames(raw: List<String>): String =
+                            // Perf (v10.32.0): the three
+                            // permission lines are cached
+                            // with the diff; same text.
+                            comparePlainNamesCached(raw)
                         Text(
                             "两边都要的：" +
                                 plainNames(
@@ -989,13 +978,9 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
     // every tab, so it must not rescan the catalog
     // per pick. Same picks, same order.
     val picked = remember(state.apps, state.compareIds) {
-        val byId = state.appsById()
-        val out = ArrayList<CatalogApp>(2)
-        for (id in state.compareIds) {
-            val app = byId[id]
-            if (app != null) out.add(app)
-        }
-        out
+        // Perf (v10.32.0): screen and tray share one
+        // re-entry cache; same picks, same order.
+        comparePickedCached(state)
     }
     if (picked.isEmptyDirect()) return
     Card(
@@ -1083,5 +1068,85 @@ private fun compareRowsCached(
     compareB = b
     compareTick = state.installedTick
     compareRowsCache = built
+    return built
+}
+
+// Perf (v10.32.0): re-entry caches for the
+// compare picks (shared by the compare page and
+// the floating tray), the permission diff and its
+// three plain-name lines, keyed by catalog /
+// compare-id list / app / raw-list identity.
+// Same picks, sets and text, same order.
+// UI-thread callers only (composition).
+private var pickedAppsSource: List<CatalogApp>? = null
+private var pickedIdsSource: List<String>? = null
+private var pickedCache: List<CatalogApp>? = null
+
+private fun comparePickedCached(
+    state: StoreState,
+): List<CatalogApp> {
+    val cached = pickedCache
+    if (cached != null &&
+        pickedAppsSource === state.apps &&
+        pickedIdsSource === state.compareIds
+    ) {
+        return cached
+    }
+    val byId = state.appsById()
+    val out = ArrayList<CatalogApp>(2)
+    for (id in state.compareIds) {
+        val app = byId[id]
+        if (app != null) out.add(app)
+    }
+    pickedAppsSource = state.apps
+    pickedIdsSource = state.compareIds
+    pickedCache = out
+    return out
+}
+
+private var diffA: CatalogApp? = null
+private var diffB: CatalogApp? = null
+private var diffCache:
+    com.tuxunopen.android.data.AppComparison? = null
+
+private fun compareDiffCached(
+    a: CatalogApp,
+    b: CatalogApp,
+): com.tuxunopen.android.data.AppComparison {
+    val cached = diffCache
+    if (cached != null && diffA === a && diffB === b) {
+        return cached
+    }
+    val built = compareApps(a, b)
+    diffA = a
+    diffB = b
+    diffCache = built
+    return built
+}
+
+private var plainRawSource: List<String>? = null
+private var plainCache: String? = null
+
+private fun comparePlainNamesCached(
+    raw: List<String>,
+): String {
+    val cached = plainCache
+    if (cached != null && plainRawSource === raw) {
+        return cached
+    }
+    // Perf (v6.65.0): flatMap + joinToString
+    // copied the names; join directly.
+    val sb = StringBuilder()
+    for (group in groupPermissions(raw)) {
+        for (name in group.items) {
+            if (sb.isNotEmptyDirect()) {
+                sb.append("、")
+            }
+            sb.append(name)
+        }
+    }
+    val built = sb.toString().ifBlankDirect { "无" }
+    plainRawSource = raw
+    plainCache = built
     return built
 }

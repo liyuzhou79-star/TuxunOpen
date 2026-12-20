@@ -134,22 +134,13 @@ class StoreWidgetProvider : AppWidgetProvider() {
         views.setTextViewText(
             R.id.widget_subheadline, snapshot.subHeadline,
         )
-        val lines = mutableListOfDirect<String>()
-        snapshot.updates.takeDirect(3).forEachDirect { item ->
-            lines += "↑ " + item.name + "  " + item.subLabel
-        }
-        if (lines.isEmptyDirect()) {
-            snapshot.recommendations.takeDirect(3).forEachDirect { item ->
-                lines += "★ " + item.name + "  " + item.subLabel
-            }
-        }
+        // Perf (v10.32.0): the three lines are
+        // cached by snapshot identity in the
+        // companion (provider instances are new
+        // every broadcast); same lines, same text.
         views.setTextViewText(
             R.id.widget_lines,
-            if (lines.isEmptyDirect()) {
-                "打开 TuxunOpen 看看开源应用"
-            } else {
-                lines.joinDirect("\n")
-            },
+            widgetLinesCached(snapshot),
         )
         val stamp = if (snapshot.generatedAtMillis > 0) {
             "更新于 " + formatDateTime(snapshot.generatedAtMillis) +
@@ -178,6 +169,44 @@ class StoreWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
+        // Perf (v10.32.0): lines cache, see
+        // buildViews. Guarded by identity only;
+        // a fresh snapshot rebuilds once.
+        private var linesSnapshot: WidgetSnapshot? = null
+        private var linesCache: String? = null
+
+        fun widgetLinesCached(
+            snapshot: WidgetSnapshot,
+        ): String {
+            val cached = linesCache
+            if (cached != null &&
+                linesSnapshot === snapshot
+            ) {
+                return cached
+            }
+            val lines = mutableListOfDirect<String>()
+            snapshot.updates.takeDirect(3)
+                .forEachDirect { item ->
+                    lines += "↑ " + item.name + "  " +
+                        item.subLabel
+                }
+            if (lines.isEmptyDirect()) {
+                snapshot.recommendations.takeDirect(3)
+                    .forEachDirect { item ->
+                        lines += "★ " + item.name + "  " +
+                            item.subLabel
+                    }
+            }
+            val built = if (lines.isEmptyDirect()) {
+                "打开 TuxunOpen 看看开源应用"
+            } else {
+                lines.joinDirect("\n")
+            }
+            linesSnapshot = snapshot
+            linesCache = built
+            return built
+        }
+
         const val ACTION_REFRESH =
             "com.tuxunopen.android.WIDGET_REFRESH"
 

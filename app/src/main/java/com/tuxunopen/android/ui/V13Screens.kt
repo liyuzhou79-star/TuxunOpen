@@ -6,6 +6,7 @@
 package com.tuxunopen.android.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import com.tuxunopen.android.data.alsoDirect
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
@@ -303,7 +304,15 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
         Haptics.doubleClick()
     }
 
-    val rows = listOfDirect(
+    // Perf (v10.32.0): the seven itemized rows
+    // (specs, detail strings, formatted sizes in
+    // the records row) rebuilt on every
+    // recomposition; cached by the usage object
+    // identity, a clean/refresh swaps it and the
+    // rows rebuild once. Same rows, same text.
+    val rows = remember(usage) {
+        storageRowsCached(usage) ?: run {
+    listOfDirect(
         StorageRowSpec(
             "icons", Icons.Filled.Refresh, "图标与截图缓存",
             "${usage.iconCacheCount} 个文件，删了下次打开重新加载",
@@ -343,7 +352,9 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                 "和搜索/浏览记录可以单独清",
             usage.recordsBytes, "清历史记录",
         ),
-    )
+    ).alsoDirect { storageRowsStore(usage, it) }
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         SubTopBar("存储占用管理", onBack)
@@ -958,4 +969,33 @@ private fun changelogActiveCached(
     changelogIgnoredSource = ignored
     changelogActiveCache = built
     return built
+}
+
+// Perf (v10.32.0): re-entry cache for the
+// storage itemized rows, keyed by the usage
+// object identity. Same rows, same text.
+// UI-thread callers only (composition).
+private var storageUsageSource:
+    com.tuxunopen.android.data.StorageUsage? = null
+private var storageRowsCache: List<StorageRowSpec>? = null
+
+private fun storageRowsCached(
+    usage: com.tuxunopen.android.data.StorageUsage,
+): List<StorageRowSpec>? {
+    val cached = storageRowsCache
+    return if (cached != null &&
+        storageUsageSource === usage
+    ) {
+        cached
+    } else {
+        null
+    }
+}
+
+private fun storageRowsStore(
+    usage: com.tuxunopen.android.data.StorageUsage,
+    rows: List<StorageRowSpec>,
+) {
+    storageUsageSource = usage
+    storageRowsCache = rows
 }

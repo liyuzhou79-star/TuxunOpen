@@ -500,9 +500,11 @@ fun DetailScreen(
             // recomposition (download progress recomposes
             // this page often). Text unchanged.
             val dateChip = remember(app) {
-                formatDate(app.publishedAt) + " · " +
-                    com.tuxunopen.android.data
-                        .formatAge(app.publishedAt)
+                // Perf (v10.32.0): re-entry cache
+                // keyed by app identity + day bucket
+                // (the age text rolls at midnight);
+                // same text.
+                detailDateChipCached(app)
             }
             // Plain facts as info chips: version / size / updated /
             // category. FlowRow wraps long version names instead of
@@ -537,9 +539,9 @@ fun DetailScreen(
             // recomposition; pure function of the entry,
             // compute once. Text unchanged.
             val restDescription = remember(app) {
-                app.description.trimDirect()
-                    .removePrefixDirect(app.intro.trimDirect())
-                    .trimDirect()
+                // Perf (v10.32.0): re-entry cache
+                // keyed by app identity; same text.
+                detailRestCached(app)
             }
             if (restDescription.isNotBlankDirect()) {
                 SectionTitle("介绍")
@@ -977,16 +979,12 @@ exit = androidx.compose.animation.fadeOut(),
                         val shownHistory = if (historyExpanded) {
                             olderHistory
                         } else {
-                            // Perf (v6.63.0): take copied per
-                            // recomposition; cap-stop collect.
-                            val out = ArrayList<
-                                com.tuxunopen.android.data
-                                    .HistoryEntry>()
-                            for (entry in olderHistory) {
-                                if (out.size >= 3) break
-                                out.add(entry)
-                            }
-                            out
+                            // Perf (v10.32.0): first-three
+                            // cache keyed by the history
+                            // list identity; same rows.
+                            detailShownHistoryCached(
+                                olderHistory,
+                            )
                         }
                         for ((index, entry) in
                             shownHistory.withIndex()) {
@@ -1843,4 +1841,79 @@ private fun historyPairStore(
     historyVersion = app.versionName
     historyNotes = app.releaseNotes
     historyCache = built
+}
+
+// Perf (v10.32.0): re-entry caches for the
+// detail date chip (app identity + day bucket,
+// the age text rolls at midnight), the intro-
+// trimmed description and the first-three
+// history rows. Same text, same rows.
+// UI-thread callers only (composition).
+private var dateChipApp:
+    com.tuxunopen.android.data.CatalogApp? = null
+private var dateChipDay = -1L
+private var dateChipCache: String? = null
+private var restApp:
+    com.tuxunopen.android.data.CatalogApp? = null
+private var restCache: String? = null
+private var shownHistorySource: List<
+    com.tuxunopen.android.data.HistoryEntry>? = null
+private var shownHistoryCache: List<
+    com.tuxunopen.android.data.HistoryEntry>? = null
+
+private fun detailDateChipCached(
+    app: com.tuxunopen.android.data.CatalogApp,
+): String {
+    val day = System.currentTimeMillis() / 86_400_000L
+    val cached = dateChipCache
+    if (cached != null && dateChipApp === app &&
+        dateChipDay == day
+    ) {
+        return cached
+    }
+    val built = formatDate(app.publishedAt) + " · " +
+        com.tuxunopen.android.data
+            .formatAge(app.publishedAt)
+    dateChipApp = app
+    dateChipDay = day
+    dateChipCache = built
+    return built
+}
+
+private fun detailRestCached(
+    app: com.tuxunopen.android.data.CatalogApp,
+): String {
+    val cached = restCache
+    if (cached != null && restApp === app) {
+        return cached
+    }
+    val built = app.description.trimDirect()
+        .removePrefixDirect(app.intro.trimDirect())
+        .trimDirect()
+    restApp = app
+    restCache = built
+    return built
+}
+
+private fun detailShownHistoryCached(
+    olderHistory: List<
+        com.tuxunopen.android.data.HistoryEntry>,
+): List<com.tuxunopen.android.data.HistoryEntry> {
+    val cached = shownHistoryCache
+    if (cached != null &&
+        shownHistorySource === olderHistory
+    ) {
+        return cached
+    }
+    // Perf (v6.63.0): take copied per
+    // recomposition; cap-stop collect.
+    val out = ArrayList<
+        com.tuxunopen.android.data.HistoryEntry>()
+    for (entry in olderHistory) {
+        if (out.size >= 3) break
+        out.add(entry)
+    }
+    shownHistorySource = olderHistory
+    shownHistoryCache = out
+    return out
 }

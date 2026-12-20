@@ -55,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tuxunopen.android.data.CatalogApp
+import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.GitHubAuth
 import com.tuxunopen.android.data.lowercaseDirect
 import kotlinx.coroutines.Dispatchers
@@ -634,7 +635,14 @@ private fun GitHubAvatar(url: String?) {
  */
 @Composable
 fun GitHubStarButton(app: CatalogApp) {
-    val repo = GitHubAuth.repoOf(app) ?: return
+    // Perf (v10.32.0): repo validation + owner/name
+    // split cached by app identity instead of
+    // re-trimming/re-validating on every
+    // recomposition of the detail page. Same repo.
+    val repoParts = remember(app) {
+        starRepoPartsCached(app)
+    }
+    val repo = repoParts?.first ?: return
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var starred by remember(app.id) { mutableStateOf<Boolean?>(null) }
@@ -644,8 +652,8 @@ fun GitHubStarButton(app: CatalogApp) {
 
     LaunchedEffect(app.id) {
         val token = GitHubAuth.token(context) ?: return@LaunchedEffect
-        val owner = repo.substringBefore('/')
-        val name = repo.substringAfter('/')
+        val owner = repoParts.second
+        val name = repoParts.third
         try {
             starred = withContext(Dispatchers.IO) {
                 GitHubAuth.isStarred(token, owner, name)
@@ -666,8 +674,8 @@ fun GitHubStarButton(app: CatalogApp) {
                 }
                 if (busy) return@OutlinedButton
                 val target = starred != true
-                val owner = repo.substringBefore('/')
-                val name = repo.substringAfter('/')
+                val owner = repoParts.second
+                val name = repoParts.third
                 busy = true
                 note = null
                 scope.launch {
@@ -751,4 +759,33 @@ fun GitHubStarButton(app: CatalogApp) {
             },
         )
     }
+}
+
+// Perf (v10.32.0): re-entry cache for the star
+// button's repo + owner/name split, keyed by
+// app identity. Same repo, same split (null =
+// no button, as before). UI-thread only.
+private var starApp: CatalogApp? = null
+private var starPartsCache:
+    Triple<String, String, String>? = null
+private var starPartsKnown = false
+
+private fun starRepoPartsCached(
+    app: CatalogApp,
+): Triple<String, String, String>? {
+    if (starPartsKnown && starApp === app) {
+        return starPartsCache
+    }
+    val repo = GitHubAuth.repoOf(app)
+    val built = repo?.letDirect {
+        Triple(
+            it,
+            it.substringBefore('/'),
+            it.substringAfter('/'),
+        )
+    }
+    starApp = app
+    starPartsCache = built
+    starPartsKnown = true
+    return built
 }

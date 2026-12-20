@@ -848,17 +848,18 @@ exit = androidx.compose.animation.fadeOut(),
     if (showUpdateConfirm) {
         // Slim (v6.11.0): two passes on every recomposition
         // of the dialog; one remembered pass now.
-        val (totalBytes, ignoredCount) = remember(
+        // Perf (v10.32.0): re-entry cache keyed by
+        // both list/set identities; same total,
+        // same ignored count, same names line.
+        val batchConfirm = remember(
             selectedUpdatable, state.ignoredUpdates,
         ) {
-            var bytes = 0L
-            var ignored = 0
-            for (app in selectedUpdatable) {
-                bytes += app.apkSize.coerceAtLeastDirect(0L)
-                if (app.id in state.ignoredUpdates) ignored++
-            }
-            bytes to ignored
+            batchConfirmCached(
+                selectedUpdatable, state.ignoredUpdates,
+            )
         }
+        val totalBytes = batchConfirm.first
+        val ignoredCount = batchConfirm.second
         AlertDialog(
             onDismissRequest = { showUpdateConfirm = false },
             title = {
@@ -873,16 +874,7 @@ exit = androidx.compose.animation.fadeOut(),
                     Text(
                         // Perf (v6.66.0): joinToString
                         // lambda pass; build directly.
-                        buildStringDirect {
-                            var first = true
-                            for (app in selectedUpdatable) {
-                                if (!first) append("、")
-                                first = false
-                                append(app.name)
-                                append(" ")
-                                append(app.versionName)
-                            }
-                        } +
+                        batchConfirm.third +
                             "。\n安装包合计约 " +
                             formatSize(totalBytes) +
                             "，会进下载队列逐个下、校验好" +
@@ -1949,4 +1941,52 @@ private fun batchListsStore(
     batchListsFilter = filter
     batchListsSelection = selection
     batchListsCache = built
+}
+
+// Perf (v10.32.0): re-entry cache for the
+// batch-update confirm summary (total bytes,
+// ignored count, names line), keyed by the
+// selected list + ignored set identity. Same
+// numbers, same text. UI-thread callers only.
+private var batchConfirmSource:
+    List<com.tuxunopen.android.data.CatalogApp>? = null
+private var batchConfirmIgnored: Set<String>? = null
+private var batchConfirmCache:
+    Triple<Long, Int, String>? = null
+
+private fun batchConfirmCached(
+    selectedUpdatable:
+        List<com.tuxunopen.android.data.CatalogApp>,
+    ignoredUpdates: Set<String>,
+): Triple<Long, Int, String> {
+    val cached = batchConfirmCache
+    if (cached != null &&
+        batchConfirmSource === selectedUpdatable &&
+        batchConfirmIgnored === ignoredUpdates
+    ) {
+        return cached
+    }
+    var bytes = 0L
+    var ignored = 0
+    for (app in selectedUpdatable) {
+        bytes += app.apkSize.coerceAtLeastDirect(0L)
+        if (app.id in ignoredUpdates) ignored++
+    }
+    // Perf (v6.66.0): joinToString lambda pass;
+    // build directly.
+    val names = buildStringDirect {
+        var first = true
+        for (app in selectedUpdatable) {
+            if (!first) append("、")
+            first = false
+            append(app.name)
+            append(" ")
+            append(app.versionName)
+        }
+    }
+    val built = Triple(bytes, ignored, names)
+    batchConfirmSource = selectedUpdatable
+    batchConfirmIgnored = ignoredUpdates
+    batchConfirmCache = built
+    return built
 }
