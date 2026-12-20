@@ -255,6 +255,33 @@ data class AppHealthReport(
 }
 
 /**
+ * Permissions that can reach private data or control the phone.
+ * Kept in the data layer (the detail page has its own richer
+ * wording); short names without the android.permission. prefix,
+ * same shape as [InstalledInfo.permissions].
+ */
+val healthHighRiskPermissions: Set<String> = setOfDirect(
+    "ACCESS_BACKGROUND_LOCATION",
+    "ACCESS_FINE_LOCATION",
+    "RECORD_AUDIO",
+    "CAMERA",
+    "READ_SMS",
+    "SEND_SMS",
+    "RECEIVE_SMS",
+    "READ_CONTACTS",
+    "WRITE_CONTACTS",
+    "MANAGE_EXTERNAL_STORAGE",
+    "REQUEST_INSTALL_PACKAGES",
+    "SYSTEM_ALERT_WINDOW",
+    "READ_CALL_LOG",
+    "WRITE_CALL_LOG",
+    "PROCESS_OUTGOING_CALLS",
+    "BIND_ACCESSIBILITY_SERVICE",
+    "BIND_DEVICE_ADMIN",
+    "QUERY_ALL_PACKAGES",
+)
+
+/**
  * Permission-light (v2.8.0 权限克制): the catalog actually
  * recorded permissions, there are at most 12, and none is
  * high-risk. An empty list means "unknown", never light.
