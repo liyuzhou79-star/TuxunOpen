@@ -10495,11 +10495,11 @@ internal inline fun <K, V> MutableMap<K, V>.clearDirect() {
     clear()
 }
 
-internal inline fun StringBuilder.appendDirect(
+internal fun StringBuilder.appendDirect(
     value: Any?,
 ): StringBuilder = appendEntry(value)
 
-internal inline fun StringBuilder.appendDirect(
+internal fun StringBuilder.appendDirect(
     value: CharSequence?,
     start: Int,
     end: Int,
