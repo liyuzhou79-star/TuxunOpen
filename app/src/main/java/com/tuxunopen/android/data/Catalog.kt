@@ -12648,12 +12648,6 @@ internal fun Array<*>.lastIndexEntry(): Int =
 // spellings written once. Each forwards to the
 // exact Direct spelling it replaced; values,
 // order and behaviour unchanged.
-internal fun Collection<*>.sizeEntry(): Int = sizeDirect()
-
-internal fun Map<*, *>.sizeEntry(): Int = sizeDirect()
-
-internal fun Array<*>.sizeEntry(): Int = sizeDirect()
-
 internal fun ByteArray.sizeEntry(): Int = sizeDirect()
 
 internal fun IntArray.sizeEntry(): Int = sizeDirect()
@@ -12676,5 +12670,3 @@ internal fun java.io.ByteArrayOutputStream.sizeEntry(
 internal fun <T> Comparator<T>.thenEntry(
     other: Comparator<in T>,
 ): Comparator<T> = thenDirect(other)
-
-internal fun Enum<*>.ordinalEntry(): Int = ordinalDirect()
