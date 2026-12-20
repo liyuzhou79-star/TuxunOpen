@@ -278,7 +278,7 @@ fun BatchManageScreen(
                 next.id, SharedBatchItemStatusRunning,
             )
             try {
-                val intent = uninstallIntentOrNull(next.packageName)
+                val intent = uninstallIntentOrNullEntry(next.packageName)
                     ?: throw illegalStateDirect("bad package")
                 uninstallLauncher?.launch(intent)
             } catch (_: Exception) {
@@ -452,7 +452,7 @@ fun BatchManageScreen(
                                 SpacerW8Entry()
                                 AppTitleSemiBoldTextEntry(
                                     "最近一次批量操作",
-                                    modifier = sharedWeight(1f),
+                                    modifier = sharedWeightEntry(1f),
                                 )
                                 AppSmallTextEntry(
                                     formatDateTimeEntry(
@@ -478,7 +478,7 @@ fun BatchManageScreen(
                                 progress = { progress },
                                 modifier = SharedFillMaxWidthHeight8
                                     .thenDirect(sharedClipModifierEntry(
-                                        appExtraSmallShape())),
+                                        appExtraSmallShapeEntry())),
                             )
                             for (id in operation.appIds) {
                                 val app = appsById[id]
@@ -487,27 +487,27 @@ fun BatchManageScreen(
                                 ) {
                                     AppBodyTextEntry(
                                         app?.name ?: id,
-                                        modifier = sharedWeight(1f),
+                                        modifier = sharedWeightEntry(1f),
                                     )
-                                    AppBadge(
+                                    AppBadgeEntry(
                                         containerColor = when (
                                             operation.statusOf(id)
                                         ) {
                                             BatchItemStatus.DONE ->
-                                                appSecondaryContainerColor()
+                                                appSecondaryContainerColorEntry()
                                             BatchItemStatus.FAILED ->
-                                                appErrorContainerColor()
+                                                appErrorContainerColorEntry()
                                             BatchItemStatus.RUNNING ->
                                                 appPrimaryContainerColorEntry()
-                                            else -> appSurfaceContainerHighColor()
+                                            else -> appSurfaceContainerHighColorEntry()
                                         },
                                         contentColor = when (
                                             operation.statusOf(id)
                                         ) {
                                             BatchItemStatus.DONE ->
-                                                appOnSecondaryContainerColor()
+                                                appOnSecondaryContainerColorEntry()
                                             BatchItemStatus.FAILED ->
-                                                appOnErrorContainerColor()
+                                                appOnErrorContainerColorEntry()
                                             BatchItemStatus.RUNNING ->
                                                 appOnPrimaryContainerColorEntry()
                                             else -> appOnSurfaceVariantColorEntry()
@@ -616,12 +616,12 @@ fun BatchManageScreen(
                     onClick = { state.toggleBatchSelection(app) },
                     modifier = sharedAnimateItem().thenDirect(SharedFillMaxWidth),
                     shape = appLargeShapeEntry(),
-                    containerColor = if (checked) { appSecondaryContainerColor() } else { appSurfaceContainerLowColorEntry() },
+                    containerColor = if (checked) { appSecondaryContainerColorEntry() } else { appSurfaceContainerLowColorEntry() },
                 ) {
                     AppCenterRowEntry(
                         modifier = SharedPaddingH14V12,
                     ) {
-                        AppCheckbox(
+                        AppCheckboxEntry(
                             checked = checked,
                             onCheckedChange = {
                                 state.toggleBatchSelection(app)
@@ -629,7 +629,7 @@ fun BatchManageScreen(
                         )
                         AppIconEntry(app, size = 44)
                         SpacerW12Entry()
-                        AppColumnEntry(modifier = sharedWeight(1f)) {
+                        AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                             AppTitleSemiBoldTextEntry(
                                 app.name,
                             )
@@ -678,7 +678,7 @@ fun BatchManageScreen(
                             }
                         }
                         if (canUpdate) {
-                            AppBadge(
+                            AppBadgeEntry(
                                 containerColor = appPrimaryContainerColorEntry(),
                                 contentColor = appOnPrimaryContainerColorEntry(),
                             ) { AppPlainTextEntry("有新版") }
@@ -739,7 +739,7 @@ fun BatchManageScreen(
             },
             text = {
                 AppColumnEntry(
-                    modifier = Modifier.verticalScrollWithScrollbar(),
+                    modifier = Modifier.verticalScrollWithScrollbarEntry(),
                 ) {
                     AppBodyTextEntry(
                         // Perf (v6.66.0): joinToString
@@ -802,7 +802,7 @@ fun BatchManageScreen(
             title = { AppPlainTextEntry("批量卸载 ${selected.sizeDirect()} 个？") },
             text = {
                 AppColumnEntry(
-                    modifier = Modifier.verticalScrollWithScrollbar(),
+                    modifier = Modifier.verticalScrollWithScrollbarEntry(),
                 ) {
                     AppBodyTextEntry(
                         // Perf (v6.66.0): joinToString
@@ -847,7 +847,7 @@ fun BatchManageScreen(
                                 BatchItemStatus.RUNNING,
                             )
                             try {
-                                val intent = uninstallIntentOrNull(
+                                val intent = uninstallIntentOrNullEntry(
                                     first.packageName,
                                 ) ?: throw illegalStateDirect(
                                     "bad package",
@@ -899,7 +899,7 @@ fun BatchManageScreen(
             onDismissRequest = { showExport = false },
             title = { AppPlainTextEntry("导出已装清单") },
             text = {
-                AppColumnSpaced8(modifier = Modifier.verticalScrollWithScrollbar()) {
+                AppColumnSpaced8(modifier = Modifier.verticalScrollWithScrollbarEntry()) {
                     AppBodyTextEntry(
                         (if (selected.isNotEmptyDirect()) {
                             "导出勾选的 ${entries.sizeDirect()} 个。"
@@ -936,7 +936,7 @@ fun BatchManageScreen(
                                 )
                             }
                             try {
-                                context.safeStartActivity(
+                                context.safeStartActivityEntry(
                                     createChooserDirect(
                                         intentDirect(
                                             SharedIntentActionSend,
@@ -1201,7 +1201,7 @@ fun NotificationCenterScreen(
                             modifier = SharedSize24,
                         )
                         SpacerW12Entry()
-                        AppColumnEntry(modifier = sharedWeight(1f)) {
+                        AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                             AppCenterRowEntry(
                             ) {
                                 AppTitleTextEntry(
@@ -1211,10 +1211,10 @@ fun NotificationCenterScreen(
                                     } else {
                                         SharedFontWeightBold
                                     },
-                                    modifier = sharedWeight(1f),
+                                    modifier = sharedWeightEntry(1f),
                                 )
                                 if (!entry.read) {
-                                    AppBadge(
+                                    AppBadgeEntry(
                                         containerColor =
                                             appErrorColorEntry(),
                                         contentColor =
@@ -1316,7 +1316,7 @@ fun PreloadSettingsCard(state: StoreState) {
     val context = appContextEntry()
     val settings = state.settings
     val policy = settings.imagePreloadPolicyOption
-    var cacheTick by rememberZeroIntState()
+    var cacheTick by rememberZeroIntStateEntry()
     // Slim (v6.7.0): the cached count scanned the catalog
     // and the total count re-ran uncached on every
     // recomposition; one remembered pass counts both,
@@ -1348,7 +1348,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 tint = appPrimaryColorEntry(),
             )
             SpacerW16Entry()
-            AppColumnEntry(modifier = sharedWeight(1f)) {
+            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                 AppTitleTextEntry(
                     "图片预加载",
                 )
@@ -1423,7 +1423,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 }
                 .thenDirect(SharedPaddingVertical6),
         ) {
-            AppColumnEntry(modifier = sharedWeight(1f)) {
+            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                 AppLargeTextEntry(
                     "连截图一起预加载",
                 )
@@ -1458,7 +1458,7 @@ fun PreloadSettingsCard(state: StoreState) {
             )
             AppLinearProgressEntry(
                 progress = { share },
-                modifier = sharedThenClipEntry(SharedFillMaxWidthHeight8, appExtraSmallShape()),
+                modifier = sharedThenClipEntry(SharedFillMaxWidthHeight8, appExtraSmallShapeEntry()),
             )
         }
         SpacerH10Entry()
@@ -1468,7 +1468,7 @@ fun PreloadSettingsCard(state: StoreState) {
                 enabled = !state.preloadRunning,
             ) {
                 if (state.preloadRunning) {
-                    AppLoading20()
+                    AppLoading20Entry()
                 } else {
                     AppIconEntry(
                         IconWifi,

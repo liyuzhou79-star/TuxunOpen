@@ -156,7 +156,7 @@ private fun runV20Action(
 
 private fun sharePlainText(context: Context, title: String, text: String) {
     try {
-        context.safeStartActivity(
+        context.safeStartActivityEntry(
             createChooserDirect(
             sendIntentDirect().applyDirect {
                 type = "text/plain"
@@ -194,7 +194,7 @@ private fun V20Hero(
                 )
             }
             SpacerW14Entry()
-            AppColumnEntry(modifier = sharedWeight(1f)) {
+            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                 AppHeadlineBoldTextEntry(
                     title,
                     color = appOnPrimaryContainerColorEntry(),
@@ -283,7 +283,7 @@ private fun V20Bar(
         AppCenterRowEntry() {
             AppLargeTextEntry(
                 label,
-                modifier = sharedWeight(1f),
+                modifier = sharedWeightEntry(1f),
             )
             SpacerW10Entry()
             AppBodySemiBoldTextEntry(
@@ -312,12 +312,12 @@ private fun V20FactRow(label: String, value: String) {
         AppBodyTextEntry(
             label,
             color = appOnSurfaceVariantColorEntry(),
-            modifier = sharedWeight(1f),
+            modifier = sharedWeightEntry(1f),
         )
         SpacerW12Entry()
         AppBodySemiBoldTextEntry(
             value,
-            modifier = sharedWeight(1.4f),
+            modifier = sharedWeightEntry(1.4f),
         )
     }
 }
@@ -2528,6 +2528,11 @@ null, null, ),
     "这一版为什么说建数据和页面小件更轻一点？",
     "全 App 四百八十多处重复写的建数据、各页小组件和数据处理写法收进共享入口，每处不再重复写同一份；名单内容、顺序、数字和样子与以前逐条一样。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版为什么说列表、滚动条和主题写法更轻一点？",
+    "全 App 五百一十多处重复写的列表权重、可见滚动条、主题颜色样式形状缓存、顶栏、安装按钮和状态保存写法收进共享入口，每处不再重复写同一份；名单内容、顺序、数字和样子与以前逐条一样。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2540,9 +2545,9 @@ fun HelpCenterScreen(
     onCategoryDepth: () -> Unit,
     onBack: () -> Unit,
 ) {
-    var query by rememberSaveableEmptyStringState()
+    var query by rememberSaveableEmptyStringStateEntry()
     var group by rememberSaveableNullState<String>()
-    var expanded by rememberEmptyStringSetState()
+    var expanded by rememberEmptyStringSetStateEntry()
     // Slim (v4.5.0): all FAQ titles listed by default made
     // this page very long; browsing shows 3 per group until
     // expanded, searching/filtering always shows every match.
@@ -2637,7 +2642,7 @@ fun HelpCenterScreen(
                         modifier = SharedFillMaxWidth, borderEnabled = !state.refreshing,
                     ) {
                         if (state.refreshing) {
-                            AppLoading20()
+                            AppLoading20Entry()
                             SpacerW8Entry()
                             AppPlainTextEntry("刷新中…")
                         } else {
@@ -2796,7 +2801,7 @@ fun HelpCenterScreen(
                                 SpacerW12Entry()
                                 AppTitleSemiBoldTextEntry(
                                     faq.question,
-                                    modifier = sharedWeight(1f),
+                                    modifier = sharedWeightEntry(1f),
                                 )
                                 AppIconEntry(
                                     if (open) {
@@ -2998,7 +3003,7 @@ fun CatalogCoverageScreen(
     onBack: () -> Unit,
 ) {
     val context = appContextEntry()
-    val clipboard = appClipboardManager()
+    val clipboard = appClipboardManagerEntry()
     var gapMetricId by rememberSaveableNullState<String>()
     var showAllGaps by rememberSaveableFalseStateEntry()
     var feedback by rememberNullState<String>()
@@ -3031,7 +3036,7 @@ fun CatalogCoverageScreen(
     AppColumnFillMaxSize {
         SubTopBarDirect("目录覆盖报告", onBack)
         if (report.isEmpty) {
-            ScrollbarLazyColumn(
+            ScrollbarLazyColumnEntry(
                 modifier = SharedFillMaxSize,
                 contentPadding = PageContentPadding,
             ) {
@@ -3107,10 +3112,10 @@ fun CatalogCoverageScreen(
                                 AppOutlinedButtonEntry(
                                     onClick = { state.refresh() },
                                     enabled = !state.refreshing,
-                                    modifier = sharedWeight(1f), borderEnabled = !state.refreshing,
+                                    modifier = sharedWeightEntry(1f), borderEnabled = !state.refreshing,
                                 ) {
                                     if (state.refreshing) {
-                                        AppLoading20()
+                                        AppLoading20Entry()
                                         SpacerW8Entry()
                                         AppPlainTextEntry("刷新中…")
                                     } else {
@@ -3128,7 +3133,7 @@ fun CatalogCoverageScreen(
                                             shareText,
                                         )
                                     },
-                                    modifier = sharedWeight(1f),
+                                    modifier = sharedWeightEntry(1f),
                                 ) {
                                     AppIconEntry(
                                         IconShare,
@@ -3494,7 +3499,7 @@ fun CatalogCoverageScreen(
                             ) {
                                 AppIconEntry(app, size = 44)
                                 SpacerW12Entry()
-                                AppColumnEntry(modifier = sharedWeight(1f)) {
+                                AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                                     AppTitleSemiBoldTextEntry(
                                         app.name,
                                         maxLines = 1,
@@ -3684,8 +3689,8 @@ fun FeatureListScreen(
     onBack: () -> Unit,
 ) {
     val context = appContextEntry()
-    val clipboard = appClipboardManager()
-    var query by rememberSaveableEmptyStringState()
+    val clipboard = appClipboardManagerEntry()
+    var query by rememberSaveableEmptyStringStateEntry()
     var group by rememberSaveableNullState<String>()
     var feedback by rememberNullState<String>()
     // Slim (v4.5.0): same as help centre — browsing shows
@@ -3765,7 +3770,7 @@ fun FeatureListScreen(
                     AppCenterRowEntry(
                         modifier = SharedFillMaxWidthPaddingHorizontal4,
                     ) {
-                        AppLoading20()
+                        AppLoading20Entry()
                         SpacerW10Entry()
                         AppBodySemiBoldTextEntry(
                             "正在刷新目录…",
@@ -3912,7 +3917,7 @@ fun FeatureListScreen(
                         enabled = action != null,
                         modifier = SharedFillMaxWidth,
                         shape = appLargeShapeEntry(),
-                        colors = appCardColors(appSurfaceContainerLowColorEntry(), appSurfaceContainerLowColorEntry(), appOnSurfaceColor()), elevation = appCardElevation(),
+                        colors = appCardColorsEntry(appSurfaceContainerLowColorEntry(), appSurfaceContainerLowColorEntry(), appOnSurfaceColorEntry()), elevation = appCardElevationEntry(),
                     ) {
                         AppCenterRowEntry(
                             modifier = SharedFillMaxWidthPadding16,
@@ -3927,7 +3932,7 @@ fun FeatureListScreen(
                                 )
                             }
                             SpacerW12Entry()
-                            AppColumnEntry(modifier = sharedWeight(1f)) {
+                            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                                 AppTitleSemiBoldTextEntry(
                                     item.title,
                                 )

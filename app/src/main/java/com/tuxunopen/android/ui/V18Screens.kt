@@ -95,7 +95,7 @@ private fun ReportBar(label: String, bytes: Long, maxBytes: Long) {
         ) {
             AppBodyTextEntry(
                 label,
-                modifier = sharedWeight(1f),
+                modifier = sharedWeightEntry(1f),
             )
             SpacerW12Entry()
             AppBodySemiBoldTextEntry(
@@ -112,7 +112,7 @@ private fun ReportBar(label: String, bytes: Long, maxBytes: Long) {
                         .coerceInDirect(0f, 1f)
                 }
             },
-            modifier = sharedThenClipEntry(SharedFillMaxWidthHeight6, appExtraSmallShape()),
+            modifier = sharedThenClipEntry(SharedFillMaxWidthHeight6, appExtraSmallShapeEntry()),
         )
     }
 }
@@ -171,9 +171,9 @@ fun MonthlyReportScreen(
     onBack: () -> Unit,
 ) {
     val context = appContextEntry()
-    val clipboard = appClipboardManager()
+    val clipboard = appClipboardManagerEntry()
     var note by rememberNullState<String>()
-    var pendingSave by rememberEmptyStringState()
+    var pendingSave by rememberEmptyStringStateEntry()
     val saveLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("*/*"),
     ) { uri ->
@@ -612,7 +612,7 @@ fun MonthlyReportScreen(
                                     },
                                 ),
                         ) {
-                            AppColumnEntry(modifier = sharedWeight(1f)) {
+                            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                                 AppTitleSemiBoldTextEntry(
                                     app?.name ?: pkg.appId
                                         ?: pkg.file.name,
@@ -671,7 +671,7 @@ fun MonthlyReportScreen(
                                     },
                                 ),
                         ) {
-                            AppColumnEntry(modifier = sharedWeight(1f)) {
+                            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                                 AppTitleSemiBoldTextEntry(
                                     entry.appName.ifBlankDirect { entry.appId },
                                 )
@@ -737,7 +737,7 @@ fun MonthlyReportScreen(
                     AppFillRowSpaced10 {
                         AppButtonEntry(
                             onClick = {
-                                context.safeStartActivity(
+                                context.safeStartActivityEntry(
                                     createChooserDirect(
                                         sendIntentDirect()
                                             .applyDirect {
@@ -756,7 +756,7 @@ fun MonthlyReportScreen(
                                     ),
                                 )
                             },
-                            modifier = sharedWeight(1f),
+                            modifier = sharedWeightEntry(1f),
                         ) {
                             AppIconEntry(
                                 IconShare,
@@ -777,7 +777,7 @@ fun MonthlyReportScreen(
                                     "复制失败，文本太长或剪贴板忙，改用分享。"
                                 }
                             },
-                            modifier = sharedWeight(1f),
+                            modifier = sharedWeightEntry(1f),
                         ) {
                             AppIconEntry(
                                 IconContentCopy,
@@ -796,7 +796,7 @@ fun MonthlyReportScreen(
                                     "月报-" + report.monthKey + ".txt",
                                 )
                             },
-                            modifier = sharedWeight(1f),
+                            modifier = sharedWeightEntry(1f),
                         ) {
                             AppIconEntry(
                                 IconSave,
@@ -814,7 +814,7 @@ fun MonthlyReportScreen(
                                     "月报-" + report.monthKey + ".json",
                                 )
                             },
-                            modifier = sharedWeight(1f),
+                            modifier = sharedWeightEntry(1f),
                         ) {
                             AppIconEntry(
                                 IconSave,
@@ -852,8 +852,8 @@ fun WidgetScreen(
     onBack: () -> Unit,
 ) {
     val context = appContextEntry()
-    val scope = appCoroutineScope()
-    var tick by rememberZeroIntState()
+    val scope = appCoroutineScopeEntry()
+    var tick by rememberZeroIntStateEntry()
     var note by rememberNullState<String>()
     var refreshing by rememberFalseStateEntry()
     @Suppress("UNUSED_EXPRESSION")
@@ -971,7 +971,7 @@ fun WidgetScreen(
                                             snapshot
                                                 .generatedAtMillis,
                                         ) +
-                                        if (snapshot.isStale()) {
+                                        if (snapshot.isStaleEntry()) {
                                             "（有点旧，点下面刷新）"
                                         } else {
                                             ""
@@ -1030,7 +1030,7 @@ fun WidgetScreen(
                             }
                         },
                         enabled = !refreshing,
-                        modifier = sharedWeight(1f),
+                        modifier = sharedWeightEntry(1f),
                     ) {
                         AppIconEntry(
                             IconRefresh,
@@ -1077,7 +1077,7 @@ fun WidgetScreen(
                             tick++
                         },
                         enabled = pinSupported,
-                        modifier = sharedWeight(1f), borderEnabled = pinSupported,
+                        modifier = sharedWeightEntry(1f), borderEnabled = pinSupported,
                     ) {
                         AppIconEntry(
                             IconWidgets,
@@ -1126,7 +1126,7 @@ fun WidgetScreen(
                             )
                             SpacerW12Entry()
                             AppColumnEntry(
-                                modifier = sharedWeight(1f),
+                                modifier = sharedWeightEntry(1f),
                             ) {
                                 AppTitleSemiBoldTextEntry(
                                     item.name,
@@ -1175,7 +1175,7 @@ fun WidgetScreen(
                                 ),
                         ) {
                             AppColumnEntry(
-                                modifier = sharedWeight(1f),
+                                modifier = sharedWeightEntry(1f),
                             ) {
                                 AppTitleSemiBoldTextEntry(
                                     item.name,

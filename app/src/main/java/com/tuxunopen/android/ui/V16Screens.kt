@@ -114,7 +114,7 @@ private fun StatBar(label: String, valueText: String, fraction: Float) {
         AppCenterRowEntry() {
             AppBodyTextEntry(
                 label,
-                modifier = sharedWeight(1f),
+                modifier = sharedWeightEntry(1f),
             )
             AppBodySemiBoldTextEntry(
                 valueText,
@@ -124,7 +124,7 @@ private fun StatBar(label: String, valueText: String, fraction: Float) {
         SpacerH4Entry()
         AppLinearProgressEntry(
             progress = { fraction.coerceInDirect(0f, 1f) },
-            modifier = sharedThenClipEntry(SharedFillMaxWidthHeight8, appExtraSmallShape()),
+            modifier = sharedThenClipEntry(SharedFillMaxWidthHeight8, appExtraSmallShapeEntry()),
         )
     }
 }
@@ -154,7 +154,7 @@ private fun shareText(
     title: String,
     text: String,
 ) {
-    context.safeStartActivity(
+    context.safeStartActivityEntry(
         createChooserDirect(
             sendIntentDirect().applyDirect {
                 type = "text/plain"
@@ -182,7 +182,7 @@ fun AppHealthScreen(
     // Slim (v5.7.0): every installed catalog app listed in
     // full; default to first 15, reset on filter change.
     var showAllHealth by rememberFalseStateEntry(filter)
-    var recheckTick by rememberZeroIntState()
+    var recheckTick by rememberZeroIntStateEntry()
     // Installed map comes from StoreState's live read; the
     // report itself is the data layer's AppHealthCheck.
     val report = rememberDirect(
@@ -389,7 +389,7 @@ private fun HealthEntryCard(
             AppCenterRowEntry() {
                 AppIconEntry(entry.app, size = 48)
                 SpacerW12Entry()
-                AppColumnEntry(modifier = sharedWeight(1f)) {
+                AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                     AppTitleSemiBoldTextEntry(
                         entry.app.name,
                     )
@@ -405,16 +405,16 @@ private fun HealthEntryCard(
                         color = appOnSurfaceVariantColorEntry(),
                     )
                 }
-                AppBadge(
+                AppBadgeEntry(
                     containerColor = if (entry.isHealthy) {
-                        appSecondaryContainerColor()
+                        appSecondaryContainerColorEntry()
                     } else {
-                        appErrorContainerColor()
+                        appErrorContainerColorEntry()
                     },
                     contentColor = if (entry.isHealthy) {
-                        appOnSecondaryContainerColor()
+                        appOnSecondaryContainerColorEntry()
                     } else {
-                        appOnErrorContainerColor()
+                        appOnErrorContainerColorEntry()
                     },
                 ) {
                     AppPlainTextEntry("${entry.score} 分 · ${entry.gradeLabel}")
@@ -458,7 +458,7 @@ private fun HealthEntryCard(
                             modifier = SharedSize18,
                         )
                         SpacerW6Entry()
-                        AppColumnEntry(modifier = sharedWeight(1f)) {
+                        AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                             AppTitleSmallSemiBoldTextEntry(issue.title + "（" +
                                     issue.severity.label + "）")
                             AppBodyTextEntry(
@@ -476,7 +476,7 @@ private fun HealthEntryCard(
                 AppOutlinedButtonEntry(
                     onClick = { onApp(entry.app) },
                 ) { AppPlainTextEntry("看详情") }
-                InstallButton(
+                InstallButtonEntry(
                     app = entry.app,
                     installed = entry.installed,
                     download = state.downloads[entry.app.id]
@@ -591,7 +591,7 @@ private fun RecommendCard(
             AppCenterRowEntry() {
                 AppIconEntry(rec.app, size = 52)
                 SpacerW12Entry()
-                AppColumnEntry(modifier = sharedWeight(1f)) {
+                AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                     // Slim (v4.4.0): cap lines like the featured
                     // cards/AppRow; unlimited intro made the
                     // horizontal cards uneven heights.
@@ -639,13 +639,13 @@ private fun RecommendCard(
                     AppSmallTextEntry(
                         reason.text,
                         color = appPrimaryColorEntry(),
-                        modifier = sharedWeight(1f),
+                        modifier = sharedWeightEntry(1f),
                     )
                 }
                 SpacerH2Entry()
             }
             SpacerH8Entry()
-            InstallButton(
+            InstallButtonEntry(
                 app = rec.app,
                 installed = state.installed(rec.app),
                 download = state.downloads[rec.app.id]
@@ -682,7 +682,7 @@ fun SmartRecommendSection(
         AppCenterRowEntry(
             modifier = SharedFillMaxWidth,
         ) {
-            AppColumnEntry(modifier = sharedWeight(1f)) {
+            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                 SectionTitleDirect("为你推荐")
             }
             AppTextButtonEntry(
@@ -692,7 +692,7 @@ fun SmartRecommendSection(
                 },
             ) { AppPlainTextEntry("查看全部") }
         }
-        ScrollbarLazyRow(
+        ScrollbarLazyRowEntry(
             horizontalArrangement = SpacedBy12,
             contentPadding = RowContentPadding2,
             modifier = SharedFillMaxWidth,
@@ -792,8 +792,8 @@ fun TrafficStatsScreen(
     onBack: () -> Unit,
 ) {
     val context = appContextEntry()
-    val clipboard = appClipboardManager()
-    var tick by rememberZeroIntState()
+    val clipboard = appClipboardManagerEntry()
+    var tick by rememberZeroIntStateEntry()
     var note by rememberNullState<String>()
     var confirmClear by rememberFalseStateEntry()
     // Slim (v5.3.0): traffic ranking defaults to top 15.
@@ -1025,7 +1025,7 @@ fun TrafficStatsScreen(
                                 AppIconEntry(app, size = 44)
                                 SpacerW12Entry()
                             }
-                            AppColumnEntry(modifier = sharedWeight(1f)) {
+                            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                                 AppTitleSemiBoldTextEntry(
                                     bucket.label,
                                     maxLines = 1,

@@ -121,7 +121,7 @@ private fun sharePlainText(
     title: String,
     text: String,
 ) {
-    context.safeStartActivity(
+    context.safeStartActivityEntry(
         createChooserDirect(
             sendIntentDirect().applyDirect {
                 type = "text/plain"
@@ -146,8 +146,8 @@ private fun CompactAppRow(
     ) {
         AppIconEntry(app, size = 36)
         SpacerW12Entry()
-        AppColumnEntry(modifier = sharedWeight(1f)) {
-            AppTitleSmallText(app.name, maxLines = 1, overflow = SharedOverflowEllipsis)
+        AppColumnEntry(modifier = sharedWeightEntry(1f)) {
+            AppTitleSmallTextEntry(app.name, maxLines = 1, overflow = SharedOverflowEllipsis)
             if (app.intro.isNotBlankDirect()) {
                 AppSmallTextEntry(
                     app.intro,
@@ -218,19 +218,19 @@ fun FavoritesShareScreen(
     onBack: () -> Unit,
 ) {
     val context = appContextEntry()
-    val clipboard = appClipboardManager()
+    val clipboard = appClipboardManagerEntry()
     val favoriteApps = rememberDirect(state.apps, state.favorites) {
         favoriteAppsCached(state.apps, state.favorites)
     }
     var shareTitle by rememberSaveableDirect {
         mutableStateDirect("我的收藏")
     }
-    var shareNote by rememberSaveableEmptyStringState()
-    var importText by rememberEmptyStringState()
+    var shareNote by rememberSaveableEmptyStringStateEntry()
+    var importText by rememberEmptyStringStateEntry()
     var preview by rememberDirect {
         mutableStateDirect<FavoriteImportPreview?>(null)
     }
-    var selectedIds by rememberEmptyStringSetState()
+    var selectedIds by rememberEmptyStringSetStateEntry()
     var error by rememberNullState<String>()
     var note by rememberNullState<String>()
     var confirmReplace by rememberFalseStateEntry()
@@ -479,7 +479,7 @@ fun FavoritesShareScreen(
                             ) {
                                 AppBodyTextEntry(
                                     "${group.name}（${group.appIds.sizeDirect()} 个）",
-                                    modifier = sharedWeight(1f),
+                                    modifier = sharedWeightEntry(1f),
                                 )
                                 AppTextButtonEntry(
                                     onClick = {
@@ -687,7 +687,7 @@ fun FavoritesShareScreen(
                         AppCenterRowEntry() {
                             AppTitleBoldTextEntry(
                                 "将新增的（勾选才导入）",
-                                modifier = sharedWeight(1f),
+                                modifier = sharedWeightEntry(1f),
                             )
                             AppTextButtonEntry(
                                 onClick = {
@@ -733,7 +733,7 @@ fun FavoritesShareScreen(
                         val app = appById[item.appId]
                         V17Card {
                             AppCenterRowEntry() {
-                                AppCheckbox(
+                                AppCheckboxEntry(
                                     checked = item.appId in selectedIds,
                                     onCheckedChange = { checked ->
                                         selectedIds = if (checked) {
@@ -748,7 +748,7 @@ fun FavoritesShareScreen(
                                             "导入" + item.displayName
                                     },
                                 )
-                                AppColumnEntry(modifier = sharedWeight(1f)) {
+                                AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                                     if (app != null) {
                                         CompactAppRowDirect(
                                             app,
@@ -759,7 +759,7 @@ fun FavoritesShareScreen(
                                             onApp = onApp,
                                         )
                                     } else {
-                                        AppTitleSmallText(item.displayName)
+                                        AppTitleSmallTextEntry(item.displayName)
                                         AppSmallTextEntry(
                                             item.appId,
                                             color = appOnSurfaceVariantColorEntry(),
@@ -807,7 +807,7 @@ fun FavoritesShareScreen(
                                 AppCenterRowEntry(
                                     modifier = SharedFillMaxWidthPaddingV4,
                                 ) {
-                                    AppColumnEntry(modifier = sharedWeight(1f)) {
+                                    AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                                         AppBodyTextEntry(
                                             item.displayName,
                                         )
@@ -925,7 +925,7 @@ fun UpdatePolicyScreen(
 ) {
     val context = appContextEntry()
     val settings = state.settings
-    var checkTick by rememberZeroIntState()
+    var checkTick by rememberZeroIntStateEntry()
     @Suppress("UNUSED_EXPRESSION")
     state.installedTick
     val decision = rememberDirect(settings, checkTick) {
@@ -1047,7 +1047,7 @@ fun UpdatePolicyScreen(
                         SpacerW10Entry()
                         AppBodySemiBoldTextEntry(
                             decision.summary,
-                            modifier = sharedWeight(1f),
+                            modifier = sharedWeightEntry(1f),
                         )
                     }
                     SpacerH8Entry()
@@ -1068,8 +1068,8 @@ fun UpdatePolicyScreen(
                                     modifier = SharedSize20,
                                 )
                                 SpacerW8Entry()
-                                AppColumnEntry(modifier = sharedWeight(1f)) {
-                                    AppTitleSmallText(reason.label)
+                                AppColumnEntry(modifier = sharedWeightEntry(1f)) {
+                                    AppTitleSmallTextEntry(reason.label)
                                     AppSmallTextEntry(
                                         reason.description,
                                         color = appOnSurfaceVariantColorEntry(),
@@ -1153,7 +1153,7 @@ fun UpdatePolicyScreen(
                         )
                     }
                     SpacerH14Entry()
-                    AppTitleSmallText("自己定开始时间")
+                    AppTitleSmallTextEntry("自己定开始时间")
                     SpacerH6Entry()
                     AppFlowRowFillSpaced8 {
                         for (hour in 0..23) {
@@ -1171,7 +1171,7 @@ fun UpdatePolicyScreen(
                         }
                     }
                     SpacerH12Entry()
-                    AppTitleSmallText("自己定结束时间（和开始一样就是全天）")
+                    AppTitleSmallTextEntry("自己定结束时间（和开始一样就是全天）")
                     SpacerH6Entry()
                     AppFlowRowFillSpaced8 {
                         for (hour in 0..23) {
@@ -1436,7 +1436,7 @@ private fun VizSliceCard(
             AppCenterRowEntry() {
                 AppTitleSemiBoldTextEntry(
                     slice.label,
-                    modifier = sharedWeight(1f),
+                    modifier = sharedWeightEntry(1f),
                     maxLines = 1,
                     overflow = SharedOverflowEllipsis,
                 )
@@ -1470,7 +1470,7 @@ private fun VizSliceCard(
                         slice.count.toFloatDirect() / maxCount.toFloatDirect()
                     }
                 },
-                modifier = sharedThenClipEntry(SharedFillMaxWidthHeight8, appExtraSmallShape()),
+                modifier = sharedThenClipEntry(SharedFillMaxWidthHeight8, appExtraSmallShapeEntry()),
             )
             SpacerH6Entry()
             AppSmallTextEntry(

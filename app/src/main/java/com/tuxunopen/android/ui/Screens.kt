@@ -496,7 +496,7 @@ fun CatalogFreshness(state: StoreState) {
     AppCardEntry(
         modifier = SharedFillMaxWidth,
         shape = appExtraLargeShapeEntry(),
-        containerColor = appSurfaceContainerColor(),
+        containerColor = appSurfaceContainerColorEntry(),
     ) {
         Column {
         AppCenterRowEntry(
@@ -506,7 +506,7 @@ fun CatalogFreshness(state: StoreState) {
                 modifier = sharedThenClipEntry(SharedSize44, appLargeShapeEntry())
                     .thenDirect(sharedBackgroundModifierEntry(
                         if (cs.refreshError != null) {
-                            appErrorContainerColor()
+                            appErrorContainerColorEntry()
                         } else {
                             appPrimaryContainerColorEntry()
                         })),
@@ -514,14 +514,14 @@ fun CatalogFreshness(state: StoreState) {
                 AppIconEntry(
                     if (cs.refreshError != null) IconCloudOff else IconStorefront,
                     tint = if (cs.refreshError != null) {
-                        appOnErrorContainerColor()
+                        appOnErrorContainerColorEntry()
                     } else {
                         appOnPrimaryContainerColorEntry()
                     },
                 )
             }
             SpacerW12Entry()
-            AppColumnEntry(modifier = sharedWeight(1f)) {
+            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                 AppTitleBoldTextEntry(
                     text = "共 ${cs.catalog.apps.sizeDirect()} 个开源 App",
                 )
@@ -560,7 +560,7 @@ fun CatalogFreshness(state: StoreState) {
                 AppBodySemiBoldTextEntry(
                     text = state.refreshNote ?: "",
                     color = appPrimaryColorEntry(),
-                    modifier = sharedWeight(1f),
+                    modifier = sharedWeightEntry(1f),
                 )
                 AppIconButtonEntry( onClick = { state.dismissRefreshNote() }) {
                     AppDescribedIconEntry(
@@ -580,10 +580,10 @@ fun CatalogFreshness(state: StoreState) {
 @Composable
 private fun HomeStat(value: String, label: String) {
     AppColumnCentered {
-        AppHeadlineMediumBoldText(value)
+        AppHeadlineMediumBoldTextEntry(value)
         AppTextDirect(
             label,
-            style = appLabelMediumStyle(),
+            style = appLabelMediumStyleEntry(),
         )
     }
 }
@@ -625,7 +625,7 @@ fun HomeScreen(
         }
     }
     AppColumnFillMaxSize {
-        AppTopAppBar(
+        AppTopAppBarEntry(
             title = {
                 AppBoldTextEntry("TuxunOpen")
             },
@@ -647,7 +647,7 @@ fun HomeScreen(
                 }
             },
             scrollBehavior = scrollBehavior,
-            windowInsets = appTopAppBarWindowInsets(),
+            windowInsets = appTopAppBarWindowInsetsEntry(),
         )
         PullToRefreshBox(
             isRefreshing = state.refreshing,
@@ -1264,8 +1264,8 @@ fun HomeScreen(
                 val homeExternal = homeLists.external
                 val homeNewAuto = homeLists.newAuto
                 val homeCategoryGroups = homeLists.categoryGroups
-                val homeListState = rememberSaveableLazyListState("home-scroll")
-                ScrollbarLazyColumn(
+                val homeListState = rememberSaveableLazyListStateEntry("home-scroll")
+                ScrollbarLazyColumnEntry(
                     modifier = SharedFillMaxSize
                         .nestedScrollDirect(scrollBehavior.nestedScrollConnection),
                     state = homeListState,
@@ -1286,9 +1286,9 @@ fun HomeScreen(
                         CardDirect(
                             modifier = SharedFillMaxWidth,
                             shape = appExtraLargeShapeEntry(),
-                            colors = appCardColors(appPrimaryContainerColorEntry(), appOnPrimaryContainerColorEntry()), elevation = appCardElevation(),
+                            colors = appCardColorsEntry(appPrimaryContainerColorEntry(), appOnPrimaryContainerColorEntry()), elevation = appCardElevationEntry(),
                         ) {
-                            AppColumnSpaced12(modifier = SharedPadding20) {
+                            AppColumnSpaced12Entry(modifier = SharedPadding20) {
                                 AppHeadlineSmallBoldTextEntry("图寻开源商店")
                                 // Simpler (v7.5.0): one short
                                 // line; freshness card above
@@ -1330,26 +1330,26 @@ fun HomeScreen(
                             AppCardEntry(
                                 modifier = SharedFillMaxWidth,
                                 shape = appExtraLargeShapeEntry(),
-                                containerColor = appErrorContainerColor(),
+                                containerColor = appErrorContainerColorEntry(),
                             ) {
                                 AppColumnPadding16 {
                                     AppCenterRowEntry(
                                     ) {
                                     AppIconEntry(
                                         IconCloudOff,
-                                        tint = appOnErrorContainerColor(),
+                                        tint = appOnErrorContainerColorEntry(),
                                     )
                                     SpacerW12Entry()
                                     AppColumnEntry(
-                                        modifier = sharedWeight(1f),
+                                        modifier = sharedWeightEntry(1f),
                                     ) {
                                         AppTitleBoldTextEntry(
                                             "离线模式开着",
-                                            color = appOnErrorContainerColor(),
+                                            color = appOnErrorContainerColorEntry(),
                                         )
                                         AppBodyTextEntry(
                                             "目录不刷新、新下载会被拦下。",
-                                            color = appOnErrorContainerColor(),
+                                            color = appOnErrorContainerColorEntry(),
                                         )
                                     }
                                     }
@@ -1503,12 +1503,12 @@ fun HomeScreen(
                                                 .thenDirect(sharedClipModifierEntry(
                                                     appLargeShapeEntry()))
                                                 .thenDirect(sharedBackgroundModifierEntry(
-                                                    appSecondaryContainerColor())),
+                                                    appSecondaryContainerColorEntry())),
                                         ) {
                                             AppDescribedIconEntry(
                                                 icon,
                                                 contentDescription = label,
-                                                tint = appOnSecondaryContainerColor(),
+                                                tint = appOnSecondaryContainerColorEntry(),
                                             )
                                         }
                                         SpacerH8Entry()
@@ -1539,12 +1539,12 @@ fun HomeScreen(
                                             .thenDirect(sharedClipModifierEntry(
                                                 appLargeShapeEntry()))
                                             .thenDirect(sharedBackgroundModifierEntry(
-                                                appSecondaryContainerColor())),
+                                                appSecondaryContainerColorEntry())),
                                     ) {
                                         AppDescribedIconEntry(
                                             IconShuffle,
                                             contentDescription = "随便逛逛",
-                                            tint = appOnSecondaryContainerColor(),
+                                            tint = appOnSecondaryContainerColorEntry(),
                                         )
                                     }
                                     SpacerH8Entry()
@@ -1604,7 +1604,7 @@ fun HomeScreen(
                                                             appSurfaceContainerLowColorEntry(),
                                                     ),
                                                 modifier =
-                                                    sharedWeight(1f), elevation = appCardElevation(),
+                                                    sharedWeightEntry(1f), elevation = appCardElevationEntry(),
                                             ) {
                                                 AppColumnEntry(
                                                     modifier = Modifier
@@ -1616,11 +1616,11 @@ fun HomeScreen(
                                                             .thenDirect(sharedClipModifierEntry(
                                                                 appLargeShapeEntry()))
                                                             .thenDirect(sharedBackgroundModifierEntry(
-                                                                appSecondaryContainerColor())),
+                                                                appSecondaryContainerColorEntry())),
                                                     ) {
                                                         AppIconEntry(
                                                             categoryIcon(cat),
-                                                            tint = appOnSecondaryContainerColor(),
+                                                            tint = appOnSecondaryContainerColorEntry(),
                                                         )
                                                     }
                                                     AppSpacer(
@@ -1637,7 +1637,7 @@ fun HomeScreen(
                                             }
                                         }
                                         if (pairStart + 1 >= gridCategories.sizeDirect()) {
-                                            AppSpacer(sharedWeight(1f))
+                                            AppSpacer(sharedWeightEntry(1f))
                                         }
                                     }
                                 }
@@ -1656,7 +1656,7 @@ fun HomeScreen(
                         }
                         itemDirect(key = "featured-cards", contentType = "featured-cards") {
                             val rowState = rememberLazyListStateDirect()
-                            ScrollbarLazyRow(
+                            ScrollbarLazyRowEntry(
                                 state = rowState,
                                 flingBehavior = rememberSnapFlingBehavior(
                                     rowState,
@@ -1787,10 +1787,10 @@ fun HomeScreen(
                                 ) {
                                     AppIconEntry(featured, size = 72)
                                     SpacerW14Entry()
-                                    AppColumnEntry(modifier = sharedWeight(1f)) {
+                                    AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                                         AppTextDirect(
                                             "今日推荐",
-                                            style = appLabelLargeStyle(),
+                                            style = appLabelLargeStyleEntry(),
                                             color = appOnPrimaryContainerColorEntry(),
                                         )
                                         AppHeadlineSmallBoldTextEntry(featured.name, color = appOnPrimaryContainerColorEntry(), maxLines = 2, overflow =
@@ -1828,7 +1828,7 @@ fun HomeScreen(
                             AppCenterRowEntry(
                                 modifier = SharedFillMaxWidth,
                             ) {
-                                AppBoxEntry(modifier = sharedWeight(1f)) {
+                                AppBoxEntry(modifier = sharedWeightEntry(1f)) {
                                     SectionTitleDirect("最近看过")
                                 }
                                 androidx.compose.material3.TextButton(
@@ -1913,7 +1913,7 @@ fun HomeScreen(
                         androidx.compose.material3.OutlinedButton(
                             onClick = pickRandomHome,
                             shapes = appButtonShapesEntry(),
-                            modifier = SharedFillMaxWidthHeightInMin52, border = appOutlinedButtonBorder(true),
+                            modifier = SharedFillMaxWidthHeightInMin52, border = appOutlinedButtonBorderEntry(true),
                             contentPadding = SharedButtonContentPadding,
                         ) {
                             AppPlainTextEntry(
@@ -2403,7 +2403,7 @@ fun CategoryScreen(
     }
     // Fix (v6.94.0): saveable per-category scroll;
     // detail back / tab switch no longer jumps top.
-    val catListState = rememberSaveableLazyListState("cat-scroll-" + selected)
+    val catListState = rememberSaveableLazyListStateEntry("cat-scroll-" + selected)
     val catTopVisible = rememberTopBarVisible(catListState)
     // Perf (v9.5.0): the chip counts used to be
     // remembered inside the auto-hiding
@@ -2438,13 +2438,13 @@ fun CategoryScreen(
         }
     }
     AppColumnFillMaxSize {
-        AppTopAppBar(
+        AppTopAppBarEntry(
             title = { AppBoldTextEntry("分类") },
-            windowInsets = appTopAppBarWindowInsets(),
+            windowInsets = appTopAppBarWindowInsetsEntry(),
         )
         // FlowRow (v2.3.0): all categories visible, wrapping
         // instead of hiding off the right edge.
-        AppExpandVisibility(catTopVisible) {
+        AppExpandVisibilityEntry(catTopVisible) {
         AppFlowRowSpaced8(modifier = SharedFillMaxWidthPaddingH16V8) {
             for (category in orderedCategories) {
                 AppFilterChipEntry(
@@ -2588,10 +2588,10 @@ fun categoryFeatured(apps: List<CatalogApp>): List<CatalogApp> {
 @Composable
 private fun CategoryStat(value: String, label: String) {
     AppColumnCentered {
-        AppHeadlineMediumBoldText(value, color = appOnPrimaryContainerColorEntry())
+        AppHeadlineMediumBoldTextEntry(value, color = appOnPrimaryContainerColorEntry())
         AppTextDirect(
             label,
-            style = appLabelMediumStyle(),
+            style = appLabelMediumStyleEntry(),
             color = appOnPrimaryContainerColorEntry(),
         )
     }
@@ -2672,7 +2672,7 @@ private fun CategoryHeaderStats(
                     color = appOnPrimaryContainerColorEntry(),
                     maxLines = 2,
                     overflow = SharedOverflowEllipsis,
-                    modifier = sharedWeight(1f),
+                    modifier = sharedWeightEntry(1f),
                 )
             }
             SpacerH14Entry()
@@ -2734,7 +2734,7 @@ private fun CategoryFeaturedRow(
 ) {
     Column {
         SectionTitleDirect("本分类精选")
-        ScrollbarLazyRow(
+        ScrollbarLazyRowEntry(
             horizontalArrangement = SpacedBy12,
             contentPadding = RowContentPadding2,
             modifier = SharedFillMaxWidth,
@@ -2743,14 +2743,14 @@ private fun CategoryFeaturedRow(
                 AppCardEntry(
                     onClick = { onApp(app) },
                     shape = appExtraLargeShapeEntry(),
-                    containerColor = appSurfaceContainerColor(),
+                    containerColor = appSurfaceContainerColorEntry(),
                     modifier = SharedWidthIn220To280,
                 ) {
                     AppColumnPadding16 {
                         AppCenterRowEntry() {
                             AppIconEntry(app, size = 56)
                             SpacerW12Entry()
-                            AppColumnEntry(modifier = sharedWeight(1f)) {
+                            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                                 AppTitleSemiBoldTextEntry(
                                     app.name,
                                     maxLines = 2,
@@ -2778,11 +2778,11 @@ private fun CategoryFeaturedRow(
                                 (app.stars?.letDirect {
                                     " · ★ " + formatStarsEntry(it)
                                 } ?: ""),
-                            style = appLabelMediumStyle(),
+                            style = appLabelMediumStyleEntry(),
                             color = appOnSurfaceVariantColorEntry(),
                         )
                         SpacerH12Entry()
-                        InstallButton(
+                        InstallButtonEntry(
                             app = app,
                             installed = state.installed(app),
                             download = state.downloads[app.id]
@@ -2803,7 +2803,7 @@ private fun CategoryFeaturedRow(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
-    var query by rememberSaveableEmptyStringState()
+    var query by rememberSaveableEmptyStringStateEntry()
     val context = appContextEntry()
     var history by rememberDirect {
         mutableStateDirect(
@@ -2811,9 +2811,9 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         )
     }
     AppColumnFillMaxSize {
-        AppTopAppBar(
+        AppTopAppBarEntry(
             title = { AppBoldTextEntry("搜索") },
-            windowInsets = appTopAppBarWindowInsets(),
+            windowInsets = appTopAppBarWindowInsetsEntry(),
         )
         AppOutlinedTextFieldEntry(
             value = query,
@@ -2896,7 +2896,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 }
             }
         }
-        val searchListState = rememberSaveableLazyListState("search-scroll")
+        val searchListState = rememberSaveableLazyListStateEntry("search-scroll")
         val searchTopVisible =
             rememberTopBarVisible(searchListState)
         // Slim (v6.22.0): the toggle/bucket/license/
@@ -2910,7 +2910,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             mutableStateDirect<String?>(null)
         }
         var showSaveSearch by rememberFalseStateEntry()
-        var saveSearchName by rememberEmptyStringState()
+        var saveSearchName by rememberEmptyStringStateEntry()
         var saveSearchPinned by rememberFalseStateEntry()
         var saveSearchError by rememberDirect {
             mutableStateDirect<String?>(null)
@@ -2929,7 +2929,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             hapticsTickDirect()
         }
         val conditionMeaningful = query.isNotBlankDirect() || anyFilter
-        AppExpandVisibility(searchTopVisible &&
+        AppExpandVisibilityEntry(searchTopVisible &&
                 (state.savedSearches.isNotEmptyDirect() ||
                     conditionMeaningful)) {
         AppFlowRowFillH16V2Spaced8 {
@@ -2993,7 +2993,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 title = { AppPlainTextEntry("保存当前搜索条件") },
                 text = {
                     AppColumnEntry(
-                        modifier = Modifier.verticalScrollWithScrollbar(),
+                        modifier = Modifier.verticalScrollWithScrollbarEntry(),
                     ) {
                         AppBodyTextEntry(
                             "会保存关键词和分类，下次点一下" +
@@ -3020,7 +3020,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                         AppCenterRowEntry(
                             modifier = SharedPaddingTop8,
                         ) {
-                            AppCheckbox(
+                            AppCheckboxEntry(
                                 checked = saveSearchPinned,
                                 onCheckedChange = {
                                     saveSearchPinned = it
@@ -3077,7 +3077,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 onDismissRequest = { showSavedManager = false },
                 title = { AppPlainTextEntry("管理保存的搜索") },
                 text = {
-                    AppColumnSpaced10Entry(modifier = Modifier.verticalScrollWithScrollbar()) {
+                    AppColumnSpaced10Entry(modifier = Modifier.verticalScrollWithScrollbarEntry()) {
                         if (state.savedSearches.isEmptyDirect()) {
                             AppBodyTextEntry(
                                 "还没有保存的搜索。选好筛选后点" +
@@ -3098,7 +3098,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                                         )
                                         SpacerW6Entry()
                                     }
-                                    AppTitleSmallSemiBoldTextEntry(saved.name, modifier = sharedWeight(1f))
+                                    AppTitleSmallSemiBoldTextEntry(saved.name, modifier = sharedWeightEntry(1f))
                                 }
                                 AppSmallTextEntry(
                                     saved.summary() +
@@ -3165,7 +3165,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             rememberDirect(searchCatCounts) {
                 orderedCategories(searchCatCounts, true)
             }
-        AppExpandVisibility(searchTopVisible) {
+        AppExpandVisibilityEntry(searchTopVisible) {
         AppFlowRowFillH16V2Spaced8 {
             for (cat in searchCategories) {
                 AppFilterChipEntry(
@@ -3257,7 +3257,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         AppTextDirect(
             "找到 ${results.sizeDirect()} 个" +
                 (categoryFilter?.letDirect { "（分类：$it）" } ?: ""),
-            style = appLabelLargeStyle(),
+            style = appLabelLargeStyleEntry(),
             color = appOnSurfaceVariantColorEntry(),
             modifier = SharedPaddingH16V2,
         )
@@ -3288,7 +3288,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             // filters in one tap, hot words, and the most-starred
             // apps to keep browsing. Whole column scrolls.
             AppColumnSpaced10Entry(modifier = SharedFillMaxSize
-                    .verticalScrollWithScrollbar()
+                    .verticalScrollWithScrollbarEntry()
                     .thenDirect(SharedPaddingH16V12)) {
                 EmptyStateDirect(
                     icon = IconSearchOff,
@@ -3629,11 +3629,11 @@ fun BatchProgressCard(state: StoreState) {
             AppLinearProgressEntry(
                 progress = { fraction },
                 modifier = SharedFillMaxWidth.heightDirect(10.dpDirect())
-                    .thenDirect(sharedClipModifierEntry(appExtraSmallShape())),
+                    .thenDirect(sharedClipModifierEntry(appExtraSmallShapeEntry())),
             )
             AppTextDirect(
                 text = "总进度 ${(fraction * 100).toIntDirect()}%",
-                style = appLabelMediumStyle(),
+                style = appLabelMediumStyleEntry(),
                 color = appOnPrimaryContainerColorEntry(),
                 modifier = SharedPaddingTop6,
             )
@@ -3649,7 +3649,7 @@ fun UpdatesScreen(
     onOpenChangelog: () -> Unit = {},
 ) {
     AppColumnFillMaxSize {
-        AppTopAppBar(
+        AppTopAppBarEntry(
             title = { AppBoldTextEntry("更新") },
             actions = {
                 AppIconButtonEntry( onClick = {
@@ -3659,7 +3659,7 @@ fun UpdatesScreen(
                     AppDescribedIconEntry(IconRefresh, contentDescription = "重新检测")
                 }
             },
-            windowInsets = appTopAppBarWindowInsets(),
+            windowInsets = appTopAppBarWindowInsetsEntry(),
         )
         // Reading installedTick makes this recompose after installs.
         @Suppress("UNUSED_EXPRESSION")
@@ -3674,7 +3674,7 @@ fun UpdatesScreen(
         val ignored = updateLists[2]
         val upToDate = updateLists[3]
         var onlyUpdatable by rememberSaveableTrueState()
-        val updatesListState = rememberSaveableLazyListState("updates-scroll")
+        val updatesListState = rememberSaveableLazyListStateEntry("updates-scroll")
         val updatesTopVisible =
             rememberTopBarVisible(updatesListState)
         var ignoredExpanded by rememberSaveableFalseStateEntry()
@@ -3689,7 +3689,7 @@ fun UpdatesScreen(
         // v6.19.0: all update sorts (size/newest/oldest) and
         // eleven filters deleted (user: nobody sorts updates
         // by size); only 可更新/全部 remain, auto-hiding.
-        AppExpandVisibility(updatesTopVisible &&
+        AppExpandVisibilityEntry(updatesTopVisible &&
                 installedApps.isNotEmptyDirect()) {
             AppFlowRowFillH16V4Spaced8 {
                 AppFilterChipEntry(
@@ -3857,7 +3857,7 @@ fun UpdatesScreen(
                         AppCardEntry(
                             modifier = SharedFillMaxWidth,
                             shape = appExtraLargeShapeEntry(),
-                            containerColor = appSurfaceContainerColor(),
+                            containerColor = appSurfaceContainerColorEntry(),
                         ) {
                             AppColumnEntry(
                                 modifier = Modifier
@@ -3904,7 +3904,7 @@ fun UpdatesScreen(
                                     AppSpacer(
                                         SharedHeight12,
                                     )
-                                    AppButtonFull(
+                                    AppButtonFullEntry(
                                         onClick = {
                                             batchUpdates
                                                 .forEachDirect {
@@ -4178,10 +4178,10 @@ fun HomeSkeleton() {
         animationSpec = SharedSkeletonPulse,
         label = "skeleton-alpha",
     )
-    val block = appSurfaceContainerHighColor()
+    val block = appSurfaceContainerHighColorEntry()
         .copy(alpha = alpha)
     AppColumnSpaced10Entry(modifier = SharedFillMaxSize
-            .verticalScrollWithScrollbar()
+            .verticalScrollWithScrollbarEntry()
             .thenDirect(SharedPaddingH16V12)) {
         AppTitleSemiBoldTextEntry(
             "正在加载目录…",
@@ -4193,12 +4193,12 @@ fun HomeSkeleton() {
         )
         AppRowSpaced10 {
             AppBoxEntry(
-                modifier = sharedWeight(1f).thenDirect(SharedHeight96)
+                modifier = sharedWeightEntry(1f).thenDirect(SharedHeight96)
                     .thenDirect(sharedClipModifierEntry(appExtraLargeShapeEntry()))
                     .thenDirect(sharedBackgroundModifierEntry(block)),
             )
             AppBoxEntry(
-                modifier = sharedWeight(1f).thenDirect(SharedHeight96)
+                modifier = sharedWeightEntry(1f).thenDirect(SharedHeight96)
                     .thenDirect(sharedClipModifierEntry(appExtraLargeShapeEntry()))
                     .thenDirect(sharedBackgroundModifierEntry(block)),
             )
@@ -4217,19 +4217,19 @@ fun HomeSkeleton() {
                             .thenDirect(sharedBackgroundModifierEntry(block)),
                     )
                     SpacerW14Entry()
-                    AppColumnEntry(modifier = sharedWeight(1f)) {
+                    AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                         AppBoxEntry(
-                            modifier = sharedThenClipEntry(SharedFillMaxWidth55Height18, appSmallShape())
+                            modifier = sharedThenClipEntry(SharedFillMaxWidth55Height18, appSmallShapeEntry())
                                 .thenDirect(sharedBackgroundModifierEntry(block)),
                         )
                         SpacerH8Entry()
                         AppBoxEntry(
-                            modifier = sharedThenClipEntry(SharedFillMaxWidth85Height14, appSmallShape())
+                            modifier = sharedThenClipEntry(SharedFillMaxWidth85Height14, appSmallShapeEntry())
                                 .thenDirect(sharedBackgroundModifierEntry(block)),
                         )
                         SpacerH8Entry()
                         AppBoxEntry(
-                            modifier = sharedThenClipEntry(SharedFillMaxWidth40Height12, appSmallShape())
+                            modifier = sharedThenClipEntry(SharedFillMaxWidth40Height12, appSmallShapeEntry())
                                 .thenDirect(sharedBackgroundModifierEntry(block)),
                         )
                     }
@@ -4285,7 +4285,7 @@ private val ONBOARDING_PAGES = listOfDirect(
 fun OnboardingScreen(onFinish: () -> Unit) {
     val pages = ONBOARDING_PAGES
     val pagerState = rememberPagerState(pageCount = { pages.sizeDirect() })
-    val scope = appCoroutineScope()
+    val scope = appCoroutineScopeEntry()
     val page = pagerState.currentPage
     AppColumnEntry(
         modifier = SharedFillMaxSize
@@ -4301,11 +4301,11 @@ fun OnboardingScreen(onFinish: () -> Unit) {
         }
         HorizontalPager(
             state = pagerState,
-            modifier = sharedWeight(1f).thenDirect(SharedFillMaxWidth),
+            modifier = sharedWeightEntry(1f).thenDirect(SharedFillMaxWidth),
         ) { index ->
             val (icon, title, body) = pages[index]
             AppColumnCenterBoth(modifier = SharedFillMaxSize
-                    .verticalScrollWithScrollbar()
+                    .verticalScrollWithScrollbarEntry()
                     .thenDirect(SharedPaddingH8V12)) {
                 AppCenterBoxEntry(
                     modifier = sharedThenClipEntry(SharedSize120, appExtraLargeShapeEntry())
@@ -4319,7 +4319,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     )
                 }
                 SpacerH28Entry()
-                AppHeadlineMediumBoldText(title)
+                AppHeadlineMediumBoldTextEntry(title)
                 SpacerH12Entry()
                 AppLargeTextEntry(
                     body,
@@ -4341,7 +4341,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                             if (i == page) {
                                 appPrimaryColorEntry()
                             } else {
-                                appSurfaceContainerHighColor()
+                                appSurfaceContainerHighColorEntry()
                             })),
                 )
             }

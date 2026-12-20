@@ -128,7 +128,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                     tint = appPrimaryColorEntry(),
                 )
                 SpacerW16Entry()
-                AppColumnEntry(modifier = sharedWeight(1f)) {
+                AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                     AppTitleSemiBoldTextEntry(
                         "我的评分和笔记",
                     )
@@ -398,7 +398,7 @@ fun RatingsScreen(
                             AppIconEntry(app, size = 48)
                             SpacerW14Entry()
                         }
-                        AppColumnEntry(modifier = sharedWeight(1f)) {
+                        AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                             AppTitleSemiBoldTextEntry(
                                 app?.name
                                     ?: (entry.appId + "（已不在目录里）"),
@@ -535,7 +535,7 @@ fun DownloadPlanCard(state: StoreState) {
                 tint = appPrimaryColorEntry(),
             )
             SpacerW16Entry()
-            AppColumnEntry(modifier = sharedWeight(1f)) {
+            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                 AppTitleTextEntry(
                     "下载计划",
                 )
@@ -571,7 +571,7 @@ fun DownloadPlanCard(state: StoreState) {
                     isOnline -> "现在用的是移动数据（或非 Wi-Fi 网络）。"
                     else -> "现在没网。"
                 },
-                modifier = sharedWeight(1f),
+                modifier = sharedWeightEntry(1f),
             )
             AppTextButtonEntry(
                 onClick = {
@@ -604,8 +604,8 @@ fun DownloadPlanCard(state: StoreState) {
         }
         SpacerH10Entry()
         AppCenterRowEntry() {
-            AppColumnEntry(modifier = sharedWeight(1f)) {
-                AppTitleSmallText("只在每天某个时段下载大包")
+            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
+                AppTitleSmallTextEntry("只在每天某个时段下载大包")
                 AppBodyTextEntry(
                     if (plan.windowEnabled) {
                         "时段 ${plan.startHour}:00–${plan.endHour}:00，" +
@@ -711,7 +711,7 @@ private fun ChangeAppRow(
         ) {
             AppIconEntry(app, size = 44)
             SpacerW12Entry()
-            AppColumnEntry(modifier = sharedWeight(1f)) {
+            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                 AppTitleSemiBoldTextEntry(
                     app.name,
                 )
@@ -968,7 +968,7 @@ fun CatalogChangesScreen(
                 AppCenterRowEntry(
                     modifier = SharedFillMaxWidth,
                 ) {
-                    AppBoxEntry(modifier = sharedWeight(1f)) {
+                    AppBoxEntry(modifier = sharedWeightEntry(1f)) {
                         SectionTitleDirect(
                             "变更历史（记了 ${state.changeHistory.sizeDirect()} 次）",
                         )
@@ -1042,7 +1042,7 @@ fun CatalogChangesScreen(
                                 tint = appPrimaryColorEntry(),
                             )
                             SpacerW12Entry()
-                            AppColumnEntry(modifier = sharedWeight(1f)) {
+                            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                                 AppTitleSemiBoldTextEntry(
                                     record.summary(),
                                 )
@@ -1176,7 +1176,7 @@ fun CatalogChangesScreen(
                             AppRowSpaced10Bottom(modifier = SharedFillMaxWidth
                                     .horizontalScrollWithScrollbar()) {
                                 for (point in points) {
-                                    AppColumnCentered(modifier = Modifier.semanticsDirect {
+                                    AppColumnCenteredEntry(modifier = Modifier.semanticsDirect {
                                             contentDescription =
                                                 formatDateTimeEntry(
                                                     point.dateMillis,
@@ -1195,7 +1195,7 @@ fun CatalogChangesScreen(
                                                         maxTotal).dpDirect(),
                                                 )
                                                 .thenDirect(sharedClipModifierEntry(
-                                                    appSmallShape()))
+                                                    appSmallShapeEntry()))
                                                 .thenDirect(sharedBackgroundModifierEntry(
                                                     appPrimaryColorEntry())),
                                         )
@@ -1324,14 +1324,14 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                             color = appPrimaryColorEntry(),
                             modifier = SharedWidth28,
                         )
-                        AppColumnEntry(modifier = sharedWeight(1f)) {
+                        AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                             AppTitleSemiBoldTextEntry(
                                 section.label +
                                     if (hidden) "（已隐藏）" else "",
                                 color = if (hidden) {
                                     appOnSurfaceVariantColorEntry()
                                 } else {
-                                    appOnSurfaceColor()
+                                    appOnSurfaceColorEntry()
                                 },
                             )
                             AppBodyTextEntry(
@@ -1401,7 +1401,7 @@ fun AccessibilityFontCard(state: StoreState) {
                 tint = appPrimaryColorEntry(),
             )
             SpacerW16Entry()
-            AppColumnEntry(modifier = sharedWeight(1f)) {
+            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                 AppTitleTextEntry(
                     "字体大小",
                 )
@@ -1479,7 +1479,7 @@ fun DownloadRetryCard(state: StoreState) {
                 tint = appPrimaryColorEntry(),
             )
             SpacerW16Entry()
-            AppColumnEntry(modifier = sharedWeight(1f)) {
+            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                 AppTitleTextEntry(
                     "下载失败自动重试",
                 )

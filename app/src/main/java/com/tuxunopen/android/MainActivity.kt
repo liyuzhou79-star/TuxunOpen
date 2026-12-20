@@ -5,6 +5,9 @@
 
 package com.tuxunopen.android
 
+import com.tuxunopen.android.ui.AppNavigationBarItemEntry
+import com.tuxunopen.android.ui.appCoroutineScopeEntry
+
 import com.tuxunopen.android.ui.appContextEntry
 import com.tuxunopen.android.ui.rememberFalseStateEntry
 import com.tuxunopen.android.ui.appTextButtonColorsEntry
@@ -318,7 +321,7 @@ private data class NavTarget(
 @Composable
 private fun StoreRoot(shortcut: String? = null) {
     val context = appContextEntry()
-    val scope = appCoroutineScope()
+    val scope = appCoroutineScopeEntry()
     val state = rememberDirect { StoreState(context.applicationContext, scope) }
     // v1.7.0 dynamic-shortcut landing: open the real page the
     // long-press entry named, everything else starts at home.
@@ -504,7 +507,7 @@ private fun StoreRoot(shortcut: String? = null) {
                         windowInsets =
                             appNavigationBarWindowInsets(),
                     ) {
-                        AppNavigationBarItem(
+                        AppNavigationBarItemEntry(
                             selected = tab == Tab.HOME,
                             onClick = {
                                 tab = Tab.HOME
@@ -513,7 +516,7 @@ private fun StoreRoot(shortcut: String? = null) {
                             icon = { AppDescribedIconEntry(Icons.Filled.Home, contentDescription = "首页") },
                             label = { AppPlainTextEntry("首页") },
                         )
-                        AppNavigationBarItem(
+                        AppNavigationBarItemEntry(
                             selected = tab == Tab.CATEGORY,
                             onClick = {
                                 tab = Tab.CATEGORY
@@ -524,7 +527,7 @@ private fun StoreRoot(shortcut: String? = null) {
                             },
                             label = { AppPlainTextEntry("分类") },
                         )
-                        AppNavigationBarItem(
+                        AppNavigationBarItemEntry(
                             selected = tab == Tab.UPDATES,
                             onClick = {
                                 tab = Tab.UPDATES
@@ -546,7 +549,7 @@ private fun StoreRoot(shortcut: String? = null) {
                             },
                             label = { AppPlainTextEntry("更新") },
                         )
-                        AppNavigationBarItem(
+                        AppNavigationBarItemEntry(
                             selected = tab == Tab.MY,
                             onClick = {
                                 tab = Tab.MY

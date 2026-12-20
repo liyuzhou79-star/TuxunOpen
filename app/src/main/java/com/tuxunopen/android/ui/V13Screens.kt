@@ -78,7 +78,7 @@ fun CatalogSourceCard(state: StoreState) {
                 tint = appPrimaryColorEntry(),
             )
             SpacerW16Entry()
-            AppColumnEntry(modifier = sharedWeight(1f)) {
+            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                 AppTitleTextEntry(
                     "目录镜像源",
                 )
@@ -124,7 +124,7 @@ fun CatalogSourceCard(state: StoreState) {
                     onClick = { state.updateCatalogSource(source) },
                 )
                 SpacerW8Entry()
-                AppColumnEntry(modifier = sharedWeight(1f)) {
+                AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                     AppTextDirect(
                         source.label +
                             if (source == selected) "（当前选择）" else "",
@@ -174,7 +174,7 @@ fun StoragePolicyRows(state: StoreState) {
                 tint = appPrimaryColorEntry(),
             )
             SpacerW16Entry()
-            AppColumnEntry(modifier = sharedWeight(1f)) {
+            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                 AppTitleTextEntry(
                     "离线包保留多久",
                 )
@@ -225,8 +225,8 @@ private data class StorageRowSpec(
 @Composable
 fun StorageScreen(state: StoreState, onBack: () -> Unit) {
     val context = appContextEntry()
-    var tick by rememberZeroIntState()
-    var feedback by rememberEmptyStringState()
+    var tick by rememberZeroIntStateEntry()
+    var feedback by rememberEmptyStringStateEntry()
     var confirm by rememberNullState<String>()
     @Suppress("UNUSED_EXPRESSION")
     tick
@@ -315,7 +315,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
     AppColumnFillMaxSize {
         SubTopBarDirect("存储占用管理", onBack)
         AppColumnSpaced10Entry(modifier = SharedFillMaxSize
-                .verticalScrollWithScrollbar()
+                .verticalScrollWithScrollbarEntry()
                 .thenDirect(SharedPaddingH16V12)) {
             AppCardEntry(
                 modifier = SharedFillMaxWidth,
@@ -379,7 +379,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                                 tint = appPrimaryColorEntry(),
                             )
                             SpacerW14Entry()
-                            AppColumnEntry(modifier = sharedWeight(1f)) {
+                            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                                 AppTitleTextEntry(
                                     row.title,
                                 )
@@ -525,7 +525,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
             text = {
                 AppTextDirect(
                     body,
-                    modifier = Modifier.verticalScrollWithScrollbar(),
+                    modifier = Modifier.verticalScrollWithScrollbarEntry(),
                 )
             },
             confirmButton = {
@@ -607,7 +607,7 @@ fun ChangelogScreen(
     }
     val active = activePair.firstDirect()
     val activeBytes = activePair.secondDirect()
-    var expanded by rememberEmptyStringSetState()
+    var expanded by rememberEmptyStringSetStateEntry()
     // Slim (v5.4.0): list defaults to first 15; expand-all /
     // collapse-all for the notes still cover every update.
     var showAllChangelog by rememberSaveableFalseStateEntry()
@@ -647,7 +647,7 @@ fun ChangelogScreen(
                                     } +
                                     "，共 " +
                                     formatSizeEntry(activeBytes),
-                                modifier = sharedWeight(1f),
+                                modifier = sharedWeightEntry(1f),
                             )
                             if (active.isNotEmptyDirect()) {
                                 AppButtonEntry(
@@ -716,7 +716,7 @@ fun ChangelogScreen(
                                     " · 发布于 ${formatDateEntry(app.publishedAt)}" +
                                     if (ignored) " · 已忽略" else "",
                                 color = appOnSurfaceVariantColorEntry(),
-                                modifier = sharedWeight(1f),
+                                modifier = sharedWeightEntry(1f),
                             )
                             AppTextButtonEntry( onClick = {
                                 expanded = if (isExpanded) {

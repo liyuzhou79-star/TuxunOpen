@@ -97,8 +97,8 @@ fun GitHubScreen(
     onBack: () -> Unit,
 ) {
     val context = appContextEntry()
-    val clipboard = appClipboardManager()
-    val scope = appCoroutineScope()
+    val clipboard = appClipboardManagerEntry()
+    val scope = appCoroutineScopeEntry()
     var user by rememberDirect { mutableStateDirect(GitHubAuth.cachedUser(context)) }
     var signedIn by rememberDirect {
         mutableStateDirect(GitHubAuth.token(context) != null)
@@ -107,7 +107,7 @@ fun GitHubScreen(
     var busy by rememberFalseStateEntry()
     var message by rememberNullState<String>()
     var starredApps by rememberDirect { mutableStateDirect<List<CatalogApp>?>(null) }
-    var unmatchedCount by rememberZeroIntState()
+    var unmatchedCount by rememberZeroIntStateEntry()
     var pollJob by rememberNullState<Job>()
 
     fun stopPolling() {
@@ -302,8 +302,8 @@ fun GitHubScreen(
 
     AppColumnFillMaxSize {
         SubTopBarDirect("GitHub 账号", onBack)
-        AppColumnSpaced12(modifier = SharedFillMaxSize
-                .verticalScrollWithScrollbar()
+        AppColumnSpaced12Entry(modifier = SharedFillMaxSize
+                .verticalScrollWithScrollbarEntry()
                 .thenDirect(SharedPaddingH16V12)) {
             val currentDevice = device
             when {
@@ -313,7 +313,7 @@ fun GitHubScreen(
                         shape = appExtraLargeShapeEntry(),
                         containerColor = appSurfaceContainerLowColorEntry(),
                     ) {
-                        AppColumnCentered(modifier = SharedPadding22) {
+                        AppColumnCenteredEntry(modifier = SharedPadding22) {
                             AppTitleSemiBoldTextEntry(
                                 "在 GitHub 页面输入这个验证码",
                             )
@@ -324,13 +324,13 @@ fun GitHubScreen(
                                 fontSize = 40.spDirect(),
                                 fontWeight = SharedFontWeightBold,
                                 letterSpacing = 4.spDirect(),
-                                color = appOnSurfaceColor(),
+                                color = appOnSurfaceColorEntry(),
                             )
                             SpacerH16Entry()
                             AppButtonEntry(
                                 onClick = {
                                     hapticsTickDirect()
-                                    context.safeOpenUrl(
+                                    context.safeOpenUrlEntry(
                                         currentDevice.verificationUri,
                                     )
                                 },
@@ -354,7 +354,7 @@ fun GitHubScreen(
                             SpacerH16Entry()
                             AppCenterRowEntry(
                             ) {
-                                AppLoading20()
+                                AppLoading20Entry()
                                 SpacerW10Entry()
                                 AppBodyTextEntry(
                                     "等你在 GitHub 上确认…",
@@ -382,7 +382,7 @@ fun GitHubScreen(
                         ) {
                             GitHubAvatar(user?.avatarUrl)
                             SpacerW14Entry()
-                            AppColumnEntry(modifier = sharedWeight(1f)) {
+                            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                                 AppHeadlineBoldTextEntry(
                                     user?.login?.letDirect { "@$it" }
                                         ?: "已登录 GitHub",
@@ -399,7 +399,7 @@ fun GitHubScreen(
                     when {
                         shelf == null && busy -> AppCenterRowEntry(
                         ) {
-                            AppLoading20()
+                            AppLoading20Entry()
                             SpacerW10Entry()
                             AppPlainTextEntry("正在拉你的星标名单…")
                         }
@@ -427,7 +427,7 @@ fun GitHubScreen(
                                         SpacerW12Entry()
                                         AppColumnEntry(
                                             modifier =
-                                                sharedWeight(1f),
+                                                sharedWeightEntry(1f),
                                         ) {
                                             AppTitleSemiBoldTextEntry(
                                                 app.name,
@@ -580,7 +580,7 @@ fun GitHubStarButton(app: CatalogApp) {
     }
     val repo = repoParts?.firstDirect() ?: return
     val context = appContextEntry()
-    val scope = appCoroutineScope()
+    val scope = appCoroutineScopeEntry()
     var starred by rememberNullState<Boolean>(app.id)
     var busy by rememberFalseStateEntry(app.id)
     var note by rememberNullState<String>(app.id)

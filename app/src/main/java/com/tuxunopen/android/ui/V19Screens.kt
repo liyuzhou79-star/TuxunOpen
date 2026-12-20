@@ -379,7 +379,7 @@ fun SubscriptionManageScreen(
     }
     val categoryCounts = subIndex.firstDirect()
     var authorsExpanded by rememberSaveableFalseStateEntry()
-    var authorQuery by rememberSaveableEmptyStringState()
+    var authorQuery by rememberSaveableEmptyStringStateEntry()
     var expandedKey by rememberSaveableNullState<String>()
     var confirmClear by rememberFalseStateEntry()
     var note by rememberNullState<String>()
@@ -461,7 +461,7 @@ fun SubscriptionManageScreen(
                                 "${authorSubs.sizeDirect()} 位作者、" +
                                 "${state.subscriptions.sizeDirect()} 个单应用更新",
                             color = appOnPrimaryContainerColorEntry(),
-                            modifier = sharedWeight(1f),
+                            modifier = sharedWeightEntry(1f),
                         )
                     }
                     if (recentHits.isNotEmptyDirect()) {
@@ -589,7 +589,7 @@ fun SubscriptionManageScreen(
                         ) {
                             AppIconEntry(app)
                             SpacerW14Entry()
-                            AppColumnEntry(modifier = sharedWeight(1f)) {
+                            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                                 AppTitleSemiBoldTextEntry(
                                     app.name,
                                 )
@@ -835,7 +835,7 @@ fun SubscriptionManageScreen(
                         ) {
                             AppIconEntry(app, size = 44)
                             SpacerW14Entry()
-                            AppColumnEntry(modifier = sharedWeight(1f)) {
+                            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                                 AppTitleTextEntry(
                                     app.name,
                                     maxLines = 1,
@@ -949,7 +949,7 @@ private fun SubscriptionRow(
                     tint = appPrimaryColorEntry(),
                 )
                 SpacerW16Entry()
-                AppColumnEntry(modifier = sharedWeight(1f)) {
+                AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                     AppTitleTextEntry(
                         sub.displayLabel,
                     )
@@ -991,7 +991,7 @@ private fun SubscriptionRow(
                     AppCenterRowEntry(
                         modifier = SharedFillMaxWidthPaddingVertical6,
                     ) {
-                        AppColumnEntry(modifier = sharedWeight(1f)) {
+                        AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                             AppTitleSmallSemiBoldTextEntry("更新也提醒")
                             AppBodyTextEntry(
                                 "这个订阅下的 App 出新版时也提醒，" +
@@ -1048,7 +1048,7 @@ private fun SubscriptionRow(
                         ) {
                             AppIconEntry(app, size = 40)
                             SpacerW12Entry()
-                            AppColumnEntry(modifier = sharedWeight(1f)) {
+                            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                                 AppTextDirect(
                                     app.name,
                                     style = sharedTextStyleEntry(9, SharedFontWeightSemiBold),
@@ -1156,7 +1156,7 @@ private fun PerfBar(
         ) {
             AppBodyTextEntry(
                 label,
-                modifier = sharedWeight(1f),
+                modifier = sharedWeightEntry(1f),
             )
             SpacerW12Entry()
             AppBodySemiBoldTextEntry(
@@ -1164,14 +1164,14 @@ private fun PerfBar(
                 color = if (over) {
                     appErrorColorEntry()
                 } else {
-                    appOnSurfaceColor()
+                    appOnSurfaceColorEntry()
                 },
             )
         }
         SpacerH4Entry()
         AppLinearProgressEntry(
             progress = { fraction.coerceInDirect(0f, 1f) },
-            modifier = sharedThenClipEntry(SharedFillMaxWidthHeight6, appExtraSmallShape()),
+            modifier = sharedThenClipEntry(SharedFillMaxWidthHeight6, appExtraSmallShapeEntry()),
             color = if (over) { appErrorColorEntry() } else { appPrimaryColorEntry() },
         )
     }
@@ -1199,7 +1199,7 @@ private fun PerfKindCard(summary: PerfKindSummary) {
                 },
             )
             SpacerW10Entry()
-            AppColumnEntry(modifier = sharedWeight(1f)) {
+            AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                 AppTitleBoldTextEntry(
                     kind.label,
                 )
@@ -1264,8 +1264,8 @@ fun PerformanceScreen(
     onBack: () -> Unit,
 ) {
     val context = appContextEntry()
-    val clipboard = appClipboardManager()
-    var tick by rememberZeroIntState()
+    val clipboard = appClipboardManagerEntry()
+    var tick by rememberZeroIntStateEntry()
     var note by rememberNullState<String>()
     var confirmClearPerf by rememberFalseStateEntry()
     var confirmCleanIcons by rememberFalseStateEntry()
@@ -1321,7 +1321,7 @@ fun PerformanceScreen(
                                     }
                             },
                             color = appOnPrimaryContainerColorEntry(),
-                            modifier = sharedWeight(1f),
+                            modifier = sharedWeightEntry(1f),
                         )
                         AppIconButtonEntry( onClick = {
                             tick++
@@ -1413,7 +1413,7 @@ fun PerformanceScreen(
                     AppOutlinedButtonEntry(
                         onClick = {
                             try {
-                                context.safeStartActivity(
+                                context.safeStartActivityEntry(
                                     createChooserDirect(
                                         sendIntentDirect()
                                             .applyDirect {
@@ -1686,7 +1686,7 @@ fun PerformanceScreen(
                             modifier = SharedFillMaxWidth,
                         ) {
                             if (state.preloadRunning) {
-                                AppLoading20()
+                                AppLoading20Entry()
                                 SpacerW8Entry()
                                 AppPlainTextEntry("正在预加载…")
                             } else {
@@ -2246,8 +2246,8 @@ fun ShareCardDialog(
     onDismiss: () -> Unit,
 ) {
     val context = appContextEntry()
-    val clipboard = appClipboardManager()
-    val scope = appCoroutineScope()
+    val clipboard = appClipboardManagerEntry()
+    val scope = appCoroutineScopeEntry()
     val personal = state.ratingNoteOf(app)
     val hasPersonal = personal != null && !personal.isEmpty
     var includePersonal by rememberFalseStateEntry(app.id)
@@ -2320,8 +2320,8 @@ fun ShareCardDialog(
             shape = appExtraLargeShapeEntry(),
             containerColor = appSurfaceColor(),
         ) {
-            AppColumnSpaced12(modifier = SharedFillMaxWidth
-                    .verticalScrollWithScrollbar()
+            AppColumnSpaced12Entry(modifier = SharedFillMaxWidth
+                    .verticalScrollWithScrollbarEntry()
                     .thenDirect(SharedPadding20)) {
                 AppHeadlineBoldTextEntry(
                     "分享卡片",
@@ -2363,7 +2363,7 @@ fun ShareCardDialog(
                     AppCenterRowEntry(
                         modifier = SharedFillMaxWidth,
                     ) {
-                        AppColumnEntry(modifier = sharedWeight(1f)) {
+                        AppColumnEntry(modifier = sharedWeightEntry(1f)) {
                             AppTitleSmallSemiBoldTextEntry("带上我的评分和笔记")
                             AppBodyTextEntry(
                                 "默认不带。打开后卡片和配文里会" +
@@ -2438,7 +2438,7 @@ fun ShareCardDialog(
                                             SharedIntentFlagGrantRead,
                                         )
                                     }
-                                context.safeStartActivity(
+                                context.safeStartActivityEntry(
                                     createChooserDirect(
                                         intent,
                                         "分享 " + card.title + " 卡片",
@@ -2509,7 +2509,7 @@ fun ShareCardDialog(
                     AppOutlinedButtonEntry(
                         onClick = {
                             try {
-                                context.safeStartActivity(
+                                context.safeStartActivityEntry(
                                     createChooserDirect(
                                         sendIntentDirect().applyDirect {
                                             type = "text/plain"
