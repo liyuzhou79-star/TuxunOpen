@@ -1332,20 +1332,11 @@ fun HomeScreen(
                             apps, state.installedTick,
                             state.ignoredUpdates,
                         ) {
-                            // Perf (v6.65.0): count{}
-                            // lambda pass; count directly.
-                            var count = 0
-                            for (app in apps) {
-                                val info = state.installed(app)
-                                if (info != null &&
-                                    hasUpdate(app, info) &&
-                                    app.id !in
-                                    state.ignoredUpdates
-                                ) {
-                                    count++
-                                }
-                            }
-                            count
+                            // Perf (v10.11.0): central
+                            // cache shared with the
+                            // bottom-nav badge; same
+                            // number, one scan total.
+                            state.updateCount()
                         }
                         // Slim (v6.10.0): counted on every
                         // recomposition; remembered on the
@@ -2485,7 +2476,9 @@ fun CategoryScreen(
     // out, they live as long as the page does.
     // Chip order and counts unchanged.
     val categoryCounts = remember(state.apps) {
-        countCategories(state.apps)
+        // Perf (v10.11.0): central cache shared
+        // with search + category overview.
+        state.categoryCounts()
     }
     val orderedCategories = remember(categoryCounts) {
         val pairs = ArrayList<Pair<String, Int>>()
@@ -3343,7 +3336,9 @@ exit = androidx.compose.animation.fadeOut(),
         // all 2919 apps on the way back up. Chip
         // order and counts unchanged.
         val searchCatCounts = remember(state.apps) {
-            countCategories(state.apps)
+            // Perf (v10.11.0): central cache, same
+            // counts and chip order.
+            state.categoryCounts()
         }
         val searchCategories =
             remember(searchCatCounts) {

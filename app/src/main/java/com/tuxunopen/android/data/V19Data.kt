@@ -182,9 +182,6 @@ object CatalogSubscriptionAlerts {
         apps: List<CatalogApp>,
         diff: CatalogDiff,
     ): List<CatalogSubscriptionAlert> {
-        if (diff.isFirstSnapshot || subscriptions.isEmptyDirect()) {
-            return emptyListDirect()
-        }
         // Perf (v6.64.0): associateBy + two mapNotNull
         // + per-subscription filter/mapNotNull copied
         // every list; build the index, the added and
@@ -192,6 +189,25 @@ object CatalogSubscriptionAlerts {
         // Same alerts, same order.
         val byId = HashMap<String, CatalogApp>()
         for (app in apps) byId[app.id] = app
+        return detect(subscriptions, byId, diff)
+    }
+
+    /**
+     * Same detection with a ready id index (v10.11.0):
+     * the subscription page replays every stored
+     * change entry, and each replay used to rebuild
+     * the whole-catalog index. Later duplicate ids
+     * win in both index builds, so alerts and order
+     * are identical.
+     */
+    fun detect(
+        subscriptions: List<CatalogSubscription>,
+        byId: Map<String, CatalogApp>,
+        diff: CatalogDiff,
+    ): List<CatalogSubscriptionAlert> {
+        if (diff.isFirstSnapshot || subscriptions.isEmptyDirect()) {
+            return emptyListDirect()
+        }
         val added = ArrayList<CatalogApp>()
         for (id in diff.newlyAddedIds) {
             byId[id]?.letDirect { added.add(it) }
@@ -231,15 +247,30 @@ object CatalogSubscriptionAlerts {
     ): List<CatalogSubscriptionAlert> = detect(
         subscriptions,
         apps,
-        CatalogDiff(
-            newlyAddedIds = entry.addedIds,
-            removedIds = entry.removedIds,
-            previousCount = entry.previousCount,
-            currentCount = entry.currentCount,
-            isFirstSnapshot = false,
-            updatedIds = entry.updatedIds,
-            historyEntry = entry,
-        ),
+        entryDiff(entry),
+    )
+
+    /** Entry detection with a ready id index (v10.11.0). */
+    fun detect(
+        subscriptions: List<CatalogSubscription>,
+        byId: Map<String, CatalogApp>,
+        entry: CatalogChangeEntry,
+    ): List<CatalogSubscriptionAlert> = detect(
+        subscriptions,
+        byId,
+        entryDiff(entry),
+    )
+
+    private fun entryDiff(
+        entry: CatalogChangeEntry,
+    ): CatalogDiff = CatalogDiff(
+        newlyAddedIds = entry.addedIds,
+        removedIds = entry.removedIds,
+        previousCount = entry.previousCount,
+        currentCount = entry.currentCount,
+        isFirstSnapshot = false,
+        updatedIds = entry.updatedIds,
+        historyEntry = entry,
     )
 
     /** Every alerted app once, catalog order of first appearance. */

@@ -47,7 +47,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import com.tuxunopen.android.data.CatalogApp
-import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.ui.CategoryDepthScreen
 import com.tuxunopen.android.ui.CategoryScreen
 import com.tuxunopen.android.ui.CompareScreen
@@ -324,18 +323,11 @@ private fun StoreRoot(shortcut: String? = null) {
     val updateCount = remember(
         state.apps, state.installedTick, state.ignoredUpdates,
     ) {
-        // Perf (v6.66.0): count{} lambda pass;
-        // count directly. Same badge number.
-        var count = 0
-        for (app in state.apps) {
-            val info = state.installed(app)
-            if (info != null && hasUpdate(app, info) &&
-                app.id !in state.ignoredUpdates
-            ) {
-                count++
-            }
-        }
-        count
+        // Perf (v10.11.0): central cache shared with
+        // the home quick entry; the catalog used to
+        // be scanned once here and once there for
+        // the same number. Same badge number.
+        state.updateCount()
     }
 
     TuxunOpenTheme(

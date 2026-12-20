@@ -373,6 +373,11 @@ fun SubscriptionManageScreen(
         // subscription can never hit; skip without filtering.
         val earliestSub = subs.minOfDirectOrNull { it.createdAtMillis }
             ?: return@remember hits
+        // Perf (v10.11.0): every history entry used
+        // to rebuild the whole-catalog id index
+        // inside detect(); reuse the central index
+        // for all entries. Same hits, same order.
+        val byId = state.appsById()
         for (entry in state.changeHistory) {
             if (entry.timeMillis <= earliestSub) continue
             // Perf (v6.63.0): filter copied per entry.
@@ -384,7 +389,7 @@ fun SubscriptionManageScreen(
             }
             if (eligible.isEmptyDirect()) continue
             val alerts = CatalogSubscriptionAlerts.detect(
-                eligible, state.apps, entry,
+                eligible, byId, entry,
             )
             for (app in CatalogSubscriptionAlerts
                 .allAlertedApps(alerts)) {

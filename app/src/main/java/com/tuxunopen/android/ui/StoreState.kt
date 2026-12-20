@@ -1813,6 +1813,66 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         }
     }
 
+    // Perf (v10.11.0): the update count was scanned
+    // over the whole catalog twice per change, once
+    // for the bottom-nav badge and once for the home
+    // quick entry; the category counts were scanned
+    // once per page (category, search, category
+    // overview). Central caches keyed by the catalog
+    // list's identity (plus installed tick and the
+    // ignored set for updates) serve every reader;
+    // a catalog refresh swaps the list and each
+    // rebuilds once. Same numbers everywhere.
+    // UI-thread callers only (composition).
+    private var updateCountApps: List<CatalogApp>? = null
+    private var updateCountTick = -1
+    private var updateCountIgnored: Set<String>? = null
+    private var updateCountValue = 0
+
+    fun updateCount(): Int {
+        val current = apps
+        val ignored = ignoredUpdates
+        if (updateCountApps === current &&
+            updateCountTick == installedTick &&
+            updateCountIgnored === ignored
+        ) {
+            return updateCountValue
+        }
+        var count = 0
+        for (app in current) {
+            val info = installed(app)
+            if (info != null && hasUpdate(app, info) &&
+                app.id !in ignored
+            ) {
+                count++
+            }
+        }
+        updateCountApps = current
+        updateCountTick = installedTick
+        updateCountIgnored = ignored
+        updateCountValue = count
+        return count
+    }
+
+    private var categoryCountsApps: List<CatalogApp>? =
+        null
+    private var categoryCountsValue: Map<String, Int>? =
+        null
+
+    fun categoryCounts(): Map<String, Int> {
+        val current = apps
+        val cached = categoryCountsValue
+        if (cached != null &&
+            categoryCountsApps === current
+        ) {
+            return cached
+        }
+        val counts = countCategories(current)
+        categoryCountsApps = current
+        categoryCountsValue = counts
+        return counts
+    }
+
     fun originText(origin: CatalogOrigin): String = when (origin) {
         CatalogOrigin.NETWORK -> "最新"
         CatalogOrigin.CACHE -> "上次缓存的"

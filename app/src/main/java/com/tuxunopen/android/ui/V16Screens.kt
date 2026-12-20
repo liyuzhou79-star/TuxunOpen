@@ -1310,7 +1310,9 @@ fun CategoryDepthScreen(
     // on every recomposition; one remembered count table
     // now serves both.
     val categoryCounts = remember(state.apps) {
-        countCategories(state.apps)
+        // Perf (v10.11.0): central cache shared
+        // with the category + search pages.
+        state.categoryCounts()
     }
     // Slim (v6.11.0): remembered on the count table.
     val present = remember(categoryCounts) {

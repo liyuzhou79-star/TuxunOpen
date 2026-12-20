@@ -101,30 +101,43 @@ fun GitHubScreen(
         busy = true
         scope.launch {
             try {
-                val repos = withContext(Dispatchers.IO) {
-                    GitHubAuth.starredRepos(token)
-                }
-                // Perf (v8.6.0): one entry per
-                // GitHub-sourced app; presized
-                // instead of rehash-growing.
-                val byRepo = HashMap<String, CatalogApp>(
-                    state.apps.size,
-                )
-                for (app in state.apps) {
-                    val repo =
-                        GitHubAuth.repoOf(app)?.lowercaseDirect()
-                    if (repo != null && repo !in byRepo) {
-                        byRepo[repo] = app
+                // Perf (v10.11.0): matching used to
+                // run back on the main thread after
+                // the fetch, parsing every catalog
+                // entry's repo name to build the
+                // table. Snapshot the catalog here
+                // and match on IO with the fetch;
+                // same shelf, same unmatched count.
+                val appsSnapshot = state.apps
+                val matchPair = withContext(Dispatchers.IO) {
+                    val repos = GitHubAuth.starredRepos(token)
+                    // Perf (v8.6.0): one entry per
+                    // GitHub-sourced app; presized
+                    // instead of rehash-growing.
+                    val byRepo = HashMap<String, CatalogApp>(
+                        appsSnapshot.size,
+                    )
+                    for (app in appsSnapshot) {
+                        val repo = GitHubAuth.repoOf(app)
+                            ?.lowercaseDirect()
+                        if (repo != null && repo !in byRepo) {
+                            byRepo[repo] = app
+                        }
                     }
+                    val matched = ArrayList<CatalogApp>()
+                    var unmatched = 0
+                    for (repo in repos) {
+                        val app = byRepo[repo]
+                        if (app != null) {
+                            matched.add(app)
+                        } else {
+                            unmatched++
+                        }
+                    }
+                    matched to unmatched
                 }
-                val matched = ArrayList<CatalogApp>()
-                var unmatched = 0
-                for (repo in repos) {
-                    val app = byRepo[repo]
-                    if (app != null) matched.add(app) else unmatched++
-                }
-                starredApps = matched
-                unmatchedCount = unmatched
+                starredApps = matchPair.first
+                unmatchedCount = matchPair.second
                 message = null
             } catch (e: GitHubAuth.HttpError) {
                 if (e.code == 401) {
