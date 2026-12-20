@@ -1436,7 +1436,7 @@ object DownloadPlanStore {
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-internal fun snapshotPointDirect(
+internal inline fun snapshotPointDirect(
     timeMillis: Long,
     total: Int,
     curated: Int,

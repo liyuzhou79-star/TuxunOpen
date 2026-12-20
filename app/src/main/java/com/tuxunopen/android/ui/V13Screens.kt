@@ -879,7 +879,7 @@ private inline fun storageRowsStore(
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-private fun storageRowSpecDirect(
+private inline fun storageRowSpecDirect(
     key: String,
     icon: ImageVector,
     title: String,

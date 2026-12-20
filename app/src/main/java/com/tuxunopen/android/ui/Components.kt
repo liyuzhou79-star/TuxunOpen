@@ -5969,11 +5969,11 @@ internal val SharedV20ActionWidget: V20Action = V20Action.WIDGET
 // Each forwards to the exact call it replaced with
 // the same parameter names and defaults; sizes,
 // roles, order and text unchanged.
-internal fun Modifier.thenDirect(
+internal inline fun Modifier.thenDirect(
     other: Modifier,
 ): Modifier = then(other)
 
-internal fun Modifier.paddingDirect(
+internal inline fun Modifier.paddingDirect(
     all: androidx.compose.ui.unit.Dp,
 ): Modifier = padding(all)
 
@@ -5989,15 +5989,15 @@ internal fun Modifier.paddingDirect(
     bottom: androidx.compose.ui.unit.Dp = 0.dp,
 ): Modifier = padding(start, top, end, bottom)
 
-internal fun Modifier.paddingDirect(
+internal inline fun Modifier.paddingDirect(
     paddingValues: PaddingValues,
 ): Modifier = padding(paddingValues)
 
-internal fun Modifier.heightDirect(
+internal inline fun Modifier.heightDirect(
     height: androidx.compose.ui.unit.Dp,
 ): Modifier = height(height)
 
-internal fun Modifier.widthDirect(
+internal inline fun Modifier.widthDirect(
     width: androidx.compose.ui.unit.Dp,
 ): Modifier = width(width)
 
@@ -6017,21 +6017,21 @@ internal fun Modifier.clickableDirect(
 // widthIn/fillMax*, Spacer/Column/Row/Box and color
 // spellings written once. Values and layout are
 // exactly what each replaced spelling produced.
-internal fun Modifier.sizeDirect(size: Dp): Modifier = size(size)
+internal inline fun Modifier.sizeDirect(size: Dp): Modifier = size(size)
 
-internal fun Modifier.sizeDirect(
+internal inline fun Modifier.sizeDirect(
     width: Dp,
     height: Dp,
 ): Modifier = size(width, height)
 
-internal fun Modifier.sizeDirect(size: DpSize): Modifier = size(size)
+internal inline fun Modifier.sizeDirect(size: DpSize): Modifier = size(size)
 
 @Composable
 internal fun AppSpacerDirect(modifier: Modifier = Modifier) {
     Spacer(modifier)
 }
 
-internal fun colorDirect(value: Long): Color = Color(value)
+internal inline fun colorDirect(value: Long): Color = Color(value)
 
 internal val SharedColorUnspecified: Color = Color.Unspecified
 
@@ -6483,7 +6483,7 @@ internal fun Modifier.heightInDirect(
     max: Dp = Dp.Unspecified,
 ): Modifier = heightIn(min, max)
 
-internal fun Modifier.clipDirect(shape: Shape): Modifier = clip(shape)
+internal inline fun Modifier.clipDirect(shape: Shape): Modifier = clip(shape)
 
 internal fun Modifier.aspectRatioDirect(
     ratio: Float,
@@ -6548,11 +6548,11 @@ internal fun AppFlowRowDirect(
     )
 }
 
-internal fun roundedCornerShapeDirect(
+internal inline fun roundedCornerShapeDirect(
     size: Dp,
 ): RoundedCornerShape = RoundedCornerShape(size)
 
-internal fun roundedCornerShapeDirect(
+internal inline fun roundedCornerShapeDirect(
     percent: Int,
 ): RoundedCornerShape = RoundedCornerShape(percent)
 
@@ -6580,15 +6580,15 @@ internal fun paddingValuesDirect(
     bottom: Dp = 0.dpEntry(),
 ): PaddingValues = PaddingValues(start, top, end, bottom)
 
-internal fun offsetDirect(x: Float, y: Float): Offset = Offset(x, y)
+internal inline fun offsetDirect(x: Float, y: Float): Offset = Offset(x, y)
 
 internal val SharedOffsetZero: Offset = Offset.Zero
 
-internal fun spacedByDirect(
+internal inline fun spacedByDirect(
     space: Dp,
 ): Arrangement.HorizontalOrVertical = Arrangement.spacedBy(space)
 
-internal fun Color.toArgbDirect(): Int = toArgb()
+internal inline fun Color.toArgbDirect(): Int = toArgb()
 
 internal inline fun paintDirect(flags: Int): android.graphics.Paint =
     android.graphics.Paint(flags)
@@ -8320,7 +8320,7 @@ internal fun Modifier.widthInEntry(
 internal inline fun Modifier.sizeEntry(size: Dp): Modifier =
     sizeDirect(size)
 
-internal fun Modifier.sizeEntry(
+internal inline fun Modifier.sizeEntry(
     width: Dp,
     height: Dp,
 ): Modifier = sizeDirect(width, height)
@@ -8328,7 +8328,7 @@ internal fun Modifier.sizeEntry(
 internal inline fun Modifier.sizeEntry(size: DpSize): Modifier =
     sizeDirect(size)
 
-internal fun Modifier.thenEntry(
+internal inline fun Modifier.thenEntry(
     other: Modifier,
 ): Modifier = thenDirect(other)
 

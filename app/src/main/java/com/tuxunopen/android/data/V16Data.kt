@@ -2174,7 +2174,7 @@ private val smallestBoardComparator: Comparator<CatalogApp> =
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-internal fun appHealthIssueDirect(
+internal inline fun appHealthIssueDirect(
     kind: AppHealthIssueKind,
     severity: AppHealthSeverity,
     title: String,
@@ -2182,18 +2182,18 @@ internal fun appHealthIssueDirect(
     actionLabel: String,
 ): AppHealthIssue = AppHealthIssue(kind = kind, severity = severity, title = title, detail = detail, actionLabel = actionLabel)
 
-internal fun recommendationReasonDirect(
+internal inline fun recommendationReasonDirect(
     kind: RecommendationReasonKind,
     text: String,
     weight: Int,
 ): RecommendationReason = RecommendationReason(kind = kind, text = text, weight = weight)
 
-internal fun recommendationResultDirect(
+internal inline fun recommendationResultDirect(
     items: List<AppRecommendation>,
     profile: TasteProfile,
 ): RecommendationResult = RecommendationResult(items = items, profile = profile)
 
-internal fun downloadTrafficEntryDirect(
+internal inline fun downloadTrafficEntryDirect(
     appId: String,
     appName: String,
     version: String,
@@ -2203,7 +2203,7 @@ internal fun downloadTrafficEntryDirect(
     ok: Boolean,
 ): DownloadTrafficEntry = DownloadTrafficEntry(appId = appId, appName = appName, version = version, timeMillis = timeMillis, bytes = bytes, networkKind = networkKind, ok = ok)
 
-internal fun trafficBucketDirect(
+internal inline fun trafficBucketDirect(
     label: String,
     bytes: Long,
     count: Int,

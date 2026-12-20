@@ -363,7 +363,7 @@ object CatalogSubscriptionStore {
     private inline fun cleanValue(value: String): String =
         value.trimEntry().takeEntry(MAX_VALUE)
 
-    private fun subscriptionToJson(
+    private inline fun subscriptionToJson(
         sub: CatalogSubscription,
     ): JSONObject = jsonObjectEntry()
         .putEntry("kind", sub.kind.id)
@@ -372,7 +372,7 @@ object CatalogSubscriptionStore {
         .putEntry("notifyUpdates", sub.notifyUpdates)
         .putEntry("lastAlertAtMillis", sub.lastAlertAtMillis)
 
-    private fun subscriptionFromJson(
+    private inline fun subscriptionFromJson(
         obj: JSONObject,
     ): CatalogSubscription? {
         val kind = CatalogSubscriptionKind.fromId(
@@ -1711,7 +1711,7 @@ internal fun perfSampleDirect(
     ok: Boolean = true,
 ): PerfSample = PerfSample(kind = kind, durationMillis = durationMillis, timeMillis = timeMillis, detail = detail, appCount = appCount, ok = ok)
 
-internal fun shareCardFactDirect(
+internal inline fun shareCardFactDirect(
     label: String,
     value: String,
 ): ShareCardFact = ShareCardFact(label = label, value = value)

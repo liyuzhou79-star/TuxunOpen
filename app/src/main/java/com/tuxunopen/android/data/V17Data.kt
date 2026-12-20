@@ -1881,7 +1881,7 @@ private val distributionSliceComparator:
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-internal fun autoUpdateWindowPresetDirect(
+internal inline fun autoUpdateWindowPresetDirect(
     id: String,
     label: String,
     startHour: Int,
@@ -1899,7 +1899,7 @@ internal fun distributionSliceDirect(
     averageBytes: Long,
 ): DistributionSlice = DistributionSlice(key = key, label = label, subLabel = subLabel, count = count, percent = percent, totalBytes = totalBytes, averageBytes = averageBytes)
 
-internal fun sizeBucketDefinitionDirect(
+internal inline fun sizeBucketDefinitionDirect(
     key: String,
     label: String,
     minBytes: Long,

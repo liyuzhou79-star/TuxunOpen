@@ -1553,7 +1553,7 @@ object PersonalNotesStore {
         return rating
     }
 
-    private fun cleanNote(note: String): String = note.trimDirect().takeDirect(MAX_NOTE)
+    private inline fun cleanNote(note: String): String = note.trimDirect().takeDirect(MAX_NOTE)
 
     private inline fun noteToJson(entry: PersonalAppNote): JSONObject =
         jsonObjectEntry()
@@ -3595,7 +3595,7 @@ internal fun favoriteGroupDirect(
     sortOrder: Int = 0,
 ): FavoriteGroup = FavoriteGroup(id = id, name = name, appIds = appIds, createdAtMillis = createdAtMillis, updatedAtMillis = updatedAtMillis, sortOrder = sortOrder)
 
-internal fun favoriteGroupImportResultDirect(
+internal inline fun favoriteGroupImportResultDirect(
     groupsAdded: Int,
     groupsMerged: Int,
     membersAdded: Int,

@@ -2946,7 +2946,7 @@ fun downloadQueueSnapshot(
 // arguments to the exact original. Same
 // values, same look and behaviour.
 
-internal fun downloadRecordDirect(
+internal inline fun downloadRecordDirect(
     appId: String,
     appName: String,
     version: String,

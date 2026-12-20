@@ -2214,7 +2214,7 @@ internal fun featureChecklistItemDirect(
     action: FeatureAction? = null,
 ): FeatureChecklistItem = FeatureChecklistItem(id = id, group = group, title = title, description = description, entry = entry, sinceVersion = sinceVersion, note = note, iconId = iconId, action = action)
 
-internal fun catalogFreshnessBucketsDirect(
+internal inline fun catalogFreshnessBucketsDirect(
     fresh30: Int,
     days31To90: Int,
     days91To365: Int,

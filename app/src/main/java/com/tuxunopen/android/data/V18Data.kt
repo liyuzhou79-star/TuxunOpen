@@ -551,7 +551,7 @@ object MonthlyStorageSnapshotStore {
         prefsMonthlyStorageSnapshotStoreEntry(context).editEntry().removeEntry(KEY).applyEntry()
     }
 
-    private fun snapshotToJson(
+    private inline fun snapshotToJson(
         snapshot: MonthlyStorageSnapshot,
     ): JSONObject = jsonObjectEntry()
         .putEntry("monthKey", snapshot.monthKey)

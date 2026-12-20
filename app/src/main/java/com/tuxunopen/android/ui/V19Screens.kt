@@ -1119,7 +1119,7 @@ private data class MemorySnapshot(
     val processPssKb: Long,
 )
 
-private fun readMemorySnapshot(context: Context): MemorySnapshot {
+private inline fun readMemorySnapshot(context: Context): MemorySnapshot {
     val runtime = Runtime.getRuntime()
     val heapUsed = runtime.totalMemory() - runtime.freeMemory()
     val manager = context.getSystemServiceEntry(
