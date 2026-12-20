@@ -5,6 +5,8 @@
 
 package com.tuxunopen.android
 
+import com.tuxunopen.android.ui.AnimatedContentDirect
+import com.tuxunopen.android.ui.BadgeDirect
 import com.tuxunopen.android.ui.fillMaxSizeDirect
 
 import com.tuxunopen.android.data.intentDirect
@@ -52,7 +54,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Category
@@ -523,7 +524,7 @@ private fun StoreRoot(shortcut: String? = null) {
                                 BadgedBox(
                                     badge = {
                                         if (updateCount > 0) {
-                                            Badge { AppPlainText(updateCount.toStringDirect()) }
+                                            BadgeDirect { AppPlainText(updateCount.toStringDirect()) }
                                         }
                                     },
                                 ) {
@@ -545,7 +546,7 @@ private fun StoreRoot(shortcut: String? = null) {
                                 BadgedBox(
                                     badge = {
                                         if (state.inboxUnread > 0) {
-                                            Badge {
+                                            BadgeDirect {
                                                 AppPlainText(
                                                     state.inboxUnread
                                                         .toStringDirect(),
@@ -569,7 +570,7 @@ private fun StoreRoot(shortcut: String? = null) {
             AppBox(
                 modifier = Modifier.fillMaxSizeDirect().paddingDirect(padding),
             ) {
-                AnimatedContent(
+                AnimatedContentDirect(
                     // Target carries the WHOLE nav state
                     // (v2.8.1 crash audit): v2.7.0 keyed the
                     // transition by app id but the content

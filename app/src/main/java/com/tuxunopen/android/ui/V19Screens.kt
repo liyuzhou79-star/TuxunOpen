@@ -440,7 +440,7 @@ fun SubscriptionManageScreen(
     }
 
     AppColumnFillMaxSize {
-        SubTopBar("订阅管理", onBack)
+        SubTopBarDirect("订阅管理", onBack)
         AppPageList {
             item(key = "sub-summary", contentType = "sub-summary") {
                 V19Card(primary = true) {
@@ -469,7 +469,7 @@ fun SubscriptionManageScreen(
             }
             item(key = "sub-gate", contentType = "sub-gate") {
                 GroupCard {
-                    SwitchRow(
+                    SwitchRowDirect(
                         IconNotifications,
                         "目录变更提醒",
                         if (state.settings.notifyCatalogChanges) {
@@ -645,7 +645,7 @@ fun SubscriptionManageScreen(
                         val count = categoryCounts[category] ?: 0
                         val checked =
                             category.lowercaseDirect() in checkedCategories
-                        SwitchRow(
+                        SwitchRowDirect(
                             categoryIcon(category),
                             category,
                             (CATEGORY_INTROS[category] ?: "") +
@@ -714,7 +714,7 @@ fun SubscriptionManageScreen(
             }
             if (authors.isNotEmptyDirect() && shownAuthors.isEmptyDirect()) {
                 item(key = "sub-author-empty", contentType = "sub-author-empty") {
-                    EmptyState(
+                    EmptyStateDirect(
                         icon = IconSearch,
                         title = "没找到这位作者",
                         subtitle = "换个写法再搜，或清空搜索看全部作者。",
@@ -737,7 +737,7 @@ fun SubscriptionManageScreen(
             ) { _, (author, apps, authorKey) ->
                 val checked = authorKey in checkedAuthors
                 GroupCard {
-                    SwitchRow(
+                    SwitchRowDirect(
                         IconPerson,
                         author,
                         "收录了 ${apps.sizeDirect()} 个：" +
@@ -1293,7 +1293,7 @@ fun PerformanceScreen(
     val settings = state.settings
 
     AppColumnFillMaxSize {
-        SubTopBar("性能与内存", onBack)
+        SubTopBarDirect("性能与内存", onBack)
         AppPageList {
             item(key = "perf-summary", contentType = "perf-summary") {
                 V19Card(primary = true) {
@@ -1660,7 +1660,7 @@ fun PerformanceScreen(
                             }
                         }
                     }
-                    SwitchRow(
+                    SwitchRowDirect(
                         IconApps,
                         "预加载截图",
                         "连详情页截图一起提前拉好，占流量和缓存更多",
@@ -1739,7 +1739,7 @@ fun PerformanceScreen(
                             }
                         }
                     }
-                    SwitchRow(
+                    SwitchRowDirect(
                         IconRefresh,
                         "打开商店自动刷新目录",
                         "关掉后启动更快、更省流量，目录要手动刷新",
@@ -2346,7 +2346,7 @@ fun ShareCardDialog(
                         contentScale = ContentScale.FillWidth,
                     )
                 } else {
-                    EmptyState(
+                    EmptyStateDirect(
                         icon = IconErrorOutline,
                         title = "分享卡没生成出来",
                         subtitle = note

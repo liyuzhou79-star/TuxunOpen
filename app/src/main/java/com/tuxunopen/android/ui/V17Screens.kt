@@ -37,7 +37,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import com.tuxunopen.android.data.AutoUpdatePolicy
 import com.tuxunopen.android.data.todayEpochDay
 import com.tuxunopen.android.data.CatalogApp
@@ -214,7 +213,7 @@ fun FavoritesShareScreen(
     val favoriteApps = rememberDirect(state.apps, state.favorites) {
         favoriteAppsCached(state.apps, state.favorites)
     }
-    var shareTitle by rememberSaveable {
+    var shareTitle by rememberSaveableDirect {
         mutableStateDirect("我的收藏")
     }
     var shareNote by rememberSaveableEmptyStringState()
@@ -311,7 +310,7 @@ fun FavoritesShareScreen(
     }
 
     AppColumnFillMaxSize {
-        SubTopBar("收藏夹分享", onBack)
+        SubTopBarDirect("收藏夹分享", onBack)
         AppPageList {
             item(key = "fav-share-head", contentType = "fav-share-head") {
                 V17Card {
@@ -508,7 +507,7 @@ fun FavoritesShareScreen(
             }
             if (favoriteApps.isEmptyDirect()) {
                 item(key = "fav-share-empty", contentType = "fav-share-empty") {
-                    EmptyState(
+                    EmptyStateDirect(
                         icon = IconFavorite,
                         title = "收藏夹还是空的",
                         subtitle = "在 App 详情页点收藏，这里就能把整个" +
@@ -518,7 +517,7 @@ fun FavoritesShareScreen(
                 }
             } else {
                 item(key = "fav-share-list-title", contentType = "fav-share-list-title") {
-                    SectionTitle("收藏夹里有什么")
+                    SectionTitleDirect("收藏夹里有什么")
                 }
                 items(shownFavApps, key = { "fav-" + it.listKey }, contentType = { "app" }) { app ->
                     V17Card {
@@ -551,7 +550,7 @@ fun FavoritesShareScreen(
                 }
             }
             item(key = "fav-import", contentType = "fav-import") {
-                SectionTitle("导入别人的收藏夹")
+                SectionTitleDirect("导入别人的收藏夹")
                 V17Card {
                     AppBodyText(
                         "把朋友分享的整段文字粘贴进来，先预览再决定" +
@@ -952,7 +951,7 @@ fun UpdatePolicyScreen(
     }
 
     AppColumnFillMaxSize {
-        SubTopBar("更新策略", onBack)
+        SubTopBarDirect("更新策略", onBack)
         AppPageList {
             item(key = "policy-head", contentType = "policy-head") {
                 V17Card {
@@ -1020,7 +1019,7 @@ fun UpdatePolicyScreen(
                 }
             }
             item(key = "policy-decision", contentType = "policy-decision") {
-                SectionTitle("现在会不会自动更新")
+                SectionTitleDirect("现在会不会自动更新")
                 V17Card {
                     AppCenterRow() {
                         AppIcon(
@@ -1082,20 +1081,20 @@ fun UpdatePolicyScreen(
                 }
             }
             item(key = "policy-switches", contentType = "policy-switches") {
-                SectionTitle("策略开关")
+                SectionTitleDirect("策略开关")
                 GroupCard {
-                    SwitchRow(
+                    SwitchRowDirect(
                         IconSystemUpdate, "自动下载更新",
                         "刷新目录发现新版、条件都满足时自己下载，" +
                             "安装仍由你点",
                         settings.autoUpdateEnabled,
                     ) { state.setAutoUpdateEnabled(it) }
-                    SwitchRow(
+                    SwitchRowDirect(
                         IconWifi, "自动更新仅 Wi-Fi",
                         "没连 Wi-Fi 时不自动下，省流量；手动更新不受影响",
                         settings.autoUpdateWifiOnly,
                     ) { state.setAutoUpdateWifiOnly(it) }
-                    SwitchRow(
+                    SwitchRowDirect(
                         IconBatteryChargingFull,
                         "自动更新仅充电时",
                         "没插充电器时不自动下，省电；手动更新不受影响",
@@ -1104,7 +1103,7 @@ fun UpdatePolicyScreen(
                 }
             }
             item(key = "policy-window", contentType = "policy-window") {
-                SectionTitle("自动更新时段")
+                SectionTitleDirect("自动更新时段")
                 V17Card {
                     AppCenterRow() {
                         AppIcon(
@@ -1183,11 +1182,11 @@ fun UpdatePolicyScreen(
                 }
             }
             item(key = "policy-pending-title", contentType = "policy-pending-title") {
-                SectionTitle("等着更新的 App")
+                SectionTitleDirect("等着更新的 App")
             }
             if (pending.isEmptyDirect()) {
                 item(key = "policy-pending-empty", contentType = "policy-pending-empty") {
-                    EmptyState(
+                    EmptyStateDirect(
                         icon = IconCheckCircle,
                         title = "没有等着更新的 App",
                         subtitle = "已装的 App 都是目录里的最新版，" +
@@ -1202,7 +1201,7 @@ fun UpdatePolicyScreen(
                     pending.takeCachedDirect(15)
                 }
                 items(shownPending, key = { "pending-" + it.listKey }, contentType = { "app" }) { app ->
-                    AppRow(
+                    AppRowDirect(
                         app = app,
                         installed = state.installed(app),
                         download = state.downloads[app.id]
@@ -1666,9 +1665,9 @@ fun CatalogVizScreen(
     }
 
     AppColumnFillMaxSize {
-        SubTopBar("目录分布", onBack)
+        SubTopBarDirect("目录分布", onBack)
         if (apps.isEmptyDirect()) {
-            EmptyState(
+            EmptyStateDirect(
                 icon = IconPieChart,
                 title = "目录还没加载出来",
                 subtitle = "等目录刷新完成，这里就能看许可证、" +

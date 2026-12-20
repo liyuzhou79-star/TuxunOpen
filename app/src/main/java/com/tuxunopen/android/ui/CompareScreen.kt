@@ -30,7 +30,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -253,7 +252,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
         }
         if (candidates.isEmptyDirect()) {
             item(key = "picker-empty", contentType = "picker-empty") {
-                EmptyState(
+                EmptyStateDirect(
                     icon = IconCompareArrows,
                     title = "没搜到",
                     subtitle = "换个词试试，或者清空搜索看全部。",
@@ -877,7 +876,7 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
         comparePickedCached(state)
     }
     if (picked.isEmptyDirect()) return
-    Card(
+    CardDirect(
         modifier = SharedFillMaxWidthPaddingH16V10,
         shape = appExtraLargeShape(),
         colors = appCardColors(appInverseSurfaceColor(), appInverseOnSurfaceColor()), elevation = appCardElevation(),

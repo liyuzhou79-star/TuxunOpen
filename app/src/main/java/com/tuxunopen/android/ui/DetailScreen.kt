@@ -36,7 +36,6 @@ import com.tuxunopen.android.data.stringBuilderDirect
 import com.tuxunopen.android.data.mutableStateDirect
 import com.tuxunopen.android.data.launchDirect
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -54,7 +53,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
@@ -367,7 +365,7 @@ fun DetailScreen(
                             )
                         }
                         AppIconButton( onClick = { state.toggleFavorite(app) }) {
-                            AnimatedContent(
+                            AnimatedContentDirect(
                                 targetState = app.id in state.favorites,
                                 label = "favorite",
                             transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null },
@@ -462,7 +460,7 @@ fun DetailScreen(
                 detailRestCached(app)
             }
             if (restDescription.isNotBlankDirect()) {
-                SectionTitle("介绍")
+                SectionTitleDirect("介绍")
                 AppLargeText(
                     restDescription,
                 )
@@ -530,7 +528,7 @@ fun DetailScreen(
                 ShareCardDialog(state, app) { showShareCard = false }
             }
             if (app.screenshots.isNotEmptyDirect()) {
-                SectionTitle("截图")
+                SectionTitleDirect("截图")
                 var viewerIndex by rememberDirect(app.id) {
                     mutableStateDirect<Int?>(null)
                 }
@@ -713,7 +711,7 @@ fun DetailScreen(
             // No permission data and not installed = no section
             // (v4.1.0), same rule as screenshots above.
             if (installed != null || app.permissions.isNotEmptyDirect()) {
-            SectionTitle("权限")
+            SectionTitleDirect("权限")
             GroupCard {
                 AppColumnPadding18 {
                     if (installed != null &&
@@ -754,7 +752,7 @@ fun DetailScreen(
             }
 
             if (app.releaseNotes.isNotBlankDirect()) {
-                SectionTitle("更新说明")
+                SectionTitleDirect("更新说明")
                 AppCard(
                     modifier = SharedFillMaxWidth,
                     shape = appExtraLargeShape(),
@@ -860,7 +858,7 @@ fun DetailScreen(
             val olderHistory = historyPair.firstDirect()
             if (olderHistory.isNotEmptyDirect()) {
                 val historyNotes = historyPair.secondDirect()
-                SectionTitle("版本历史")
+                SectionTitleDirect("版本历史")
                 val historyContext =
                     appContext()
                 GroupCard {
@@ -1059,11 +1057,11 @@ fun DetailScreen(
             }
             val sameAuthor = detailRelated.firstDirect()
             if (sameAuthor.isNotEmptyDirect()) {
-                SectionTitle("同一作者")
+                SectionTitleDirect("同一作者")
                 GroupCard {
                     Column {
                         for (rel in sameAuthor) {
-                            AppRow(
+                            AppRowDirect(
                                 app = rel,
                                 favorite = rel.id in state.favorites,
                                 compareSelected = rel.id in state.compareIds,
@@ -1087,11 +1085,11 @@ fun DetailScreen(
             // already listed above, not repeated.
             val related = detailRelated.secondDirect()
             if (related.isNotEmptyDirect()) {
-                SectionTitle("同类推荐")
+                SectionTitleDirect("同类推荐")
                 GroupCard {
                     Column {
                         for ((rel, _) in related) {
-                            AppRow(
+                            AppRowDirect(
                                 app = rel,
                                 favorite = rel.id in state.favorites,
                                 compareSelected = rel.id in state.compareIds,

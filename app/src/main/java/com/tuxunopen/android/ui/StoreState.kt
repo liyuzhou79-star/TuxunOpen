@@ -46,7 +46,6 @@ import com.tuxunopen.android.data.withNonCancellableDirect
 import com.tuxunopen.android.data.nowMillisDirect
 
 import android.content.Context
-import android.content.Intent
 import android.provider.Settings
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateMapOf

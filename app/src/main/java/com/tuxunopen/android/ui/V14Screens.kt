@@ -23,7 +23,6 @@ import com.tuxunopen.android.data.toDoubleDirect
 import com.tuxunopen.android.data.toStringDirect
 import com.tuxunopen.android.data.mutableStateDirect
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
@@ -39,7 +38,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.NetworkCheck
 import com.tuxunopen.android.data.PersonalAppNote
@@ -224,7 +222,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                         onClick = { confirmClear = true },
                     ) { AppPlainText("删掉") }
                 }
-                AnimatedContent(
+                AnimatedContentDirect(
                     targetState = when {
                         justSaved && !dirty -> "已保存"
                         dirty -> "还没保存"
@@ -332,7 +330,7 @@ fun RatingsScreen(
     val noted = ratingSummary.secondDirect()
 
     AppColumnFillMaxSize {
-        SubTopBar("我的评分", onBack)
+        SubTopBarDirect("我的评分", onBack)
         AppPageList {
             item(key = "summary", contentType = "summary") {
                 AppCard(
@@ -371,7 +369,7 @@ fun RatingsScreen(
             }
             if (sorted.isEmptyDirect()) {
                 item(key = "empty", contentType = "empty") {
-                    EmptyState(
+                    EmptyStateDirect(
                         icon = IconStarBorder,
                         title = "这里还空着",
                         subtitle = "去任意 App 详情页打个分、写句笔记，" +
@@ -759,7 +757,7 @@ fun CatalogChangesScreen(
     fun appOf(id: String): CatalogApp? = appsById[id]
 
     AppColumnFillMaxSize {
-        SubTopBar("目录变更中心", onBack)
+        SubTopBarDirect("目录变更中心", onBack)
         AppPageList {
             item(key = "summary", contentType = "summary") {
                 AppCard(
@@ -822,7 +820,7 @@ fun CatalogChangesScreen(
             if (changelog != null && !changelog.isEmpty) {
                 if (changelog.addedIds.isNotEmptyDirect()) {
                     item(key = "title-added", contentType = "title-added") {
-                        SectionTitle("这次新增（${changelog.addedIds.sizeDirect()}）")
+                        SectionTitleDirect("这次新增（${changelog.addedIds.sizeDirect()}）")
                     }
                     val shownAdded = if (showAllAdded) {
                         changelog.addedIds
@@ -869,7 +867,7 @@ fun CatalogChangesScreen(
                 }
                 if (changelog.updatedIds.isNotEmptyDirect()) {
                     item(key = "title-updated", contentType = "title-updated") {
-                        SectionTitle("这次更新（${changelog.updatedIds.sizeDirect()}）")
+                        SectionTitleDirect("这次更新（${changelog.updatedIds.sizeDirect()}）")
                     }
                     val shownUpdated = if (showAllUpdated) {
                         changelog.updatedIds
@@ -914,7 +912,7 @@ fun CatalogChangesScreen(
                 }
                 if (changelog.removedIds.isNotEmptyDirect()) {
                     item(key = "title-removed", contentType = "title-removed") {
-                        SectionTitle("这次下架（${changelog.removedIds.sizeDirect()}）")
+                        SectionTitleDirect("这次下架（${changelog.removedIds.sizeDirect()}）")
                     }
                     item(key = "removed-list", contentType = "removed-list") {
                         GroupCard {
@@ -966,7 +964,7 @@ fun CatalogChangesScreen(
                     modifier = SharedFillMaxWidth,
                 ) {
                     AppBox(modifier = sharedWeight(1f)) {
-                        SectionTitle(
+                        SectionTitleDirect(
                             "变更历史（记了 ${state.changeHistory.sizeDirect()} 次）",
                         )
                     }
@@ -979,7 +977,7 @@ fun CatalogChangesScreen(
             }
             if (state.changeHistory.isEmptyDirect()) {
                 item(key = "history-empty", contentType = "history-empty") {
-                    EmptyState(
+                    EmptyStateDirect(
                         icon = IconHistory,
                         title = "还没有记下变更",
                         subtitle = "以后每次目录刷新带出增删或更新，" +
@@ -1124,7 +1122,7 @@ fun CatalogChangesScreen(
             }
             if (state.dataNewlyAddedIds.isNotEmptyDirect()) {
                 item(key = "title-newly-log", contentType = "title-newly-log") {
-                    SectionTitle("这台手机见证的新收录")
+                    SectionTitleDirect("这台手机见证的新收录")
                 }
                 itemsIndexed(
                     state.dataNewlyAddedIds.takeCachedDirect(10),
@@ -1144,7 +1142,7 @@ fun CatalogChangesScreen(
                 }
             }
             if (state.catalogCountSnapshots.sizeDirect() >= 2) {
-                item(key = "title-trend", contentType = "title-trend") { SectionTitle("目录规模趋势") }
+                item(key = "title-trend", contentType = "title-trend") { SectionTitleDirect("目录规模趋势") }
                 item(key = "trend", contentType = "trend") {
                     // Slim (v6.12.0): remembered.
                     val points = rememberDirect(
@@ -1259,7 +1257,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
         }
     }
     AppColumnFillMaxSize {
-        SubTopBar("首页区块", onBack)
+        SubTopBarDirect("首页区块", onBack)
         AppPageList {
             item(key = "intro", contentType = "intro") {
                 AppCard(

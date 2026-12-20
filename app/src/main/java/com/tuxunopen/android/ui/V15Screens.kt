@@ -38,12 +38,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import com.tuxunopen.android.data.BatchItemStatus
 import com.tuxunopen.android.data.BatchOperation
 import com.tuxunopen.android.data.BatchSelectionStore
@@ -109,7 +107,7 @@ fun BatchManageScreen(
     val context = appContext()
     val clipboard = androidx.compose.ui.platform
         .LocalClipboardManager.current
-    var filter by rememberSaveable { mutableStateDirect("全部") }
+    var filter by rememberSaveableDirect { mutableStateDirect("全部") }
     var feedback by rememberNullState<String>()
     var showUpdateConfirm by rememberFalseState()
     var showUninstallConfirm by rememberFalseState()
@@ -294,9 +292,9 @@ fun BatchManageScreen(
     }
 
     AppColumnFillMaxSize {
-        SubTopBar("批量管理", onBack)
+        SubTopBarDirect("批量管理", onBack)
         if (installedApps.isEmptyDirect()) {
-            EmptyState(
+            EmptyStateDirect(
                 icon = IconApps,
                 title = "还没装目录里的 App",
                 subtitle = "装了之后能在这里批量更新、" +
@@ -589,7 +587,7 @@ fun BatchManageScreen(
             }
             if (visible.isEmptyDirect()) {
                 item(key = "batch-empty", contentType = "batch-empty") {
-                    EmptyState(
+                    EmptyStateDirect(
                         icon = IconCheckCircle,
                         title = if (filter == "有更新") {
                             "没有可更新的已装 App"
@@ -1044,7 +1042,7 @@ fun NotificationCenterScreen(
     val unread = inboxPair.secondDirect()
 
     AppColumnFillMaxSize {
-        SubTopBar("通知中心", onBack)
+        SubTopBarDirect("通知中心", onBack)
         AppPageList16 {
             item(key = "inbox-summary", contentType = "inbox-summary") {
                 GroupCard {
@@ -1143,7 +1141,7 @@ fun NotificationCenterScreen(
             }
             if (visible.isEmptyDirect()) {
                 item(key = "inbox-empty", contentType = "inbox-empty") {
-                    EmptyState(
+                    EmptyStateDirect(
                         icon = IconNotifications,
                         title = when {
                             all.isEmptyDirect() -> "还没有通知"

@@ -157,7 +157,7 @@ fun CatalogSourceCard(state: StoreState) {
  */
 @Composable
 fun StoragePolicyRows(state: StoreState) {
-    SwitchRow(
+    SwitchRowDirect(
         IconCleaningServices, "下载完成自动清理",
         "下完一个 App 后，删掉它旧版本的缓存包和过期的离线包；" +
             "刚下好的那个保留，等你安装",
@@ -309,7 +309,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
     }
 
     AppColumnFillMaxSize {
-        SubTopBar("存储占用管理", onBack)
+        SubTopBarDirect("存储占用管理", onBack)
         AppColumnSpaced10(modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
                 .thenDirect(SharedPaddingH16V12)) {
@@ -365,7 +365,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                     color = appPrimaryColor(),
                 )
             }
-            SectionTitle("分项占用")
+            SectionTitleDirect("分项占用")
             GroupCard {
                 for (row in rows) {
                     AppColumnPaddingH18V10 {
@@ -446,10 +446,10 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                     }
                 }
             }
-            SectionTitle("保留策略")
+            SectionTitleDirect("保留策略")
             GroupCard {
                 StoragePolicyRows(state)
-                MenuRow(
+                MenuRowDirect(
                     IconCleaningServices,
                     "现在按保留策略清理",
                     "立刻删掉超过「" +
@@ -609,9 +609,9 @@ fun ChangelogScreen(
     var showAllChangelog by rememberSaveableFalseState()
 
     AppColumnFillMaxSize {
-        SubTopBar("更新日志聚合", onBack)
+        SubTopBarDirect("更新日志聚合", onBack)
         if (updates.isEmptyDirect()) {
-            EmptyState(
+            EmptyStateDirect(
                 icon = IconCheckCircle,
                 title = "没有可更新的 App",
                 subtitle = "你装的目录 App 都是最新版。" +
@@ -687,7 +687,7 @@ fun ChangelogScreen(
                     val ignored = app.id in state.ignoredUpdates
                     val isExpanded = app.id in expanded
                     AppColumn(modifier = sharedAnimateItem()) {
-                        AppRow(
+                        AppRowDirect(
                             app = app,
                             favorite = app.id in state.favorites,
                             compareSelected = app.id in state.compareIds,

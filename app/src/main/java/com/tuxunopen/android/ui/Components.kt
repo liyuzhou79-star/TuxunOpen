@@ -6,6 +6,15 @@
 
 package com.tuxunopen.android.ui
 
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.saveable.autoSaver
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.MutableState
+import androidx.compose.material3.BadgeDefaults
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedContentScope
 import com.tuxunopen.android.data.hashMapDirect
 
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
@@ -1371,7 +1380,7 @@ internal fun AppTextButton(
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
-    TextButton(
+    TextButtonDirect(
         colors = appTextButtonColors(),
         onClick = onClick,
         modifier = modifier,
@@ -1433,7 +1442,7 @@ internal fun AppCard(
     containerColor: Color,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Card(
+    CardDirect(
         modifier = modifier,
         shape = shape,
         colors = appCardColors(containerColor),
@@ -1451,7 +1460,7 @@ internal fun AppCard(
     containerColor: Color,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Card(
+    CardDirect(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
@@ -1910,7 +1919,7 @@ internal fun AppIcon(
     modifier: Modifier = Modifier,
     tint: Color = SharedColorUnspecified,
 ) {
-    Icon(
+    IconDirect(
         imageVector = imageVector,
         contentDescription = null,
         modifier = modifier,
@@ -2760,14 +2769,14 @@ internal fun rememberEmptyStringSetState() =
 // own independent state and restore behaviour.
 @Composable
 internal fun rememberSaveableLazyListState(key: String) =
-    rememberSaveable(
+    rememberSaveableDirect(
         key = key,
         saver = LazyListState.Saver,
     ) { LazyListState() }
 
 @Composable
 internal fun rememberSaveableScrollState() =
-    rememberSaveable(
+    rememberSaveableDirect(
         saver = ScrollState.Saver,
     ) { ScrollState(0) }
 
@@ -3361,7 +3370,7 @@ internal fun AppDescribedIcon(
     modifier: Modifier = Modifier,
     tint: Color = SharedColorUnspecified,
 ) {
-    Icon(
+    IconDirect(
         imageVector = imageVector,
         contentDescription = contentDescription,
         modifier = modifier,
@@ -3781,7 +3790,7 @@ internal fun rememberFalseState(vararg keys: Any?) =
 @Composable
 internal fun rememberSaveableFalseState(
     vararg keys: Any?,
-) = rememberSaveable(*keys) { mutableStateDirect(false) }
+) = rememberSaveableDirect(*keys) { mutableStateDirect(false) }
 
 @Composable
 internal fun rememberTrueState(vararg keys: Any?) =
@@ -3790,7 +3799,7 @@ internal fun rememberTrueState(vararg keys: Any?) =
 @Composable
 internal fun rememberSaveableTrueState(
     vararg keys: Any?,
-) = rememberSaveable(*keys) { mutableStateDirect(true) }
+) = rememberSaveableDirect(*keys) { mutableStateDirect(true) }
 
 // Perf (v10.74.0): int state without boxing;
 // every call site delegates with `by`, initial
@@ -3801,7 +3810,7 @@ internal fun rememberZeroIntState() =
 
 @Composable
 internal fun rememberSaveableZeroIntState() =
-    rememberSaveable { mutableIntStateOf(0) }
+    rememberSaveableDirect { mutableIntStateOf(0) }
 
 @Composable
 internal fun rememberEmptyStringState() =
@@ -3809,7 +3818,7 @@ internal fun rememberEmptyStringState() =
 
 @Composable
 internal fun rememberSaveableEmptyStringState() =
-    rememberSaveable { mutableStateDirect("") }
+    rememberSaveableDirect { mutableStateDirect("") }
 
 @Composable
 internal fun <T> rememberNullState() =
@@ -3821,7 +3830,7 @@ internal fun <T> rememberNullState(key: Any?) =
 
 @Composable
 internal fun <T> rememberSaveableNullState() =
-    rememberSaveable { mutableStateDirect<T?>(null) }
+    rememberSaveableDirect { mutableStateDirect<T?>(null) }
 
 // Perf (v10.51.0): the remaining spacedBy
 // arrangements (168 call sites, fixed dp
@@ -5085,7 +5094,7 @@ fun InstallButton(
         is DownloadState.Failed -> "failed"
         DownloadState.Idle -> "idle"
     }
-    AnimatedContent(targetState = kind, label = "install-button", transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null }) {
+    AnimatedContentDirect(targetState = kind, label = "install-button", transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null }) {
         when (val state = download) {
             is DownloadState.Downloading -> {
                 AppColumnDirect(modifier = modifier) {
@@ -5276,7 +5285,7 @@ fun AppRow(
                     SpacerH4()
                     AppFlowRowSpaced6V4 {
                         if (pinned) {
-                            Badge(
+                            BadgeDirect(
                                 containerColor = appPrimaryContainerColor(),
                                 contentColor = appOnPrimaryContainerColor(),
                             ) { Text("精选") }
@@ -5288,7 +5297,7 @@ fun AppRow(
                             // re-judged it (time-zone
                             // read included) on every
                             // recomposition. Same badge.
-                            Badge(
+                            BadgeDirect(
                                 containerColor = appErrorContainerColor(),
                                 contentColor = appOnErrorContainerColor(),
                             ) { Text("久未更新") }
@@ -5751,7 +5760,7 @@ internal fun AppBadge(
     contentColor: Color,
     content: @Composable RowScope.() -> Unit,
 ) {
-    Badge(
+    BadgeDirect(
         containerColor = containerColor,
         contentColor = contentColor,
         content = content,
@@ -6052,3 +6061,239 @@ internal fun Modifier.fillMaxSizeDirect(
 internal fun Modifier.fillMaxHeightDirect(
     fraction: Float = 1f,
 ): Modifier = fillMaxHeight(fraction)
+
+// v10.101.0 shared entries: own section/menu/empty/
+// top-bar/app/switch rows, AnimatedContent,
+// rememberSaveable and Card/Badge/TextButton/Icon
+// spellings written once. Each forwards to the exact
+// call it replaced with the same parameter names and
+// defaults; order, sizes and text unchanged.
+@Composable
+internal fun SectionTitleDirect(text: String) {
+    SectionTitle(text)
+}
+
+@Composable
+internal fun MenuRowDirect(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+) {
+    MenuRow(icon, title, subtitle, onClick)
+}
+
+@Composable
+internal fun EmptyStateDirect(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
+    EmptyState(icon, title, subtitle, actionLabel, onAction)
+}
+
+@Composable
+internal fun SubTopBarDirect(
+    title: String,
+    onBack: () -> Unit,
+) {
+    SubTopBar(title, onBack)
+}
+
+@Composable
+internal fun SwitchRowDirect(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    SwitchRow(icon, title, subtitle, checked, onCheckedChange)
+}
+
+@Composable
+internal fun AppRowDirect(
+    app: com.tuxunopen.android.data.CatalogApp,
+    installed: com.tuxunopen.android.data.InstalledInfo?,
+    download: com.tuxunopen.android.data.DownloadState,
+    favorite: Boolean = false,
+    pinned: Boolean = false,
+    compareSelected: Boolean = false,
+    onToggleCompare: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+    onDownload: () -> Unit,
+    onInstall: () -> Unit,
+    onOpen: () -> Unit,
+    onCancel: () -> Unit = {},
+) {
+    AppRow(
+        app = app,
+        installed = installed,
+        download = download,
+        favorite = favorite,
+        pinned = pinned,
+        compareSelected = compareSelected,
+        onToggleCompare = onToggleCompare,
+        modifier = modifier,
+        onClick = onClick,
+        onDownload = onDownload,
+        onInstall = onInstall,
+        onOpen = onOpen,
+        onCancel = onCancel,
+    )
+}
+
+@Composable
+internal fun <S> AnimatedContentDirect(
+    targetState: S,
+    modifier: Modifier = Modifier,
+    transitionSpec: AnimatedContentTransitionScope<S>.() -> ContentTransform = {
+        fadeIn() togetherWith fadeOut()
+    },
+    contentAlignment: Alignment = Alignment.TopStart,
+    contentKey: (targetState: S) -> Any? = { it },
+    label: String = "AnimatedContent",
+    content: @Composable AnimatedContentScope.(targetState: S) -> Unit,
+) {
+    AnimatedContent(
+        targetState = targetState,
+        modifier = modifier,
+        transitionSpec = transitionSpec,
+        contentAlignment = contentAlignment,
+        contentKey = contentKey,
+        label = label,
+        content = content,
+    )
+}
+
+@Composable
+internal fun <T> rememberSaveableDirect(
+    vararg inputs: Any?,
+    saver: Saver<T, out Any> = autoSaver(),
+    key: String? = null,
+    init: () -> T,
+): T = rememberSaveable(
+    *inputs,
+    saver = saver,
+    key = key,
+    init = init,
+)
+
+@Composable
+internal fun <T> rememberSaveableDirect(
+    vararg inputs: Any?,
+    stateSaver: Saver<T, out Any>,
+    key: String? = null,
+    init: () -> MutableState<T>,
+): MutableState<T> = rememberSaveable(
+    *inputs,
+    stateSaver = stateSaver,
+    key = key,
+    init = init,
+)
+
+@Composable
+internal fun CardDirect(
+    modifier: Modifier = Modifier,
+    shape: Shape = CardDefaults.shape,
+    colors: CardColors = CardDefaults.cardColors(),
+    elevation: CardElevation = CardDefaults.cardElevation(),
+    border: BorderStroke? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Card(
+        modifier = modifier,
+        shape = shape,
+        colors = colors,
+        elevation = elevation,
+        border = border,
+        content = content,
+    )
+}
+
+@Composable
+internal fun CardDirect(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    shape: Shape = CardDefaults.shape,
+    colors: CardColors = CardDefaults.cardColors(),
+    elevation: CardElevation = CardDefaults.cardElevation(),
+    border: BorderStroke? = null,
+    interactionSource: MutableInteractionSource? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Card(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        shape = shape,
+        colors = colors,
+        elevation = elevation,
+        border = border,
+        interactionSource = interactionSource,
+        content = content,
+    )
+}
+
+@Composable
+internal fun BadgeDirect(
+    modifier: Modifier = Modifier,
+    containerColor: Color = BadgeDefaults.containerColor,
+    contentColor: Color = BadgeDefaults.contentColor,
+    content: @Composable BoxScope.() -> Unit = {},
+) {
+    Badge(
+        modifier = modifier,
+        containerColor = containerColor,
+        contentColor = contentColor,
+        content = content,
+    )
+}
+
+@Composable
+internal fun TextButtonDirect(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    shape: Shape = ButtonDefaults.textShape,
+    shapes: ButtonShapes? = null,
+    colors: ButtonColors = ButtonDefaults.textButtonColors(),
+    elevation: ButtonElevation? = null,
+    border: BorderStroke? = null,
+    contentPadding: PaddingValues = ButtonDefaults.TextButtonContentPadding,
+    interactionSource: MutableInteractionSource? = null,
+    content: @Composable RowScope.() -> Unit,
+) {
+    TextButton(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        shape = shape,
+        shapes = shapes,
+        colors = colors,
+        elevation = elevation,
+        border = border,
+        contentPadding = contentPadding,
+        interactionSource = interactionSource,
+        content = content,
+    )
+}
+
+@Composable
+internal fun IconDirect(
+    imageVector: ImageVector,
+    contentDescription: String?,
+    modifier: Modifier = Modifier,
+    tint: Color = LocalContentColor.current,
+) {
+    Icon(
+        imageVector = imageVector,
+        contentDescription = contentDescription,
+        modifier = modifier,
+        tint = tint,
+    )
+}

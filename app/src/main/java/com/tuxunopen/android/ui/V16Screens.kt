@@ -27,11 +27,9 @@ import com.tuxunopen.android.data.toFloatDirect
 import com.tuxunopen.android.data.toStringDirect
 import com.tuxunopen.android.data.mutableStateDirect
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -42,7 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import com.tuxunopen.android.data.AppHealthCheck
 import com.tuxunopen.android.data.todayEpochDay
 import com.tuxunopen.android.data.AppHealthEntry
@@ -220,9 +217,9 @@ fun AppHealthScreen(
         }
     }
     AppColumnFillMaxSize {
-        SubTopBar("应用健康体检", onBack)
+        SubTopBarDirect("应用健康体检", onBack)
         if (report.checkedCount == 0) {
-            EmptyState(
+            EmptyStateDirect(
                 icon = IconHealthAndSafety,
                 title = "还没有可体检的 App",
                 subtitle = "体检只看目录里、并且已经装在这台手机上的 App。" +
@@ -321,7 +318,7 @@ fun AppHealthScreen(
             }
             if (shown.isEmptyDirect()) {
                 item(key = "health-empty", contentType = "health-empty") {
-                    EmptyState(
+                    EmptyStateDirect(
                         icon = IconCheckCircle,
                         title = if (filter == 1) {
                             "没有要处理的 App"
@@ -678,7 +675,7 @@ fun SmartRecommendSection(
             modifier = SharedFillMaxWidth,
         ) {
             AppColumn(modifier = sharedWeight(1f)) {
-                SectionTitle("为你推荐")
+                SectionTitleDirect("为你推荐")
             }
             AppTextButton(
                 onClick = {
@@ -725,9 +722,9 @@ fun SmartRecommendScreen(
     }
     val shown = result.items
     AppColumnFillMaxSize {
-        SubTopBar("为你推荐", onBack)
+        SubTopBarDirect("为你推荐", onBack)
         if (result.items.isEmptyDirect()) {
-            EmptyState(
+            EmptyStateDirect(
                 icon = IconAutoAwesome,
                 title = "暂时没有可推荐的",
                 subtitle = "目录里没装、没收藏的 App 都推完了，" +
@@ -846,7 +843,7 @@ fun TrafficStatsScreen(
     }
 
     AppColumnFillMaxSize {
-        SubTopBar("流量统计", onBack)
+        SubTopBarDirect("流量统计", onBack)
         AppPageList {
             item(key = "traffic-now", contentType = "traffic-now") {
                 AppCard(
@@ -1000,7 +997,7 @@ fun TrafficStatsScreen(
             }
             if (stats.byApp.isNotEmptyDirect()) {
                 item(key = "traffic-top-title", contentType = "traffic-top-title") {
-                    SectionTitle("最费流量的 App")
+                    SectionTitleDirect("最费流量的 App")
                 }
                 // v6.27.0: label is an app name; two catalog
                 // apps sharing a name would collide on this key
@@ -1167,10 +1164,10 @@ private fun RankingRows(
 ) {
     if (rows.isEmptyDirect()) return
     AppColumnSpaced10 {
-        SectionTitle(title)
+        SectionTitleDirect(title)
         for (row in rows) {
             Column {
-                AppRow(
+                AppRowDirect(
                     app = row.app,
                     pinned = row.app.origin == "curated",
                     favorite = row.app.id in state.favorites,
@@ -1261,9 +1258,9 @@ fun CategoryDepthScreen(
         )
     }
     AppColumnFillMaxSize {
-        SubTopBar("分类深度", onBack)
+        SubTopBarDirect("分类深度", onBack)
         if (present.isEmptyDirect()) {
-            EmptyState(
+            EmptyStateDirect(
                 icon = IconInsights,
                 title = "目录还没加载出来",
                 subtitle = "分类深度要读目录数据，刷新目录后再来。",
@@ -1289,19 +1286,19 @@ fun CategoryDepthScreen(
                 )
             }
         }
-        AnimatedContent(targetState = selected, label = "category-depth", transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null }) { cat ->
+        AnimatedContentDirect(targetState = selected, label = "category-depth", transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null }) { cat ->
             val board = rememberDirect(state.apps, cat) {
                 categoryBoardCached(state.apps, cat)
             }
             if (board == null) {
-                EmptyState(
+                EmptyStateDirect(
                     icon = IconInsights,
                     title = "这个分类暂时是空的",
                     subtitle = "目录刷新后如果有新 App，会出现在这里。",
                     actionLabel = "刷新目录",
                     onAction = { state.refresh() },
                 )
-                return@AnimatedContent
+                return@AnimatedContentDirect
             }
             // Slim (v6.4.0): the group filter plus two
             // counts ran uncached on every recomposition;

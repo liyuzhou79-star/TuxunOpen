@@ -255,7 +255,7 @@ fun MonthlyReportScreen(
     }
 
     AppColumnFillMaxSize {
-        SubTopBar("存储与流量月报", onBack)
+        SubTopBarDirect("存储与流量月报", onBack)
         AppPageList {
             item(key = "month-picker", contentType = "month-picker") {
                 Column {
@@ -375,7 +375,7 @@ fun MonthlyReportScreen(
             }
             if (report.trafficCount == 0) {
                 item(key = "month-empty", contentType = "month-empty") {
-                    EmptyState(
+                    EmptyStateDirect(
                         icon = IconDownload,
                         title = "这个月还没下过东西",
                         subtitle = "换个有记录的月份看看，" +
@@ -580,7 +580,7 @@ fun MonthlyReportScreen(
             }
             if (report.isCurrentMonth && packages.isNotEmptyDirect()) {
                 item(key = "storage-largest-title", contentType = "storage-largest-title") {
-                    SectionTitle("占地方的离线包")
+                    SectionTitleDirect("占地方的离线包")
                 }
                 // v6.27.0: file.name alone can repeat across
                 // folders; absolutePath is the unique key (same
@@ -630,7 +630,7 @@ fun MonthlyReportScreen(
             }
             if (entries.isNotEmptyDirect()) {
                 item(key = "month-detail-title", contentType = "month-detail-title") {
-                    SectionTitle("这个月的下载明细")
+                    SectionTitleDirect("这个月的下载明细")
                 }
                 val shownEntries = if (showAllEntries) {
                     entries
@@ -885,7 +885,7 @@ fun WidgetScreen(
     }
 
     AppColumnFillMaxSize {
-        SubTopBar("桌面小部件", onBack)
+        SubTopBarDirect("桌面小部件", onBack)
         AppPageList {
             item(key = "widget-preview", contentType = "widget-preview") {
                 Column {
@@ -1089,7 +1089,7 @@ fun WidgetScreen(
             }
             if (snapshot.updates.isNotEmptyDirect()) {
                 item(key = "widget-updates-title", contentType = "widget-updates-title") {
-                    SectionTitle("小部件里的待更新")
+                    SectionTitleDirect("小部件里的待更新")
                 }
                 itemsIndexed(
                     snapshot.updates,
@@ -1143,7 +1143,7 @@ fun WidgetScreen(
             }
             if (snapshot.recommendations.isNotEmptyDirect()) {
                 item(key = "widget-rec-title", contentType = "widget-rec-title") {
-                    SectionTitle("小部件里的推荐")
+                    SectionTitleDirect("小部件里的推荐")
                 }
                 itemsIndexed(
                     snapshot.recommendations,
@@ -1190,7 +1190,7 @@ fun WidgetScreen(
                 snapshot.recommendations.isEmptyDirect()
             ) {
                 item(key = "widget-empty", contentType = "widget-empty") {
-                    EmptyState(
+                    EmptyStateDirect(
                         icon = IconWidgets,
                         title = "暂时没什么可放桌面的",
                         subtitle = "目录加载好、收藏几个 App " +

@@ -26,7 +26,6 @@ import com.tuxunopen.android.data.withIoDirect
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -300,7 +299,7 @@ fun GitHubScreen(
     }
 
     AppColumnFillMaxSize {
-        SubTopBar("GitHub 账号", onBack)
+        SubTopBarDirect("GitHub 账号", onBack)
         AppColumnSpaced12(modifier = SharedFillMaxSize
                 .verticalScrollWithScrollbar()
                 .thenDirect(SharedPaddingH16V12)) {
@@ -361,7 +360,7 @@ fun GitHubScreen(
                                 )
                             }
                             SpacerH8()
-                            TextButton(colors = appTextButtonColors(), onClick = {
+                            TextButtonDirect(colors = appTextButtonColors(), onClick = {
                                 stopPolling()
                                 message = "已取消登录"
                             }, shapes = appButtonShapes()) {
@@ -393,7 +392,7 @@ fun GitHubScreen(
                             }
                         }
                     }
-                    SectionTitle("我星标的")
+                    SectionTitleDirect("我星标的")
                     val shelf = starredApps
                     when {
                         shelf == null && busy -> AppCenterRow(
@@ -684,7 +683,7 @@ fun GitHubStarButton(app: CatalogApp) {
                 )
             },
             confirmButton = {
-                TextButton(
+                TextButtonDirect(
                     colors = appTextButtonColors(),
                     onClick = { showLoginPrompt = false },
                     shapes = appButtonShapes(),

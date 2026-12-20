@@ -53,7 +53,6 @@ import com.tuxunopen.android.data.launchDirect
 import com.tuxunopen.android.data.nowMillisDirect
 
 import androidx.compose.runtime.Immutable
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -63,17 +62,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.InputChip
@@ -603,7 +599,7 @@ fun HomeScreen(
     // Random no-repeat (v7.3.0): shared by the top
     // shuffle button, the shortcut card and the
     // 随便逛逛 button; saveable across back/tab.
-    var lastRandomId by rememberSaveable {
+    var lastRandomId by rememberSaveableDirect {
         mutableStateDirect<String?>(null)
     }
     val pickRandomHome: () -> Unit = {
@@ -651,7 +647,7 @@ fun HomeScreen(
             ) {
                 HomeSkeleton()
             } else if (apps.isEmptyDirect()) {
-                EmptyState(
+                EmptyStateDirect(
                     icon = IconStorefront,
                     title = "目录还没加载出来",
                     subtitle = "联网后点刷新，商店会把最新目录拉下来。",
@@ -1274,7 +1270,7 @@ fun HomeScreen(
                         // separate full-catalog scan.
                         val externalCount =
                             homeLists.externalCount
-                        Card(
+                        CardDirect(
                             modifier = SharedFillMaxWidth,
                             shape = appExtraLargeShape(),
                             colors = appCardColors(appPrimaryContainerColor(), appOnPrimaryContainerColor()), elevation = appCardElevation(),
@@ -1559,7 +1555,7 @@ fun HomeScreen(
                     val gridCategories = homeGridCategories
                     if (gridCategories.isNotEmptyDirect()) {
                         item(key = "title-category-grid", contentType = "title-category-grid") {
-                            SectionTitle("按分类逛")
+                            SectionTitleDirect("按分类逛")
                         }
                         item(key = "category-grid", contentType = "category-grid") {
                             // Perf (v9.2.0): bucket sizes
@@ -1583,7 +1579,7 @@ fun HomeScreen(
                                                     gridCounts[cat]
                                                         ?: 0
                                                 }
-                                            Card(
+                                            CardDirect(
                                                 onClick = {
                                                     hapticsTickDirect()
                                                     onCategory(cat)
@@ -1643,7 +1639,7 @@ fun HomeScreen(
                     val featuredCards = featuredPool
                     if (featuredCards.sizeDirect() >= 2) {
                         item(key = "title-featured-cards", contentType = "title-featured-cards") {
-                            SectionTitle("精选大卡")
+                            SectionTitleDirect("精选大卡")
                         }
                         item(key = "featured-cards", contentType = "featured-cards") {
                             val rowState = rememberLazyListStateDirect()
@@ -1721,7 +1717,7 @@ fun HomeScreen(
                     val newlyAdded = homeNewlyAdded
                     if (newlyAdded.isNotEmptyDirect()) {
                         item(key = "title-newly", contentType = "title-newly") {
-                            SectionTitle("新收录")
+                            SectionTitleDirect("新收录")
                         }
                         items(
                             newlyAdded,
@@ -1729,7 +1725,7 @@ fun HomeScreen(
                             contentType = { "app" },
                         ) { (entry, app) ->
                             AppColumn(modifier = sharedAnimateItem()) {
-                                AppRow(
+                                AppRowDirect(
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
@@ -1820,7 +1816,7 @@ fun HomeScreen(
                                 modifier = SharedFillMaxWidth,
                             ) {
                                 AppBox(modifier = sharedWeight(1f)) {
-                                    SectionTitle("最近看过")
+                                    SectionTitleDirect("最近看过")
                                 }
                                 androidx.compose.material3.TextButton(
                                     onClick = { state.clearRecentlyViewed() },
@@ -1831,7 +1827,7 @@ fun HomeScreen(
                             }
                         }
                         items(recentViewed, key = { "viewed-" + it.listKey }, contentType = { "app" }) { app ->
-                            AppRow(
+                            AppRowDirect(
                                 modifier = sharedAnimateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
@@ -1853,10 +1849,10 @@ fun HomeScreen(
                     val curatedTop = homeCuratedTop
                     if (curatedTop.isNotEmptyDirect()) {
                         item(key = "title-curated", contentType = "title-curated") {
-                            SectionTitle("精选推荐")
+                            SectionTitleDirect("精选推荐")
                         }
                         items(curatedTop, key = { "cur-" + it.listKey }, contentType = { "app" }) { app ->
-                            AppRow(
+                            AppRowDirect(
                                 modifier = sharedAnimateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
@@ -1878,10 +1874,10 @@ fun HomeScreen(
                     val externalApps = homeExternal
                     if (externalApps.isNotEmptyDirect()) {
                         item(key = "title-external", contentType = "title-external") {
-                            SectionTitle("官方外链专区")
+                            SectionTitleDirect("官方外链专区")
                         }
                         items(externalApps, key = { "ext-" + it.listKey }, contentType = { "app" }) { app ->
-                            AppRow(
+                            AppRowDirect(
                                 modifier = sharedAnimateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
@@ -1918,10 +1914,10 @@ fun HomeScreen(
                     val newAuto = homeNewAuto
                     if (newAuto.isNotEmptyDirect()) {
                         item(key = "title-auto", contentType = "title-auto") {
-                            SectionTitle("自动发现新货")
+                            SectionTitleDirect("自动发现新货")
                         }
                         items(newAuto, key = { "auto-" + it.listKey }, contentType = { "app" }) { app ->
-                            AppRow(
+                            AppRowDirect(
                                 modifier = sharedAnimateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
@@ -1947,14 +1943,14 @@ fun HomeScreen(
                         val shotRich = homeShotRich
                         if (shotRich.isNotEmptyDirect()) {
                             item(key = "title-shot-rich", contentType = "title-shot-rich") {
-                                SectionTitle("截图齐全精选")
+                                SectionTitleDirect("截图齐全精选")
                             }
                             items(
                                 shotRich,
                                 key = { "shotrich-" + it.listKey },
                                 contentType = { "app" },
                             ) { app ->
-                                AppRow(
+                                AppRowDirect(
                                     modifier = sharedAnimateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
@@ -1980,14 +1976,14 @@ fun HomeScreen(
                         val descRich = homeDescRich
                         if (descRich.isNotEmptyDirect()) {
                             item(key = "title-desc-rich", contentType = "title-desc-rich") {
-                                SectionTitle("介绍清楚精选")
+                                SectionTitleDirect("介绍清楚精选")
                             }
                             items(
                                 descRich,
                                 key = { "desrich-" + it.listKey },
                                 contentType = { "app" },
                             ) { app ->
-                                AppRow(
+                                AppRowDirect(
                                     modifier = sharedAnimateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
@@ -2013,14 +2009,14 @@ fun HomeScreen(
                         val profileComplete = homeProfileComplete
                         if (profileComplete.isNotEmptyDirect()) {
                             item(key = "title-profile-complete", contentType = "title-profile-complete") {
-                                SectionTitle("资料齐全精选")
+                                SectionTitleDirect("资料齐全精选")
                             }
                             items(
                                 profileComplete,
                                 key = { "profile-" + it.listKey },
                                 contentType = { "app" },
                             ) { app ->
-                                AppRow(
+                                AppRowDirect(
                                     modifier = sharedAnimateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
@@ -2045,14 +2041,14 @@ fun HomeScreen(
                         val healthy = homeHealthy
                         if (healthy.isNotEmptyDirect()) {
                             item(key = "title-healthy", contentType = "title-healthy") {
-                                SectionTitle("状态健康精选")
+                                SectionTitleDirect("状态健康精选")
                             }
                             items(
                                 healthy,
                                 key = { "healthy-" + it.listKey },
                                 contentType = { "app" },
                             ) { app ->
-                                AppRow(
+                                AppRowDirect(
                                     modifier = sharedAnimateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
@@ -2078,14 +2074,14 @@ fun HomeScreen(
                         val active = homeActive
                         if (active.isNotEmptyDirect()) {
                             item(key = "title-active", contentType = "title-active") {
-                                SectionTitle("维护活跃精选")
+                                SectionTitleDirect("维护活跃精选")
                             }
                             items(
                                 active,
                                 key = { "active-" + it.listKey },
                                 contentType = { "app" },
                             ) { app ->
-                                AppRow(
+                                AppRowDirect(
                                     modifier = sharedAnimateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
@@ -2110,14 +2106,14 @@ fun HomeScreen(
                         val fresh = homeFresh
                         if (fresh.isNotEmptyDirect()) {
                             item(key = "title-fresh-week", contentType = "title-fresh-week") {
-                                SectionTitle("本周新版")
+                                SectionTitleDirect("本周新版")
                             }
                             items(
                                 fresh,
                                 key = { "freshweek-" + it.listKey },
                                 contentType = { "app" },
                             ) { app ->
-                                AppRow(
+                                AppRowDirect(
                                     modifier = sharedAnimateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
@@ -2142,14 +2138,14 @@ fun HomeScreen(
                         val light = homeLight
                         if (light.isNotEmptyDirect()) {
                             item(key = "title-permission-light", contentType = "title-permission-light") {
-                                SectionTitle("权限克制精选")
+                                SectionTitleDirect("权限克制精选")
                             }
                             items(
                                 light,
                                 key = { "permlight-" + it.listKey },
                                 contentType = { "app" },
                             ) { app ->
-                                AppRow(
+                                AppRowDirect(
                                     modifier = sharedAnimateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
@@ -2174,14 +2170,14 @@ fun HomeScreen(
                         val permissive = homePermissive
                         if (permissive.isNotEmptyDirect()) {
                             item(key = "title-permissive-picks", contentType = "title-permissive-picks") {
-                                SectionTitle("许可证宽松精选")
+                                SectionTitleDirect("许可证宽松精选")
                             }
                             items(
                                 permissive,
                                 key = { "permissive-" + it.listKey },
                                 contentType = { "app" },
                             ) { app ->
-                                AppRow(
+                                AppRowDirect(
                                     modifier = sharedAnimateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
@@ -2206,14 +2202,14 @@ fun HomeScreen(
                         val smallApps = homeSmallApps
                         if (smallApps.isNotEmptyDirect()) {
                             item(key = "title-small", contentType = "title-small") {
-                                SectionTitle("轻量小应用")
+                                SectionTitleDirect("轻量小应用")
                             }
                             items(
                                 smallApps,
                                 key = { "small-" + it.listKey },
                                 contentType = { "app" },
                             ) { app ->
-                                AppRow(
+                                AppRowDirect(
                                     modifier = sharedAnimateItem(),
                                     app = app,
                                     favorite = app.id in state.favorites,
@@ -2234,9 +2230,9 @@ fun HomeScreen(
                             SharedHomeSectionRecentlyUpdated to {
                     val recent = homeRecent
                     if (recent.isNotEmptyDirect()) {
-                        item(key = "title-recent", contentType = "title-recent") { SectionTitle("最近更新") }
+                        item(key = "title-recent", contentType = "title-recent") { SectionTitleDirect("最近更新") }
                         items(recent, key = { "recent-" + it.listKey }, contentType = { "app" }) { app ->
-                            AppRow(
+                            AppRowDirect(
                                 modifier = sharedAnimateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
@@ -2260,9 +2256,9 @@ fun HomeScreen(
                     // unknown stars never qualifies.
                     val popular = homePopular
                     if (popular.isNotEmptyDirect()) {
-                        item(key = "title-popular", contentType = "title-popular") { SectionTitle("大家都在用") }
+                        item(key = "title-popular", contentType = "title-popular") { SectionTitleDirect("大家都在用") }
                         items(popular, key = { "pop-" + it.listKey }, contentType = { "app" }) { app ->
-                            AppRow(
+                            AppRowDirect(
                                 modifier = sharedAnimateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
@@ -2282,7 +2278,7 @@ fun HomeScreen(
                             },
                             SharedHomeSectionCategoryLists to {
                     for ((category, group) in homeCategoryGroups) {
-                        item(key = "title-$category", contentType = "title-$category") { SectionTitle(category) }
+                        item(key = "title-$category", contentType = "title-$category") { SectionTitleDirect(category) }
                         val shownCatGroup =
                             if (category in expandedHomeCats) {
                                 group
@@ -2290,7 +2286,7 @@ fun HomeScreen(
                                 group.takeCachedDirect(5)
                             }
                         items(shownCatGroup, key = { it.listKey }, contentType = { "app" }) { app ->
-                            AppRow(
+                            AppRowDirect(
                                 modifier = sharedAnimateItem(),
                                 app = app,
                                 favorite = app.id in state.favorites,
@@ -2346,7 +2342,7 @@ fun HomeScreen(
                     }
                     if (visibleSections.isEmptyDirect()) {
                         item(key = "home-sections-empty", contentType = "home-sections-empty") {
-                            EmptyState(
+                            EmptyStateDirect(
                                 icon = IconTune,
                                 title = "首页区块全藏起来了",
                                 subtitle = "目录状态还在上面。" +
@@ -2379,7 +2375,7 @@ fun CategoryScreen(
     onOpenDepth: (String) -> Unit = {},
     onApp: (CatalogApp) -> Unit,
 ) {
-    var selected by rememberSaveable {
+    var selected by rememberSaveableDirect {
         mutableStateDirect(
             initialCategory?.takeIfDirect { it.isNotBlankDirect() }
                 ?: CATEGORIES.firstDirect(),
@@ -2456,7 +2452,7 @@ fun CategoryScreen(
         }
         // v6.19.0: sort row + 13 sub-filters deleted (user
         // feedback); category chips are the only filter.
-        AnimatedContent(targetState = selected, label = "category", transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null }) { category ->
+        AnimatedContentDirect(targetState = selected, label = "category", transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null }) { category ->
             // Slim (v5.3.0): filter+sort+pin used to re-run over
             // the whole catalog on every recomposition; cache it.
             // Slim (v6.22.0): dead sort/sub-filter state
@@ -2482,7 +2478,7 @@ fun CategoryScreen(
             val featured =
                 state.categoryFeaturedApps(category)
             if (group.isEmptyDirect()) {
-                EmptyState(
+                EmptyStateDirect(
                     icon = IconSearchOff,
                     title = "这个分类暂时是空的",
                     subtitle = "目录刷新后如果有新 App，" +
@@ -2508,7 +2504,7 @@ fun CategoryScreen(
                         }
                     }
                     items(shownGroup, key = { it.listKey }, contentType = { "app" }) { app ->
-                        AppRow(
+                        AppRowDirect(
                             modifier = sharedAnimateItem(),
                             app = app,
                             pinned = app.origin == "curated",
@@ -2599,7 +2595,7 @@ private fun CategoryHeaderStats(
     // In-category random (v7.3.0): pool is the
     // already-filtered group (全部 = whole catalog
     // in time order), no extra catalog scan.
-    var lastCatRandomId by rememberSaveable(category) {
+    var lastCatRandomId by rememberSaveableDirect(category) {
         mutableStateDirect<String?>(null)
     }
     @Suppress("UNUSED_EXPRESSION")
@@ -2724,7 +2720,7 @@ private fun CategoryFeaturedRow(
     onApp: (CatalogApp) -> Unit,
 ) {
     Column {
-        SectionTitle("本分类精选")
+        SectionTitleDirect("本分类精选")
         ScrollbarLazyRow(
             horizontalArrangement = SpacedBy12,
             contentPadding = RowContentPadding2,
@@ -2897,7 +2893,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         // State restore (v7.9.0): query already
         // saveable; the picked category now survives
         // tab switches and process restore too.
-        var categoryFilter by rememberSaveable {
+        var categoryFilter by rememberSaveableDirect {
             mutableStateDirect<String?>(null)
         }
         var showSaveSearch by rememberFalseState()
@@ -3269,7 +3265,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 }
             }
         }
-        AnimatedContent(
+        AnimatedContentDirect(
             targetState = results.isEmptyDirect(),
             label = "search-results",
         transitionSpec = { SharedFadeEnter togetherWith SharedFadeExit using null },
@@ -3281,7 +3277,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
             AppColumnSpaced10(modifier = SharedFillMaxSize
                     .verticalScrollWithScrollbar()
                     .thenDirect(SharedPaddingH16V12)) {
-                EmptyState(
+                EmptyStateDirect(
                     icon = IconSearchOff,
                     title = "没找到「$query」",
                     subtitle = if (anyFilter) {
@@ -3329,7 +3325,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
                 // five, same order.
                 val popular = state.popularApps()
                 for (app in popular) {
-                    AppRow(
+                    AppRowDirect(
                         app = app,
                         favorite = app.id in state.favorites,
                         compareSelected = app.id in state.compareIds,
@@ -3349,7 +3345,7 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         } else {
             AppPageList(state = searchListState) {
                 items(shownResults, key = { it.listKey }, contentType = { "app" }) { app ->
-                    AppRow(
+                    AppRowDirect(
                         modifier = sharedAnimateItem(),
                         app = app,
                                 favorite = app.id in state.favorites,
@@ -3816,7 +3812,7 @@ fun UpdatesScreen(
         }
         when {
             updates.isEmptyDirect() && onlyUpdatable -> {
-                EmptyState(
+                EmptyStateDirect(
                     icon = IconCheckCircle,
                     title = "都已经是最新版",
                     subtitle = if (installedApps.isEmptyDirect()) {
@@ -3972,7 +3968,7 @@ fun UpdatesScreen(
                     items(visibleUpdates, key = { it.listKey }, contentType = { "app" }) { app ->
                         val info = state.installed(app)
                         AppColumn(modifier = sharedAnimateItem()) {
-                            AppRow(
+                            AppRowDirect(
                                 app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
@@ -4025,7 +4021,7 @@ fun UpdatesScreen(
                     if (ignored.isNotEmptyDirect()) {
                         item(key = "ignored-title", contentType = "ignored-title") {
                             Column {
-                                SectionTitle("已忽略的更新")
+                                SectionTitleDirect("已忽略的更新")
                                 androidx.compose.material3.TextButton(
                                     onClick = { state.setIgnored(emptySetDirect()) },
                                     shapes = appButtonShapes(),
@@ -4036,7 +4032,7 @@ fun UpdatesScreen(
                         }
                         items(shownIgnored, key = { "ig-" + it.listKey }, contentType = { "app" }) { app ->
                             AppColumn(modifier = sharedAnimateItem()) {
-                                AppRow(
+                                AppRowDirect(
                                     app = app,
                                 favorite = app.id in state.favorites,
                                 compareSelected = app.id in state.compareIds,
@@ -4085,7 +4081,7 @@ fun UpdatesScreen(
                     }
                     if (!onlyUpdatable && upToDate.isNotEmptyDirect()) {
                         item(key = "uptodate-title", contentType = "uptodate-title") {
-                            SectionTitle("已是最新版")
+                            SectionTitleDirect("已是最新版")
                         }
                         items(
                             shownUpToDate,
@@ -4097,7 +4093,7 @@ fun UpdatesScreen(
                             // the caption below it.
                             val info = state.installed(app)
                             AppColumn(modifier = sharedAnimateItem()) {
-                                AppRow(
+                                AppRowDirect(
                                     app = app,
                                     favorite = app.id in state.favorites,
                                     compareSelected = app.id in state.compareIds,
