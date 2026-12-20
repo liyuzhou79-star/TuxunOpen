@@ -14,7 +14,7 @@ Gates (all must pass):
 - Not a fork, not archived/disabled. The store owner's repos are
   seeded in catalog/apps.json like any other curated entry, so
   auto-discovery skips that owner to avoid duplicate listings.
-- Quality signals: >=200 stars, pushed within 180 days, has a description.
+- Quality signals: >=80 stars, pushed within 180 days, has a description.
 - Latest stable release within 365 days with a real APK asset
   (arm64/universal, no debug/x86-only builds), size 0.5-300 MB. The
   365-day freshness gate applies to external-only listings too, both
@@ -299,7 +299,7 @@ ALLOWED_LICENSES = {
     "ISC", "Zlib", "Unlicense", "CC0-1.0",
 }
 
-MIN_STARS = 200
+MIN_STARS = 80
 MAX_PUSH_AGE_DAYS = 180
 MAX_RELEASE_AGE_DAYS = 365
 MAX_ADD_PER_RUN = 260
@@ -461,13 +461,39 @@ QUERIES = [
     "android topic:expense-tracker",
     "android topic:clipboard",
     "android topic:automation",
+    # v10.84.0 expansion: more everyday corners for the wider
+    # 36-query window; same gates appended in main().
+    "android topic:file-sharing",
+    "android topic:screen-recorder",
+    "android topic:photo-editor",
+    "android topic:video-editor",
+    "android topic:music",
+    "android topic:podcast-app",
+    "android topic:news-reader",
+    "android topic:shopping",
+    "android topic:finance-app",
+    "android topic:health",
+    "android topic:workout",
+    "android topic:language-learning",
+    "android topic:flashcards",
+    "android topic:calculator",
+    "android topic:unit-converter",
+    "android topic:wallpaper",
+    "android topic:icon-pack",
+    "android topic:widget",
+    "android topic:gesture",
+    "android topic:root",
+    "android topic:shizuku",
+    "android topic:lsposed",
+    "android topic:xposed",
+    "android topic:magisk",
 ]
-QUERIES_PER_RUN = 24
+QUERIES_PER_RUN = 36
 # Of each run's QUERIES_PER_RUN slots, this many are seeded by
 # category gaps (underrepresented store categories first, one query
 # each); the remaining slots keep the rotating general window, so
 # proven generic queries never stop sweeping entirely.
-GAP_QUERIES_PER_RUN = 12
+GAP_QUERIES_PER_RUN = 18
 # Store content categories in canonical order (mirrors
 # FDROID_CATEGORY_PRIORITY below). 自动发现/官方外链 are deliberately
 # absent: they say where an app came from / how it downloads, not
@@ -1025,11 +1051,14 @@ def search_sort(seed):
 
 
 def search_page(seed):
-    """Cycle search pages 1-3 (one page per sort pair): page 1 is
-    mostly already-known repos, pages 2-3 are where the same query
-    still hides unlisted apps. Gates in the query itself
-    (stars/pushed/archived/fork) bound every page alike."""
-    return 1 + (seed // 2) % 3
+    """Cycle search pages 1-5 (one page per sort pair): page 1 is
+    mostly already-known repos, pages 2-5 are where the same query
+    still hides unlisted apps (v10.84.0: widened from 1-3, the
+    200-star/page-3 net was re-finding known repos at catalog
+    3140 while the 6500 target needs the deeper pages). Gates in
+    the query itself (stars/pushed/archived/fork) bound every
+    page alike."""
+    return 1 + (seed // 2) % 5
 
 
 class TokenBucket:

@@ -136,6 +136,7 @@ import com.tuxunopen.android.data.coerceAtMostDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.84.0 · 3140" to "大包：爬虫撒网更宽，星标门槛放宽、搜索翻页更深、每轮多扫十二个角落，目录向 6500 个加速；硬门槛一条没松。",
     "v10.83.0 · 3140" to "精简性能：文字、图标、居中行、开关勾选单选顶栏芯片的共用参数收进共享入口，八百多处少重复规格；目录与样子不变。",
     "v10.82.0 · 3140" to "大包：四百多处拼文字、算大小、切网址、转小写改走直接写法，少绕圈少复制；目录与样子不变。",
     "v10.81.0 · 3140" to "大包：离线目录第七次瘦身，重复图标地址、包名开头的权限名、校验值和历史空位不再重复存，包更小；目录内容与下载不变。",

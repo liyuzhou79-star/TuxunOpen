@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
     inputs:
       max_add:
-        description: "Manual run: max new apps to add (scheduled runs use 120, ceiling 400)"
+        description: "Manual run: max new apps to add (scheduled runs use 260, ceiling 400)"
         required: false
         default: "400"
         type: string
@@ -60,7 +60,7 @@ jobs:
       - name: Discover new open-source apps on GitHub
         env:
           # Empty on schedule events -> discover.py falls back to
-          # the scheduled cap of 120. Manual dispatch defaults 400.
+          # the scheduled cap of 260. Manual dispatch defaults 400.
           DISCOVERY_MAX_ADD: ${{ inputs.max_add }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 tools/discover.py
