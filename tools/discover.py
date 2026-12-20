@@ -299,10 +299,10 @@ ALLOWED_LICENSES = {
     "ISC", "Zlib", "Unlicense", "CC0-1.0",
 }
 
-MIN_STARS = 25
+MIN_STARS = 20
 MAX_PUSH_AGE_DAYS = 180
 MAX_RELEASE_AGE_DAYS = 365
-MAX_ADD_PER_RUN = 450
+MAX_ADD_PER_RUN = 500
 # Manual dispatch may raise the per-run add cap via the
 # workflow_dispatch max_add input (env DISCOVERY_MAX_ADD);
 # scheduled runs never set it and stay at MAX_ADD_PER_RUN.
@@ -311,7 +311,7 @@ MAX_ADD_PER_RUN = 450
 # what paces API calls) or the catalog refresh that follows.
 # Full-force order 2026-12-20: content first, crawl as fast
 # as the rate limits safely allow.
-MAX_ADD_MANUAL_CEILING = 550
+MAX_ADD_MANUAL_CEILING = 600
 
 
 def max_add_per_run():
@@ -323,7 +323,7 @@ def max_add_per_run():
     except ValueError:
         return MAX_ADD_PER_RUN
     return max(1, min(MAX_ADD_MANUAL_CEILING, value))
-MAX_EXTERNAL_PER_RUN = 90
+MAX_EXTERNAL_PER_RUN = 100
 # Continuous mode (user order 2026-12-20 01:49 CST, overriding the
 # earlier 2026-12-20 09:00 Asia/Taipei deadline): keep crawling at
 # full force until the user says stop. There is NO default deadline;
@@ -331,7 +331,7 @@ MAX_EXTERNAL_PER_RUN = 90
 # to an ISO instant re-arms a stop time if ever wanted. Manual
 # dispatch always runs either way.
 DEADLINE_UTC = os.environ.get("DISCOVERY_DEADLINE_UTC", "")
-MAX_CHECK_PER_RUN = 1600
+MAX_CHECK_PER_RUN = 1800
 OWNER_EXCLUDE = {"liyuzhou79-star"}
 BAD_WORDS = re.compile(
     r"\b(modded|mod apk|cracked|crack|premium unlocked|unlocked premium|"
@@ -547,13 +547,48 @@ QUERIES = [
     "android topic:remote-desktop",
     "android topic:system-monitor",
     "android topic:app-store",
+    # v10.122.0 seventh-wave corners: thin
+    # categories first (games, media, browser/
+    # privacy, life, tools), same gates.
+    "android topic:reversi",
+    "android topic:backgammon",
+    "android topic:crossword",
+    "android topic:trivia-game",
+    "android topic:simulation-game",
+    "android topic:strategy-game",
+    "android topic:music-streaming",
+    "android topic:iptv",
+    "android topic:epub",
+    "android topic:tts",
+    "android topic:podcast-client",
+    "android topic:image-viewer",
+    "android topic:two-factor",
+    "android topic:pgp",
+    "android topic:privacy-tools",
+    "android topic:tracker-blocker",
+    "android topic:secure-notes",
+    "android topic:password-vault",
+    "android topic:bus",
+    "android topic:subway",
+    "android topic:calorie-counter",
+    "android topic:medication-reminder",
+    "android topic:alarm-clock",
+    "android topic:stopwatch",
+    "android topic:file-browser",
+    "android topic:app-manager",
+    "android topic:package-manager",
+    "android topic:adb",
+    "android topic:logcat",
+    "android topic:screen-capture",
+    "android topic:archive-manager",
+    "android topic:batch-rename",
 ]
-QUERIES_PER_RUN = 80
+QUERIES_PER_RUN = 96
 # Of each run's QUERIES_PER_RUN slots, this many are seeded by
 # category gaps (underrepresented store categories first, one query
 # each); the remaining slots keep the rotating general window, so
 # proven generic queries never stop sweeping entirely.
-GAP_QUERIES_PER_RUN = 40
+GAP_QUERIES_PER_RUN = 48
 # Store content categories in canonical order (mirrors
 # FDROID_CATEGORY_PRIORITY below). 自动发现/官方外链 are deliberately
 # absent: they say where an app came from / how it downloads, not
@@ -584,6 +619,12 @@ CATEGORY_QUERIES = {
         "android topic:go-game",
         "android topic:xiangqi",
         "android topic:mahjong",
+        "android topic:reversi",
+        "android topic:backgammon",
+        "android topic:crossword",
+        "android topic:trivia-game",
+        "android topic:simulation-game",
+        "android topic:strategy-game",
     ],
     "影音阅读": [
         "android topic:music-player",
@@ -606,6 +647,12 @@ CATEGORY_QUERIES = {
         "android topic:comic",
         "android topic:novel",
         "android topic:audio-recorder",
+        "android topic:music-streaming",
+        "android topic:iptv",
+        "android topic:epub",
+        "android topic:tts",
+        "android topic:podcast-client",
+        "android topic:image-viewer",
     ],
     "浏览器隐私": [
         "android topic:privacy",
@@ -623,6 +670,12 @@ CATEGORY_QUERIES = {
         "android topic:tor-browser",
         "android topic:encrypted-messaging",
         "android topic:secure-messaging",
+        "android topic:two-factor",
+        "android topic:pgp",
+        "android topic:privacy-tools",
+        "android topic:tracker-blocker",
+        "android topic:secure-notes",
+        "android topic:password-vault",
     ],
     "生活安全": [
         "android topic:weather",
@@ -652,6 +705,12 @@ CATEGORY_QUERIES = {
         "android topic:diary",
         "android topic:public-transport-app",
         "android topic:train",
+        "android topic:bus",
+        "android topic:subway",
+        "android topic:calorie-counter",
+        "android topic:medication-reminder",
+        "android topic:alarm-clock",
+        "android topic:stopwatch",
     ],
     "工具系统": [
         "android topic:file-manager",
@@ -676,6 +735,14 @@ CATEGORY_QUERIES = {
         "android topic:ssh",
         "android topic:clipboard",
         "android topic:automation",
+        "android topic:file-browser",
+        "android topic:app-manager",
+        "android topic:package-manager",
+        "android topic:adb",
+        "android topic:logcat",
+        "android topic:screen-capture",
+        "android topic:archive-manager",
+        "android topic:batch-rename",
     ],
 }
 
