@@ -11490,7 +11490,7 @@ internal fun compareAppsEntry(left: CatalogApp, right: CatalogApp): AppCompariso
 internal fun <T : Comparable<T>> T.compareToEntry(
     other: T,
 ): Int =
-    this.compareToEntry(other = other)
+    this.compareToDirect(other = other)
 
 internal fun compareVersionsEntry(a: String, b: String): Int =
     compareVersionsDirect(a = a, b = b)
@@ -12344,7 +12344,7 @@ internal fun simpleDateFormatEntry(
     simpleDateFormatDirect(pattern = pattern, locale = locale)
 
 internal fun <T : Comparable<T>> MutableList<T>.sortEntry() =
-    this.sortEntry()
+    this.sortDirect()
 
 internal fun <T> MutableList<T>.sortWithEntry(
     comparator: Comparator<in T>,
@@ -12352,7 +12352,7 @@ internal fun <T> MutableList<T>.sortWithEntry(
     this.sortWithDirect(comparator = comparator)
 
 internal fun <T : Comparable<T>> Iterable<T>.sortedEntry(): List<T> =
-    this.sortedEntry()
+    this.sortedDirect()
 
 internal fun Int.spEntry(): TextUnit =
     this.spDirect()
@@ -12920,7 +12920,7 @@ internal inline fun maxEntry(a: Int, b: Int, c: Int): Int =
 internal inline fun <T, R : Comparable<R>> Iterable<T>.maxOfEntry(
     selector: (T) -> R,
 ): R =
-    this.maxOfEntry(selector = selector)
+    this.maxOfDirect(selector = selector)
 
 internal inline fun <T> MutableList<T>.mergeSortByIndexEntry(
     descending: Boolean,
@@ -12977,12 +12977,12 @@ internal inline fun <R> runEntry(block: () -> R): R =
 internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByDescendingEntry(
     selector: (T) -> R,
 ) =
-    this.sortByDescendingEntry(selector = selector)
+    this.sortByDescendingDirect(selector = selector)
 
 internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByEntry(
     selector: (T) -> R,
 ) =
-    this.sortByEntry(selector = selector)
+    this.sortByDirect(selector = selector)
 
 internal inline fun <T> MutableList<T>.sortByIntDescendingEntry(
     selector: (T) -> Int,
@@ -12993,7 +12993,7 @@ internal inline fun <T, R : Comparable<R>> MutableList<T>.sortByKeyEntry(
     descending: Boolean,
     selector: (T) -> R,
 ) =
-    this.sortByKeyEntry(descending = descending, selector = selector)
+    this.sortByKeyDirect(descending = descending, selector = selector)
 
 internal inline fun <T> MutableList<T>.sortByLongDescendingEntry(
     selector: (T) -> Long,
