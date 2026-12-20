@@ -2092,6 +2092,85 @@ object CatalogParser {
         else -> value
     }
 
+    // Slim (v10.79.0): sixth-slim helpers. A token
+    // is one path segment of plain URL-safe chars;
+    // a repo is exactly owner/name. Anything else
+    // expands to blank, never a guessed host/path.
+    private fun isSafeToken(value: String): Boolean {
+        if (value.isEmptyDirect() ||
+            value.containsDirect("..")
+        ) {
+            return false
+        }
+        for (ch in value) {
+            if (!(ch in 'a'..'z' || ch in 'A'..'Z' ||
+                    ch in '0'..'9' || ch == '.' ||
+                    ch == '_' || ch == '~' ||
+                    ch == '+' || ch == '-')
+            ) {
+                return false
+            }
+        }
+        return true
+    }
+
+    private fun isSafeRepo(value: String?): Boolean {
+        if (value == null) return false
+        val slash = value.indexOf('/')
+        if (slash <= 0 || slash != value.lastIndexOf('/')) {
+            return false
+        }
+        return isSafeToken(value.substring(0, slash)) &&
+            isSafeToken(value.substring(slash + 1))
+    }
+
+    private fun isSafePackageName(value: String): Boolean {
+        if (value.isEmptyDirect() ||
+            value.containsDirect("..")
+        ) {
+            return false
+        }
+        for (ch in value) {
+            if (!(ch in 'a'..'z' || ch in 'A'..'Z' ||
+                    ch in '0'..'9' || ch == '.' ||
+                    ch == '_' || ch == '-')
+            ) {
+                return false
+            }
+        }
+        return true
+    }
+
+    // Slim (v10.79.0): dates stored as epoch seconds
+    // format back to the exact ISO string (civil
+    // from days, UTC); out-of-range reads as blank.
+    private fun epochIso(value: Any?): String? {
+        val sec = (value as? Number)?.toLong() ?: return null
+        if (sec < 0L || sec > 4102444799L) return null
+        val days = sec / 86400L
+        val rem = sec % 86400L
+        val z = days + 719468L
+        val era = z / 146097L
+        val doe = z - era * 146097L
+        val yoe = (doe - doe / 1460L + doe / 36524L -
+            doe / 146096L) / 365L
+        val y = yoe + era * 400L
+        val doy = doe - (365L * yoe + yoe / 4L - yoe / 100L)
+        val mp = (5L * doy + 2L) / 153L
+        val day = doy - (153L * mp + 2L) / 5L + 1L
+        val month = if (mp < 10L) mp + 3L else mp - 9L
+        val year = if (month <= 2L) y + 1L else y
+        return year.toString().padStartDirect(4, '0') + "-" +
+            month.toString().padStartDirect(2, '0') + "-" +
+            day.toString().padStartDirect(2, '0') + "T" +
+            (rem / 3600L).toString().padStartDirect(2, '0') +
+            ":" +
+            ((rem % 3600L) / 60L).toString()
+                .padStartDirect(2, '0') + ":" +
+            (rem % 60L).toString().padStartDirect(2, '0') +
+            "Z"
+    }
+
     // Slim (v10.70.0): package-relative markers in the
     // bundled fallback. ~/i/ = this entry's F-Droid icon,
     // ~/s/ = its F-Droid package page, ~/t/<file> = one
@@ -2106,24 +2185,50 @@ object CatalogParser {
     private fun expandPkgUrl(
         value: String,
         packageName: String,
+        sourceRepo: String? = null,
     ): String {
-        val isMarker = value == "~/i/" || value == "~/s/" ||
-            value.startsWithDirect("~/t/")
-        if (!isMarker) return expandUrl(value)
-        var pkgOk = packageName.isNotEmptyDirect() &&
-            !packageName.containsDirect("..")
-        if (pkgOk) {
-            for (ch in packageName) {
-                if (!(ch in 'a'..'z' || ch in 'A'..'Z' ||
-                        ch in '0'..'9' || ch == '.' ||
-                        ch == '_' || ch == '-')
-                ) {
-                    pkgOk = false
-                    break
+        // Slim (v10.79.0): "@" = this entry's GitHub
+        // repo page, "@<tag>" = its release page,
+        // "@/<rest>" = a raw file in its repo (icon).
+        // Rebuilt only from a safe owner/name repo;
+        // expansion runs before caps/host checks.
+        if (value.startsWithDirect("@")) {
+            if (!isSafeRepo(sourceRepo)) return ""
+            return when {
+                value == "@" ->
+                    expandUrl("~/g/" + sourceRepo)
+                value.startsWithDirect("@/") -> {
+                    val rest = value.substring(2)
+                    if (rest.isEmptyDirect() ||
+                        rest.containsDirect("..") ||
+                        rest.containsDirect(" ") ||
+                        rest.containsDirect("?") ||
+                        rest.containsDirect("#")
+                    ) {
+                        ""
+                    } else {
+                        expandUrl(
+                            "~/r/" + sourceRepo + "/" + rest,
+                        )
+                    }
+                }
+                else -> {
+                    val tag = value.substring(1)
+                    if (!isSafeToken(tag)) {
+                        ""
+                    } else {
+                        expandUrl(
+                            "~/g/" + sourceRepo +
+                                "/releases/tag/" + tag,
+                        )
+                    }
                 }
             }
         }
-        if (!pkgOk) return ""
+        val isMarker = value == "~/i/" || value == "~/s/" ||
+            value.startsWithDirect("~/t/")
+        if (!isMarker) return expandUrl(value)
+        if (!isSafePackageName(packageName)) return ""
         return when {
             value == "~/i/" ->
                 "https://f-droid.org/repo/" + packageName +
@@ -2410,10 +2515,22 @@ object CatalogParser {
                 } else {
                     null
                 }
-            val apkNameRaw = apk?.optString("name")
-                ?: apkArrStr(0) ?: ""
+            // Slim (v10.79.0): a one-number apk array
+            // is [size] only; name/url are re-derived
+            // below from packageName+versionCode.
+            val apkDerived = apkArr != null &&
+                apkArr.length() == 1 &&
+                apkArr.opt(0) is Number
+            val apkNameRaw = if (apkDerived) {
+                ""
+            } else {
+                apk?.optString("name")
+                    ?: apkArrStr(0) ?: ""
+            }
             val apkSizeRaw = apk?.optLong("size")
-                ?: if (apkArr != null &&
+                ?: if (apkDerived && apkArr != null) {
+                    apkArr.optLong(0)
+                } else if (apkArr != null &&
                     apkArr.length() > 1 &&
                     !apkArr.isNull(1)
                 ) {
@@ -2447,8 +2564,17 @@ object CatalogParser {
             // instead of keeping two equal copies per app
             // from startup on. Values unchanged; search
             // also skips the duplicate scan by identity.
+            // Slim (v10.79.0): versionName 1 means
+            // "v" + version; strings read as before.
             val versionNameRaw = capText(
-                a.optString("versionName").trimDirect(), 200,
+                (if ((a.opt("versionName") as? Number)
+                        ?.toInt() == 1 &&
+                    version.isNotEmptyDirect()
+                ) {
+                    "v" + version
+                } else {
+                    a.optString("versionName")
+                }).trimDirect(), 200,
             )
             val introRaw = a.optString("intro")
             // Perf (v6.48.0): the first history entry
@@ -2461,10 +2587,19 @@ object CatalogParser {
             // Cap (v9.6.0): dates are 20 chars real;
             // an uncapped megabyte date parked in
             // memory and the detail layout.
-            val publishedAtRaw = capText(
-                a.optString("publishedAt").trimDirect(),
-                64,
-            )
+            // Slim (v10.79.0): epoch seconds format
+            // back to the exact ISO string; a number
+            // out of range reads as blank, not digits.
+            val publishedAtRaw =
+                if (a.opt("publishedAt") is Number) {
+                    epochIso(a.opt("publishedAt")) ?: ""
+                } else {
+                    capText(
+                        a.optString("publishedAt")
+                            .trimDirect(),
+                        64,
+                    )
+                }
             val releaseNotes =
                 capText(a.optString("releaseNotes"), 20000)
             // Slim (v10.70.0): bound once so the
@@ -2474,6 +2609,51 @@ object CatalogParser {
             val packageName = capText(
                 a.optString("packageName").trimDirect(), 200,
             )
+            val versionCodeRaw = optLongOrNull(
+                a, "versionCode",
+                Int.MAX_VALUE.toLong(),
+            )
+            // Slim (v10.79.0): re-derive the F-Droid
+            // apk name/url only for an fdroid entry
+            // with a safe package and a real version
+            // code; "@<tag>" rebuilds the GitHub
+            // download URL from repo+tag+apk name.
+            // Anything unsafe stays blank.
+            val apkDerivedName = if (apkDerived &&
+                sourceTypeRaw == "fdroid" &&
+                versionCodeRaw != null &&
+                versionCodeRaw > 0L &&
+                isSafePackageName(packageName)
+            ) {
+                packageName + "_" + versionCodeRaw + ".apk"
+            } else {
+                ""
+            }
+            val apkNameFinal = if (apkDerivedName
+                    .isNotEmptyDirect()
+            ) {
+                apkDerivedName
+            } else {
+                apkNameRaw
+            }
+            val apkUrlFinal = when {
+                apkDerivedName.isNotEmptyDirect() ->
+                    "~/f/" + apkDerivedName
+                apkUrlRaw.startsWithDirect("@") -> {
+                    val tag = apkUrlRaw.substring(1)
+                    if (isSafeRepo(sourceRepoRaw) &&
+                        isSafeToken(tag) &&
+                        isSafeToken(apkNameRaw.trimDirect())
+                    ) {
+                        "~/g/" + sourceRepoRaw +
+                            "/releases/download/" + tag +
+                            "/" + apkNameRaw.trimDirect()
+                    } else {
+                        ""
+                    }
+                }
+                else -> apkUrlRaw
+            }
             apps.add(
                 CatalogApp(
                     id = entryId,
@@ -2513,6 +2693,7 @@ object CatalogParser {
                         expandPkgUrl(
                             a.optString("iconUrl").trimDirect(),
                             packageName,
+                            sourceRepoRaw,
                         ),
                         2048,
                     ).ifBlankOrNullDirect(),
@@ -2534,6 +2715,7 @@ object CatalogParser {
                         expandPkgUrl(
                             a.optString("sourceUrl").trimDirect(),
                             packageName,
+                            sourceRepoRaw,
                         ),
                         2048,
                     ).ifBlankOrNullDirect(),
@@ -2545,15 +2727,12 @@ object CatalogParser {
                     } else {
                         intern(versionNameRaw)
                     },
-                    versionCode = optLongOrNull(
-                        a, "versionCode",
-                        Int.MAX_VALUE.toLong(),
-                    ),
+                    versionCode = versionCodeRaw,
                     publishedAt = publishedAtRaw
                         .ifBlankOrNullDirect(),
                     releaseNotes = releaseNotes,
                     apkName = capText(
-                        apkNameRaw.trimDirect(), 200,
+                        apkNameFinal.trimDirect(), 200,
                     ),
                     // Clamp (v9.3.0): an absurd size
                     // (near Long.MAX) overflowed the
@@ -2565,7 +2744,7 @@ object CatalogParser {
                         ),
                     downloadUrl = capText(
                         expandUrl(
-                            apkUrlRaw.trimDirect(),
+                            apkUrlFinal.trimDirect(),
                         ), 2048,
                     ),
                     // Normalize (v8.8.0): algorithm
@@ -2938,10 +3117,25 @@ object CatalogParser {
             ) {
                 topPublishedAt
             } else {
-                capText(
-                    hStr(1, "publishedAt").trimDirect(),
-                    64,
-                )
+                // Slim (v10.79.0): epoch seconds in
+                // either shape format back exactly.
+                val pv = h?.opt("publishedAt")
+                    ?: if (hArr != null &&
+                        1 < hArr.length() &&
+                        !hArr.isNull(1)
+                    ) {
+                        hArr.opt(1)
+                    } else {
+                        null
+                    }
+                if (pv is Number) {
+                    epochIso(pv) ?: ""
+                } else {
+                    capText(
+                        hStr(1, "publishedAt").trimDirect(),
+                        64,
+                    )
+                }
             }
             val notesRaw = if (i == 0 &&
                 !hHas(2, "notes")

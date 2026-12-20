@@ -141,6 +141,7 @@ import com.tuxunopen.android.data.buildStringDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.79.0 · 3130" to "大包：离线目录第六次瘦身，能推出来的安装包名、下载地址和日期不再重复存，包更小；目录内容与下载不变。",
     "v10.78.0 · 3130" to "名单集合按条数预留位置，少反复扩容",
     "v10.77.0 · 3130" to "导出数组按条数预留位置，开关状态走共享入口，删无用代码",
     "v10.76.0 · 3130" to "离线目录第五次瘦身，apk 与来源数组化、截图共用路径只存一份、权限字典扩到前四百，目录内容不变。",

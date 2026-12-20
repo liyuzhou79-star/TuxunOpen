@@ -120,13 +120,16 @@ def main():
     # arrays) brought it to ~1240 bytes/app.
     # v10.76.0: fifth slim (apk/source arrays,
     # screenshot prefix strings, permDict top-400)
-    # brought it to ~1160 bytes/app; budget 1280
+    # brought it to ~1160 bytes/app.
+    # v10.79.0: sixth slim (derived F-Droid apk
+    # name/url, "@tag" GitHub URLs, epoch dates)
+    # brought it to ~1070 bytes/app; budget 1150
     # so an old-shape sync fails here.
     per_app = FALLBACK.stat().st_size / max(
         1, len(data.get("apps") or []))
-    if per_app > 1280:
+    if per_app > 1150:
         print(f"FAIL: bundled catalog {per_app:.0f} "
-              f"bytes/app over slim budget 1280")
+              f"bytes/app over slim budget 1150")
         return 1
     print(
         f"catalog-parse guard OK: {len(apps)} apps, "
