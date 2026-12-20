@@ -3633,6 +3633,7 @@ appCardColors(MaterialTheme.colorScheme
             GroupCard {
                 Column(modifier = SharedPadding18) {
                     val history = listOfDirect(
+                        "v10.64.0 · 3130" to "离线目录瘦身，安装包大减，目录内容不变。",
                         "v10.63.0 · 3130" to "主题颜色字形圆角只记一份，脚手架内容边距补齐。",
                         "v10.62.0 · 3130" to "最后一批写死尺寸改共享，列表卡片不再现建。",
                         "v10.61.0 · 3130" to "弹窗、进度条、顶栏与底栏默认参数只建一份共享。",

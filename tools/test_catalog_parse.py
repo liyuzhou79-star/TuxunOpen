@@ -76,6 +76,45 @@ def main():
     if "<reified T> arrayOfDirect" not in src:
         print("FAIL: arrayOfDirect lost reified typed array")
         return 1
+    # v10.64.0: bundled fallback is slimmed (internal
+    # crawler reports/fields the parser never reads
+    # are stripped, ~6.4MB vs ~21MB at 3130 apps).
+    # A verbatim catalog copy must fail here, not
+    # silently re-bloat the APK; re-slim on sync.
+    banned_top = {
+        "linkHealth", "repairClosure", "gapBackfill",
+        "authors", "duplicates", "catalogHealth",
+        "healthTrend", "coverage", "screenshotQuality",
+        "externalHealth", "downloadHealth", "healthSort",
+        "gapCounts", "changelogSummary",
+    }
+    banned_app = {
+        "gaps", "activity", "downloadFlags",
+        "externalFlags", "healthPenalty",
+        "linkRepairSuggestions", "linkRepairClosure",
+        "activityBonus", "baseSortScore",
+        "healthSortPenalty", "sortScore",
+        "featuredScore", "categorySource",
+    }
+    bad_top = banned_top & set(data)
+    if bad_top:
+        print(f"FAIL: bundled catalog carries internal "
+              f"top-level fields {sorted(bad_top)}; "
+              f"slim the fallback on sync")
+        return 1
+    for a in data.get("apps") or []:
+        bad = banned_app & set(a)
+        if bad:
+            print(f"FAIL: bundled catalog entry "
+                  f"{a.get('id')} carries internal "
+                  f"fields {sorted(bad)}; slim on sync")
+            return 1
+    per_app = FALLBACK.stat().st_size / max(
+        1, len(data.get("apps") or []))
+    if per_app > 3000:
+        print(f"FAIL: bundled catalog {per_app:.0f} "
+              f"bytes/app over slim budget 3000")
+        return 1
     print(
         f"catalog-parse guard OK: {len(apps)} apps, "
         f"non-blank nullable fields {hits}, signature pinned"
