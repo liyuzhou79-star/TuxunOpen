@@ -257,12 +257,14 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                     },
                     enabled = dirty,
                     shapes = appButtonShapes(), elevation = appButtonElevation(),
+                    contentPadding = SharedButtonContentPadding,
                 ) { Text("保存") }
                 if (saved != null) {
                     OutlinedButton(
                         colors = appOutlinedButtonColors(),
                         onClick = { confirmClear = true },
                         shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
+                        contentPadding = SharedButtonContentPadding,
                     ) { Text("删掉") }
                 }
                 AnimatedContent(
@@ -318,10 +320,11 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                         confirmClear = false
                     },
                     shapes = appButtonShapes(),
+                    contentPadding = SharedButtonContentPadding,
                 ) { Text("删掉") }
             },
             dismissButton = {
-                TextButton(colors = appTextButtonColors(), onClick = { confirmClear = false }, shapes = appButtonShapes()) {
+                TextButton(colors = appTextButtonColors(), onClick = { confirmClear = false }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
                     Text("先留着")
                 }
             },
@@ -530,6 +533,7 @@ fun RatingsScreen(
                             Haptics.tick()
                         },
                         shapes = appButtonShapes(),
+                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
                             if (ratingsExpanded) {
@@ -571,10 +575,11 @@ fun RatingsScreen(
                         deleteTarget = null
                     },
                     shapes = appButtonShapes(),
+                    contentPadding = SharedButtonContentPadding,
                 ) { Text("删掉") }
             },
             dismissButton = {
-                TextButton(colors = appTextButtonColors(), onClick = { deleteTarget = null }, shapes = appButtonShapes()) {
+                TextButton(colors = appTextButtonColors(), onClick = { deleteTarget = null }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
                     Text("先留着")
                 }
             },
@@ -657,6 +662,7 @@ fun DownloadPlanCard(state: StoreState) {
                     Haptics.tick()
                 },
                 shapes = appButtonShapes(),
+                contentPadding = SharedButtonContentPadding,
             ) { Text("重新检测") }
         }
         Spacer(SharedHeight6)
@@ -924,6 +930,7 @@ fun CatalogChangesScreen(
                             onClick = { state.refresh() },
                             enabled = !state.refreshing,
                             shapes = appButtonShapes(), elevation = appButtonElevation(),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
                                 Icons.Filled.Refresh,
@@ -982,6 +989,7 @@ fun CatalogChangesScreen(
                                 Haptics.tick()
                             },
                             shapes = appButtonShapes(),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Text(
                                 if (showAllAdded) {
@@ -1031,6 +1039,7 @@ fun CatalogChangesScreen(
                                 Haptics.tick()
                             },
                             shapes = appButtonShapes(),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Text(
                                 if (showAllUpdated) {
@@ -1086,6 +1095,7 @@ fun CatalogChangesScreen(
                                         },
                                         shapes =
                                             appButtonShapes(),
+                                            contentPadding = SharedButtonContentPadding,
                                     ) {
                                         Text(
                                             if (showAllRemoved) {
@@ -1119,6 +1129,7 @@ fun CatalogChangesScreen(
                             colors = appTextButtonColors(),
                             onClick = { confirmClearHistory = true },
                             shapes = appButtonShapes(),
+                            contentPadding = SharedButtonContentPadding,
                         ) { Text("清空历史") }
                     }
                 }
@@ -1274,6 +1285,7 @@ fun CatalogChangesScreen(
                             Haptics.tick()
                         },
                         shapes = appButtonShapes(),
+                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Text(
                             if (showAllHistory) {
@@ -1407,6 +1419,7 @@ fun CatalogChangesScreen(
                         confirmClearHistory = false
                     },
                     shapes = appButtonShapes(),
+                    contentPadding = SharedButtonContentPadding,
                 ) { Text("清空") }
             },
             dismissButton = {
@@ -1414,6 +1427,7 @@ fun CatalogChangesScreen(
                     colors = appTextButtonColors(),
                     onClick = { confirmClearHistory = false },
                     shapes = appButtonShapes(),
+                    contentPadding = SharedButtonContentPadding,
                 ) { Text("先留着") }
             },
         )
@@ -1489,6 +1503,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                             colors = appOutlinedButtonColors(),
                             onClick = { state.resetHomeLayout() },
                             shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
+                            contentPadding = SharedButtonContentPadding,
                         ) { Text("恢复默认顺序和显示") }
                     }
                 }

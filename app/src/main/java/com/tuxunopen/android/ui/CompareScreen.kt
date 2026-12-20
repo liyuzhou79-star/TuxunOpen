@@ -358,6 +358,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                         Haptics.tick()
                     },
                     shapes = appButtonShapes(),
+                    contentPadding = SharedButtonContentPadding,
                 ) {
                     Text(
                         if (pickerExpanded) {
@@ -581,6 +582,7 @@ private fun CompareTable(
                     onClick = { state.clearCompare() },
                     shapes = appButtonShapes(),
                     modifier = Modifier.weight(1f), border = appOutlinedButtonBorder(true),
+                    contentPadding = SharedButtonContentPadding,
                 ) { Text("清空重选") }
                 TextButton(
                     colors = appTextButtonColors(),
@@ -591,6 +593,7 @@ private fun CompareTable(
                     },
                     modifier = Modifier.weight(1f),
                     shapes = appButtonShapes(),
+                    contentPadding = SharedButtonContentPadding,
                 ) { Text("左右互换") }
             }
             Spacer(SharedHeight24)
@@ -732,6 +735,7 @@ private fun CompareExportCard(
                     },
                     shapes = appButtonShapes(),
                     modifier = Modifier.weight(1f), elevation = appButtonElevation(),
+                    contentPadding = SharedButtonContentPadding,
                 ) {
                     Icon(
                         Icons.Filled.Share,
@@ -755,6 +759,7 @@ private fun CompareExportCard(
                     },
                     shapes = appButtonShapes(),
                     modifier = Modifier.weight(1f), border = appOutlinedButtonBorder(true),
+                    contentPadding = SharedButtonContentPadding,
                 ) {
                     Icon(
                         Icons.Filled.ContentCopy,
@@ -788,6 +793,7 @@ private fun CompareExportCard(
                     },
                     shapes = appButtonShapes(),
                     modifier = Modifier.weight(1f), border = appOutlinedButtonBorder(true),
+                    contentPadding = SharedButtonContentPadding,
                 ) {
                     Icon(
                         Icons.Filled.Save,
@@ -815,6 +821,7 @@ private fun CompareExportCard(
                     },
                     shapes = appButtonShapes(),
                     modifier = Modifier.weight(1f), border = appOutlinedButtonBorder(true),
+                    contentPadding = SharedButtonContentPadding,
                 ) {
                     Icon(
                         Icons.Filled.Save,
@@ -884,7 +891,7 @@ private fun CompareHeadCard(
                 onCancel = { state.cancelDownload(app) },
                 modifier = SharedFillMaxWidth,
             )
-            TextButton(colors = appTextButtonColors(), onClick = { state.toggleCompare(app) }, shapes = appButtonShapes()) {
+            TextButton(colors = appTextButtonColors(), onClick = { state.toggleCompare(app) }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
                 Text("换掉这个")
             }
         }
@@ -1015,13 +1022,14 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
-            TextButton(colors = appTextButtonColors(), onClick = { state.clearCompare() }, shapes = appButtonShapes()) {
+            TextButton(colors = appTextButtonColors(), onClick = { state.clearCompare() }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
                 Text("清空")
             }
             Button(
                 colors = appButtonColors(),
                 onClick = onOpen,
                 shapes = appButtonShapes(), elevation = appButtonElevation(),
+                contentPadding = SharedButtonContentPadding,
             ) {
                 Text(if (picked.size < 2) "去选" else "开始对比")
             }

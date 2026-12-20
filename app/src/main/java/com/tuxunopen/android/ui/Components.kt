@@ -107,6 +107,8 @@ import androidx.compose.material3.ButtonElevation
 import androidx.compose.material3.CardElevation
 import androidx.compose.material3.ChipElevation
 import androidx.compose.material3.SelectableChipElevation
+import androidx.compose.material3.NavigationBarItemColors
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -727,6 +729,53 @@ internal val RowContentPadding2 = PaddingValues(
 )
 internal val ZeroContentPadding = PaddingValues(0.dp)
 internal val PageSpacedBy10 = Arrangement.spacedBy(10.dp)
+
+// Perf (v10.59.0): expressive button sites that pass
+// shapes but no contentPadding evaluated
+// ButtonDefaults.contentPaddingFor(MinHeight) on
+// every recomposition, building a fresh PaddingValues
+// each time. One shared instance built by that exact
+// default expression; padding values are identical.
+internal val SharedButtonContentPadding: PaddingValues =
+    ButtonDefaults.contentPaddingFor(ButtonDefaults.MinHeight)
+
+// Perf (v10.59.0): bottom-bar items that pass no
+// colors evaluated the Material3 Defaults factory at
+// every site on every recomposition. Return the
+// exact same Defaults output cached once per
+// color-scheme identity; every color is identical,
+// only the object identity becomes stable for
+// skipping. A scheme change rebuilds the table.
+private var cachedSharedDefaultsScheme: ColorScheme? = null
+private val cachedSharedDefaults = HashMap<String, Any>()
+
+@Composable
+private fun <T : Any> sharedDefault(
+    key: String,
+    build: @Composable () -> T,
+): T {
+    val scheme = MaterialTheme.colorScheme
+    if (cachedSharedDefaultsScheme !== scheme) {
+        cachedSharedDefaultsScheme = scheme
+        cachedSharedDefaults.clear()
+    }
+    val cached = cachedSharedDefaults[key]
+    if (cached != null) {
+        @Suppress("UNCHECKED_CAST")
+        return cached as T
+    }
+    val fresh = build()
+    cachedSharedDefaults[key] = fresh
+    return fresh
+}
+
+@Composable
+internal fun appNavigationBarItemColors():
+    NavigationBarItemColors =
+    sharedDefault("navigationBarItemColors") {
+        NavigationBarItemDefaults.colors()
+    }
+
 
 // Perf (v10.57.0): button/chip/switch/checkbox/
 // radio/text-field/top-bar sites passed no colors,
@@ -2403,6 +2452,7 @@ fun InstallButton(
                 enabled = false,
                 shapes = appButtonShapes(),
                 modifier = modifier, border = appOutlinedButtonBorder(false),
+                contentPadding = SharedButtonContentPadding,
             ) {
                 Icon(Icons.Filled.OpenInNew, contentDescription = null)
                 Spacer(SharedWidth8)
@@ -2420,6 +2470,7 @@ fun InstallButton(
             },
             shapes = appButtonShapes(),
             modifier = modifier, border = appOutlinedButtonBorder(true),
+            contentPadding = SharedButtonContentPadding,
         ) {
             Icon(Icons.Filled.OpenInNew, contentDescription = null)
             Spacer(SharedWidth8)
@@ -2448,6 +2499,7 @@ fun InstallButton(
                         colors = appButtonColors(),
                         onClick = onCancel,
                         shapes = appButtonShapes(), elevation = appButtonElevation(),
+                        contentPadding = SharedButtonContentPadding,
                     ) {
                         LoadingIndicator(modifier = SharedSize18)
                         Spacer(SharedWidth8)
@@ -2492,6 +2544,7 @@ fun InstallButton(
                     onClick = onCancel,
                     shapes = appButtonShapes(),
                     modifier = modifier, elevation = appButtonElevation(),
+                    contentPadding = SharedButtonContentPadding,
                 ) {
                     LoadingIndicator(modifier = SharedSize18)
                     Spacer(SharedWidth8)
@@ -2505,6 +2558,7 @@ fun InstallButton(
                     enabled = false,
                     shapes = appButtonShapes(),
                     modifier = modifier, elevation = appButtonElevation(),
+                    contentPadding = SharedButtonContentPadding,
                 ) {
                     LoadingIndicator(modifier = SharedSize18)
                     Spacer(SharedWidth8)
@@ -2517,6 +2571,7 @@ fun InstallButton(
                     onClick = onInstall,
                     shapes = appButtonShapes(),
                     modifier = modifier, elevation = appButtonElevation(),
+                    contentPadding = SharedButtonContentPadding,
                 ) {
                     Icon(Icons.Filled.CheckCircle, contentDescription = null)
                     Spacer(SharedWidth8)
@@ -2529,6 +2584,7 @@ fun InstallButton(
                     onClick = onDownload,
                     shapes = appButtonShapes(),
                     modifier = modifier, border = appOutlinedButtonBorder(true),
+                    contentPadding = SharedButtonContentPadding,
                 ) {
                     Icon(Icons.Filled.Refresh, contentDescription = null)
                     Spacer(SharedWidth8)
@@ -2542,6 +2598,7 @@ fun InstallButton(
                         onClick = onDownload,
                         shapes = appButtonShapes(),
                         modifier = modifier, elevation = appButtonElevation(),
+                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(Icons.Filled.Download, contentDescription = null)
                         Spacer(SharedWidth8)
@@ -2552,6 +2609,7 @@ fun InstallButton(
                         onClick = onDownload,
                         shapes = appButtonShapes(),
                         modifier = modifier, elevation = appButtonElevation(),
+                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(Icons.Filled.SystemUpdate, contentDescription = null)
                         Spacer(SharedWidth8)
@@ -2562,6 +2620,7 @@ fun InstallButton(
                         onClick = onOpen,
                         shapes = appButtonShapes(),
                         modifier = modifier, border = appOutlinedButtonBorder(true),
+                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(Icons.Filled.OpenInNew, contentDescription = null)
                         Spacer(SharedWidth8)
@@ -2811,7 +2870,7 @@ fun EmptyState(
         )
         if (actionLabel != null && onAction != null) {
             Spacer(SharedHeight18)
-            Button(colors = appButtonColors(), onClick = onAction, shapes = appButtonShapes(), elevation = appButtonElevation()) {
+            Button(colors = appButtonColors(), onClick = onAction, shapes = appButtonShapes(), elevation = appButtonElevation(), contentPadding = SharedButtonContentPadding) {
                 Text(actionLabel)
             }
         }

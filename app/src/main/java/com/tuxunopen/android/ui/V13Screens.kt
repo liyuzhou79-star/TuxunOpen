@@ -401,6 +401,7 @@ fun StorageScreen(state: StoreState, onBack: () -> Unit) {
                         onClick = { confirm = "all" },
                         enabled = usage.cleanableBytes > 0,
                         shapes = appButtonShapes(), elevation = appButtonElevation(),
+                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
                             Icons.Filled.CleaningServices,
@@ -513,6 +514,7 @@ exit = SharedFadeExit,
                                     enabled = row.bytes > 0 ||
                                         row.key == "records",
                                     shapes = appButtonShapes(),
+                                    contentPadding = SharedButtonContentPadding,
                                 ) {
                                     Icon(
                                         Icons.Filled.Delete,
@@ -644,10 +646,11 @@ exit = SharedFadeExit,
                         confirm = null
                     },
                     shapes = appButtonShapes(), elevation = appButtonElevation(),
+                    contentPadding = SharedButtonContentPadding,
                 ) { Text(action) }
             },
             dismissButton = {
-                TextButton(colors = appTextButtonColors(), onClick = { confirm = null }, shapes = appButtonShapes()) {
+                TextButton(colors = appTextButtonColors(), onClick = { confirm = null }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
                     Text("取消")
                 }
             },
@@ -747,6 +750,7 @@ fun ChangelogScreen(
                                         }
                                     },
                                     shapes = appButtonShapes(), elevation = appButtonElevation(),
+                                    contentPadding = SharedButtonContentPadding,
                                 ) { Text("全部更新") }
                             }
                         }
@@ -767,11 +771,11 @@ fun ChangelogScreen(
                                     out
                                 }
                                 Haptics.tick()
-                            }, shapes = appButtonShapes()) { Text("全部展开") }
+                            }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) { Text("全部展开") }
                             TextButton(colors = appTextButtonColors(), onClick = {
                                 expanded = emptySetDirect()
                                 Haptics.tick()
-                            }, shapes = appButtonShapes()) { Text("全部收起") }
+                            }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) { Text("全部收起") }
                         }
                     }
                 }
@@ -824,7 +828,7 @@ fun ChangelogScreen(
                                     expanded + app.id
                                 }
                                 Haptics.tick()
-                            }, shapes = appButtonShapes()) {
+                            }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
                                 Icon(
                                     if (isExpanded) {
                                         Icons.Filled.ExpandLess
@@ -880,10 +884,11 @@ exit = SharedFadeExit,
                                             onClick = { onApp(app) },
                                             shapes = ButtonDefaults
                                                 .shapes(), border = appOutlinedButtonBorder(true),
+                                                contentPadding = SharedButtonContentPadding,
                                         ) { Text("看详情") }
                                         TextButton(colors = appTextButtonColors(), onClick = {
                                             state.toggleIgnored(app)
-                                        }, shapes = appButtonShapes()) {
+                                        }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
                                             Text(
                                                 if (ignored) {
                                                     "恢复提醒"
@@ -907,6 +912,7 @@ exit = SharedFadeExit,
                                 Haptics.tick()
                             },
                             shapes = appButtonShapes(),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Text(
                                 if (showAllChangelog) {

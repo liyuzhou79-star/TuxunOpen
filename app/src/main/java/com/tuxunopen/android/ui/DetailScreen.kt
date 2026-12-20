@@ -755,7 +755,7 @@ fun DetailScreen(
                             )
                         }
                     }
-                    TextButton(colors = appTextButtonColors(), onClick = { techExpanded = !techExpanded }, shapes = appButtonShapes()) {
+                    TextButton(colors = appTextButtonColors(), onClick = { techExpanded = !techExpanded }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
                         Text(if (techExpanded) "收起技术细节" else "看技术细节")
                         Icon(
                             if (techExpanded) Icons.Filled.ExpandLess
@@ -781,6 +781,7 @@ exit = SharedFadeExit,
                                     )
                                 },
                                 shapes = appButtonShapes(),
+                                contentPadding = SharedButtonContentPadding,
                             ) { Text("复制包名") }
                             // External apps have no in-store file
                             // (v4.1.0): a blank 下载文件 row and an
@@ -882,6 +883,7 @@ exit = SharedFadeExit,
                                     Haptics.tick()
                                 },
                                 shapes = appButtonShapes(),
+                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Text(
                                     if (notesExpanded) {
@@ -1013,6 +1015,7 @@ exit = SharedFadeExit,
                                         !historyExpanded
                                 },
                                 shapes = appButtonShapes(),
+                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
                                     if (historyExpanded) {
@@ -1046,6 +1049,7 @@ exit = SharedFadeExit,
                                         .safeOpenUrl(releasesUrl)
                                 },
                                 shapes = appButtonShapes(),
+                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
                                     Icons.Filled.OpenInNew,
@@ -1511,6 +1515,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
                         Haptics.tick()
                     },
                     shapes = appButtonShapes(),
+                    contentPadding = SharedButtonContentPadding,
                 ) {
                     Text(
                         if (itemsExpanded) {
@@ -1545,7 +1550,7 @@ private fun PermissionGroupRow(group: PermissionGroup) {
                 }
             },
             confirmButton = {
-                TextButton(colors = appTextButtonColors(), onClick = { show = false }, shapes = appButtonShapes()) {
+                TextButton(colors = appTextButtonColors(), onClick = { show = false }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
                     Text("知道了")
                 }
             },
@@ -1617,7 +1622,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
                 ) { Text(helpBody, style = MaterialTheme.typography.bodyMedium) }
             },
             confirmButton = {
-                TextButton(colors = appTextButtonColors(), onClick = { show = false }, shapes = appButtonShapes()) { Text("知道了") }
+                TextButton(colors = appTextButtonColors(), onClick = { show = false }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) { Text("知道了") }
             },
         )
     }

@@ -331,6 +331,7 @@ fun GitHubScreen(
                                 },
                                 shapes = appButtonShapes(),
                                 modifier = SharedFillMaxWidth, elevation = appButtonElevation(),
+                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Text("打开 GitHub 输入页")
                             }
@@ -346,6 +347,7 @@ fun GitHubScreen(
                                 },
                                 shapes = appButtonShapes(),
                                 modifier = SharedFillMaxWidth, border = appOutlinedButtonBorder(true),
+                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Text("复制验证码")
                             }
@@ -422,6 +424,7 @@ fun GitHubScreen(
                             colors = appOutlinedButtonColors(),
                             onClick = { loadStarred() },
                             shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Text("重试拉星标名单")
                         }
@@ -497,6 +500,7 @@ fun GitHubScreen(
                         enabled = !busy,
                         shapes = appButtonShapes(),
                         modifier = SharedFillMaxWidth, border = appOutlinedButtonBorder(!busy),
+                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Text("刷新星标名单")
                     }
@@ -512,6 +516,7 @@ fun GitHubScreen(
                         },
                         shapes = appButtonShapes(),
                         modifier = SharedFillMaxWidth, border = appOutlinedButtonBorder(true),
+                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Text("退出登录")
                     }
@@ -553,6 +558,7 @@ fun GitHubScreen(
                                 enabled = !busy,
                                 shapes = appButtonShapes(),
                                 modifier = SharedFillMaxWidth, elevation = appButtonElevation(),
+                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Text("用 GitHub 登录")
                             }
@@ -694,6 +700,7 @@ fun GitHubStarButton(app: CatalogApp) {
             enabled = !busy,
             shapes = appButtonShapes(),
             modifier = SharedFillMaxWidthHeightInMin52, border = appOutlinedButtonBorder(!busy),
+            contentPadding = SharedButtonContentPadding,
         ) {
             Icon(
                 if (starred == true) {

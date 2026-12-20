@@ -1026,6 +1026,7 @@ private fun OfflineScreen(
                                 colors = appOutlinedButtonColors(),
                                 onClick = { confirmClean = true },
                                 shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
+                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
                                     Icons.Filled.Delete,
@@ -1177,6 +1178,7 @@ private fun OfflineScreen(
                                             }
                                         },
                                         shapes = appButtonShapes(), elevation = appButtonElevation(),
+                                        contentPadding = SharedButtonContentPadding,
                                     ) { Text("安装这个包") }
                                 }
                                 if (pkg.app != null) {
@@ -1184,6 +1186,7 @@ private fun OfflineScreen(
                                         colors = appOutlinedButtonColors(),
                                         onClick = { onApp(pkg.app) },
                                         shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
+                                        contentPadding = SharedButtonContentPadding,
                                     ) { Text("看详情") }
                                 }
                                 OutlinedButton(
@@ -1198,6 +1201,7 @@ private fun OfflineScreen(
                                     },
                                     enabled = !isActive,
                                     shapes = appButtonShapes(), border = appOutlinedButtonBorder(!isActive),
+                                    contentPadding = SharedButtonContentPadding,
                                 ) {
                                     Icon(
                                         Icons.Filled.Delete,
@@ -1219,6 +1223,7 @@ private fun OfflineScreen(
                                 Haptics.tick()
                             },
                             shapes = appButtonShapes(),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
                                 if (offlineExpanded) {
@@ -1276,10 +1281,10 @@ private fun OfflineScreen(
                     confirmClean = false
                     tick++
                     Haptics.doubleClick()
-                }, shapes = appButtonShapes()) { Text("清理") }
+                }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) { Text("清理") }
             },
             dismissButton = {
-                TextButton(colors = appTextButtonColors(), onClick = { confirmClean = false }, shapes = appButtonShapes()) {
+                TextButton(colors = appTextButtonColors(), onClick = { confirmClean = false }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
                     Text("先不")
                 }
             },
@@ -1397,6 +1402,7 @@ private fun NewlyScreen(
                                 Haptics.tick()
                             },
                             shapes = appButtonShapes(),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
                                 if (newlyExpanded) {
@@ -1632,6 +1638,7 @@ private fun DownloadQueueScreen(
                                             },
                                             shapes = ButtonDefaults
                                                 .shapes(), elevation = appButtonElevation(),
+                                                contentPadding = SharedButtonContentPadding,
                                         ) {
                                             Icon(
                                                 Icons.Filled.Pause,
@@ -1650,6 +1657,7 @@ private fun DownloadQueueScreen(
                                             },
                                             shapes = ButtonDefaults
                                                 .shapes(), elevation = appButtonElevation(),
+                                                contentPadding = SharedButtonContentPadding,
                                         ) {
                                             Icon(
                                                 Icons.Filled.PlayArrow,
@@ -1675,6 +1683,7 @@ private fun DownloadQueueScreen(
                                             },
                                             shapes = ButtonDefaults
                                                 .shapes(), border = appOutlinedButtonBorder(true),
+                                                contentPadding = SharedButtonContentPadding,
                                         ) {
                                             Icon(
                                                 Icons.Filled.Close,
@@ -1696,6 +1705,7 @@ private fun DownloadQueueScreen(
                                             },
                                             shapes = ButtonDefaults
                                                 .shapes(), border = appOutlinedButtonBorder(true),
+                                                contentPadding = SharedButtonContentPadding,
                                         ) {
                                             Icon(
                                                 Icons.Filled.DeleteSweep,
@@ -1828,6 +1838,7 @@ private fun DownloadQueueScreen(
                                             },
                                             shapes = ButtonDefaults
                                                 .shapes(), border = appOutlinedButtonBorder(true),
+                                                contentPadding = SharedButtonContentPadding,
                                         ) {
                                             Text("取消下载")
                                         }
@@ -1839,6 +1850,7 @@ private fun DownloadQueueScreen(
                                             enabled = false,
                                             shapes = ButtonDefaults
                                                 .shapes(), border = appOutlinedButtonBorder(false),
+                                                contentPadding = SharedButtonContentPadding,
                                         ) {
                                             Text("校验中，不能取消")
                                         }
@@ -1851,6 +1863,7 @@ private fun DownloadQueueScreen(
                                             },
                                             shapes = ButtonDefaults
                                                 .shapes(), elevation = appButtonElevation(),
+                                                contentPadding = SharedButtonContentPadding,
                                         ) {
                                             Text("安装")
                                         }
@@ -1861,6 +1874,7 @@ private fun DownloadQueueScreen(
                                             },
                                             shapes = ButtonDefaults
                                                 .shapes(), border = appOutlinedButtonBorder(true),
+                                                contentPadding = SharedButtonContentPadding,
                                         ) {
                                             Text("先放着")
                                         }
@@ -1873,6 +1887,7 @@ private fun DownloadQueueScreen(
                                             },
                                             shapes = ButtonDefaults
                                                 .shapes(), elevation = appButtonElevation(),
+                                                contentPadding = SharedButtonContentPadding,
                                         ) {
                                             Icon(
                                                 Icons.Filled.Refresh,
@@ -1888,6 +1903,7 @@ private fun DownloadQueueScreen(
                                             },
                                             shapes = ButtonDefaults
                                                 .shapes(), border = appOutlinedButtonBorder(true),
+                                                contentPadding = SharedButtonContentPadding,
                                         ) {
                                             Text("清除")
                                         }
@@ -1907,6 +1923,7 @@ private fun DownloadQueueScreen(
                                 Haptics.tick()
                             },
                             shapes = appButtonShapes(),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Text(
                                 if (showAllQueue) {
@@ -1963,7 +1980,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                 com.tuxunopen.android.data.DownloadRecords
                     .clear(recordsContext)
                 recordsTick++
-            }, shapes = appButtonShapes()) { Text("清空记录") }
+            }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) { Text("清空记录") }
         }
         if (records.isNotEmptyDirect()) {
             Text(
@@ -2052,6 +2069,7 @@ private fun RecordsScreen(state: StoreState, onApp: (CatalogApp) -> Unit, onBack
                                 Haptics.tick()
                             },
                             shapes = appButtonShapes(),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Text(
                                 if (recordsExpanded) {
@@ -2247,6 +2265,7 @@ private fun InstalledScreen(
                                         },
                                         shapes = ButtonDefaults
                                             .shapes(), border = appOutlinedButtonBorder(true),
+                                            contentPadding = SharedButtonContentPadding,
                                     ) {
                                         Icon(
                                             Icons.Filled.Delete,
@@ -2269,6 +2288,7 @@ private fun InstalledScreen(
                                             selectedIds.isNotEmptyDirect(),
                                         shapes = ButtonDefaults
                                             .shapes(), elevation = appButtonElevation(),
+                                            contentPadding = SharedButtonContentPadding,
                                     ) {
                                         Text(
                                             "卸载所选（" +
@@ -2304,6 +2324,7 @@ private fun InstalledScreen(
                                         },
                                         shapes = ButtonDefaults
                                             .shapes(), border = appOutlinedButtonBorder(true),
+                                            contentPadding = SharedButtonContentPadding,
                                     ) {
                                         Text(
                                             if (selectedIds.size ==
@@ -2324,6 +2345,7 @@ private fun InstalledScreen(
                                         },
                                         shapes = ButtonDefaults
                                             .shapes(), border = appOutlinedButtonBorder(true),
+                                            contentPadding = SharedButtonContentPadding,
                                     ) { Text("退出多选") }
                                 }
                             }
@@ -2495,6 +2517,7 @@ private fun InstalledScreen(
                                         Haptics.tick()
                                     },
                                     shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
+                                    contentPadding = SharedButtonContentPadding,
                                 ) {
                                     Icon(
                                         Icons.Filled.Delete,
@@ -2517,6 +2540,7 @@ private fun InstalledScreen(
                                 Haptics.tick()
                             },
                             shapes = appButtonShapes(),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Text(
                                 if (showAllInstalled) {
@@ -2601,6 +2625,7 @@ private fun InstalledScreen(
                         }
                     },
                     shapes = appButtonShapes(), elevation = appButtonElevation(),
+                    contentPadding = SharedButtonContentPadding,
                 ) { Text("开始卸载") }
             },
             dismissButton = {
@@ -2608,6 +2633,7 @@ private fun InstalledScreen(
                     colors = appTextButtonColors(),
                     onClick = { showBatchConfirm = false },
                     shapes = appButtonShapes(),
+                    contentPadding = SharedButtonContentPadding,
                 ) { Text("取消") }
             },
         )
@@ -2648,10 +2674,11 @@ private fun InstalledScreen(
                         }
                     },
                     shapes = appButtonShapes(), elevation = appButtonElevation(),
+                    contentPadding = SharedButtonContentPadding,
                 ) { Text("去卸载") }
             },
             dismissButton = {
-                TextButton(colors = appTextButtonColors(), onClick = { uninstallTarget = null }, shapes = appButtonShapes()) {
+                TextButton(colors = appTextButtonColors(), onClick = { uninstallTarget = null }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
                     Text("取消")
                 }
             },
@@ -3053,6 +3080,7 @@ private fun SettingsScreen(
                                 }
                             },
                             shapes = appButtonShapes(),
+                            contentPadding = SharedButtonContentPadding,
                         ) { Text("去开启") }
                     }
                 }
@@ -3340,10 +3368,11 @@ exit = SharedFadeExit,
                         Haptics.doubleClick()
                     },
                     shapes = appButtonShapes(), elevation = appButtonElevation(),
+                    contentPadding = SharedButtonContentPadding,
                 ) { Text(actionLabel) }
             },
             dismissButton = {
-                TextButton(colors = appTextButtonColors(), onClick = { confirm = null }, shapes = appButtonShapes()) {
+                TextButton(colors = appTextButtonColors(), onClick = { confirm = null }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
                     Text("取消")
                 }
             },
@@ -3558,6 +3587,7 @@ appCardColors(MaterialTheme.colorScheme
             GroupCard {
                 Column(modifier = SharedPadding18) {
                     val history = listOfDirect(
+                        "v10.59.0 · 3130" to "按钮内边距只建一份共享，底栏颜色按主题缓存。",
                         "v10.58.0 · 3121" to "卡片、按钮、芯片的默认阴影高度与边框只建一份共享。",
                         "v10.57.0 · 3121" to "按钮芯片开关等组件默认颜色按主题缓存，数百处不再现建。",
                         "v10.56.0 · 3121" to "链式重复尺寸边距改接共享值，剩余卡片颜色按主题缓存。",
@@ -4388,6 +4418,7 @@ appCardColors(MaterialTheme.colorScheme
                                 Haptics.tick()
                             },
                             shapes = appButtonShapes(),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Text(
                                 if (historyExpanded) {
@@ -4820,6 +4851,7 @@ private fun FavoritesScreen(
                 },
                 enabled = state.favorites.isNotEmptyDirect(),
                 shapes = appButtonShapes(), elevation = appButtonElevation(),
+                contentPadding = SharedButtonContentPadding,
             ) {
                 Icon(Icons.Filled.Share, contentDescription = null)
                 Spacer(SharedWidth8)
@@ -4841,6 +4873,7 @@ private fun FavoritesScreen(
                 },
                 enabled = state.favorites.isNotEmptyDirect(),
                 shapes = appButtonShapes(), border = appOutlinedButtonBorder(state.favorites.isNotEmptyDirect()),
+                contentPadding = SharedButtonContentPadding,
             ) { Text("复制导出文本") }
             OutlinedButton(
                 colors = appOutlinedButtonColors(),
@@ -4849,6 +4882,7 @@ private fun FavoritesScreen(
                     showImport = true
                 },
                 shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
+                contentPadding = SharedButtonContentPadding,
             ) {
                 Icon(Icons.Filled.Download, contentDescription = null)
                 Spacer(SharedWidth8)
@@ -4910,7 +4944,7 @@ exit = SharedFadeExit,
                                 importText = clip
                                 importError = null
                             }
-                        }, shapes = appButtonShapes()) { Text("从剪贴板粘贴") }
+                        }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) { Text("从剪贴板粘贴") }
                         AnimatedVisibility(
 visible = importError != null,
 enter = SharedFadeEnter,
@@ -5005,10 +5039,11 @@ exit = SharedFadeExit,
                             }
                         },
                         shapes = appButtonShapes(), elevation = appButtonElevation(),
+                        contentPadding = SharedButtonContentPadding,
                     ) { Text("导入") }
                 },
                 dismissButton = {
-                    TextButton(colors = appTextButtonColors(), onClick = { showImport = false }, shapes = appButtonShapes()) {
+                    TextButton(colors = appTextButtonColors(), onClick = { showImport = false }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
                         Text("取消")
                     }
                 },
@@ -5054,6 +5089,7 @@ exit = SharedFadeExit,
                     colors = appButtonColors(),
                     onClick = { notInstalled.forEachDirect { state.download(it) } },
                     shapes = appButtonShapes(), elevation = appButtonElevation(),
+                    contentPadding = SharedButtonContentPadding,
                 ) {
                     Text(
                         if (selectedGroup != null) {
@@ -5149,10 +5185,10 @@ exit = SharedFadeExit,
                     groupNameText = selectedGroup.name
                     groupError = null
                     renameGroupTarget = selectedGroup
-                }, shapes = appButtonShapes()) { Text("重命名") }
+                }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) { Text("重命名") }
                 TextButton(colors = appTextButtonColors(), onClick = {
                     deleteGroupTarget = selectedGroup
-                }, shapes = appButtonShapes()) { Text("删除分组") }
+                }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) { Text("删除分组") }
             }
         }
         if (showCreateGroup || renameGroupTarget != null) {
@@ -5247,13 +5283,14 @@ exit = SharedFadeExit,
                             }
                         },
                         shapes = appButtonShapes(), elevation = appButtonElevation(),
+                        contentPadding = SharedButtonContentPadding,
                     ) { Text(if (renaming != null) "保存" else "建组") }
                 },
                 dismissButton = {
                     TextButton(colors = appTextButtonColors(), onClick = {
                         showCreateGroup = false
                         renameGroupTarget = null
-                    }, shapes = appButtonShapes()) { Text("取消") }
+                    }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) { Text("取消") }
                 },
             )
         }
@@ -5282,10 +5319,11 @@ exit = SharedFadeExit,
                             deleteGroupTarget = null
                         },
                         shapes = appButtonShapes(), elevation = appButtonElevation(),
+                        contentPadding = SharedButtonContentPadding,
                     ) { Text("删除分组") }
                 },
                 dismissButton = {
-                    TextButton(colors = appTextButtonColors(), onClick = { deleteGroupTarget = null }, shapes = appButtonShapes()) {
+                    TextButton(colors = appTextButtonColors(), onClick = { deleteGroupTarget = null }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
                         Text("取消")
                     }
                 },
@@ -5398,10 +5436,10 @@ exit = SharedFadeExit,
                         groupNameText = ""
                         groupError = null
                         showCreateGroup = true
-                    }, shapes = appButtonShapes()) { Text("新建分组") }
+                    }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) { Text("新建分组") }
                 },
                 dismissButton = {
-                    TextButton(colors = appTextButtonColors(), onClick = { moveGroupApp = null }, shapes = appButtonShapes()) {
+                    TextButton(colors = appTextButtonColors(), onClick = { moveGroupApp = null }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
                         Text("取消")
                     }
                 },
@@ -5576,10 +5614,11 @@ exit = SharedFadeExit,
                             tagEditApp = null
                         },
                         shapes = appButtonShapes(), elevation = appButtonElevation(),
+                        contentPadding = SharedButtonContentPadding,
                     ) { Text("保存") }
                 },
                 dismissButton = {
-                    TextButton(colors = appTextButtonColors(), onClick = { tagEditApp = null }, shapes = appButtonShapes()) {
+                    TextButton(colors = appTextButtonColors(), onClick = { tagEditApp = null }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
                         Text("取消")
                     }
                 },
@@ -5659,7 +5698,7 @@ exit = SharedFadeExit,
                                 tagEditText =
                                     state.tagsOf(app).joinDirect("，")
                                 tagEditApp = app
-                            }, shapes = appButtonShapes()) {
+                            }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
                                 Text(
                                     if (state.tagsOf(app).isEmptyDirect()) {
                                         "打标签"
@@ -5697,7 +5736,7 @@ exit = SharedFadeExit,
                             }
                             TextButton(colors = appTextButtonColors(), onClick = {
                                 moveGroupApp = app
-                            }, shapes = appButtonShapes()) { Text("移动分组") }
+                            }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) { Text("移动分组") }
                         }
                     }
                 }
@@ -5710,6 +5749,7 @@ exit = SharedFadeExit,
                                 Haptics.tick()
                             },
                             shapes = appButtonShapes(),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
                                 if (favoritesExpanded) {
@@ -6684,6 +6724,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 Haptics.tick()
                             },
                             shapes = appButtonShapes(),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Text(
                                 if (licensesExpanded) {
@@ -6825,6 +6866,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 Haptics.tick()
                             },
                             shapes = appButtonShapes(),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Text(
                                 if (authorsExpanded) {
@@ -7079,6 +7121,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
                         Haptics.tick()
                     },
                     shapes = appButtonShapes(),
+                    contentPadding = SharedButtonContentPadding,
                 ) {
                     Text(
                         if (showOthers) {
@@ -7345,6 +7388,7 @@ private fun HealthGapSection(
             },
             shapes = appButtonShapes(),
             modifier = SharedFillMaxWidth, border = appOutlinedButtonBorder(true),
+            contentPadding = SharedButtonContentPadding,
         ) {
             Text(
                 if (expanded) {
@@ -7409,6 +7453,7 @@ private fun SettingsBackupCard(state: StoreState) {
                         )
                     },
                     shapes = appButtonShapes(), elevation = appButtonElevation(),
+                    contentPadding = SharedButtonContentPadding,
                 ) {
                     Icon(Icons.Filled.Share, contentDescription = null)
                     Spacer(SharedWidth8)
@@ -7429,6 +7474,7 @@ private fun SettingsBackupCard(state: StoreState) {
                         Haptics.tick()
                     },
                     shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
+                    contentPadding = SharedButtonContentPadding,
                 ) { Text("复制备份") }
                 OutlinedButton(
                     colors = appOutlinedButtonColors(),
@@ -7437,6 +7483,7 @@ private fun SettingsBackupCard(state: StoreState) {
                         showImport = true
                     },
                     shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
+                    contentPadding = SharedButtonContentPadding,
                 ) { Text("导入备份") }
             }
             AnimatedVisibility(
@@ -7494,7 +7541,7 @@ exit = SharedFadeExit,
                             importText = clip
                             importError = null
                         }
-                    }, shapes = appButtonShapes()) { Text("从剪贴板粘贴") }
+                    }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) { Text("从剪贴板粘贴") }
                     AnimatedVisibility(
 visible = importError != null,
 enter = SharedFadeEnter,
@@ -7526,10 +7573,11 @@ exit = SharedFadeExit,
                         }
                     },
                     shapes = appButtonShapes(), elevation = appButtonElevation(),
+                    contentPadding = SharedButtonContentPadding,
                 ) { Text("导入") }
             },
             dismissButton = {
-                TextButton(colors = appTextButtonColors(), onClick = { showImport = false }, shapes = appButtonShapes()) {
+                TextButton(colors = appTextButtonColors(), onClick = { showImport = false }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
                     Text("取消")
                 }
             },

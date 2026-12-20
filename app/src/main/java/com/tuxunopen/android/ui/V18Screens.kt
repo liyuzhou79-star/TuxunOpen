@@ -794,6 +794,7 @@ fun MonthlyReportScreen(
                             Haptics.tick()
                         },
                         shapes = appButtonShapes(),
+                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Text(
                             if (showAllEntries) {
@@ -851,6 +852,7 @@ fun MonthlyReportScreen(
                             },
                             shapes = appButtonShapes(),
                             modifier = Modifier.weight(1f), elevation = appButtonElevation(),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
                                 Icons.Filled.Share,
@@ -875,6 +877,7 @@ fun MonthlyReportScreen(
                             },
                             shapes = appButtonShapes(),
                             modifier = Modifier.weight(1f), border = appOutlinedButtonBorder(true),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
                                 Icons.Filled.ContentCopy,
@@ -901,6 +904,7 @@ fun MonthlyReportScreen(
                             },
                             shapes = appButtonShapes(),
                             modifier = Modifier.weight(1f), border = appOutlinedButtonBorder(true),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
                                 Icons.Filled.Save,
@@ -922,6 +926,7 @@ fun MonthlyReportScreen(
                             },
                             shapes = appButtonShapes(),
                             modifier = Modifier.weight(1f), border = appOutlinedButtonBorder(true),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
                                 Icons.Filled.Save,
@@ -1179,6 +1184,7 @@ fun WidgetScreen(
                         enabled = !refreshing,
                         shapes = appButtonShapes(),
                         modifier = Modifier.weight(1f), elevation = appButtonElevation(),
+                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
                             Icons.Filled.Refresh,
@@ -1229,6 +1235,7 @@ fun WidgetScreen(
                         enabled = pinSupported,
                         shapes = appButtonShapes(),
                         modifier = Modifier.weight(1f), border = appOutlinedButtonBorder(pinSupported),
+                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
                             Icons.Filled.Widgets,

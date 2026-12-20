@@ -2603,6 +2603,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "卡片按钮芯片的边框和阴影这版动了什么？",
     "全 App 187 处卡片、按钮和芯片以前每次重组都现建一份阴影高度对象，137 处芯片和描边按钮的边框也是现建。现在阴影高度各只建一份共用，边框按主题和启用/选中状态记一份，边框粗细颜色和阴影数值逐条不变，样子完全一样，滚动更省力。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "按钮内边距和底栏颜色这版动了什么？",
+    "样子都没动。全 App 254 处按钮原先每次刷新都现算一份内边距，这一版只建一份共享，按钮高度和文字位置不变。底部导航 4 处常驻项的颜色改按主题只建一份缓存，选中样子不变。滚动少做重复活。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2702,6 +2707,7 @@ fun HelpCenterScreen(
                         },
                         shapes = appButtonShapes(),
                         modifier = SharedFillMaxWidth, elevation = appButtonElevation(),
+                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
                             Icons.AutoMirrored.Filled.MenuBook,
@@ -2722,6 +2728,7 @@ fun HelpCenterScreen(
                         enabled = !state.refreshing,
                         shapes = appButtonShapes(),
                         modifier = SharedFillMaxWidth, border = appOutlinedButtonBorder(!state.refreshing),
+                        contentPadding = SharedButtonContentPadding,
                     ) {
                         if (state.refreshing) {
                             LoadingIndicator(
@@ -2936,6 +2943,7 @@ exit = SharedFadeExit,
                                             )
                                             },
                                             shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
+                                            contentPadding = SharedButtonContentPadding,
                                         ) {
                                             Text(actionLabel)
                                             Spacer(SharedWidth6)
@@ -2962,6 +2970,7 @@ exit = SharedFadeExit,
                         },
                         shapes = appButtonShapes(),
                         modifier = SharedFillMaxWidth,
+                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
                             if (showAllFaq) {
@@ -3230,6 +3239,7 @@ fun CatalogCoverageScreen(
                                     enabled = !state.refreshing,
                                     shapes = appButtonShapes(),
                                     modifier = Modifier.weight(1f), border = appOutlinedButtonBorder(!state.refreshing),
+                                    contentPadding = SharedButtonContentPadding,
                                 ) {
                                     if (state.refreshing) {
                                         LoadingIndicator(
@@ -3256,6 +3266,7 @@ fun CatalogCoverageScreen(
                                     },
                                     shapes = appButtonShapes(),
                                     modifier = Modifier.weight(1f), border = appOutlinedButtonBorder(true),
+                                    contentPadding = SharedButtonContentPadding,
                                 ) {
                                     Icon(
                                         Icons.Filled.Share,
@@ -3285,6 +3296,7 @@ fun CatalogCoverageScreen(
                                         Haptics.tick()
                                     },
                                     shapes = appButtonShapes(),
+                                    contentPadding = SharedButtonContentPadding,
                                 ) {
                                     Icon(
                                         Icons.Filled.ContentCopy,
@@ -3308,6 +3320,7 @@ fun CatalogCoverageScreen(
                                         Haptics.tick()
                                     },
                                     shapes = appButtonShapes(),
+                                    contentPadding = SharedButtonContentPadding,
                                 ) {
                                     Icon(
                                         Icons.Filled.ContentCopy,
@@ -3686,6 +3699,7 @@ fun CatalogCoverageScreen(
                                     Haptics.tick()
                                 },
                                 shapes = appButtonShapes(),
+                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Text(
                                     if (showAllGaps) {
@@ -3963,6 +3977,7 @@ fun FeatureListScreen(
                         },
                         shapes = appButtonShapes(),
                         modifier = SharedFillMaxWidth, border = appOutlinedButtonBorder(true),
+                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
                             Icons.Filled.Share,
@@ -3988,6 +4003,7 @@ fun FeatureListScreen(
                         },
                         shapes = appButtonShapes(),
                         modifier = SharedFillMaxWidth, border = appOutlinedButtonBorder(true),
+                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
                             Icons.Filled.ContentCopy,
@@ -4012,6 +4028,7 @@ fun FeatureListScreen(
                         Haptics.tick()
                     },
                     shapes = appButtonShapes(),
+                    contentPadding = SharedButtonContentPadding,
                 ) {
                     Icon(
                         Icons.Filled.ContentCopy,
@@ -4184,6 +4201,7 @@ fun FeatureListScreen(
                         },
                         shapes = appButtonShapes(),
                         modifier = SharedFillMaxWidth,
+                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
                             if (showAllFeatures) {
@@ -4223,6 +4241,7 @@ fun FeatureListScreen(
                     },
                     shapes = appButtonShapes(),
                     modifier = SharedFillMaxWidth, border = appOutlinedButtonBorder(true),
+                    contentPadding = SharedButtonContentPadding,
                 ) {
                     Icon(
                         Icons.Filled.Dataset,

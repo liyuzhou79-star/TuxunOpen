@@ -1343,6 +1343,7 @@ fun HomeScreen(
                                     onClick = onSearch,
                                     shapes = appButtonShapes(),
                                     modifier = SharedFillMaxWidth, elevation = appButtonElevation(),
+                                    contentPadding = SharedButtonContentPadding,
                                 ) {
                                     Icon(
                                         Icons.Filled.Search,
@@ -1406,6 +1407,7 @@ fun HomeScreen(
                                             onQuick(QuickEntry.SETTINGS)
                                         },
                                         shapes = appButtonShapes(), elevation = appButtonElevation(),
+                                        contentPadding = SharedButtonContentPadding,
                                     ) { Text("去设置") }
                                 }
                             }
@@ -1979,6 +1981,7 @@ fun HomeScreen(
                                 androidx.compose.material3.TextButton(
                                     onClick = { state.clearRecentlyViewed() },
                                     shapes = appButtonShapes(),
+                                    contentPadding = SharedButtonContentPadding,
                                 ) { Text("清空") }
                             }
                         }
@@ -2057,6 +2060,7 @@ fun HomeScreen(
                             onClick = pickRandomHome,
                             shapes = appButtonShapes(),
                             modifier = SharedFillMaxWidthHeightInMin52, border = appOutlinedButtonBorder(true),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Text(
                                 "随便逛逛：从 " + apps.size +
@@ -2474,6 +2478,7 @@ fun HomeScreen(
                                         Haptics.tick()
                                     },
                                     shapes = appButtonShapes(),
+                                    contentPadding = SharedButtonContentPadding,
                                 ) {
                                     Text(
                                         if (category in
@@ -2703,6 +2708,7 @@ fun CategoryScreen(
                                     Haptics.tick()
                                 },
                                 shapes = appButtonShapes(),
+                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Text(
                                     if (showAllCat) {
@@ -2876,6 +2882,7 @@ private fun CategoryHeaderStats(
                         onOpenDepth(category)
                     },
                     shapes = appButtonShapes(),
+                    contentPadding = SharedButtonContentPadding,
                 ) { Text("趋势 / 活跃榜 / 质量榜") }
                 TextButton(
                     colors = appTextButtonColors(),
@@ -2891,6 +2898,7 @@ private fun CategoryHeaderStats(
                         }
                     },
                     shapes = appButtonShapes(),
+                    contentPadding = SharedButtonContentPadding,
                 ) {
                     Icon(
                         Icons.Filled.Shuffle,
@@ -3307,10 +3315,11 @@ exit = SharedFadeExit,
                             }
                         },
                         shapes = appButtonShapes(), elevation = appButtonElevation(),
+                        contentPadding = SharedButtonContentPadding,
                     ) { Text("保存") }
                 },
                 dismissButton = {
-                    TextButton(colors = appTextButtonColors(), onClick = { showSaveSearch = false }, shapes = appButtonShapes()) {
+                    TextButton(colors = appTextButtonColors(), onClick = { showSaveSearch = false }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
                         Text("取消")
                     }
                 },
@@ -3380,12 +3389,12 @@ exit = SharedFadeExit,
                                     TextButton(colors = appTextButtonColors(), onClick = {
                                         applySavedSearch(saved)
                                         showSavedManager = false
-                                    }, shapes = appButtonShapes()) { Text("套用") }
+                                    }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) { Text("套用") }
                                     TextButton(colors = appTextButtonColors(), onClick = {
                                         state.toggleSavedSearchPin(
                                             saved.id,
                                         )
-                                    }, shapes = appButtonShapes()) {
+                                    }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
                                         Text(
                                             if (saved.pinned) {
                                                 "取消置顶"
@@ -3401,14 +3410,14 @@ exit = SharedFadeExit,
                                         savedFeedback =
                                             "已删除保存的搜索" +
                                                 "「${saved.name}」。"
-                                    }, shapes = appButtonShapes()) { Text("删除") }
+                                    }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) { Text("删除") }
                                 }
                             }
                         }
                     }
                 },
                 confirmButton = {
-                    TextButton(colors = appTextButtonColors(), onClick = { showSavedManager = false }, shapes = appButtonShapes()) {
+                    TextButton(colors = appTextButtonColors(), onClick = { showSavedManager = false }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
                         Text("完成")
                     }
                 },
@@ -3688,6 +3697,7 @@ exit = SharedFadeExit,
                                 Haptics.tick()
                             },
                             shapes = appButtonShapes(),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Text(
                                 if (showAllResults) {
@@ -3882,6 +3892,7 @@ fun BatchProgressCard(state: StoreState) {
                                 }
                             },
                             shapes = appButtonShapes(),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
                                 if (state.pausedAll) {
@@ -3938,6 +3949,7 @@ fun BatchProgressCard(state: StoreState) {
                                 }
                             },
                             shapes = appButtonShapes(),
+                            contentPadding = SharedButtonContentPadding,
                         ) { Text("全部取消") }
                     }
                 }
@@ -4262,6 +4274,7 @@ fun UpdatesScreen(
                                         shapes = ButtonDefaults
                                             .shapes(),
                                         modifier = SharedFillMaxWidthHeightInMin52, elevation = appButtonElevation(),
+                                        contentPadding = SharedButtonContentPadding,
                                     ) {
                                         Text(
                                             "全部更新（店内 " +
@@ -4368,6 +4381,7 @@ fun UpdatesScreen(
                             androidx.compose.material3.TextButton(
                                 onClick = { state.toggleIgnored(app) },
                                 shapes = appButtonShapes(),
+                                contentPadding = SharedButtonContentPadding,
                             ) { Text("这个先不更新") }
                         }
                     }
@@ -4379,6 +4393,7 @@ fun UpdatesScreen(
                                     Haptics.tick()
                                 },
                                 shapes = appButtonShapes(),
+                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Text(
                                     if (showAllUpdates) {
@@ -4398,6 +4413,7 @@ fun UpdatesScreen(
                                 androidx.compose.material3.TextButton(
                                     onClick = { state.setIgnored(emptySetDirect()) },
                                     shapes = appButtonShapes(),
+                                    contentPadding = SharedButtonContentPadding,
                                 ) { Text("全部恢复提醒") }
                             }
                         }
@@ -4420,6 +4436,7 @@ fun UpdatesScreen(
                                 androidx.compose.material3.TextButton(
                                     onClick = { state.toggleIgnored(app) },
                                     shapes = appButtonShapes(),
+                                    contentPadding = SharedButtonContentPadding,
                                 ) { Text("恢复提醒") }
                             }
                         }
@@ -4432,6 +4449,7 @@ fun UpdatesScreen(
                                         Haptics.tick()
                                     },
                                     shapes = appButtonShapes(),
+                                    contentPadding = SharedButtonContentPadding,
                                 ) {
                                     Text(
                                         if (ignoredExpanded) {
@@ -4498,6 +4516,7 @@ fun UpdatesScreen(
                                         Haptics.tick()
                                     },
                                     shapes = appButtonShapes(),
+                                    contentPadding = SharedButtonContentPadding,
                                 ) {
                                     Text(
                                         if (upToDateExpanded) {
@@ -4668,7 +4687,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             TextButton(colors = appTextButtonColors(), onClick = {
                 Haptics.tick()
                 onFinish()
-            }, shapes = appButtonShapes()) { Text("跳过") }
+            }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) { Text("跳过") }
         }
         HorizontalPager(
             state = pagerState,
@@ -4744,6 +4763,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             },
             shapes = appButtonShapes(),
             modifier = SharedFillMaxWidthHeightInMin56, elevation = appButtonElevation(),
+            contentPadding = SharedButtonContentPadding,
         ) {
             Text(
                 if (page >= pages.lastIndex) "开始逛商店" else "下一页",

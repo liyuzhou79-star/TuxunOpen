@@ -64,6 +64,7 @@ import com.tuxunopen.android.ui.SmartRecommendScreen
 import com.tuxunopen.android.ui.StoreState
 import com.tuxunopen.android.ui.TuxunOpenTheme
 import com.tuxunopen.android.ui.UpdatesScreen
+import com.tuxunopen.android.ui.appNavigationBarItemColors
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.takeIfDirect
@@ -456,6 +457,7 @@ private fun StoreRoot(shortcut: String? = null) {
                             },
                             icon = { Icon(Icons.Filled.Home, contentDescription = "首页") },
                             label = { Text("首页") },
+                            colors = appNavigationBarItemColors(),
                         )
                         NavigationBarItem(
                             selected = tab == Tab.CATEGORY,
@@ -467,6 +469,7 @@ private fun StoreRoot(shortcut: String? = null) {
                                 Icon(Icons.Filled.Category, contentDescription = "分类")
                             },
                             label = { Text("分类") },
+                            colors = appNavigationBarItemColors(),
                         )
                         NavigationBarItem(
                             selected = tab == Tab.UPDATES,
@@ -489,6 +492,7 @@ private fun StoreRoot(shortcut: String? = null) {
                                 }
                             },
                             label = { Text("更新") },
+                            colors = appNavigationBarItemColors(),
                         )
                         NavigationBarItem(
                             selected = tab == Tab.MY,
@@ -516,6 +520,7 @@ private fun StoreRoot(shortcut: String? = null) {
                                 }
                             },
                             label = { Text("我的") },
+                            colors = appNavigationBarItemColors(),
                         )
                     }
                 }

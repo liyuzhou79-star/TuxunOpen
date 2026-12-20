@@ -420,6 +420,7 @@ fun FavoritesShareScreen(
                             },
                             enabled = favoriteApps.isNotEmptyDirect(),
                             shapes = appButtonShapes(), elevation = appButtonElevation(),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(Icons.Filled.Share, contentDescription = null)
                             Spacer(SharedWidth8)
@@ -447,6 +448,7 @@ fun FavoritesShareScreen(
                             },
                             enabled = favoriteApps.isNotEmptyDirect(),
                             shapes = appButtonShapes(), border = appOutlinedButtonBorder(favoriteApps.isNotEmptyDirect()),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
                                 Icons.Filled.ContentCopy,
@@ -490,6 +492,7 @@ fun FavoritesShareScreen(
                         enabled = favoriteApps.isNotEmptyDirect(),
                         shapes = appButtonShapes(),
                         modifier = SharedFillMaxWidth, border = appOutlinedButtonBorder(favoriteApps.isNotEmptyDirect()),
+                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
                             Icons.Filled.ContentCopy,
@@ -551,6 +554,7 @@ fun FavoritesShareScreen(
                                         Haptics.tick()
                                     },
                                     shapes = appButtonShapes(),
+                                    contentPadding = SharedButtonContentPadding,
                                 ) {
                                     Icon(
                                         Icons.Filled.Share,
@@ -599,6 +603,7 @@ fun FavoritesShareScreen(
                             Haptics.tick()
                         },
                         shapes = appButtonShapes(),
+                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Text(
                             if (showAllFavShare) {
@@ -656,6 +661,7 @@ fun FavoritesShareScreen(
                                 Haptics.tick()
                             },
                             shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
                                 Icons.Filled.ContentPaste,
@@ -669,6 +675,7 @@ fun FavoritesShareScreen(
                             onClick = { buildPreview() },
                             enabled = importText.isNotBlankDirect(),
                             shapes = appButtonShapes(), elevation = appButtonElevation(),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Text("预览导入内容")
                         }
@@ -784,6 +791,7 @@ fun FavoritesShareScreen(
                                     Haptics.tick()
                                 },
                                 shapes = appButtonShapes(),
+                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Text(
                                     if (selectedIds.size == newItems.size) {
@@ -860,6 +868,7 @@ fun FavoritesShareScreen(
                                 Haptics.tick()
                             },
                             shapes = appButtonShapes(),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Text(
                                 if (showAllImportNew) {
@@ -938,6 +947,7 @@ fun FavoritesShareScreen(
                                     },
                                     shapes =
                                         appButtonShapes(),
+                                        contentPadding = SharedButtonContentPadding,
                                 ) {
                                     Text(
                                         if (showAllImportOther) {
@@ -969,6 +979,7 @@ fun FavoritesShareScreen(
                                 onClick = { applyImport(replace = false) },
                                 enabled = selectedIds.isNotEmptyDirect(),
                                 shapes = appButtonShapes(), elevation = appButtonElevation(),
+                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Text("合并导入勾选的")
                             }
@@ -976,6 +987,7 @@ fun FavoritesShareScreen(
                                 colors = appOutlinedButtonColors(),
                                 onClick = { confirmReplace = true },
                                 shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
+                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Text("替换全部收藏")
                             }
@@ -1008,10 +1020,11 @@ fun FavoritesShareScreen(
                         applyImport(replace = true)
                     },
                     shapes = appButtonShapes(),
+                    contentPadding = SharedButtonContentPadding,
                 ) { Text("确认替换") }
             },
             dismissButton = {
-                TextButton(colors = appTextButtonColors(), onClick = { confirmReplace = false }, shapes = appButtonShapes()) {
+                TextButton(colors = appTextButtonColors(), onClick = { confirmReplace = false }, shapes = appButtonShapes(), contentPadding = SharedButtonContentPadding) {
                     Text("取消")
                 }
             },
@@ -1113,6 +1126,7 @@ fun UpdatePolicyScreen(
                             },
                             enabled = pending.isNotEmptyDirect(),
                             shapes = appButtonShapes(), elevation = appButtonElevation(),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
                                 Icons.Filled.SystemUpdate,
@@ -1128,6 +1142,7 @@ fun UpdatePolicyScreen(
                                 Haptics.tick()
                             },
                             shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Icon(
                                 Icons.Filled.Refresh,
@@ -1393,6 +1408,7 @@ fun UpdatePolicyScreen(
                                 Haptics.tick()
                             },
                             shapes = appButtonShapes(),
+                            contentPadding = SharedButtonContentPadding,
                         ) {
                             Text(
                                 if (showAllPending) {
@@ -1683,6 +1699,7 @@ private fun VizSliceCard(
                         colors = appTextButtonColors(),
                         onClick = { showAllApps = !showAllApps },
                         shapes = appButtonShapes(),
+                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(
                             if (showAllApps) {
@@ -1928,6 +1945,7 @@ fun CatalogVizScreen(
                             Haptics.tick()
                         },
                         shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
+                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Icon(Icons.Filled.Share, contentDescription = null)
                         Spacer(SharedWidth8)

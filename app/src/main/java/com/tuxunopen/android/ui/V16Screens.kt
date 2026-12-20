@@ -313,6 +313,7 @@ fun AppHealthScreen(
                                     Haptics.tick()
                                 },
                                 shapes = appButtonShapes(), elevation = appButtonElevation(),
+                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
                                     Icons.Filled.Refresh,
@@ -332,6 +333,7 @@ fun AppHealthScreen(
                                     Haptics.tick()
                                 },
                                 shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
+                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
                                     Icons.Filled.Share,
@@ -403,6 +405,7 @@ fun AppHealthScreen(
                             Haptics.tick()
                         },
                         shapes = appButtonShapes(),
+                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Text(
                             if (showAllHealth) {
@@ -534,6 +537,7 @@ private fun HealthEntryCard(
                     colors = appOutlinedButtonColors(),
                     onClick = { onApp(entry.app) },
                     shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
+                    contentPadding = SharedButtonContentPadding,
                 ) { Text("看详情") }
                 InstallButton(
                     app = entry.app,
@@ -758,6 +762,7 @@ fun SmartRecommendSection(
                     onOpenAll()
                 },
                 shapes = appButtonShapes(),
+                contentPadding = SharedButtonContentPadding,
             ) { Text("查看全部") }
         }
         ScrollbarLazyRow(
@@ -839,6 +844,7 @@ fun SmartRecommendScreen(
                             Haptics.tick()
                         },
                         shapes = appButtonShapes(),
+                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Text(
                             if (showAllRec) {
@@ -916,6 +922,7 @@ fun TrafficStatsScreen(
                         Haptics.doubleClick()
                     },
                     shapes = appButtonShapes(), elevation = appButtonElevation(),
+                    contentPadding = SharedButtonContentPadding,
                 ) { Text("清掉") }
             },
             dismissButton = {
@@ -923,6 +930,7 @@ fun TrafficStatsScreen(
                     colors = appTextButtonColors(),
                     onClick = { confirmClear = false },
                     shapes = appButtonShapes(),
+                    contentPadding = SharedButtonContentPadding,
                 ) { Text("取消") }
             },
         )
@@ -1060,6 +1068,7 @@ fun TrafficStatsScreen(
                                 colors = appOutlinedButtonColors(),
                                 onClick = { confirmClear = true },
                                 shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
+                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
                                     Icons.Filled.DeleteSweep,
@@ -1173,6 +1182,7 @@ fun TrafficStatsScreen(
                             Haptics.tick()
                         },
                         shapes = appButtonShapes(),
+                        contentPadding = SharedButtonContentPadding,
                     ) {
                         Text(
                             if (showAllTraffic) {
@@ -1225,6 +1235,7 @@ fun TrafficStatsScreen(
                                     Haptics.tick()
                                 },
                                 shapes = appButtonShapes(), elevation = appButtonElevation(),
+                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
                                     Icons.Filled.Share,
@@ -1250,6 +1261,7 @@ fun TrafficStatsScreen(
                                     Haptics.doubleClick()
                                 },
                                 shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
+                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
                                     Icons.Filled.ContentCopy,
@@ -1275,6 +1287,7 @@ fun TrafficStatsScreen(
                                     Haptics.doubleClick()
                                 },
                                 shapes = appButtonShapes(), border = appOutlinedButtonBorder(true),
+                                contentPadding = SharedButtonContentPadding,
                             ) {
                                 Icon(
                                     Icons.Filled.ContentCopy,
