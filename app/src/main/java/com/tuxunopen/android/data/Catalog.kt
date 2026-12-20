@@ -2085,6 +2085,57 @@ object CatalogParser {
     // final URL is byte-identical and every guard
     // sees the real host. Full URLs (the online
     // catalog) pass through unchanged.
+    // Slim (v10.81.0): fallback apk digest stored as
+    // "sha256:" + base64 of the 32 bytes; decode back
+    // to exact hex before lowercase normalization
+    // (base64 is case-sensitive). Anything not
+    // exactly that shape passes through unchanged
+    // for the usual normalization/verification.
+    private fun decodeSlimDigest(value: String): String {
+        if (!value.startsWithDirect("sha256:") ||
+            value.length != 51
+        ) {
+            return value
+        }
+        val body = value.substring(7)
+        // 44-char base64 of 32 bytes ends with one pad.
+        if (!body.endsWithDirect("=") ||
+            body.endsWithDirect("==")
+        ) {
+            return value
+        }
+        val bytes = ByteArray(32)
+        var acc = 0
+        var accBits = 0
+        var out = 0
+        for (i in 0 until 43) {
+            val ch = body[i]
+            val digit = when (ch) {
+                in 'A'..'Z' -> ch - 'A'
+                in 'a'..'z' -> ch - 'a' + 26
+                in '0'..'9' -> ch - '0' + 52
+                '+' -> 62
+                '/' -> 63
+                else -> return value
+            }
+            acc = (acc shl 6) or digit
+            accBits += 6
+            if (accBits >= 8) {
+                accBits -= 8
+                if (out >= 32) return value
+                bytes[out++] = (acc shr accBits).toByte()
+            }
+        }
+        if (out != 32) return value
+        // Canonical form: leftover bits must be zero.
+        if (accBits > 0 &&
+            (acc and ((1 shl accBits) - 1)) != 0
+        ) {
+            return value
+        }
+        return "sha256:" + bytes.hexString()
+    }
+
     private fun expandUrl(value: String): String = when {
         value.startsWithDirect("~/f/") ->
             "https://f-droid.org/repo/" + value.substring(4)
@@ -2374,6 +2425,11 @@ object CatalogParser {
         // every other catalog input.
         val authorDict: List<String> =
             dictList("authorDict")
+        // Slim (v10.81.0): repeated icon addresses
+        // join the dictionaries; unique ones stay
+        // plain strings in the entry.
+        val iconDict: List<String> =
+            dictList("iconDict")
         val defaults = root.optJSONObject("defaults")
         val healthDefault =
             if (defaults != null &&
@@ -2697,7 +2753,24 @@ object CatalogParser {
                     license = license,
                     iconUrl = capText(
                         expandPkgUrl(
-                            a.optString("iconUrl").trimDirect(),
+                            (when (val iv = a.opt("iconUrl")) {
+                                // Slim (v10.81.0): index
+                                // into iconDict; out of
+                                // range reads blank, never
+                                // a guessed address.
+                                is Number -> {
+                                    val index = iv.toInt()
+                                    if (index in
+                                        iconDict.indices
+                                    ) {
+                                        iconDict[index]
+                                    } else {
+                                        ""
+                                    }
+                                }
+                                is String -> iv
+                                else -> ""
+                            }).trimDirect(),
                             packageName,
                             sourceRepoRaw,
                         ),
@@ -2719,7 +2792,21 @@ object CatalogParser {
                         ?.ifBlankOrNullDirect(),
                     sourceUrl = capText(
                         expandPkgUrl(
-                            a.optString("sourceUrl").trimDirect(),
+                            (when (val sv =
+                                a.opt("sourceUrl")) {
+                                // Slim (v10.81.0): 1 is the
+                                // F-Droid package-page
+                                // marker "~/s/"; any other
+                                // number reads blank.
+                                is Number ->
+                                    if (sv.toInt() == 1) {
+                                        "~/s/"
+                                    } else {
+                                        ""
+                                    }
+                                is String -> sv
+                                else -> ""
+                            }).trimDirect(),
                             packageName,
                             sourceRepoRaw,
                         ),
@@ -2758,7 +2845,9 @@ object CatalogParser {
                     // one lowercase form so verify()
                     // can never skip a "SHA256:" digest.
                     digest = apkDigestRaw
-                        ?.trimDirect()?.lowercaseDirect()
+                        ?.trimDirect()
+                        ?.letDirect { decodeSlimDigest(it) }
+                        ?.lowercaseDirect()
                         ?.letDirect { capText(it, 200) }
                         ?.ifBlankOrNullDirect(),
                     // Slim (v10.70.0): origin "auto" is
@@ -2844,10 +2933,23 @@ object CatalogParser {
                             // ~/t/<n>.png per shot and
                             // passes the same package /
                             // https checks, cap 12.
-                            is Number -> screenshotCountList(
-                                shots.toInt(),
-                                packageName,
-                            )
+                            is Number -> if (
+                                shots.toInt() < 0
+                            ) {
+                                // Slim (v10.81.0):
+                                // negative count is the
+                                // sequential .jpg form.
+                                screenshotCountList(
+                                    -shots.toInt(),
+                                    packageName,
+                                    ".jpg",
+                                )
+                            } else {
+                                screenshotCountList(
+                                    shots.toInt(),
+                                    packageName,
+                                )
+                            }
                             // Slim (v10.76.0): a
                             // non-sequential list is one
                             // common-prefix string; the
@@ -2875,6 +2977,7 @@ object CatalogParser {
                     permissions = permissionList(
                         a.optJSONArray("permissions"),
                         permDict,
+                        packageName,
                     ) { intern(it) },
                     quality = if (a.has("quality") && !a.isNull("quality")) {
                         a.optInt("quality", -1).coerceInDirect(-1, 100)
@@ -2975,13 +3078,14 @@ object CatalogParser {
     private fun screenshotCountList(
         count: Int,
         packageName: String,
+        ext: String = ".png",
     ): List<String> {
         val capped = count.coerceInDirect(0, 12)
         if (capped == 0) return emptyListDirect()
         val out = ArrayList<String>(capped)
         for (n in 1..capped) {
             val value = expandPkgUrl(
-                "~/t/" + n + ".png",
+                "~/t/" + n + ext,
                 packageName,
             )
             if (value.isEmptyDirect() ||
@@ -3064,11 +3168,15 @@ object CatalogParser {
         topNotes: String,
         intern: (String) -> String = { it },
     ): List<HistoryEntry> {
-        if (arr == null || arr.length() == 0) return emptyListDirect()
+        if (arr == null || arr.length() == 0) {
+            return emptyListDirect()
+        }
         // Capacity capped like the scan below (v6.39.0):
-        // a hostile history array must not pre-size a huge
-        // list on the startup path.
-        val out = ArrayList<HistoryEntry>(minDirect(arr.length(), 50))
+        // a hostile history array must not pre-size a
+        // huge list on the startup path.
+        val out = ArrayList<HistoryEntry>(
+            minDirect(arr.length(), 50),
+        )
         for (i in 0 until minDirect(arr.length(), 50)) {
             // Slim (v10.73.0): fallback history entries
             // are [version, publishedAt, notes,
@@ -3076,88 +3184,164 @@ object CatalogParser {
             // array) means the key is missing, explicit
             // "" keeps its meaning. The object shape
             // (online) reads exactly as before.
+            // Slim (v10.81.0): null slots are dropped
+            // in the fallback; the short shapes are
+            // told apart by slot types, a bare number
+            // is a first entry carrying only its apk
+            // size, and a negative notes number is the
+            // length of the top-level release notes
+            // truncated with an ellipsis.
             val h = arr.optJSONObject(i)
             val hArr = if (h == null) {
                 arr.optJSONArray(i)
             } else {
                 null
             }
-            if (h == null && hArr == null) continue
-            fun hStr(index: Int, key: String): String =
-                if (h != null) {
-                    h.optString(key)
-                } else if (hArr != null &&
-                    index < hArr.length() &&
-                    !hArr.isNull(index)
-                ) {
-                    hArr.optString(index)
+            val hNum = if (h == null && hArr == null) {
+                arr.opt(i) as? Number
+            } else {
+                null
+            }
+            if (h == null && hArr == null &&
+                hNum == null
+            ) {
+                continue
+            }
+            // Decode into slots; hasDate/hasNotes keep
+            // the old has() meaning for the first-entry
+            // fallback to the top-level values (v10.67.0).
+            var versionSlot = ""
+            var dateSlot: Any? = null
+            var hasDate = false
+            var notesSlot: Any? = null
+            var hasNotes = false
+            var sizeSlot: Long? = null
+            if (hNum != null) {
+                sizeSlot = hNum.toLong()
+            } else if (h != null) {
+                versionSlot = h.optString("version")
+                hasDate = h.has("publishedAt")
+                dateSlot = if (h.isNull("publishedAt")) {
+                    null
                 } else {
-                    ""
+                    h.opt("publishedAt")
                 }
-            fun hHas(index: Int, key: String): Boolean =
-                if (h != null) {
-                    h.has(key)
+                hasNotes = h.has("notes")
+                notesSlot = if (h.isNull("notes")) {
+                    null
                 } else {
-                    hArr != null &&
-                        index < hArr.length() &&
+                    h.opt("notes")
+                }
+                // Slim (v10.70.0): fallback flattens
+                // history apk {"size":n} to apkSize;
+                // the nested shape (online) is read
+                // first, same clamp either way.
+                sizeSlot = h.optJSONObject("apk")
+                    ?.optLong("size")
+                    ?: h.optLong("apkSize")
+            } else if (hArr != null) {
+                fun slot(index: Int): Any? =
+                    if (index < hArr.length() &&
                         !hArr.isNull(index)
+                    ) {
+                        hArr.opt(index)
+                    } else {
+                        null
+                    }
+                versionSlot = when (val v = slot(0)) {
+                    is String -> v
+                    is Number -> v.toString()
+                    else -> ""
                 }
+                val s1 = slot(1)
+                val s2 = slot(2)
+                val s3 = slot(3)
+                when {
+                    // [v, notes] / [v, notes, size]:
+                    // the date slot was dropped and
+                    // notes moved up (v10.81.0).
+                    s1 is String ||
+                        (s1 is Number &&
+                            s1.toLong() < 0L) -> {
+                        notesSlot = s1
+                        hasNotes = true
+                        sizeSlot = (s2 as? Number)
+                            ?.toLong()
+                    }
+                    // [v, date, size]: the notes slot
+                    // was dropped; a string or negative
+                    // third slot is the old notes form.
+                    hArr.length() == 3 &&
+                        s2 is Number &&
+                        s2.toLong() >= 0L -> {
+                        dateSlot = s1
+                        hasDate = s1 != null
+                        sizeSlot = s2.toLong()
+                    }
+                    else -> {
+                        dateSlot = s1
+                        hasDate = s1 != null
+                        notesSlot = s2
+                        hasNotes = s2 != null
+                        sizeSlot = (s3 as? Number)
+                            ?.toLong()
+                    }
+                }
+            }
             // Caps (v9.6.0): history version/date
             // were the last uncapped text fields
             // (real maxima 55/20).
-            // Slim (v10.67.0): the bundled fallback
-            // omits history[0] version/date/notes when
-            // they equal the top-level values; a
-            // missing key on the first entry falls
-            // back to the top level. Keyed on has(),
-            // so an explicit empty online value keeps
-            // its old meaning.
             val versionRaw = capText(
-                hStr(0, "version").trimDirect(), 200,
+                versionSlot.trimDirect(), 200,
             ).ifBlankDirect {
                 if (i == 0) topVersion else ""
             }
             if (versionRaw.isBlankDirect()) continue
-            val publishedRaw = if (i == 0 &&
-                !hHas(1, "publishedAt")
-            ) {
+            val publishedRaw = if (i == 0 && !hasDate) {
                 topPublishedAt
-            } else {
+            } else if (dateSlot is Number) {
                 // Slim (v10.79.0): epoch seconds in
                 // either shape format back exactly.
-                val pv = h?.opt("publishedAt")
-                    ?: if (hArr != null &&
-                        1 < hArr.length() &&
-                        !hArr.isNull(1)
-                    ) {
-                        hArr.opt(1)
-                    } else {
-                        null
-                    }
-                if (pv is Number) {
-                    epochIso(pv) ?: ""
-                } else {
-                    capText(
-                        hStr(1, "publishedAt").trimDirect(),
-                        64,
-                    )
-                }
-            }
-            val notesRaw = if (i == 0 &&
-                !hHas(2, "notes")
-            ) {
-                topNotes
+                epochIso(dateSlot) ?: ""
             } else {
-                hStr(2, "notes")
+                capText(
+                    (dateSlot as? String ?: "")
+                        .trimDirect(),
+                    64,
+                )
+            }
+            val notesRaw = when {
+                i == 0 && !hasNotes -> topNotes
+                notesSlot is Number &&
+                    notesSlot.toLong() < 0L -> {
+                    // Slim (v10.81.0): negative length
+                    // of the top-level release notes
+                    // truncated with an ellipsis; out
+                    // of range reads blank, never a
+                    // guessed text.
+                    val len = -notesSlot.toLong()
+                    if (len in 2L..20000L &&
+                        topNotes.length >= len - 1
+                    ) {
+                        topNotes.substring(
+                            0, (len - 1).toInt(),
+                        ) + "…"
+                    } else {
+                        ""
+                    }
+                }
+                else -> (notesSlot as? String)
+                    ?: (notesSlot as? Number)
+                        ?.toString()
+                    ?: ""
             }
             out.add(
                 HistoryEntry(
                     // Perf (v6.48.0): share the top-level
                     // String when equal (see parse()).
-                    // Slim (v10.42.0): history
-                    // versions repeat across apps
-                    // (9699 entries, ~3199 distinct);
-                    // intern the non-top ones too.
+                    // Slim (v10.42.0): history versions
+                    // repeat across apps; intern the
+                    // non-top ones too.
                     version = if (versionRaw == topVersion) {
                         topVersion
                     } else {
@@ -3166,30 +3350,18 @@ object CatalogParser {
                     publishedAt = if (publishedRaw ==
                         topPublishedAt
                     ) {
-                        topPublishedAt.ifBlankOrNullDirect()
+                        topPublishedAt
+                            .ifBlankOrNullDirect()
                     } else {
-                        publishedRaw.ifBlankOrNullDirect()
+                        publishedRaw
+                            .ifBlankOrNullDirect()
                     },
                     notes = if (notesRaw == topNotes) {
                         topNotes
                     } else {
                         capText(notesRaw, 20000)
                     },
-                    // Slim (v10.70.0): fallback flattens
-                    // history apk {"size":n} to apkSize;
-                    // the nested shape (online) is read
-                    // first, same clamp either way.
-                    apkSize = (h?.optJSONObject("apk")
-                        ?.optLong("size")
-                        ?: h?.optLong("apkSize")
-                        ?: if (hArr != null &&
-                            3 < hArr.length() &&
-                            !hArr.isNull(3)
-                        ) {
-                            hArr.optLong(3)
-                        } else {
-                            0L
-                        })
+                    apkSize = (sizeSlot ?: 0L)
                         .coerceInDirect(
                             0L, 8L * 1024 * 1024 * 1024,
                         ),
@@ -3202,6 +3374,7 @@ object CatalogParser {
     private fun permissionList(
         arr: JSONArray?,
         permDict: List<String> = emptyListDirect(),
+        packageName: String = "",
         intern: (String) -> String,
     ): List<String> {
         if (arr == null || arr.length() == 0) return emptyListDirect()
@@ -3214,17 +3387,61 @@ object CatalogParser {
         )
         for (i in 0 until minDirect(arr.length(), 200)) {
             val raw = when (val entry = arr.opt(i)) {
-                is String -> entry
+                // Slim (v10.81.0): "@/<suffix>" is a
+                // permission under this entry's own
+                // package name; rebuilt only for a safe
+                // package and a plain suffix.
+                is String -> if (
+                    entry.startsWithDirect("@/")
+                ) {
+                    val suffix = entry.substring(2)
+                    var safe = suffix.isNotEmptyDirect() &&
+                        suffix.length <= 100 &&
+                        suffix[0] != '.' &&
+                        isSafePackageName(packageName)
+                    if (safe) {
+                        for (ch in suffix) {
+                            if (!(ch in 'a'..'z' ||
+                                    ch in 'A'..'Z' ||
+                                    ch in '0'..'9' ||
+                                    ch == '.' || ch == '_')
+                            ) {
+                                safe = false
+                                break
+                            }
+                        }
+                    }
+                    if (safe) {
+                        packageName + "." + suffix
+                    } else {
+                        ""
+                    }
+                } else {
+                    entry
+                }
                 is JSONObject -> entry.optString("name")
                 // Slim (v10.67.0): index into permDict;
                 // out-of-range reads as blank, never a
-                // guessed permission name.
+                // guessed permission name. Slim
+                // (v10.81.0): -1 is this entry's dynamic-
+                // receiver permission.
                 is Number -> {
                     val index = entry.toInt()
-                    if (index in permDict.indices) {
-                        permDict[index]
-                    } else {
-                        ""
+                    when {
+                        index == -1 ->
+                            if (isSafePackageName(
+                                    packageName,
+                                )
+                            ) {
+                                packageName +
+                                    ".DYNAMIC_RECEIVER_" +
+                                    "NOT_EXPORTED_PERMISSION"
+                            } else {
+                                ""
+                            }
+                        index in permDict.indices ->
+                            permDict[index]
+                        else -> ""
                     }
                 }
                 else -> ""
