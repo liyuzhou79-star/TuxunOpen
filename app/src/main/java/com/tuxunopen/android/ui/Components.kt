@@ -5612,7 +5612,7 @@ internal fun AppPlainText(text: String) {
 @Composable
 internal fun AppColumn(
     modifier: Modifier,
-    content: @Composable ColumnScope.() -> Unit,
+    content: @Composable ColumnScope.() -> Unit = {},
 ) {
     Column(modifier = modifier, content = content)
 }
@@ -5620,7 +5620,7 @@ internal fun AppColumn(
 @Composable
 internal fun AppBox(
     modifier: Modifier,
-    content: @Composable BoxScope.() -> Unit,
+    content: @Composable BoxScope.() -> Unit = {},
 ) {
     Box(modifier = modifier, content = content)
 }
@@ -5628,7 +5628,7 @@ internal fun AppBox(
 @Composable
 internal fun AppCenterBox(
     modifier: Modifier,
-    content: @Composable BoxScope.() -> Unit,
+    content: @Composable BoxScope.() -> Unit = {},
 ) {
     Box(
         modifier = modifier,
@@ -5695,7 +5695,7 @@ internal fun RowScope.AppNavigationBarItem(
 internal fun AppBadge(
     containerColor: Color,
     contentColor: Color,
-    content: @Composable () -> Unit,
+    content: @Composable RowScope.() -> Unit,
 ) {
     Badge(
         containerColor = containerColor,
