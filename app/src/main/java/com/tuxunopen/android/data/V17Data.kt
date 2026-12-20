@@ -214,7 +214,7 @@ object AutoUpdatePolicy {
         IntentFilter(Intent.ACTION_BATTERY_CHANGED)
 
     /** Any hour value folded into 0..23. */
-    fun normalizeHour(hour: Int): Int = ((hour % 24) + 24) % 24
+    inline fun normalizeHour(hour: Int): Int = ((hour % 24) + 24) % 24
 
     /**
      * Is [minuteOfDay] inside the window? Equal hours = all

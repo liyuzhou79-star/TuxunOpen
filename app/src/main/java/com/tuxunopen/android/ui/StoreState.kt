@@ -243,7 +243,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         hapticsTickEntry()
     }
 
-    fun markViewed(app: CatalogApp) {
+    inline fun markViewed(app: CatalogApp) {
         recentlyViewed =
             com.tuxunopen.android.data.RecentlyViewedStore.add(context, app.id)
     }
@@ -538,7 +538,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
 
     /** Download-finished auto-clean + offline retention (v1.3.0,
      *  data settings enforced by StorageManager). */
-    fun updateAutoCleanAfterDownload(value: Boolean) {
+    inline fun updateAutoCleanAfterDownload(value: Boolean) {
         updateSettings(settings.copy(autoCleanAfterDownload = value))
     }
 
@@ -727,7 +727,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             found
         }
 
-    fun refreshRatingNotes() {
+    inline fun refreshRatingNotes() {
         ratingNotes =
             com.tuxunopen.android.data.PersonalNotesStore.list(context)
     }
@@ -783,15 +783,15 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
      *  combination in StoreSettings, judged by AutoUpdatePolicy.
      *  Manual update taps are never gated by it; only the
      *  auto pass after a catalog refresh consults it. */
-    fun setAutoUpdateEnabled(value: Boolean) {
+    inline fun setAutoUpdateEnabled(value: Boolean) {
         updateSettings(settings.copy(autoUpdateEnabled = value))
     }
 
-    fun setAutoUpdateWifiOnly(value: Boolean) {
+    inline fun setAutoUpdateWifiOnly(value: Boolean) {
         updateSettings(settings.copy(autoUpdateWifiOnly = value))
     }
 
-    fun setAutoUpdateChargingOnly(value: Boolean) {
+    inline fun setAutoUpdateChargingOnly(value: Boolean) {
         updateSettings(settings.copy(autoUpdateChargingOnly = value))
     }
 
@@ -960,7 +960,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             out
         }
 
-    fun refreshHomeLayout() {
+    inline fun refreshHomeLayout() {
         homeLayout =
             com.tuxunopen.android.data.HomeSectionsStore.loadHomeSectionsStoreEntry(context)
     }
@@ -1017,7 +1017,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     var dataNewlyAddedIds by mutableStateEntry<List<String>>(emptyListEntry())
         private set
 
-    fun refreshChangeHistory() {
+    inline fun refreshChangeHistory() {
         val store = com.tuxunopen.android.data.CatalogSnapshotStore
         changeHistory = store.history(context)
         catalogCountSnapshots = store.countSnapshots(context)
@@ -1168,7 +1168,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     var preloadNote by mutableStateEntry<String?>(null)
         private set
 
-    fun updatePreloadNote(note: String?) {
+    inline fun updatePreloadNote(note: String?) {
         preloadNote = note
     }
 
@@ -1187,7 +1187,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         )
     }
 
-    fun updatePreloadScreenshots(value: Boolean) {
+    inline fun updatePreloadScreenshots(value: Boolean) {
         updateSettings(settings.copy(preloadScreenshots = value))
     }
 
@@ -1294,7 +1294,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         recentlyViewed = emptyListEntry()
     }
 
-    fun setIgnored(ids: Set<String>) {
+    inline fun setIgnored(ids: Set<String>) {
         ignoredUpdates = ids
         com.tuxunopen.android.data.IgnoredUpdatesStore.save(context, ids)
     }
@@ -1478,7 +1478,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
         hapticsTickEntry()
     }
 
-    fun toggleIgnored(app: CatalogApp) {
+    inline fun toggleIgnored(app: CatalogApp) {
         ignoredUpdates =
             com.tuxunopen.android.data.IgnoredUpdatesStore.toggle(context, app.id)
     }
@@ -2571,7 +2571,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
     }
 
     /** Re-read installed state (after returning from the system installer). */
-    fun refreshInstalled() {
+    inline fun refreshInstalled() {
         installedTick++
         rebuildWidget()
     }

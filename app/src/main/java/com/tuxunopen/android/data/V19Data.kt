@@ -522,7 +522,7 @@ object CatalogSubscriptionStore {
         return loadRawCatalogSubscriptionStoreEntry(context).firstEntry { it.key == key }
     }
 
-    fun isSubscribed(
+    inline fun isSubscribed(
         context: Context,
         kind: CatalogSubscriptionKind,
         value: String,

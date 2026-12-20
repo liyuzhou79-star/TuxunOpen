@@ -2750,6 +2750,66 @@ object CatalogParser {
         // No marker, no expansion: online and
         // older shapes read exactly as before.
         val slim19 = root.optInt("slim19", 0) == 1
+        // Slim (v10.129.0): twentieth slim, bundled
+        // fallback only (top-level slim20
+        // marker). Frequent text phrases are
+        // short double-dagger tokens; they
+        // expand first, then the earlier
+        // slim tokens, back to the exact text
+        // before every cap/host check below.
+        // No marker, no expansion: online and
+        // older shapes read exactly as before.
+        val slim20 = root.optInt("slim20", 0) == 1
+        fun expandSlim20Text(value: String): String =
+            value
+                .replace("‡M", "activity")
+                .replace("‡L", "different")
+                .replace("‡K", "disabled")
+                .replace("‡J", "position")
+                .replace("‡I", "original")
+                .replace("‡H", "hardware")
+                .replace("‡G", "floating")
+                .replace("‡F", "includes")
+                .replace("‡E", "Jellyfin")
+                .replace("‡D", "git-touch")
+                .replace("‡C", "reminders")
+                .replace("‡B", "rendering")
+                .replace("‡A", "migration")
+                .replace("‡z", "signature")
+                .replace("‡y", "Cloudflare")
+                .replace("‡x", "complete")
+                .replace("‡w", "official")
+                .replace("‡v", "favorites")
+                .replace("‡u", "Obtainium")
+                .replace("‡t", "metadata")
+                .replace("‡s", "requests")
+                .replace("‡r", "refactor")
+                .replace("‡q", "separate")
+                .replace("‡p", "existing")
+                .replace("‡o", "previous")
+                .replace("‡n", "duplicate")
+                .replace("‡m", "clipboard")
+                .replace("‡l", "d4rken-org")
+                .replace("‡k", "Portuguese")
+                .replace("‡j", "Simplified")
+                .replace("‡i", "Implemented")
+                .replace("‡h", "edge-to-edge")
+                .replace("‡g", "development")
+                .replace("‡f", "lightweight")
+                .replace("‡e", "simonoppowa")
+                .replace("‡d", "Architecture")
+                .replace("‡c", "contributors")
+                .replace("‡b", "transitions")
+                .replace("‡a", "vitorpamplona")
+                .replace("‡9", "t.google.com")
+                .replace("‡8", "functionality")
+                .replace("‡7", "Automatically")
+                .replace("‡6", "Accessibility")
+                .replace("‡5", "Rocket.Chat.React")
+                .replace("‡4", "vcollective.com")
+                .replace("‡3", "pegasus-frontend")
+                .replace("‡2", "recommendations")
+                .replace("‡1", "CodeWorksCreativeHub")
         fun expandSlim19Text(value: String): String =
             value
                 .replace("†M", "Desktop")
@@ -3132,7 +3192,7 @@ object CatalogParser {
                 .replace("§3", " Android ")
                 .replace("§2", " by @")
                 .replace("§1", " in ~/g/")
-        fun expandSlim9Text(value: String): String =
+        inline fun expandSlim9Text(value: String): String =
             value.replace("~m~", "/compare/")
                 .replace("~p~", "/pull/")
                 .replace("~c~", "**Full Changelog**: ")
@@ -3142,8 +3202,9 @@ object CatalogParser {
                 .replace("~/f/", "https://f-droid.org/repo/")
                 .replace("~/r/", "https://raw.githubusercontent.com/")
                 .replace("~/g/", "https://github.com/")
-        fun expandBundledText(value: String): String {
+        inline fun expandBundledText(value: String): String {
             var out = value
+            if (slim20) out = expandSlim20Text(out)
             if (slim19) out = expandSlim19Text(out)
             if (slim18) out = expandSlim18Text(out)
             if (slim17) out = expandSlim17Text(out)
@@ -3164,7 +3225,7 @@ object CatalogParser {
             // keys (v2.7.0 crash fix): skip non-objects, blank
             // ids and duplicate ids.
             val a = arr.optJSONObjectEntry(i) ?: continue
-            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19) {
+            if (slim9 || slim10 || slim11 || slim12 || slim13 || slim14 || slim15 || slim16 || slim17 || slim18 || slim19 || slim20) {
                 val slim9Repo = run {
                     val srcArr = a.optJSONArray("so")
                         ?: a.optJSONArray("source")
@@ -7294,7 +7355,7 @@ fun compareApps(left: CatalogApp, right: CatalogApp): AppComparison {
         better: Int = 0,
         differs: Boolean = l != r,
     ) = AppFieldDiff(key, label, l, r, differs, better)
-    fun higherWins(l: Long?, r: Long?): Int =
+    inline fun higherWins(l: Long?, r: Long?): Int =
         if (l == null || r == null || l == r) 0 else if (l > r) 1 else -1
     fun known(v: String) = v.ifBlankDirect { "未知" }
     val versionCmp = compareVersionsEntry(left.version, right.version)
@@ -10080,7 +10141,7 @@ object SearchMatch {
         return total
     }
 
-    fun matches(query: String, app: CatalogApp): Boolean =
+    inline fun matches(query: String, app: CatalogApp): Boolean =
         score(query, app) > 0
 
     /**
@@ -10904,7 +10965,7 @@ internal inline fun nanoTimeDirect(): Long = System.nanoTime()
 
 internal inline fun currentThreadDirect(): Thread = Thread.currentThread()
 
-fun elapsedRealtimeDirect(): Long =
+inline fun elapsedRealtimeDirect(): Long =
     android.os.SystemClock.elapsedRealtime()
 
 internal inline fun messageDigestDirect(
@@ -12072,7 +12133,7 @@ internal inline fun SharedPreferences.editEntry(
 ): SharedPreferences.Editor =
     this.editDirect()
 
-fun elapsedRealtimeEntry(): Long =
+inline fun elapsedRealtimeEntry(): Long =
     elapsedRealtimeDirect()
 
 internal inline fun <T> emptyListEntry(): List<T> =
@@ -12142,7 +12203,7 @@ internal inline fun android.content.Intent.getIntExtraEntry(
 ): Int =
     this.getIntExtraDirect(name = name, defaultValue = defaultValue)
 
-fun <T> Result<T>.getOrDefaultEntry(
+inline fun <T> Result<T>.getOrDefaultEntry(
     defaultValue: T,
 ): T =
     this.getOrDefaultDirect(defaultValue = defaultValue)

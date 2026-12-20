@@ -112,6 +112,16 @@ class GateAndGuardTest(unittest.TestCase):
         self.assertIn("GPL-3.0-or-later", discover.ALLOWED_LICENSES)
         self.assertNotIn("Proprietary", discover.ALLOWED_LICENSES)
         self.assertNotIn("NOASSERTION", discover.ALLOWED_LICENSES)
+        for lic in ("0BSD", "AAL", "Artistic-2.0",
+                    "BSL-1.0", "MIT-0", "OFL-1.1",
+                    "PostgreSQL", "UPL-1.0",
+                    "BSD-1-Clause"):
+            self.assertIn(lic, discover.ALLOWED_LICENSES)
+        # Search serves only the first 1000 results:
+        # per_page=100 means pages 1-10, never 11+.
+        for seed in range(200):
+            self.assertTrue(
+                1 <= discover.search_page(seed) <= 10)
 
     def test_crawl_thresholds_unchanged(self):
         self.assertEqual(crawl.FEATURED_LIMIT, 12)

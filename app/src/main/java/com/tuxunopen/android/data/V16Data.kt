@@ -332,7 +332,7 @@ const val SMALL_APP_MAX_BYTES: Long = 10_485_760L
  * entry never counts as small — the store cannot promise a size
  * it does not know.
  */
-fun isSmallApp(app: CatalogApp): Boolean =
+inline fun isSmallApp(app: CatalogApp): Boolean =
     !app.isExternal && app.apkSize in 1 until SMALL_APP_MAX_BYTES
 
 /** Popular-app floor (v3.1.0 人气高): at least 10k stars. */
@@ -344,7 +344,7 @@ const val POPULAR_MIN_STARS: Int = 10_000
  * entries) never counts as popular, and popularity says nothing
  * about quality or safety — it only means many people starred it.
  */
-fun isPopularApp(app: CatalogApp): Boolean =
+inline fun isPopularApp(app: CatalogApp): Boolean =
     (app.stars ?: 0L) >= POPULAR_MIN_STARS
 
 /** Screenshot-rich floor (v3.2.0 截图齐全): at least 3 shots. */

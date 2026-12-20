@@ -297,6 +297,9 @@ ALLOWED_LICENSES = {
     "MPL-2.0", "BSD-2-Clause", "BSD-3-Clause",
     "EPL-1.0", "EPL-2.0", "EUPL-1.1", "EUPL-1.2",
     "ISC", "Zlib", "Unlicense", "CC0-1.0",
+    "0BSD", "AAL", "Artistic-2.0", "BSL-1.0",
+    "MIT-0", "OFL-1.1", "PostgreSQL", "UPL-1.0",
+    "BSD-1-Clause",
 }
 
 MIN_STARS = 10
@@ -1321,7 +1324,7 @@ def search_sort(seed):
 
 
 def search_page(seed):
-    """Cycle search pages 1-18 (one page per sort pair): page 1 is
+    """Cycle search pages 1-10 (one page per sort pair): page 1 is
     mostly already-known repos, deeper pages are where the same
     query still hides unlisted apps (v10.84.0: widened from 1-3;
     v10.87.0: 1-5 -> 1-8 with MIN_STARS 80 -> 50 after the wider
@@ -1329,7 +1332,7 @@ def search_page(seed):
     by yield, pool still deep; 6500 target needs the deeper
     pages). Gates in the query itself (stars/pushed/archived/
     fork) bound every page alike."""
-    return 1 + (seed // 2) % 18
+    return 1 + (seed // 2) % 10
 
 
 class TokenBucket:
@@ -4044,17 +4047,31 @@ def main():
             query = (f"{q} stars:>={MIN_STARS} "
                      f"pushed:>{pushed_after} "
                      "archived:false fork:false")
-            url = ("https://api.github.com/search/repositories?q="
-                   + urllib.parse.quote(query)
-                   + f"&sort={sort}&order=desc"
-                     f"&per_page=100&page={page}")
-            try:
-                data = api(url)
-            except Exception as e:
-                print(f"WARN search failed {q}: {e}",
-                      file=sys.stderr)
-                continue
-            items.extend(data.get("items", []))
+            # v10.129.0: Search serves only the first
+            # 1000 results per query (per_page=100 ->
+            # pages 1-10; 11+ is a 422 that used to
+            # waste whole runs). A page of entirely
+            # already-known repos earns one deeper
+            # page, same rate bucket, gates unchanged.
+            for pg in (page, page + 1):
+                if pg > 10:
+                    break
+                url = ("https://api.github.com/search/repositories?q="
+                       + urllib.parse.quote(query)
+                       + f"&sort={sort}&order=desc"
+                         f"&per_page=100&page={pg}")
+                try:
+                    data = api(url)
+                except Exception as e:
+                    print(f"WARN search failed {q}: {e}",
+                          file=sys.stderr)
+                    break
+                got = data.get("items", [])
+                items.extend(got)
+                if not got or any(
+                        item["full_name"].lower()
+                        not in known_repos for item in got):
+                    break
         return items
 
     found = {}

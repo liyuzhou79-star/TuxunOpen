@@ -391,7 +391,7 @@ object FavoriteGroups {
     }
 
     /** Add to a group; same move semantics as [moveApp]. */
-    fun addApp(
+    inline fun addApp(
         context: Context,
         groupId: String,
         appId: String,
@@ -448,7 +448,7 @@ object FavoriteGroups {
     }
 
     /** Ungrouped favorite ids; same as appIdsInGroup(context, null). */
-    fun ungroupedIds(context: Context): Set<String> =
+    inline fun ungroupedIds(context: Context): Set<String> =
         appIdsInGroup(context, null)
 
     /**
@@ -1250,14 +1250,14 @@ object SavedSearches {
         return updateSavedSearchesEntry(context, id, name = name)
     }
 
-    fun setPinned(
+    inline fun setPinned(
         context: Context,
         id: String,
         pinned: Boolean,
     ): SavedSearch? = updateSavedSearchesEntry(context, id, pinned = pinned)
 
     /** Flip pinned; returns the new pinned state, null when gone. */
-    fun togglePin(context: Context, id: String): Boolean? {
+    inline fun togglePin(context: Context, id: String): Boolean? {
         val current = get(context, id) ?: return null
         return setPinned(context, id, !current.pinned)?.pinned
     }
@@ -2737,7 +2737,7 @@ object NotificationInboxStore {
         return true
     }
 
-    fun markRead(context: Context, id: String): Boolean =
+    inline fun markRead(context: Context, id: String): Boolean =
         setRead(context, id, read = true)
 
     /** Mark everything (or one kind) read; returns how many flipped. */
