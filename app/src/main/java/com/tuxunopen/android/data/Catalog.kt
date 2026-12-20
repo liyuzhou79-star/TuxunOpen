@@ -4187,8 +4187,17 @@ object FavoritesStore {
         // Perf (v6.66.0): associate lambda pass and
         // sorted() copy; fill the name index and
         // sort the id copy in place. Same export.
-        val names = LinkedHashMap<String, String>()
-        for (app in catalog) names[app.id] = app.name
+        // Perf (v10.21.0): only favorite ids are
+        // ever looked up, so only those names are
+        // collected instead of the whole catalog
+        // (later duplicate id still wins). Same
+        // export text.
+        val names = LinkedHashMap<String, String>(
+            ids.size * 2,
+        )
+        for (app in catalog) {
+            if (app.id in ids) names[app.id] = app.name
+        }
         val favorites = JSONArray()
         val sortedIds = ArrayList(ids)
         sortedIds.sortDirect()
