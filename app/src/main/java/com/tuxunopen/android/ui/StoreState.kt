@@ -1728,9 +1728,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             }
         }
         list.sortWithDirect(
-            compareBy<CatalogApp> {
-                it.id in ignored
-            }.thenByDescending { it.publishedAt ?: "" },
+            updatesComparator(ignored),
         )
         updatesApps = current
         updatesTick = tick

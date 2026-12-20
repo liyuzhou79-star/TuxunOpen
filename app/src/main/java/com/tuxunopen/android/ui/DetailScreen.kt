@@ -1630,7 +1630,7 @@ private fun HelpRow(label: String, value: String, helpTitle: String, helpBody: S
 fun shareText(app: CatalogApp): String {
     val link = app.sourceUrl
         ?: app.sourceRepo?.letDirect { "https://github.com/$it" }
-    return buildStringDirect {
+    return buildStringDirect(512) {
         appendLine("【" + app.name + "】" + app.intro)
         if (app.description.isNotBlankDirect() &&
             app.description.trimDirect() != app.intro.trimDirect()
@@ -1742,7 +1742,7 @@ fun cleanReleaseNotes(raw: String): String {
     // Perf (v6.57.0): map + filter + take + join was
     // four passes; clean line by line straight into
     // the output and stop at 60 lines. Same output.
-    val out = StringBuilder()
+    val out = StringBuilder(1024)
     var kept = 0
     for (line in raw.linesDirect()) {
         val cleaned = line.trimDirect()

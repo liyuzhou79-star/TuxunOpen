@@ -192,6 +192,7 @@ import com.tuxunopen.android.data.buildStringDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.71.0 · 3130" to "精简性能：七处排序比较器只记一份，星标数字走标签缓存，大段文字预留位置，删无人调用的旧函数；顺序与文字不变。",
     "v10.70.0 · 3130" to "离线目录第三次瘦身：包名相对网址记号、分类与许可证字典，内容链接不变，断网打开更快、包更小。",
     "v10.69.0 · 3130" to "共享尺寸边距组合只建一份，裁剪组合按主题缓存。",
     "v10.68.0 · 3130" to "多行主题令牌补走共享入口，边框与分享卡颜色只记一份。",
@@ -1505,22 +1506,18 @@ private fun MyRoot(
                         if (app != null) favs += app
                     }
                     favs.sortWithDirect(
-                        compareBy {
-                            shareIndex[it.id]
-                                ?: Int.MAX_VALUE
-                        },
+                        catalogIndexComparator(shareIndex),
                     )
                     val installed = mutableListOfDirect<CatalogApp>()
                     for (pair in state.installedPairs()) {
                         installed += pair.first
                     }
                     installed.sortWithDirect(
-                        compareBy {
-                            shareIndex[it.id]
-                                ?: Int.MAX_VALUE
-                        },
+                        catalogIndexComparator(shareIndex),
                     )
-                    val text = buildStringDirect {
+                    val text = buildStringDirect(
+                        (favs.size + installed.size) * 48 + 96,
+                    ) {
                         appendLine("我在 TuxunOpen 的开源 App 清单")
                         if (favs.isNotEmptyDirect()) {
                             appendLine("收藏：")
@@ -2224,7 +2221,7 @@ private fun NewlyScreen(
 }
 
 /** Queue order: active first, then ready, then failed. */
-private fun queueRank(download: DownloadState): Int = when (download) {
+internal fun queueRank(download: DownloadState): Int = when (download) {
     is DownloadState.Downloading -> 0
     DownloadState.Verifying -> 1
     DownloadState.Queued -> 2
@@ -2306,11 +2303,7 @@ private fun DownloadQueueScreen(
             rows.add(app to download)
         }
         rows.sortWithDirect(
-            compareBy<
-                Pair<CatalogApp, DownloadState>,
-                > {
-                queueRank(it.second)
-            }.thenBy { index[it.first.id] ?: Int.MAX_VALUE },
+            queueEntryComparator(index),
         )
         queueEntriesStore(state, rows)
         rows
@@ -2955,24 +2948,7 @@ private fun InstalledScreen(
         val rows = ArrayList(state.installedPairs())
         val catalogIndex = state.appsIndex()
         rows.sortWithDirect(
-            Comparator { a, b ->
-                if (a.second.apkBytes != b.second.apkBytes) {
-                    if (a.second.apkBytes >
-                        b.second.apkBytes
-                    ) {
-                        -1
-                    } else {
-                        1
-                    }
-                } else {
-                    (catalogIndex[a.first.id]
-                        ?: Int.MAX_VALUE)
-                        .compareTo(
-                            catalogIndex[b.first.id]
-                                ?: Int.MAX_VALUE,
-                        )
-                }
-            },
+            installedSizeComparator(catalogIndex),
         )
         val installedApps = ArrayList<CatalogApp>(rows.size)
         var totalBytes = 0L
@@ -3741,10 +3717,7 @@ private fun SettingsScreen(
                                 }
                             }
                             hits.sortWithDirect(
-                                compareBy {
-                                    index[it.id]
-                                        ?: Int.MAX_VALUE
-                                },
+                                catalogIndexComparator(index),
                             )
                             val names = ArrayList<String>()
                             for (app in hits) {
@@ -7021,8 +6994,7 @@ private fun LicensesScreen(state: StoreState, onBack: () -> Unit) {
     val present = remember(counts) {
         val keys = ArrayList(counts.keys)
         keys.sortWithDirect(
-            compareByDescending<String> { counts[it] ?: 0 }
-                .thenBy { it },
+            licenseCountComparator(counts),
         )
         keys
     }

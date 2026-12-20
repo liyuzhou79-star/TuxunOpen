@@ -1484,13 +1484,19 @@ internal inline fun buildStringDirect(
     return builder.toString()
 }
 
-internal inline fun <T> buildListDirect(
-    builderAction: MutableList<T>.() -> Unit,
-): List<T> {
-    val builder = ArrayList<T>()
+// Perf (v10.71.0): large share / export /
+// notification texts started from the default
+// 16-char buffer and doubled repeatedly. Callers
+// with a known bound presize; text identical.
+internal inline fun buildStringDirect(
+    capacity: Int,
+    builderAction: StringBuilder.() -> Unit,
+): String {
+    val builder = StringBuilder(capacity)
     builder.builderAction()
-    return builder
+    return builder.toString()
 }
+
 
 internal inline fun requireDirect(value: Boolean) {
     if (!value) throw IllegalArgumentException(
@@ -4878,9 +4884,15 @@ private val formatStarsCache =
 
 /** 12345 -> "1.2万", 999 -> "999". */
 fun formatStars(stars: Long): String {
-    if (stars < 10_000) return stars.toString()
+    // Perf (v10.71.0): values under 10000 used to
+    // rebuild the number text per row; they now
+    // share the same bounded label cache. Same text.
     formatStarsCache[stars]?.letDirect { return it }
-    val label = "${formatFixed(stars / 10_000.0, 1)}万"
+    val label = if (stars < 10_000) {
+        stars.toString()
+    } else {
+        "${formatFixed(stars / 10_000.0, 1)}万"
+    }
     if (formatStarsCache.size > 4096) {
         formatStarsCache.clear()
     }

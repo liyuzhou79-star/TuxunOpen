@@ -1122,7 +1122,7 @@ private fun comparePlainNamesCached(
     }
     // Perf (v6.65.0): flatMap + joinToString
     // copied the names; join directly.
-    val sb = StringBuilder()
+    val sb = StringBuilder(raw.size * 8 + 16)
     for (group in groupPermissions(raw)) {
         for (name in group.items) {
             if (sb.isNotEmptyDirect()) {

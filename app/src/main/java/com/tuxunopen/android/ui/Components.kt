@@ -1674,6 +1674,177 @@ internal fun sharedBackgroundModifier(
     return fresh
 }
 
+// Perf (v10.71.0): the last inline compareBy /
+// Comparator sort sites captured a catalog-index
+// map, a counts map or the ignored set and built
+// a fresh comparator chain plus selector lambdas
+// on every sort. One cached comparator per
+// captured identity serves every site; a new
+// catalog / counts / ignored identity rebuilds.
+// Ordering keys and tie-breaks are exactly the
+// old selectors, and the stable sort is the
+// same, so every list order is unchanged.
+// Synchronized: the updates sort can run off the
+// main thread, and a racing identity swap must
+// never hand out another set's comparator.
+private val comparatorCacheLock = Any()
+private var cachedIndexFor: Map<String, Int>? = null
+private var cachedIndexComparator:
+    Comparator<CatalogApp>? = null
+private var cachedQueueFor: Map<String, Int>? = null
+private var cachedQueueComparator:
+    Comparator<Pair<CatalogApp, DownloadState>>? = null
+private var cachedInstalledSizeFor:
+    Map<String, Int>? = null
+private var cachedInstalledSizeComparator:
+    Comparator<Pair<CatalogApp, InstalledInfo>>? = null
+private var cachedLicenseCountFor:
+    Map<String, Int>? = null
+private var cachedLicenseCountComparator:
+    Comparator<String>? = null
+private var cachedUpdatesFor: Set<String>? = null
+private var cachedUpdatesComparator:
+    Comparator<CatalogApp>? = null
+
+internal fun catalogIndexComparator(
+    index: Map<String, Int>,
+): Comparator<CatalogApp> =
+    synchronized(comparatorCacheLock) {
+        val cached = cachedIndexComparator
+        if (cached != null && cachedIndexFor === index) {
+            cached
+        } else {
+            val fresh = Comparator<CatalogApp> { a, b ->
+                (index[a.id] ?: Int.MAX_VALUE)
+                    .compareTo(
+                        index[b.id] ?: Int.MAX_VALUE,
+                    )
+            }
+            cachedIndexFor = index
+            cachedIndexComparator = fresh
+            fresh
+        }
+    }
+
+internal fun queueEntryComparator(
+    index: Map<String, Int>,
+): Comparator<Pair<CatalogApp, DownloadState>> =
+    synchronized(comparatorCacheLock) {
+        val cached = cachedQueueComparator
+        if (cached != null && cachedQueueFor === index) {
+            cached
+        } else {
+            val fresh =
+                Comparator<Pair<CatalogApp, DownloadState>> {
+                    a, b ->
+                    val rankA = queueRank(a.second)
+                    val rankB = queueRank(b.second)
+                    if (rankA != rankB) {
+                        rankA.compareTo(rankB)
+                    } else {
+                        (index[a.first.id]
+                            ?: Int.MAX_VALUE)
+                            .compareTo(
+                                index[b.first.id]
+                                    ?: Int.MAX_VALUE,
+                            )
+                    }
+                }
+            cachedQueueFor = index
+            cachedQueueComparator = fresh
+            fresh
+        }
+    }
+
+internal fun installedSizeComparator(
+    index: Map<String, Int>,
+): Comparator<Pair<CatalogApp, InstalledInfo>> =
+    synchronized(comparatorCacheLock) {
+        val cached = cachedInstalledSizeComparator
+        if (cached != null &&
+            cachedInstalledSizeFor === index
+        ) {
+            cached
+        } else {
+            val fresh =
+                Comparator<Pair<CatalogApp, InstalledInfo>> {
+                    a, b ->
+                    if (a.second.apkBytes !=
+                        b.second.apkBytes
+                    ) {
+                        if (a.second.apkBytes >
+                            b.second.apkBytes
+                        ) {
+                            -1
+                        } else {
+                            1
+                        }
+                    } else {
+                        (index[a.first.id]
+                            ?: Int.MAX_VALUE)
+                            .compareTo(
+                                index[b.first.id]
+                                    ?: Int.MAX_VALUE,
+                            )
+                    }
+                }
+            cachedInstalledSizeFor = index
+            cachedInstalledSizeComparator = fresh
+            fresh
+        }
+    }
+
+internal fun licenseCountComparator(
+    counts: Map<String, Int>,
+): Comparator<String> =
+    synchronized(comparatorCacheLock) {
+        val cached = cachedLicenseCountComparator
+        if (cached != null &&
+            cachedLicenseCountFor === counts
+        ) {
+            cached
+        } else {
+            val fresh = Comparator<String> { a, b ->
+                val countA = counts[a] ?: 0
+                val countB = counts[b] ?: 0
+                if (countA != countB) {
+                    countB.compareTo(countA)
+                } else {
+                    a.compareTo(b)
+                }
+            }
+            cachedLicenseCountFor = counts
+            cachedLicenseCountComparator = fresh
+            fresh
+        }
+    }
+
+internal fun updatesComparator(
+    ignored: Set<String>,
+): Comparator<CatalogApp> =
+    synchronized(comparatorCacheLock) {
+        val cached = cachedUpdatesComparator
+        if (cached != null &&
+            cachedUpdatesFor === ignored
+        ) {
+            cached
+        } else {
+            val fresh = Comparator<CatalogApp> { a, b ->
+                val ignoredA = a.id in ignored
+                val ignoredB = b.id in ignored
+                if (ignoredA != ignoredB) {
+                    if (ignoredA) 1 else -1
+                } else {
+                    (b.publishedAt ?: "")
+                        .compareTo(a.publishedAt ?: "")
+                }
+            }
+            cachedUpdatesFor = ignored
+            cachedUpdatesComparator = fresh
+            fresh
+        }
+    }
+
 // Perf (v10.54.0): bare lazy-item animation
 // evaluated three default spring specs on every
 // recomposition of every item. Shared specs with

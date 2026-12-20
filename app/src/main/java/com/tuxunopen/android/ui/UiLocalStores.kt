@@ -840,7 +840,10 @@ object UiPrefsStore {
         // build the text directly. Same text.
         val sorted = ArrayList(keys)
         sorted.sortDirect()
-        val text = buildStringDirect {
+        val text = buildStringDirect(
+            if (sorted.size > 10_000) 240_000
+            else sorted.size * 24,
+        ) {
             var first = true
             var written = 0
             for (key in sorted) {
@@ -932,7 +935,7 @@ object UpdateNotifier {
             // body; with many updates the text blew
             // past what a notification can carry and
             // the reminder silently never posted.
-            val names = buildStringDirect {
+            val names = buildStringDirect(1024) {
                 var shown = 0
                 for (app in apps) {
                     if (shown >= 20) break
@@ -1034,7 +1037,7 @@ object SubscriptionNotifier {
             // Cap (v10.6.0): same notification-body
             // ceiling as the update reminder above;
             // at most 20 alert lines, 4000 chars.
-            val lines = buildStringDirect {
+            val lines = buildStringDirect(1024) {
                 var shown = 0
                 for (alert in real) {
                     if (shown >= 20) break

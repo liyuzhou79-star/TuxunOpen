@@ -2662,6 +2662,11 @@ private val HELP_FAQS: List<FaqItem> = listOfDirect(
     "离线目录第三次瘦身瘦了什么？",
     "v10.70.0 把包内离线目录同步到 3130 个并第三次瘦身：截图、图标和来源网址里重复的包名只存记号、打开时还原，分类和许可证只存一份名单。目录内容和链接都不变，断网打开更快，安装包更小。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版排序和星标数字有什么变化？",
+    "v10.71.0 目录 3130 个不变。收藏、已装、订阅、下载队列、存储占用、许可证和更新列表的排序规则改成只记一份共享比较器，顺序逐条不变；一万以下的星标数字走同一个标签缓存；分享、导出和通知的大段文字预先留好位置。样子和文字都不变，只是少做重复活。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -4295,7 +4300,7 @@ private fun coverageShareCached(
     ) {
         return cached
     }
-    val built = buildStringDirect {
+    val built = buildStringDirect(1024) {
         appendLine("商店版本 v${BuildConfig.VERSION_NAME}")
         if (sourceLabel != null &&
             fetchedAtMillis != null

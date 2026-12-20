@@ -1916,7 +1916,7 @@ fun CatalogVizScreen(
                     OutlinedButton(
                         colors = appOutlinedButtonColors(),
                         onClick = {
-                            val text = buildStringDirect {
+                            val text = buildStringDirect(slices.size * 48 + 128) {
                                 appendLine(
                                     "TuxunOpen 目录分布 · " +
                                         dimensions[dimension],

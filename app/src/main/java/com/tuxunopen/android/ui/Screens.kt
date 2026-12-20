@@ -3864,10 +3864,7 @@ fun BatchProgressCard(state: StoreState) {
                                     }
                                 }
                                 targets.sortWithDirect(
-                                    compareBy {
-                                        index[it.id]
-                                            ?: Int.MAX_VALUE
-                                    },
+                                    catalogIndexComparator(index),
                                 )
                                 for (app in targets) {
                                     state.cancelDownload(app)
