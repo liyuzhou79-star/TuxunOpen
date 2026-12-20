@@ -153,7 +153,7 @@ fun RatingNoteCard(state: StoreState, app: CatalogApp) {
                             justSaved = false
                             hapticsTickEntry()
                         },
-                        modifier = SharedSize48.semanticsDirect {
+                        modifier = SharedSize48.semanticsEntry {
                             contentDescription =
                                 "给 ${app.name} 打 $value 星" +
                                     if (stars == value) {
@@ -417,7 +417,7 @@ fun RatingsScreen(
                                 } + " · " +
                                     formatDateTimeEntry(entry.updatedAtMillis),
                                 color = appPrimaryColorEntry(),
-                                modifier = Modifier.semanticsDirect {
+                                modifier = Modifier.semanticsEntry {
                                     contentDescription =
                                         if (entry.hasRating) {
                                             "评分 ${entry.rating} 星"
@@ -523,7 +523,7 @@ fun RatingsScreen(
 fun DownloadPlanCard(state: StoreState) {
     val plan = state.downloadPlan
     val context = appContextEntry()
-    var networkTick by rememberDirect { mutableIntStateOf(0) }
+    var networkTick by rememberEntry { mutableIntStateOf(0) }
     // Perf (v10.10.0): one network snapshot,
     // remembered until 重新检测; before this every
     // recomposition asked the system twice.
@@ -552,7 +552,7 @@ fun DownloadPlanCard(state: StoreState) {
                 onCheckedChange = {
                     state.updateDownloadPlanEntry(plan.copy(enabled = it))
                 },
-                modifier = Modifier.semanticsDirect {
+                modifier = Modifier.semanticsEntry {
                     contentDescription = "下载计划开关"
                 },
             )
@@ -627,7 +627,7 @@ fun DownloadPlanCard(state: StoreState) {
                         plan.copy(windowEnabled = it),
                     )
                 },
-                modifier = Modifier.semanticsDirect {
+                modifier = Modifier.semanticsEntry {
                     contentDescription = "下载时段开关"
                 },
             )
@@ -1026,7 +1026,7 @@ fun CatalogChangesScreen(
                                         if (expanded) null else recordKey
                                     hapticsTickEntry()
                                 }
-                                .semanticsDirect {
+                                .semanticsEntry {
                                     contentDescription =
                                         "目录变更记录，" +
                                             "新增 ${record.addedIds.sizeDirect()}，" +
@@ -1178,7 +1178,7 @@ fun CatalogChangesScreen(
                             AppRowSpaced10Bottom(modifier = SharedFillMaxWidth
                                     .horizontalScrollWithScrollbar()) {
                                 for (point in points) {
-                                    AppColumnCenteredEntry(modifier = Modifier.semanticsDirect {
+                                    AppColumnCenteredEntry(modifier = Modifier.semanticsEntry {
                                             contentDescription =
                                                 formatDateTimeEntry(
                                                     point.dateMillis,
@@ -1374,7 +1374,7 @@ fun HomeLayoutScreen(state: StoreState, onBack: () -> Unit) {
                             onCheckedChange = {
                                 state.toggleHomeSectionEntry(section)
                             },
-                            modifier = Modifier.semanticsDirect {
+                            modifier = Modifier.semanticsEntry {
                                 contentDescription =
                                     "在首页显示「${section.label}」"
                             },
@@ -1427,7 +1427,7 @@ fun AccessibilityFontCard(state: StoreState) {
                     selected = state.fontScaleLevel == level,
                     onClick = { state.updateFontScaleLevelEntry(level) },
                     label = { AppPlainTextEntry(label) },
-                    modifier = Modifier.semanticsDirect {
+                    modifier = Modifier.semanticsEntry {
                         contentDescription = "字体大小 $label"
                     }, border = appFilterChipBorderEntry(true, state.fontScaleLevel == level),
                 )

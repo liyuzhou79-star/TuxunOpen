@@ -331,10 +331,10 @@ private data class NavTarget(
 private fun StoreRoot(shortcut: String? = null) {
     val context = appContextEntry()
     val scope = appCoroutineScopeEntry()
-    val state = rememberDirect { StoreState(context.applicationContext, scope) }
+    val state = rememberEntry { StoreState(context.applicationContext, scope) }
     // v1.7.0 dynamic-shortcut landing: open the real page the
     // long-press entry named, everything else starts at home.
-    var tab by rememberDirect {
+    var tab by rememberEntry {
         mutableStateDirect(
             when (shortcut) {
                 "updates" -> Tab.UPDATES
@@ -343,9 +343,9 @@ private fun StoreRoot(shortcut: String? = null) {
             },
         )
     }
-    var detailApp by rememberDirect { mutableStateDirect<CatalogApp?>(null) }
+    var detailApp by rememberEntry { mutableStateDirect<CatalogApp?>(null) }
     var searching by rememberFalseStateEntry()
-    var myPage by rememberDirect {
+    var myPage by rememberEntry {
         mutableStateDirect(
             when (shortcut) {
                 "favorites" -> SharedMyPageFavorites
@@ -355,11 +355,11 @@ private fun StoreRoot(shortcut: String? = null) {
         )
     }
     var comparing by rememberFalseStateEntry()
-    var categoryJump by rememberDirect { mutableStateDirect<String?>(null) }
+    var categoryJump by rememberEntry { mutableStateDirect<String?>(null) }
     // v1.6.0 overlays: category depth + smart recommendations.
     var depthOpen by rememberFalseStateEntry()
-    var depthInitial by rememberDirect { mutableStateDirect<String?>(null) }
-    var recommendOpen by rememberDirect {
+    var depthInitial by rememberEntry { mutableStateDirect<String?>(null) }
+    var recommendOpen by rememberEntry {
         mutableStateDirect(shortcut == "recommend")
     }
 
@@ -457,7 +457,7 @@ private fun StoreRoot(shortcut: String? = null) {
         // 256KB) used to be read synchronously during the
         // first composition; read it on IO and let the
         // dialog appear a beat later, same content.
-        var crashNotice by rememberDirect {
+        var crashNotice by rememberEntry {
             mutableStateDirect<String?>(null)
         }
         launchedEffectEntry(Unit) {
@@ -546,7 +546,7 @@ private fun StoreRoot(shortcut: String? = null) {
                                 BadgedBox(
                                     badge = {
                                         if (updateCount > 0) {
-                                            BadgeDirect { AppPlainTextEntry(updateCount.toStringDirect()) }
+                                            BadgeEntry { AppPlainTextEntry(updateCount.toStringDirect()) }
                                         }
                                     },
                                 ) {
@@ -568,7 +568,7 @@ private fun StoreRoot(shortcut: String? = null) {
                                 BadgedBox(
                                     badge = {
                                         if (state.inboxUnread > 0) {
-                                            BadgeDirect {
+                                            BadgeEntry {
                                                 AppPlainTextEntry(
                                                     state.inboxUnread
                                                         .toStringDirect(),

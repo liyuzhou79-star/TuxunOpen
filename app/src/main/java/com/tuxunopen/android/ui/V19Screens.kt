@@ -1279,7 +1279,7 @@ fun PerformanceScreen(
     val report = rememberEntry(tick) { PerfAuditStore.report(context) }
     val usage = rememberEntry(tick) { StorageManager.usageStorageManagerEntry(context) }
     val memory = rememberEntry(tick) { readMemorySnapshot(context) }
-    var iconCoverage by rememberDirect {
+    var iconCoverage by rememberEntry {
         mutableStateDirect<Pair<Int, Int>?>(null)
     }
     launchedEffectEntry(state.apps, tick) {

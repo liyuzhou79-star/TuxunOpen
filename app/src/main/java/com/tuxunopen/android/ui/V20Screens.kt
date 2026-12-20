@@ -2575,7 +2575,7 @@ fun HelpCenterScreen(
     // Perf (v6.59.0): groups were map + distinct;
     // collect first-appearance groups directly.
     // Same groups, same order.
-    val groups = rememberDirect {
+    val groups = rememberEntry {
         // Perf (v10.35.0): static FAQ table, so the
         // group list is built once per process;
         // same groups, same order.
@@ -3716,7 +3716,7 @@ fun FeatureListScreen(
     // Slim (v4.5.0): same as help centre — browsing shows
     // 4 per group until expanded; search/filter shows all.
     var showAllFeatures by rememberSaveableFalseStateEntry()
-    val groups = rememberDirect {
+    val groups = rememberEntry {
         // Perf (v6.65.0): map copied the labels;
         // collect directly. Same labels, same order.
         val out = arrayListDirect<String>(

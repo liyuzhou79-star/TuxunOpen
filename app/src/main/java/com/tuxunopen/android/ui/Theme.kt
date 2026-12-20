@@ -174,7 +174,7 @@ fun TuxunOpenTheme(
             baseScheme
         }
     }
-    val motionScheme = rememberDirect {
+    val motionScheme = rememberEntry {
         MotionScheme.expressive()
     }
     val density = androidx.compose.ui.platform.LocalDensity.current

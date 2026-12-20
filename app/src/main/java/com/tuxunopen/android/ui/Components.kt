@@ -2792,7 +2792,7 @@ internal val SharedItemPlacementSpec:
 // state with the same initial value.
 @Composable
 internal fun rememberEmptyStringSetState() =
-    rememberDirect {
+    rememberEntry {
         mutableStateDirect<Set<String>>(emptySetDirect())
     }
 
@@ -2816,7 +2816,7 @@ internal fun rememberSaveableScrollState() =
 
 @Composable
 internal fun rememberScrollbarAlpha() =
-    rememberDirect { Animatable(SCROLLBAR_IDLE_ALPHA) }
+    rememberEntry { Animatable(SCROLLBAR_IDLE_ALPHA) }
 
 // Perf (v10.72.0): every material icon access
 // went through the material-icons extension-
@@ -3840,23 +3840,23 @@ internal fun rememberSaveableTrueState(
 // value and saveable behaviour are unchanged.
 @Composable
 internal fun rememberZeroIntState() =
-    rememberDirect { mutableIntStateOf(0) }
+    rememberEntry { mutableIntStateOf(0) }
 
 @Composable
 internal fun rememberSaveableZeroIntState() =
-    rememberSaveableDirect { mutableIntStateOf(0) }
+    rememberSaveableEntry { mutableIntStateOf(0) }
 
 @Composable
 internal fun rememberEmptyStringState() =
-    rememberDirect { mutableStateDirect("") }
+    rememberEntry { mutableStateDirect("") }
 
 @Composable
 internal fun rememberSaveableEmptyStringState() =
-    rememberSaveableDirect { mutableStateDirect("") }
+    rememberSaveableEntry { mutableStateDirect("") }
 
 @Composable
 internal fun <T> rememberNullState() =
-    rememberDirect { mutableStateDirect<T?>(null) }
+    rememberEntry { mutableStateDirect<T?>(null) }
 
 @Composable
 internal fun <T> rememberNullState(key: Any?) =
@@ -3864,7 +3864,7 @@ internal fun <T> rememberNullState(key: Any?) =
 
 @Composable
 internal fun <T> rememberSaveableNullState() =
-    rememberSaveableDirect { mutableStateDirect<T?>(null) }
+    rememberSaveableEntry { mutableStateDirect<T?>(null) }
 
 // Perf (v10.51.0): the remaining spacedBy
 // arrangements (168 call sites, fixed dp
@@ -5469,7 +5469,7 @@ fun SectionTitle(text: String) {
         // 大换新 (v6.97.0, Play section headers):
         style = sharedTextStyleEntry(3, SharedFontWeightBold),
         modifier = SharedPaddingStart4Top24Bottom12
-            .semanticsDirect { heading() },
+            .semanticsEntry { heading() },
     )
 }
 

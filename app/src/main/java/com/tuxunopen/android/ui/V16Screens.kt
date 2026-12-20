@@ -1266,7 +1266,7 @@ fun CategoryDepthScreen(
         // the count table identity; same order.
         presentCatsCached(categoryCounts)
     }
-    var selected by rememberDirect {
+    var selected by rememberEntry {
         mutableStateDirect(
             initialCategory?.takeIfDirect { it in present }
                 ?: present.firstDirectOrNull() ?: CATEGORIES.firstDirect(),

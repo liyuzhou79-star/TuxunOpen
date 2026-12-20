@@ -113,14 +113,14 @@ fun GitHubScreen(
     val context = appContextEntry()
     val clipboard = appClipboardManagerEntry()
     val scope = appCoroutineScopeEntry()
-    var user by rememberDirect { mutableStateDirect(GitHubAuth.cachedUserGitHubAuthEntry(context)) }
-    var signedIn by rememberDirect {
+    var user by rememberEntry { mutableStateDirect(GitHubAuth.cachedUserGitHubAuthEntry(context)) }
+    var signedIn by rememberEntry {
         mutableStateDirect(GitHubAuth.tokenGitHubAuthEntry(context) != null)
     }
     var device by rememberNullState<GitHubAuth.DeviceCode>()
     var busy by rememberFalseStateEntry()
     var message by rememberNullState<String>()
-    var starredApps by rememberDirect { mutableStateDirect<List<CatalogApp>?>(null) }
+    var starredApps by rememberEntry { mutableStateDirect<List<CatalogApp>?>(null) }
     var unmatchedCount by rememberZeroIntStateEntry()
     var pollJob by rememberNullState<Job>()
 

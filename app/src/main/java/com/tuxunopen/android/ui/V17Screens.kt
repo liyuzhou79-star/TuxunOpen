@@ -226,12 +226,12 @@ fun FavoritesShareScreen(
     val favoriteApps = rememberEntry(state.apps, state.favorites) {
         favoriteAppsCached(state.apps, state.favorites)
     }
-    var shareTitle by rememberSaveableDirect {
+    var shareTitle by rememberSaveableEntry {
         mutableStateDirect("我的收藏")
     }
     var shareNote by rememberSaveableEmptyStringStateEntry()
     var importText by rememberEmptyStringStateEntry()
-    var preview by rememberDirect {
+    var preview by rememberEntry {
         mutableStateDirect<FavoriteImportPreview?>(null)
     }
     var selectedIds by rememberEmptyStringSetStateEntry()
@@ -747,7 +747,7 @@ fun FavoritesShareScreen(
                                         }
                                         hapticsTickEntry()
                                     },
-                                    modifier = Modifier.semanticsDirect {
+                                    modifier = Modifier.semanticsEntry {
                                         contentDescription =
                                             "导入" + item.displayName
                                     },
@@ -1647,7 +1647,7 @@ fun CatalogVizScreen(
     var dimension by rememberSaveableZeroIntState()
     var expandedKey by rememberSaveableNullState<String>()
     // Slim (v6.12.0): constant list, remembered.
-    val dimensions = rememberDirect {
+    val dimensions = rememberEntry {
         listOfDirect(
             "许可证", "许可证家族", "来源", "收录方式",
             "下载方式", "分类", "体积", "质量分", "活跃度",

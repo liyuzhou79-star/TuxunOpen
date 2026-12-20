@@ -609,13 +609,13 @@ fun HomeScreen(
     // Slim (v5.6.0): home category lists expanded every
     // category in full; each now defaults to first 5 like
     // the other home sections, expandable per category.
-    var expandedHomeCats by rememberDirect {
+    var expandedHomeCats by rememberEntry {
         mutableStateDirect<Set<String>>(emptySetDirect())
     }
     // Random no-repeat (v7.3.0): shared by the top
     // shuffle button, the shortcut card and the
     // 随便逛逛 button; saveable across back/tab.
-    var lastRandomId by rememberSaveableDirect {
+    var lastRandomId by rememberSaveableEntry {
         mutableStateDirect<String?>(null)
     }
     val pickRandomHome: () -> Unit = {
@@ -2391,7 +2391,7 @@ fun CategoryScreen(
     onOpenDepth: (String) -> Unit = {},
     onApp: (CatalogApp) -> Unit,
 ) {
-    var selected by rememberSaveableDirect {
+    var selected by rememberSaveableEntry {
         mutableStateDirect(
             initialCategory?.takeIfDirect { it.isNotBlankDirect() }
                 ?: CATEGORIES.firstDirect(),
@@ -2808,7 +2808,7 @@ private fun CategoryFeaturedRow(
 fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
     var query by rememberSaveableEmptyStringStateEntry()
     val context = appContextEntry()
-    var history by rememberDirect {
+    var history by rememberEntry {
         mutableStateDirect(
             com.tuxunopen.android.data.SearchHistoryStore.load(context),
         )
@@ -2909,17 +2909,17 @@ fun SearchScreen(state: StoreState, onApp: (CatalogApp) -> Unit) {
         // State restore (v7.9.0): query already
         // saveable; the picked category now survives
         // tab switches and process restore too.
-        var categoryFilter by rememberSaveableDirect {
+        var categoryFilter by rememberSaveableEntry {
             mutableStateDirect<String?>(null)
         }
         var showSaveSearch by rememberFalseStateEntry()
         var saveSearchName by rememberEmptyStringStateEntry()
         var saveSearchPinned by rememberFalseStateEntry()
-        var saveSearchError by rememberDirect {
+        var saveSearchError by rememberEntry {
             mutableStateDirect<String?>(null)
         }
         var showSavedManager by rememberFalseStateEntry()
-        var savedFeedback by rememberDirect {
+        var savedFeedback by rememberEntry {
             mutableStateDirect<String?>(null)
         }
         val anyFilter = categoryFilter != null

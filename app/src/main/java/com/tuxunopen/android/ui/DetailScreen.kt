@@ -1152,8 +1152,8 @@ private fun ScreenshotGallery(
     // Zoom (v8.2.0): pinch or double-tap to read small
     // text in a screenshot; pan while zoomed, pager locks
     // until back at 1x, zoom resets on page change.
-    var zoomScale by rememberDirect { mutableFloatStateOf(1f) }
-    var zoomOffset by rememberDirect { mutableStateDirect(SharedOffsetZero) }
+    var zoomScale by rememberEntry { mutableFloatStateOf(1f) }
+    var zoomOffset by rememberEntry { mutableStateDirect(SharedOffsetZero) }
     val transformState = rememberTransformableState {
         zoomChange, panChange, _ ->
         zoomScale = (zoomScale * zoomChange)
@@ -1262,7 +1262,7 @@ private fun ScreenshotGallery(
                         for (i in screenshots.indicesDirect()) {
                             AppBoxEntry(
                                 modifier = Modifier
-                                    .clickableDirect {
+                                    .clickableEntry {
                                         galleryScope.launchDirect {
                                             pagerState
                                                 .animateScrollToPage(i)

@@ -1261,7 +1261,7 @@ private fun MyRoot(
                 // History count (v7.2.0): real record
                 // count on the row, cheap count() scan.
                 val recordsContext = appContextEntry()
-                val recordsCount = rememberDirect {
+                val recordsCount = rememberEntry {
                     DownloadRecords.countDownloadRecordsEntry(recordsContext)
                 }
                 MenuRowEntry(
@@ -1313,10 +1313,10 @@ private fun MyRoot(
                     onPage(SharedMyPageFavorites)
                 }
                 val ghContext = appContextEntry()
-                val ghUser = rememberDirect {
+                val ghUser = rememberEntry {
                     GitHubAuth.cachedUserGitHubAuthEntry(ghContext)
                 }
-                val ghSignedIn = rememberDirect {
+                val ghSignedIn = rememberEntry {
                     GitHubAuth.tokenGitHubAuthEntry(ghContext) != null
                 }
                 MenuRowEntry(
@@ -1331,7 +1331,7 @@ private fun MyRoot(
                 ) {
                     onPage(SharedMyPageGithub)
                 }
-                var lastMyRandomId by rememberSaveableDirect {
+                var lastMyRandomId by rememberSaveableEntry {
                     mutableStateDirect<String?>(null)
                 }
                 MenuRowEntry(
@@ -2765,7 +2765,7 @@ private fun InstalledScreen(
     // shown in full; default to first 15. Select-all and
     // batch uninstall still cover everything.
     var showAllInstalled by rememberSaveableFalseStateEntry()
-    var uninstallQueue by rememberDirect {
+    var uninstallQueue by rememberEntry {
         mutableStateDirect<List<CatalogApp>>(emptyListDirect())
     }
     var uninstallLauncher:
@@ -3270,7 +3270,7 @@ fun SwitchRow(
         AppSwitchEntry(
             checked = checked,
             onCheckedChange = null,
-            modifier = Modifier.semanticsDirect {
+            modifier = Modifier.semanticsEntry {
                 contentDescription = title
             },
         )
@@ -3916,7 +3916,7 @@ private fun AboutScreen(
                         "https://github.com/liyuzhou79-star/TuxunOpen/blob/main/LICENSE",
                     )
                 }
-                var updateText by rememberDirect {
+                var updateText by rememberEntry {
                     mutableStateDirect("看商店自己的新版")
                 }
                 val scope = appCoroutineScopeEntry()
@@ -4315,10 +4315,10 @@ private fun FavoritesScreen(
     var showCreateGroup by rememberFalseStateEntry()
     var groupNameText by rememberSaveableEmptyStringStateEntry()
     var groupError by rememberNullState<String>()
-    var renameGroupTarget by rememberDirect {
+    var renameGroupTarget by rememberEntry {
         mutableStateDirect<com.tuxunopen.android.data.FavoriteGroup?>(null)
     }
-    var deleteGroupTarget by rememberDirect {
+    var deleteGroupTarget by rememberEntry {
         mutableStateDirect<com.tuxunopen.android.data.FavoriteGroup?>(null)
     }
     var moveGroupApp by rememberNullState<CatalogApp>()

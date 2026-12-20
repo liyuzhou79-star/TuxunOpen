@@ -210,7 +210,7 @@ fun MonthlyReportScreen(
     val reports = rememberEntry(state.apps) {
         MonthlyUsageReports.reportsMonthlyUsageReportsEntry(context, months = 12)
     }
-    var selectedKey by rememberDirect {
+    var selectedKey by rememberEntry {
         mutableStateDirect(reports.firstDirectOrNull()?.monthKey ?: "")
     }
     val report = reports.firstDirect { it.monthKey == selectedKey }
@@ -889,7 +889,7 @@ fun WidgetScreen(
             0
         }
     }
-    val pinSupported = rememberDirect {
+    val pinSupported = rememberEntry {
         try {
             android.appwidget.AppWidgetManager
                 .getInstance(context)

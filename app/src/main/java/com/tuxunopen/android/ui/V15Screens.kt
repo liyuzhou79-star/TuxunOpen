@@ -118,7 +118,7 @@ fun BatchManageScreen(
     val context = appContextEntry()
     val clipboard = androidx.compose.ui.platform
         .LocalClipboardManager.current
-    var filter by rememberSaveableDirect { mutableStateDirect("全部") }
+    var filter by rememberSaveableEntry { mutableStateDirect("全部") }
     var feedback by rememberNullState<String>()
     var showUpdateConfirm by rememberFalseStateEntry()
     var showUninstallConfirm by rememberFalseStateEntry()
@@ -255,7 +255,7 @@ fun BatchManageScreen(
     // time; each return records done/skipped from reality
     // (still installed = the user cancelled that one) and
     // launches the next.
-    var uninstallQueue by rememberDirect {
+    var uninstallQueue by rememberEntry {
         mutableStateDirect<List<CatalogApp>>(emptyListDirect())
     }
     var uninstallLauncher:
