@@ -8,7 +8,6 @@ package com.tuxunopen.android.ui
 import androidx.compose.runtime.Immutable
 import com.tuxunopen.android.data.alsoDirect
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.items
@@ -18,11 +17,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.CatalogRepository
 import com.tuxunopen.android.data.DownloadState
@@ -104,7 +100,7 @@ fun CatalogSourceCard(state: StoreState) {
         for (source in CatalogRepository.sourceOptions) {
             AppCenterRow(
                 modifier = SharedFillMaxWidth
-                    .clickable(role = Role.RadioButton) {
+                    .clickable(role = SharedRoleRadioButton) {
                         state.updateCatalogSource(source)
                     }
                     .then(SharedPaddingVertical6),
@@ -120,9 +116,9 @@ fun CatalogSourceCard(state: StoreState) {
                             if (source == selected) "（当前选择）" else "",
                         style = appTitleSmallStyle(),
                         fontWeight = if (source == selected) {
-                            FontWeight.SemiBold
+                            SharedFontWeightSemiBold
                         } else {
-                            FontWeight.Normal
+                            SharedFontWeightNormal
                         },
                     )
                     AppSmallText(

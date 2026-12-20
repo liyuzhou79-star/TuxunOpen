@@ -9622,3 +9622,7 @@ internal suspend fun <T> withDefaultDirect(
 internal suspend fun <T> withNonCancellableDirect(
     block: suspend CoroutineScope.() -> T,
 ): T = withContext(NonCancellable, block)
+
+// v10.92.0 shared entry: random id source, unchanged.
+internal fun randomUuidDirect(): java.util.UUID =
+    java.util.UUID.randomUUID()

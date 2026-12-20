@@ -12,13 +12,11 @@ import com.tuxunopen.android.data.nowMillisDirect
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.provider.Settings
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.tuxunopen.android.data.AppLog
 import com.tuxunopen.android.data.CatalogApp
@@ -59,17 +57,14 @@ import com.tuxunopen.android.data.InboxEntry
 import com.tuxunopen.android.data.InboxKind
 import com.tuxunopen.android.data.NotificationInboxStore
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 import java.io.File
 import com.tuxunopen.android.data.joinDirect
 import com.tuxunopen.android.data.firstDirectOrNull
@@ -2767,7 +2762,7 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
                 context.startActivity(
                     Intent(
                         Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                        Uri.parse("package:${context.packageName}"),
+                        uriParseDirect("package:${context.packageName}"),
                     ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 )
                 opened = true
@@ -2808,20 +2803,20 @@ class StoreState(private val context: Context, private val scope: CoroutineScope
             } catch (e: Exception) {
                 AppLog.log(context, "打开已装应用失败：${e.message}")
                 try {
-                    android.widget.Toast.makeText(
+                    toastMakeTextDirect(
                         context,
                         "打不开这个 App，可能已被卸载或停用",
-                        android.widget.Toast.LENGTH_SHORT,
+                        SharedToastLengthShort,
                     ).show()
                 } catch (_: Exception) {
                 }
             }
         } else {
             try {
-                android.widget.Toast.makeText(
+                toastMakeTextDirect(
                     context,
                     "打不开这个 App，可能已被卸载或停用",
-                    android.widget.Toast.LENGTH_SHORT,
+                    SharedToastLengthShort,
                 ).show()
             } catch (_: Exception) {
             }

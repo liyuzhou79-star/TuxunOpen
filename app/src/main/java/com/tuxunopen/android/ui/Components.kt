@@ -226,13 +226,12 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -263,12 +262,10 @@ import com.tuxunopen.android.data.formatStars
 import com.tuxunopen.android.data.hasUpdate
 import com.tuxunopen.android.data.hexString
 import com.tuxunopen.android.data.publishedAgeDays
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 import java.util.IdentityHashMap
 import java.net.HttpURLConnection
 import java.net.URL
@@ -746,7 +743,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
             bitmap = bmp,
             contentDescription = null,
             modifier = iconModifier,
-            contentScale = ContentScale.Fit,
+            contentScale = SharedContentScaleFit,
         )
     } else {
         // Perf (v6.37.0): pick the placeholder colors
@@ -775,7 +772,7 @@ fun AppIcon(app: CatalogApp, size: Int = 52) {
         }
         Box(
             modifier = tileModifier,
-            contentAlignment = Alignment.Center,
+            contentAlignment = SharedAlignmentCenter,
         ) {
             AppIcon(
                 IconApps,
@@ -874,7 +871,7 @@ private fun cachedThemeColor(
     key: String,
     build: @Composable () -> Color,
 ): Color {
-    val scheme = MaterialTheme.colorScheme
+    val scheme = appColorScheme()
     if (cachedTokenScheme !== scheme) {
         cachedTokenScheme = scheme
         cachedTokenColors.clear()
@@ -892,7 +889,7 @@ private fun cachedThemeStyle(
     build: @Composable () ->
         androidx.compose.ui.text.TextStyle,
 ): androidx.compose.ui.text.TextStyle {
-    val typography = MaterialTheme.typography
+    val typography = appTypography()
     if (cachedTokenTypography !== typography) {
         cachedTokenTypography = typography
         cachedTokenStyles.clear()
@@ -909,7 +906,7 @@ private fun cachedThemeShape(
     key: String,
     build: @Composable () -> Shape,
 ): Shape {
-    val shapes = MaterialTheme.shapes
+    val shapes = appShapes()
     if (cachedTokenShapes !== shapes) {
         cachedTokenShapes = shapes
         cachedTokenShapesByName.clear()
@@ -924,37 +921,37 @@ private fun cachedThemeShape(
 @Composable
 internal fun appBackgroundColor(): Color =
     cachedThemeColor("background") {
-        MaterialTheme.colorScheme.background
+        appColorScheme().background
     }
 
 @Composable
 internal fun appErrorColor(): Color =
     cachedThemeColor("error") {
-        MaterialTheme.colorScheme.error
+        appColorScheme().error
     }
 
 @Composable
 internal fun appErrorContainerColor(): Color =
     cachedThemeColor("errorContainer") {
-        MaterialTheme.colorScheme.errorContainer
+        appColorScheme().errorContainer
     }
 
 @Composable
 internal fun appInverseOnSurfaceColor(): Color =
     cachedThemeColor("inverseOnSurface") {
-        MaterialTheme.colorScheme.inverseOnSurface
+        appColorScheme().inverseOnSurface
     }
 
 @Composable
 internal fun appInverseSurfaceColor(): Color =
     cachedThemeColor("inverseSurface") {
-        MaterialTheme.colorScheme.inverseSurface
+        appColorScheme().inverseSurface
     }
 
 @Composable
 internal fun appOnErrorContainerColor(): Color =
     cachedThemeColor("onErrorContainer") {
-        MaterialTheme.colorScheme.onErrorContainer
+        appColorScheme().onErrorContainer
     }
 
 // Perf (v10.68.0): onError / tertiary pair /
@@ -963,183 +960,183 @@ internal fun appOnErrorContainerColor(): Color =
 @Composable
 internal fun appOnErrorColor(): Color =
     cachedThemeColor("onError") {
-        MaterialTheme.colorScheme.onError
+        appColorScheme().onError
     }
 
 @Composable
 internal fun appTertiaryContainerColor(): Color =
     cachedThemeColor("tertiaryContainer") {
-        MaterialTheme.colorScheme.tertiaryContainer
+        appColorScheme().tertiaryContainer
     }
 
 @Composable
 internal fun appOnTertiaryContainerColor(): Color =
     cachedThemeColor("onTertiaryContainer") {
-        MaterialTheme.colorScheme.onTertiaryContainer
+        appColorScheme().onTertiaryContainer
     }
 
 @Composable
 internal fun appOnPrimaryContainerColor(): Color =
     cachedThemeColor("onPrimaryContainer") {
-        MaterialTheme.colorScheme.onPrimaryContainer
+        appColorScheme().onPrimaryContainer
     }
 
 @Composable
 internal fun appOnSecondaryContainerColor(): Color =
     cachedThemeColor("onSecondaryContainer") {
-        MaterialTheme.colorScheme.onSecondaryContainer
+        appColorScheme().onSecondaryContainer
     }
 
 @Composable
 internal fun appOnSurfaceColor(): Color =
     cachedThemeColor("onSurface") {
-        MaterialTheme.colorScheme.onSurface
+        appColorScheme().onSurface
     }
 
 @Composable
 internal fun appOnSurfaceVariantColor(): Color =
     cachedThemeColor("onSurfaceVariant") {
-        MaterialTheme.colorScheme.onSurfaceVariant
+        appColorScheme().onSurfaceVariant
     }
 
 @Composable
 internal fun appOutlineVariantColor(): Color =
     cachedThemeColor("outlineVariant") {
-        MaterialTheme.colorScheme.outlineVariant
+        appColorScheme().outlineVariant
     }
 
 @Composable
 internal fun appPrimaryColor(): Color =
     cachedThemeColor("primary") {
-        MaterialTheme.colorScheme.primary
+        appColorScheme().primary
     }
 
 @Composable
 internal fun appPrimaryContainerColor(): Color =
     cachedThemeColor("primaryContainer") {
-        MaterialTheme.colorScheme.primaryContainer
+        appColorScheme().primaryContainer
     }
 
 @Composable
 internal fun appSecondaryContainerColor(): Color =
     cachedThemeColor("secondaryContainer") {
-        MaterialTheme.colorScheme.secondaryContainer
+        appColorScheme().secondaryContainer
     }
 
 @Composable
 internal fun appSurfaceColor(): Color =
     cachedThemeColor("surface") {
-        MaterialTheme.colorScheme.surface
+        appColorScheme().surface
     }
 
 @Composable
 internal fun appSurfaceContainerColor(): Color =
     cachedThemeColor("surfaceContainer") {
-        MaterialTheme.colorScheme.surfaceContainer
+        appColorScheme().surfaceContainer
     }
 
 @Composable
 internal fun appSurfaceContainerHighColor(): Color =
     cachedThemeColor("surfaceContainerHigh") {
-        MaterialTheme.colorScheme.surfaceContainerHigh
+        appColorScheme().surfaceContainerHigh
     }
 
 @Composable
 internal fun appSurfaceContainerLowColor(): Color =
     cachedThemeColor("surfaceContainerLow") {
-        MaterialTheme.colorScheme.surfaceContainerLow
+        appColorScheme().surfaceContainerLow
     }
 
 @Composable
 internal fun appSurfaceContainerLowestColor(): Color =
     cachedThemeColor("surfaceContainerLowest") {
-        MaterialTheme.colorScheme.surfaceContainerLowest
+        appColorScheme().surfaceContainerLowest
     }
 
 @Composable
 internal fun appBodyLargeStyle():
     androidx.compose.ui.text.TextStyle =
     cachedThemeStyle("bodyLarge") {
-        MaterialTheme.typography.bodyLarge
+        appTypography().bodyLarge
     }
 
 @Composable
 internal fun appBodyMediumStyle():
     androidx.compose.ui.text.TextStyle =
     cachedThemeStyle("bodyMedium") {
-        MaterialTheme.typography.bodyMedium
+        appTypography().bodyMedium
     }
 
 @Composable
 internal fun appBodySmallStyle():
     androidx.compose.ui.text.TextStyle =
     cachedThemeStyle("bodySmall") {
-        MaterialTheme.typography.bodySmall
+        appTypography().bodySmall
     }
 
 @Composable
 internal fun appLabelLargeStyle():
     androidx.compose.ui.text.TextStyle =
     cachedThemeStyle("labelLarge") {
-        MaterialTheme.typography.labelLarge
+        appTypography().labelLarge
     }
 
 @Composable
 internal fun appLabelMediumStyle():
     androidx.compose.ui.text.TextStyle =
     cachedThemeStyle("labelMedium") {
-        MaterialTheme.typography.labelMedium
+        appTypography().labelMedium
     }
 
 @Composable
 internal fun appLabelSmallStyle():
     androidx.compose.ui.text.TextStyle =
     cachedThemeStyle("labelSmall") {
-        MaterialTheme.typography.labelSmall
+        appTypography().labelSmall
     }
 
 @Composable
 internal fun appTitleMediumStyle():
     androidx.compose.ui.text.TextStyle =
     cachedThemeStyle("titleMedium") {
-        MaterialTheme.typography.titleMedium
+        appTypography().titleMedium
     }
 
 @Composable
 internal fun appTitleSmallStyle():
     androidx.compose.ui.text.TextStyle =
     cachedThemeStyle("titleSmall") {
-        MaterialTheme.typography.titleSmall
+        appTypography().titleSmall
     }
 
 @Composable
 internal fun appExtraLargeShape(): Shape =
     cachedThemeShape("extraLarge") {
-        MaterialTheme.shapes.extraLarge
+        appShapes().extraLarge
     }
 
 @Composable
 internal fun appExtraSmallShape(): Shape =
     cachedThemeShape("extraSmall") {
-        MaterialTheme.shapes.extraSmall
+        appShapes().extraSmall
     }
 
 @Composable
 internal fun appLargeShape(): Shape =
     cachedThemeShape("large") {
-        MaterialTheme.shapes.large
+        appShapes().large
     }
 
 @Composable
 internal fun appMediumShape(): Shape =
     cachedThemeShape("medium") {
-        MaterialTheme.shapes.medium
+        appShapes().medium
     }
 
 @Composable
 internal fun appSmallShape(): Shape =
     cachedThemeShape("small") {
-        MaterialTheme.shapes.small
+        appShapes().small
     }
 
 // Perf (v10.63.0): the Scaffold passed no
@@ -1182,7 +1179,7 @@ private var cachedAlertDialogShape: Shape? = null
 
 @Composable
 internal fun appAlertDialogShape(): Shape {
-    val shapes = MaterialTheme.shapes
+    val shapes = appShapes()
     val cached = cachedAlertDialogShape
     if (cached != null && cachedAlertDialogShapeFor === shapes) {
         return cached
@@ -1506,7 +1503,7 @@ internal fun AppBodyText(
     color: Color = Color.Unspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -1528,7 +1525,7 @@ internal fun AppBodyText(
     color: Color = Color.Unspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -1550,7 +1547,7 @@ internal fun AppSmallText(
     color: Color = Color.Unspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -1572,7 +1569,7 @@ internal fun AppSmallText(
     color: Color = Color.Unspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -1594,7 +1591,7 @@ internal fun AppLargeText(
     color: Color = Color.Unspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -1616,7 +1613,7 @@ internal fun AppLargeText(
     color: Color = Color.Unspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -1638,7 +1635,7 @@ internal fun AppTitleText(
     color: Color = Color.Unspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -1660,7 +1657,7 @@ internal fun AppTitleText(
     color: Color = Color.Unspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -1682,7 +1679,7 @@ internal fun AppTitleBoldText(
     color: Color = Color.Unspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -1693,7 +1690,7 @@ internal fun AppTitleBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(0, FontWeight.Bold),
+        style = sharedTextStyle(0, SharedFontWeightBold),
     )
 }
 
@@ -1704,7 +1701,7 @@ internal fun AppTitleBoldText(
     color: Color = Color.Unspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -1715,7 +1712,7 @@ internal fun AppTitleBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(0, FontWeight.Bold),
+        style = sharedTextStyle(0, SharedFontWeightBold),
     )
 }
 
@@ -1726,7 +1723,7 @@ internal fun AppTitleSemiBoldText(
     color: Color = Color.Unspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -1737,7 +1734,7 @@ internal fun AppTitleSemiBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(0, FontWeight.SemiBold),
+        style = sharedTextStyle(0, SharedFontWeightSemiBold),
     )
 }
 
@@ -1748,7 +1745,7 @@ internal fun AppTitleSemiBoldText(
     color: Color = Color.Unspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -1759,7 +1756,7 @@ internal fun AppTitleSemiBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(0, FontWeight.SemiBold),
+        style = sharedTextStyle(0, SharedFontWeightSemiBold),
     )
 }
 
@@ -1770,7 +1767,7 @@ internal fun AppBodySemiBoldText(
     color: Color = Color.Unspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -1781,7 +1778,7 @@ internal fun AppBodySemiBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(1, FontWeight.SemiBold),
+        style = sharedTextStyle(1, SharedFontWeightSemiBold),
     )
 }
 
@@ -1792,7 +1789,7 @@ internal fun AppBodySemiBoldText(
     color: Color = Color.Unspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -1803,7 +1800,7 @@ internal fun AppBodySemiBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(1, FontWeight.SemiBold),
+        style = sharedTextStyle(1, SharedFontWeightSemiBold),
     )
 }
 
@@ -1814,7 +1811,7 @@ internal fun AppHeadlineBoldText(
     color: Color = Color.Unspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -1825,7 +1822,7 @@ internal fun AppHeadlineBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(2, FontWeight.Bold),
+        style = sharedTextStyle(2, SharedFontWeightBold),
     )
 }
 
@@ -1836,7 +1833,7 @@ internal fun AppHeadlineBoldText(
     color: Color = Color.Unspecified,
     fontWeight: FontWeight? = null,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -1847,7 +1844,7 @@ internal fun AppHeadlineBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(2, FontWeight.Bold),
+        style = sharedTextStyle(2, SharedFontWeightBold),
     )
 }
 
@@ -1995,7 +1992,7 @@ private fun <T : Any> sharedDefault(
     key: String,
     build: @Composable () -> T,
 ): T {
-    val scheme = MaterialTheme.colorScheme
+    val scheme = appColorScheme()
     if (cachedSharedDefaultsScheme !== scheme) {
         cachedSharedDefaultsScheme = scheme
         cachedSharedDefaults.clear()
@@ -2032,7 +2029,7 @@ private var cachedButtonColors: ButtonColors? = null
 
 @Composable
 internal fun appButtonColors(): ButtonColors {
-    val scheme = MaterialTheme.colorScheme
+    val scheme = appColorScheme()
     val cached = cachedButtonColors
     if (cached != null && cachedButtonColorsFor === scheme) {
         return cached
@@ -2048,7 +2045,7 @@ private var cachedOutlinedButtonColors: ButtonColors? = null
 
 @Composable
 internal fun appOutlinedButtonColors(): ButtonColors {
-    val scheme = MaterialTheme.colorScheme
+    val scheme = appColorScheme()
     val cached = cachedOutlinedButtonColors
     if (cached != null && cachedOutlinedButtonColorsFor === scheme) {
         return cached
@@ -2064,7 +2061,7 @@ private var cachedTextButtonColors: ButtonColors? = null
 
 @Composable
 internal fun appTextButtonColors(): ButtonColors {
-    val scheme = MaterialTheme.colorScheme
+    val scheme = appColorScheme()
     val cached = cachedTextButtonColors
     if (cached != null && cachedTextButtonColorsFor === scheme) {
         return cached
@@ -2080,7 +2077,7 @@ private var cachedIconButtonColors: IconButtonColors? = null
 
 @Composable
 internal fun appIconButtonColors(): IconButtonColors {
-    val scheme = MaterialTheme.colorScheme
+    val scheme = appColorScheme()
     val cached = cachedIconButtonColors
     if (cached != null && cachedIconButtonColorsFor === scheme) {
         return cached
@@ -2096,7 +2093,7 @@ private var cachedFilterChipColors: SelectableChipColors? = null
 
 @Composable
 internal fun appFilterChipColors(): SelectableChipColors {
-    val scheme = MaterialTheme.colorScheme
+    val scheme = appColorScheme()
     val cached = cachedFilterChipColors
     if (cached != null && cachedFilterChipColorsFor === scheme) {
         return cached
@@ -2112,7 +2109,7 @@ private var cachedAssistChipColors: ChipColors? = null
 
 @Composable
 internal fun appAssistChipColors(): ChipColors {
-    val scheme = MaterialTheme.colorScheme
+    val scheme = appColorScheme()
     val cached = cachedAssistChipColors
     if (cached != null && cachedAssistChipColorsFor === scheme) {
         return cached
@@ -2128,7 +2125,7 @@ private var cachedInputChipColors: SelectableChipColors? = null
 
 @Composable
 internal fun appInputChipColors(): SelectableChipColors {
-    val scheme = MaterialTheme.colorScheme
+    val scheme = appColorScheme()
     val cached = cachedInputChipColors
     if (cached != null && cachedInputChipColorsFor === scheme) {
         return cached
@@ -2144,7 +2141,7 @@ private var cachedSwitchColors: SwitchColors? = null
 
 @Composable
 internal fun appSwitchColors(): SwitchColors {
-    val scheme = MaterialTheme.colorScheme
+    val scheme = appColorScheme()
     val cached = cachedSwitchColors
     if (cached != null && cachedSwitchColorsFor === scheme) {
         return cached
@@ -2160,7 +2157,7 @@ private var cachedCheckboxColors: CheckboxColors? = null
 
 @Composable
 internal fun appCheckboxColors(): CheckboxColors {
-    val scheme = MaterialTheme.colorScheme
+    val scheme = appColorScheme()
     val cached = cachedCheckboxColors
     if (cached != null && cachedCheckboxColorsFor === scheme) {
         return cached
@@ -2176,7 +2173,7 @@ private var cachedRadioButtonColors: RadioButtonColors? = null
 
 @Composable
 internal fun appRadioButtonColors(): RadioButtonColors {
-    val scheme = MaterialTheme.colorScheme
+    val scheme = appColorScheme()
     val cached = cachedRadioButtonColors
     if (cached != null && cachedRadioButtonColorsFor === scheme) {
         return cached
@@ -2192,7 +2189,7 @@ private var cachedOutlinedTextFieldColors: TextFieldColors? = null
 
 @Composable
 internal fun appOutlinedTextFieldColors(): TextFieldColors {
-    val scheme = MaterialTheme.colorScheme
+    val scheme = appColorScheme()
     val cached = cachedOutlinedTextFieldColors
     if (cached != null && cachedOutlinedTextFieldColorsFor === scheme) {
         return cached
@@ -2208,7 +2205,7 @@ private var cachedTopAppBarColors: TopAppBarColors? = null
 
 @Composable
 internal fun appTopAppBarColors(): TopAppBarColors {
-    val scheme = MaterialTheme.colorScheme
+    val scheme = appColorScheme()
     val cached = cachedTopAppBarColors
     if (cached != null && cachedTopAppBarColorsFor === scheme) {
         return cached
@@ -2259,7 +2256,7 @@ internal fun appCardColors(
     containerColor: Color,
     contentColor: Color,
 ): CardColors {
-    val scheme = MaterialTheme.colorScheme
+    val scheme = appColorScheme()
     if (cachedCardColors2For !== scheme) {
         cachedCardColors2For = scheme
         cachedCardColors2.clear()
@@ -2302,7 +2299,7 @@ internal fun appCardColors(
     disabledContainerColor: Color,
     disabledContentColor: Color,
 ): CardColors {
-    val scheme = MaterialTheme.colorScheme
+    val scheme = appColorScheme()
     if (cachedCardColors3For !== scheme) {
         cachedCardColors3For = scheme
         cachedCardColors3.clear()
@@ -2369,7 +2366,7 @@ internal fun sharedTextStyle(
     slot: Int,
     weight: FontWeight,
 ): TextStyle {
-    val typography = MaterialTheme.typography
+    val typography = appTypography()
     if (cachedTextStylesFor !== typography) {
         cachedTextStylesFor = typography
         cachedTextStyles.clear()
@@ -3050,7 +3047,7 @@ internal fun AppFlowRowFillH16V2Spaced8(
 }
 @Composable
 internal fun AppPageList(
-    state: LazyListState = rememberLazyListState(),
+    state: LazyListState = rememberLazyListStateDirect(),
     content: LazyListScope.() -> Unit,
 ) {
     ScrollbarLazyColumn(
@@ -3063,7 +3060,7 @@ internal fun AppPageList(
 }
 @Composable
 internal fun AppPageList16(
-    state: LazyListState = rememberLazyListState(),
+    state: LazyListState = rememberLazyListStateDirect(),
     content: LazyListScope.() -> Unit,
 ) {
     ScrollbarLazyColumn(
@@ -3325,7 +3322,7 @@ internal fun AppTitleSmallSemiBoldText(
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -3335,7 +3332,7 @@ internal fun AppTitleSmallSemiBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(4, FontWeight.SemiBold),
+        style = sharedTextStyle(4, SharedFontWeightSemiBold),
     )
 }
 @Composable
@@ -3344,7 +3341,7 @@ internal fun AppTitleSmallSemiBoldText(
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -3354,7 +3351,7 @@ internal fun AppTitleSmallSemiBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(4, FontWeight.SemiBold),
+        style = sharedTextStyle(4, SharedFontWeightSemiBold),
     )
 }
 @Composable
@@ -3363,7 +3360,7 @@ internal fun AppTitleSmallBoldText(
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -3373,7 +3370,7 @@ internal fun AppTitleSmallBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(4, FontWeight.Bold),
+        style = sharedTextStyle(4, SharedFontWeightBold),
     )
 }
 @Composable
@@ -3382,7 +3379,7 @@ internal fun AppTitleSmallBoldText(
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -3392,7 +3389,7 @@ internal fun AppTitleSmallBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(4, FontWeight.Bold),
+        style = sharedTextStyle(4, SharedFontWeightBold),
     )
 }
 @Composable
@@ -3401,7 +3398,7 @@ internal fun AppHeadlineSmallBoldText(
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -3411,7 +3408,7 @@ internal fun AppHeadlineSmallBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(3, FontWeight.Bold),
+        style = sharedTextStyle(3, SharedFontWeightBold),
     )
 }
 @Composable
@@ -3420,7 +3417,7 @@ internal fun AppHeadlineSmallBoldText(
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -3430,7 +3427,7 @@ internal fun AppHeadlineSmallBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(3, FontWeight.Bold),
+        style = sharedTextStyle(3, SharedFontWeightBold),
     )
 }
 @Composable
@@ -3439,7 +3436,7 @@ internal fun AppHeadlineMediumBoldText(
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -3449,7 +3446,7 @@ internal fun AppHeadlineMediumBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(5, FontWeight.Bold),
+        style = sharedTextStyle(5, SharedFontWeightBold),
     )
 }
 @Composable
@@ -3458,7 +3455,7 @@ internal fun AppHeadlineMediumBoldText(
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -3468,7 +3465,7 @@ internal fun AppHeadlineMediumBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        style = sharedTextStyle(5, FontWeight.Bold),
+        style = sharedTextStyle(5, SharedFontWeightBold),
     )
 }
 @Composable
@@ -3477,7 +3474,7 @@ internal fun AppTitleSmallText(
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -3496,7 +3493,7 @@ internal fun AppTitleSmallText(
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -3515,7 +3512,7 @@ internal fun AppBoldText(
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -3525,7 +3522,7 @@ internal fun AppBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        fontWeight = FontWeight.Bold,
+        fontWeight = SharedFontWeightBold,
     )
 }
 @Composable
@@ -3534,7 +3531,7 @@ internal fun AppBoldText(
     modifier: Modifier = Modifier,
     color: Color = Color.Unspecified,
     textAlign: androidx.compose.ui.text.style.TextAlign? = null,
-    overflow: TextOverflow = TextOverflow.Clip,
+    overflow: TextOverflow = SharedOverflowClip,
     maxLines: Int = Int.MAX_VALUE,
 ) {
     Text(
@@ -3544,7 +3541,7 @@ internal fun AppBoldText(
         textAlign = textAlign,
         overflow = overflow,
         maxLines = maxLines,
-        fontWeight = FontWeight.Bold,
+        fontWeight = SharedFontWeightBold,
     )
 }
 
@@ -3797,7 +3794,7 @@ private var cachedButtonShapes: ButtonShapes? = null
 
 @Composable
 internal fun appButtonShapes(): ButtonShapes {
-    val shapes = MaterialTheme.shapes
+    val shapes = appShapes()
     val cached = cachedButtonShapes
     if (cached != null && cachedButtonShapesFor === shapes) {
         return cached
@@ -3826,7 +3823,7 @@ private fun cachedChipShapes(
     key: String,
     build: @Composable () -> ChipShapes,
 ): ChipShapes {
-    val shapes = MaterialTheme.shapes
+    val shapes = appShapes()
     if (cachedChipShapesFor !== shapes) {
         cachedChipShapesFor = shapes
         cachedChipShapes.clear()
@@ -3850,7 +3847,7 @@ private var cachedAssistChipShape: Shape? = null
 
 @Composable
 internal fun appAssistChipShape(): Shape {
-    val shapes = MaterialTheme.shapes
+    val shapes = appShapes()
     val cached = cachedAssistChipShape
     if (cached != null && cachedAssistChipShapeFor === shapes) {
         return cached
@@ -3870,7 +3867,7 @@ private var cachedIconButtonShapes: IconButtonShapes? = null
 
 @Composable
 internal fun appIconButtonShapes(): IconButtonShapes {
-    val shapes = MaterialTheme.shapes
+    val shapes = appShapes()
     val cached = cachedIconButtonShapes
     if (cached != null && cachedIconButtonShapesFor === shapes) {
         return cached
@@ -3886,7 +3883,7 @@ private var cachedTextFieldShape: Shape? = null
 
 @Composable
 internal fun appOutlinedTextFieldShape(): Shape {
-    val shapes = MaterialTheme.shapes
+    val shapes = appShapes()
     val cached = cachedTextFieldShape
     if (cached != null && cachedTextFieldShapeFor === shapes) {
         return cached
@@ -3960,7 +3957,7 @@ private fun <T : Any> cachedBorder(
     key: String,
     build: @Composable () -> T,
 ): T {
-    val scheme = MaterialTheme.colorScheme
+    val scheme = appColorScheme()
     if (cachedBorderScheme !== scheme) {
         cachedBorderScheme = scheme
         cachedBorders.clear()
@@ -4053,7 +4050,7 @@ private val cachedCardColors = HashMap<Long, CardColors>()
 
 @Composable
 internal fun appCardColors(containerColor: Color): CardColors {
-    val scheme = MaterialTheme.colorScheme
+    val scheme = appColorScheme()
     if (cachedCardColorsFor !== scheme) {
         cachedCardColorsFor = scheme
         cachedCardColors.clear()
@@ -4315,7 +4312,7 @@ private fun Modifier.lazyScrollbar(
 @Composable
 fun ScrollbarLazyColumn(
     modifier: Modifier = Modifier,
-    state: LazyListState = rememberLazyListState(),
+    state: LazyListState = rememberLazyListStateDirect(),
     contentPadding: PaddingValues = ZeroContentPadding,
     reverseLayout: Boolean = false,
     verticalArrangement: Arrangement.Vertical =
@@ -4345,7 +4342,7 @@ fun ScrollbarLazyColumn(
 @Composable
 fun ScrollbarLazyRow(
     modifier: Modifier = Modifier,
-    state: LazyListState = rememberLazyListState(),
+    state: LazyListState = rememberLazyListStateDirect(),
     contentPadding: PaddingValues = ZeroContentPadding,
     reverseLayout: Boolean = false,
     horizontalArrangement: Arrangement.Horizontal =
@@ -4494,9 +4491,9 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
         // External-jump audit (v3.3.0): an empty link used to
         // fail silently; say so plainly instead.
         try {
-            android.widget.Toast.makeText(
+            toastMakeTextDirect(
                 this, "这个链接是空的，已拦下",
-                android.widget.Toast.LENGTH_SHORT,
+                SharedToastLengthShort,
             ).show()
         } catch (_: Exception) {
         }
@@ -4778,9 +4775,9 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
         !lower.startsWithDirect("http://"))
     ) {
         try {
-            android.widget.Toast.makeText(
+            toastMakeTextDirect(
                 this, "这个链接不是普通网页链接，已拦下",
-                android.widget.Toast.LENGTH_SHORT,
+                SharedToastLengthShort,
             ).show()
         } catch (_: Exception) {
         }
@@ -4795,7 +4792,7 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
         startActivity(
             android.content.Intent(
                 android.content.Intent.ACTION_VIEW,
-                android.net.Uri.parse(normalized),
+                uriParseDirect(normalized),
             ).applyDirect {
                 if (this@safeOpenUrl !is android.app.Activity) {
                     addFlags(
@@ -4806,9 +4803,9 @@ fun android.content.Context.safeOpenUrl(rawUrl: String?) {
         )
     } catch (_: Exception) {
         try {
-            android.widget.Toast.makeText(
+            toastMakeTextDirect(
                 this, "打不开这个链接，可能没有浏览器可用",
-                android.widget.Toast.LENGTH_SHORT,
+                SharedToastLengthShort,
             ).show()
         } catch (_: Exception) {
         }
@@ -4853,7 +4850,7 @@ fun android.content.Context.safeStartActivity(
             (shareSubject != null &&
                 shareSubject.length > 400_000)
         ) {
-            android.widget.Toast.makeText(
+            toastMakeTextDirect(
                 this,
                 "内容太长，分享发不出去，改用复制或导出文件",
                 android.widget.Toast.LENGTH_LONG,
@@ -4873,9 +4870,9 @@ fun android.content.Context.safeStartActivity(
         startActivity(intent)
     } catch (_: Exception) {
         try {
-            android.widget.Toast.makeText(
+            toastMakeTextDirect(
                 this, failMessage,
-                android.widget.Toast.LENGTH_SHORT,
+                SharedToastLengthShort,
             ).show()
         } catch (_: Exception) {
         }
@@ -4895,7 +4892,7 @@ fun uninstallIntentOrNull(
     if (com.tuxunopen.android.data.isValidPackageName(packageName)) {
         android.content.Intent(
             android.content.Intent.ACTION_DELETE,
-            android.net.Uri.parse("package:" + packageName),
+            uriParseDirect("package:" + packageName),
         )
     } else {
         null
@@ -4918,7 +4915,7 @@ fun android.content.Context.safeCopyText(
     // is never silently truncated.
     if (text.length > 400_000) {
         try {
-            android.widget.Toast.makeText(
+            toastMakeTextDirect(
                 this,
                 "内容太长，复制发不出去，改用导出文件",
                 android.widget.Toast.LENGTH_LONG,
@@ -4931,15 +4928,15 @@ fun android.content.Context.safeCopyText(
         clipboard.setText(
             androidx.compose.ui.text.AnnotatedString(text),
         )
-        android.widget.Toast.makeText(
+        toastMakeTextDirect(
             this, doneMessage,
-            android.widget.Toast.LENGTH_SHORT,
+            SharedToastLengthShort,
         ).show()
     } catch (_: Exception) {
         try {
-            android.widget.Toast.makeText(
+            toastMakeTextDirect(
                 this, "复制失败，请长按手动复制",
-                android.widget.Toast.LENGTH_SHORT,
+                SharedToastLengthShort,
             ).show()
         } catch (_: Exception) {
         }
@@ -5067,7 +5064,7 @@ fun InstallButton(
                         SpacerH4()
                         Text(
                             text = retryNote,
-                            style = sharedTextStyle(8, FontWeight.SemiBold),
+                            style = sharedTextStyle(8, SharedFontWeightSemiBold),
                             color = appPrimaryColor(),
                         )
                     }
@@ -5217,7 +5214,7 @@ fun AppRow(
                 AppTitleBoldText(
                     text = app.name,
                     maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = SharedOverflowEllipsis,
                 )
                 if (pinned || stale || favorite) {
                     SpacerH4()
@@ -5255,7 +5252,7 @@ fun AppRow(
                         text = app.intro,
                         color = appOnSurfaceVariantColor(),
                         maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
+                        overflow = SharedOverflowEllipsis,
                     )
                     SpacerH4()
                 }
@@ -5264,7 +5261,7 @@ fun AppRow(
                     style = appLabelMediumStyle(),
                     color = appOnSurfaceVariantColor(),
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = SharedOverflowEllipsis,
                 )
                 if (download is DownloadState.Failed) {
                     SpacerH4()
@@ -5339,7 +5336,7 @@ fun EmptyState(
         Box(
             modifier = sharedThenClip(SharedSize84, appExtraLargeShape())
                 .then(sharedBackgroundModifier(appSurfaceContainerHighColor())),
-            contentAlignment = Alignment.Center,
+            contentAlignment = SharedAlignmentCenter,
         ) {
             AppIcon(
                 icon,
@@ -5350,7 +5347,7 @@ fun EmptyState(
         SpacerH16()
         Text(
             text = title,
-            style = sharedTextStyle(2, FontWeight.SemiBold),
+            style = sharedTextStyle(2, SharedFontWeightSemiBold),
         )
         SpacerH6()
         AppBodyText(
@@ -5371,7 +5368,7 @@ fun SectionTitle(text: String) {
     Text(
         text = text,
         // 大换新 (v6.97.0, Play section headers):
-        style = sharedTextStyle(3, FontWeight.Bold),
+        style = sharedTextStyle(3, SharedFontWeightBold),
         modifier = SharedPaddingStart4Top24Bottom12
             .semantics { heading() },
     )
@@ -5385,7 +5382,7 @@ fun RemoteImage(
     // Fit by default (v8.4.0): Crop silently cut
     // non-square images; callers that truly want
     // a filled frame pass Crop explicitly.
-    contentScale: ContentScale = ContentScale.Fit,
+    contentScale: ContentScale = SharedContentScaleFit,
     contentDescription: String? = null,
 ) {
     // Perf (v6.30.0): memory-cache hit shows at once, no
@@ -5510,3 +5507,90 @@ internal fun androidx.compose.foundation.lazy.LazyItemScope
         SharedItemPlacementSpec,
         SharedItemFadeSpec,
     )
+
+// v10.92.0 shared entries: theme accessors, exact
+// spec values and constructors used across screens.
+// Values are the official ones, unchanged.
+@Composable
+internal fun appColorScheme():
+    androidx.compose.material3.ColorScheme =
+    androidx.compose.material3.MaterialTheme.colorScheme
+
+@Composable
+internal fun appShapes(): androidx.compose.material3.Shapes =
+    androidx.compose.material3.MaterialTheme.shapes
+
+@Composable
+internal fun appTypography():
+    androidx.compose.material3.Typography =
+    androidx.compose.material3.MaterialTheme.typography
+
+internal val SharedOverflowEllipsis =
+    androidx.compose.ui.text.style.TextOverflow.Ellipsis
+
+internal val SharedOverflowClip =
+    androidx.compose.ui.text.style.TextOverflow.Clip
+
+internal val SharedFontWeightBold =
+    androidx.compose.ui.text.font.FontWeight.Bold
+
+internal val SharedFontWeightSemiBold =
+    androidx.compose.ui.text.font.FontWeight.SemiBold
+
+internal val SharedFontWeightMedium =
+    androidx.compose.ui.text.font.FontWeight.Medium
+
+internal val SharedFontWeightNormal =
+    androidx.compose.ui.text.font.FontWeight.Normal
+
+internal val SharedRoleButton =
+    androidx.compose.ui.semantics.Role.Button
+
+internal val SharedRoleSwitch =
+    androidx.compose.ui.semantics.Role.Switch
+
+internal val SharedRoleRadioButton =
+    androidx.compose.ui.semantics.Role.RadioButton
+
+internal val SharedAlignmentCenter =
+    androidx.compose.ui.Alignment.Center
+
+internal val SharedTextAlignCenter =
+    androidx.compose.ui.text.style.TextAlign.Center
+
+internal val SharedContentScaleFit =
+    androidx.compose.ui.layout.ContentScale.Fit
+
+internal val SharedToastLengthShort: Int =
+    android.widget.Toast.LENGTH_SHORT
+
+internal fun toastMakeTextDirect(
+    context: android.content.Context,
+    text: CharSequence,
+    duration: Int,
+): android.widget.Toast =
+    android.widget.Toast.makeText(context, text, duration)
+
+internal fun sendIntentDirect(): android.content.Intent =
+    android.content.Intent(android.content.Intent.ACTION_SEND)
+
+internal fun uriParseDirect(uriString: String): android.net.Uri =
+    android.net.Uri.parse(uriString)
+
+@Composable
+internal fun animateFloatDirect(
+    targetValue: Float,
+    animationSpec:
+        androidx.compose.animation.core.AnimationSpec<Float>,
+    label: String,
+): androidx.compose.runtime.State<Float> =
+    androidx.compose.animation.core.animateFloatAsState(
+        targetValue = targetValue,
+        animationSpec = animationSpec,
+        label = label,
+    )
+
+@Composable
+internal fun rememberLazyListStateDirect():
+    androidx.compose.foundation.lazy.LazyListState =
+    androidx.compose.foundation.lazy.rememberLazyListState()

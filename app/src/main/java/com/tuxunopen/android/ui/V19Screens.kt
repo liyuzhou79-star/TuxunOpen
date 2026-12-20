@@ -31,22 +31,17 @@ import android.text.TextPaint
 import android.text.TextUtils
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -54,9 +49,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.window.Dialog
 import androidx.core.content.FileProvider
 import com.tuxunopen.android.data.AppShareCard
@@ -76,11 +68,8 @@ import com.tuxunopen.android.data.formatPerfMillis
 import com.tuxunopen.android.data.formatSize
 import com.tuxunopen.android.data.imagePreloadCountPresets
 import java.io.File
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import com.tuxunopen.android.data.takeCachedDirect
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.minOfDirectOrNull
@@ -804,7 +793,7 @@ fun SubscriptionManageScreen(
                     for (app in singleApps) {
                         AppCenterRow(
                             modifier = SharedFillMaxWidth
-                                .clickable(role = Role.Button) {
+                                .clickable(role = SharedRoleButton) {
                                     onApp(app)
                                 }
                                 .then(SharedPaddingH18V10),
@@ -815,14 +804,14 @@ fun SubscriptionManageScreen(
                                 AppTitleText(
                                     app.name,
                                     maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
+                                    overflow = SharedOverflowEllipsis,
                                 )
                                 AppBodyText(
                                     "目录版本 ${app.versionName} · " +
                                         "有新版就提醒，点开看详情",
                                     color = appOnSurfaceVariantColor(),
                                     maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
+                                    overflow = SharedOverflowEllipsis,
                                 )
                             }
                             AppSwitch(
@@ -913,7 +902,7 @@ private fun SubscriptionRow(
         AppColumnPaddingH18 {
             AppCenterRow(
                 modifier = SharedFillMaxWidth
-                    .clickable(role = Role.Button) { onToggleExpand() }
+                    .clickable(role = SharedRoleButton) { onToggleExpand() }
                     .then(SharedPaddingV12),
             ) {
                 AppIcon(
@@ -1017,7 +1006,7 @@ private fun SubscriptionRow(
                     for (app in shownMatching) {
                         AppCenterRow(
                             modifier = SharedFillMaxWidth
-                                .clickable(role = Role.Button) {
+                                .clickable(role = SharedRoleButton) {
                                     onApp(app)
                                 }
                                 .then(SharedPaddingV8),
@@ -1027,16 +1016,16 @@ private fun SubscriptionRow(
                             Column(modifier = sharedWeight(1f)) {
                                 Text(
                                     app.name,
-                                    style = sharedTextStyle(9, FontWeight.SemiBold),
+                                    style = sharedTextStyle(9, SharedFontWeightSemiBold),
                                     maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
+                                    overflow = SharedOverflowEllipsis,
                                 )
                                 AppBodyText(
                                     "${app.versionName} · ${app.category}" +
                                         " · ${app.author}",
                                     color = appOnSurfaceVariantColor(),
                                     maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
+                                    overflow = SharedOverflowEllipsis,
                                 )
                             }
                         }
@@ -1391,7 +1380,7 @@ fun PerformanceScreen(
                             try {
                                 context.safeStartActivity(
                                     Intent.createChooser(
-                                        Intent(Intent.ACTION_SEND)
+                                        sendIntentDirect()
                                             .applyDirect {
                                                 type = "text/plain"
                                                 putExtra(
@@ -2238,7 +2227,7 @@ fun ShareCardDialog(
             includePersonal = includePersonal && hasPersonal,
         )
     }
-    val scheme = MaterialTheme.colorScheme
+    val scheme = appColorScheme()
     // Perf (v10.68.0): ten toArgb conversions
     // and the colors object were rebuilt on
     // every recomposition; remembered by
@@ -2396,7 +2385,7 @@ fun ShareCardDialog(
                                         ".fileprovider",
                                     file,
                                 )
-                                val intent = Intent(Intent.ACTION_SEND)
+                                val intent = sendIntentDirect()
                                     .applyDirect {
                                         type = "image/png"
                                         putExtra(
@@ -2487,7 +2476,7 @@ fun ShareCardDialog(
                             try {
                                 context.safeStartActivity(
                                     Intent.createChooser(
-                                        Intent(Intent.ACTION_SEND).applyDirect {
+                                        sendIntentDirect().applyDirect {
                                             type = "text/plain"
                                             putExtra(
                                                 Intent.EXTRA_SUBJECT,

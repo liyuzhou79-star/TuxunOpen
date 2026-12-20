@@ -18,17 +18,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.firstDirect
 import com.tuxunopen.android.data.DownloadTrafficStore
@@ -343,7 +338,7 @@ fun MonthlyReportScreen(
                         val item = reports[index]
                         Column(
                             modifier = SharedFillMaxWidth
-                                .clickable(role = Role.Button) {
+                                .clickable(role = SharedRoleButton) {
                                     selectedKey = item.monthKey
                                     note = null
                                     Haptics.tick()
@@ -590,7 +585,7 @@ fun MonthlyReportScreen(
                                 .then(
                                     if (app != null) {
                                         Modifier.clickable(
-                                            role = Role.Button,
+                                            role = SharedRoleButton,
                                         ) { onApp(app) }
                                     } else {
                                         Modifier
@@ -649,7 +644,7 @@ fun MonthlyReportScreen(
                                 .then(
                                     if (app != null) {
                                         Modifier.clickable(
-                                            role = Role.Button,
+                                            role = SharedRoleButton,
                                         ) { onApp(app) }
                                     } else {
                                         Modifier
@@ -724,7 +719,7 @@ fun MonthlyReportScreen(
                             onClick = {
                                 context.safeStartActivity(
                                     Intent.createChooser(
-                                        Intent(Intent.ACTION_SEND)
+                                        sendIntentDirect()
                                             .applyDirect {
                                                 type = "text/plain"
                                                 putExtra(
@@ -1098,7 +1093,7 @@ fun WidgetScreen(
                                 .then(
                                     if (app != null) {
                                         Modifier.clickable(
-                                            role = Role.Button,
+                                            role = SharedRoleButton,
                                         ) { onApp(app) }
                                     } else {
                                         Modifier
@@ -1152,7 +1147,7 @@ fun WidgetScreen(
                                 .then(
                                     if (app != null) {
                                         Modifier.clickable(
-                                            role = Role.Button,
+                                            role = SharedRoleButton,
                                         ) { onApp(app) }
                                     } else {
                                         Modifier

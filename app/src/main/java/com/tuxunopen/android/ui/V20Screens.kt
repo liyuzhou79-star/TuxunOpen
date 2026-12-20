@@ -17,20 +17,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.font.FontWeight
 import com.tuxunopen.android.BuildConfig
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.todayEpochDay
@@ -147,7 +142,7 @@ private fun sharePlainText(context: Context, title: String, text: String) {
     try {
         context.safeStartActivity(
             Intent.createChooser(
-            Intent(Intent.ACTION_SEND).applyDirect {
+            sendIntentDirect().applyDirect {
                 type = "text/plain"
                 putExtra(Intent.EXTRA_TEXT, text)
             },
@@ -175,7 +170,7 @@ private fun V20Hero(
         ) {
             Box(
                 modifier = SharedSize56,
-                contentAlignment = Alignment.Center,
+                contentAlignment = SharedAlignmentCenter,
             ) {
                 AppIcon(
                     icon,
@@ -2448,6 +2443,11 @@ null, null, ),
     "这一版为什么说数据和状态更轻一点？",
     "全 App 近千处重复写的数据写入、长度读取、转文字、JSON 与文件构造、状态创建和协程切换收进共享入口，每处不再重复写同一份写法；数据、状态、时机和样子与以前逐条一样。",
     "打开我的", V20Action.TAB_MY,
+),    FaqItem(
+    "性能",
+    "这一版为什么说页面规格更轻一点？",
+    "全 App 两百七十多处重复写的主题配色、形状与字阶取值、文字溢出与字重、按钮角色与居中对齐、提示气泡、分享意图、链接解析、随机编号、浮点动画和列表状态收进共享入口，每处不再重复写同一份规格；颜色、文字、时机和样子与以前逐条一样。",
+    "打开我的", V20Action.TAB_MY,
 ),
 )
 
@@ -2700,7 +2700,7 @@ fun HelpCenterScreen(
                                         "。点按展开答案"
                                     }
                                 }
-                                .clickable(role = Role.Button) {
+                                .clickable(role = SharedRoleButton) {
                                     Haptics.tick()
                                     expanded = if (open) {
                                         expanded - faq.question
@@ -3418,14 +3418,14 @@ fun CatalogCoverageScreen(
                                     AppTitleSemiBoldText(
                                         app.name,
                                         maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
+                                        overflow = SharedOverflowEllipsis,
                                     )
                                     AppBodyText(
                                         app.category + " · " + app.author +
                                             " · " + app.sourceLabel,
                                         color = appOnSurfaceVariantColor(),
                                         maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
+                                        overflow = SharedOverflowEllipsis,
                                     )
                                 }
                                 AppDescribedIcon(
@@ -3839,7 +3839,7 @@ fun FeatureListScreen(
                         ) {
                             Box(
                                 modifier = SharedSize44,
-                                contentAlignment = Alignment.Center,
+                                contentAlignment = SharedAlignmentCenter,
                             ) {
                                 AppIcon(
                                     featureIcon(item.iconId),
@@ -3868,7 +3868,7 @@ fun FeatureListScreen(
                                 Text(
                                     "入口：" + item.entry +
                                         " · " + item.sinceLabel,
-                                    style = sharedTextStyle(8, FontWeight.SemiBold),
+                                    style = sharedTextStyle(8, SharedFontWeightSemiBold),
                                     color = appPrimaryColor(),
                                 )
                             }

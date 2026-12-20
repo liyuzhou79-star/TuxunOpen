@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
@@ -50,12 +49,9 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.data.CatalogApp
@@ -470,7 +466,7 @@ fun CatalogFreshness(state: StoreState) {
                         } else {
                             appPrimaryContainerColor()
                         })),
-                contentAlignment = Alignment.Center,
+                contentAlignment = SharedAlignmentCenter,
             ) {
                 AppIcon(
                     if (cs.refreshError != null) IconCloudOff else IconStorefront,
@@ -1466,7 +1462,7 @@ fun HomeScreen(
                                                 .then(sharedBackgroundModifier(
                                                     appSecondaryContainerColor())),
                                             contentAlignment =
-                                                Alignment.Center,
+                                                SharedAlignmentCenter,
                                         ) {
                                             AppDescribedIcon(
                                                 icon,
@@ -1504,7 +1500,7 @@ fun HomeScreen(
                                             .then(sharedBackgroundModifier(
                                                 appSecondaryContainerColor())),
                                         contentAlignment =
-                                            Alignment.Center,
+                                            SharedAlignmentCenter,
                                     ) {
                                         AppDescribedIcon(
                                             IconShuffle,
@@ -1583,7 +1579,7 @@ fun HomeScreen(
                                                             .then(sharedBackgroundModifier(
                                                                 appSecondaryContainerColor())),
                                                         contentAlignment =
-                                                            Alignment.Center,
+                                                            SharedAlignmentCenter,
                                                     ) {
                                                         AppIcon(
                                                             categoryIcon(cat),
@@ -1622,7 +1618,7 @@ fun HomeScreen(
                             SectionTitle("精选大卡")
                         }
                         item(key = "featured-cards", contentType = "featured-cards") {
-                            val rowState = rememberLazyListState()
+                            val rowState = rememberLazyListStateDirect()
                             ScrollbarLazyRow(
                                 state = rowState,
                                 flingBehavior = rememberSnapFlingBehavior(
@@ -1654,7 +1650,7 @@ fun HomeScreen(
                                                 app.name,
                                                 maxLines = 2,
                                                 overflow =
-                                                    TextOverflow.Ellipsis,
+                                                    SharedOverflowEllipsis,
                                             )
                                             if (app.intro.isNotBlankDirect()) {
                                                 AppBodyText(
@@ -1680,11 +1676,11 @@ fun HomeScreen(
                                                     },
                                                     formatSize(app.apkSize),
                                                 ).joinDirect(" · "),
-                                                style = sharedTextStyle(6, FontWeight.SemiBold),
+                                                style = sharedTextStyle(6, SharedFontWeightSemiBold),
                                                 color = appPrimaryColor(),
                                                 maxLines = 2,
                                                 overflow =
-                                                    TextOverflow.Ellipsis,
+                                                    SharedOverflowEllipsis,
                                             )
                                         }
                                     }
@@ -1761,7 +1757,7 @@ fun HomeScreen(
                                             color = appOnPrimaryContainerColor(),
                                         )
                                         AppHeadlineSmallBoldText(featured.name, color = appOnPrimaryContainerColor(), maxLines = 2, overflow =
-                                                TextOverflow.Ellipsis)
+                                                SharedOverflowEllipsis)
                                         if (featured.intro
                                                 .isNotBlankDirect()
                                         ) {
@@ -2626,7 +2622,7 @@ private fun CategoryHeaderStats(
                     modifier = sharedThenClip(SharedSize48, appLargeShape())
                         .then(sharedBackgroundModifier(
                             appSurfaceContainerLowestColor())),
-                    contentAlignment = Alignment.Center,
+                    contentAlignment = SharedAlignmentCenter,
                 ) {
                     AppIcon(
                         categoryIcon(category),
@@ -2639,7 +2635,7 @@ private fun CategoryHeaderStats(
                     category + " · " + group.size + " 个 App",
                     color = appOnPrimaryContainerColor(),
                     maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = SharedOverflowEllipsis,
                     modifier = sharedWeight(1f),
                 )
             }
@@ -2722,13 +2718,13 @@ private fun CategoryFeaturedRow(
                                 AppTitleSemiBoldText(
                                     app.name,
                                     maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
+                                    overflow = SharedOverflowEllipsis,
                                 )
                                 AppSmallText(
                                     app.author,
                                     color = appOnSurfaceVariantColor(),
                                     maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
+                                    overflow = SharedOverflowEllipsis,
                                 )
                             }
                         }
@@ -2737,7 +2733,7 @@ private fun CategoryFeaturedRow(
                             app.intro,
                             color = appOnSurfaceVariantColor(),
                             maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
+                            overflow = SharedOverflowEllipsis,
                         )
                         SpacerH8()
                         Text(
@@ -4283,7 +4279,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     modifier = sharedThenClip(SharedSize120, appExtraLargeShape())
                         .then(sharedBackgroundModifier(
                             appPrimaryContainerColor())),
-                    contentAlignment = Alignment.Center,
+                    contentAlignment = SharedAlignmentCenter,
                 ) {
                     AppIcon(
                         icon,

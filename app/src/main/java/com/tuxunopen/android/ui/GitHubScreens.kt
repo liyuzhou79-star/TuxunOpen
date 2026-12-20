@@ -13,21 +13,15 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.letDirect
@@ -37,11 +31,8 @@ import com.tuxunopen.android.data.substringDirect
 import com.tuxunopen.android.data.indexOfDirect
 import com.tuxunopen.android.data.isEmptyDirect
 import com.tuxunopen.android.data.isNotBlankDirect
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 // Perf (v10.18.0): every starred-shelf load
 // re-parsed every catalog entry's repo name to
@@ -319,7 +310,7 @@ fun GitHubScreen(
                                 currentDevice.userCode,
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 40.sp,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = SharedFontWeightBold,
                                 letterSpacing = 4.sp,
                                 color = appOnSurfaceColor(),
                             )
@@ -416,7 +407,7 @@ fun GitHubScreen(
                                     AppCenterRow(
                                         modifier = SharedFillMaxWidth
                                             .clickable(
-                                                role = Role.Button,
+                                                role = SharedRoleButton,
                                             ) { onApp(app) }
                                             .then(SharedPaddingH16V10),
                                     ) {
@@ -552,7 +543,7 @@ private fun GitHubAvatar(url: String?) {
         Box(
             modifier = SharedSize56CircleClip
                 .then(sharedBackgroundModifier(appPrimaryContainerColor())),
-            contentAlignment = Alignment.Center,
+            contentAlignment = SharedAlignmentCenter,
         ) {
             AppIcon(
                 IconStar,

@@ -14,23 +14,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.DividerDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import com.tuxunopen.android.data.AutoUpdatePolicy
 import com.tuxunopen.android.data.todayEpochDay
 import com.tuxunopen.android.data.CatalogApp
@@ -108,7 +102,7 @@ private fun sharePlainText(
 ) {
     context.safeStartActivity(
         Intent.createChooser(
-            Intent(Intent.ACTION_SEND).applyDirect {
+            sendIntentDirect().applyDirect {
                 type = "text/plain"
                 putExtra(Intent.EXTRA_TEXT, text)
             },
@@ -126,19 +120,19 @@ private fun CompactAppRow(
 ) {
     AppCenterRow(
         modifier = SharedFillMaxWidth
-            .clickable(role = Role.Button) { onApp(app) }
+            .clickable(role = SharedRoleButton) { onApp(app) }
             .then(SharedPaddingVertical6),
     ) {
         AppIcon(app, size = 36)
         SpacerW12()
         Column(modifier = sharedWeight(1f)) {
-            AppTitleSmallText(app.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            AppTitleSmallText(app.name, maxLines = 1, overflow = SharedOverflowEllipsis)
             if (app.intro.isNotBlankDirect()) {
                 AppSmallText(
                     app.intro,
                     color = appOnSurfaceVariantColor(),
                     maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = SharedOverflowEllipsis,
                 )
             }
         }
@@ -1411,7 +1405,7 @@ private fun VizSliceCard(
     V17Card {
         Column(
             modifier = SharedFillMaxWidth
-                .clickable(role = Role.Button) { onToggle() }
+                .clickable(role = SharedRoleButton) { onToggle() }
                 .semantics(mergeDescendants = true) {
                     contentDescription = slice.label + "，" +
                         slice.countLabel +
@@ -1423,7 +1417,7 @@ private fun VizSliceCard(
                     slice.label,
                     modifier = sharedWeight(1f),
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = SharedOverflowEllipsis,
                 )
                 AppBodySemiBoldText(
                     slice.countLabel,

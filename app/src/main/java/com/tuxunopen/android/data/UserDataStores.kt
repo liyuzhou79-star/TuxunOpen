@@ -4,7 +4,6 @@ import androidx.compose.runtime.Immutable
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
-import java.util.UUID
 
 /**
  * One user-made favorites folder. [appIds] is the stored
@@ -265,7 +264,7 @@ object FavoriteGroups {
         }
         checkNameFree(groups, clean, exceptId = null)
         val group = FavoriteGroup(
-            id = "g" + UUID.randomUUID().toStringDirect().replaceDirect("-", ""),
+            id = "g" + randomUuidDirect().toStringDirect().replaceDirect("-", ""),
             name = clean,
             createdAtMillis = nowMillis,
             updatedAtMillis = nowMillis,
@@ -701,7 +700,7 @@ object FavoriteGroups {
                 }
                 val fresh = if (idTaken) {
                     group.copy(
-                        id = "g" + UUID.randomUUID().toStringDirect()
+                        id = "g" + randomUuidDirect().toStringDirect()
                             .replaceDirect("-", ""),
                     )
                 } else {
@@ -768,7 +767,7 @@ object FavoriteGroups {
             result.add(
                 group.copy(
                     id = group.id.trimDirect().ifBlankDirect {
-                        "g" + UUID.randomUUID().toStringDirect()
+                        "g" + randomUuidDirect().toStringDirect()
                             .replaceDirect("-", "")
                     },
                     name = name,
@@ -1191,7 +1190,7 @@ object SavedSearches {
             )
         }
         val created = draft.copy(
-            id = "s" + UUID.randomUUID().toStringDirect().replaceDirect("-", ""),
+            id = "s" + randomUuidDirect().toStringDirect().replaceDirect("-", ""),
             name = draft.name.ifBlankDirect { draft.summary() }.takeDirect(MAX_NAME),
             createdAtMillis = nowMillis,
             updatedAtMillis = nowMillis,
@@ -1364,7 +1363,7 @@ object SavedSearches {
                 searches.add(
                     if (idTaken) {
                         search.copy(
-                            id = "s" + UUID.randomUUID().toStringDirect()
+                            id = "s" + randomUuidDirect().toStringDirect()
                                 .replaceDirect("-", ""),
                         )
                     } else {
@@ -1385,7 +1384,7 @@ object SavedSearches {
         for (search in searches) {
             val clean = search.copy(
                 id = search.id.trimDirect().ifBlankDirect {
-                    "s" + UUID.randomUUID().toStringDirect().replaceDirect("-", "")
+                    "s" + randomUuidDirect().toStringDirect().replaceDirect("-", "")
                 },
                 name = search.name.trimDirect().takeDirect(MAX_NAME),
                 query = search.query.trimDirect().takeDirect(MAX_QUERY),
@@ -2354,7 +2353,7 @@ object NotificationInboxStore {
             .takeIfDirect { it.length in 1..128 && isValidIdDirect(it) }
         return InboxEntry(
             id = obj.optStringDirect("id").trimDirect()
-                .ifBlankDirect { UUID.randomUUID().toStringDirect() },
+                .ifBlankDirect { randomUuidDirect().toStringDirect() },
             kind = kind,
             title = title.takeDirect(MAX_TITLE),
             body = obj.optStringDirect("body").trimDirect().takeDirect(MAX_BODY),
@@ -2530,7 +2529,7 @@ object NotificationInboxStore {
             return updated
         }
         val entry = InboxEntry(
-            id = UUID.randomUUID().toStringDirect(),
+            id = randomUuidDirect().toStringDirect(),
             kind = kind,
             title = cleanTitle,
             body = cleanBody,

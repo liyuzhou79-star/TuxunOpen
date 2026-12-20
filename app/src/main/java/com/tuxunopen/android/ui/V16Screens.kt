@@ -20,16 +20,12 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tuxunopen.android.data.AppHealthCheck
 import com.tuxunopen.android.data.todayEpochDay
@@ -141,7 +137,7 @@ private fun shareText(
 ) {
     context.safeStartActivity(
         Intent.createChooser(
-            Intent(Intent.ACTION_SEND).applyDirect {
+            sendIntentDirect().applyDirect {
                 type = "text/plain"
                 putExtra(Intent.EXTRA_TEXT, text)
             },
@@ -583,7 +579,7 @@ private fun RecommendCard(
                     AppTitleSemiBoldText(
                         rec.app.name,
                         maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
+                        overflow = SharedOverflowEllipsis,
                     )
                     AppSmallText(
                         rec.app.category + " · " + rec.app.versionName +
@@ -591,7 +587,7 @@ private fun RecommendCard(
                             " · " + formatAge(rec.app.publishedAt),
                         color = appOnSurfaceVariantColor(),
                         maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
+                        overflow = SharedOverflowEllipsis,
                     )
                 }
                 if (rec.app.id in state.favorites) {
@@ -609,7 +605,7 @@ private fun RecommendCard(
                     rec.app.intro,
                     color = appOnSurfaceVariantColor(),
                     maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = SharedOverflowEllipsis,
                 )
             }
             SpacerH8()
@@ -1014,7 +1010,7 @@ fun TrafficStatsScreen(
                                 AppTitleSemiBoldText(
                                     bucket.label,
                                     maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
+                                    overflow = SharedOverflowEllipsis,
                                 )
                                 AppSmallText(
                                     "共 " + formatTrafficSize(bucket.bytes) +
@@ -1177,7 +1173,7 @@ private fun RankingRows(
                 )
                 Text(
                     "第 ${row.rank} 名 · " + row.metricLabel,
-                    style = sharedTextStyle(8, FontWeight.SemiBold),
+                    style = sharedTextStyle(8, SharedFontWeightSemiBold),
                     color = appPrimaryColor(),
                     modifier = SharedPaddingStart8Top4,
                 )

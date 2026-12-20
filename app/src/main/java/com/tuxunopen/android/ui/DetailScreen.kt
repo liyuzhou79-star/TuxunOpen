@@ -37,16 +37,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.todayEpochDay
 import com.tuxunopen.android.data.joinDirect
@@ -167,7 +163,7 @@ fun DetailScreen(
             // the top bar instead of squeezing controls.
             title = {
                 AppBoldText(app.name, maxLines = 1, overflow = androidx.compose.ui.text.style
-                        .TextOverflow.Ellipsis)
+                        .SharedOverflowEllipsis)
             },
             navigationIcon = {
                 AppIconButton( onClick = onBack) {
@@ -547,7 +543,7 @@ fun DetailScreen(
                                 modifier = Modifier
                                     .widthIn(min = 180.dp, max = 240.dp)
                                     .heightIn(min = 180.dp, max = 300.dp),
-                                contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                                contentScale = androidx.compose.ui.layout.SharedContentScaleFit,
                                 contentDescription = app.name +
                                     " 截图 ${index + 1}，点按全屏看",
                             )
@@ -877,7 +873,7 @@ fun DetailScreen(
                                     } else {
                                         ""
                                     },
-                                style = sharedTextStyle(1, FontWeight.Medium),
+                                style = sharedTextStyle(1, SharedFontWeightMedium),
                             )
                             if (historyNotes[index].isNotBlankDirect()) {
                                 AppSmallText(
@@ -1203,7 +1199,7 @@ private fun ScreenshotGallery(
                             )
                         },
                     contentScale = androidx.compose.ui.layout
-                        .ContentScale.Fit,
+                        .SharedContentScaleFit,
                     contentDescription = appName +
                         " 截图 ${page + 1}，共 ${screenshots.size} 张",
                 )
@@ -1219,7 +1215,7 @@ private fun ScreenshotGallery(
                     color = appOnSurfaceColor(),
                     maxLines = 2,
                     overflow = androidx.compose.ui.text.style
-                        .TextOverflow.Ellipsis,
+                        .SharedOverflowEllipsis,
                     modifier = sharedWeight(1f),
                 )
                 AppIconButton( onClick = onDismiss) {
@@ -1321,7 +1317,7 @@ private fun ScreenshotGallery(
                 Text(
                     text = "${pagerState.currentPage + 1} / " +
                         "${screenshots.size}",
-                    style = sharedTextStyle(7, FontWeight.SemiBold),
+                    style = sharedTextStyle(7, SharedFontWeightSemiBold),
                     color = appOnSurfaceVariantColor(),
                 )
             }

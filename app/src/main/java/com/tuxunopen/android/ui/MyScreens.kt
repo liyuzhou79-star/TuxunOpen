@@ -28,13 +28,10 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import android.net.Uri
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -45,7 +42,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -57,17 +53,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.launch
@@ -144,6 +137,7 @@ import com.tuxunopen.android.data.coerceAtMostDirect
 // one top-level list built once. Contents,
 // order and text unchanged.
 private val ABOUT_HISTORY = listOfDirect(
+    "v10.92.0 · 3240" to "精简性能：两百七十多处主题取值、文字溢出与字重等剩余高频规格收进共享入口，离线目录同步最新；样子不变。",
     "v10.91.0 · 3240" to "精简性能：近千处数据写入、长度读取、转文字、构造、状态与协程写法收进共享入口；目录与样子不变。",
     "v10.90.0 · 3240" to "紧急修复 GitHub 登录：轮询遇一次网络抖动不再判死作废验证码，自动重试到验证码到期；报错写清超时/解析/中断/GitHub 错误码，令牌存不下当场说清。",
     "v10.89.0 · 3240" to "精简性能：带修饰的列/行/标签排、带状态的整页列表、带说明图标与剩余文字样式收进共享入口，一百四十多处少重复规格；目录与样子不变。",
@@ -1624,14 +1618,14 @@ fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> U
             .semantics(mergeDescendants = true) {
                 contentDescription = title + "。" + subtitle
             }
-            .clickable(role = Role.Button) { onClick() }
+            .clickable(role = SharedRoleButton) { onClick() }
             .then(SharedPaddingH18V14),
     ) {
         Box(
             modifier = sharedThenClip(SharedSize44, appLargeShape())
                 .then(sharedBackgroundModifier(
                     appSecondaryContainerColor())),
-            contentAlignment = Alignment.Center,
+            contentAlignment = SharedAlignmentCenter,
         ) {
             AppIcon(
                 icon,
@@ -1643,13 +1637,13 @@ fun MenuRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> U
             AppTitleText(
                 title,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                overflow = SharedOverflowEllipsis,
             )
             AppBodyText(
                 subtitle,
                 color = appOnSurfaceVariantColor(),
                 maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+                overflow = SharedOverflowEllipsis,
             )
         }
         AppIcon(
@@ -1798,7 +1792,7 @@ private fun OfflineScreen(
                                         text = pkg.app?.name
                                             ?: pkg.file.name,
                                         maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
+                                        overflow = SharedOverflowEllipsis,
                                     )
                                     AppBodyText(
                                         text = listOfDirect(
@@ -1825,7 +1819,7 @@ private fun OfflineScreen(
                                             },
                                         color = appOnSurfaceVariantColor(),
                                         maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis,
+                                        overflow = SharedOverflowEllipsis,
                                     )
                                 }
                             }
@@ -1852,7 +1846,7 @@ private fun OfflineScreen(
                                                             android.provider
                                                                 .Settings
                                                                 .ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                                                            Uri.parse(
+                                                            uriParseDirect(
                                                                 "package:" +
                                                                     context
                                                                         .packageName,
@@ -2071,7 +2065,7 @@ private fun NewlyScreen(
                                 AppTitleSemiBoldText(
                                     entry.appName,
                                     maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
+                                    overflow = SharedOverflowEllipsis,
                                 )
                                 AppBodyText(
                                     "新收录于 " + formatDateTime(
@@ -2398,7 +2392,7 @@ private fun DownloadQueueScreen(
                                         app.name,
                                         maxLines = 1,
                                         overflow =
-                                            TextOverflow.Ellipsis,
+                                            SharedOverflowEllipsis,
                                     )
                                     AppBodyText(
                                         app.versionName + " · " +
@@ -2957,7 +2951,7 @@ private fun InstalledScreen(
                     } else {
                         0f
                     }
-                    val animatedShare by animateFloatAsState(
+                    val animatedShare by animateFloatDirect(
                         targetValue = share,
                         animationSpec = SharedFloatSpring,
                         label = rememberDirect(app.id) {
@@ -3186,12 +3180,12 @@ private fun InstalledScreen(
                             app.packageName,
                         )
                         if (intent == null) {
-                            android.widget.Toast.makeText(
+                            toastMakeTextDirect(
                                 context,
                                 "这个 App 记录的包名不对，" +
                                     "调不起卸载，可以去系统" +
                                     "设置里手动卸。",
-                                android.widget.Toast.LENGTH_SHORT,
+                                SharedToastLengthShort,
                             ).show()
                         } else {
                             context.safeStartActivity(
@@ -3226,7 +3220,7 @@ fun SwitchRow(
         modifier = SharedFillMaxWidth
             .toggleable(
                 value = checked,
-                role = Role.Switch,
+                role = SharedRoleSwitch,
             ) { onCheckedChange(it) }
             .then(SharedPaddingH18V12),
     ) {
@@ -3234,7 +3228,7 @@ fun SwitchRow(
             modifier = sharedThenClip(SharedSize44, appLargeShape())
                 .then(sharedBackgroundModifier(
                     appSecondaryContainerColor())),
-            contentAlignment = Alignment.Center,
+            contentAlignment = SharedAlignmentCenter,
         ) {
             AppIcon(
                 icon,
@@ -3246,7 +3240,7 @@ fun SwitchRow(
             AppTitleText(
                 title,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                overflow = SharedOverflowEllipsis,
             )
             AppBodyText(
                 subtitle,
@@ -4117,7 +4111,7 @@ private fun AboutScreen(
                             "${context.packageName}.fileprovider",
                             file,
                         )
-                        val intent = Intent(Intent.ACTION_SEND).applyDirect {
+                        val intent = sendIntentDirect().applyDirect {
                             type = "text/plain"
                             putExtra(Intent.EXTRA_STREAM, uri)
                             addFlags(
@@ -4129,10 +4123,10 @@ private fun AboutScreen(
                         )
                     } catch (_: Exception) {
                         try {
-                            android.widget.Toast.makeText(
+                            toastMakeTextDirect(
                                 context,
                                 "导出日志失败，稍后再试",
-                                android.widget.Toast.LENGTH_SHORT,
+                                SharedToastLengthShort,
                             ).show()
                         } catch (_: Exception) {
                         }
@@ -4462,7 +4456,7 @@ private fun FavoritesScreen(
                         favoritesExportText(state, favContext)
                     favContext.safeStartActivity(
                         Intent.createChooser(
-                            Intent(Intent.ACTION_SEND).applyDirect {
+                            sendIntentDirect().applyDirect {
                                 type = "text/plain"
                                 putExtra(Intent.EXTRA_TEXT, text)
                             },
@@ -4912,7 +4906,7 @@ private fun FavoritesScreen(
                         SpacerH8()
                         AppCenterRow(
                             modifier = SharedFillMaxWidth
-                                .clickable(role = Role.RadioButton) {
+                                .clickable(role = SharedRoleRadioButton) {
                                     state.moveFavoriteToGroup(
                                         moveApp, null,
                                     )
@@ -4937,7 +4931,7 @@ private fun FavoritesScreen(
                         for (group in state.favoriteGroups) {
                             AppCenterRow(
                                 modifier = SharedFillMaxWidth
-                                    .clickable(role = Role.RadioButton) {
+                                    .clickable(role = SharedRoleRadioButton) {
                                         state.moveFavoriteToGroup(
                                             moveApp, group.id,
                                         )
@@ -5790,7 +5784,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             for ((dayStart, count) in perDay) {
                                 val frac =
                                     count.toFloat() / maxPerDay
-                                val animated by animateFloatAsState(
+                                val animated by animateFloatDirect(
                                     targetValue = frac,
                                     animationSpec = SharedFloatSpring,
                                     label = rememberDirect(dayStart) {
@@ -5800,7 +5794,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 AppColumnCentered {
                                     Text(
                                         count.toStringDirect(),
-                                        style = sharedTextStyle(6, FontWeight.SemiBold),
+                                        style = sharedTextStyle(6, SharedFontWeightSemiBold),
                                     )
                                     SpacerH4()
                                     Box(
@@ -5965,7 +5959,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                             for (point in points) {
                                 val frac = point.total.toFloat() /
                                     maxTotal
-                                val animated by animateFloatAsState(
+                                val animated by animateFloatDirect(
                                     targetValue = frac,
                                     animationSpec = SharedFloatSpring,
                                     label = rememberDirect(
@@ -5977,7 +5971,7 @@ private fun StatsScreen(state: StoreState, onBack: () -> Unit) {
                                 AppColumnCentered {
                                     Text(
                                         point.total.toStringDirect(),
-                                        style = sharedTextStyle(6, FontWeight.SemiBold),
+                                        style = sharedTextStyle(6, SharedFontWeightSemiBold),
                                     )
                                     SpacerH4()
                                     Box(
@@ -6415,7 +6409,7 @@ internal fun licenseFamily(spdx: String): String {
 @Composable
 private fun StatRow(label: String, count: Int, total: Int) {
     val fraction = if (total > 0) count.toFloat() / total else 0f
-    val animatedFraction by animateFloatAsState(
+    val animatedFraction by animateFloatDirect(
         targetValue = fraction,
         animationSpec = SharedFloatSpring,
         label = rememberDirect(label) { "stat-bar-$label" },
@@ -6739,7 +6733,7 @@ private fun HealthGapSection(
                         .semantics(mergeDescendants = true) {
                             contentDescription = app.name + "，看详情"
                         }
-                        .clickable(role = Role.Button) {
+                        .clickable(role = SharedRoleButton) {
                             Haptics.tick()
                             onApp(app)
                         }
@@ -6817,7 +6811,7 @@ private fun SettingsBackupCard(state: StoreState) {
                             settingsBackupText(state, context)
                         context.safeStartActivity(
                             Intent.createChooser(
-                                Intent(Intent.ACTION_SEND).applyDirect {
+                                sendIntentDirect().applyDirect {
                                     type = "text/plain"
                                     putExtra(Intent.EXTRA_TEXT, text)
                                 },

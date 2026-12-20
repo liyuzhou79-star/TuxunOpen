@@ -16,21 +16,13 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.DownloadState
 import com.tuxunopen.android.data.formatSize
@@ -215,7 +207,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                                     Text(
                                         app.name,
                                         maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
+                                        overflow = SharedOverflowEllipsis,
                                     )
                                 },
                                 trailingIcon = {
@@ -277,14 +269,14 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                         AppTitleSemiBoldText(
                             app.name,
                             maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
+                            overflow = SharedOverflowEllipsis,
                         )
                         if (app.intro.isNotBlankDirect()) {
                             AppBodyText(
                                 app.intro,
                                 color = appOnSurfaceVariantColor(),
                                 maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
+                                overflow = SharedOverflowEllipsis,
                             )
                         }
                         Text(
@@ -295,7 +287,7 @@ private fun ComparePicker(state: StoreState, picked: List<CatalogApp>) {
                             style = appLabelMediumStyle(),
                             color = appOnSurfaceVariantColor(),
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            overflow = SharedOverflowEllipsis,
                         )
                     }
                     AppCheckbox(
@@ -612,7 +604,7 @@ private fun CompareExportCard(
                 modifier = SharedFillMaxWidth
                     .toggleable(
                         value = includeInstalled,
-                        role = Role.Switch,
+                        role = SharedRoleSwitch,
                     ) { includeInstalled = it }
                     .then(SharedPaddingVertical6),
             ) {
@@ -637,7 +629,7 @@ private fun CompareExportCard(
                     onClick = {
                         context.safeStartActivity(
                             Intent.createChooser(
-                                Intent(Intent.ACTION_SEND).applyDirect {
+                                sendIntentDirect().applyDirect {
                                     type = "text/plain"
                                     putExtra(
                                         Intent.EXTRA_SUBJECT,
@@ -761,18 +753,18 @@ private fun CompareHeadCard(
             SpacerH10()
             AppTitleBoldText(
                 app.name,
-                textAlign = TextAlign.Center,
+                textAlign = SharedTextAlignCenter,
                 color = appOnPrimaryContainerColor(),
-                modifier = Modifier.clickable(role = Role.Button) {
+                modifier = Modifier.clickable(role = SharedRoleButton) {
                     onApp(app)
                 },
             )
             AppSmallText(
                 app.author,
-                textAlign = TextAlign.Center,
+                textAlign = SharedTextAlignCenter,
                 color = appOnPrimaryContainerColor(),
                 maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+                overflow = SharedOverflowEllipsis,
             )
             SpacerH12()
             InstallButton(
@@ -805,8 +797,8 @@ private fun CompareRowView(row: CompareRow) {
         )
         Text(
             row.label,
-            style = sharedTextStyle(6, FontWeight.Bold),
-            textAlign = TextAlign.Center,
+            style = sharedTextStyle(6, SharedFontWeightBold),
+            textAlign = SharedTextAlignCenter,
             color = appOnSurfaceVariantColor(),
             modifier = SharedWidthIn64To96PaddingHorizontal4,
         )
@@ -840,16 +832,16 @@ private fun CompareCell(
         AppBodyText(
             text,
             fontWeight = if (winner) {
-                FontWeight.Bold
+                SharedFontWeightBold
             } else {
-                FontWeight.Normal
+                SharedFontWeightNormal
             },
             color = if (winner) {
                 appPrimaryColor()
             } else {
                 appOnSurfaceColor()
             },
-            textAlign = TextAlign.Center,
+            textAlign = SharedTextAlignCenter,
         )
     }
 }
@@ -893,7 +885,7 @@ fun CompareTray(state: StoreState, onOpen: () -> Unit) {
                             first = false
                             append(app.name)
                         }
-                    }, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }, maxLines = 2, overflow = SharedOverflowEllipsis)
                 AppSmallText(
                     if (picked.size < 2) {
                         "再选一个就能并排比"

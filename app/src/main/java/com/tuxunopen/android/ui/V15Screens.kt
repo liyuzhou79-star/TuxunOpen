@@ -10,7 +10,6 @@ import com.tuxunopen.android.data.mutableStateDirect
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.items
@@ -20,16 +19,12 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import com.tuxunopen.android.data.BatchItemStatus
 import com.tuxunopen.android.data.BatchOperation
 import com.tuxunopen.android.data.BatchSelectionStore
@@ -448,10 +443,10 @@ fun BatchManageScreen(
                             SpacerH6()
                             Text(
                                 operation.summaryText(),
-                                style = sharedTextStyle(1, FontWeight.Medium),
+                                style = sharedTextStyle(1, SharedFontWeightMedium),
                             )
                             SpacerH8()
-                            val progress by animateFloatAsState(
+                            val progress by animateFloatDirect(
                                 targetValue =
                                     operation.progressPercent /
                                         100f,
@@ -1203,9 +1198,9 @@ fun NotificationCenterScreen(
                                 AppTitleText(
                                     entry.title,
                                     fontWeight = if (entry.read) {
-                                        FontWeight.Medium
+                                        SharedFontWeightMedium
                                     } else {
-                                        FontWeight.Bold
+                                        SharedFontWeightBold
                                     },
                                     modifier = sharedWeight(1f),
                                 )
@@ -1412,7 +1407,7 @@ fun PreloadSettingsCard(state: StoreState) {
                                 "已关闭"
                             }
                 }
-                .clickable(role = Role.Switch) {
+                .clickable(role = SharedRoleSwitch) {
                     state.updatePreloadScreenshots(
                         !settings.preloadScreenshots,
                     )
@@ -1447,7 +1442,7 @@ fun PreloadSettingsCard(state: StoreState) {
         )
         if (totalIcons > 0) {
             SpacerH6()
-            val share by animateFloatAsState(
+            val share by animateFloatDirect(
                 targetValue = cachedIcons.toFloat() / totalIcons,
                 animationSpec = SharedFloatSpring,
                                 label = "preload-cache-share",

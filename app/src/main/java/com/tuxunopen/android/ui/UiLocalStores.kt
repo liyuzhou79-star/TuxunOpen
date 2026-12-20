@@ -18,8 +18,6 @@ import com.tuxunopen.android.data.CatalogApp
 import com.tuxunopen.android.data.cachedPrefs
 import com.tuxunopen.android.data.letDirect
 import com.tuxunopen.android.data.substringDirect
-import org.json.JSONArray
-import org.json.JSONObject
 import java.io.File
 import com.tuxunopen.android.data.takeDirect
 import com.tuxunopen.android.data.takeLastDirect
